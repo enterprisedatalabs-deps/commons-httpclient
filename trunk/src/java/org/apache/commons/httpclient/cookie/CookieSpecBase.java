@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.18 2003/07/13 21:29:05 mbecke Exp $
- * $Revision: 1.18 $
- * $Date: 2003/07/13 21:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.19 2003/10/20 22:26:28 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/10/20 22:26:28 $
  *
  * ====================================================================
  *
@@ -206,13 +206,17 @@ public class CookieSpecBase implements CookieSpec {
         for (int i = 0; i < headerElements.length; i++) {
 
             HeaderElement headerelement = headerElements[i];
-            Cookie cookie = new Cookie(host,
-                                       headerelement.getName(),
-                                       headerelement.getValue(),
-                                       defaultPath, 
-                                       null,
-                                       false);
-
+            Cookie cookie = null;
+            try {
+                cookie = new Cookie(host,
+                                    headerelement.getName(),
+                                    headerelement.getValue(),
+                                    defaultPath, 
+                                    null,
+                                    false);
+            } catch (IllegalArgumentException e) {
+                throw new MalformedCookieException(e.getMessage()); 
+            }
             // cycle through the parameters
             NameValuePair[] parameters = headerelement.getParameters();
             // could be null. In case only a header element and no parameters.
