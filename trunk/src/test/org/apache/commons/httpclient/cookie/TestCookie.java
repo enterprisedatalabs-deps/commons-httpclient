@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookie.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/24 19:39:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookie.java,v 1.2 2004/04/25 12:25:09 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/25 12:25:09 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,35 +49,18 @@ import org.apache.commons.httpclient.Header;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestCookie extends TestCookieBase {
 
 
-    // -------------------------------------------------------------- Constants
-
-    private static final String DOMAIN_NAME = "www.apache.org";
-    private static final String TEST_COOKIE = "cookie-name=cookie-value";
-    private static final String OLD_EXPIRY = "Expires=Thu, 01-Jan-1970 00:00:10 GMT";
-    private static final String SEP = ";";
-    private static final String ROOT_PATH = "/";
-    private static final int DEFAULT_PORT = 80;
-
-    private String[] testName = { "custno", "name", "name" };
-    private String[] testValue = { "12345", "John", "Doe, John" };
-    private String[] testDomain = { "www.apache.org", ".apache.org",
-        ".apache.org" };
-
     // ------------------------------------------------------------ Constructor
-
 
     public TestCookie(String name) {
         super(name);
     }
 
-
     // ------------------------------------------------------- TestCase Methods
-
 
     public static Test suite() {
         return new TestSuite(TestCookie.class);
@@ -152,24 +135,5 @@ public class TestCookie extends TestCookieBase {
             // expected
         }
     }
-    /*
-    public void testIgnoreCookies() throws Exception {
-        String headers = 
-            "HTTP/1.1 401 OK\r\n" +
-            "Connection: close\r\n" +
-            "Content-Length: 0\r\n" +
-            "Set-Cookie: custno = 12345; comment=test; version=1," +
-            " name=John; version=1; max-age=600; secure; domain=.apache.org";
-        
-        conn.addResponse(headers);
-        
-        GetMethod get = new GetMethod("/");
-        get.getParams().setCookiePolicy(CookiePolicy.IGNORE_COOKIES);
-        client.executeMethod(get);
-        
-        assertEquals("Cookie parsing should have been disabled", 
-                0, client.getState().getCookies().length);
-    }
-    */
 }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieAll.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/24 19:39:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieAll.java,v 1.2 2004/04/25 12:25:09 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/25 12:25:09 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -32,7 +32,7 @@ import junit.framework.*;
 /**
  * @author oleg Kalnichevski 
  * 
- * @version $Id: TestCookieAll.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
+ * @version $Id: TestCookieAll.java,v 1.2 2004/04/25 12:25:09 olegk Exp $
  */
 public class TestCookieAll extends TestCase {
 
@@ -47,6 +47,7 @@ public class TestCookieAll extends TestCase {
         suite.addTest(TestCookieRFC2109Spec.suite());
         suite.addTest(TestCookieNetscapeDraft.suite());
         suite.addTest(TestCookieIgnoreSpec.suite());
+        suite.addTest(TestCookiePolicy.suite());
         return suite;
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.12 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.13 2004/04/25 12:25:09 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/04/25 12:25:09 $
  *
  * ====================================================================
  *
@@ -172,7 +172,11 @@ public abstract class CookiePolicy {
         if (id == null) {
             throw new IllegalArgumentException("Id may not be null");
         }
-        return (CookieSpec)SPECS.get(id);
+        CookieSpec cookiespec = (CookieSpec)SPECS.get(id);
+        if (cookiespec == null) {
+            throw new IllegalStateException("Unsupported cookie spec '" + id + "'");
+        }
+        return cookiespec;
     } 
 
     /**
