@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.29 2002/09/26 11:40:16 jsdever Exp $
- * $Revision: 1.29 $
- * $Date: 2002/09/26 11:40:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.30 2002/09/30 19:42:13 jsdever Exp $
+ * $Revision: 1.30 $
+ * $Date: 2002/09/30 19:42:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * </blockquote>
  * </p>
  * 
- * @version $Revision: 1.29 $ $Date: 2002/09/26 11:40:16 $
+ * @version $Revision: 1.30 $ $Date: 2002/09/30 19:42:13 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
@@ -348,7 +348,7 @@ class Authenticator {
 		}
 
         if (null == cred) {
-            throw new HttpException("No credentials available for NTLM"
+            throw new HttpException("No credentials available for NTLM "
                 + "authentication.");
         } else {
 			try {
@@ -502,6 +502,94 @@ class Authenticator {
         return mapTokens;
     }
 
+    /** 
+     * Parses an authenticate header into a map of authentication challenges
+     * keyed on the lowercase authentication scheme.
+     *
+     * @param authHeader the authentication header
+     * @return a map of authentication challenges or an empty map if the
+     * <i>authHeader</i> is <tt>null</tt> or contains a <tt>null</tt> value
+     *
+     * @since 2.0
+     */
+    private static Map parseAuthenticateHeader(Header authHeader) {
+
+        log.trace("enter parseAuthenticateHeader(Header)");
+        
+        if (log.isDebugEnabled()) {
+            log.debug("Attempting to parse authenticate header: '"
+                      + authHeader + "'");
+        }
+        if (authHeader == null || authHeader.getValue() == null) {
+            return new Hashtable(0);
+        }
+
+        String authValue = authHeader.getValue().trim();
+        Map challengeMap = new Hashtable(7);
+
+        final int authValueLength = authValue.length();
+        int s = authValueLength > 0 ? 0 : -1; //start position
+        int q1 = 0; //position of quote 1
+        int q2 = 0; //position of quote 2
+        int c; //position of comma
+        int b; //position of blank
+
+        String challenge = null; //an authentication challenge
+        String scheme = null; //the scheme from the challenge
+
+        try {
+            while (s >= 0 && s < authValueLength) {
+                q1 = authValue.indexOf('"', s);
+                q2 = authValue.indexOf('"', q1+1);
+                c = authValue.indexOf(',', s);
+
+                //skip any commas in quotes
+                while (c > q1 && c < q2 && c > 0) {
+                    c = authValue.indexOf(',', c+1);
+                }
+                
+                //set c to be the end if there is no comma
+                if (c < 0) {
+                    c = authValueLength;
+                }
+
+                if (log.isDebugEnabled()) {
+                    log.debug("s=" + s + " q1=" + q1 + " q2=" + q2 + " c=" + c);
+                }
+
+                try {
+                    //pull the current challenge and advance the start
+                    challenge = authValue.substring(s, c).trim();
+                    s = c+1;
+
+                    //find the blank and parse out the scheme
+                    b = challenge.indexOf(' ');
+                    scheme = (b > 0) 
+                        ? challenge.substring(0, b).trim()
+                        : challenge;
+
+                    //store the challenge keyed on the scheme
+                    challengeMap.put(scheme.toLowerCase(), challenge);
+                    if (log.isDebugEnabled()) {
+                        log.debug(scheme.toLowerCase() + "=>" + challenge);
+                    }
+
+                } catch (StringIndexOutOfBoundsException e) {
+                    log.warn("Parsing authorization challenge'" + 
+                            challenge + "' failed", e);
+                }
+
+            }//end of while
+            
+        } catch (StringIndexOutOfBoundsException e) {
+            log.warn("Parsing authorization header value'" + 
+                    authValue + "' failed", e);
+        }
+
+        return challengeMap;
+    }
+
+
     /**
      * Add requisite authentication credentials to the given <i>method</i>
      * using the given the <i>challengeHeader</i>. Currently <b>Basic</b> and
@@ -525,10 +613,9 @@ class Authenticator {
      * @see HttpMethod#addRequestHeader
      */
     private static boolean authenticate(HttpMethod method, HttpState state, 
-                                        Header authenticateHeader, 
-                                        String respHeader)
-                                 throws HttpException, 
-                                        UnsupportedOperationException {
+            Header authenticateHeader, String respHeader)
+    throws HttpException, UnsupportedOperationException {
+
         log.trace("enter Authenticator.authenticate(HttpMethod, HttpState, "
                   + "Header, String)");
 
@@ -569,67 +656,39 @@ class Authenticator {
                     return false;
                 }
             } else { //no challenge and no default creds so do nothing
-
                 return false;
             }
         }
 
-        if (log.isDebugEnabled()) {
-            log.debug("Attempting to authenticate header: "
-                      + authenticateHeader);
-        }
+        //parse the authenticate header
+        Map challengeMap = parseAuthenticateHeader(authenticateHeader);
 
-        // XXX: Get the challenge from the header
-        String authenticateValue = authenticateHeader.getValue();
-
-        // TODO: Use regular expression pattern matching to parse the challenge
-        //FIXME: This fails if the contents of a challenge contains a ','
-        StringTokenizer challengeTok = new StringTokenizer(authenticateValue, 
-                                                           ",");
-        Map challengeMap = new Hashtable(7);
-
-        while (challengeTok.hasMoreTokens()) {
-            // Parse the authentication scheme from the challenge
-            String chall = challengeTok.nextToken();
-            StringTokenizer authTok = new StringTokenizer(chall, " ");
-            String authScheme = authTok.nextToken();
-
-
-            // Store the challenge keyed on the lower case authenticaion scheme
-            challengeMap.put(authScheme.toLowerCase(), chall);
-        }
-
+        //determine the most secure request header to add
         Header requestHeader = null;
-
-        if (challengeMap.containsKey("digest")) {
-            String challenge = (String) challengeMap.get("digest");
-            String realm = parseRealmFromChallenge(challenge);
-            requestHeader = Authenticator.digest(realm, method, state, 
-                                                 respHeader);
-        } else if (challengeMap.containsKey("ntlm")) {
+        if (challengeMap.containsKey("ntlm")) {
             String challenge = (String) challengeMap.get("ntlm");
 			requestHeader = Authenticator.ntlm(challenge, method, state, respHeader);
+        } else if (challengeMap.containsKey("digest")) {
+            String challenge = (String) challengeMap.get("digest");
+            String realm = parseRealmFromChallenge(challenge);
+            requestHeader = Authenticator.digest(realm, method, state, respHeader);
         } else if (challengeMap.containsKey("basic")) {
             String challenge = (String) challengeMap.get("basic");
             String realm = parseRealmFromChallenge(challenge);
             requestHeader = Authenticator.basic(realm, state, respHeader);
         } else if (challengeMap.size() == 0) {
             throw new HttpException("No authentication scheme found in '"
-                                    + authenticateValue);
+                    + authenticateHeader + "'");
         } else {
             throw new UnsupportedOperationException("Requested authentication "
-                                                    + "scheme "
-                                                    + challengeMap.keySet()
-                                                    + " is unsupported");
+                    + "scheme " + challengeMap.keySet() + " is unsupported");
         }
 
-        //Add the header and return the result
+        //Add the header if it has been created and return true 
         if (requestHeader != null) { // add the header
             method.addRequestHeader(requestHeader);
-
             return true;
         } else { // don't add the header
-
             return false;
         }
     }
