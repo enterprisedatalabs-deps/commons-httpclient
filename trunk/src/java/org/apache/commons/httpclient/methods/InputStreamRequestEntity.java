@@ -158,7 +158,7 @@ public class InputStreamRequestEntity implements RequestEntity {
      * @see #getContentLength()
      */
     public boolean isRepeatable() {
-        return content != null;
+        return buffer != null;
     }
 
     /* (non-Javadoc)
