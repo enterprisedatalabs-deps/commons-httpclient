@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.2 2002/08/06 15:15:32 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/08/06 15:15:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.3 2002/08/07 19:24:16 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/08/07 19:24:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,12 +63,20 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.io.IOException;
 
-/** Simple method for testing the HttpMethodBase.
+
+/** 
+ * For test-nohost testing purposes only.
+ *
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  */
 class SimpleHttpMethod extends HttpMethodBase{
 
+    static Log log = LogFactory.getLog("httpclient.test");
     Header header = null;
 
 	SimpleHttpMethod(){

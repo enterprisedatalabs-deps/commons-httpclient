@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConection.java,v 1.1 2002/08/02 11:38:12 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/08/02 11:38:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConection.java,v 1.2 2002/08/07 19:24:16 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/08/07 19:24:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,24 +63,50 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.StringReader;
+import java.util.Vector;
+
 
 /**
- * Hack HttpConnection to test the response header reading mechanism.
+ * For test-nohost testing purposes only.
+ *
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  */
 class SimpleHttpConnection extends HttpConnection {
 
+    static Log log = LogFactory.getLog("httpclient.test");
+
+    int hits = 0;
+
+    Vector headers = new Vector();
+    Vector bodies = new Vector();
 	BufferedReader headerReader = null;
 	ByteArrayInputStream bodyInputStream = null;
 
-	public SimpleHttpConnection(String headers, String body) {
+    public void addResponse(String header) {
+        addResponse(header, "");
+    }
+
+    public void addResponse(String header, String body) {
+        headers.add(header);
+        bodies.add(body);
+    }
+
+	public SimpleHttpConnection(String header, String body) {
+		this();
+        headers.add(header);
+        bodies.add(body);
+	}
+	
+	public SimpleHttpConnection() {
 		super(null, -1, "localhost", 80, false);
-		this.headerReader = new BufferedReader(new StringReader(headers));
-		bodyInputStream = new ByteArrayInputStream(body.getBytes());
 	}
 	
 	public SimpleHttpConnection(String host, int port, boolean isSecure){
@@ -88,6 +114,24 @@ class SimpleHttpConnection extends HttpConnection {
 	}
 
 	public void open() throws IOException {
+        if (headerReader != null) return;
+
+        try{
+            log.debug("hit: " + hits);
+            headerReader = new BufferedReader(
+                    new StringReader((String)headers.elementAt(hits)));
+            bodyInputStream = new ByteArrayInputStream(
+                    ((String)bodies.elementAt(hits)).getBytes());
+            hits++;
+        } catch (ArrayIndexOutOfBoundsException aiofbe) {
+            throw new IOException("SimpleHttpConnection has been opened more times " +
+                    "than it has responses.  You might need to call addResponse().");
+        }
+    }
+
+	public void close() {
+        headerReader = null;
+        bodyInputStream = null;
 	}
 
 	public void write(byte[] data) 
@@ -100,7 +144,9 @@ class SimpleHttpConnection extends HttpConnection {
 
 	public String readLine()
 	throws IOException, IllegalStateException {
-		return headerReader.readLine();
+        String str = headerReader.readLine();
+        log.debug("read: " + str);
+        return str;
 	}
 
 	public InputStream getResponseInputStream(HttpMethod method) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.44 2002/08/07 02:13:22 jsdever Exp $
- * $Revision: 1.44 $
- * $Date: 2002/08/07 02:13:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.45 2002/08/07 19:24:16 jsdever Exp $
+ * $Revision: 1.45 $
+ * $Date: 2002/08/07 19:24:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.44 $ $Date: 2002/08/07 02:13:22 $
+ * @version $Revision: 1.45 $ $Date: 2002/08/07 19:24:16 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -641,10 +641,10 @@ public abstract class HttpMethodBase implements HttpMethod {
                         break;
                 }
             } catch (HttpException httpe) {
-                log.warn("Exception thrown authenticating: " + httpe.getMessage());
+                log.warn(httpe.getMessage());
                 return true; // finished request
             } catch (UnsupportedOperationException uoe) {
-                log.warn("Exception thrown authenticating: " + uoe.getMessage());
+                log.warn(uoe.getMessage());
                 //FIXME: should this return true?
             }
 

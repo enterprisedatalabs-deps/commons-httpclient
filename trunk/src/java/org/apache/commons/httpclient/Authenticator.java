@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.23 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.23 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.24 2002/08/07 19:24:16 jsdever Exp $
+ * $Revision: 1.24 $
+ * $Date: 2002/08/07 19:24:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,6 +67,7 @@ import org.apache.commons.logging.LogFactory;
 
 import java.security.MessageDigest;
 import java.util.Hashtable;
+import java.util.StringTokenizer;
 
 /**
  * Utility methods for HTTP authorization and authentication.
@@ -93,7 +94,7 @@ import java.util.Hashtable;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.23 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.24 $ $Date: 2002/08/07 19:24:16 $
  */
 class Authenticator {
 
@@ -200,7 +201,7 @@ class Authenticator {
      * @see #digest
      * @see HttpMethod#addRequestHeader
      */
-    private static boolean authenticate(HttpMethod method, HttpState state, Header challengeHeader, String respHeader) 
+    private static boolean authenticate(HttpMethod method, HttpState state, Header authenticateHeader, String respHeader) 
     throws HttpException, UnsupportedOperationException {
 
         log.trace("enter Authenticator.authenticate(HttpMethod, HttpState, Header, String)");
@@ -219,7 +220,7 @@ class Authenticator {
         boolean preemptive = ("true".equals(preemptive_str));
 
         //if there is no challenge, attempt to use preemptive authorization
-        if (challengeHeader == null){
+        if (authenticateHeader == null){
             if (preemptive){ 
                 log.debug("Preemptively sending default basic credentials");
                 try{
@@ -234,53 +235,79 @@ class Authenticator {
                 return false;
             }
         }
-        log.debug("Attempting to authenticate challenge: " + challengeHeader);
+        log.debug("Attempting to authenticate header: " + authenticateHeader);
 
 
-        // Get the challenge from the header
-        String challenge = challengeHeader.getValue();
+        // XXX: Get the challenge from the header
+        String authenticateValue = authenticateHeader.getValue();
 
 
-        // Parse the authentication scheme from the challenge
         // TODO: Use regular expression pattern matching to parse the challenge
-        int space = challenge.indexOf(' ');
-        if(space < 0) {
-            throw new HttpException("Authentication challenge \'" + challenge + "\'does not contain an authentication scheme");
-        }
-        String authScheme = challenge.substring(0, space);
+        //FIXME: This fails if the contents of a challenge contains a ','
+        StringTokenizer challengeTok = new StringTokenizer(authenticateValue, ",");
+        Hashtable challengeMap = new Hashtable(7);
+        while(challengeTok.hasMoreTokens()){
+            
+            // Parse the authentication scheme from the challenge
+            String chall = challengeTok.nextToken();
+            StringTokenizer authTok = new StringTokenizer(chall, " ");
+            String authScheme = authTok.nextToken();
 
-        // Parse the realm from the authentication challenge
-        // FIXME: Note that this won't work if there is more than one realm within the challenge
-        if (challenge.length() < space + 1) {
-            throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
+            // Store the challenge keyed on the lower case authenticaion scheme
+            challengeMap.put(authScheme.toLowerCase(), chall);
         }
-        String realmstr = challenge.substring(space+1, challenge.length());
-        realmstr.trim();
-        if (realmstr.length() < "realm=\"\"".length()) {
-            throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
-        }
-        String realm = realmstr.substring("realm=\"".length(), realmstr.length()-1);
-        log.debug("Parsed realm \"" + realm + "\" from challenge \"" + challenge + "\".");
 
-        // Check for the authentication type, and add header if necessisary
         Header requestHeader = null;
-        if ("basic".equalsIgnoreCase(authScheme)) {  // Basic authentication
-            requestHeader = Authenticator.basic(realm, state, respHeader);
-
-        } else if ("digest".equalsIgnoreCase(authScheme)) {  // Digest authentication
+        if (challengeMap.containsKey("digest")) {
+            String challenge = (String)challengeMap.get("digest");
+            String realm = parseRealmFromChallenge(challenge);
             requestHeader = Authenticator.digest(realm, method, state, respHeader);
-
-        } else {  // unrecognized authentication
-            throw new UnsupportedOperationException("Authentication type \"" + authScheme + "\" is not recognized.");
+        } else if (challengeMap.containsKey("basic")) {
+            String challenge = (String)challengeMap.get("basic");
+            String realm = parseRealmFromChallenge(challenge);
+            requestHeader = Authenticator.basic(realm, state, respHeader);
+        } else if (challengeMap.size() == 0) {
+            throw new HttpException("No authentication scheme found in '" +
+                    authenticateValue);
+        } else {
+            throw new UnsupportedOperationException("Requested authentication scheme " +
+                    challengeMap.keySet() + " is unsupported");
         }
 
+        //Add the header and return the result
         if(requestHeader != null) {  // add the header
             method.addRequestHeader(requestHeader);
             return true;
         } else {  // don't add the header
             return false;
         } 
+
     } 
+
+
+    /** 
+     * Parse the realm from the authentication challenge
+     */
+    private static String parseRealmFromChallenge(String challenge)
+    throws HttpException {
+        // FIXME: Note that this won't work if there is more than one realm within the challenge
+        try{
+            StringTokenizer strtok = new StringTokenizer(challenge, "=");
+            String realmName = strtok.nextToken().trim();
+            String realm =  strtok.nextToken().trim();
+            int firstq = realm.indexOf('"');
+            int lastq = realm.lastIndexOf('"');
+            if (firstq+1 < lastq) {
+                realm = realm.substring(firstq+1, lastq);
+            }
+            log.debug("Parsed realm '" + realm + "' from challenge '" + challenge + "'");
+            return realm;
+        } catch (Exception ex) {
+            throw new HttpException("Failed to parse realm from challenge '" + challenge + "'");
+        }
+
+    }
+
 
 
     /**
@@ -311,7 +338,8 @@ class Authenticator {
         }
 
         if(null == cred) {
-            throw new HttpException("No credentials available for the Basic authentication realm \'" + realm + "\'");
+            throw new HttpException("No credentials available for the Basic authentication realm \'" + 
+                    realm + "\'");
         } else {
             return new Header(respHeader, Authenticator.basic(cred));
         }
@@ -370,7 +398,7 @@ class Authenticator {
         if(null == cred) {
             throw new HttpException("No credentials available for the Digest authentication realm \"" + realm + "\"/");
         } else {
-            Hashtable headers = getHTTPDigestCredentials(method);
+            Hashtable headers = getHTTPDigestCredentials(method, proxy);
             headers.put( "cnonce", "\""+createCnonce()+"\"");
             headers.put( "nc", "00000001");
             headers.put( "uri", method.getPath() );
@@ -567,31 +595,49 @@ class Authenticator {
     { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 
     /**
-     * Processes the www-authenticate HTTP header received from the server that
+     * Processes the authenticate HTTP header received from the server that
      * requires Digest authentication.
      *
-     * @param headers The HTTP headers.
-     * @return The parameters from www-authenticate header as a Hashtable
+     * @param method The HTTP method.
+     * @param proxy true if authorizing for a proxy
+     * @return The parameters from the authenticate header as a Hashtable
+     *  or empty Hashtable if there is no valid authorization.
+     *
+     * @see #processDigestToken(String,java.util.Hashtable)
+     * @see PROXY_AUTH
+     * @see WWW_AUTH
+     * @since 2.0
      */
-    private static Hashtable getHTTPDigestCredentials(HttpMethod method) {
-        log.trace("enter Authenticator.getHTTPDigestCredentials(HttpMethod)");
+    private static Hashtable getHTTPDigestCredentials(HttpMethod method, boolean proxy) {
+        log.trace("enter Authenticator.getHTTPDigestCredentials(HttpMethod, boolean)");
 
-        String authHeader = method.getResponseHeader("www-authenticate").getValue();
-        Hashtable ht = new Hashtable(15);
-        if (authHeader == null) {
-	    return ht;
-	}
-        authHeader = authHeader.substring(7).trim();
+        //Determine wether to use proxy or www header
+        String authName = proxy ? PROXY_AUTH : WWW_AUTH;
+        String authHeader = null;
+
+        //Get the authorization header value
+        try{
+            authHeader = method.getResponseHeader(authName).getValue();
+            authHeader = authHeader.substring(7).trim();
+        } catch (NullPointerException npe){
+            return new Hashtable(0);
+        }
+
+        //Hashtable of digest tokens
+        Hashtable ht = new Hashtable(17);
+
+        //parse the authenticate header
         int i = 0;
         int j = authHeader.indexOf(",");
         while(j >= 0) {
-            processDigestToken(authHeader.substring(i,j),ht);
+            processDigestToken(authHeader.substring(i,j), ht);
             i = j+1;
             j = authHeader.indexOf(",",i);
         }
 
-        if (i < authHeader.length())
-            processDigestToken(authHeader.substring(i),ht);
+        if (i < authHeader.length()) {
+            processDigestToken(authHeader.substring(i), ht);
+        }
         return ht;
     }
 

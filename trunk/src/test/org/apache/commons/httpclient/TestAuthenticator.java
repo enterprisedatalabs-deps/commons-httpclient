@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.13 2002/08/06 15:15:32 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2002/08/06 15:15:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.14 2002/08/07 19:24:16 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/08/07 19:24:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -74,7 +74,7 @@ import java.util.StringTokenizer;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.13 2002/08/06 15:15:32 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.14 2002/08/07 19:24:16 jsdever Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -183,8 +183,8 @@ public class TestAuthenticator extends TestCase {
 
     public void testBasicAuthentication() throws Exception {
         HttpState state = new HttpState();
-        state.setCredentials("realm1",new UsernamePasswordCredentials("username","password"));
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
+        state.setCredentials("realm",new UsernamePasswordCredentials("username","password"));
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm\""));
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
@@ -250,16 +250,6 @@ public class TestAuthenticator extends TestCase {
         assertTrue(! Authenticator.authenticate(method,state));
         assertTrue(null == method.getRequestHeader("Authorization"));
     }
-
-    public void testMultipleChallenge() throws Exception {
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod();
-        //set both basic and digest response headers
-        
-        assertTrue(! Authenticator.authenticate(method,state));
-    }
-
-
 
     // --------------------------------- Test Methods for Digest Authentication
 
@@ -336,7 +326,7 @@ public class TestAuthenticator extends TestCase {
         checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
     }
 
-    public void testDigestAuthenticationWithMutlipleRealms() throws Exception {
+    public void testDigestAuthenticationWithMultipleRealms() throws Exception {
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
         state.setCredentials("realm1", cred);
@@ -375,6 +365,115 @@ public class TestAuthenticator extends TestCase {
         String digest = Authenticator.createDigest(cred.getUserName(),cred.getPassword(), table);
         assertEquals(response, digest);
     }
+
+
+    // --------------------------------- Test Methods for Multiple Authentication
+
+    public void testMultipleChallengeBasic() throws Exception {
+        HttpState state = new HttpState();
+        state.setCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        HttpMethod method = new SimpleHttpMethod();
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        conn.addResponse(
+            "HTTP/1.1 401 Unauthorized\r\n" + 
+            "WWW-Authenticate: NTLM\r\n" +
+            "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                );
+        conn.addResponse( 
+            "HTTP/1.1 200 OK\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                ); 
+        method.execute(state, conn);
+        Header authHeader = method.getRequestHeader("Authorization");
+        assertNotNull(authHeader);
+
+        String authValue = authHeader.getValue();
+        assertTrue(authValue.startsWith("Basic"));
+    }
+
+
+    public void testMultipleChallengeDigest() throws Exception {
+        HttpState state = new HttpState();
+        state.setCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        HttpMethod method = new SimpleHttpMethod();
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        conn.addResponse(
+            "HTTP/1.1 401 Unauthorized\r\n" + 
+            "WWW-Authenticate: NTLM\r\n" +
+            "WWW-Authenticate: Digest realm=\"Protected\"\r\n" +
+            "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                );
+        conn.addResponse( 
+            "HTTP/1.1 200 OK\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                ); 
+        method.execute(state, conn);
+        Header authHeader = method.getRequestHeader("Authorization");
+        assertNotNull(authHeader);
+
+        String authValue = authHeader.getValue();
+        assertTrue(authValue.startsWith("Digest"));
+    }
+
+
+    public void testMultipleProxyChallengeBasic() throws Exception {
+        HttpState state = new HttpState();
+        state.setProxyCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        HttpMethod method = new SimpleHttpMethod();
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        conn.addResponse(
+            "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
+            "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
+            "Proxy-Authenticate: NTLM\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                );
+        conn.addResponse( 
+            "HTTP/1.1 200 OK\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                ); 
+        method.execute(state, conn);
+        Header authHeader = method.getRequestHeader("Proxy-Authorization");
+        assertNotNull(authHeader);
+
+        String authValue = authHeader.getValue();
+        assertTrue(authValue.startsWith("Basic"));
+    }
+
+
+    public void testMultipleProxyChallengeDigest() throws Exception {
+        HttpState state = new HttpState();
+        state.setProxyCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        HttpMethod method = new SimpleHttpMethod();
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        conn.addResponse(
+            "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
+            "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
+            "Proxy-Authenticate: Digest realm=\"Protected\"\r\n" +
+            "Proxy-Authenticate: NTLM\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                );
+        conn.addResponse( 
+            "HTTP/1.1 200 OK\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                ); 
+        method.execute(state, conn);
+        Header authHeader = method.getRequestHeader("Proxy-Authorization");
+        assertNotNull(authHeader);
+
+        String authValue = authHeader.getValue();
+        assertTrue(authValue.startsWith("Digest"));
+    }
+
 
 
 }
