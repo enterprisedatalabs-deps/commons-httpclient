@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.7 2001/08/16 23:55:47 rwaldhoff Exp $
- * $Revision: 1.3.2.7 $
- * $Date: 2001/08/16 23:55:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.8 2001/08/24 00:25:29 rwaldhoff Exp $
+ * $Revision: 1.3.2.8 $
+ * $Date: 2001/08/24 00:25:29 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -14,11 +14,11 @@ package org.apache.commons.httpclient.methods;
 
 import java.io.*;
 import java.util.*;
-import java.net.URLEncoder;
 import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.URIUtil;
 import java.util.Iterator;
 import java.util.HashMap;
 import java.util.List;
@@ -242,19 +242,19 @@ public class PostMethod extends GetMethod {
                     Iterator valit = list.iterator();
                     while(valit.hasNext()) {
                         if(sb.length() > 0) { sb.append("&"); }
-                        sb.append(URLEncoder.encode(name));
+                        sb.append(URIUtil.encode(name,URIUtil.queryStringValueSafe(),true));
                         Object val2 = valit.next();
                         if(null != val2) {
                             sb.append("=");
-                            sb.append(URLEncoder.encode(String.valueOf(val2)));
+                            sb.append(URIUtil.encode(String.valueOf(val2),URIUtil.queryStringValueSafe(),true));
                         }
                     }
                 } else {
                     if(sb.length() > 0) { sb.append("&"); }
-                    sb.append(URLEncoder.encode(name));
+                    sb.append(URIUtil.encode(name,URIUtil.queryStringValueSafe()));
                     if(null != value) {
                         sb.append("=");
-                        sb.append(URLEncoder.encode(String.valueOf(value)));
+                        sb.append(URIUtil.encode(String.valueOf(value),URIUtil.queryStringValueSafe(),true));
                     }
                 }
             }

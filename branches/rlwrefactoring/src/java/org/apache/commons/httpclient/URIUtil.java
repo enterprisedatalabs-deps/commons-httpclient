@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.1.2.1 2001/08/23 21:45:33 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/23 21:45:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.1.2.2 2001/08/24 00:25:29 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/24 00:25:29 $
  *
  * ====================================================================
  *
@@ -83,7 +83,7 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.1.2.1 $ $Date: 2001/08/23 21:45:33 $
+ * @version $Revision: 1.1.2.2 $ $Date: 2001/08/24 00:25:29 $
  */
 
 public class URIUtil {
@@ -527,6 +527,10 @@ public class URIUtil {
         return pathSafe;
     }
 
+    public static final BitSet queryStringValueSafe() {
+        return queryStringValueSafe;
+    }
+
     // ------------------------------------------------------ Private Constants
 
     /**
@@ -646,12 +650,26 @@ public class URIUtil {
         unwise.set('`');
     }
 
+    private static final BitSet pathReserved = new BitSet(256);
+    /** Static initializer for {@link #pathReserved}. */
+    static {
+        pathReserved.set('/');
+        pathReserved.set(';');
+        pathReserved.set('=');
+        pathReserved.set('?');
+    }
+
     // ------------------------------ "Safe" Character Sets : Private Constants
 
     private static final BitSet pathSafe = new BitSet(256);
     static {
         pathSafe.or(unreserved);
-        pathSafe.set('/');
+        pathSafe.or(pathReserved);
+    }
+
+    private static final BitSet queryStringValueSafe = new BitSet(256);
+    static {
+        queryStringValueSafe.or(unreserved);
     }
 
     // -------------------------------------------------------- Private Methods

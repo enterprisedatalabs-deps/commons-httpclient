@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.3 2001/08/20 17:21:19 rwaldhoff Exp $
- * $Revision: 1.3.2.3 $
- * $Date: 2001/08/20 17:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.4 2001/08/24 00:25:29 rwaldhoff Exp $
+ * $Revision: 1.3.2.4 $
+ * $Date: 2001/08/24 00:25:29 $
  *
  * ====================================================================
  *
@@ -73,9 +73,9 @@ import java.util.Date;
  * Session state.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @version $Revision: 1.3.2.4 $
  */
 public class State {
-
 
     // ----------------------------------------------------- Instance Variables
 
@@ -86,27 +86,7 @@ public class State {
       */
     protected Vector cookies = new Vector();
 
-
-    /**
-     * URL encoding switch.
-     */
-    protected boolean encodeURLs = true;
-
-
-    /**
-     * URL encoding charset.
-     */
-    protected String URLEncodingCharset = "UTF8";
-
-
-    /**
-     * URL decoding charset.
-     */
-    protected String URLDecodingCharset = "UTF8";
-
-
     // ------------------------------------------------------------- Properties
-
 
     /**
      * Add a cookie.
@@ -131,7 +111,6 @@ public class State {
 
     }
 
-
     /**
      * Add a number of cookies
      * If the cookie has already expired, deletes the
@@ -145,34 +124,9 @@ public class State {
         }
     }
 
-
     // FIXME: this breaks encapsulation on the cookie vector
     public Vector getCookies() {
         return cookies;
-    }
-
-
-    /**
-     * Set the URL encoding flag.
-     */
-    public void setEncodeURLs(boolean encodeURLs) {
-        this.encodeURLs = encodeURLs;
-    }
-
-
-    /**
-     * Set URL encoding charset.
-     */
-    public void setURLEncodingCharset(String URLEncodingCharset) {
-        this.URLEncodingCharset = URLEncodingCharset;
-    }
-
-
-    /**
-     * Set URL decoding charset.
-     */
-    public void setURLDecodingCharset(String URLDecodingCharset) {
-        this.URLDecodingCharset = URLDecodingCharset;
     }
 
     /**
@@ -209,28 +163,6 @@ public class State {
      */
     public Credentials getDefaultCredentials() {
         return this.getCredentials(null);
-    }
-
-    // --------------------------------------------------------- Public Methods
-
-
-    /**
-     * URL encode.
-     */
-    public String URLEncode(String url) {
-        if (encodeURLs) {
-            return URLUtil.URLEncode(url, URLEncodingCharset);
-        } else {
-            return url;
-        }
-    }
-
-
-    /**
-     * URL decode.
-     */
-    public String URLDecode(String url) {
-        return URLUtil.URLDecode(url, URLDecodingCharset);
     }
 
 
