@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36 2003/07/01 01:12:29 mbecke Exp $
- * $Revision: 1.36 $
- * $Date: 2003/07/01 01:12:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36.2.1 2003/07/11 21:52:07 mbecke Exp $
+ * $Revision: 1.36.2.1 $
+ * $Date: 2003/07/11 21:52:07 $
  *
  * ====================================================================
  *
@@ -72,8 +72,6 @@ import java.util.Locale;
 import java.util.BitSet;
 import java.util.Hashtable;
 import java.net.URL;
-import java.security.AccessController;
-import sun.security.action.GetPropertyAction;
 
 /**
  * The interface for the URI(Uniform Resource Identifiers) version of RFC 2396.
@@ -146,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.36 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.36.2.1 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -617,9 +615,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             defaultDocumentCharset = defaultDocumentCharsetByLocale;
         }
         // in order to support platform encoding
-        defaultDocumentCharsetByPlatform =
-            (String) AccessController.doPrivileged(
-                new GetPropertyAction("file.encoding"));
+        defaultDocumentCharsetByPlatform = System.getProperty("file.encoding");
         if (defaultDocumentCharset == null) {
             // set the default document charset
             defaultDocumentCharset = defaultDocumentCharsetByPlatform;
