@@ -6,12 +6,12 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.15 2003/02/25 02:10:17 jsdever Exp $</revision>
+    <revision>$Id: news.xml,v 1.16 2003/02/28 01:33:42 jsdever Exp $</revision>
   </properties>
 
   <body>
 
-    <section name="25 January 2003 - HttpClient 2.0 Alpha 3 released">
+    <section name="25 February 2003 - HttpClient 2.0 Alpha 3 released">
       <p>This is an intermediate alpha release.  The build process used in
         the previous Alpha 2 changed from generating 4 build artifacts to
         a single distribution.  This one zip contains everything: all 

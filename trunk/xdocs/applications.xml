@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.9 2003/02/09 16:17:34 jsdever Exp $</revision>
+    <revision>$Id: applications.xml,v 1.10 2003/02/28 01:33:42 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -28,9 +28,9 @@
 
         <dt><a href="http://jakarta.apache.org/commons/latka/">Jakarta Commons Latka</a></dt>
         <dd>
-          Latka is a functional (end-to-end) testing tool. It is implemented in Java, and uses an XML syntax 
-          to define a series of HTTP (or HTTPS) requests and a set of validations used to verify that the 
-          request was processed correctly.
+          Latka is a functional (end-to-end) testing tool. It is implemented in Java, 
+          and uses an XML syntax to define a series of HTTP (or HTTPS) requests and a 
+          set of validations used to verify that the request was processed correctly.
         </dd>
 
         <dt><a href="http://www.nortelnetworks.com/">Nortel Networks</a></dt>
@@ -69,15 +69,31 @@
         
         <dt><a href="http://www.designacourse.com/">MindIQ's Design-a-Course</a></dt>
         <dd>
-          Design-a-Course, a quick, easy, and inexpensive e-learning software tool allows novice users to 
-          create sophisticated web-based training (WBT) courses within minutes.
+          Design-a-Course, a quick, easy, and inexpensive e-learning software tool allows 
+          novice users to create sophisticated web-based training (WBT) courses within minutes.
         </dd>
-        
+
         <dt><a href="http://www.contactoffice.com/">ContactOffice</a></dt>
         <dd>
-            ContactOffice is a complete groupware solution ('Virtual office') combining mail, 
-            calendar, storage, contacts, and more.  HttpClient is used for back-end tasks
-            such as inter-server communication and SMS transmission.
+          ContactOffice is a complete groupware solution ('Virtual office') combining mail, 
+          calendar, storage, contacts, and more.  HttpClient is used for back-end tasks
+          such as inter-server communication and SMS transmission.
+        </dd>
+        
+        <dt><a href="http://www.newknow.com/">Newknow</a></dt>
+        <dd>
+          Newknow is a Knowledge Management Suite based on Artificial Intelligence, 
+          Collaboration and Document Management and we use Commons HttpClient as part 
+          of our Knowledge Spider.  This Spider retrieves all the information gathered 
+          by the Agents and the corporative sources on the network.
+        </dd>
+
+        <dt><a href="http://www.xam.de/dev/de4d2c/">de4d2c</a></dt>
+        <dd>
+          de4d2c - development environment 4 documents 2 content -
+          is an in-browser web page wrapper develeopment system that returns
+          it's extraction result as XML using XSLT generated from intuitive user input.
+          Commons HttpClient is used as the robust base of the whole system.
         </dd>
 
       </dl>
