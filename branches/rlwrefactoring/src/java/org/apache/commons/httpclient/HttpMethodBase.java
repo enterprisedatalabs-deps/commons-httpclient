@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.12 2001/08/14 18:01:48 rwaldhoff Exp $
- * $Revision: 1.10.2.12 $
- * $Date: 2001/08/14 18:01:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.13 2001/08/14 20:22:29 rwaldhoff Exp $
+ * $Revision: 1.10.2.13 $
+ * $Date: 2001/08/14 20:22:29 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -25,6 +25,8 @@ import java.net.URLEncoder;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.net.URL;
+import java.net.MalformedURLException;
 
 import org.apache.commons.httpclient.log.*;
 
@@ -65,7 +67,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.12 2001/08/14 18:01:48 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.13 2001/08/14 20:22:29 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -276,6 +278,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
+     * Get my query string.
+     */
+    public String getQueryString() {
+        return queryString;
+    }
+
+    /**
      * Return an iterator over my headers.
      */
     public Iterator getRequestHeaders() {
@@ -365,8 +374,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         Set realms = new HashSet();
 
         for(;;) {
-            // for now, just track path
-            visited.add(getPath());
+            // for now, just track path and qstring
+            visited.add(getPath() + queryString);
 
             log.debug("HttpMethodBase.execute(): looping.");
 
@@ -463,32 +472,60 @@ public abstract class HttpMethodBase implements HttpMethod {
 
                     Header location = getResponseHeader("location");
                     if(location != null) {
-                        String absolutePath = location.getValue();
-                        if(absolutePath.startsWith("http://")) {
+                        URL url = null;
+                        try {
+                            url = new URL(location.getValue());
+                        } catch(MalformedURLException e) {
+                            log.error("Exception while parsing location header \"" + location + "\"",e);
+                            throw new HttpException(e.toString());
+                        }
+                        if("http".equalsIgnoreCase(url.getProtocol())) {
                             if(connection.isSecure()) {
+                                log.warn("Server is attempting to redirect an HTTPS request to an HTTP one.");
                                 throw new HttpException("Server is attempting to redirect an HTTPS request to an HTTP one.");
                             }
-                            absolutePath = absolutePath.substring(7);
-                        } else if(absolutePath.startsWith("https://")) {
-                            absolutePath = absolutePath.substring(8);
+                        } else if("https".equalsIgnoreCase(url.getProtocol())) {
+                            if(!connection.isSecure()) {
+                                log.warn("Server is attempting to convert an HTTP request to an HTTP one, which is currently not supported. Returning " + statusCode + ".");
+                                break;
+                            }
                         }
-                        // skip over hostname/port
-                        // (should actually confirm host/port are the same if that's the intention)
-                        int slash = absolutePath.indexOf('/');
-                        if (slash != -1) {
-                            absolutePath = absolutePath.substring(slash);
+                        if(!connection.getHost().equalsIgnoreCase(url.getHost())) {
+                            log.warn("Server is attempting to redirect a different host, which is currently not supported. Returning " + statusCode + ".");
+                            break;
                         }
-                        if (absolutePath.equals("")) {
+                        if(url.getPort() == -1) {
+                            if(connection.isSecure()) {
+                                if(connection.getPort() != 443) {
+                                    log.warn("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
+                                    break;
+                                }
+                            } else {
+                                if(connection.getPort() != 80) {
+                                    log.warn("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
+                                    break;
+                                }
+                            }
+                        } else if(connection.getPort() != url.getPort()) {
+                            log.warn("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
+                            break;
+                        }
+                        String absolutePath = url.getPath();
+                        if(null == absolutePath) {
                             absolutePath = "/";
                         }
-                        if(log.isDebugEnabled()) {
-                            log.debug("Changing path from \"" + getPath() + "\" to \"" + absolutePath + "\" in response to " + statusCode + " response.");
-                        }
+                        String qs = url.getQuery();
+
                         // if we haven't already, let's try it again with the new path
-                        if(visited.contains(absolutePath)) {
+                        if(visited.contains(absolutePath + queryString)) {
                             throw new HttpException("Redirect going into a loop, visited \"" + absolutePath + "\" already.");
                         } else {
+                            if(log.isDebugEnabled()) {
+                                log.debug("Changing path from \"" + getPath() + "\" to \"" + absolutePath + "\" in response to " + statusCode + " response.");
+                                log.debug("Changing query string from \"" + getQueryString() + "\" to \"" + qs + "\" in response to " + statusCode + " response.");
+                            }
                             setPath(absolutePath);
+                            setQueryString(qs);
                             continue;
                         }
                     } else {
