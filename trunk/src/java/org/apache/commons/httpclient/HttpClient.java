@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.5 2001/05/02 21:30:48 morgand Exp $
- * $Revision: 1.5 $
- * $Date: 2001/05/02 21:30:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.6 2001/05/03 09:43:57 jericho Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/05/03 09:43:57 $
  *
  * ====================================================================
  *
@@ -668,8 +668,10 @@ public class HttpClient {
 
             // Connection is probably half closed
             // Closing the connection and trying again
-            if (socket != null)
+            if (socket != null) {
                 socket.close();
+                socket = null;
+            }
             
             if (debug > 0)
                 System.out.println("Reopen connection after IOException: Host:"
