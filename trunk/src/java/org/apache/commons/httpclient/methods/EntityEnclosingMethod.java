@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.17 2003/05/15 18:06:02 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/05/15 18:06:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.18 2003/06/19 07:54:33 oglueck Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/06/19 07:54:33 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -375,6 +375,13 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
     /**
      * Sets the request body to be the specified string.
+     * The string will be submitted, using the encoding
+     * specified in the Content-Type request header.<br>
+     * Example: <code>setRequestHeader("Content-type", "text/xml; charset=UTF-8");</code><br>
+     * Would use the UTF-8 encoding.
+     * If no charset is specified, the 
+     * {@link org.apache.commons.httpclient.HttpConstants#DEFAULT_CONTENT_CHARSET default}
+     * content encoding is used (ISO-8859-1).
      *
      * @param body Request body content as a string
      */
