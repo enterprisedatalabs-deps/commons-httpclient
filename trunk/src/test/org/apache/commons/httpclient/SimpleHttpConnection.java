@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.6 2003/01/23 22:48:22 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/23 22:48:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.7 2003/01/25 12:52:07 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/25 12:52:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,6 +63,7 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -109,11 +110,15 @@ class SimpleHttpConnection extends HttpConnection {
     }
 
     public SimpleHttpConnection() {
-        super(null, -1, "localhost", 80, false);
+        super(null, -1, "localhost", 80, Protocol.getProtocol("http"));
     }
 
-    public SimpleHttpConnection(String host, int port, boolean isSecure){
-        super(host, port, isSecure);
+    public SimpleHttpConnection(String host, int port){
+        super(host, port, Protocol.getProtocol("http"));
+    }
+
+    public SimpleHttpConnection(String host, int port, String schema){
+        super(host, port, Protocol.getProtocol(schema));
     }
 
     public void assertOpen() throws IllegalStateException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.3 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.4 2003/01/25 12:52:07 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/25 12:52:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import org.apache.commons.httpclient.methods.*;
 
 /**
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class TestMethodsRedirectNoHost extends TestCase {
 
@@ -218,7 +218,7 @@ public class TestMethodsRedirectNoHost extends TestCase {
     }
 
     public void testRedirectDifferentHost() throws Exception {
-        conn = new SimpleHttpConnection("oldhost", 80, false);
+        conn = new SimpleHttpConnection("oldhost", 80);
         addRedirectResponse("http://newhost/newfile");
         addOkResponse();
         conn.open();
@@ -232,7 +232,7 @@ public class TestMethodsRedirectNoHost extends TestCase {
     }
 
     public void testRedirectDifferentPort() throws Exception {
-        conn = new SimpleHttpConnection("oldhost", 80, false);
+        conn = new SimpleHttpConnection("oldhost", 80);
         addRedirectResponse("http://oldhost:8080/newfile");
         addOkResponse();
         conn.open();
@@ -247,7 +247,7 @@ public class TestMethodsRedirectNoHost extends TestCase {
 
 
     public void testRedirectDifferentProtocol() throws Exception {
-        conn = new SimpleHttpConnection("oldhost", 80, false);
+        conn = new SimpleHttpConnection("oldhost", 80);
         addRedirectResponse("https://oldhost:80/newfile");
         addOkResponse();
         conn.open();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.4 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.5 2003/01/25 12:52:07 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/25 12:52:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import junit.framework.TestSuite;
  * Tests for reading response headers.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestRequestHeaders.java,v 1.4 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestRequestHeaders.java,v 1.5 2003/01/25 12:52:07 olegk Exp $
  */
 public class TestRequestHeaders extends TestCase {
 
@@ -107,31 +107,31 @@ public class TestRequestHeaders extends TestCase {
     }
 
     public void testNullHeader() throws Exception {
-       conn = new SimpleHttpConnection("some.host.name", 80, false);
+       conn = new SimpleHttpConnection("some.host.name", 80, "http");
        assertEquals(null, method.getRequestHeader(null));
        assertEquals(null, method.getRequestHeader("bogus"));
     }
 
     public void testHostHeaderPortHTTP80() throws Exception {
-       conn = new SimpleHttpConnection("some.host.name", 80, false);
+       conn = new SimpleHttpConnection("some.host.name", 80, "http");
        method.addRequestHeaders(state, conn);
        assertEquals("Host: some.host.name", method.getRequestHeader("Host").toString().trim());
     }
 
     public void testHostHeaderPortHTTP81() throws Exception {
-       conn = new SimpleHttpConnection("some.host.name", 81, false);
+       conn = new SimpleHttpConnection("some.host.name", 81, "http");
        method.addRequestHeaders(state, conn);
        assertEquals("Host: some.host.name:81", method.getRequestHeader("Host").toString().trim());
     }
 
     public void testHostHeaderPortHTTPS443() throws Exception {
-       conn = new SimpleHttpConnection("some.host.name", 443, true);
+       conn = new SimpleHttpConnection("some.host.name", 443, "https");
        method.addRequestHeaders(state, conn);
        assertEquals("Host: some.host.name", method.getRequestHeader("Host").toString().trim());
     }
 
     public void testHostHeaderPortHTTPS444() throws Exception {
-       conn = new SimpleHttpConnection("some.host.name", 444, true);
+       conn = new SimpleHttpConnection("some.host.name", 444, "https");
        method.addRequestHeaders(state, conn);
        assertEquals("Host: some.host.name:444", method.getRequestHeader("Host").toString().trim());
     }
