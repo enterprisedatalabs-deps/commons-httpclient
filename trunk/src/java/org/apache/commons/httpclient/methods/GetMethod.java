@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.22 2003/01/28 22:25:25 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2003/01/28 22:25:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.23 2003/02/02 04:30:13 jsdever Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/02/02 04:30:13 $
  *
  * ====================================================================
  *
@@ -79,41 +79,87 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * GET Method. Implements an HTTP GET request.
- * 
+ * Implements the HTTP GET specification.
+ * <p>
+ * The HTTP GET method is defined in section 8.1 of
+ * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
+ * <blockquote>
+ * The GET method means retrieve whatever information (in the form of an
+ * entity) is identified by the Request-URI. If the Request-URI refers
+ * to a data-producing process, it is the produced data which shall be
+ * returned as the entity in the response and not the source text of the
+ * process, unless that text happens to be the output of the process.
+ * </blockquote>
+ * </p>
+ * <p>
+ * GetMethods will follow redirect requests from the http server by default.
+ * This behavour can be disabled by calling setFollowRedirects(false).</p>
+ * <p>
+ * The useDisk methods have been deprecated.  Disk I/O is the responsibility
+ * of the client.  If you need to write a response body to a file, you
+ * can use the following as an example:
+ * <pre>
+ *     out = new FileOutputStream(myFile);
+ *     InputStream in = getResponseBodyAsStream();
+ *     byte[] buffer = new byte[10000];
+ *     int len ;
+ *     while ((len = in.read(buffer)) > 0) {
+ *        out.write(buffer, 0, len);
+ *     }
+ *     in.close();
+ *     out.close();
+ * </pre>
+ * </p>
+ *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
  * @author Sean C. Sullivan
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * 
+ * @version $Revision: 1.23 $
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
-    //~ Static variables/initializers ··········································
 
     // -------------------------------------------------------------- Constants
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(GetMethod.class);
 
-    /** Temporary directory. */
+    /** 
+     * Temporary directory.
+     * @deprecated the client is responsible for disk I/O
+     */
     private static final String TEMP_DIR = "temp/";
 
 
     // ----------------------------------------------------- Instance Variables
 
-    /** File which contains the buffered data. */
+    /** 
+     * File which contains the buffered data.
+     * @deprecated the client is responsible for disk I/O
+     */
     private File fileData;
 
-    /** Temporary directory to use. */
+    /** 
+     * Temporary directory to use.
+     * @deprecated the client is responsible for disk I/O
+     */
     private String tempDir = TEMP_DIR;
 
-    /** Temporary file to use. */
+    /** 
+     * Temporary file to use.
+     * @deprecated the client is responsible for disk I/O
+     */
     private String tempFile = null;
 
-    /** By default, the get method will buffer read data to the memory. */
+    /** 
+     * By default, the get method will buffer read data to the memory.
+     * @deprecated the client is responsible for disk I/O
+     */
     private boolean useDisk = false;
 
-    //~ Constructors ···························································
 
     // ----------------------------------------------------------- Constructors
 
@@ -145,6 +191,7 @@ public class GetMethod extends HttpMethodBase {
      * @param path the path to request
      * @param tempDir the directory in which to store temporary files
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public GetMethod(String path, String tempDir) {
@@ -162,6 +209,7 @@ public class GetMethod extends HttpMethodBase {
      * @param tempDir the directory in which to store temporary files
      * @param tempFile the file (under tempDir) to buffer contents to
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public GetMethod(String path, String tempDir, String tempFile) {
@@ -179,6 +227,7 @@ public class GetMethod extends HttpMethodBase {
      * @param path the path to request
      * @param fileData the file to buffer contents to
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public GetMethod(String path, File fileData) {
@@ -196,6 +245,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @param fileData the file to buffer data to
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public void setFileData(File fileData) {
@@ -208,6 +258,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @return the file being used for buffering data
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public File getFileData() {
@@ -265,6 +316,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @param tempDir New value of tempDir
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public void setTempDir(String tempDir) {
@@ -278,6 +330,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @return the current temporary directory
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public String getTempDir() {
@@ -289,6 +342,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @param tempFile New value of tempFile
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public void setTempFile(String tempFile) {
@@ -301,6 +355,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @return the current temporary file
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public String getTempFile() {
@@ -315,6 +370,7 @@ public class GetMethod extends HttpMethodBase {
      * @param useDisk If true the entire response will be buffered in a
      *        temporary file.
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public void setUseDisk(boolean useDisk) {
@@ -327,6 +383,7 @@ public class GetMethod extends HttpMethodBase {
      * 
      * @return true if the response will be buffered
      * 
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public boolean getUseDisk() {
@@ -365,7 +422,6 @@ public class GetMethod extends HttpMethodBase {
 
         super.readResponseBody(state, conn);
 
-        
         OutputStream out = null;
         if (useDisk) {
             out = new FileOutputStream(createTempFile());
@@ -385,6 +441,8 @@ public class GetMethod extends HttpMethodBase {
      * Returns the file buffer, creating it if necessary. The created file is
      * deleted when the VM exits.
      * @return Temporary file to hold the data buffer.
+     *
+     * @deprecated the client is responsible for disk I/O
      */
     private File createTempFile() {
         if (fileData == null) {

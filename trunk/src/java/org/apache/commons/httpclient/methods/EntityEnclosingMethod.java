@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.4 2003/02/02 00:00:23 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/02/02 00:00:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.5 2003/02/02 04:30:13 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/02/02 04:30:13 $
  *
  * ====================================================================
  *
@@ -87,8 +87,10 @@ import org.apache.commons.logging.LogFactory;
  * that can enclose an entity within requests 
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * 
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ *
  * @since 2.0beta1
+ * @version $Revision: 1.5 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -156,6 +158,7 @@ public abstract class EntityEnclosingMethod extends GetMethod {
      * @param uri either an absolute or relative URI
      * @param tempDir directory to store temp files in
      *
+     * @deprecated the client is responsible for disk I/O
      * @since 2.0
      */
     public EntityEnclosingMethod(String uri, String tempDir) {
@@ -170,6 +173,7 @@ public abstract class EntityEnclosingMethod extends GetMethod {
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
      *
+     * @deprecated the client is responsible for disk I/O
      * @since 2.0
      */
     public EntityEnclosingMethod(String uri, String tempDir, String tempFile) {
@@ -358,8 +362,8 @@ public abstract class EntityEnclosingMethod extends GetMethod {
 
         super.addRequestHeaders(state, conn);
         // Send expectation header, provided there's something to be sent
-        if (isHttp11() && getUseExpectHeader() && 
-          ((this.requestBodyStream != null) || this.buffer != null)) {
+        if (isHttp11() && getUseExpectHeader() && ((this.requestBodyStream != null) 
+                    || this.buffer != null)) {
             if (getRequestHeader("Expect") == null) {
                 setRequestHeader("Expect", "100-continue");
             }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.22 2003/02/01 06:46:10 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2003/02/01 06:46:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.23 2003/02/02 04:30:13 jsdever Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/02/02 04:30:13 $
  *
  * ====================================================================
  *
@@ -64,19 +64,29 @@
 package org.apache.commons.httpclient.methods;
 
 /**
- * PUT Method.
- *
+ * Implements the HTTP PUT specification.
+ * <p>
+ * The HTTP PUT method is defined in section 9.6 of 
+ * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
+ * <blockquote>
+ * The PUT method requests that the enclosed entity be stored under the
+ * supplied Request-URI. If the Request-URI refers to an already
+ * existing resource, the enclosed entity SHOULD be considered as a
+ * modified version of the one residing on the origin server. 
+ * </blockquote>
+ * </p>
+ * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
+ * @version $Revision: 1.23 $
  * @since 1.0
  */
 public class PutMethod extends EntityEnclosingMethod {
 
-
     // ----------------------------------------------------------- Constructors
-
 
     /**
      * No-arg constructor.

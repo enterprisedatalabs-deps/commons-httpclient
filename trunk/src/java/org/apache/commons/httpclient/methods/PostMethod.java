@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.36 2003/02/01 06:46:10 jsdever Exp $
- * $Revision: 1.36 $
- * $Date: 2003/02/01 06:46:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.37 2003/02/02 04:30:13 jsdever Exp $
+ * $Revision: 1.37 $
+ * $Date: 2003/02/02 04:30:13 $
  *
  * ====================================================================
  *
@@ -78,32 +78,25 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * POST Method. This class encapsulates the HTTP POST specification.  According
- * to <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
+ * Implements the HTTP POST specification.
+ * <p>
+ * The HTTP POST method is defined in section 8.3 of
+ * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
  * <blockquote>
  * The POST method is used to request that the origin server accept the entity
  * enclosed in the request as a new subordinate of the resource identified by
  * the Request-URI in the Request-Line. POST is designed to allow a uniform
  * method to cover the following functions:
- *
  * <ul>
- * <li>
- * Annotation of existing resources;
- * </li>
- * <li>
- * Posting a message to a bulletin board, newsgroup, mailing list, or similar
- * group of articles;
- * </li>
- * <li>
- * Providing a block of data, such as the result of submitting a form, to a
- * data-handling process;
- * </li>
- * <li>
- * Extending a database through an append operation.
- * </li>
+ *   <li>Annotation of existing resources</li>
+ *   <li>Posting a message to a bulletin board, newsgroup, mailing list, or 
+ *     similar group of articles</li>
+ *   <li>Providing a block of data, such as the result of submitting a form,
+ *     to a data-handling process</li>
+ *   <li>Extending a database through an append operation</li>
  * </ul>
- *
  * </blockquote>
+ * </p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
@@ -111,6 +104,8 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ *
+ * @version $Revision: 1.37 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -167,6 +162,7 @@ public class PostMethod extends EntityEnclosingMethod {
      * @param uri either an absolute or relative URI
      * @param tempDir directory to store temp files in
      *
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public PostMethod(String uri, String tempDir) {
@@ -180,6 +176,7 @@ public class PostMethod extends EntityEnclosingMethod {
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
      *
+     * @deprecated the client is responsible for disk I/O
      * @since 1.0
      */
     public PostMethod(String uri, String tempDir, String tempFile) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.10 2003/01/28 22:25:24 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 22:25:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.11 2003/02/02 04:30:13 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/02/02 04:30:13 $
  *
  * ====================================================================
  *
@@ -67,12 +67,22 @@ import org.apache.commons.httpclient.HttpMethodBase;
 
 
 /**
- * DELETE Method.
- * Implements an HTTP DELETE request.
+ * Implements the HTTP DELETE specification.
+ * <p>
+ * The HTTP DELETE method is defined in section 9.7 of 
+ * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
+ * <blockquote>
+ * The DELETE method requests that the origin server delete the resource
+ * identified by the Request-URI. This method MAY be overridden by human
+ * intervention (or other means) on the origin server.
+ * </blockquote>
+ * </p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:bcholmes@apache.org">B.C. Holmes</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
+ * @version $Revision: 1.11 $
  * @since 1.0
  */
 public class DeleteMethod

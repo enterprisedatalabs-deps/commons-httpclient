@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.107 2003/02/01 20:40:02 jsdever Exp $
- * $Revision: 1.107 $
- * $Date: 2003/02/01 20:40:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.108 2003/02/02 04:30:13 jsdever Exp $
+ * $Revision: 1.108 $
+ * $Date: 2003/02/02 04:30:13 $
  *
  * ====================================================================
  *
@@ -83,74 +83,46 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
+ * An abstract base implementation of HttpMethod.
  * <p>
- * An abstract base implementation of {@link HttpMethod}.
- * </p>
- *
- * <p>
- * At minimum, subclasses will need to override
- * </p>
- *
- * <dl>
- * <dt>
- * {@link #getName}
- * </dt>
- * <dd>
- * to return the approriate name for this method
- * </dd>
- * </dl>
+ * At minimum, subclasses will need to override:
+ * <ul>
+ *   <li>{@link #getName} to return the approriate name for this method
+ *   </li>
+ * </ul>
  *
  * <p>
  * When a method's request may contain a body, subclasses will typically want
  * to override:
+ * <ul>
+ *   <li>{@link #getRequestContentLength} to indicate the length (in bytes)
+ *     of that body</li>
+ *   <li>{@link #writeRequestBody writeRequestBody(HttpState,HttpConnection)}
+ *     to write the body</li>
+ * </ul>
  * </p>
- *
- * <dl>
- * <dt>
- * {@link #getRequestContentLength}
- * </dt>
- * <dd>
- * to indicate the length (in bytes) of that body
- * </dd>
- * <dt>
- * {@link #writeRequestBody writeRequestBody(HttpState,HttpConnection)}
- * </dt>
- * <dd>
- * to write the body
- * </dd>
- * </dl>
  *
  * <p>
  * When a method requires additional request headers, subclasses will typically
  * want to override:
+ * <ul>
+ *   <li>{@link #addRequestHeaders addRequestHeaders(HttpState,HttpConnection)}
+ *      to write those headers
+ *   </li>
+ * </ul>
  * </p>
- *
- * <dl>
- * <dt>
- * {@link #addRequestHeaders addRequestHeaders(HttpState,HttpConnection)}
- * </dt>
- * <dd>
- * to write those headers
- * </dd>
- * </dl>
  *
  * <p>
  * When a method expects specific response headers, subclasses may want to
  * override:
+ * <ul>
+ *   <li>{@link #processResponseHeaders processResponseHeaders(HttpState,HttpConnection)}
+ *     to handle those headers
+ *   </li>
+ * </ul>
  * </p>
  *
- * <dl>
- * <dt>
- * {@link #processResponseHeaders
- * processResponseHeaders(HttpState,HttpConnection)}
- * </dt>
- * <dd>
- * to handle those headers
- * </dd>
- * </dl>
  *
- *
- * @version $Revision: 1.107 $ $Date: 2003/02/01 20:40:02 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -162,6 +134,8 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ *
+ * @version $Revision: 1.108 $ $Date: 2003/02/02 04:30:13 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -169,6 +143,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** Maximum number of redirects and authentications that will be followed */
     private static final int MAX_FORWARDS = 100;
+
     // -------------------------------------------------------------- Constants
 
     /** Log object for this class. */
@@ -696,9 +671,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * <b>Note:</b> The string conversion done on the data is done with the
      * default character encoding.  The use of this method may be non-portable.
+     * To ensure portability, you can use {@link #getResponseBody()} to get
+     * the body as an array of bytes and then do your own character encoding.
      *
-     * @return my response body, if any, as a {@link String}. Otherwise return
-     *         <tt>null</tt>.
+     * @return Stringified form of the responseBody if it exists, 
+     *   otherwise <tt>null</tt>.
      */
     public String getResponseBodyAsString() {
         byte[] rawdata = null;
@@ -711,7 +688,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             return null;
         }
     }
-
 
     /**
      * Return an array of response footers.
@@ -879,8 +855,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * TODO: Determine what the intent of this method is.  It appears to be
-     * checking validity of the method.
+     * Check to see if the this method is ready to be executed.
      * 
      * @param state The state.
      * @param conn The connection.
@@ -901,7 +876,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (!validate()) {
             throw new HttpException("Not valid");
         }
-
         if (inExecute) {
             throw new IllegalStateException("Execute invoked recursively, or exited abnormally.");
         }
@@ -940,15 +914,12 @@ public abstract class HttpMethodBase implements HttpMethod {
         inExecute = true;
 
         try {
-            //TODO: This method is too large
-
             //pre-emptively add the authorization header, if required.
             Authenticator.authenticate(this, state);
             if (conn.isProxied()) {
                 Authenticator.authenticateProxy(this, state);
             }
 
-            //Set visited = new HashSet();
             realms = new HashSet();
             proxyRealms = new HashSet();
             int forwardCount = 0; //protect from an infinite loop
@@ -972,16 +943,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                     // nope, no retry needed, exit loop.
                     break;
                 }
-                /*
-                   Revisiting may be desired. We do not know about the server's internal state.
-
-                //check to see if we have visited this url before
-                if (visited.contains(generateVisitedKey(conn))) {
-                    LOG.error("Link " + generateVisitedKey(conn) + "' revisited");
-                    return statusCode;
-                }
-                visited.add(generateVisitedKey(conn));
-                */
 
                 // retry - close previous stream.  Caution - this causes
                 // responseBodyConsumed to be called, which may also close the
@@ -997,6 +958,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 throw new HttpRecoverableException("Maximum redirects ("
                     + MAX_FORWARDS + ") exceeded");
             }
+
         } finally {
             inExecute = false;
             // If the response has been fully processed, return the connection
