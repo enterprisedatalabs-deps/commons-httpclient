@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.15.2.1 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.15.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.15.2.2 2004/05/02 11:19:58 olegk Exp $
+ * $Revision: 1.15.2.2 $
+ * $Date: 2004/05/02 11:19:58 $
  *
  * ====================================================================
  *
@@ -43,7 +43,7 @@ package org.apache.commons.httpclient;
  * 
  * TODO: Internationalization of reason phrases 
  * 
- * @version $Id: HttpStatus.java,v 1.15.2.1 2004/02/22 18:21:13 olegk Exp $
+ * @version $Id: HttpStatus.java,v 1.15.2.2 2004/05/02 11:19:58 olegk Exp $
  */
 public class HttpStatus {
 
@@ -77,10 +77,13 @@ public class HttpStatus {
      */
     public static String getStatusText(int statusCode) {
 
+        if (statusCode < 0) {
+            throw new IllegalArgumentException("status code may not be negative");
+        }
         int classIndex = statusCode / 100;
         int codeIndex = statusCode - classIndex * 100;
         if (classIndex < 1 || classIndex > (REASON_PHRASES.length - 1) 
-            || codeIndex < 0 || codeIndex > REASON_PHRASES[classIndex].length) {
+            || codeIndex < 0 || codeIndex > (REASON_PHRASES[classIndex].length - 1)) {
             return null;
         }
         return REASON_PHRASES[classIndex][codeIndex];
