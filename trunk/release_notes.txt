@@ -1,5 +1,9 @@
 Changes since Alpha 2:
 
+ * 31981 - Fixed the bug causing an infinite loop in HttpMethodDirector
+           when using SSL + proxy + host auth + keep alive off
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 31607 - Catch SocketTimeoutException not InterruptedIOException when running 
            in JRE >=1.4
            Contributed by Oleg Kalnichevski <olegk at apache.org>
