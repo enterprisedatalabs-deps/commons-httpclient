@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_2_0.txt,v 1.6 2002/12/17 01:07:59 jsdever Exp $
+$Id: RELEASE_PLAN_2_0.txt,v 1.7 2003/01/25 16:24:04 jsdever Exp $
 
 Release Plan for HttpClient 2.0 (revised)
 -----------------------------------------
@@ -138,7 +138,7 @@ that are targeted for the 2.0 release will be fixed and a new RC
 build will be released.  After a week of no changes, the last RC
 build will become the 2.0 release with the following changes only:
 release version, aside from:
-a) change the release tag in the build.xml/maven.xml
+a) change the release tag in the build.xml/project.xml
 b) update the site documentation to indicate that there is a release
 
 Post 2.0 Release development

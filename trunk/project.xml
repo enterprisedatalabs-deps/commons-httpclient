@@ -10,27 +10,33 @@
     <description>
       Embeddable HTTP Client
     </description>
-    <package>org.apache.commons.httpclient.*</package>
+    <package>org.apache.commons.httpclient</package>
     <logo>/images/httpclient_logo.png</logo>
+    <issueTrackingUrl><![CDATA[http://nagoya.apache.org/bugzilla/buglist.cgi?bug_status=UNCONFIRMED&amp;bug_status=NEW&amp;bug_status=ASSIGNED&amp;bug_status=REOPENED&amp;component=HttpClient]]></issueTrackingUrl>
+
+  <siteAddress>jakarta.apache.org</siteAddress>
+  <siteDirectory>/www/jakarta.apache.org/commons/httpclient/</siteDirectory>
+  <distributionDirectory>/www/jakarta.apache.org/builds/jakarta-commons/httpclient</distributionDirectory>
 
   <mailingLists>
     <mailingList>
       <name>HttpClient Mailing List</name>
-      <subscribe>
-        commons-httpclient-dev-subscribe@jakarta.apache.org
-      </subscribe>
-      <unsubscribe>
-        commons-httpclient-dev-unsubscribe@jakarta.apache.org
-      </unsubscribe>
-      <archive>
-        http://www.mail-archive.com/commons-httpclient-dev@jakarta.apache.org/
-      </archive>
-      <archive>
-        http://marc.theaimsgroup.com/?l=httpclient-commons-dev
-      </archive>
-      <archive>
-        http://archives.apache.org/eyebrowse/ViewLists
-      </archive>
+      <subscribe> commons-httpclient-dev-subscribe@jakarta.apache.org </subscribe>
+      <unsubscribe> commons-httpclient-dev-unsubscribe@jakarta.apache.org </unsubscribe>
+      <archive> http://archives.apache.org/eyebrowse/ViewLists </archive>
+      <archive> http://marc.theaimsgroup.com/?l=httpclient-commons-dev </archive>
+    </mailingList>
+    <mailingList>
+      <name>Commons Developer List</name>
+      <subscribe>commons-dev-subscribe@jakarta.apache.org</subscribe>
+      <unsubscribe>commons-dev-unsubscribe@jakarta.apache.org</unsubscribe>
+      <archive>http://archives.apache.org/eyebrowse/SummarizeList?listId=15</archive>
+    </mailingList>
+    <mailingList>
+      <name>Commons User List</name>
+      <subscribe>commons-user-subscribe@jakarta.apache.org</subscribe>
+      <unsubscribe>commons-user-unsubscribe@jakarta.apache.org</unsubscribe>
+      <archive>http://archives.apache.org/eyebrowse/SummarizeList?listId=105</archive>
     </mailingList>
   </mailingLists>
 
