@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.3 2002/04/12 21:15:17 marcsaeg Exp $
- * $Revision: 1.3 $
- * $Date: 2002/04/12 21:15:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.4 2002/05/09 19:30:22 marcsaeg Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/05/09 19:30:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -205,6 +205,53 @@ public class HttpMultiClient
     public int getRequestTimeout()
     {
         return timeoutRequest;
+    }
+
+    /**
+     * Sets the hostname for the HTTP proxy server to use for all
+     * requests.
+     *
+     * @param host The hostname of the HTTP proxy server
+     * @see HttpConnectionManager#setProxyHost
+     */
+    public void setProxyHost(String host)
+    {
+        mgr.setProxyHost(host);
+    }
+
+    /**
+     * Returns the hostname for the HTTP proxy server in use for
+     * all requests.
+     *
+     * @return the hostname of the HTTP proxy server
+     * @see HttpConnectionManager#getProxyHost
+     */
+    public String getProxyHost()
+    {
+        return mgr.getProxyHost();
+    }
+
+    /**
+     * Sets the port number for the HTTP proxy server to use
+     * for all requests.
+     *
+     * @param port the proxy server port number
+     * @see HttpConnectionManager#setProxyPort
+     */
+    public void setProxyPort(int port)
+    {
+        mgr.setProxyPort(port);
+    }
+
+    /**
+     * Returns the HTTP proxy server port number
+     * 
+     * @return the HTTP proxy server port number
+     * @see HttpConnectionManager#getProxyPort
+     */
+    public int getProxyPort()
+    {
+        return mgr.getProxyPort();
     }
 
     /**
