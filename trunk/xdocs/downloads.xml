@@ -6,7 +6,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: downloads.xml,v 1.17 2003/05/23 19:54:05 mbecke Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.18 2003/06/01 19:00:22 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -17,7 +17,7 @@
        </p>
        <ul>
          <li><a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">
-             Release 2.0 Beta 1</a> - 23 May 2003</li>
+             Release 2.0 Beta 1</a> - 25 May 2003</li>
        </ul>
        <p>
          Nightly source drops can be obtained 
@@ -41,7 +41,7 @@
          <pre>
 &lt;dependency&gt;
     &lt;id&gt;commons-httpclient&lt;/id&gt;
-    &lt;version&gt;2.0-alpha3&lt;/version&gt;
+    &lt;version&gt;2.0-beta1&lt;/version&gt;
     &lt;url&gt;http://jakarta.apache.org/commons/httpclient/&lt;/url&gt;
 &lt;/dependency&gt;
          </pre>
