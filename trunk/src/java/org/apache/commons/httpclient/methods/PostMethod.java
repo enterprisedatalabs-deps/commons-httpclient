@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.17 2002/09/01 01:27:37 dion Exp $
- * $Revision: 1.17 $
- * $Date: 2002/09/01 01:27:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.18 2002/10/11 13:21:07 oglueck Exp $
+ * $Revision: 1.18 $
+ * $Date: 2002/10/11 13:21:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -137,24 +137,24 @@ public class PostMethod extends GetMethod {
     static final Header CONTENT_TYPE = new Header("Content-Type", 
         "application/x-www-form-urlencoded");
 
-    /** DOCUMENT ME! */
-    private ByteArrayOutputStream buffer = null;
+    /** The buffered request body. */
+    protected ByteArrayOutputStream buffer = null;
 
-    /** DOCUMENT ME! */
-    private InputStream requestBody = null;
+    /** The unbuffered request body. */
+    protected InputStream requestBody = null;
 
-    /** DOCUMENT ME! */
-    private Vector parameters = new Vector();
+    /** The buffered request body consisting of <code>NameValuePair</code>s */
+    protected Vector parameters = new Vector();
 
-    /** DOCUMENT ME! */
-    private int repeatCount = 0;
+    /** Counts how often the request was sent to the server. */
+    protected int repeatCount = 0;
 
-    /** DOCUMENT ME! */
-    private int requestContentLength = CONTENT_LENGTH_AUTO;
+    /** The content length of the <code>requestBody</code> or one of
+     *  <code>CONTENT_LENGTH_AUTO</code> and <code>CONTENT_LENGTH_CHUNKED</code>.
+     */
+    protected int requestContentLength = CONTENT_LENGTH_AUTO;
 
     //~ Constructors ···························································
-
-    // ----------------------------------------------------------- Constructors
 
     /**
      * No-arg constructor.
@@ -204,6 +204,8 @@ public class PostMethod extends GetMethod {
         super(path, tempDir, tempFile);
         setFollowRedirects(false);
     }
+
+    // ----------------------------------------------------------- Constructors
 
     //~ Methods ································································
 
@@ -430,7 +432,8 @@ public class PostMethod extends GetMethod {
      *        content will not be buffered internally and the Content-Length
      *        header of the request will be used. In this case the user is
      *        responsible to supply the correct content length.
-     * @throws RuntimeException DOCUMENT ME!
+     * @throws RuntimeException if chunked transfer encoding is requested for
+     *         a HTTP 1.0 request
      * 
      * @since 2.0
      */
