@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.7 2002/01/05 11:16:01 vmassol Exp $
- * $Revision: 1.7 $
- * $Date: 2002/01/05 11:16:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.8 2002/02/12 00:46:58 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/02/12 00:46:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,6 +80,7 @@ import org.apache.commons.httpclient.log.LogSource;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
+ * @author Sean C. Sullivan
  */
 public class GetMethod extends HttpMethodBase {
 
@@ -278,6 +279,8 @@ public class GetMethod extends HttpMethodBase {
    // override recycle to reset redirects default
    public void recycle() {
         super.recycle();
+        this.memoryData = null;
+        this.fileData = null;
         setFollowRedirects(true);
     }
 
