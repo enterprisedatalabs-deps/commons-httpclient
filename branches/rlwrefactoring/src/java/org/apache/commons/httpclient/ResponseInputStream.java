@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6 2001/07/27 22:53:53 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/07/27 22:53:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6 $ $Date: 2001/07/27 22:53:53 $
+ * @version $Revision: 1.6.2.1 $ $Date: 2001/08/10 22:27:12 $
  */
 
 public class ResponseInputStream
@@ -83,6 +83,13 @@ public class ResponseInputStream
 
     // ----------------------------------------------------------- Constructors
 
+    public ResponseInputStream(InputStream stream, boolean chunked, int contentLength, boolean expectBody) {
+        closed = false;
+        count = 0;
+        this.chunk = chunked;
+        this.contentLength = contentLength;
+        this.expectsBody = expectsBody;
+    }
 
     /**
      * Construct a servlet input stream associated with the specified Request.
@@ -115,14 +122,16 @@ public class ResponseInputStream
         }
 
         this.stream = stream;
-        this.method = method;
+        //this.method = method;
+        // this.expectsBody = method.hasResponseBody();
+        // FIX ME!?!
 
     }
 
 
     // ----------------------------------------------------- Instance Variables
 
-
+    protected boolean expectsBody = false;
     /**
      * Stream interceptor.
      */
@@ -187,7 +196,7 @@ public class ResponseInputStream
     /**
      * The associated method.
      */
-    protected HttpMethod method = null;
+    //protected HttpMethod method = null;
 
 
     // ------------------------------------------------------------- Properties
@@ -324,7 +333,8 @@ public class ResponseInputStream
             return false;    // End of file indicator
 
         // If method doesn't have a body
-        if (!method.hasResponseBody()) {
+        //if (!method.hasResponseBody()) {
+        if (!expectsBody) {
             return false;
         }
 

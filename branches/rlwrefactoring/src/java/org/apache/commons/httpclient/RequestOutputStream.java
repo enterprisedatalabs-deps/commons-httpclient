@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2 2001/06/20 16:00:33 remm Exp $
- * $Revision: 1.2 $
- * $Date: 2001/06/20 16:00:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.2.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -68,36 +68,48 @@ package org.apache.commons.httpclient;
 import java.io.OutputStream;
 import java.io.IOException;
 import java.util.Hashtable;
+import org.apache.commons.httpclient.log.*;
 
 
 /**
  * Socket output stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2 $ $Date: 2001/06/20 16:00:33 $
+ * @version $Revision: 1.2.2.1 $ $Date: 2001/08/10 22:27:12 $
  */
 
 public class RequestOutputStream
     extends OutputStream {
+
+    // removed HttpMethod reference, as it was never used. - rlw
 
 
     // ----------------------------------------------------------- Constructors
 
 
     /**
-     * Construct an output stream associated with the specified headers.
+     * Construct an output stream wrapping the given stream.
+     *
+     * @param stream Wrapped input stream
+     * @param method ignored
+     * @deprecated Use {@link #RequestOutputStream(java.io.OutputStream)} instead.
+     */
+    public RequestOutputStream(OutputStream stream, HttpMethod method) {
+        this(stream);
+    }
+
+    /**
+     * Construct an output stream wrapping the given stream.
      *
      * @param stream Wrapped input stream
      */
-    public RequestOutputStream(OutputStream stream, HttpMethod method) {
-
-        super();
-
+    public RequestOutputStream(OutputStream stream) {
         this.stream = stream;
-        this.method = method;
-
     }
 
+    // ------------------------------------------------------- Static Variables
+
+    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
 
@@ -154,12 +166,6 @@ public class RequestOutputStream
      * 1.
      */
     private byte one[] = "1".getBytes();
-
-
-    /**
-     * The associated method.
-     */
-    protected HttpMethod method = null;
 
 
     // ------------------------------------------------------------- Properties
@@ -258,8 +264,15 @@ public class RequestOutputStream
             stream.write(crlf, 0, crlf.length);
             stream.write(b);
             stream.write(endChunk, 0, endChunk.length);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte 1 \\r\\n (chunk length \"header\")");
+                wireLog.info(">> byte " + b + "\\r\\n (chunked byte)");
+            }
         } else {
             stream.write(b);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte " + b);
+            }
         }
     }
 
@@ -281,8 +294,15 @@ public class RequestOutputStream
             stream.write(chunkHeader, 0, chunkHeader.length);
             stream.write(b, off, len);
             stream.write(endChunk, 0, endChunk.length);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte(s)" + len + " \\r\\n (chunk length \"header\")");
+                wireLog.info(">> \"" + new String(b,off,len)+ "\"\\r\\n (chunked bytes)");
+            }
         } else {
             stream.write(b, off, len);
+            if(wireLog.isInfoEnabled() && len > 0) {
+                wireLog.info(">> \"" + new String(b,off,len) + "\"");
+            }
         }
     }
 
@@ -298,10 +318,11 @@ public class RequestOutputStream
             stream.write(zero, 0, zero.length);
             stream.write(crlf, 0, crlf.length);
             stream.write(endChunk, 0, endChunk.length);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
+            }
         }
         super.close();
-
     }
-
 
 }

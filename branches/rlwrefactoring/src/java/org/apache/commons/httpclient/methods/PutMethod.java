@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3 2001/08/02 22:21:43 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/02 22:21:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -21,7 +21,7 @@ import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
 import java.net.URL;
 import java.net.URLConnection;
-import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
@@ -45,7 +45,6 @@ public class PutMethod
      * Method constructor.
      */
     public PutMethod() {
-        name = "PUT";
     }
 
 
@@ -54,7 +53,6 @@ public class PutMethod
      */
     public PutMethod(String path) {
         super(path);
-        name = "PUT";
     }
 
 
@@ -81,6 +79,9 @@ public class PutMethod
 
     // --------------------------------------------------------- Public Methods
 
+    public String getName() {
+        return "PUT";
+    }
 
     /**
      * Send the contents of a file.
@@ -145,6 +146,10 @@ public class PutMethod
     // ----------------------------------------------------- HttpMethod Methods
 
 
+    protected void writeRequestBody(State state, HttpConnection conn) {
+        // XXX IMPLEMENT ME XXX
+    }
+
     /**
      * Is the query body submitted through an InputStream of with a String.
      * If an InputStream is available, it's used.
@@ -173,6 +178,7 @@ public class PutMethod
      *
      * @return String query
      */
+/*
     public String generateQuery() {
         if (query != null){
             return query;
@@ -183,12 +189,13 @@ public class PutMethod
             return new String(data);
         }
     }
-
+*/
 
     /**
      * Stream the body of the query. This function should be used to send large
      * request bodies.
      */
+/*
     public void streamQuery(OutputStream out)
         throws IOException {
 
@@ -215,17 +222,18 @@ public class PutMethod
         inputStream.close();
 
     }
-
+*/
 
     /**
      * Parse response.
      *
      * @param is Input stream
      */
+/*
     public void parseResponse(InputStream is)
         throws IOException {
     }
-
+*/
 
     /**
      * Return true if the method should ask for an expectation.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3 2001/05/14 21:31:36 morgand Exp $
- * $Revision: 1.3 $
- * $Date: 2001/05/14 21:31:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -60,7 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.*;
@@ -79,77 +79,70 @@ import org.apache.commons.httpclient.Header;
  */
 public class PostMethod
     extends GetMethod {
-    
-    
-    // -------------------------------------------------------------- Constants
-    
-    
-    protected static final String POST = "POST";
-    
-    
+
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
+
     /**
      * Method constructor.
      */
     public PostMethod() {
         super();
-        name = POST;
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
     public PostMethod(String path) {
         super(path);
-        name = POST;
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
     public PostMethod(String path, String tempDir) {
         super(path, tempDir);
-        name = POST;
     }
-    
-    
-    
-    
+
+
+
+
     /**
      * Method constructor.
      */
     public PostMethod(String path, boolean useDisk, String tempDir) {
         super(path, useDisk, tempDir);
-        name = POST;
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
     public PostMethod(String path, boolean useDisk, String tempDir,
                       String tempFile) {
         super(path, useDisk, tempDir, tempFile);
-        name = POST;
     }
-    
-    
+
+
     // ----------------------------------------------------- Instance Variables
-    
-    
+
+
     /**
      * Parameters hashtable.
      */
     Hashtable parameters = new Hashtable();
-    
-    
+
+
     // --------------------------------------------------------- Public Methods
-    
-    
+
+    public String getName() {
+        return "POST";
+    }
+
+
     /**
      * Add parameter.
      */
@@ -157,80 +150,26 @@ public class PostMethod
         checkNotUsed();
         parameters.put(name, value);
     }
-    
-    
+
+
     // ----------------------------------------------------- HttpMethod Methods
-    
-    
+
+
     public void recycle() {
         super.recycle();
         parameters.clear();
     }
-    
-    
-    /**
-     * Generate additional headers needed by the request.
-     *
-     * @param host the host
-     * @param state State token
-     */
-    public void generateHeaders(String host, State state) {
-        
-        super.generateHeaders(host, state);
-        
-        if (!parameters.isEmpty()) {
-            super.setHeader("Content-Type", 
-                            "application/x-www-form-urlencoded");
-        }
-        
-    }
-    
-    
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        if (!parameters.isEmpty()) {
-            StringBuffer sb = new StringBuffer();
-            Enumeration names = parameters.keys();
-            while (names.hasMoreElements()) {
-                String name = (String) names.nextElement();
-                String value = (String) parameters.get(name);
-                sb.append(URLEncoder.encode(name));
-                sb.append("=");
-                sb.append(URLEncoder.encode(value));
-                if (names.hasMoreElements())
-                    sb.append("&");
-            }
-            return sb.toString();
-        } else {
-            return null;
-        }
-    }
-    
-    
+
     /**
      * from RFC1945:<BR>
      *   A valid Content-Length is required on all HTTP/1.0 POST requests. An
      *   HTTP/1.0 server should respond with a 400 (bad request) message if it
      *   cannot determine the length of the request message's content.
-     * 
+     *
      * @return true
      */
     public boolean needContentLength() {
       return true;
     }
 
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    /*
-    public void parseResponse(InputStream is)
-        throws IOException {
-    }
-    */
 }

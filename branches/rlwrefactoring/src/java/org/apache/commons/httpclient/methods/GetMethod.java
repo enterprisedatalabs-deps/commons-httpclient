@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2 2001/05/21 19:59:58 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/21 19:59:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.2.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -70,6 +70,7 @@ import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpConnection;
 
 /**
  * GET Method.
@@ -77,8 +78,7 @@ import org.apache.commons.httpclient.HttpMethodBase;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
  */
-public class GetMethod
-    extends HttpMethodBase {
+public class GetMethod extends HttpMethodBase {
 
 
     // -------------------------------------------------------------- Constants
@@ -96,7 +96,6 @@ public class GetMethod
      * Method constructor.
      */
     public GetMethod() {
-        name = "GET";
         setFollowRedirects(true);
     }
 
@@ -106,7 +105,6 @@ public class GetMethod
      */
     public GetMethod(String path) {
         super(path);
-        name = "GET";
         setFollowRedirects(true);
     }
 
@@ -284,6 +282,11 @@ public class GetMethod
 
     // --------------------------------------------------------- Public Methods
 
+    public String getName() {
+        return "GET";
+    }
+
+
    // override recycle to reset redirects default
    public void recycle() {
         super.recycle();
@@ -343,35 +346,13 @@ public class GetMethod
 
     // ----------------------------------------------------- HttpMethod Methods
 
-
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        return null;
-    }
-
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException {
-
+    public void readResponseBody(State state, HttpConnection conn) throws IOException {
         OutputStream out = null;
-
         if (useDisk) {
-
             if (fileData == null) {
-
                 // Create a temporary file on the HD
                 File dir = new File(tempDir);
                 dir.mkdirs();
-
                 String tempFileName = null;
                 if (tempFile == null) {
                     String encodedPath = URLEncoder.encode(getPath());
@@ -385,17 +366,14 @@ public class GetMethod
                 } else {
                     tempFileName = tempFile;
                 }
-
                 fileData = new File(tempDir, tempFileName);
-
             }
-
             out = new FileOutputStream(fileData);
-
         } else {
             out = new ByteArrayOutputStream();
         }
 
+        InputStream is = conn.getResponseInputStream();
         byte[] buffer = new byte[4096];
         int nb = 0;
         while (true) {
@@ -407,13 +385,13 @@ public class GetMethod
             out.write(buffer, 0, nb);
         }
 
-        if (!useDisk)
+        if (!useDisk) {
             memoryData = ((ByteArrayOutputStream) out).toByteArray();
+        }
 
         out.close();
 
     }
-
 
     /**
      * Return true if the method needs a content-length header in the request.

@@ -1,64 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10 2001/08/08 19:11:24 rwaldhoff Exp $
- * $Revision: 1.10 $
- * $Date: 2001/08/08 19:11:24 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.10.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  * ====================================================================
+ * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
- * The Apache Software License, Version 1.1
- *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
- * reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in
- *    the documentation and/or other materials provided with the
- *    distribution.
- *
- * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:
- *       "This product includes software developed by the
- *        Apache Software Foundation (http://www.apache.org/)."
- *    Alternately, this acknowlegement may appear in the software itself,
- *    if and wherever such third-party acknowlegements normally appear.
- *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
- *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written
- *    permission, please contact apache@apache.org.
- *
- * 5. Products derived from this software may not be called "Apache"
- *    nor may "Apache" appear in their names without prior written
- *    permission of the Apache Group.
- *
- * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
- * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
- * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
- * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
- * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
- * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
- * SUCH DAMAGE.
- * ====================================================================
- *
- * This software consists of voluntary contributions made by many
- * individuals on behalf of the Apache Software Foundation.  For more
- * information on the Apache Software Foundation, please see
- * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
+ * This software is published under the terms of the Apache Software License
+ * version 1.1, a copy of which has been included with this distribution in
+ * the LICENSE file.
  */
 
 package org.apache.commons.httpclient;
@@ -66,609 +15,603 @@ package org.apache.commons.httpclient;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.IOException;
-import java.util.Enumeration;
+import java.util.Iterator;
+import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Vector;
-import java.util.Hashtable;
+import java.net.URLEncoder;
 
+import org.apache.commons.httpclient.log.*;
 
 /**
- * HTTP method abstract implementation.
- *
- * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * An abstract base implementation of {@link HttpMethod}.
+ * <p>
+ * Subclasses will typcially want to override:
+ * <dl>
+ *  <dt>{@link #getName}</dt>
+ *  <dd>to return the approriate name for this method</dd>
+ *  <dt>{@link #getRequestContentLength}</dt>
+ *  <dd>when the request has a body</dd>
+ *  <dt>...</dt>
+ * </dl>
  */
-public abstract class HttpMethodBase
-    implements HttpMethod {
-
-
-    // ----------------------------------------------------- Instance Variables
-
-
-    /**
-     * True if this method has already been executed.
-     */
-    private boolean used = false;
-
-
-    /**
-     * Debug.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
-     */
-    protected int debug = 0;
-
-
-    /**
-     * Status code.
-     */
-    protected int statusCode = HttpException.METHOD_NOT_PROCESSED;
-
-
-    /**
-     * Status text.
-     */
-    protected String statusText = "Method Not Processed";
-
-
-    /**
-     * Server path.
-     */
-    protected String path = "/";
-
-
-    /**
-     * Method name.
-     */
-    protected String name;
-
-
-    /**
-     * Request headers.
-     */
-    protected Hashtable requestHeaders = new Hashtable();
-
-
-    /**
-     * Response headers.
-     */
-    protected Hashtable responseHeaders = new Hashtable();
-
-
-    /**
-     * URL parameters.
-     */
-    protected Hashtable parameters = new Hashtable();
-
-
-    /**
-     * Global state.
-     */
-    protected State state;
-
-
-    /*
-     * Holds the query body if set by setQuery.
-     */
-    protected String query = null;
-
-
-    /*
-     * Holds the query string.
-     */
-    protected String queryString = null;
-
+public abstract class HttpMethodBase implements HttpMethod {
+    protected String path = null;
     protected boolean followRedirects = false;
+    protected HashMap parameters = new HashMap();
+    protected String queryString = null;
+    protected HashMap requestHeaders = new HashMap();
+    protected HashMap responseHeaders = new HashMap();
+    protected int statusCode = -1;
+    protected String statusText = "Not executed";
+    protected boolean used = false;
+    protected boolean http11 = false;
+    protected boolean bodySent = false;
 
-    // ----------------------------------------------------------- Constructors
-
-
-    /**
-     * Method constructor.
-     */
     public HttpMethodBase() {
     }
 
-
-    /**
-     * Method constructor.
-     */
     public HttpMethodBase(String path) {
         setPath(path);
     }
 
+    public abstract String getName();
 
-    // ------------------------------------------------------------- Properties
-
-
-    /**
-     * Debug property setter.
-     *
-     * @param int Debug
-     * @deprecated See {@link org.apache.commons.httpclient.log}
-     */
-    public void setDebug(int debug) {
-        this.debug = debug;
+    protected int getRequestContentLength() {
+        return -1;
+    }
+    protected boolean needExpectation() {
+        return false;
     }
 
-
-    /**
-     * Status code property setter.
-     *
-     * @param int Status code
-     */
-    public void setStatusCode(int statusCode) {
-        this.statusCode = statusCode;
+    protected void writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+        bodySent = true;
+        return;
     }
 
-
-    /**
-     * Status code property getter.
-     *
-     * @return int Status code
-     */
-    public int getStatusCode() {
-        return statusCode;
-    }
-
-
-    /**
-     * Status text property setter.
-     *
-     * @param statusText Status text
-     */
-    public void setStatusText(String statusText) {
-        this.statusText = statusText;
-    }
-
-
-    /**
-     * Status text property getter.
-     *
-     * @return String status text
-     */
-    public String getStatusText() {
-        checkUsed();
-        return statusText;
-    }
-
-
-    /**
-     * Path property setter.
-     *
-     * @param path Absolute path
-     */
     public void setPath(String path) {
-        checkNotUsed();
-        if ((path == null) || (path.equals(""))) {
-            this.path = "/";
-        } else {
-            this.path = path;
+        this.path = path;
+    }
+
+    public String getPath() {
+        return this.path;
+    }
+
+    public void setRequestHeader(String headerName, String headerValue) {
+        Header header = new Header(headerName, headerValue);
+        requestHeaders.put(headerName.toLowerCase(),header);
+    }
+
+    public void setRequestHeader(Header header) {
+        requestHeaders.put(header.getName().toLowerCase(),header);
+    }
+
+    public Header getRequestHeader(String headerName) {
+        return (Header)(requestHeaders.get(headerName.toLowerCase()));
+    }
+
+    public void removeRequestHeader(String headerName) {
+        requestHeaders.remove(headerName.toLowerCase());
+    }
+
+    public boolean followRedirects() {
+        return this.followRedirects;
+    }
+
+    public void setFollowRedirects(boolean followRedirects) {
+        this.followRedirects = followRedirects;
+    }
+
+    public void setParameter(String parameterName, String parameterValue) {
+        parameters.put(parameterName,parameterValue);
+    }
+
+    public void addParameter(String parameterName, String parameterValue) {
+        Object old = parameters.put(parameterName,parameterValue);
+        if(null != old) {
+            List v = null;
+            if(old instanceof String) {
+                v = new ArrayList();
+                v.add(old);
+            } else if(old instanceof List) {
+                v = (List)old;
+            } else {
+                throw new ClassCastException("Didn't expect to find " +
+                                             old.getClass().getName() +
+                                             " as parameter value for \"" +
+                                             parameterName + "\"");
+            }
+            v.add(parameterValue);
+            parameters.put(parameterName,v);
         }
     }
 
-
-    /**
-     * Path property getter.
-     *
-     * @return String path
-     */
-    public String getPath() {
-        return path;
+    public void removeParameter(String paramName) {
+        parameters.remove(paramName);
     }
 
-
-    /**
-     * Name property getter.
-     *
-     * @return String name
-     */
-    public String getName() {
-        return name;
+    public void removeParameter(String paramName, String paramValue) {
+        Object old = parameters.get(paramName);
+        if(null != old) {
+            if(paramValue.equals(old)) {
+                parameters.remove(paramName);
+            } else if(old instanceof List) {
+                List list = (List)old;
+                if(list.remove(paramValue)) {
+                    if(list.isEmpty()) {
+                        parameters.remove(paramName);
+                    } else if(list.size() == 1) {
+                        parameters.put(paramName,list.get(0));
+                    } else {
+                        parameters.put(paramValue,list);
+                    }
+                }
+            }
+        }
     }
 
-
-    /**
-     * Set header.
-     *
-     * @param headerName Header name
-     * @param headerValue Header value
-     */
-    public void setHeader(String headerName, String headerValue) {
-        getHeadersHashtable().put(headerName.toLowerCase(),
-                                  new Header(headerName, headerValue));
-    }
-
-
-    /**
-     * Get header.
-     *
-     * @param headerName Header name
-     * @return String header value (null if the header doesn't exist)
-     */
-    public Header getHeader(String headerName) {
-        return (Header) getHeadersHashtable().get(headerName.toLowerCase());
-    }
-
-
-    /**
-     * Remove header.
-     *
-     * @param headerName Header name
-     */
-    public void removeHeader(String headerName) {
-        getHeadersHashtable().remove(headerName.toLowerCase());
-    }
-
-
-    /**
-     * Checks if this method's instance has already been used, and has not been
-     * recycled.
-     *
-     * @return boolean True if the method's instance has already been used
-     */
-    public final boolean hasBeenUsed() {
-        return (used);
-    }
-
-
-    /**
-     * True if this methods should automatically follow redirects.
-     *
-     * @return boolean True if auto redirect should be used for this method
-     */
-    public boolean followRedirects() {
-        return (this.followRedirects);
-    }
-
-    /**
-     * Set whether or not I should automatically follow redirects.
-     *
-     * @param followRedirects <tt>true</tt> if auto redirect should be used for this method
-     */
-    public void setFollowRedirects(boolean followRedirects) {
-       this.followRedirects = followRedirects;
-    }
-
-    /**
-     * Set the state token.
-     */
-    public void setState(State state) {
-        this.state = state;
-    }
-
-
-    /**
-     * Set URL parameter.
-     *
-     * @param parameterName Parameter name
-     * @param parameterValue Parameter value
-     */
-    public void setParameter(String parameterName, String parameterValue) {
-        parameters.put(parameterName, parameterValue);
-    }
-
-
-    /**
-     * Set query string.
-     *
-     * @param queryString Query string
-     */
     public void setQueryString(String queryString) {
         this.queryString = queryString;
     }
 
-
-    // ----------------------------------------------------- HttpMethod Methods
-
-
-    /**
-     * Set the method as used.
-     */
-    public void setUsed() {
-        used = true;
+    public Iterator getRequestHeaders() {
+        return requestHeaders.entrySet().iterator();
     }
 
-
-    /**
-     * Ensures the correctness of the request according to criteria which are
-     * method dependent.
-     *
-     * @return boolean True if the method is valid
-     */
     public boolean validate() {
-        // By default, the request is valid.
-        return (true);
+        return true;
     }
 
+    public int getStatusCode() {
+        return statusCode;
+    }
 
-    /**
-     * Recycle the method object, so that it can be reused again. Any attempt
-     * to reuse an object without recycling it will throw a HttpException.
-     */
+    public String getStatusText() {
+        return statusText;
+    }
+
+    public Iterator getResponseHeaders() {
+        return responseHeaders.entrySet().iterator();
+    }
+
+    public Header getResponseHeader(String headerName) {
+        return (Header)(responseHeaders.get(headerName.toLowerCase()));
+    }
+
+    public boolean hasBeenUsed() {
+       return used;
+    }
+
     public void recycle() {
-        path = "/";
-        statusCode = HttpException.METHOD_NOT_PROCESSED;
-        statusText = "Method Not Processed";
+        path = null;
+        followRedirects = false;
+        parameters.clear();
+        queryString = null;
         requestHeaders.clear();
         responseHeaders.clear();
-        parameters.clear();
-        state = null;
+        statusCode = -1;
+        statusText = "Not executed";
         used = false;
-        query = null;
-        queryString = null;
-        followRedirects = false;
     }
 
-
     /**
-     * Get headers.
-     *
-     * @return Enumeration
+     * @param state state information to associate with this request
+     * @param request the stream to write the request to
+     * @param response the stream to read the response from
+     * @param baseHeaders an intitial set of headers to use
      */
-    public Enumeration getHeaders() {
-        return getHeadersHashtable().elements();
+    public int execute(State state, HttpConnection connection, HashMap baseHeaders) throws HttpException, IOException {
+        log.debug("HttpMethodBase.execute(State,HttpConnection,HashMap)");
+
+        if(hasBeenUsed()) {
+            throw new HttpException("Already used, but not recycled.");
+        }
+        // add baseHeaders, in case they're needed to make me valid
+        if(null != baseHeaders) {
+            addRequestHeaders(baseHeaders);
+        }
+
+        if(!validate()) {
+            throw new HttpException("Not valid");
+        }
+
+        int repeated = 0;
+        while(repeated++ < 5) {
+            log.debug("HttpMethodBase.execute(): looping " + repeated);
+            if(!connection.isOpen()) {
+                log.debug("HttpMethodBase.execute(): opening connection.");
+                connection.open();
+            }
+            writeRequest(state,connection);
+            used = true;
+            readResponse(state,connection);
+
+            if(!http11) {
+                log.debug("HttpMethodBase.execute(): closing connection since we're using HTTP/1.0");
+                connection.close();
+            } else {
+                Header connectionHeader = getRequestHeader("connection");
+                if(null != connectionHeader && "close".equalsIgnoreCase(connectionHeader.getValue())) {
+                    log.debug("HttpMethodBase.execute(): closing connection since \"Connection: close\" header found.");
+                    connection.close();
+                }
+            }
+            if(statusCode < HttpStatus.SC_OK) {
+                if(HttpStatus.SC_CONTINUE == statusCode) {
+                    if(!bodySent) {
+                        writeRequestBody(state,connection);
+                    } else {
+                        // error? 100 response, but I've already written the body
+                        return statusCode;
+                    }
+                }
+                // parse the second response
+                readResponse(state,connection);
+            }
+
+            if(statusCode == HttpStatus.SC_OK) {
+                return statusCode;
+            }
+
+            if(HttpStatus.SC_UNAUTHORIZED == statusCode) {
+                Header wwwauth = getResponseHeader("WWW-Authenticate");
+                if(null != wwwauth) {
+                    if(null == Authenticator.challengeResponse(wwwauth.getValue(),state)) {
+                        // won't be able to authenticate to this challenge
+                        // without additional information
+                        if(log.isDebugEnabled()) {
+                            log.debug("Server demands authentication credentials, but none are available, so aborting.");
+                        }
+                        return HttpStatus.SC_UNAUTHORIZED;
+                    } else {
+                        if(log.isDebugEnabled()) {
+                            log.debug("Server demands authentication credentials, will try again.");
+                        }
+                        // let's try it again, using the credentials
+                        continue;
+                    }
+                }
+            }
+
+            if(HttpStatus.SC_MOVED_TEMPORARILY == statusCode ||
+               HttpStatus.SC_MOVED_PERMANENTLY == statusCode ||
+               HttpStatus.SC_TEMPORARY_REDIRECT == statusCode) {
+                if(followRedirects()) {
+                    // Retrieve the location header
+                    // NOTE : Redirects across servers are not
+                    // supported yet (and perhaps will never be for
+                    // security reasons)
+
+                    //
+                    // currently this doesn't support:
+                    //  * redirects to a new host or port
+                    //  * redirects from http to https or vice versa
+                    //    unless the host and port stay the same, which
+                    //    is unlikely
+                    //
+                    // I don't think it's too much of a security risk
+                    // to allow cross server redirects.
+                    // We may want to disable cross-domain redirects
+                    // but I think it's pretty common to bounce
+                    // a client from server to server
+                    // e.g, from "http://mydomain.com/" to
+                    // "http://www.mydomain.com/",
+                    // or from "http://www.mydomain.com/"
+                    // to "https://secure.mydomain.com/"
+                    //
+                    Header location = getResponseHeader("location");
+                    if(location != null) {
+                        String absolutePath = location.getValue();
+                        if(absolutePath.startsWith("http://")) {
+                            if(connection.isSecure()) {
+                                throw new HttpException("Server is attempting to redirect an HTTPS request to an HTTP one.");
+                            }
+                            absolutePath = absolutePath.substring(7);
+                        } else if(absolutePath.startsWith("https://")) {
+                            absolutePath = absolutePath.substring(8);
+                        }
+                        // skip over hostname/port
+                        // (should actually confirm host/port are the same if that's the intention)
+                        int slash = absolutePath.indexOf('/');
+                        if (slash != -1) {
+                            absolutePath = absolutePath.substring(slash);
+                        }
+                        if (absolutePath.equals("")) {
+                            absolutePath = "/";
+                        }
+                        if(log.isDebugEnabled()) {
+                            log.debug("Changing path from \"" + getPath() + "\" to \"" + absolutePath + "\" in response to " + statusCode + " response.");
+                        }
+                        setPath(absolutePath);
+                        // now let's try it again with the new path
+                        continue;
+                    } else {
+                        // got a redirect response, but no location header
+                        // log warning?
+                        return statusCode;
+                    }
+                } else {
+                    return statusCode;
+                }
+            }
+        }
+
+        return statusCode;
     }
 
-
-    /**
-     * Generate additional headers needed by the request.
-     *
-     * @param state State token
-     * @deprecated this method is deprecated in favour of the
-     * <CODE>generateHeaders(String, State)</CODE> method.
-     */
-    public void generateHeaders(State state) {
-
-        generateHeaders("default", state);
-
+    protected void writeRequest(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.writeRequest(State,HttpConnection)");
+        writeRequestLine(state,conn);
+        writeRequestHeaders(state,conn);
+        conn.writeLine(); // close head
+        if(!needExpectation()) {
+            writeRequestBody(state,conn);
+        }
     }
 
+    protected void readResponse(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readResponse(State,HttpConnection)");
+        readStatusLine(state,conn);
+        processStatusLine();
+        readResponseHeaders(state,conn);
+        processResponseHeaders();
+        readResponseBody(state,conn);
+        processResponseBody();
+    }
 
-    /**
-     * Generate additional headers needed by the request.
-     *
-     * @param host the host
-     * @param state State token
-     */
-    public void generateHeaders(String host, State state) {
+    protected void processStatusLine() {
+    }
+    protected void processResponseHeaders() {
+    }
+    protected void processResponseBody() {
+    }
 
+    protected void readStatusLine(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readStatusLine(State,HttpConnection)");
+        statusCode = -1;
+        statusText = null;
+
+        String statusLine = conn.readLine();
+
+        while(statusLine != null && !statusLine.startsWith("HTTP/")) {
+            statusLine = conn.readLine();
+        }
+        if(statusLine == null) {
+            throw new HttpException("Error in parsing the status line from the response: null");
+        }
+
+        if((!statusLine.startsWith("HTTP/1.1") &&
+            !statusLine.startsWith("HTTP/1.0"))) {
+            throw new HttpException("Unrecognized server protocol :" + statusLine);
+        }
+
+        http11 = statusLine.startsWith("HTTP/1.1");
+
+        int at = statusLine.indexOf(" ");
+        if(at < 0) {
+            throw new HttpException("Unable to parse the status line: " + statusLine);
+        }
+
+        int to = statusLine.indexOf(" ", at + 1);
+        if(to < 0) {
+            to = statusLine.length();
+        }
+
+        try {
+            statusCode = Integer.parseInt(statusLine.substring(at + 1, to));
+        } catch (NumberFormatException e) {
+            throw new HttpException("Unable to parse status code from status line: " + statusLine);
+        }
+
+        try {
+            if(to < statusLine.length()) {
+                statusText = statusLine.substring(to + 1);
+            }
+        } catch (StringIndexOutOfBoundsException e) {
+            throw new HttpException("Status text not specified: " + statusLine);
+        }
+    }
+
+    protected void readResponseHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readResponseHeaders(State,HttpConnection)");
         responseHeaders.clear();
 
-        // good practice to provide a user-agent indicator
+        for(;;) {
+            String line = conn.readLine();
+            if((line == null) || (line.length() < 1)) {
+                break;
+            }
+
+            // Parse the header name and value
+            int colon = line.indexOf(":");
+            if (colon < 0) {
+                throw new HttpException("Unable to parse header: " + line);
+            }
+            String name = line.substring(0, colon).trim();
+            String match = name.toLowerCase();
+            String value = line.substring(colon + 1).trim();
+            Header header = new Header(name, value);
+            responseHeaders.put(match, header);
+        }
+
+        // add cookies, if any
+        // should we set cookies?
+        Header header = getResponseHeader("set-cookie2");
+        // if the server doesn't support new cookies,
+        // we'll use the old cookies
+        if (header == null) {
+            header = getResponseHeader("set-cookie");
+        }
+
+        if (header != null) {
+            try {
+                Cookie[] cookies = Cookie.parse(conn.getHost(), header);
+                state.addCookies(cookies);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readResponseBody(State,HttpConnection)");
+        return;
+    }
+
+    protected void addRequestHeaders(HashMap headers) {
+        Iterator iter = headers.keySet().iterator();
+        while(iter.hasNext()) {
+            Object name = iter.next();
+            Object value = headers.get(name);
+            Header h = null;
+            if(value instanceof Header) {
+                h = (Header)value;
+            } else {
+                h = new Header(String.valueOf(name),String.valueOf(value));
+            }
+            setRequestHeader(h);
+        }
+    }
+
+    // override me if you'd like
+    protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.writeRequestLine(State,HttpConnection)");
+        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),queryString,parameters,"HTTP/1.1");
+        conn.print(requestLine);
+    }
+
+    // a util method
+    protected static String generateRequestLine(HttpConnection connection, String name, String path, String queryString, HashMap queryParams, String protocol) {
+        boolean addedQmark = false;
+        StringBuffer buf = new StringBuffer();
+        buf.append(path);
+        if(null != queryString) {
+            if(queryString.indexOf("?") < 0) {
+                buf.append("?");
+            }
+            buf.append(queryString);
+            addedQmark = true;
+        }
+
+        if(null != queryParams) {
+            Iterator it = queryParams.keySet().iterator();
+            while(it.hasNext()) {
+                if(!addedQmark) {
+                    buf.append("?");
+                    addedQmark = true;
+                } else {
+                    buf.append("&");
+                }
+                Object pname = it.next();
+                Object pvalue = queryParams.get(pname);
+                if(pvalue instanceof List) {
+                    Iterator it2 = ((List)(pvalue)).iterator();
+                    while(it2.hasNext()) {
+                        buf.append(URLEncoder.encode(String.valueOf(pname)));
+                        Object value2 = it2.next();
+                        if(null != value2) {
+                            buf.append("=");
+                            buf.append(URLEncoder.encode(String.valueOf(value2)));
+                        }
+                        if(it2.hasNext()) {
+                            buf.append("&");
+                        }
+                    }
+                } else {
+                    buf.append(URLEncoder.encode(String.valueOf(pname)));
+                    if(null != pvalue) {
+                        buf.append("=");
+                        buf.append(URLEncoder.encode(String.valueOf(pvalue)));
+                    }
+                }
+            }
+        }
+        if(!connection.isProxied()) {
+            return (name + " " + buf.toString() + " " + protocol + "\r\n");
+        } else {
+            if(connection.isSecure()) {
+                return (name + " https://" + connection.getHost() + ":" + connection.getPort() + buf.toString() + " " + protocol + "\r\n");
+            } else {
+                return (name + " http://" + connection.getHost() + ":" + connection.getPort() + buf.toString() + " " + protocol + "\r\n");
+            }
+        }
+    }
+
+    // override me if you'd like
+    protected void writeRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.writeRequestHeaders(State,HttpConnection)");
+        generateRequestHeaders(state,conn);
+        Iterator it = requestHeaders.keySet().iterator();
+        while(it.hasNext()) {
+            Header header = (Header)(requestHeaders.get(it.next()));
+            conn.print(header.toString());
+        }
+    }
+
+    // use me if you'd like
+    protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+
+        // add default user agent
         if (!requestHeaders.containsKey("user-agent")) {
-            requestHeaders.put("user-agent", HttpClient.USER_AGENT);
+            setRequestHeader(HttpClient.USER_AGENT);
         }
 
+        // add host (should do this conditionally?)
         if (!requestHeaders.containsKey("host")) {
-            requestHeaders.put("host", new Header("Host", host));
+            setRequestHeader("Host",conn.getHost());
         }
 
-        // add the cookies
+        // add cookies
         if (!requestHeaders.containsKey("cookie")) {
             Vector cookies = state.getCookies();
             if (cookies != null && cookies.size() > 0) {
-                requestHeaders.put
-                    ("cookie", Cookie.createCookieHeader
-                     (host, getPath(), cookies));
+                setRequestHeader(Cookie.createCookieHeader(conn.getHost(), getPath(), cookies));
             }
         }
 
-    }
-
-
-    /**
-     * Is the query body submitted through an InputStream of with a String.
-     * If an InputStream is available, it's used.
-     *
-     * @return boolean True if the content is avalable in an InputStream
-     */
-    public boolean isStreamedQuery() {
-        // By default, the query is NOT streamed.
-        return false;
-    }
-
-
-    /**
-     * Set the query String as a XML document.
-     * If the query string is already given as an XML document
-     * this low level function will set the query string directly.
-     * This method make only sense in the context of lock, propFind,
-     * and propPatch. In all other cases this method call is ignored.
-     */
-    public void setQuery(String query) {
-        this.query = query;
-    }
-
-
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        return query!=null?query:"";
-    }
-
-
-    /**
-     * Stream the body of the query. This function should be used to send large
-     * request bodies.
-     */
-    public void streamQuery(OutputStream out)
-        throws IOException {
-
-    }
-
-
-    /**
-     * Process response headers. The contract of this method is that it only
-     * parses the response headers.
-     *
-     * @param headers Headers list
-     */
-    public void processResponseHeaders(Hashtable headers) {
-
-        // We replace the request headers with the response headers
-        this.responseHeaders = headers;
-
-    }
-
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public abstract void parseResponse(InputStream is)
-        throws IOException, HttpException;
-
-
-    /**
-     * Generate the HTTP request line.
-     *
-     * @return String request line
-     */
-    public final String generateRequestLine() {
-
-        String requestString = state.URLEncode(path);
-        if (queryString != null) {
-            if (queryString.indexOf("?") < 0) {
-                requestString += "?";
-            }
-            requestString += queryString;
-        }
-
-        // append parameters, even if the query string
-        // has been set
-        if (!parameters.isEmpty()) {
-
-            if (requestString.indexOf("?") < 0) {
-                requestString += "?";
-            } else if (requestString.indexOf("=") >= 0) {
-                requestString += "&";
-            }
-
-            // Parsing parameters list
-            StringBuffer parametersString = new StringBuffer();
-            Enumeration paramNames = parameters.keys();
-            while (paramNames.hasMoreElements()) {
-                String paramName = (String) paramNames.nextElement();
-                String paramValue = (String) parameters.get(paramName);
-                parametersString.append(state.URLEncode(paramName));
-                parametersString.append("=");
-                parametersString.append(state.URLEncode(paramValue));
-                if (paramNames.hasMoreElements()) {
-                    parametersString.append("&");
+        // add content length or chunking
+        int len = getRequestContentLength();
+        if(!requestHeaders.containsKey("content-length")) {
+            if(-1 < len) {
+                setRequestHeader("Content-Length",String.valueOf(len));
+            } else {
+                if(http11) {
+                    // XXX should this be an "add" rather than a "set"?
+                    setRequestHeader("Transfer-Encoding","chunked");
                 }
             }
-            requestString += parametersString.toString();
         }
 
-        return (getName() + " " + requestString + " " + PROTOCOL + "\r\n");
-
-    }
-
-
-    /**
-     * Generate the HTTP request line, using proxy.
-     *
-     * @return String request line
-     */
-    public final String generateRequestLine(String phost, int pport) {
-
-        String requestString = state.URLEncode(path);
-        if (queryString != null) {
-            if (queryString.indexOf("?") < 0) {
-                requestString += "?";
-            }
-            requestString += queryString;
-        } else if (!parameters.isEmpty()) {
-            // Parsing parameters list
-            StringBuffer parametersString = new StringBuffer();
-            Enumeration paramNames = parameters.keys();
-            while (paramNames.hasMoreElements()) {
-                String paramName = (String) paramNames.nextElement();
-                String paramValue = (String) parameters.get(paramName);
-                parametersString.append(state.URLEncode(paramName));
-                parametersString.append("=");
-                parametersString.append(state.URLEncode(paramValue));
-                if (paramNames.hasMoreElements()) {
-                    parametersString.append("&");
+        // add authorization header, if needed
+        if(!requestHeaders.containsKey("authorization")) {
+            Header wwwAuthenticateHeader = (Header)(responseHeaders.get("www-authenticate"));
+            if(null != wwwAuthenticateHeader) {
+                String challengeResponse = Authenticator.challengeResponse(wwwAuthenticateHeader.getValue(),state);
+                if (challengeResponse != null) {
+                    setRequestHeader("Authorization",challengeResponse);
                 }
             }
-            requestString = requestString + "?" + parametersString.toString();
         }
 
-        return (getName() + " http://" + phost + ":" + pport
-                + requestString + " " + PROTOCOL + "\r\n");
-
-    }
-
-
-    /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
-     */
-    public boolean needContentLength() {
-        return true;
-    }
-
-
-    /**
-     * Return true if the method's response is expected to have a body.
-     *
-     * @return true if a response body should be expected by the client
-     */
-    public boolean hasResponseBody() {
-        return true;
-    }
-
-
-    /**
-     * Return true if the method should ask for an expectation.
-     *
-     * @return true if an expectation will be sent
-     */
-    public boolean needExpectation() {
-        return false;
-    }
-
-
-    // ------------------------------------------------------ Protected Methods
-
-
-    /**
-     * Returns the active headers hashtable.
-     */
-    protected Hashtable getHeadersHashtable() {
-        if (hasBeenUsed()) {
-            return responseHeaders;
-        } else {
-            return requestHeaders;
+        // Send expectation header
+        if(!requestHeaders.containsKey("expect")) {
+            if(needExpectation()) {
+                setRequestHeader("Expect","100-continue");
+            }
         }
     }
 
-
-    /**
-     * Check if the method has been executed, and throws an
-     * IllegalStateException otherwise.
-     */
-    protected void checkUsed() {
-        if (!hasBeenUsed())
-            throw new IllegalStateException
-                ("Method must be executed before this function is called");
-    }
-
-
-    /**
-     * Check if the method has been executed, and throws an
-     * IllegalStateException otherwise.
-     */
     protected void checkNotUsed() {
-        if (hasBeenUsed())
-            throw new IllegalStateException
-                ("This function must be called before this method "
-                 + "is executed");
+        if(used) {
+            throw new IllegalStateException("Already used.");
+        }
     }
 
+    protected void checkUsed() {
+        if(!used) {
+            throw new IllegalStateException("Not Used.");
+        }
+    }
 
 }

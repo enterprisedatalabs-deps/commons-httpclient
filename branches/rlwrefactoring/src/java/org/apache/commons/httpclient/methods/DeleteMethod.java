@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.1.1.1.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -60,7 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.InputStream;
@@ -89,7 +89,6 @@ public class DeleteMethod
      * Method constructor.
      */
     public DeleteMethod() {
-        name = "DELETE";
     }
 
 
@@ -98,21 +97,14 @@ public class DeleteMethod
      */
     public DeleteMethod(String path) {
         super(path);
-        name = "DELETE";
     }
 
 
     // ----------------------------------------------------- HttpMethod Methods
 
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException {
+    public String getName() {
+        return "DELETE";
     }
-    
-    
+
+
 }

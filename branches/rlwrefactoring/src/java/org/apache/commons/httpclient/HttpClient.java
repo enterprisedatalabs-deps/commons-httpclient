@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.1 2001/08/10 00:06:19 rwaldhoff Exp $
- * $Revision: 1.31.2.1 $
- * $Date: 2001/08/10 00:06:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.2 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.31.2.2 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -15,18 +15,11 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.*;
-import java.security.Principal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.net.Socket;
-import java.net.UnknownHostException;
 import java.net.URL;
-import java.lang.reflect.Method;
-import javax.net.ssl.SSLSocket;
-import javax.net.ssl.SSLSocketFactory;
 import org.apache.commons.httpclient.log.*;
 
 /**
@@ -48,7 +41,7 @@ import org.apache.commons.httpclient.log.*;
  * for the reference implementation of JSSE).
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
+ * @author Rodney Waldhoff
  */
 public class HttpClient {
 
@@ -193,6 +186,7 @@ public class HttpClient {
 
     /**
      * Set the socket to use.
+     * @deprecated Anybody need this?
      */
     public void setSocket(Socket socket) {
         //this.socket = socket;
@@ -262,14 +256,12 @@ public class HttpClient {
         return state;
     }
 
-
     /**
      * Set the client state.
      */
     public void setState(State state) {
         this.state = state;
     }
-
 
     /**
      * Get the username.
@@ -350,235 +342,6 @@ public class HttpClient {
 
 
     // --------------------------------------------------------- Public Methods
-
-
-    /**
-     * Execute a DAV method.
-     *
-     * @param method WebDAV method to execute
-     */
-    public synchronized void executeMethod(HttpMethod method)
-        throws IOException, HttpException {
-        log.debug("HttpClient.executeMethod(HttpMethod)");
-        int retries = 0;
-
-        Hashtable responseHeaders = null;
-
-        boolean methodProcessed = false;
-        boolean sentRequestBody = false;
-
-        String wwwAuthenticateValue = null;
-
-        if(!connection.isOpen()) {
-            connection.open();
-        }
-
-        while ((retries < 5) && (!methodProcessed)) {
-            log.debug("HttpClient.executeMethod(): trying " + retries + ".");
-
-            try {
-
-                responseHeaders = null;
-                sentRequestBody = false;
-
-                // Send the request header except if the
-                byte[] query = sendRequestHeader(method);
-
-                if ((!http11) || (!method.needExpectation())) {
-                    sendRequestBody(method, query);
-                    sentRequestBody = true;
-                }
-
-                if (connectionInterceptor != null) {
-                    connectionInterceptor.sentRequest();
-                }
-
-                boolean closeOutput = needToCloseOutput(method);
-                if (closeOutput) {
-                    connection.shutdownOutput();
-                }
-
-                // Parsing response
-
-                // Parse status line
-                String statusLine = connection.readLine();
-                if (statusLine == null)
-                    throw new IOException("Couldn't parse status line");
-                parseStatusLine(statusLine, method);
-
-                // Parse headers
-                responseHeaders = parseHeaders();
-
-                while (method.getStatusCode() < 200) {
-
-                    if (connectionInterceptor != null) {
-                        connectionInterceptor.info
-                            (method.getStatusCode(), responseHeaders);
-                    }
-
-                    if (method.getStatusCode() == HttpStatus.SC_CONTINUE) {
-                        if (!sentRequestBody) {
-                            if (connectionInterceptor != null) {
-                                connectionInterceptor.receivedExpectation();
-                            }
-                            sendRequestBody(method, query);
-                            sentRequestBody = true;
-                        }
-                    }
-
-                    statusLine = connection.readLine();
-                    if (statusLine == null)
-                        throw new IOException("Couldn't parse status line");
-                    parseStatusLine(statusLine, method);
-
-                    // Parse headers
-                    responseHeaders = parseHeaders();
-
-                }
-
-                if (connectionInterceptor != null) {
-                    connectionInterceptor.receivedResponse();
-                }
-
-                // Retrieve the authenticate challenge, if any
-                // (needed in case of a digest challenge, for which the
-                // header is not constant)
-                Header authenticateChallenge =
-                    (Header) responseHeaders.get("www-authenticate");
-                if (authenticateChallenge != null) {
-                    wwwAuthenticateValue = authenticateChallenge.getValue();
-                    // XXX FIX ME XXX
-                    // need to refactor some other stuff before removing
-                    // this way of passing the wwwAuthenticateValue
-                    state.setAuthenticateToken(wwwAuthenticateValue);
-                    if (connectionInterceptor != null) {
-                        connectionInterceptor.requiredAuthentication();
-                    }
-                }
-
-                if ((method.getStatusCode()
-                     == HttpStatus.SC_MOVED_TEMPORARILY)
-                    || (method.getStatusCode()
-                        == HttpStatus.SC_MOVED_PERMANENTLY)) {
-                    if (method.followRedirects()) {
-                        // Retrieve the location header
-                        // NOTE : Redirects across servers are not
-                        // supported yet (and perhaps will never be for
-                        // security reasons)
-                        Header location =
-                            (Header) responseHeaders.get("location");
-                        if (location != null) {
-                            String absolutePath = location.getValue();
-                            if (absolutePath.startsWith("http://")) {
-                                absolutePath = absolutePath.substring(7);
-                            }
-                            int slash = absolutePath.indexOf('/');
-                            if (slash != -1) {
-                                absolutePath = absolutePath.substring(slash);
-                            }
-                            if (absolutePath.equals("")) {
-                                absolutePath = "/";
-                            }
-                            method.setPath(absolutePath);
-                        }
-                    } else {
-                        methodProcessed = true;
-                    }
-                }
-
-                if ( (method.getStatusCode() != HttpStatus.SC_UNAUTHORIZED)
-                     && (method.getStatusCode()
-                         != HttpStatus.SC_MOVED_TEMPORARILY)
-                     && (method.getStatusCode()
-                         != HttpStatus.SC_MOVED_PERMANENTLY)
-                     && (method.getStatusCode()
-                         != HttpStatus.SC_CONTINUE)) {
-                    methodProcessed = true;
-                } else {
-                    if (!methodProcessed) {
-                        log.debug("HttpClient.exectuteMethod(): Method not processed. Received status code \"" + method.getStatusCode() + "\". May retry.");
-                        if (connectionInterceptor != null) {
-                            connectionInterceptor.retry
-                                (method.getStatusCode());
-                        }
-
-                        // Consume bytes returned (if any)
-                        method.processResponseHeaders(responseHeaders);
-                        ResponseInputStream responseInputStream =
-                            new ResponseInputStream(connection.getInputStream(), method,
-                                                    responseHeaders);
-                        // FIXME : Really set the interceptors here ?
-                        // The content is meant to be discarded
-                        //responseInputStream.setInterceptor
-                        //    (streamInterceptor);
-                        responseInputStream.close();
-                        if (closeOutput ||
-                            needToCloseConnection(method, responseHeaders)) {
-                            // Disconnect and reconnect if needed
-                            connection.close();
-                            connection.open();
-                        }
-                    }
-                }
-
-            } catch (IOException e) {
-                if (connectionInterceptor != null) {
-                    connectionInterceptor.error(method.getStatusCode(), e);
-                }
-                log.debug("HttpClient.executeMethod(): IOException while executing method, will close and try again.",e);
-                // If something goes wrong, disconnect, then reconnect
-                try {
-                    connection.close();
-                } catch (IOException ex) {
-                    // Silent catch
-                }
-                connection.open();
-            } catch (HttpException e) {
-                log.warn("HttpClient.executeMethod(): caught HTTP Exception: " +
-                         e.getMessage() + ", Status Code: " + e.getStatusCode(),e);
-                if (connectionInterceptor != null) {
-                    connectionInterceptor.error(e.getStatusCode(), e);
-                }
-                // During communication, save the status code.
-                if (e.getStatusCode() > 0)
-                    method.setStatusCode(e.getStatusCode());
-                // If something goes wrong, disconnect, then reconnect
-                try {
-                    connection.close();
-                } catch (IOException ex) {
-                    // Silent catch
-                }
-                if (e.getStatusCode() == HttpException.NO_CREDENTIALS_GIVEN)
-                    throw new HttpException(HttpStatus.SC_UNAUTHORIZED);
-                connection.open();
-            }
-
-            retries++;
-
-        }
-
-        if (retries == 5) {
-            throw new HttpException
-                ("Unable to process request", method.getStatusCode());
-        }
-
-        method.processResponseHeaders(responseHeaders);
-        method.setUsed();
-        // Parse response
-        ResponseInputStream responseInputStream =
-            new ResponseInputStream(connection.getInputStream(), method, responseHeaders);
-        responseInputStream.setInterceptor(streamInterceptor);
-
-        method.parseResponse(responseInputStream);
-
-        responseInputStream.close();
-
-        if (needToCloseConnection(method, responseHeaders)) {
-            connection.close();
-        }
-
-    }
-
 
     /**
      * Start a session.
@@ -695,6 +458,13 @@ public class HttpClient {
         }
     }
 
+    public synchronized void executeMethod(HttpMethod method) throws IOException, HttpException  {
+        if(!connection.isOpen()) {
+            connection.open();
+        }
+        method.execute(state,connection,null);
+        connection.close();
+    }
 
     /**
      * End a session.
@@ -707,412 +477,4 @@ public class HttpClient {
         connection = null;
 
     }
-
-
-    // ------------------------------------------------------ Protected Methods
-
-/*
-    protected void openConnection() throws IOException, UnknownHostException {
-        log.debug("HttpClient.openConnection()");
-        try {
-            if (socket == null) {
-                if (proxyHost == null || proxyPort < 0) {
-                    log.debug("HttpClient.openConnection(): Host:" +
-                              sessionHost + " Port:" + sessionPort);
-                    if(https) {
-                        socket = SSLSocketFactory.getDefault().createSocket
-                            (this.sessionHost, this.sessionPort);
-                    } else {
-                        socket = new Socket
-                            (this.sessionHost, this.sessionPort);
-                    }
-                } else {
-                    log.debug("HttpClient.openConnection(): Proxied: Host:" +
-                              proxyHost + " Port:" + proxyPort);
-                    socket = new Socket(this.proxyHost, this.proxyPort);
-                    // XXX FIX ME XXX ?
-                    // Should allow for HTTPS via proxy ?!?
-                }
-            }
-            input = socket.getInputStream();
-            output = socket.getOutputStream();
-        } catch (IOException e) {
-            if (connectionInterceptor != null) {
-                connectionInterceptor.error(-1, e);
-            }
-
-            // Connection is probably half closed
-            // Closing the connection and trying again
-            if (socket != null) {
-                socket.close();
-                socket = null;
-            }
-
-            throw e;
-        }
-
-        if (connectionInterceptor != null) {
-            connectionInterceptor.connect();
-        }
-
-    }
-*/
-/*
-    protected void closeConnection() throws IOException {
-
-        log.debug("HttpClient.closeConnection()");
-
-        // Close socket
-        if (input != null)
-            input.close();
-        input = null;
-        if (output != null)
-            output.close();
-        output = null;
-        if (socket != null)
-            socket.close();
-        socket = null;
-
-        try {
-            Thread.sleep(1);
-        } catch (Exception ex) {
-        }
-
-        if (connectionInterceptor != null) {
-            connectionInterceptor.disconnect();
-        }
-
-    }
-*/
-
-    /**
-     * Send a WebDAV request.
-     *
-     * @param method WebDAV method to execute
-     */
-    protected byte[] sendRequestHeader(HttpMethod method)
-        throws IOException, HttpException {
-        log.debug("HttpClient.sendRequestHeader(HttpMethod)");
-        if (method.hasBeenUsed())
-            throw new HttpException("Method has already been used");
-
-        if (!method.validate())
-            throw new HttpException("Invalid method");
-
-        method.setState(state);
-
-        String requestLine;
-        if (!connection.isProxied())
-            requestLine = method.generateRequestLine();
-        else
-            requestLine = method.generateRequestLine(connection.getHost(), connection.getPort());
-
-        String hostName = connection.getHost();
-        if (connection.getPort() != 80)
-            hostName = connection.getHost() + ":" + connection.getPort();
-
-        method.generateHeaders(hostName, state);
-
-        Enumeration headersList = method.getHeaders();
-
-        // Sending request line
-        connection.write(requestLine.getBytes());
-
-        // Sending headers
-        byte[] query = null;
-        if (!method.isStreamedQuery()) {
-            String queryStr = method.generateQuery();
-            if (queryStr == null)
-                queryStr = new String();
-            query = queryStr.getBytes("UTF8");
-            if (method.needContentLength()) {
-                String contentLengthHeader = "Content-Length: " + query.length + "\r\n";
-                connection.write(contentLengthHeader.getBytes());
-            }
-        } else {
-            // Chunking
-            if ((http11) && (method.getHeader("Content-Length") == null)) {
-                String transferEncodingHeader = "Transfer-Encoding: chunked\r\n";
-                connection.write(transferEncodingHeader.getBytes());
-            }
-        }
-
-        // XXX FIX ME XXX
-        // need to refactor some other stuff before removing
-        // this way of passing the wwwAuthenticateValue
-        // if (null != wwwAuthenticateValue) {
-        if (null != state.getAuthenticateToken()) {
-            // XXX FIX ME XXX
-            // need to refactor some other stuff before removing
-            // this way of passing the wwwAuthenticateValue
-            // if (null != wwwAuthenticateValue) {
-            // String challengeResponse = Authenticator.challengeResponse(wwwAuthenticateValue,state);
-            String challengeResponse = Authenticator.challengeResponse(state.getAuthenticateToken(),state);
-            if (challengeResponse != null) {
-                String authorizationHeader = "Authorization: " +  challengeResponse + "\r\n";
-                connection.write(authorizationHeader.getBytes());
-                if (connectionInterceptor != null) {
-                    connectionInterceptor.authenticate();
-                }
-            }
-        }
-
-        // Send expectation header
-        if (method.needExpectation()) {
-            String expectHeader = "Expect: 100-continue\r\n";
-            connection.write(expectHeader.getBytes());
-        }
-
-        // Writing HTTP headers
-
-        while (headersList.hasMoreElements()) {
-            Header header = (Header) headersList.nextElement();
-            connection.write(header.toString());
-        }
-
-        connection.writeLine(); // close out head
-
-        return query;
-    }
-
-
-    /**
-     * Send a request.
-     *
-     * @param method method to execute
-     */
-    protected void sendRequestBody(HttpMethod method, byte[] query)
-        throws IOException, HttpException {
-
-        // Writing request body
-
-        RequestOutputStream requestOutputStream =
-            new RequestOutputStream(connection.getOutputStream(), method);
-        requestOutputStream.setInterceptor(streamInterceptor);
-
-        if (method.isStreamedQuery()) {
-            if ((http11) && (method.getHeader("Content-Length") == null)) {
-                requestOutputStream.setUseChunking(true);
-            }
-            method.streamQuery(requestOutputStream);
-        } else {
-            wireLog.info(new String(query,"UTF8"));
-            requestOutputStream.write(query);
-        }
-
-        // Closing wrapped output stream
-        requestOutputStream.close();
-
-    }
-
-
-    /**
-     * Reads the input stream, one line at a time. Reads bytes into an array,
-     * until it reads a certain number of bytes or reaches a newline character,
-     * which it reads into the array as well.
-     *
-     * @param input Input stream on which the bytes are read
-     * @return The line that was read, or <code>null</code> if end-of-file
-     *  was encountered
-     * @exception IOException   if an input or output exception has occurred
-     */
-/*
-    protected String readLine(InputStream input)
-        throws IOException {
-
-        StringBuffer sb = new StringBuffer();
-        while (true) {
-            int ch = input.read();
-            if (ch < 0) {
-                if (sb.length() == 0) {
-                    return (null);
-                } else {
-                    break;
-                }
-            } else if (ch == '\r') {
-                continue;
-            } else if (ch == '\n') {
-                break;
-            }
-            sb.append((char) ch);
-        }
-        wireLog.info("<< \"" + sb.toString() + "\"");
-        return (sb.toString());
-
-    }
-*/
-
-    /**
-     * Parse status line.
-     *
-     * @param statusLine String representing the HTTP status line
-     * @param method Http method
-     */
-    protected void parseStatusLine(String statusLine, HttpMethod method)
-        throws IOException, HttpException {
-        log.debug("HttpClient.parseStatusLine(String,HttpMethod)");
-
-        while (statusLine != null && !statusLine.startsWith("HTTP/")) {
-            statusLine = connection.readLine();
-        }
-        if (statusLine == null)
-            throw new HttpException
-                ("Error in parsing the response: " + statusLine);
-
-        if ((!statusLine.startsWith("HTTP/1.1") &&
-             !statusLine.startsWith("HTTP/1.0")))
-            throw new HttpException
-                ("Incorrect server protocol :" + statusLine);
-
-        http11 = statusLine.startsWith("HTTP/1.1");
-
-        int statusCode = -1;
-
-        int at = statusLine.indexOf(" ");
-        if (at < 0)
-            throw new HttpException
-                ("Error in parsing the response: " + statusLine);
-
-        int to = statusLine.indexOf(" ", at + 1);
-        if (to < 0)
-            to = statusLine.length();
-
-        try {
-            statusCode = Integer.parseInt(statusLine.substring(at + 1, to));
-        } catch (NumberFormatException e) {
-            throw new HttpException("Status not specified: " + statusLine);
-        }
-
-        method.setStatusCode(statusCode);
-
-        String statusText = null;
-        try {
-            if (to < statusLine.length())
-                statusText = statusLine.substring(to + 1);
-        } catch (StringIndexOutOfBoundsException e) {
-            throw new HttpException
-                ("Status not specified: " + statusLine);
-        }
-
-        if (statusText != null)
-            method.setStatusText(statusText);
-    }
-
-
-    /**
-     * Parse headers.
-     *
-     * @param input Input stream on which the bytes are read
-     */
-    protected Hashtable parseHeaders()
-        throws IOException, HttpException {
-        log.debug("HttpClient.parseHeaders(InputStream)");
-        Hashtable result = new Hashtable();
-
-        while (true) {
-
-            // Read the next header line
-            String line = connection.readLine();
-            if ((line == null) || (line.length() < 1))
-            break;
-
-            // Parse the header name and value
-            int colon = line.indexOf(":");
-            if (colon < 0)
-            throw new HttpException("Incorrect headers");
-            String name = line.substring(0, colon).trim();
-            String match = name.toLowerCase();
-            String value = line.substring(colon + 1).trim();
-            Header header = new Header(name, value);
-            result.put(match, header);
-
-            //log.debug("Header line: " + name + ": " + value);
-
-        }
-
-        // should we set cookies?
-        Header header = (Header) result.get("set-cookie2");
-
-        // if the server doesn't support new cookies,
-        // we'll use the old cookies
-        if (header == null) {
-            header = (Header) result.get("set-cookie");
-        }
-
-        if (header != null) {
-            try {
-                Cookie[] cookies = Cookie.parse(connection.getHost(), header);
-                state.addCookies(cookies);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }
-
-        return result;
-
-    }
-
-
-    /**
-     * Return true if the connection should be closed after processing.
-     */
-    protected boolean needToCloseConnection(HttpMethod method,
-                                            Hashtable responseHeaders) {
-        if (!http11)
-            return true;
-
-        Header connectionHeader = (Header) responseHeaders.get("connection");
-
-        if ((connectionHeader != null)
-            && (connectionHeader.getValue().equals("close")))
-            return true;
-
-        if ((method.getStatusCode() < 200)
-            || (method.getStatusCode() == HttpStatus.SC_NO_CONTENT)
-            || (method.getStatusCode() == HttpStatus.SC_NOT_MODIFIED))
-            return false;
-
-        Header teHeader = (Header) responseHeaders.get("transfer-encoding");
-        boolean chunk = (teHeader != null)
-            && (teHeader.getValue().indexOf("chunked") != -1);
-        Header contentLengthHeader =
-            (Header) responseHeaders.get("content-length");
-        int contentLength = -1;
-        if (contentLengthHeader != null) {
-            try {
-                contentLength =
-                    Integer.parseInt(contentLengthHeader.getValue());
-            } catch (Exception e) {
-            }
-        }
-
-        if ((method.needContentLength()) && (contentLength == -1)
-            && (!chunk)) {
-            // Non compliant server ???
-            return true;
-        }
-
-        return false;
-    }
-
-
-    /**
-     * Return true if the connection should be closed after sending the
-     * request.
-     */
-    protected boolean needToCloseOutput(HttpMethod method) {
-        if (!http11) {
-            if ((method.isStreamedQuery())
-                && (method.getHeader("Content-Length") == null)
-                && (method.needContentLength())) {
-                return true;
-            } else {
-                return false;
-            }
-        } else {
-            return false;
-        }
-    }
-
-
 }

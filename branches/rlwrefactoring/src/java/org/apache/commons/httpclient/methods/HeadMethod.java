@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3 2001/06/20 15:56:30 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/06/20 15:56:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  *
  * ====================================================================
  *
@@ -86,7 +86,6 @@ public class HeadMethod
      * Method constructor.
      */
     public HeadMethod() {
-        name = "HEAD";
         setFollowRedirects(true);
     }
 
@@ -96,7 +95,6 @@ public class HeadMethod
      */
     public HeadMethod(String path) {
         super(path);
-        name = "HEAD";
         setFollowRedirects(true);
     }
 
@@ -113,26 +111,9 @@ public class HeadMethod
 
     // --------------------------------------------------- WebdavMethod Methods
 
-
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        return null;
+    public String getName() {
+        return "HEAD";
     }
-
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException {
-    }
-
 
     /**
      * Return true if the method needs a content-length header in the request.
@@ -146,7 +127,7 @@ public class HeadMethod
 
     /**
      * Return true if the method's response is expected to have a body.
-     * 
+     *
      * @return true if a response body should be expected by the client
      */
     public boolean hasResponseBody() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.1 2001/08/10 00:06:19 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/10 00:06:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.2 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/10 22:27:12 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -20,13 +20,17 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 import org.apache.commons.httpclient.log.*;
 import java.lang.reflect.Method;
+import java.util.Hashtable;
 
 
 /**
  * @author Rod Waldhoff
- * @version $Id: HttpConnection.java,v 1.1.2.1 2001/08/10 00:06:19 rwaldhoff Exp $
+ * @version $Id: HttpConnection.java,v 1.1.2.2 2001/08/10 22:27:12 rwaldhoff Exp $
  */
 public class HttpConnection {
+
+    // ----------------------------------------------------------- Constructors
+
     public HttpConnection(String host, int port) {
         this(null,-1,host,port,false);
     }
@@ -40,6 +44,7 @@ public class HttpConnection {
     }
 
     public HttpConnection(String proxyHost, int proxyPort, String host, int port, boolean secure) {
+        log.debug("HttpConnection <init>");
         _proxyHost = proxyHost;
         _proxyPort = proxyPort;
         _host = host;
@@ -47,32 +52,7 @@ public class HttpConnection {
         _ssl = secure;
     }
 
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
-    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
-    protected String _host = null;
-    protected int _port = -1;
-    protected String _proxyHost = null;
-    protected int _proxyPort = -1;
-    protected Socket _socket = null;
-    protected InputStream _input = null;
-    protected OutputStream _output = null;
-    protected boolean _open = false;
-    protected boolean _ssl = false;
-    protected ConnectionInterceptor _connectionInterceptor = null;
-    protected StreamInterceptor _streamInterceptor = null;
-    protected static final byte[] CRLF = "\r\n".getBytes();
-
     // ------------------------------------------ Attribute Setters and Getters
-
-    // XXX FIX ME XXX. I shouldn't exist.
-    protected OutputStream getOutputStream() {
-        return _output;
-    }
-
-    // XXX FIX ME XXX. I shouldn't exist.
-    protected InputStream getInputStream() {
-        return _input;
-    }
 
     public String getHost() {
         return _host;
@@ -171,14 +151,9 @@ public class HttpConnection {
                 _connectionInterceptor.connect();
             }
         } catch (IOException e) {
-            // Connection is probably half closed
-            // Closing the connection and trying again
-            if(null != _socket) {
-                _socket.close();
-                _socket = null;
-                _input = null;
-                _output = null;
-            }
+            // Connection wasn't opened properly
+            // so close everything out
+            closeSocketAndStreams();
             if(null != _connectionInterceptor) {
                 _connectionInterceptor.error(-1,e);
             }
@@ -186,10 +161,33 @@ public class HttpConnection {
         }
     }
 
+    public RequestOutputStream getRequestOutputStream() {
+        RequestOutputStream out = new RequestOutputStream(_output);
+        out.setInterceptor(_streamInterceptor);
+        return out;
+    }
+
+    public InputStream getResponseInputStream() {
+        return _input;
+    }
+
+    public ResponseInputStream getResponseInputStream(HttpMethod method, Hashtable responseHeaders) {
+        return new ResponseInputStream(_input,method,responseHeaders);
+    }
+
     public void write(byte[] data) throws IOException {
         assertOpen();
-        wireLog.info(">> \"" + new String(data) + "\"");
-        _output.write(data);
+        if(wireLog.isInfoEnabled() && data.length > 0) {
+            wireLog.info(">> \"" + new String(data) + "\"");
+        }
+        try {
+            _output.write(data);
+        } catch(IOException e) {
+            if(log.isDebugEnabled()) {
+                log.debug("HttpConnection: Exception while writing data",e);
+            }
+            throw e;
+        }
         if(null != _streamInterceptor) {
             _streamInterceptor.bytesWrite(data,0,data.length);
         }
@@ -197,7 +195,9 @@ public class HttpConnection {
 
     public void writeLine(byte[] data) throws IOException {
         assertOpen();
-        wireLog.info(">> \"" + new String(data) + "\"");
+        if(wireLog.isInfoEnabled() && data.length > 0) {
+            wireLog.info(">> \"" + new String(data) + "\"");
+        }
         _output.write(data);
         if(null != _streamInterceptor) {
             _streamInterceptor.bytesWrite(data,0,data.length);
@@ -213,12 +213,16 @@ public class HttpConnection {
         }
     }
 
-    public void write(String data) throws IOException {
+    public void print(String data) throws IOException {
         write(data.getBytes());
     }
 
-    public void writeLine(String data) throws IOException {
+    public void printLine(String data) throws IOException {
         writeLine(data.getBytes());
+    }
+
+    public void printLine() throws IOException {
+        writeLine();
     }
 
     public String readLine() throws IOException {
@@ -243,7 +247,9 @@ public class HttpConnection {
             byte[] readbytes = buf.toString().getBytes();
             _streamInterceptor.bytesRead(readbytes,0,readbytes.length);
         }
-        wireLog.info("<< \"" + buf.toString() + "\"");
+        if(wireLog.isInfoEnabled() && buf.length() > 0) {
+            wireLog.info("<< \"" + buf.toString() + "\" [\\r\\n]");
+        }
         return (buf.toString());
     }
 
@@ -265,31 +271,42 @@ public class HttpConnection {
 
     public void close() throws IOException {
         log.debug("HttpConnection.close()");
+        closeSocketAndStreams();
+        if(null != _connectionInterceptor) {
+            _connectionInterceptor.disconnect();
+        }
+    }
+
+    // ------------------------------------------------------ Protected Methods
+
+
+    /**
+     * Close everything out, but don't notify the
+     * {@link ConnectionInterceptor} yet.
+     */
+    protected void closeSocketAndStreams() {
+        log.debug("HttpConnection.closeSocketAndStreams()");
         try {
-            if(_input != null) { _input.close(); }
-        } catch(IOException e) {
+            _input.close();
+        } catch(Exception e) {
             // ignored
         }
         _input = null;
 
         try {
-            if(_output != null) { _output.close(); }
-        } catch(IOException e) {
+            _output.close();
+        } catch(Exception e) {
             // ignored
         }
         _output = null;
 
         try {
-            if(_socket != null) { _socket.close(); }
-        } catch(IOException e) {
+            _socket.close();
+        } catch(Exception e) {
             // ignored
         }
         _socket = null;
         _open = false;
-
-        if(null != _connectionInterceptor) {
-            _connectionInterceptor.disconnect();
-        }
     }
 
     protected void assertNotOpen() throws IllegalStateException {
@@ -303,4 +320,22 @@ public class HttpConnection {
             throw new IllegalStateException("Connection is not open");
         }
     }
+
+    // ------------------------------------------------------------- Attributes
+
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpConnection");
+    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
+    protected String _host = null;
+    protected int _port = -1;
+    protected String _proxyHost = null;
+    protected int _proxyPort = -1;
+    protected Socket _socket = null;
+    protected InputStream _input = null;
+    protected OutputStream _output = null;
+    protected boolean _open = false;
+    protected boolean _ssl = false;
+    protected ConnectionInterceptor _connectionInterceptor = null;
+    protected StreamInterceptor _streamInterceptor = null;
+    protected static final byte[] CRLF = "\r\n".getBytes();
+
 }

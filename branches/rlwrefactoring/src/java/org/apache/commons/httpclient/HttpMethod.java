@@ -1,64 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5 2001/08/08 19:11:24 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/08/08 19:11:24 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
+ * $Revision: 1.5.2.1 $
+ * $Date: 2001/08/10 22:27:12 $
  * ====================================================================
+ * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
- * The Apache Software License, Version 1.1
- *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
- * reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in
- *    the documentation and/or other materials provided with the
- *    distribution.
- *
- * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:
- *       "This product includes software developed by the
- *        Apache Software Foundation (http://www.apache.org/)."
- *    Alternately, this acknowlegement may appear in the software itself,
- *    if and wherever such third-party acknowlegements normally appear.
- *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
- *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written
- *    permission, please contact apache@apache.org.
- *
- * 5. Products derived from this software may not be called "Apache"
- *    nor may "Apache" appear in their names without prior written
- *    permission of the Apache Group.
- *
- * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
- * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
- * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
- * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
- * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
- * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
- * SUCH DAMAGE.
- * ====================================================================
- *
- * This software consists of voluntary contributions made by many
- * individuals on behalf of the Apache Software Foundation.  For more
- * information on the Apache Software Foundation, please see
- * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
+ * This software is published under the terms of the Apache Software License
+ * version 1.1, a copy of which has been included with this distribution in
+ * the LICENSE file.
  */
 
 package org.apache.commons.httpclient;
@@ -66,298 +15,140 @@ package org.apache.commons.httpclient;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.IOException;
-import java.util.Enumeration;
-import java.util.Hashtable;
+import java.util.Iterator;
+import java.util.HashMap;
+
+import org.apache.commons.httpclient.log.*;
 
 /**
- * HTTP method.
+ * A request to be applied to an {@link HttpConnection},
+ * and a container for the associate response.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author Rod Waldhoff
  */
 public interface HttpMethod {
 
-
-    // -------------------------------------------------------------- Constants
-
-
-    /**
-     * Protocol version.
-     */
     public static final String PROTOCOL = "HTTP/1.1";
-
-
-    // ------------------------------------------------------------- Properties
-
+    public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
+    public static final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     /**
-     * Debug property setter.
-     *
-     * @param int Debug
-     * @deprecated See {@link org.apache.commons.httpclient.log}
-     */
-    public void setDebug(int debug);
-
-
-    /**
-     * Set the method as used.
-     */
-    public void setUsed();
-
-
-    /**
-     * Status code property setter.
-     *
-     * @param int Status code
-     */
-    public void setStatusCode(int statusCode);
-
-
-    /**
-     * Status code property getter.
-     *
-     * @return int Status code
-     */
-    public int getStatusCode();
-
-
-    /**
-     * Status text property setter.
-     *
-     * @param statusText Status text
-     */
-    public void setStatusText(String statusText);
-
-
-    /**
-     * Status text property getter.
-     *
-     * @return String status text
-     */
-    public String getStatusText();
-
-
-    /**
-     * Path property setter.
-     *
-     * @param path Absolute path
-     */
-    public void setPath(String path);
-
-
-    /**
-     * Path property getter.
-     *
-     * @return String path
-     */
-    public String getPath();
-
-
-    /**
-     * Name property getter.
-     *
-     * @return String name
+     * Obtain name of this method, suitable for use in the "request line",
+     * for example <tt>GET</tt> or <tt>POST</tt>.
+     * @return the name of this method
      */
     public String getName();
 
-
     /**
-     * Set header.
-     *
-     * @param headerName Header name
-     * @param headerValue Header value
+     * Set the path part of this method's request.
+     * @param path the path to request
      */
-    public void setHeader(String headerName, String headerValue);
-
+    public void setPath(String path);
 
     /**
-     * Get header.
-     *
-     * @param headerName Header name
-     * @return String header value (null if the header doesn't exist)
+     * Set the path part of this method's request.
+     * @return the path to request
      */
-    public Header getHeader(String headerName);
-
+    public String getPath();
 
     /**
-     * Remove header.
-     *
-     * @param headerName Header name
+     * Set the specified request header, overwriting any
+     * previous value.
+     * @param headerName the header's name
+     * @param headerValue the header's value
      */
-    public void removeHeader(String headerName);
-
+    public void setRequestHeader(String headerName, String headerValue);
 
     /**
-     * Checks if this method's instance has already been used, and has not been
-     * recycled.
-     *
-     * @return boolean True if the method's instance has already been used
+     * Set the specified request header, overwriting any
+     * previous value.
+     * @param header the header
      */
-    public boolean hasBeenUsed();
-
+    public void setRequestHeader(Header header);
 
     /**
-     * True if this methods should automatically follow redirects.
-     *
-     * @return boolean True if auto redirect should be used for this method
+     * Get the request header associated with the given name.
+     * Header-name matching is case insensitive.
+     * @param headerName the header name
+     * @return the header
+     */
+    public Header getRequestHeader(String headerName);
+
+    /**
+     * Remove the request header associated with the given name.
+     * Header-name matching is case insensitive.
+     * @param headerName the header name
+     * @return the header
+     */
+    public void removeRequestHeader(String headerName);
+
+    /**
+     * Whether or not this method should automatically follow
+     * HTTP redirects (status code 302, etc.)
      */
     public boolean followRedirects();
 
     /**
-     * Set whether or not I should automatically follow redirects.
-     *
-     * @param followRedirects <tt>true</tt> if auto redirect should be used for this method
+     * Set whether or not this method should automatically follow
+     * HTTP redirects (status code 302, etc.)
      */
     public void setFollowRedirects(boolean followRedirects);
 
     /**
-     * Set the state token.
-     */
-    public void setState(State state);
-
-
-    /**
-     * Set URL parameter.
-     *
-     * @param parameterName Parameter name
-     * @param parameterValue Parameter value
+     * Set the specified request (query string) parameter,
+     * overriding any previous value.
      */
     public void setParameter(String parameterName, String parameterValue);
 
+    /**
+     * Add the specified request (query string) parameter,
+     * NOT overriding any previous value.
+     */
+    public void addParameter(String parameterName, String parameterValue);
+
+    public void removeParameter(String parameterName);
+    public void removeParameter(String parameterName, String parameterValue);
 
     /**
-     * Set query string.
-     *
-     * @param queryString Query string
+     * Set the query string.
      */
     public void setQueryString(String queryString);
 
-
-    // ------------------------------------------------------ Interface Methods
-
+    /**
+     * Return an iterator over the request headers.
+     */
+    public Iterator getRequestHeaders();
 
     /**
-     * Ensures the correctness of the request according to criteria which are
-     * method dependent.
-     *
-     * @return boolean True if the method is valid
+     * Confirm that this method is ready to execute.
      */
     public boolean validate();
 
+    /**
+     * Execute the method.
+     * @param state state information to associate with this request
+     * @param request the stream to write the request to
+     * @param response the stream to read the response from
+     * @param baseHeaders an intitial set of headers to use
+     */
+    public int execute(State state, HttpConnection connection, HashMap baseHeaders) throws HttpException, IOException;
 
     /**
-     * Recycle the method object, so that it can be reused again. Any attempt
-     * to reuse an object without recycling it will throw a HttpException.
+     * Return the status code associated with the latest response.
      */
+    public int getStatusCode();
+
+    /**
+     * Return the status text (or "reason phrase") associated with the latest response.
+     */
+    public String getStatusText();
+
+    /**
+     * Return an interator over the response headers.
+     */
+    public Iterator getResponseHeaders();
+    public Header getResponseHeader(String headerName);
+    public boolean hasBeenUsed();
     public void recycle();
-
-
-    /**
-     * Get headers.
-     *
-     * @return Enumeration
-     */
-    public Enumeration getHeaders();
-
-
-    /**
-     * Generate additional headers needed by the request.
-     *
-     * @param state State token
-     */
-    public void generateHeaders(String host, State state);
-
-
-    /**
-     * Is the query body submitted through an InputStream of with a String.
-     * If an InputStream is available, it's used.
-     *
-     * @return boolean True if the content is avalable in an InputStream
-     */
-    public boolean isStreamedQuery();
-
-
-    /**
-     * Generate the query.
-     *
-     * @return String query
-     */
-    public String generateQuery();
-
-
-    /**
-     * Set the query String as a XML document.
-     * If the query string is already given as an XML document
-     * this low level function will set the query string directly.
-     * This method make only sense in the context of lock, propFind,
-     * and propPatch. In all other cases this method call is ignored.
-     */
-    public void setQuery(String query);
-
-
-    /**
-     * Stream the body of the query. This function should be used to send large
-     * request bodies.
-     */
-    public void streamQuery(OutputStream out)
-        throws IOException ;
-
-
-    /**
-     * Process response headers. The contract of this method is that it only
-     * parses the response headers.
-     *
-     * @param headers Headers list
-     */
-    public void processResponseHeaders(Hashtable headers);
-
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException, HttpException;
-
-
-    /**
-     * Generate the HTTP request line.
-     *
-     * @return String request line
-     */
-    public String generateRequestLine();
-
-
-    /**
-     * Generate the HTTP request line, using a proxy server.
-     *
-     * @return String request line
-     */
-    public String generateRequestLine(String phost, int pport);
-
-
-    /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
-     */
-    public boolean needContentLength();
-
-
-    /**
-     * Return true if the method's response is expected to have a body.
-     *
-     * @return true if a response body should be expected by the client
-     */
-    public boolean hasResponseBody();
-
-
-    /**
-     * Return true if the method should ask for an expectation.
-     *
-     * @return true if an expectation will be sent
-     */
-    public boolean needExpectation();
-
-
 }
