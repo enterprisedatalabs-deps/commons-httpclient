@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.67 2002/10/21 12:13:23 oglueck Exp $
- * $Revision: 1.67 $
- * $Date: 2002/10/21 12:13:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.68 2002/10/21 12:28:15 oglueck Exp $
+ * $Revision: 1.68 $
+ * $Date: 2002/10/21 12:28:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -147,7 +147,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.67 $ $Date: 2002/10/21 12:13:23 $
+ * @version $Revision: 1.68 $ $Date: 2002/10/21 12:28:15 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1325,7 +1325,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         buf.append(path);
         if (query != null) {
-            if (query.indexOf("?") < 0) {
+            if (query.indexOf("?") != 0) {
                 buf.append("?");
             }
             String queryString = null;
