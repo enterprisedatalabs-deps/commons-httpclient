@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.38 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.38 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.39 2002/07/29 23:40:01 jsdever Exp $
+ * $Revision: 1.39 $
+ * $Date: 2002/07/29 23:40:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,10 +111,10 @@ import java.util.StringTokenizer;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.38 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.39 $ $Date: 2002/07/29 23:40:01 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -154,10 +154,10 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Get the path part of my request.
-     * @return the path to request
+     * @return the path to request or "/" if the path is blank.
      */
     public String getPath() {
-        return this.path;
+        return (path == null || path.equals("")) ? "/" : path;
     }
 
     /**
