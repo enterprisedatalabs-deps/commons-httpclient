@@ -6,7 +6,7 @@
     <title>HttpClient Cookie Guide</title>
     <author email="adrian@intencha.com">Adrian Sutton</author>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: cookies.xml,v 1.2 2003/06/03 21:26:35 olegk Exp $</revision>
+    <revision>$Id: cookies.xml,v 1.3 2003/07/21 13:05:03 oglueck Exp $</revision>
   </properties>
 
   <body>
@@ -130,6 +130,18 @@
       <p>The most common problems encountered with parsing cookies is due to
       non-compliant servers.  In these cases, switching to the compatibility
       cookie specification usually solves the problem.</p>
+    </section>
+    
+    <section name="Encoding Issues">
+      <p>Since cookies are transfered as HTTP Headers they are confined to
+      the <tt>US-ASCII</tt> character set. Other characters will be lost or
+      mangeled. Cookies are typically set and read by the same server, so
+      a custom scheme for escaping non-ASCII characters can be used, for
+      instance the well-established URL encoding scheme. If cookies are
+      used to transfer data between server and client both parties must
+      agree on the escaping scheme used in a custom way. The HttpClient
+      cookie implementation provides no special means to handle non-ASCII
+      characters nor does it issue warnings.</p>
     </section>
   </body>
 </document>
