@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.3 2001/08/13 23:46:50 rwaldhoff Exp $
- * $Revision: 1.31.2.3 $
- * $Date: 2001/08/13 23:46:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.4 2001/08/13 23:51:44 rwaldhoff Exp $
+ * $Revision: 1.31.2.4 $
+ * $Date: 2001/08/13 23:51:44 $
  *
  * ====================================================================
  *
@@ -92,20 +92,18 @@ public class HttpClient {
 
     /**
      * Set debug level.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
+     * @see org.apache.commons.httpclient.log
      */
     public void setDebug(int debug) {
-        // merge back the log changes
+        log.setLevel(debug);
     }
-
 
     /**
      * Get debug level.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
+     * @see org.apache.commons.httpclient.log
      */
     public int getDebug() {
-        // merge back the log changes
-        return 0;
+        return log.getLevel();
     }
 
     /**
