@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.73 2003/04/10 21:01:00 olegk Exp $
- * $Revision: 1.73 $
- * $Date: 2003/04/10 21:01:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.74 2003/05/03 11:09:42 olegk Exp $
+ * $Revision: 1.74 $
+ * $Date: 2003/05/03 11:09:42 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * 
- * @version $Revision: 1.73 $ $Date: 2003/04/10 21:01:00 $
+ * @version $Revision: 1.74 $ $Date: 2003/05/03 11:09:42 $
  */
 
 public class HttpClient {
@@ -498,16 +498,41 @@ public class HttpClient {
             method.getHostConfiguration() != null 
             ? method.getHostConfiguration()
             : getHostConfiguration(), 
-            method
+            method,
+            null
         );
         
     }
+
+    /**
+    * Executes the given method.
+    *
+    * @param hostConfiguration The configuration to use.
+    * @param method the {@link HttpMethod} to execute.
+    * @return the method's response code
+    *
+    * @throws IOException if an I/O error occurs
+    * @throws HttpException if a protocol exception occurs
+    * @since 2.0
+    */
+    public int executeMethod(HostConfiguration hostConfiguration, HttpMethod method)
+        throws IOException, HttpException {
+    
+        LOG.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod)");
+    
+        return executeMethod(hostConfiguration, method, null); 
+    }
+    
+
     
     /**
      * Executes the given method.
      *
      * @param hostConfiguration The configuration to use.
      * @param method the {@link HttpMethod} to execute.
+     * @param state the {@link HttpState} to use when executing the method.
+     * If <code>null</code>, the state returned by {@link #getState} will be used instead.
+     *
      * @return the method's response code
      *
      * @throws IOException if an I/O error occurs
@@ -515,20 +540,19 @@ public class HttpClient {
      * @since 2.0
      */
     public int executeMethod(HostConfiguration hostConfiguration, 
-        HttpMethod method)
+        HttpMethod method, HttpState state)
         throws IOException, HttpException  {
             
-        LOG.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod)");
+        LOG.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod,HttpState)");
 
-        if (null == method) {
-            throw new NullPointerException("HttpMethod parameter");
+        if (method == null) {
+            throw new IllegalArgumentException("HttpMethod parameter may not be null");
         }
 
         int soTimeout = 0;
         boolean strictMode = false;
         int connectionTimeout = 0;
         long httpConnectionTimeout = 0;
-        HttpState state = null;
         HostConfiguration defaultHostConfiguration = null;
 
         /* access all synchronized data in a single block, this will keeps us
@@ -540,7 +564,9 @@ public class HttpClient {
             strictMode = this.strictMode;
             connectionTimeout = this.connectionTimeout;
             httpConnectionTimeout = this.httpConnectionTimeout;
-            state = getState();
+            if (state == null) {
+                state = getState();
+            }
             defaultHostConfiguration = getHostConfiguration();
         }
 
