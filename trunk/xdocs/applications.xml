@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.17 2004/07/13 20:48:22 olegk Exp $</revision>
+    <revision>$Id: applications.xml,v 1.18 2004/09/06 19:03:43 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -66,6 +66,11 @@
           client.  LimeWire uses HttpClient because it is a highly customizable and efficient
           HTTP manager, and has proven itself to work without any hitches on the hundreds of 
           thousands of daily users of LimeWire
+        </dd>
+
+        <dt><a href="http://www.xsmiles.org/">X-Smiles</a></dt>
+        <dd>
+         X-Smiles is an Open-Source XML parser, that has extensive standards support.
         </dd>
 
         <dt><a href="http://www.nortelnetworks.com/">Nortel Networks</a></dt>
@@ -179,6 +184,11 @@
          TCBuilder is a GUI development framework based on Eclipse platform to design, develop 
          and debug swing based rich and interactive web applications. Its presentation engine 
          uses HttpClient APIs to exchange GUI data and events with server based logic.
+        </dd>
+
+	<dt><a href="http://tolweb.org/tree/sep/usingtreegrow.html">TreeGrow</a></dt>
+        <dd>
+         TreeGrow is the data entry application for the Tree of Life database.
         </dd>
 
       </dl>
