@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.5 2003/04/19 22:29:32 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2003/04/19 22:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.6 2003/04/22 17:25:40 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/04/22 17:25:40 $
  *
  * ====================================================================
  *
@@ -208,7 +208,7 @@ public final class HttpAuthenticator {
         String auth = BasicScheme.authenticate((UsernamePasswordCredentials) credentials);
         if (auth != null) {
             String s = proxy ? PROXY_AUTH_RESP : WWW_AUTH_RESP;
-            method.addRequestHeader(s, auth);
+            method.setRequestHeader(s, auth);
             return true;
         } else {
             return false;
@@ -319,7 +319,7 @@ public final class HttpAuthenticator {
         String auth = authscheme.authenticate(credentials, method.getName(), method.getPath());
         if (auth != null) {
             String s = proxy ? PROXY_AUTH_RESP : WWW_AUTH_RESP;
-            method.addRequestHeader(s, auth);
+            method.setRequestHeader(s, auth);
             return true;
         } else {
             return false;
