@@ -1,5 +1,9 @@
 Changes since Release Candidate 1:
 
+ * 33677 - Fixed the bug preventing the HTTP retry handler from handling
+           ConnectionExceptions
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 33988 - All classes overriding Object#hashCode & Object#equals methods have been reviewed 
            regarding their hashCode/equals contract compliance
            Contributed by Oleg Kalnichevski <olegk at apache.org>
