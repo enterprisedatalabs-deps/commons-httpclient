@@ -6,7 +6,7 @@
       <author email="remy@apache.org">Remy Maucherat</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: status.xml,v 1.13 2002/10/03 02:07:55 jsdever Exp $</revision>
+      <revision>$Id: status.xml,v 1.14 2002/10/13 18:51:05 sullis Exp $</revision>
    </properties>
 
    <body>
@@ -47,7 +47,7 @@
             <em>HttpClient</em> is JDK 1.1 compatible, hence a JDK 1.1 compatible
             distribution could be created.)
             </dd>
-            <dt><a href="http://jakarta.apache.org/commons/logging/">Commons-Logging</a></dt>
+            <dt><a href="http://jakarta.apache.org/commons/logging.html">Commons-Logging</a></dt>
             <dd><em>HttpClient</em> supports Jakarta-Commons logging.</dd>
          </dl>
 
@@ -64,9 +64,9 @@
             <em>HttpClient</em> component:</p>
          <dl>
             <dt><a href="http://jakarta.apache.org/ant">Jakarta Ant</a></dt>
-            <dd>(Version 1.2 or later)<br/>To run the provided build scripts.</dd>
+            <dd>(Version 1.5 or later)<br/>To run the provided build scripts.</dd>
             <dt><a href="http://www.junit.org/">JUnit Unit Testing Framework</a></dt>
-            <dd>(Version 3.7 or later)<br/>To run the provided unit tests.</dd>
+            <dd>(Version 3.8.1 or later)<br/>To run the provided unit tests.</dd>
          </dl>
       </section>
 
@@ -91,6 +91,7 @@
             <li>Ortwin Glück</li>
             <li>Sung-Gu Park</li>
             <li>Marc A. Saegesser</li>
+            <li>Sean C. Sullivan</li>
             <li>Rodney Waldhoff</li>
             <!-- Past committers
             <li>Morgan Delagrange</li>
