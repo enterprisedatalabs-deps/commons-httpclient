@@ -42,8 +42,11 @@
       <name>Jeff Dever</name>
       <id>jsdever</id>
       <email>jsdever@apache.org</email>
-      <organization></organization>
-      <roles><role>Java Developer</role></roles>
+      <organization>Procom Consulting</organization>
+      <roles>
+        <role>Release Manager</role>
+        <role>Java Developer</role>
+      </roles>
     </developer>
 
 
