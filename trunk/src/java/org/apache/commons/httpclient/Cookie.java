@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.22 2002/09/24 01:59:34 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2002/09/24 01:59:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.23 2002/10/11 07:37:46 oglueck Exp $
+ * $Revision: 1.23 $
+ * $Date: 2002/10/11 07:37:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,7 +91,7 @@ import java.util.StringTokenizer;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.22 $ $Date: 2002/09/24 01:59:34 $
+ * @version $Revision: 1.23 $ $Date: 2002/10/11 07:37:46 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -1090,29 +1090,22 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
    // -------------------------------------------------------------- Constants
 
    /** List of valid date formats for the "expires" cookie attribute. */
-   private static final DateFormat[] expiryFormats = new DateFormat[6];
+   private static final DateFormat[] expiryFormats = {
+       // RFC 1123, 822, Date and time specification is English.
+       new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE dd MMM yy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE dd MMM yyyy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE, dd MMM yy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US)
+   };
 
    /** Collator for Cookie comparisons.  Could be replaced with references to specific Locales. */
    private static final RuleBasedCollator stringCollator =
         (RuleBasedCollator)RuleBasedCollator.getInstance(
                                                 new Locale("en", "US", ""));
-
-   /** Static initializer for {@link #expiryFormats} constant. */
-   static {
-       // RFC 1123, 822, Date and time specification is English.
-       expiryFormats[0] = new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z",
-                                               Locale.US);
-       expiryFormats[1] = new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z",
-                                               Locale.US);
-       expiryFormats[2] = new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z",
-                                               Locale.US);
-       expiryFormats[3] = new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z",
-                                               Locale.US);
-       expiryFormats[4] = new SimpleDateFormat("EEE dd MMM yy HH:mm:ss z",
-                                               Locale.US);
-       expiryFormats[5] = new SimpleDateFormat("EEE dd MMM yyyy HH:mm:ss z",
-                                               Locale.US);
-   }
 
    /** Log object for this class */
    private static final Log log = LogFactory.getLog(Cookie.class);
