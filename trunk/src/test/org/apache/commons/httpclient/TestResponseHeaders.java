@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.15 2004/10/16 22:40:08 mbecke Exp $
- * $Revision: 1.15 $
- * $Date: 2004/10/16 22:40:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.16 2004/10/31 14:04:13 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/10/31 14:04:13 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.15 2004/10/16 22:40:08 mbecke Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.16 2004/10/31 14:04:13 olegk Exp $
  */
 public class TestResponseHeaders extends HttpClientTestBase {
 
@@ -373,7 +373,7 @@ public class TestResponseHeaders extends HttpClientTestBase {
                 return true;
             }
         });
-		SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         client.executeMethod(method);
 		assertTrue("Connection should be closed", 
                 method.shouldCloseConnection(connectionManager.getConection()));
@@ -394,7 +394,7 @@ public class TestResponseHeaders extends HttpClientTestBase {
                 return true;
             }
         });
-		SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         client.executeMethod(method);
 		assertTrue("Connection should be closed", 
                 method.shouldCloseConnection(connectionManager.getConection()));

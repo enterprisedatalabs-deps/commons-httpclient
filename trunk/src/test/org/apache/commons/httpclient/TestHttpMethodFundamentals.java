@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.1 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.2 2004/10/31 14:04:13 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/31 14:04:13 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import junit.framework.TestSuite;
  * @author Rodney Waldhoff
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestHttpMethodFundamentals.java,v 1.1 2004/10/07 16:14:15 olegk Exp $
+ * @version $Id: TestHttpMethodFundamentals.java,v 1.2 2004/10/31 14:04:13 olegk Exp $
  */
 public class TestHttpMethodFundamentals extends HttpClientTestBase {
 
@@ -191,7 +191,7 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
     }
 
     public void testHttpMethodBasePaths() throws Exception {
-        HttpMethod simple = new SimpleHttpMethod();
+        HttpMethod simple = new FakeHttpMethod();
         String[] paths = {
            "/some/absolute/path",
            "../some/relative/path",
@@ -206,7 +206,7 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
     }
 
     public void testHttpMethodBaseDefaultPath() throws Exception {
-        HttpMethod simple = new SimpleHttpMethod();
+        HttpMethod simple = new FakeHttpMethod();
         assertEquals("/", simple.getPath());
 
         simple.setPath("");
@@ -217,13 +217,13 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
     }
 
     public void testHttpMethodBasePathConstructor() throws Exception {
-        HttpMethod simple = new SimpleHttpMethod();
+        HttpMethod simple = new FakeHttpMethod();
         assertEquals("/", simple.getPath());
 
-        simple = new SimpleHttpMethod("");
+        simple = new FakeHttpMethod("");
         assertEquals("/", simple.getPath());
 
-        simple = new SimpleHttpMethod("/some/path/");
+        simple = new FakeHttpMethod("/some/path/");
         assertEquals("/some/path/", simple.getPath());
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/FakeHttpMethod.java,v 1.1 2004/10/31 13:46:54 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/31 13:46:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/FakeHttpMethod.java,v 1.2 2004/10/31 14:04:13 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/31 14:04:13 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,4 +52,16 @@ public class FakeHttpMethod extends HttpMethodBase{
         getResponseHeaderGroup().addHeader(header);
     }
 
+    public String generateRequestLine(
+        final HttpConnection connection ,final HttpVersion version) {
+        if (connection == null) {
+            throw new IllegalArgumentException("Connection may not be null");
+        }
+        if (version == null) {
+            throw new IllegalArgumentException("HTTP version may not be null");
+        }
+        return HttpMethodBase.generateRequestLine(connection, 
+          this.getName(), this.getPath(), this.getQueryString(), version.toString());
+    }
+    
 }

@@ -32,7 +32,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
- * @version $Id: TestRequestLine.java,v 1.5 2004/10/07 16:14:15 olegk Exp $
+ * @version $Id: TestRequestLine.java,v 1.6 2004/10/31 14:04:13 olegk Exp $
  */
 public class TestRequestLine extends TestCase {
 
@@ -55,66 +55,64 @@ public class TestRequestLine extends TestCase {
         return new TestSuite(TestRequestLine.class);
     }
 
-    // ------------------------------------------------------ Protected Methods
-
-
     // ----------------------------------------------------------- Test Methods
 
     public void testRequestLineGeneral() throws Exception {
+        
         HttpConnection conn = new HttpConnection("localhost", 80);
-        SimpleHttpMethod method = new SimpleHttpMethod();
-        assertEquals("Simple / HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        FakeHttpMethod method = new FakeHttpMethod();
+        assertEquals("Simple / HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
-        method = new SimpleHttpMethod("stuff");
-        assertEquals("Simple stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod("stuff");
+        assertEquals("Simple stuff HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
         conn = new HttpConnection("proxy", 8080, "localhost", 80, Protocol.getProtocol("http"));
 
-        method = new SimpleHttpMethod();
-        assertEquals("Simple http://localhost/ HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod();
+        assertEquals("Simple http://localhost/ HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
-        method = new SimpleHttpMethod("stuff");
-        assertEquals("Simple http://localhost/stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod("stuff");
+        assertEquals("Simple http://localhost/stuff HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
         conn = new HttpConnection("proxy", 8080, "localhost", -1, Protocol.getProtocol("http"));
 
-        method = new SimpleHttpMethod();
-        assertEquals("Simple http://localhost/ HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod();
+        assertEquals("Simple http://localhost/ HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
-        method = new SimpleHttpMethod("stuff");
-        assertEquals("Simple http://localhost/stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod("stuff");
+        assertEquals("Simple http://localhost/stuff HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
         conn = new HttpConnection("proxy", 8080, "localhost", 666, Protocol.getProtocol("http"));
 
-        method = new SimpleHttpMethod();
-        assertEquals("Simple http://localhost:666/ HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod();
+        assertEquals("Simple http://localhost:666/ HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
-        method = new SimpleHttpMethod("stuff");
-        assertEquals("Simple http://localhost:666/stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
+        method = new FakeHttpMethod("stuff");
+        assertEquals("Simple http://localhost:666/stuff HTTP/1.1\r\n", method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
     }
 
     public void testRequestLineQuery() throws Exception {
         HttpConnection conn = new HttpConnection("localhost", 80);
 
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.setQueryString( new NameValuePair[] {
             new NameValuePair("param1", " !#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~"),
             new NameValuePair("param2", "some stuff")
           } );
         assertEquals("Simple /?param1=+%21%23%24%25%26%27%28%29*%2B%2C-.%2F%3A%3B%3C%3D%3E%3F%40%5B%5C%5D%5E_%60%7B%7C%7D%7E&param2=some+stuff HTTP/1.1\r\n", 
-        method.getTestRequestLine(conn));
+                method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
     }
 
     public void testRequestLinePath() throws Exception {
         HttpConnection conn = new HttpConnection("localhost", 80);
 
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.setPath("/some%20stuff/");
         assertEquals("Simple /some%20stuff/ HTTP/1.1\r\n", 
-        method.getTestRequestLine(conn));
+                method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
 
-        method = new SimpleHttpMethod("/some%20stuff/");
+        method = new FakeHttpMethod("/some%20stuff/");
         assertEquals("Simple /some%20stuff/ HTTP/1.1\r\n", 
-        method.getTestRequestLine(conn));
+                method.generateRequestLine(conn, HttpVersion.HTTP_1_1));
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.7 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.8 2004/10/31 14:04:13 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/10/31 14:04:13 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -40,7 +40,7 @@ import junit.framework.TestSuite;
  * Tests for reading response headers.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestRequestHeaders.java,v 1.7 2004/10/07 16:14:15 olegk Exp $
+ * @version $Id: TestRequestHeaders.java,v 1.8 2004/10/31 14:04:13 olegk Exp $
  */
 public class TestRequestHeaders extends TestCase {
 
@@ -61,7 +61,7 @@ public class TestRequestHeaders extends TestCase {
     }
 
     public void testNullHeader() throws Exception {
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         assertEquals(null, method.getRequestHeader(null));
         assertEquals(null, method.getRequestHeader("bogus"));
     }
@@ -69,7 +69,7 @@ public class TestRequestHeaders extends TestCase {
     public void testHostHeaderPortHTTP80() throws Exception {
         HttpConnection conn = new HttpConnection("some.host.name", 80);
         HttpState state = new HttpState();
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.addRequestHeaders(state, conn);
         assertEquals("Host: some.host.name", method.getRequestHeader("Host").toString().trim());
     }
@@ -77,7 +77,7 @@ public class TestRequestHeaders extends TestCase {
     public void testHostHeaderPortHTTP81() throws Exception {
         HttpConnection conn = new HttpConnection("some.host.name", 81);
         HttpState state = new HttpState();
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.addRequestHeaders(state, conn);
         assertEquals("Host: some.host.name:81", method.getRequestHeader("Host").toString().trim());
     }
@@ -86,7 +86,7 @@ public class TestRequestHeaders extends TestCase {
         HttpConnection conn = new HttpConnection("some.host.name", 443, 
                 Protocol.getProtocol("https"));
         HttpState state = new HttpState();
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.addRequestHeaders(state, conn);
         assertEquals("Host: some.host.name", method.getRequestHeader("Host").toString().trim());
     }
@@ -95,13 +95,13 @@ public class TestRequestHeaders extends TestCase {
         HttpConnection conn = new HttpConnection("some.host.name", 444, 
                 Protocol.getProtocol("https"));
         HttpState state = new HttpState();
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.addRequestHeaders(state, conn);
         assertEquals("Host: some.host.name:444", method.getRequestHeader("Host").toString().trim());
     }
 
     public void testHeadersPreserveCaseKeyIgnoresCase() throws Exception {
-        SimpleHttpMethod method = new SimpleHttpMethod();
+        FakeHttpMethod method = new FakeHttpMethod();
         method.addRequestHeader(new Header("NAME", "VALUE"));
         Header upHeader =  method.getRequestHeader("NAME");
         Header loHeader =  method.getRequestHeader("name");

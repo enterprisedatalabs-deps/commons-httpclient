@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.18 2004/09/19 19:07:21 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2004/09/19 19:07:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.19 2004/10/31 14:04:13 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/10/31 14:04:13 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -55,7 +55,7 @@ public class TestStreams extends TestCase {
     public void testChunkedInputStream() throws IOException {
         String correctInput = "10;key=\"value\r\nnewline\"\r\n1234567890123456\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
         String correctResult = "123456789012345612345";
-        HttpMethod method = new SimpleHttpMethod();
+        HttpMethod method = new FakeHttpMethod();
 
         //Test for when buffer is larger than chunk size
         InputStream in = new ChunkedInputStream(new ByteArrayInputStream(
@@ -73,7 +73,7 @@ public class TestStreams extends TestCase {
         footer = method.getResponseFooter("footer2");
         assertEquals(footer.getValue(), "fghij");
 
-        method = new SimpleHttpMethod();
+        method = new FakeHttpMethod();
 
         //Test for when buffer is smaller than chunk size.
         in = new ChunkedInputStream(new ByteArrayInputStream(
@@ -94,7 +94,7 @@ public class TestStreams extends TestCase {
     public void testCorruptChunkedInputStream1() throws IOException {
         //missing \r\n at the end of the first chunk
         String corrupInput = "10;key=\"value\"\r\n123456789012345\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
-        HttpMethod method = new SimpleHttpMethod();
+        HttpMethod method = new FakeHttpMethod();
 
         InputStream in = new ChunkedInputStream(new ByteArrayInputStream(
             EncodingUtil.getBytes(corrupInput, CONTENT_CHARSET)), method);
@@ -113,7 +113,7 @@ public class TestStreams extends TestCase {
 
     public void testEmptyChunkedInputStream() throws IOException {
         String input = "0\r\n";
-        HttpMethod method = new SimpleHttpMethod();
+        HttpMethod method = new FakeHttpMethod();
 
         InputStream in = new ChunkedInputStream(new ByteArrayInputStream(
             EncodingUtil.getBytes(input, CONTENT_CHARSET)), method);
