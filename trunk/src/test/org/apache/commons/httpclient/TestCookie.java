@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.14 2002/11/29 19:03:02 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2002/11/29 19:03:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.15 2002/12/08 06:09:46 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/12/08 06:09:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,6 +70,7 @@ import java.util.Vector;
 import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.Iterator;
+import org.apache.commons.httpclient.cookie.*;
 
 
 /**
@@ -81,7 +82,7 @@ import java.util.Iterator;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 public class TestCookie extends TestCase {
 
@@ -224,23 +225,8 @@ public class TestCookie extends TestCase {
         assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",1,parsed[0].getVersion());
     }
-/*
-    public void testParseNoName() throws Exception {
-        Header setCookie = new Header("Set-Cookie","=cookie-value");
-        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
-        assertEquals("Found 1 cookie.",1,parsed.length);
-        assertEquals("Name","",parsed[0].getName());
-        assertEquals("Value","cookie-value",parsed[0].getValue());
-        assertTrue("Comment",null == parsed[0].getComment());
-        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
-        //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
-        assertTrue("isPersistent",!parsed[0].isPersistent());
-        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
-        assertEquals("Path","/",parsed[0].getPath());
-        assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",0,parsed[0].getVersion());
-    }
-*/
+ 
+ 
     public void testParseNoValue() throws Exception {
         Header setCookie = new Header("Set-Cookie","cookie-name=");
         Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
@@ -685,9 +671,9 @@ public class TestCookie extends TestCase {
     /**
      * Tests default constructor.
      */
-    public void testDefaultConsttuctor() throws Exception {
+    public void testDefaultConsttuctor() {
         Cookie dummy = new Cookie();
-        assertEquals( dummy.toExternalForm(), "noname=null" );
+        assertEquals( "noname=\"null\"", dummy.toExternalForm() );
     }
 
     /**
@@ -704,5 +690,81 @@ public class TestCookie extends TestCase {
             fail("Unexpected exception: " + e.toString());
         }
     }
+    
+    /**
+     * Tests if cookie constructor rejects cookie name containing blanks.
+     */
+    public void testInvalidCookieName() {
+        try
+        {
+            Cookie dummy = new Cookie("localhost", "invalid name", "cooke name may not have blanks");
+            fail("IllegalArgumentException must have been thrown");
+        }
+        catch(IllegalArgumentException e)
+        {
+            // Expected            
+        }
+    }
+
+
+    /**
+     * Tests if cookie constructor rejects cookie name starting with $.
+     */
+    public void testInvalidCookieName2() {
+        try
+        {
+            Cookie dummy = new Cookie("localhost", "$invalid_name", "cooke name may not start with $");
+            fail("IllegalArgumentException must have been thrown");
+        }
+        catch(IllegalArgumentException e)
+        {
+            // Expected            
+        }
+    }
+
+
+    /**
+     * Tests Netscape specific cookie formatting.
+     */
+    
+    public void testNetscapeCookieFormatting() {
+        Header setCookie = new Header(
+          "Set-Cookie", "name=value; path=/; domain=.mydomain.com");
+        try {
+            CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.NETSCAPE_DRAFT);
+            Cookie[] cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+            String s = parser.formatCookie(cookies[0]);
+            assertEquals("name=value", s);
+        }
+        catch(HttpException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+    }
+    
+
+    /**
+     * Tests RFC 2109 compiant cookie formatting.
+     */
+    
+    public void testRFC2109CookieFormatting() {
+        Header setCookie = new Header(
+          "Set-Cookie", "name=\"value\"; path=\"/\"; domain=\".mydomain.com\"");
+        try {
+            CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+            Cookie[] cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+            String s = parser.formatCookie(cookies[0]);
+            assertEquals(s, "name=\"value\"; $Domain=\".mydomain.com\"; $Path=\"/\"");
+        }
+        catch(HttpException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+    }
+    
+
+    
 }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.28 2002/12/02 06:14:56 jsdever Exp $
- * $Revision: 1.28 $
- * $Date: 2002/12/02 06:14:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.29 2002/12/08 06:09:46 jsdever Exp $
+ * $Revision: 1.29 $
+ * $Date: 2002/12/08 06:09:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,18 +66,14 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 import java.io.Serializable;
-import java.text.DateFormat;
-import java.text.ParseException;
 import java.text.RuleBasedCollator;
-import java.text.SimpleDateFormat;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
-import java.util.StringTokenizer;
-
+import org.apache.commons.httpclient.cookie.*;
 
 
 /**
@@ -92,7 +88,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.28 $ $Date: 2002/12/02 06:14:56 $
+ * @version $Revision: 1.29 $ $Date: 2002/12/08 06:09:46 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -140,6 +136,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         }
         if (name.equals("")) {
             throw new IllegalArgumentException("Cookie name may not be blank");
+        }
+        if (name.indexOf(' ') != -1) {
+            throw new IllegalArgumentException("Cookie name may contain blanks");
+        }
+        if (name.startsWith("$")) {
+            throw new IllegalArgumentException("Cookie name may start with $");
         }
         this.setPath(path);
         this.setDomain(domain);
@@ -443,17 +445,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return a string suitable for sending in a Cookie header.
      */
     public String toExternalForm() {
-        StringBuffer buf = new StringBuffer();
-        buf.append(getName()).append("=").append(getValue());
-        if (_path != null && isPathAttributeSpecified()) {
-            buf.append("; $Path=");
-            buf.append(_path);
-        }
-        if (_domain != null && isDomainAttributeSpecified()) {
-            buf.append("; $Domain=");
-            buf.append(_domain);
-        }
-        return buf.toString();
+        return CookiePolicy.getSpecByVersion(getVersion()).formatCookie(this);
     }
 
     /**
@@ -465,49 +457,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param secure <tt>true</tt> if the request is using the HTTPS protocol
      * @param date the time at which the request is submitted
      */
-    public boolean matches(String domain, int port, String path, boolean secure, Date date) {
+    public boolean matches(String domain, int port, String path, boolean secure, Date date)
+    {
         log.trace("enter Cookie.matches(Strinng, int, String, boolean, Date");
-        // FIXME: RFC2109 doesn't consider ports when filtering/matching
-        //        cookies. Quoting from Section 2 - Terminology:
-        //          The terms request-host and request-URI refer to
-        //          the values the client would send to the server
-        //          as, respectively, the host (but not port) and
-        //          abs_path portions of the absoluteURI (http_URL)
-        //          of the HTTP request line.
-        //
-        //        RFC2965 includes ports in cookie-sending
-        //        determination, but only when the cookie is received
-        //        via a 'Set-Cookie2' header.
-        //
-        //        The current implementation doesn't support RFC2965,
-        //        and ignores ports when matching cookies.
-        if (domain == null) {
-            throw new IllegalArgumentException("domain parameter may not be null");
-        }
-        if (path == null) {
-            throw new IllegalArgumentException("path parameter may not be null");
-        }
-        if (date == null) {
-            throw new IllegalArgumentException("date parameter may not be null");
-        }
-        if (getDomain() == null) {
-            log.warn("Invalid cookie state: domain not specified");
-            return false;
-        }
-        if (getPath() == null) {
-            log.warn("Invalid cookie state: path not specified");
-            return false;
-        }
-        
-        domain = domain.toLowerCase();
-
-        return (
-                (getExpiryDate() == null || 
-                 getExpiryDate().after(date)) &&      // only add the cookie if it hasn't yet expired
-                (domainMatch(domain, getDomain())) && // and the domain pattern matches
-                (pathMatch(path, getPath())) &&       // and the path is null or matching
-                (getSecure() ? secure : true)         // and if the secure flag is set, only if the request is actually secure
-               );
+        CookieSpec matcher = CookiePolicy.getDefaultSpec();
+        return matcher.match(domain, port, path, secure, this);
     }
 
     /**
@@ -593,49 +547,20 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * If no cookies match, returns null.
      * @exception java.lang.IllegalArgumentException if domain or path is null
      */
+
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Date now, Cookie[] cookies) 
     throws IllegalArgumentException {
-	 log.trace("enter Cookie.createCookieHeader(String, int, String, boolean, Date, Cookie[])");
-
-        // Validate the domain and path
-        if(domain == null){
-            throw new IllegalArgumentException("null domain in createCookieHeader.");
+        log.trace("enter Cookie.createCookieHeader(String, int, String, boolean, Date, Cookie[])");
+        CookieSpec matcher = CookiePolicy.getDefaultSpec();
+        cookies = matcher.match(domain, port, path, secure, cookies);
+        if ((cookies != null) && (cookies.length > 0))
+        {
+            return matcher.formatCookieHeader(cookies);
         }
-        if(path == null){
-            throw new IllegalArgumentException("null path in createCookieHeader.");
-        }
-
-        boolean added = false;
-        StringBuffer value = new StringBuffer();
-
-        if (cookies.length <= 0) {
+        else
+        {
             return null;
-        }
-        List addedCookies = new LinkedList();
-        for(int i=0;i<cookies.length;i++) {
-            if(cookies[i].matches(domain,port,path,secure,now)) {
-                addInPathOrder(addedCookies, cookies[i]);
-                added = true;
-            }
-        }
-        if (added) {
-            /* FIXME.  We assume here that all the cookies we're sending back
-             * are the same version.  A better solution might be to separate
-             * cookies of different versions and send them on separate cookie
-             * headers.
-             */
-            value.append("$Version=");
-            value.append(((Cookie)addedCookies.get(0)).getVersion());
-            for (Iterator itr = addedCookies.iterator(); itr.hasNext(); ) {
-                Cookie cookie = (Cookie)itr.next();
-                value.append("; ");
-                value.append(cookie.toExternalForm());
-            }
-
-            return new Header("Cookie", value.toString());
-        } else {
-            return null;
-        }
+        } 
     }
 
     /**
@@ -662,14 +587,14 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             return 0;
         } else if (c1.getPath() == null) {
             // null is assumed to be "/"
-            if (c2.getPath().equals(PATH_DELIM)) {
+            if (c2.getPath().equals(CookieSpec.PATH_DELIM)) {
                 return 0;
             } else {
                 return -1;
             }
         } else if (c2.getPath() == null) {
             // null is assumed to be "/"
-            if (c1.getPath().equals(PATH_DELIM)) {
+            if (c1.getPath().equals(CookieSpec.PATH_DELIM)) {
                 return 0;
             } else {
                 return 1;
@@ -774,347 +699,16 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         throws HttpException, IllegalArgumentException {
 	log.trace("enter Cookie.parse(String, int, String, boolean, Header)");
 
-        // Validate domain and path
-        if(domain == null){
-            throw new IllegalArgumentException("domain may not be null.");
-        }
-        if(path == null){
-            throw new IllegalArgumentException("path may not be null.");
-        }
-        if(setCookie == null){
-            throw new IllegalArgumentException("set-cookie header may not be null.");
-        }
+        CookieSpec parser = CookiePolicy.getDefaultSpec();
+        Cookie[] cookies = parser.parse(domain, port, path, secure, setCookie);
 
-        // Normalize domain name
-        domain = domain.toLowerCase();
-
-        /* Build the default path.  Per RFC 2109/4.3.1 this is the 
-         * request path up to, but not including, the right-most / charater.
-         */
-        if (path.length() == 0) {
-            log.debug("Fixing up empty request path.");
-            path = PATH_DELIM;
-        }
-        String defaultPath = null;
-        int lastSlashIndex = path.lastIndexOf(PATH_DELIM);
-        if(lastSlashIndex == 0){
-            defaultPath = PATH_DELIM;
-        }
-        else if(lastSlashIndex > 0) {
-            defaultPath = path.substring(0, lastSlashIndex);
-        }
-        else {
-            defaultPath = path;
-        }
-        
-        HeaderElement[] headerElements =
-            HeaderElement.parse(setCookie.getValue());
-
-        Cookie[] cookies = new Cookie[headerElements.length];
-
-        int index = 0;
-        for (int i = 0; i < headerElements.length; i++) {
-
-            HeaderElement headerelement = headerElements[i];
-            Cookie cookie = new Cookie(domain,
-                                       headerelement.getName(),
-                                       headerelement.getValue(),
-                                       defaultPath, 
-                                       null,
-                                       false);
-
-            // cycle through the parameters
-            NameValuePair[] parameters = headerelement.getParameters();
-            // could be null. In case only a header element and no parameters.
-            if (parameters != null) {
-
-                for (int j = 0; j < parameters.length; j++) {
-
-                    String param_name = parameters[j].getName().toLowerCase();
-                    String param_value = parameters[j].getValue();
-
-                    if (param_name.equals("version")) {
-
-                        if (param_value == null) {
-                            throw new HttpException("Missing value for version attribute");
-                        }
-                        try {
-                           cookie.setVersion(Integer.parseInt(param_value));
-                        } catch (NumberFormatException e) {
-                            throw new HttpException( "Invalid version attribute: " + e.getMessage());
-                        }
-
-                    } 
-                    else if (param_name.equals("path")) {
-
-                        if (param_value == null) {
-                            throw new HttpException("Missing value for path attribute");
-                        }
-                        cookie.setPath(param_value);
-                        cookie.setPathAttributeSpecified(true);
-
-                    } 
-                    else if (param_name.equals("domain")) {
-
-                        if (param_value == null) {
-                            throw new HttpException("Missing value for domain attribute");
-                        }
-                        cookie.setDomain(param_value);
-                        cookie.setDomainAttributeSpecified(true);
-
-                    } 
-                    else if (param_name.equals("max-age")) {
-
-                        if (param_value == null) {
-                            throw new HttpException("Missing value for max-age attribute");
-                        }
-                        int age;
-                        try {
-                            age = Integer.parseInt(param_value);
-                        } catch (NumberFormatException e) {
-                            throw new HttpException( "Invalid max-age attribute: " + e.getMessage());
-                        }
-                        cookie.setExpiryDate(new Date(System.currentTimeMillis() +
-                                age * 1000L));
-
-                    } 
-                    else if (param_name.equals("secure")) {
-
-                        cookie.setSecure(true);
-
-                    } 
-                    else if (param_name.equals("comment")) {
-
-                        cookie.setComment(param_value);
-
-                    } 
-                    else if (param_name.equals("expires")) {
-
-                        if (param_value == null) {
-                            throw new HttpException("Missing value for expires attribute");
-                        }
-                        boolean set = false;
-                        // trim single quotes around expiry if present
-                        // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
-                        if(param_value.length() > 1 &&
-                                param_value.startsWith("'") &&
-                                param_value.endsWith("'")) {
-                            param_value = param_value.substring(1,param_value.length()-1);
-                        }
-
-                        for(int k=0;k<expiryFormats.length;k++) {
-
-                            try {
-                                Date date = expiryFormats[k].parse(param_value);
-                                cookie.setExpiryDate(date);
-                                set = true;
-                                break;
-                            } catch (ParseException e) {
-                                //Ignore and move on
-                            }
-                        }
-                        if(!set) {
-                            throw new HttpException("Unable to parse expiration date parameter: " + param_value);
-                        }
-                    }
-                }
-            }
-            
-            // Check if the cookie has all required attributes. If not, apply defaults
-            if (cookie.getDomain() == null) {
-                cookie.setDomain(domain);
-                cookie.setDomainAttributeSpecified(false);
-                if (log.isDebugEnabled()) {
-                    log.debug("Domain attribute not explicitly set. Default applied: \"" + domain + "\"");
-                }
-            }
-            if (cookie.getPath() == null) {
-                cookie.setPath(defaultPath);
-                cookie.setPathAttributeSpecified(false);
-                if (log.isDebugEnabled()) {
-                    log.debug("Path attribute not explicitly set. Default applied: \"" + defaultPath + "\"");
-                }
-            }
-
-            validate(cookie, domain, port, path, secure);
-            
-            if(log.isDebugEnabled()){
-                log.debug("Cookie accepted: \"" + cookie.toString() +"\"");
-            }
-            cookies[index++] = cookie;
+        for (int i = 0; i < cookies.length; i++)
+        {
+            Cookie cookie = cookies[i];
+            CookieSpec validator = CookiePolicy.getSpecByVersion(cookie.getVersion());
+            validator.validate(domain, port, path, secure, cookie);
         }
         return cookies;
-    }
-
-
-    private static void validate(Cookie cookie, String domain, int port, String path, boolean secure)
-        throws HttpException {
-        log.trace("enter Cookie.validate(String, int, String, boolean)");
-        // This private method does not validate any input parameters under assumption
-        // that parameters are properly invalidated by the caller
-
-        // check version
-        if (cookie.getVersion() < 0) {
-            throw new HttpException( "Illegal version number " + cookie.getValue());
-        }
-
-        // security check... we musn't allow the server to give us an
-        // invalid domain scope
-
-        // Validate the cookies domain attribute.  NOTE:  Domains without any dots are
-        // allowed to support hosts on private LANs that don't have DNS names.  Since
-        // they have no dots, to domain-match the request-host and domain must be identical
-        // for the cookie to sent back to the origin-server.
-        if (!cookie.getDomain().equals("localhost") && domain.indexOf(".") >= 0) {
-
-            // Not required to have at least two dots.  RFC 2965.
-            // A Set-Cookie2 with Domain=ajax.com will be accepted.
-
-            // domain must domain match host
-            if (!domain.endsWith(cookie.getDomain())){
-         
-                throw new HttpException(
-                    "Illegal domain attribute \"" + cookie.getDomain() + "\". Domain of origin: \"" + domain + "\"");
-         
-            }
-
-            switch(cookie.getVersion()) {
-                case 0:
-                    // Validate domain using Netscape cookie specification
-                    validateDomainAttribVer0(cookie, domain);
-                    break;
-                default:
-                    validateDomainAttribVer1(cookie, domain);
-                    break;
-            }
-        }
-
-        // another security check... we musn't allow the server to give us a
-        // cookie that doesn't match this path
-
-        if(!path.startsWith(cookie.getPath())) {
-
-                throw new HttpException(
-                    "Illegal path attribute \"" + cookie.getPath() + "\". Path of origin: \"" + path + "\"");
-        }
-    }
-
-    /**
-     * Validate domain attribute using Netscape cookie specification draft
-     */
-
-    private static void validateDomainAttribVer0(final Cookie cookie, final String domain)
-        throws HttpException {
-        log.trace("enter Cookie.validateDomainAttribVer0()");
-
-        int domainParts = new StringTokenizer(cookie.getDomain(), ".").countTokens();
-
-        if (isSpecialDomain(cookie.getDomain())) {
-            
-            if(domainParts < 2) {
-
-                throw new HttpException("Domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification for special domains");
-            }
-        }
-        else {
-
-            if(domainParts < 3) {
-
-                throw new HttpException("Domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification");
-            }            
-        }
-    }
-
-    /**
-     * Validate domain using RFC 2109
-     */
-
-    private static void validateDomainAttribVer1(final Cookie cookie, final String domain)
-        throws HttpException {
-        log.trace("enter Cookie.validateDomainAttribVer1()");
-
-        // domain must have at least one embedded dot
-        int dotIndex = cookie.getDomain().indexOf('.', 1);
-        if(dotIndex < 0 || dotIndex == cookie.getDomain().length()-1){
-
-                throw new HttpException("Illegal domain attribute \"" + cookie.getDomain() + "\"");
-
-        }
-        // host minus domain may not contain any dots
-        if (domain.substring(0,
-                domain.length() -
-                cookie.getDomain().length()).indexOf('.') != -1) {
-
-                throw new HttpException("Illegal domain attribute \"" + cookie.getDomain() + "\"");
-        }
-    }
-
-    /**
-     * Checks if the given domain is in one of the seven special
-     * top level domains defined by the Netscape cookie specification.
-     */
-    private static boolean isSpecialDomain(String domain)
-    {
-        String ucDomain = domain.toUpperCase();
-        if(ucDomain.endsWith(".COM") ||
-           ucDomain.endsWith(".EDU") ||
-           ucDomain.endsWith(".NET") ||
-           ucDomain.endsWith(".GOV") ||
-           ucDomain.endsWith(".MIL") ||
-           ucDomain.endsWith(".ORG") ||
-           ucDomain.endsWith(".INT")){
-            return true;
-        }
-
-        return false;
-
-    }
-
-    /**
-     * Performs a domain-match as described in RFC2109.
-     */
-    private static boolean domainMatch(String host, String domain)
-    {
-        boolean match = host.equals(domain) ||
-                        (domain.startsWith(".") && host.endsWith(domain));
-
-        return match;
-    }
-
-    /**
-     * Performs a path-match slightly smarter than a straight-forward startsWith check.
-     */
-    private static boolean pathMatch(final String path, final String topmostPath)
-    {
-        boolean match = path.startsWith( topmostPath );
-        if (match) {
-            if (!topmostPath.endsWith(PATH_DELIM)) {
-                match = (path.charAt(topmostPath.length()) == PATH_DELIM_CHAR);
-            }
-        }
-        return match;
-    }
-
-    /**
-     * Adds the given cookie into the given list in descending path order.  That is, 
-     * more specific path to least specific paths.  This may not be the fastest
-     * algorythm, but it'll work OK for the small number of cookies we're 
-     * generally dealing with.
-     *
-     * @param list - the list to add the cookie to
-     * @param addCookie - the Cookie to add to list
-     */
-    private static void addInPathOrder(List list, Cookie addCookie)
-    {
-        int i = 0;
-
-        for(i=0;i<list.size();i++){
-            Cookie c = (Cookie)list.get(i);
-            if(addCookie.compare(addCookie, c) > 0){
-                break;
-            }
-        }
-        list.add(i, addCookie);
     }
 
    // ----------------------------------------------------- Instance Variables
@@ -1145,29 +739,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
    // -------------------------------------------------------------- Constants
 
-   /** List of valid date formats for the "expires" cookie attribute. */
-   private static final DateFormat[] expiryFormats = {
-       // RFC 1123, 822, Date and time specification is English.
-       new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd MMM yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd MMM yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd MMM yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd-MMM-yyyy HH-mm-ss z", Locale.US),
-       new SimpleDateFormat("EEE dd-MMM-yyyy HH-mm-ss z", Locale.US)
-   };
-
    /** Collator for Cookie comparisons.  Could be replaced with references to specific Locales. */
    private static final RuleBasedCollator stringCollator =
         (RuleBasedCollator)RuleBasedCollator.getInstance(
                                                 new Locale("en", "US", ""));
-
-   /** Path delimiter */
-   private static final String PATH_DELIM = "/";
-   private static final char   PATH_DELIM_CHAR = PATH_DELIM.charAt(0);
 
    /** Log object for this class */
    private static final Log log = LogFactory.getLog(Cookie.class);
