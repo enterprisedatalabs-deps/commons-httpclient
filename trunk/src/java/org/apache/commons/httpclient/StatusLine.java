@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.13 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.14 2004/07/19 20:24:21 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/07/19 20:24:21 $
  *
  * ====================================================================
  *
@@ -50,7 +50,7 @@ package org.apache.commons.httpclient;
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Id: StatusLine.java,v 1.13 2004/04/18 23:51:35 jsdever Exp $
+ * @version $Id: StatusLine.java,v 1.14 2004/07/19 20:24:21 olegk Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -92,47 +92,41 @@ public class StatusLine {
                 throw new HttpException("Status-Line '" + statusLine 
                     + "' does not start with HTTP");
             }
-        } catch (StringIndexOutOfBoundsException e) {
-            throw new HttpException("Status-Line '" + statusLine + "' is not valid"); 
-        }
-        //handle the HTTP-Version
-        at = statusLine.indexOf(" ", at);
-        if (at <= 0) {
-            throw new ProtocolException(
-                    "Unable to parse HTTP-Version from the status line: '"
+            //handle the HTTP-Version
+            at = statusLine.indexOf(" ", at);
+            if (at <= 0) {
+                throw new ProtocolException(
+                        "Unable to parse HTTP-Version from the status line: '"
+                        + statusLine + "'");
+            }
+            this.httpVersion = (statusLine.substring(start, at)).toUpperCase();
+
+            //advance through spaces
+            while (statusLine.charAt(at) == ' ') {
+                at++;
+            }
+
+            //handle the Status-Code
+            int to = statusLine.indexOf(" ", at);
+            if (to < 0) {
+                to = length;
+            }
+            try {
+                this.statusCode = Integer.parseInt(statusLine.substring(at, to));
+            } catch (NumberFormatException e) {
+                throw new ProtocolException(
+                    "Unable to parse status code from status line: '" 
                     + statusLine + "'");
-        }
-        this.httpVersion = (statusLine.substring(start, at)).toUpperCase();
-
-        //advance through spaces
-        while (statusLine.charAt(at) == ' ') {
-            at++;
-        }
-
-        //handle the Status-Code
-        int to = statusLine.indexOf(" ", at);
-        if (to < 0) {
-            to = length;
-        }
-        try {
-            this.statusCode = Integer.parseInt(statusLine.substring(at, to));
-        } catch (NumberFormatException e) {
-            throw new ProtocolException(
-                "Unable to parse status code from status line: '" 
-                + statusLine + "'");
-        }
-
-        //handle the Reason-Phrase
-        at = to + 1;
-        try {
+            }
+            //handle the Reason-Phrase
+            at = to + 1;
             if (at < length) {
                 this.reasonPhrase = statusLine.substring(at).trim();
             } else {
                 this.reasonPhrase = "";
             }
         } catch (StringIndexOutOfBoundsException e) {
-            throw new ProtocolException("Status text not specified: '" 
-                    + statusLine + "'");
+            throw new HttpException("Status-Line '" + statusLine + "' is not valid"); 
         }
         //save the original Status-Line
         this.statusLine = new String(statusLine);

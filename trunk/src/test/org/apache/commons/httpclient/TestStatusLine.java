@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.8 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.9 2004/07/19 20:24:21 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/07/19 20:24:21 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -36,7 +36,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestStatusLine.java,v 1.8 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestStatusLine.java,v 1.9 2004/07/19 20:24:21 olegk Exp $
  */
 public class TestStatusLine extends TestCase {
 
@@ -139,6 +139,10 @@ public class TestStatusLine extends TestCase {
             fail();
         } catch (HttpException e) { /* expected */ }
 
+        try {
+            statusLine = new StatusLine("HTTP/1.1    ");
+            fail();
+        } catch (HttpException e) { /* expected */ }
     }
 
 }
