@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/RequestLine.java,v 1.1.2.1 2003/11/18 12:26:38 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/RequestLine.java,v 1.1.2.2 2003/11/24 20:39:26 oglueck Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/24 20:39:26 $
  *
  * ====================================================================
  *
@@ -68,6 +68,7 @@ import java.util.StringTokenizer;
 
 /**
  * Defines a HTTP request-line, consisting of method name, URI and protocol.
+ * Instances of this class are immutable.
  * 
  * @author Christian Kohlschuetter
  */
@@ -107,18 +108,6 @@ public class RequestLine {
         return uri;
     }
 
-    public void setMethod(String string) {
-        method = string;
-    }
-
-    public void setProtocol(String string) {
-        protocol = string;
-    }
-
-    public void setUri(String string) {
-        uri = string;
-    }
-    
     public String toString() {
         StringBuffer sb = new StringBuffer();
         if(method != null) {
