@@ -7,7 +7,7 @@
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -167,17 +167,24 @@ public class ClientApp
 								{
 									HttpClient client = new HttpClient();
 									GetMethod get = new GetMethod();
+									HeadMethod head = new HeadMethod();
 									client.startSession(u);
 									client.setTimeout(30000 /* milliseconds */
 									);
-									int iResultCode;
+									int iGetResultCode;
+									int iHeadResultCode;
 									try
 									{
-										iResultCode = client.executeMethod(get);
-										System.out.println(iResultCode);
-										final String strResponseBody =
+										iGetResultCode = client.executeMethod(get);
+										iHeadResultCode = client.executeMethod(head);
+										
+										final String strGetResponseBody =
 											get.getResponseBodyAsString();
-										if (strResponseBody != null)
+											
+										final String strHeadResponseBody =
+											head.getResponseBodyAsString();
+											
+										if (strGetResponseBody != null)
 										{
 											Runnable r = new Runnable()
 											{
@@ -186,7 +193,7 @@ public class ClientApp
 													panDisplay.removeAll();
 		
 													taTextResponse.setText(
-														strResponseBody);
+														strGetResponseBody);
 													taTextResponse.setCaretPosition(0);
 													taTextResponse.requestFocus();
 		
