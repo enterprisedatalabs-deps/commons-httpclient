@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.5 2002/07/29 23:40:01 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/07/29 23:40:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.6 2002/08/02 11:38:12 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/08/02 11:38:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ import org.apache.commons.httpclient.methods.*;
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.5 $ $Date: 2002/07/29 23:40:01 $
+ * @version $Revision: 1.6 $ $Date: 2002/08/02 11:38:12 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -84,23 +84,7 @@ public class TestMethodsNoHost extends TestCase {
     static final NameValuePair PAIR1 = new NameValuePair(NAME1, VALUE1);
     static final NameValuePair PAIR2 = new NameValuePair(NAME2, VALUE2);
     
-    /** Simple method for testing the HttpMethodBase.
-     */
-    class HttpSimpleMethod extends HttpMethodBase{
-
-       HttpSimpleMethod(){
-	  super();
-       }
-
-       HttpSimpleMethod(String path){
-	  super(path);
-       }
-
-       public String getName() {
-	  return "Simple";
-       }
-
-    }
+ 
 
     // ------------------------------------------------------------ Constructor
 
@@ -237,7 +221,7 @@ public class TestMethodsNoHost extends TestCase {
     }
 
     public void testHttpMethodBasePaths() throws Exception {
-        HttpMethod simple = new HttpSimpleMethod();
+        HttpMethod simple = new SimpleHttpMethod();
 	String[] paths = {
 	   "/some/absolute/path",
 	   "../some/relative/path",
@@ -252,7 +236,7 @@ public class TestMethodsNoHost extends TestCase {
     }
 
     public void testHttpMethodBaseDefaultPath() throws Exception {
-        HttpMethod simple = new HttpSimpleMethod();
+        HttpMethod simple = new SimpleHttpMethod();
 	assertEquals("/", simple.getPath());
 
 	simple.setPath("");
@@ -263,13 +247,13 @@ public class TestMethodsNoHost extends TestCase {
     }
 
     public void testHttpMethodBasePathConstructor() throws Exception {
-        HttpMethod simple = new HttpSimpleMethod(null);
+        HttpMethod simple = new SimpleHttpMethod(null);
 	assertEquals("/", simple.getPath());
 
-        simple = new HttpSimpleMethod("");
+        simple = new SimpleHttpMethod("");
 	assertEquals("/", simple.getPath());
 
-        simple = new HttpSimpleMethod("/some/path/");
+        simple = new SimpleHttpMethod("/some/path/");
 	assertEquals("/some/path/", simple.getPath());
     }
 

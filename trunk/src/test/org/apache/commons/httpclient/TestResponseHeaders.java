@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.1 2002/07/19 20:50:37 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/07/19 20:50:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.2 2002/08/02 11:38:12 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/08/02 11:38:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -77,7 +77,7 @@ import java.io.StringReader;
  *
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestResponseHeaders.java,v 1.1 2002/07/19 20:50:37 jsdever Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.2 2002/08/02 11:38:12 jsdever Exp $
  */
 public class TestResponseHeaders extends TestCase {
 
@@ -97,31 +97,7 @@ public class TestResponseHeaders extends TestCase {
         return new TestSuite(TestResponseHeaders.class);
     }
 
-    // ------------------------------------------------------------ Inner Class
-    /**
-     * Hack HttpConnection to test the response header reading mechanism.
-     */
-    private class SimpleHttpConnection extends HttpConnection {
-        BufferedReader headerReader = null;
-        ByteArrayInputStream bodyInputStream = null;
-        public SimpleHttpConnection(String headers, String body) {
-            super(null, -1, "localhost", 80, false);
-            this.headerReader = new BufferedReader(new StringReader(headers));
-            bodyInputStream = new ByteArrayInputStream(body.getBytes());
-        }
-        public void open() throws IOException {
-        }
-        public void write(byte[] data) throws IOException, IllegalStateException, HttpRecoverableException {
-        }
-        public void writeLine() throws IOException, IllegalStateException, HttpRecoverableException {
-        }
-        public String readLine() throws IOException, IllegalStateException {
-            return headerReader.readLine();
-        }
-        public InputStream getResponseInputStream(HttpMethod method) {
-            return bodyInputStream;
-        }
-    }
+
 
     /**
      * Simple extension of HttpMethodBase.
