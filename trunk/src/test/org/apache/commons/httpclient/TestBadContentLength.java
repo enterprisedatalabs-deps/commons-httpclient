@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.1 2003/12/05 21:23:14 oglueck Exp $
- * $Revision: 1.1 $
- * $Date: 2003/12/05 21:23:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.2 2003/12/11 22:54:19 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/12/11 22:54:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.1 2003/12/05 21:23:14 oglueck Exp $
+ * @version $Id: TestBadContentLength.java,v 1.2 2003/12/11 22:54:19 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;
@@ -194,22 +194,17 @@ public class TestBadContentLength extends TestNoHost {
 
         client.executeMethod(m);
         assertEquals(200, m.getStatusCode());
-        assertEquals(null, m.getResponseBodyAsString());
+        assertEquals("12345", m.getResponseBodyAsString());
 
         m.recycle();
 
         client.executeMethod(m);
         assertEquals(200, m.getStatusCode());
 
-        boolean gotException = false;
-        try {
-            InputStream in = m.getResponseBodyAsStream();
-            while (in.read() != -1) {
-            }
-            fail("Did not receive expected ProtocolException");
-        } catch (ProtocolException e) {
-        	/* expected */
+        InputStream in = m.getResponseBodyAsStream();
+        while (in.read() != -1) {
         }
+
         m.releaseConnection();
     }
 

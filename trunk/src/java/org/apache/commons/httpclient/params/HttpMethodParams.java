@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.6 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.7 2003/12/11 22:54:19 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/12/11 22:54:19 $
  *
  * ====================================================================
  *
@@ -76,8 +76,9 @@ import org.apache.commons.logging.LogFactory;
  * its value will be drawn from the parent collection of parameters.
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -202,7 +203,45 @@ public class HttpMethodParams extends DefaultHttpParams {
      * This parameter expects a value of type {@link String}.
      * </p>
      */
-    public static final String COOKIE_POLICY = "http.protocol.cookie-policy"; 
+    public static final String COOKIE_POLICY = "http.protocol.cookie-policy";
+    
+    /**
+     * Defines HttpClient's behavior when a response provides more bytes than
+     * expected (specified with Content-Length, for example).
+     * <p>
+     * Such surplus data makes the HTTP connection unreliable for keep-alive
+     * requests, as malicious response data (faked headers etc.) can lead to undesired
+     * results on the next request using that connection.
+     * </p>
+     * <p>
+     * If this parameter is set to <code>true</code>, any detection of extra
+     * input data will generate a warning in the log.
+     * </p>
+     * <p>
+     * This parameter expects a value of type {@link Boolean}.
+     * </p>
+     */
+    public static final String WARN_EXTRA_INPUT = "http.protocol.warn-extra-input";
+    
+    /**
+     * Defines the maximum number of ignorable lines before we expect
+     * a HTTP response's status code.
+     * <p>
+     * With HTTP/1.1 persistent connections, the problem arises that
+     * broken scripts could return a wrong Content-Length
+     * (there are more bytes sent than specified).<br />
+     * Unfortunately, in some cases, this is not possible after the bad response,
+     * but only before the next one. <br />
+     * So, HttpClient must be able to skip those surplus lines this way.
+     * </p>
+     * <p>
+     * Set this to 0 to disallow any garbage/empty lines before the status line.<br />
+     * To specify no limit, use {@link Integer.MAX_VALUE} (default in lenient mode).
+     * </p>
+     *  
+     * This parameter expects a value of type {@link Integer}.
+     */
+    public static final String STATUS_LINE_GARBAGE_LIMIT = "http.protocol.status-line-garbage-limit";
 
     /**
      * Creates a new collection of parameters with the collection returned
@@ -332,7 +371,8 @@ public class HttpMethodParams extends DefaultHttpParams {
         UNAMBIGUOUS_STATUS_LINE,
         SINGLE_COOKIE_HEADER,
         STRICT_TRANSFER_ENCODING,
-        REJECT_HEAD_BODY
+        REJECT_HEAD_BODY,
+        WARN_EXTRA_INPUT
     };
     
     /**
@@ -344,6 +384,7 @@ public class HttpMethodParams extends DefaultHttpParams {
      */
     public void makeStrict() {
         setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(true));
+        setIntParameter(STATUS_LINE_GARBAGE_LIMIT, 0);
     }
 
     /**
@@ -354,6 +395,7 @@ public class HttpMethodParams extends DefaultHttpParams {
      */
     public void makeLenient() {
         setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(false));
+        setIntParameter(STATUS_LINE_GARBAGE_LIMIT, Integer.MAX_VALUE);
     }
 
 }

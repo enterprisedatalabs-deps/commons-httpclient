@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.193 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.193 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.194 2003/12/11 22:54:18 olegk Exp $
+ * $Revision: 1.194 $
+ * $Date: 2003/12/11 22:54:18 $
  *
  * ====================================================================
  *
@@ -120,8 +120,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
+ * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.193 $ $Date: 2003/12/11 01:19:32 $
+ * @version $Revision: 1.194 $ $Date: 2003/12/11 22:54:18 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -872,7 +873,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return boolean true if we should close the connection.
      */
     protected boolean shouldCloseConnection(HttpConnection conn) {
-
         // Connection must be closed due to an abnormal circumstance 
         if (isConnectionCloseForced()) {
             LOG.debug("Should force-close connection.");
@@ -1750,24 +1750,29 @@ public abstract class HttpMethodBase implements HttpMethod {
     throws IOException, HttpRecoverableException, HttpException {
         LOG.trace("enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
 
+        final int maxGarbageLines = getParams().
+            getIntParameter(HttpMethodParams.STATUS_LINE_GARBAGE_LIMIT, Integer.MAX_VALUE);
+
         //read out the HTTP status string
-        String s = conn.readLine();
-        while ((s != null) && !StatusLine.startsWithHTTP(s)) {
+        int count = 0;
+        String s;
+        do {
+            s = conn.readLine();
             if (Wire.enabled()) {
                 Wire.input(s + "\r\n");
             }
-            s = conn.readLine();
-        }
-        if (s == null) {
-            // A null statusString means the connection was lost before we got a
-            // response.  Try again.
-            throw new HttpRecoverableException("Error in parsing the status "
-                + " line from the response: unable to find line starting with"
-                + " \"HTTP\"");
-        }
-        if (Wire.enabled()) {
-            Wire.input(s + "\r\n");
-        }
+            if (s != null && StatusLine.startsWithHTTP(s)) {
+                // Got one
+                break;
+            } else if (s == null || count >= maxGarbageLines) {
+                // Giving up
+                throw new HttpRecoverableException("Error in parsing the status "
+                    + " line from the response: unable to find line starting with"
+                    + " \"HTTP\"");
+            }
+            count++;
+        } while(true);
+
         //create the status line from the status string
         statusLine = new StatusLine(s);
 
@@ -2166,6 +2171,25 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (responseConnection != null) {
             responseConnection.setLastResponseInputStream(null);
 
+            // At this point, no response data should be available.
+            // If there is data available, regard the connection as being
+            // unreliable and close it.
+            
+            try {
+                if(responseConnection.isResponseAvailable()) {
+                    boolean logExtraInput =
+                        getParams().isParameterTrue(HttpMethodParams.WARN_EXTRA_INPUT);
+
+                    if(logExtraInput) {
+                        LOG.warn("Extra response data detected - closing connection");
+                    } 
+                    setConnectionCloseForced(true);
+                }
+            }
+            catch (IOException e) {
+                LOG.info(e.getMessage());
+                responseConnection.close();
+            }
             if (shouldCloseConnection(responseConnection)) {
                 responseConnection.close();
             }

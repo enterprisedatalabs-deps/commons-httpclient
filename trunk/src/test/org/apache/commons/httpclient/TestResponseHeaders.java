@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.11 2003/11/03 23:03:02 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/11/03 23:03:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.12 2003/12/11 22:54:19 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/12/11 22:54:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.11 2003/11/03 23:03:02 olegk Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.12 2003/12/11 22:54:19 olegk Exp $
  */
 public class TestResponseHeaders extends TestNoHostBase {
 
@@ -153,7 +153,7 @@ public class TestResponseHeaders extends TestNoHostBase {
             "HTTP/1.0 200 OK\r\n"
             + "proxy-connection: keep-alive\r\n"
             + "proxy-connection: keep-alive\r\n"
-            + "Content-Length: 0\r\n"
+            + "Content-Length: 2\r\n"
             + "\r\n";
 
         conn.addResponse(headers, "");
@@ -170,6 +170,7 @@ public class TestResponseHeaders extends TestNoHostBase {
             "HTTP/1.1 200 OK\r\n"
             + "Connection: close\r\n"
             + "Connection: close\r\n"
+            + "Content-Length: 0\r\n"
             + "\r\n";
 
         GetMethod method = new GetMethod("/");
@@ -183,7 +184,7 @@ public class TestResponseHeaders extends TestNoHostBase {
             "HTTP/1.0 200 OK\r\n"
             +"Connection: keep-alive\r\n"
             +"Connection: keep-alive\r\n"
-            + "Content-Length: 0\r\n"
+            + "Content-Length: 2\r\n"
             +"\r\n";
 
         method = new GetMethod("/");

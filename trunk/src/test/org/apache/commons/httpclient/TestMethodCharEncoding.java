@@ -151,37 +151,33 @@ public class TestMethodCharEncoding extends TestCase {
         SimpleHttpConnection conn = new SimpleHttpConnection();
         String body = "stuff";
         String headers1 = "HTTP/1.1 200 OK\r\n"
-                       +"Content-Length: 4\r\n";
+                       +"Content-Length: 5\r\n";
         conn.addResponse(headers1, body);
         conn.open();
         GetMethod httpget = new GetMethod("/");
         httpget.execute(new HttpState(), conn);
         assertEquals(CHARSET_DEFAULT, httpget.getResponseCharSet());
         conn.close();
-        httpget.recycle();
         
+        httpget = new GetMethod("/");
         String headers2 = "HTTP/1.1 200 OK\r\n"
                        +"Content-Type: text/plain\r\n"
-                       +"Content-Length: 4\r\n";
+                       +"Content-Length: 5\r\n";
         conn.addResponse(headers2, body);
         conn.open();
-        httpget.setPath("/");
         httpget.execute(new HttpState(), conn);
         assertEquals(CHARSET_DEFAULT, httpget.getResponseCharSet());
         conn.close();
-        httpget.recycle();
 
+        httpget = new GetMethod("/");
         String headers3 = "HTTP/1.1 200 OK\r\n"
                        +"Content-Type: text/plain; charset=" + CHARSET_UTF8 + "\r\n"
-                       +"Content-Length: 4\r\n";
+                       +"Content-Length: 5\r\n";
         conn.addResponse(headers3, body);
         conn.open();
-        httpget.setPath("/");
         httpget.execute(new HttpState(), conn);
         assertEquals(CHARSET_UTF8, httpget.getResponseCharSet());
         conn.close();
-        httpget.recycle();
-
     }
 
 
