@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.2 2002/09/22 19:21:59 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/22 19:21:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.3 2002/10/09 12:48:43 jericho Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/10/09 12:48:43 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.2 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.3 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -263,6 +263,57 @@ public class URI implements Cloneable, Comparable, Serializable {
             buff.append(fragment);
         }
         parseUriReference(buff.toString(), false);
+    }
+
+
+    /**
+     * Construct a general URI from the given components.
+     *
+     * @param scheme the scheme string
+     * @param userinfo the userinfo string
+     * @param host the host string
+     * @param port the port number
+     * @exception URIException
+     */
+    public URI(String scheme, String userinfo, String host, int port)
+        throws URIException {
+
+        this(scheme, userinfo, host, port, null, null, null);
+    }
+
+
+    /**
+     * Construct a general URI from the given components.
+     *
+     * @param scheme the scheme string
+     * @param userinfo the userinfo string
+     * @param host the host string
+     * @param port the port number
+     * @param path the path string
+     * @exception URIException
+     */
+    public URI(String scheme, String userinfo, String host, int port,
+            String path) throws URIException {
+
+        this(scheme, userinfo, host, port, path, null, null);
+    }
+
+
+    /**
+     * Construct a general URI from the given components.
+     *
+     * @param scheme the scheme string
+     * @param userinfo the userinfo string
+     * @param host the host string
+     * @param port the port number
+     * @param path the path string
+     * @param query the query string
+     * @exception URIException
+     */
+    public URI(String scheme, String userinfo, String host, int port,
+            String path, String query) throws URIException {
+
+        this(scheme, userinfo, host, port, path, query, null);
     }
 
 

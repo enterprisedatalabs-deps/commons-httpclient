@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.1 2002/09/22 05:19:50 jericho Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/22 05:19:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.2 2002/10/09 12:48:43 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/09 12:48:43 $
  *
  * ====================================================================
  *
@@ -255,6 +255,40 @@ public class HttpURL extends URI {
         checkValid();
     }
 
+
+    /**
+     * Construct a HTTP URL from given components.
+     *
+     * @param userinfo the userinfo string
+     * @param host the host string
+     * @param port the port number
+     * @param path the path string
+     * @exception URIException
+     */
+    public HttpURL(String userinfo, String host, int port, String path)
+        throws URIException {
+
+        this(userinfo, host, port, path, null, null);
+        checkValid();
+    }
+
+
+    /**
+     * Construct a HTTP URL from given components.
+     *
+     * @param userinfo the userinfo string
+     * @param host the host string
+     * @param port the port number
+     * @param path the path string
+     * @param query the query string
+     * @exception URIException
+     */
+    public HttpURL(String userinfo, String host, int port, String path,
+            String query) throws URIException {
+
+        this(userinfo, host, port, path, query, null);
+        checkValid();
+    }
 
 
     /**
