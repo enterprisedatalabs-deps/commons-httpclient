@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.13 2004/01/29 18:39:34 oglueck Exp $
- * $Revision: 1.13 $
- * $Date: 2004/01/29 18:39:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.14 2004/02/11 23:20:56 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/02/11 23:20:56 $
  *
  * ====================================================================
  *
@@ -494,7 +494,7 @@ public class HttpURL extends URI {
             ? null : new String(escapedPassword);
         String userinfo = username + ((password == null) ? "" : ":" + password);
         String hostname = new String(getRawHost());
-        String hostport = (_port == -1) ? hostname : hostname + _port;
+        String hostport = (_port == -1) ? hostname : hostname + ":" + _port;
         String authority = userinfo + "@" + hostport;
         _userinfo = userinfo.toCharArray();
         _authority = authority.toCharArray();
@@ -556,7 +556,7 @@ public class HttpURL extends URI {
         String password = new String(getRawPassword());
         String userinfo = username + ((password == null) ? "" : ":" + password);
         String hostname = new String(getRawHost());
-        String hostport = (_port == -1) ? hostname : hostname + _port;
+        String hostport = (_port == -1) ? hostname : hostname + ":" + _port;
         String authority = userinfo + "@" + hostport;
         _userinfo = userinfo.toCharArray();
         _authority = authority.toCharArray();
@@ -652,7 +652,7 @@ public class HttpURL extends URI {
         // an emtpy string is allowed as a password
         String userinfo = username + ((password == null) ? "" : ":" + password);
         String hostname = new String(getRawHost());
-        String hostport = (_port == -1) ? hostname : hostname + _port;
+        String hostport = (_port == -1) ? hostname : hostname + ":" + _port;
         String authority = userinfo + "@" + hostport;
         _userinfo = userinfo.toCharArray();
         _authority = authority.toCharArray();

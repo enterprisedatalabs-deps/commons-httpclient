@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.7 2004/01/29 18:39:34 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2004/01/29 18:39:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.8 2004/02/11 23:20:57 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/02/11 23:20:57 $
  *
  * ====================================================================
  *
@@ -211,6 +211,21 @@ public class TestURI extends TestNoHost {
             }            
         }
         
+    }
+
+
+    public void testTestHttpUrlAuthorityString() throws Exception {
+        HttpURL url = new HttpURL("localhost", -1, "/");
+        assertEquals("http://localhost/", url.toString());
+        url.setRawUserinfo("user".toCharArray(), "password".toCharArray());
+        assertEquals("http://localhost/", url.toString());
+        assertEquals("user:password@localhost", url.getAuthority());
+        
+        url = new HttpURL("localhost", 8080, "/");
+        assertEquals("http://localhost:8080/", url.toString());
+        url.setRawUserinfo("user".toCharArray(), "password".toCharArray());
+        assertEquals("http://localhost:8080/", url.toString());
+        assertEquals("user:password@localhost:8080", url.getAuthority());
     }
 
 }
