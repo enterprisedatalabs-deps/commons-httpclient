@@ -6,7 +6,7 @@
         <title>Webapp Test HowTo</title>
         <author email="olegk@apache.org">Oleg Kalnichevski</author>
         <author email="jsdever@apache.org">Jeff Dever</author>
-        <revision>$Id: testwebapp.xml,v 1.1 2003/01/30 23:29:39 jsdever Exp $</revision>
+        <revision>$Id: testwebapp.xml,v 1.2 2003/02/01 12:56:23 jsdever Exp $</revision>
     </properties>
 
     <body>
@@ -175,7 +175,7 @@
                 <li>httpclient.test.webappContext</li>
             </ul>
             <p>run the webapp tests using Ant:<br/>
-                ant test-localhost
+                <code>ant test-local</code> 
             </p>
             <p>You should receive BUILD SUCCESSFUL message if all test cases succeeded</p>
 
