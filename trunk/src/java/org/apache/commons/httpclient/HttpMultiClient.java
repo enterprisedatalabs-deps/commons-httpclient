@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.8 2002/07/21 05:11:01 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/21 05:11:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.9 2002/07/21 05:12:38 dion Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/21 05:12:38 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ public class HttpMultiClient {
     // -------------------------------------------------------- Class Variables
 
     /** logging output */
-    private static final Log log = LogFactory.getLog(HttpMultiClient.class.getName());
+    private static final Log log = LogFactory.getLog(HttpMultiClient.class);
 
     // ----------------------------------------------------- Instance Variables
     /** cookies and other shared state */
