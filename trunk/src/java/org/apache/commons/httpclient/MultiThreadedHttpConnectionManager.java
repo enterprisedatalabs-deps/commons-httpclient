@@ -329,7 +329,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Sets the maximum number of connections allowed in the system.
+     * Sets the maximum number of connections allowed for this connection manager.
      *
      * @param maxTotalConnections the maximum number of connections allowed
      * 
@@ -341,7 +341,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Gets the maximum number of connections allowed in the system.
+     * Gets the maximum number of connections allowed for this connection manager.
      *
      * @return The maximum number of connections allowed
      * 
