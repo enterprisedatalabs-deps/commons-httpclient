@@ -6,3 +6,5 @@ target
 maven.log
 velocity.log
 bin
+classes
+log4j-tests.properties
