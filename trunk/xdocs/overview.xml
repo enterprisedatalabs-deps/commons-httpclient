@@ -5,7 +5,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: overview.xml,v 1.7 2002/07/19 22:32:45 jsdever Exp $</revision>
+      <revision>$Id: overview.xml,v 1.8 2002/11/21 09:58:20 oglueck Exp $</revision>
    </properties>
 
    <body>
@@ -69,7 +69,7 @@
             </dd>
          </dl></ul>
          <p>
-            <a href="./api/org/apache/commons/httpclienthttpclient/HttpClient.html">HttpClient</a>
+            <a href="./api/org/apache/commons/httpclient/HttpClient.html">HttpClient</a>
             provides a simple "user-agent" implementation that will suffice for many
             applications, but whose use is not required.
          </p>
