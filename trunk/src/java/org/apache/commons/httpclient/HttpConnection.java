@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.80 2003/11/08 21:26:03 olegk Exp $
- * $Revision: 1.80 $
- * $Date: 2003/11/08 21:26:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.81 2003/11/11 17:35:07 olegk Exp $
+ * $Revision: 1.81 $
+ * $Date: 2003/11/11 17:35:07 $
  *
  * ====================================================================
  *
@@ -121,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.80 $ $Date: 2003/11/08 21:26:03 $
+ * @version   $Revision: 1.81 $ $Date: 2003/11/11 17:35:07 $
  */
 public class HttpConnection {
 
@@ -1395,6 +1395,15 @@ public class HttpConnection {
         public int read(byte[] b) throws IOException {
             try {
                 return in.read(b);            
+            } catch (IOException ioe) {
+                throw handleException(ioe);
+            }
+        }
+
+        public int available() throws IOException
+        {
+            try {
+                return in.available();
             } catch (IOException ioe) {
                 throw handleException(ioe);
             }
