@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.21 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.21 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.22 2002/09/24 01:59:34 jsdever Exp $
+ * $Revision: 1.22 $
+ * $Date: 2002/09/24 01:59:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,7 +91,7 @@ import java.util.StringTokenizer;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.21 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.22 $ $Date: 2002/09/24 01:59:34 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -548,7 +548,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      */
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Cookie[] cookies) 
     throws IllegalArgumentException {
-	 log.trace("enter Cookie.createCookieHeader(String, int, String, bookean, Cookie[])");
+    log.trace("enter Cookie.createCookieHeader(String, int, String, boolean, Cookie[])");
         return Cookie.createCookieHeader(domain, port, path, secure, new Date(), cookies);
     }
 
@@ -564,7 +564,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      */
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Date now, Cookie[] cookies) 
     throws IllegalArgumentException {
-	 log.trace("enter Cookie.createCookieHeader(String, int, String, bookean, Date, Cookie[])");
+	 log.trace("enter Cookie.createCookieHeader(String, int, String, boolean, Date, Cookie[])");
 
         // Validate the domain and path
         if(domain == null){
