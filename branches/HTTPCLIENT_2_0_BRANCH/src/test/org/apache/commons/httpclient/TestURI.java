@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4.2.1 2003/09/23 13:04:14 mbecke Exp $
- * $Revision: 1.4.2.1 $
- * $Date: 2003/09/23 13:04:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4.2.2 2004/01/29 18:33:32 oglueck Exp $
+ * $Revision: 1.4.2.2 $
+ * $Date: 2004/01/29 18:33:32 $
  *
  * ====================================================================
  *
@@ -110,6 +110,16 @@ public class TestURI extends TestNoHost {
         uri = new URI("http://host.org/04-1.html");
         assertFalse("Should NOT be an IPv4 address", uri.isIPv4address());
         
+    }
+    
+    public void testUrl() throws URIException {
+        URI url = new HttpURL("http://jakarta.apache.org");
+        assertEquals(80, url.getPort());
+        assertEquals("http", url.getScheme());
+        
+        url = new HttpsURL("https://jakarta.apache.org");
+        assertEquals(443, url.getPort());
+        assertEquals("https", url.getScheme());
     }
     
     /**

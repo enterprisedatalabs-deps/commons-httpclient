@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.12 2003/04/04 02:37:02 mbecke Exp $
- * $Revision: 1.12 $
- * $Date: 2003/04/04 02:37:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.12.2.1 2004/01/29 18:33:32 oglueck Exp $
+ * $Revision: 1.12.2.1 $
+ * $Date: 2004/01/29 18:33:32 $
  *
  * ====================================================================
  *
@@ -444,7 +444,7 @@ public class HttpURL extends URI {
      * @return the scheme
      */
     public char[] getRawScheme() {
-        return (_scheme == null) ? null : DEFAULT_SCHEME;
+        return (_scheme == null) ? null : HttpURL.DEFAULT_SCHEME;
     }
 
 
@@ -454,7 +454,7 @@ public class HttpURL extends URI {
      * @return the scheme null if empty or undefined
      */
     public String getScheme() {
-        return (_scheme == null) ? null : new String(DEFAULT_SCHEME);
+        return (_scheme == null) ? null : new String(HttpURL.DEFAULT_SCHEME);
     }
 
     // --------------------------------------------------------------- The port
@@ -464,7 +464,7 @@ public class HttpURL extends URI {
      * @return the port number
      */
     public int getPort() {
-        return (_port == -1) ? DEFAULT_PORT : _port;
+        return (_port == -1) ? HttpURL.DEFAULT_PORT : _port;
     }
 
     // ----------------------------------------------------------- The userinfo

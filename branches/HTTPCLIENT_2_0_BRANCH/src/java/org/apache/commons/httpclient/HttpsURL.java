@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpsURL.java,v 1.6 2003/02/13 05:08:18 jericho Exp $
- * $Revision: 1.6 $
- * $Date: 2003/02/13 05:08:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpsURL.java,v 1.6.2.1 2004/01/29 18:33:32 oglueck Exp $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2004/01/29 18:33:32 $
  *
  * ====================================================================
  *
@@ -440,6 +440,37 @@ public class HttpsURL extends HttpURL {
      */
     static final long serialVersionUID = 887844277028676648L;
 
+    // ------------------------------------------------------------- The scheme
+
+    /**
+     * Get the scheme.  You can get the scheme explicitly.
+     *
+     * @return the scheme
+     */
+    public char[] getRawScheme() {
+        return (_scheme == null) ? null : HttpsURL.DEFAULT_SCHEME;
+    }
+
+
+    /**
+     * Get the scheme.  You can get the scheme explicitly.
+     *
+     * @return the scheme null if empty or undefined
+     */
+    public String getScheme() {
+        return (_scheme == null) ? null : new String(HttpsURL.DEFAULT_SCHEME);
+    }
+
+    // --------------------------------------------------------------- The port
+
+    /**
+     * Get the port number.
+     * @return the port number
+     */
+    public int getPort() {
+        return (_port == -1) ? HttpsURL.DEFAULT_PORT : _port;
+    }    
+    
     // ---------------------------------------------------------------- Utility
 
     /**
