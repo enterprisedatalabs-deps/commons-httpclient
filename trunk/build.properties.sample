@@ -4,7 +4,7 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.10 2002/09/02 21:43:49 sullis Exp $
+# $Id: build.properties.sample,v 1.11 2002/10/29 06:08:20 jsdever Exp $
 # ===================================================================
 
 # ===================================================================
@@ -30,6 +30,11 @@ jsse.lib=${jsse.home}/lib
 jcert.jar=${jsse.lib}/jcert.jar
 jnet.jar=${jsse.lib}/jnet.jar
 jsse.jar=${jsse.lib}/jsse.jar
+
+# A JCE implementation (see http://java.sun.com/products/jce):
+# Required to compile, only needed at runtime if you're using HTTPS.
+jce.lib=${base.path}/Programs/sun/jce1.2.2/lib
+jce.jar=${jce.lib}/jce1_2_2.jar
 
 # The Servlet API (See http://java.sun.com/products/servlet)
 # Required to compile the test webapp.

@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.19 2002/09/07 17:16:13 sullis Exp $
+        $Id: build.xml,v 1.20 2002/10/29 06:08:20 jsdever Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -92,6 +92,7 @@
     <pathelement location="${build.home}/classes"/>
     <pathelement location="${junit.jar}"/>
     <pathelement location="${jsse.jar}"/>
+    <pathelement location="${jce.jar}"/>
     <pathelement location="${jnet.jar}"/>
     <pathelement location="${commons-logging.jar}"/>
   </path>
@@ -104,6 +105,7 @@
     <pathelement location="${build.home}/tests"/>
     <pathelement location="${junit.jar}"/>
     <pathelement location="${jsse.jar}"/>
+    <pathelement location="${jce.jar}"/>
     <pathelement location="${jcert.jar}"/>
     <pathelement location="${jnet.jar}"/>
     <pathelement location="${commons-logging.jar}"/>
@@ -175,13 +177,13 @@
   <target name="dist" depends="compile,doc"
           description="Create binary distribution">
     <mkdir dir="${dist.home}"/>
-    <copy file="../LICENSE" todir="${dist.home}"/>
+    <copy file="LICENSE.txt" todir="${dist.home}"/>
     <copy file="README.txt" todir="${dist.home}"/>
     <jar jarfile  ="${dist.home}/commons-${component.name}.jar"
          basedir  ="${build.home}/classes"
          manifest ="${build.home}/conf/MANIFEST.MF">
       <metainf dir="${dist.home}">
-        <include name="LICENSE"/>
+        <include name="LICENSE.txt"/>
       </metainf>
     </jar>
     <mkdir dir="${dist.home}/src"/>
