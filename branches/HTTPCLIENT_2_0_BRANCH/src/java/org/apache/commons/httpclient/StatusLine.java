@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.9.2.1 2003/10/19 18:49:56 olegk Exp $
- * $Revision: 1.9.2.1 $
- * $Date: 2003/10/19 18:49:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.9.2.2 2003/12/05 20:18:22 oglueck Exp $
+ * $Revision: 1.9.2.2 $
+ * $Date: 2003/12/05 20:18:22 $
  *
  * ====================================================================
  *
@@ -84,7 +84,7 @@ package org.apache.commons.httpclient;
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Id: StatusLine.java,v 1.9.2.1 2003/10/19 18:49:56 olegk Exp $
+ * @version $Id: StatusLine.java,v 1.9.2.2 2003/12/05 20:18:22 oglueck Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -199,7 +199,7 @@ public class StatusLine {
     }
 
     /**
-     * Return a string representation of this object.
+     * Return the status line as it was set by the constructor.
      * @return a string represenation of this object.
      */
     public final String toString() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.10.2.1 2003/11/01 21:13:56 olegk Exp $
- * $Revision: 1.10.2.1 $
- * $Date: 2003/11/01 21:13:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.10.2.2 2003/12/05 20:18:22 oglueck Exp $
+ * $Revision: 1.10.2.2 $
+ * $Date: 2003/12/05 20:18:22 $
  *
  * ====================================================================
  *
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.10.2.1 $ $Date: 2003/11/01 21:13:56 $
+ * @version $Revision: 1.10.2.2 $ $Date: 2003/12/05 20:18:22 $
  */
 public class Header extends NameValuePair {
 
@@ -94,7 +94,11 @@ public class Header extends NameValuePair {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * Returns a {@link String} representation of the header.
+     * Returns a {@link String} representation of the header in the form:
+     * <pre>
+     * Name: valueCRLF
+     * </pre>
+     * The string is terminated by CRLF.
      *
      * @return stringHEAD
      */
