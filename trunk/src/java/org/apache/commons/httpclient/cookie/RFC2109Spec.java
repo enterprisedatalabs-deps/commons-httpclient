@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.12 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.13 2003/03/07 18:23:46 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/03/07 18:23:46 $
  * 
  * ====================================================================
  *
@@ -203,9 +203,18 @@ public class RFC2109Spec extends CookieSpecBase {
             
         final StringBuffer buffer = new StringBuffer();
         if (version < 1) {
-            buffer.append(name).append("=").append(value);   
+            buffer.append(name);
+            buffer.append("=");
+            if (value != null) {
+                buffer.append(value);   
+            }
         } else {
-            buffer.append(name).append("=\"").append(value).append("\"");
+            buffer.append(name);
+            buffer.append("=\"");
+            if (value != null) {
+                buffer.append(value);
+            }
+            buffer.append("\"");
         }
         return buffer.toString(); 
     }

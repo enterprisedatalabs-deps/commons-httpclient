@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.12 2003/02/18 15:54:30 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/02/18 15:54:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.13 2003/03/07 18:23:45 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/03/07 18:23:45 $
  *
  * ====================================================================
  *
@@ -646,7 +646,12 @@ public class CookieSpecBase implements CookieSpec {
             throw new IllegalArgumentException("Cookie may not be null");
         }
         StringBuffer buf = new StringBuffer();
-        buf.append(cookie.getName()).append("=").append(cookie.getValue());
+        buf.append(cookie.getName());
+        buf.append("=");
+        String s = cookie.getValue();
+        if (s != null) {
+            buf.append(s);
+        };
         return buf.toString();
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.20 2003/01/28 22:09:51 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2003/01/28 22:09:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.21 2003/03/07 18:23:46 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/03/07 18:23:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  */
 public class TestCookie extends TestCase {
 
@@ -744,7 +744,7 @@ public class TestCookie extends TestCase {
      */
     public void testDefaultConsttuctor() {
         Cookie dummy = new Cookie();
-        assertEquals( "noname=null", dummy.toExternalForm() );
+        assertEquals( "noname=", dummy.toExternalForm() );
     }
 
     /**
@@ -752,9 +752,9 @@ public class TestCookie extends TestCase {
      */
     public void testDomainCaseInsensitivity() {
         Header setCookie = new Header(
-          "Set-Cookie", "name=value; path=/; domain=.sybase.com");
+          "Set-Cookie", "name=value; path=/; domain=.whatever.com");
         try {
-            Cookie[] parsed = cookieParse("www.Sybase.com", "/", false, setCookie );
+            Cookie[] parsed = cookieParse("www.WhatEver.com", "/", false, setCookie );
         }
         catch(HttpException e) {
             e.printStackTrace();
@@ -762,6 +762,7 @@ public class TestCookie extends TestCase {
         }
     }
     
+
     /**
      * Tests if cookie constructor rejects cookie name containing blanks.
      */
@@ -961,6 +962,26 @@ public class TestCookie extends TestCase {
     }
     
 
+    /**
+     * Tests if null cookie values are handled correctly.
+     */
+    public void testNullCookieValueFormatting() {
+        Cookie cookie = new Cookie(".whatever.com", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec parser = null;
+        String s = null;
+
+        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.COMPATIBILITY);
+        s = parser.formatCookie(cookie);
+        assertEquals("name=", s);
+
+        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        s = parser.formatCookie(cookie);
+        assertEquals("$Version=0; name=; $Domain=.whatever.com; $Path=/", s);
+    }
+    
 
 }
 
