@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.1 2002/09/02 14:52:47 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/02 14:52:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.2 2002/09/02 22:04:13 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/02 22:04:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,8 +68,14 @@ import java.util.*;
 /**
  * <p>Transparently coalesces chunks of a HTTP stream that uses Transfer-Encoding
  * chunked.</p>
+ * 
+ * @see ResponseInputStream
+ * 
  * @author Ortwin Glück
+ * @author Sean C. Sullivan
+ * 
  * @since 2.0
+ * 
  */
 
 public class ChunkedInputStream extends InputStream {
@@ -79,10 +85,26 @@ public class ChunkedInputStream extends InputStream {
     private static final String HTTP_ENC = "US-ASCII";
     private HttpMethod method;
 
-    public ChunkedInputStream(InputStream in, HttpMethod method) throws IOException {
+    /**
+     *  
+     * 
+     * @param in must be non-null
+     * @param method must be non-null
+     * 
+     * @throws java.io.IOException 
+     * @throws java.lang.NullPointerException 
+     * 
+     */
+    public ChunkedInputStream(final InputStream in, final HttpMethod method) throws IOException {
+    	if (null == in) {
+    		throw new NullPointerException("InputStream parameter");
+    	}
+    	if (null == method) {
+    		throw new NullPointerException("HttpMethod parameter");
+    	}
         this.in = in;
         this.method = method;
-        this.chunkSize = getChunkSize();
+        this.chunkSize = getChunkSizeFromInputStream(in);
         this.pos = 0;
     }
 
@@ -127,7 +149,7 @@ public class ChunkedInputStream extends InputStream {
         int lf = in.read();
         if ((cr != '\r') &&
             (lf != '\n')) throw new IOException("CRLF expected at end of chunk: "+cr+"/"+lf);
-        chunkSize = getChunkSize();
+        chunkSize = getChunkSizeFromInputStream(in);
         pos = 0;
         if (chunkSize == 0) {
             eof = true;
@@ -142,9 +164,13 @@ public class ChunkedInputStream extends InputStream {
      * Positions the stream at the start of the next line.
      *
      * @return the chunk size as integer
+     * 
      * @throws IOException when the chunk size could not be parsed
+     * @throws java.lang.RuntimeException
+     *
+     *
      */
-    private int getChunkSize() throws IOException {
+    private static int getChunkSizeFromInputStream(final InputStream in) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         int b = in.read();
         int state = 0;
