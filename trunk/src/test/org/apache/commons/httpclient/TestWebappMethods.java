@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.14 2003/03/05 04:02:57 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/03/05 04:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.15 2003/05/15 18:06:03 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/05/15 18:06:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,6 +63,8 @@
 package org.apache.commons.httpclient;
 
 import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
 
@@ -84,7 +86,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.14 2003/03/05 04:02:57 mbecke Exp $
+ * @version $Id: TestWebappMethods.java,v 1.15 2003/05/15 18:06:03 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -422,4 +424,89 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
     }
+
+    public void testEmptyPostMethod() throws Exception {
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
+        
+        method.setRequestHeader("Content-Type", "text/plain");
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        String response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestBody((String)null);
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestBody((InputStream)null);
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestBody("");
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
+        method.setRequestBody((String)null);
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
+        method.setRequestBody((InputStream)null);
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method.recycle();
+
+        method.setPath("/" + getWebappContext() + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
+        method.setRequestBody("");
+        client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+
+    }
+
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.16 2003/04/19 22:29:32 mbecke Exp $
- * $Revision: 1.16 $
- * $Date: 2003/04/19 22:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.17 2003/05/15 18:06:02 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/05/15 18:06:02 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -305,6 +305,9 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     protected int getRequestContentLength() {
         LOG.trace("enter EntityEnclosingMethod.getRequestContentLength()");
 
+        if (!hasRequestContent()) {
+            return 0;
+        }
         if (this.requestContentLength != CONTENT_LENGTH_AUTO) {
             return this.requestContentLength;
         }
@@ -312,6 +315,35 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
             this.contentCache = generateRequestBody(); 
         }
         return (this.contentCache == null) ? 0 : this.contentCache.length;
+    }
+
+    /**
+     * Adds a <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
+     * request header, as long as no <tt>Content-Length</tt> request header
+     * already exists.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
+     */
+    protected void addContentLengthRequestHeader(HttpState state,
+                                                 HttpConnection conn)
+    throws IOException, HttpException {
+        LOG.trace("enter HttpMethodBase.addContentLengthRequestHeader("
+                  + "HttpState, HttpConnection)");
+
+        if ((getRequestHeader("content-length") == null) &&
+            (getRequestHeader("Transfer-Encoding") == null)) {
+            int len = getRequestContentLength();
+            if (len >= 0) {
+                addRequestHeader("Content-Length", String.valueOf(len));
+            } else if ((len == CONTENT_LENGTH_CHUNKED) && (isHttp11())) {
+                addRequestHeader("Transfer-Encoding", "chunked");
+            }
+        }
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.146 2003/05/12 19:33:42 olegk Exp $
- * $Revision: 1.146 $
- * $Date: 2003/05/12 19:33:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.147 2003/05/15 18:06:02 olegk Exp $
+ * $Revision: 1.147 $
+ * $Date: 2003/05/15 18:06:02 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.146 $ $Date: 2003/05/12 19:33:42 $
+ * @version $Revision: 1.147 $ $Date: 2003/05/15 18:06:02 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1394,6 +1394,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Adds a <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
      * request header, as long as no <tt>Content-Length</tt> request header
      * already exists.
+     * 
+     * TODO: Revise this method as it is potentially error-prone. 
+     * 'Transfer-encoding: chunked' header should not be set here 
+     * as some sub classes may not support chunk-encoding.
      *
      * @param state current state of http requests
      * @param conn the connection to use for I/O
