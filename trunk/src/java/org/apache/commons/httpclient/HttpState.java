@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.33 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.33 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.34 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.34 $
+ * $Date: 2004/06/12 22:47:23 $
  *
  * ====================================================================
  *
@@ -37,7 +37,7 @@ import java.util.List;
 import java.util.Iterator;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
-import org.apache.commons.httpclient.auth.HttpAuthRealm; 
+import org.apache.commons.httpclient.auth.AuthScope; 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -46,11 +46,6 @@ import org.apache.commons.logging.LogFactory;
  * A container for HTTP attributes that may persist from request
  * to request, such as {@link Cookie cookies} and authentication
  * {@link Credentials credentials}.
- * </p>
- * <p>
- * Preemptive authentication can be turned on by using the property value of
- * #PREEMPTIVE_PROPERTY.  If left unspecified, it has the default value of
- * #PREEMPTIVE_DEFAULT.  This configurable behaviour conforms to rcf2617:
  * </p>
  * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
@@ -62,7 +57,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.33 $ $Date: 2004/05/13 04:03:25 $
+ * @version $Revision: 1.34 $ $Date: 2004/06/12 22:47:23 $
  * 
  */
 public class HttpState {
@@ -315,73 +310,75 @@ public class HttpState {
      * have been explictly supplied for the challenging host. Any previous 
      * credentials for the given realm on the given host will be overwritten.
      * 
-     * @param realm the authentication realm
+     * @param scope the authentication scope
      * @param host the host the realm belongs to
      * @param credentials the authentication {@link Credentials credentials} 
      * for the given realm.
      * 
      * @see #getCredentials(String, String)
      * @see #setProxyCredentials(String, String, Credentials) 
+     * 
+     * @deprecated use #setCredentials(AuthScope, Credentials)
      */
     
     public synchronized void setCredentials(String realm, String host, Credentials credentials) {
         LOG.trace("enter HttpState.setCredentials(String, String, Credentials)");
-        credMap.put(new HttpAuthRealm(host, realm), credentials);
+        credMap.put(new AuthScope(host, AuthScope.ANY_PORT, realm, AuthScope.ANY_SCHEME), credentials);
     }
 
     /** 
      * Sets the {@link Credentials credentials} for the given authentication 
-     * realm. Any previous credentials for the given realm will be overwritten.
+     * scope. Any previous credentials for the given scope will be overwritten.
      * 
-     * @param realm the {@link HttpAuthRealm authentication realm}
+     * @param scope the {@link AuthScope authentication scope}
      * @param credentials the authentication {@link Credentials credentials} 
-     * for the given realm.
+     * for the given scope.
      * 
-     * @see #getCredentials(HttpAuthRealm)
-     * @see #setProxyCredentials(HttpAuthRealm, Credentials) 
+     * @see #getCredentials(AuthScope)
+     * @see #setProxyCredentials(AuthScope, Credentials) 
      * 
      * @since 3.0
      */
-    public synchronized void setCredentials(final HttpAuthRealm realm, Credentials credentials) {
-        if (realm == null) {
-            throw new IllegalArgumentException("Authentication realm token may not be null");
+    public synchronized void setCredentials(final AuthScope authscope, final Credentials credentials) {
+        if (authscope == null) {
+            throw new IllegalArgumentException("Authentication scope may not be null");
         }
-        LOG.trace("enter HttpState.setCredentials(HttpAuthRealm, Credentials)");
-        credMap.put(realm, credentials);
+        LOG.trace("enter HttpState.setCredentials(AuthScope, Credentials)");
+        credMap.put(authscope, credentials);
     }
 
     /**
-     * Find matching {@link Credentials credentials} for the given authentication realm.
+     * Find matching {@link Credentials credentials} for the given authentication scope.
      *
      * @param map the credentials hash map
-     * @param token the {@link HttpAuthRealm authentication realm token}
+     * @param token the {@link AuthScope authentication scope}
      * @return the credentials 
      * 
      */
-    private static Credentials matchCredentials(HashMap map, HttpAuthRealm token) {
-        HttpAuthRealm key = token;
+    private static Credentials matchCredentials(HashMap map, AuthScope authscope) {
+        AuthScope key = authscope;
         Credentials creds = (Credentials) map.get(key);
-        if (creds == null && token.getScheme() != null) {
-            key = new HttpAuthRealm(token.getHost(), token.getPort(), token.getRealm());
+        if (creds == null && authscope.getScheme() != null) {
+            key = new AuthScope(authscope.getHost(), authscope.getPort(), authscope.getRealm());
             creds = (Credentials) map.get(key);
         }
-        if (creds == null && token.getRealm() != null) {
-            key = new HttpAuthRealm(token.getHost(), token.getPort());
+        if (creds == null && authscope.getRealm() != null) {
+            key = new AuthScope(authscope.getHost(), authscope.getPort());
             creds = (Credentials) map.get(key);
         }
-        if (creds == null && token.getPort() >= 0) {
-            key = new HttpAuthRealm(token.getHost(), -1);
+        if (creds == null && authscope.getPort() >= 0) {
+            key = new AuthScope(authscope.getHost(), -1);
             creds = (Credentials) map.get(key);
         }
-        if (creds == null && token.getHost() != null) {
-            key = new HttpAuthRealm();
+        if (creds == null && authscope.getHost() != null) {
+            key = AuthScope.ANY;
             creds = (Credentials) map.get(key);
         }
         return creds;
     }
     
     /**
-     * Get the {@link Credentials credentials} for the given authentication realm on the 
+     * Get the {@link Credentials credentials} for the given authentication scope on the 
      * given host.
      *
      * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
@@ -392,34 +389,37 @@ public class HttpState {
      * the default Credentials.  If there are no default credentials, return
      * <code>null</code>.
      *
-     * @param realm the authentication realm
+     * @param scope the authentication scope
      * @param host the host the realm is on
      * @return the credentials 
      * 
      * @see #setCredentials(String, String, Credentials)
+     * 
+     * @deprecated use #getCredentials(AuthScope)
      */
     
     public synchronized Credentials getCredentials(String realm, String host) {
         LOG.trace("enter HttpState.getCredentials(String, String");
-        return matchCredentials(this.credMap, new HttpAuthRealm(host, realm));
+        return matchCredentials(this.credMap, 
+            new AuthScope(host, AuthScope.ANY_PORT, realm, AuthScope.ANY_SCHEME));
     }
 
     /**
-     * Get the {@link Credentials credentials} for the given authentication realm.
+     * Get the {@link Credentials credentials} for the given authentication scope.
      *
-     * @param realm the {@link HttpAuthRealm authentication realm}
+     * @param scope the {@link AuthScope authentication scope}
      * @return the credentials 
      * 
-     * @see #setCredentials(HttpAuthRealm, Credentials)
+     * @see #setCredentials(AuthScope, Credentials)
      * 
      * @since 3.0
      */
-    public synchronized Credentials getCredentials(HttpAuthRealm realm) {
-        if (realm == null) {
-            throw new IllegalArgumentException("Authentication realm token may not be null");
+    public synchronized Credentials getCredentials(final AuthScope authscope) {
+        if (authscope == null) {
+            throw new IllegalArgumentException("Authentication scope may not be null");
         }
-        LOG.trace("enter HttpState.getCredentials(HttpAuthRealm)");
-        return matchCredentials(this.credMap, realm);
+        LOG.trace("enter HttpState.getCredentials(AuthScope)");
+        return matchCredentials(this.credMap, authscope);
     }
 
     /**
@@ -433,12 +433,14 @@ public class HttpState {
      * credentials for the given proxy realm on the given proxy host will be 
      * overwritten.
      *
-     * @param realm the authentication realm
+     * @param scope the authentication scope
      * @param proxyHost the proxy host
      * @param credentials the authentication credentials for the given realm
      * 
-     * @see #getProxyCredentials(String,String)
-     * @see #setCredentials(String, String, Credentials)
+     * @see #getProxyCredentials(AuthScope)
+     * @see #setCredentials(AuthScope, Credentials)
+     * 
+     * @deprecated use #setProxyCredentials(AuthScope, Credentials)
      */
     public synchronized void setProxyCredentials(
         String realm, 
@@ -446,35 +448,35 @@ public class HttpState {
         Credentials credentials
     ) {
         LOG.trace("enter HttpState.setProxyCredentials(String, String, Credentials");
-        proxyCred.put(new HttpAuthRealm(proxyHost, realm), credentials);
+        proxyCred.put(new AuthScope(proxyHost, AuthScope.ANY_PORT, realm, AuthScope.ANY_SCHEME), credentials);
     }
 
     /** 
-     * Sets the {@link Credentials credentials} for the given proxy authentication 
+     * Sets the {@link Credentials proxy credentials} for the given authentication 
      * realm. Any previous credentials for the given realm will be overwritten.
      * 
-     * @param realm the {@link HttpAuthRealm authentication realm}
+     * @param scope the {@link AuthScope authentication scope}
      * @param credentials the authentication {@link Credentials credentials} 
      * for the given realm.
      * 
-     * @see #getProxyCredentials(HttpAuthRealm)
-     * @see #setCredentials(HttpAuthRealm, Credentials) 
+     * @see #getProxyCredentials(AuthScope)
+     * @see #setCredentials(AuthScope, Credentials) 
      * 
      * @since 3.0
      */
-    public synchronized void setProxyCredentials(final HttpAuthRealm realm, 
-        Credentials credentials)
+    public synchronized void setProxyCredentials(final AuthScope authscope, 
+        final Credentials credentials)
     {
-        if (realm == null) {
-            throw new IllegalArgumentException("Authentication realm token may not be null");
+        if (authscope == null) {
+            throw new IllegalArgumentException("Authentication scope may not be null");
         }
-        LOG.trace("enter HttpState.setProxyCredentials(HttpAuthRealm, Credentials)");
-        proxyCred.put(realm, credentials);
+        LOG.trace("enter HttpState.setProxyCredentials(AuthScope, Credentials)");
+        proxyCred.put(authscope, credentials);
     }
 
     /**
      * Get the {@link Credentials credentials} for the proxy host with the given 
-     * authentication realm.
+     * authentication scope.
      *
      * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
      * If the <i>host</i> exists with a <tt>null</tt> <i>realm</i>, return the corresponding
@@ -484,32 +486,35 @@ public class HttpState {
      * the default Credentials.  If there are no default credentials, return
      * <code>null</code>.
      * 
-     * @param realm the authentication realm
+     * @param scope the authentication scope
      * @param proxyHost the proxy host the realm is on
      * @return the credentials 
      * @see #setProxyCredentials(String, String, Credentials)
+     * 
+     * @deprecated use #getProxyCredentials(AuthScope)
      */
     public synchronized Credentials getProxyCredentials(String realm, String proxyHost) {
        LOG.trace("enter HttpState.getCredentials(String, String");
-        return matchCredentials(this.proxyCred, new HttpAuthRealm(proxyHost, realm));
+        return matchCredentials(this.proxyCred, 
+            new AuthScope(proxyHost, AuthScope.ANY_PORT, realm, AuthScope.ANY_SCHEME));
     }
     
     /**
-     * Get the {@link Credentials credentials} for the given proxy authentication realm.
+     * Get the {@link Credentials proxy credentials} for the given authentication scope.
      *
-     * @param realm the {@link HttpAuthRealm authentication realm}
+     * @param scope the {@link AuthScope authentication scope}
      * @return the credentials 
      * 
-     * @see #setProxyCredentials(HttpAuthRealm, Credentials)
+     * @see #setProxyCredentials(AuthScope, Credentials)
      * 
      * @since 3.0
      */
-    public synchronized Credentials getProxyCredentials(HttpAuthRealm realm) {
-        if (realm == null) {
-            throw new IllegalArgumentException("Authentication realm token may not be null");
+    public synchronized Credentials getProxyCredentials(final AuthScope authscope) {
+        if (authscope == null) {
+            throw new IllegalArgumentException("Authentication scope may not be null");
         }
-        LOG.trace("enter HttpState.getProxyCredentials(HttpAuthRealm)");
-        return matchCredentials(this.proxyCred, realm);
+        LOG.trace("enter HttpState.getProxyCredentials(AuthScope)");
+        return matchCredentials(this.proxyCred, authscope);
     }
 
     /**

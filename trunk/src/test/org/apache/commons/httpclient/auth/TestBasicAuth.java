@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.2 2004/03/25 20:37:20 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/03/25 20:37:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.3 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/06/12 22:47:23 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -53,7 +53,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.2 2004/03/25 20:37:20 olegk Exp $
+ * @version $Id: TestBasicAuth.java,v 1.3 2004/06/12 22:47:23 olegk Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -250,7 +250,7 @@ public class TestBasicAuth extends HttpClientTestBase {
     
     public void testBasicAuthenticationWithDefaultCreds() throws Exception {
         HttpState state = new HttpState();
-        state.setCredentials(new HttpAuthRealm(), new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "test"));
         this.client.setState(state);
         this.server.setHttpService(new BasicAuthService());
         GetMethod httpget = new GetMethod("/test/");
@@ -274,11 +274,11 @@ public class TestBasicAuth extends HttpClientTestBase {
 
     public void testBasicAuthentication() throws Exception {
         HttpState state = new HttpState();
-        HttpAuthRealm realm = new HttpAuthRealm(
+        AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(realm, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
         this.client.setState(state);
         this.server.setHttpService(new BasicAuthService());
         GetMethod httpget = new GetMethod("/test/");
@@ -302,11 +302,11 @@ public class TestBasicAuth extends HttpClientTestBase {
 
     public void testBasicAuthenticationWithInvalidCredentials() throws Exception {
         HttpState state = new HttpState();
-        HttpAuthRealm realm = new HttpAuthRealm(
+        AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(realm, new UsernamePasswordCredentials("test", "stuff"));
+        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "stuff"));
         this.client.setState(state);
         this.server.setHttpService(new BasicAuthService());
         GetMethod httpget = new GetMethod("/test/");
@@ -325,11 +325,11 @@ public class TestBasicAuth extends HttpClientTestBase {
 
     public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
         HttpState state = new HttpState();
-        HttpAuthRealm realm1 = new HttpAuthRealm(
+        AuthScope realm1 = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        HttpAuthRealm realm2 = new HttpAuthRealm(
+        AuthScope realm2 = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test2");
@@ -380,7 +380,7 @@ public class TestBasicAuth extends HttpClientTestBase {
 
     public void testPreemptiveAuthorizationTrueWithCreds() throws Exception {
         HttpState state = new HttpState();
-        state.setCredentials(new HttpAuthRealm(), new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "test"));
         this.client.setState(state);
         this.client.getParams().setAuthenticationPreemptive(true);
         this.server.setHttpService(new BasicAuthService());
@@ -404,13 +404,35 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertTrue(authstate.isPreemptive());
     }
 
+    public void testPreemptiveAuthorizationTrueWithoutCreds() throws Exception {
+        HttpState state = new HttpState();
+        this.client.setState(state);
+        this.client.getParams().setAuthenticationPreemptive(true);
+        this.server.setHttpService(new BasicAuthService());
+        GetMethod httpget = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+            httpget.releaseConnection();
+        }
+        assertNotNull(httpget.getStatusLine());
+        assertEquals(HttpStatus.SC_UNAUTHORIZED, httpget.getStatusLine().getStatusCode());
+        Header auth = httpget.getRequestHeader("Authorization");
+        assertNull(auth);
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertNotNull(authstate.getRealm());
+        assertFalse(authstate.isPreemptive());
+    }
+
     public void testBasicAuthenticationCaseInsensitivity() throws Exception {
         HttpState state = new HttpState();
-        HttpAuthRealm realm = new HttpAuthRealm(
+        AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(realm, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
         this.client.setState(state);
         this.server.setHttpService(new BasicAuthService3());
         GetMethod httpget = new GetMethod("/test/");

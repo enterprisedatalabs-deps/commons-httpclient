@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.3 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.4 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/06/12 22:47:23 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -30,6 +30,7 @@
 
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
@@ -57,8 +58,7 @@ public class BasicAuthenticationExample {
         // "www.verisign.com", to authenticate against
         // an arbitrary realm or host change the appropriate argument to null.
         client.getState().setCredentials(
-            "realm",
-            "www.verisign.com",
+            new AuthScope("www.verisign.com", 443, "realm"),
             new UsernamePasswordCredentials("username", "password")
         );
 

@@ -6,12 +6,12 @@ import java.net.Socket;
 
 import org.apache.commons.httpclient.ProxyClient;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
-import org.apache.commons.httpclient.auth.HttpAuthRealm;
+import org.apache.commons.httpclient.auth.AuthScope;
 
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ProxyTunnelDemo.java,v 1.1 2004/04/13 02:08:30 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/13 02:08:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ProxyTunnelDemo.java,v 1.2 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/06/12 22:47:23 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -59,7 +59,7 @@ public class ProxyTunnelDemo {
         proxyclient.getHostConfiguration().setProxy("10.0.1.1", 3128);
         // set the proxy credentials, only necessary for authenticating proxies
         proxyclient.getState().setProxyCredentials(
-            new HttpAuthRealm("10.0.1.1", 3128, null),
+            new AuthScope("10.0.1.1", 3128, null),
             new UsernamePasswordCredentials("proxy", "proxy"));
         
         // create the socket

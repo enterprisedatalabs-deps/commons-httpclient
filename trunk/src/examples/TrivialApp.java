@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.17 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.18 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/06/12 22:47:23 $
  *
  * ====================================================================
  *
@@ -37,6 +37,7 @@ import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
@@ -83,7 +84,7 @@ public class TrivialApp
 
         //set the default credentials
         if (creds != null) {
-            client.getState().setCredentials(null, null, creds);
+            client.getState().setCredentials(AuthScope.ANY, creds);
         }
 
         String url = args[0];
@@ -136,7 +137,6 @@ public class TrivialApp
 
         //clean up the connection resources
         method.releaseConnection();
-        method.recycle();
 
         System.exit(0);
     }

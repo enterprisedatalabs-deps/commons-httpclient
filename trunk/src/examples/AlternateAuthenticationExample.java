@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/AlternateAuthenticationExample.java,v 1.2 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/AlternateAuthenticationExample.java,v 1.3 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/06/12 22:47:23 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -34,6 +34,7 @@ import java.util.List;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.auth.AuthPolicy;
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
@@ -59,7 +60,8 @@ public class AlternateAuthenticationExample {
 
     public static void main(String[] args) throws Exception {
         HttpClient client = new HttpClient();
-        client.getState().setCredentials("myrealm", "myhost",
+        client.getState().setCredentials(
+            new AuthScope("myhost", 80, "myrealm"),
             new UsernamePasswordCredentials("username", "password"));
         // Suppose the site supports several authetication schemes: NTLM and Basic
         // Basic authetication is considered inherently insecure. Hence, NTLM authentication

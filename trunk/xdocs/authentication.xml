@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.10 2004/06/01 20:57:59 olegk Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.11 2004/06/12 22:47:23 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -21,9 +21,9 @@
 		<p>HttpClient handles authenticating with servers almost transparently,
 		the only thing a developer must do is actually provide the login
 		credentials.  These credentials are stored in the HttpState instance
-		and can be set or retrieved using the <code>setCredentials(String realm,
-		String host, Credentials cred)</code> and <code>getCredentials(String realm,
-		String host)</code> methods.</p>
+		and can be set or retrieved using the <code>setCredentials(AuthScope authscope,
+		Credentials cred)</code> and <code>getCredentials(AuthScope authscope)</code> 
+		methods.</p>
 
 		<p><i>Note:</i> To set default Credentials for any realm that has not been
 		explicitly specified, pass in <code>null</code> as the value of
@@ -47,7 +47,7 @@
 		authentication mode ineffective.</p>
 
 <source>Credentials defaultcreds = new UsernamePasswordCredentials("username", "password");
-client.getState().setCredentials(null, "myhost", defaultcreds);</source>
+client.getState().setCredentials(new AuthScope("myhost", 80, AuthScope.ANY_REALM), defaultcreds);</source>
 
 	<p>To enable preemptive authentication by default for all newly created
     <tt>HttpState</tt>'s, a system property can be set, as shown below.</p>
@@ -77,15 +77,15 @@ client.getState().setCredentials(null, "myhost", defaultcreds);</source>
         always specify the host and, when known, the realm the credentials are intended for.
         </p>
         <p>
-        Setting credentials with <code>null</code> host and realm values is highly 
-        discouraged in production applications. Doing this will result in the credentials 
-        being sent for all authentication attempts (all requests in the case of 
-        preemptive authentication). Use of this setting should be limited to debugging 
-        only.
+        Setting credentials with AuthScope.ANY authentication scope (<code>null</code> value 
+        for host and/or realm) is highly discouraged in production applications. Doing this 
+        will result in the credentials being sent for all authentication attempts (all 
+        requests in the case of preemptive authentication). Use of this setting should be 
+        limited to debugging only.
         </p>
 <source>// To be avoided unless in debug mode
 Credentials defaultcreds = new UsernamePasswordCredentials("username", "password");
-client.getState().setCredentials(null, null, defaultcreds);</source>
+client.getState().setCredentials(AuthScope.ANY, defaultcreds);</source>
 
 		</subsection>
 	</section>
@@ -94,8 +94,8 @@ client.getState().setCredentials(null, null, defaultcreds);</source>
 		<p>Proxy authentication in HttpClient is almost identical to server
 		authentication with the exception that the credentials for each are
 		stored independantly.  So for proxy authentication you must use
-		<code>setProxyCredentials(String realm, Credentials cred)</code> and
-		<code>getProxyCredentials(String realm)</code>.  As with server
+		<code>setProxyCredentials(AuthScope authscope, Credentials cred)</code> and
+		<code>getProxyCredentials(AuthScope authscope)</code>.  As with server
 		authentication, passing <code>null</code> as the realm sets or returns
 		the default credentials.</p>
 	</section>

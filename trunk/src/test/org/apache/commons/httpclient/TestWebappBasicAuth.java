@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.16 2004/05/12 20:43:54 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/05/12 20:43:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.17 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/06/12 22:47:23 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -33,7 +33,7 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
-import org.apache.commons.httpclient.auth.HttpAuthRealm;
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
@@ -57,7 +57,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.16 2004/05/12 20:43:54 olegk Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.17 2004/06/12 22:47:23 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -80,7 +80,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testSimpleAuthGet() throws Exception {
         HttpClient client = createHttpClient();
         client.getState().setCredentials(
-            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("jakarta","commons"));
         GetMethod method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         
@@ -110,7 +110,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testSimpleAuthPost() throws Exception {
         HttpClient client = createHttpClient();
         client.getState().setCredentials(
-            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("jakarta","commons"));
         PostMethod method = new PostMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
@@ -142,7 +142,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testSimpleAuthPut() throws Exception {
         HttpClient client = createHttpClient();
         client.getState().setCredentials(
-            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("jakarta","commons"));
         PutMethod method = new PutMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestEntity(new StringRequestEntity("testing one two three"));
@@ -184,7 +184,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<p>Not authorized.</p>") >= 0);
 
         client.getState().setCredentials(
-            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("jakarta","commons"));
 
         method.recycle();
@@ -215,7 +215,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<p>Not authorized.</p>") >= 0);
 
         client.getState().setCredentials(
-            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("bad","creds"));
 
         method.recycle();

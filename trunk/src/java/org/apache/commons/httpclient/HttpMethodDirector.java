@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.25 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.25 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.26 2004/06/12 22:47:23 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2004/06/12 22:47:23 $
  *
  * ====================================================================
  *
@@ -42,7 +42,7 @@ import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.CredentialsProvider;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
-import org.apache.commons.httpclient.auth.HttpAuthRealm;
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.params.HttpClientParams;
 import org.apache.commons.httpclient.params.HttpConnectionParams;
@@ -261,21 +261,27 @@ class HttpMethodDirector {
                 host = conn.getHost();
             }
             int port = conn.getPort();
-            HttpAuthRealm realm = new HttpAuthRealm(
+            AuthScope authscope = new AuthScope(
                 host, port, 
                 authscheme.getRealm(), 
                 authscheme.getSchemeName());  
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Authenticating with " + realm);
+                LOG.debug("Authenticating with " + authscope);
             }
-            Credentials credentials = this.state.getCredentials(realm);
+            Credentials credentials = this.state.getCredentials(authscope);
             if (credentials != null) {
                 String authstring = authscheme.authenticate(credentials, method);
                 if (authstring != null) {
                     method.addRequestHeader(new Header(WWW_AUTH_RESP, authstring, true));
                 }
             } else {
-                LOG.warn("Required credentials not available");
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Required credentials not available for " + authscope);
+                    if (method.getHostAuthState().isPreemptive()) {
+                        LOG.warn("Preemptive authentication requested but no default " +
+                            "credentials available"); 
+                    }
+                }
             }
         }
     }
@@ -292,21 +298,27 @@ class HttpMethodDirector {
             return;
         }
         if ((this.authProcess == AUTH_PROXY_REQUIRED) || (!authscheme.isConnectionBased())) {
-            HttpAuthRealm realm = new HttpAuthRealm(
+            AuthScope authscope = new AuthScope(
                 conn.getProxyHost(), conn.getProxyPort(), 
                 authscheme.getRealm(), 
                 authscheme.getSchemeName());  
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Authenticating with " + realm);
+                LOG.debug("Authenticating with " + authscope);
             }
-            Credentials credentials = this.state.getProxyCredentials(realm);
+            Credentials credentials = this.state.getProxyCredentials(authscope);
             if (credentials != null) {
                 String authstring = authscheme.authenticate(credentials, method);
                 if (authstring != null) {
                     method.addRequestHeader(new Header(PROXY_AUTH_RESP, authstring, true));
                 }
             } else {
-                LOG.warn("Required credentials not available");
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Required proxy credentials not available for " + authscope);
+                    if (method.getProxyAuthState().isPreemptive()) {
+                        LOG.warn("Preemptive authentication requested but no default " +
+                            "proxy credentials available"); 
+                    }
+                }
             }
         }
     }
@@ -632,7 +644,7 @@ class HttpMethodDirector {
             host = conn.getHost();
         }
         int port = conn.getPort();
-        HttpAuthRealm realm = new HttpAuthRealm(
+        AuthScope authscope = new AuthScope(
             host, port, 
             authscheme.getRealm(), 
             authscheme.getSchemeName());  
@@ -640,10 +652,10 @@ class HttpMethodDirector {
         if ((this.authProcess == AUTH_WWW_REQUIRED) && (authscheme.isComplete())) {
             // Already tried and failed
             Credentials credentials = promptForCredentials(
-                authscheme, method.getParams(), realm);
+                authscheme, method.getParams(), authscope);
             if (credentials == null) {
                 if (LOG.isInfoEnabled()) {
-                    LOG.info("Failure authenticating with " + realm);
+                    LOG.info("Failure authenticating with " + authscope);
                 }
                 return false;
             } else {
@@ -652,14 +664,14 @@ class HttpMethodDirector {
         } else {
             this.authProcess = AUTH_WWW_REQUIRED;
                         
-            Credentials credentials = this.state.getCredentials(realm);
+            Credentials credentials = this.state.getCredentials(authscope);
             if (credentials == null) {
                 credentials = promptForCredentials(
-                    authscheme, method.getParams(), realm);
+                    authscheme, method.getParams(), authscope);
             }
             if (credentials == null) {
                 if (LOG.isInfoEnabled()) {
-                    LOG.info("No credentials available for the " + realm); 
+                    LOG.info("No credentials available for " + authscope); 
                 }
                 return false;
             } else {
@@ -691,7 +703,7 @@ class HttpMethodDirector {
         if (authscheme == null) {
             return false;
         }
-        HttpAuthRealm realm = new HttpAuthRealm(
+        AuthScope authscope = new AuthScope(
             conn.getProxyHost(), conn.getProxyPort(), 
             authscheme.getRealm(), 
             authscheme.getSchemeName());  
@@ -699,10 +711,10 @@ class HttpMethodDirector {
         if ((this.authProcess == AUTH_PROXY_REQUIRED) && (authscheme.isComplete())) {
             // Already tried and failed
             Credentials credentials = promptForProxyCredentials(
-                authscheme, method.getParams(), realm);
+                authscheme, method.getParams(), authscope);
             if (credentials == null) {
                 if (LOG.isInfoEnabled()) {
-                    LOG.info("Failure authenticating with " + realm);
+                    LOG.info("Failure authenticating with " + authscope);
                 }
                 return false;
             } else {
@@ -711,14 +723,14 @@ class HttpMethodDirector {
         } else {
             this.authProcess = AUTH_PROXY_REQUIRED;
 
-            Credentials credentials = this.state.getProxyCredentials(realm);
+            Credentials credentials = this.state.getProxyCredentials(authscope);
             if (credentials == null) {
                 credentials = promptForProxyCredentials(
-                    authscheme, method.getParams(), realm);
+                    authscheme, method.getParams(), authscope);
             }
             if (credentials == null) {
                 if (LOG.isInfoEnabled()) {
-                    LOG.info("No proxy credentials available for the " + realm); 
+                    LOG.info("No credentials available for " + authscope); 
                 }
                 return false;
             } else {
@@ -780,7 +792,7 @@ class HttpMethodDirector {
     private Credentials promptForCredentials(
         final AuthScheme authScheme,
         final HttpParams params, 
-        final HttpAuthRealm realm)
+        final AuthScope authscope)
     {
         Credentials creds = null;
         CredentialsProvider credProvider = 
@@ -788,14 +800,14 @@ class HttpMethodDirector {
         if (credProvider != null) {
             try {
                 creds = credProvider.getCredentials(
-                    authScheme, realm.getHost(), realm.getPort(), false);
+                    authScheme, authscope.getHost(), authscope.getPort(), false);
             } catch (CredentialsNotAvailableException e) {
                 LOG.warn(e.getMessage());
             }
             if (creds != null) {
-                this.state.setCredentials(realm, creds);
+                this.state.setCredentials(authscope, creds);
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("New credentials for " + realm);
+                    LOG.debug(authscope + " new credentials given");
                 }
             }
         }
@@ -805,7 +817,7 @@ class HttpMethodDirector {
     private Credentials promptForProxyCredentials(
         final AuthScheme authScheme,
         final HttpParams params,
-        final HttpAuthRealm realm) 
+        final AuthScope authscope) 
     {
         Credentials creds = null;
         CredentialsProvider credProvider = 
@@ -813,14 +825,14 @@ class HttpMethodDirector {
         if (credProvider != null) {
             try {
                 creds = credProvider.getCredentials(
-                    authScheme, realm.getHost(), realm.getPort(), true);
+                    authScheme, authscope.getHost(), authscope.getPort(), true);
             } catch (CredentialsNotAvailableException e) {
                 LOG.warn(e.getMessage());
             }
             if (creds != null) {
-                this.state.setProxyCredentials(realm, creds);
+                this.state.setProxyCredentials(authscope, creds);
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("New proxy credentials for " + realm);
+                    LOG.debug(authscope + " new credentials given");
                 }
             }
         }
