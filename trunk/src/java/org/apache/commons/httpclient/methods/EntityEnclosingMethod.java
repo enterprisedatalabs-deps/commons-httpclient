@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.11 2003/02/28 12:48:58 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/28 12:48:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.12 2003/03/06 07:49:03 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/03/06 07:49:03 $
  *
  * ====================================================================
  *
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -392,17 +392,6 @@ public abstract class EntityEnclosingMethod extends GetMethod {
         LOG.trace(
             "enter EntityEnclosingMethod.writeRequestBody(HttpState, HttpConnection)");
         
-        if (getRequestHeader("Expect") != null) {
-            if (getStatusLine() == null) {
-                LOG.debug("Expecting response");
-                return false;
-            }
-            if (getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
-                LOG.debug("Expecting 100-continue");
-                return false;
-            }
-        }
-
         int contentLength = getRequestContentLength();
 
         if ((contentLength == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {

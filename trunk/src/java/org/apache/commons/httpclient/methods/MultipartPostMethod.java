@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.12 2003/02/28 12:48:58 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/02/28 12:48:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.13 2003/03/06 07:49:03 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/03/06 07:49:03 $
  *
  * ====================================================================
  *
@@ -276,19 +276,8 @@ public class MultipartPostMethod extends GetMethod {
     protected boolean writeRequestBody(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
         LOG.trace("enter MultipartPostMethod.writeRequestBody(HttpState state, HttpConnection conn)");
-        if (getRequestHeader("Expect") != null) {
-            if (getStatusLine() == null) {
-                LOG.debug("Expecting response");
-                return false;
-            }
-            if (getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
-                LOG.debug("Expecting 100-continue");
-                return false;
-            }
-        }
-        OutputStream outstream = conn.getRequestOutputStream();
-
-        Part.sendParts(outstream, getParts());
+        OutputStream out = conn.getRequestOutputStream();
+        Part.sendParts(out, getParts());
         return true;
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.119 2003/02/28 12:48:58 olegk Exp $
- * $Revision: 1.119 $
- * $Date: 2003/02/28 12:48:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.120 2003/03/06 07:49:03 olegk Exp $
+ * $Revision: 1.120 $
+ * $Date: 2003/03/06 07:49:03 $
  *
  * ====================================================================
  *
@@ -67,6 +67,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashSet;
@@ -133,7 +134,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.119 $ $Date: 2003/02/28 12:48:58 $
+ * @version $Revision: 1.120 $ $Date: 2003/03/06 07:49:03 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -192,9 +193,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Buffer for the response */
     private byte[] responseBody = null;
 
-    /** Whether or not the request body has been sent. */
-    private boolean bodySent = false;
-
     /** Whether or not I should automatically follow redirects. */
     private boolean followRedirects = false;
 
@@ -229,7 +227,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     private boolean doneWithConnection = false;
 
     /** Number of milliseconds to wait for 100-contunue response */
-    private static long RESPONSE_WAIT_TIME_MS = 3000;
+    private static int RESPONSE_WAIT_TIME_MS = 3000;
 
     // ----------------------------------------------------------- Constructors
 
@@ -953,11 +951,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                     LOG.debug("Execute loop try " + forwardCount);
                 }
 
+                // Discard status line
+                this.statusLine = null;
+
                 //write the request and read the response, will retry
                 processRequest(state, conn);
-
-                //if SC_CONTINUE write the request body
-                writeRemainingRequestBody(state, conn);
 
                 if (!isRetryNeeded(statusLine.getStatusCode(), state, conn)) {
                     // nope, no retry needed, exit loop.
@@ -1163,7 +1161,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         statusLine = null;
         used = false;
         http11 = true;
-        bodySent = false;
         responseBody = null;
         recoverableExceptionCount = 0;
         inExecute = false;
@@ -1724,10 +1721,22 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace(
             "enter HttpMethodBase.readResponse(HttpState, HttpConnection)");
         try {
-            readStatusLine(state, conn);
-            processStatusLine(state, conn);
-            readResponseHeaders(state, conn);
-            processResponseHeaders(state, conn);
+            // Status line & line may have already been received
+            // if 'expect - continue' handshake has been used
+            while (this.statusLine == null) {
+                readStatusLine(state, conn);
+                processStatusLine(state, conn);
+                readResponseHeaders(state, conn);
+                processResponseHeaders(state, conn);
+                
+                int status = this.statusLine.getStatusCode();
+                if ((status >= 100) && (status < 200)) {
+                    if (LOG.isInfoEnabled()) {
+                        LOG.info("Discarding unexpected response: " + this.statusLine.toString()); 
+                    }
+                    this.statusLine = null;
+                }
+            }
             readResponseBody(state, conn);
             processResponseBody(state, conn);
         } catch (IOException e) {
@@ -2009,7 +2018,47 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (Wire.enabled()) {
             Wire.output("\r\n");
         }
-        bodySent = writeRequestBody(state, conn);
+
+        Header expectheader = getRequestHeader("Expect");
+        String expectvalue = null;
+        if (expectheader != null) {
+            expectvalue = expectheader.getValue();
+        }
+        if ((expectvalue != null) 
+         && (expectvalue.compareToIgnoreCase("100-continue") == 0)) {
+            if (this.isHttp11()) {
+                int readTimeout = conn.getSoTimeout();
+                try {
+                    conn.setSoTimeout(RESPONSE_WAIT_TIME_MS);
+                    readStatusLine(state, conn);
+                    processStatusLine(state, conn);
+                    readResponseHeaders(state, conn);
+                    processResponseHeaders(state, conn);
+
+                    if (this.statusLine.getStatusCode() == HttpStatus.SC_CONTINUE) {
+                        // Discard status line
+                        this.statusLine = null;
+                        LOG.debug("OK to continue received");
+                    } else {
+                        return;
+                    }
+                } catch(InterruptedIOException e) {
+                    // Most probably Expect header is not recongnized
+                    // Remove the header to signal the method 
+                    // that it's okay to go ahead with sending data
+                    removeRequestHeader("Expect");
+                    LOG.info("100 (continue) read timeout. Resume sending the request");
+                } finally {
+                    conn.setSoTimeout(readTimeout);
+                }
+                
+            } else {
+                removeRequestHeader("Expect");
+                LOG.info("'Expect: 100-continue' handshake is only supported by HTTP/1.1 or higher");
+            }
+        }
+
+        writeRequestBody(state, conn);
     }
 
     /**
@@ -2128,43 +2177,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private String getHttpVersion() {
         return (http11 ? "HTTP/1.1" : "HTTP/1.0");
-    }
-
-    /**
-     * Determines if the provided value is a valid IPv4 internet address.
-     *
-     * @param value - value to check
-     *
-     * @return boolean - true if value is valid, otherwise false
-     */
-    private static boolean isIpAddress(String value) {
-        LOG.trace("enter HttpMethodBase.isIpAddress(String)");
-
-        value = value.trim();
-
-        // prevent input values of 127.0.0.1. or .127.0.0.1, etc.
-        if (value.startsWith(".") || value.endsWith(".")) {
-            return false;
-        }
-
-        StringTokenizer tokenizer = new StringTokenizer(value, ".");
-        if (tokenizer.countTokens() == 4) {
-            while (tokenizer.hasMoreTokens()) {
-                try {
-                    int i = Integer.parseInt(tokenizer.nextToken());
-                    if ((i < 0) || (i > 255)) {
-                        // parsed section of address is not in the proper range
-                        return false;
-                    }
-                } catch (NumberFormatException nfe) {
-                    return false;
-                }
-            }
-        } else {
-            // wrong number of tokens
-            return false;
-        }
-        return true;
     }
 
     /**
@@ -2327,83 +2339,20 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
         } while (retryCount <= maxRetries);
 
-        
-        // Should we expect a response at this point?
-        boolean responseExpected = true;
-        if (!this.bodySent) {
-            if (connection.waitForResponse(RESPONSE_WAIT_TIME_MS)) {
-                responseExpected = true;
-                LOG.debug("Response available");
-            } else {
-                responseExpected = false;
-                // Something is wrong. 
-                if (getRequestHeader("Expect") != null) {
-                    // Most probably Expect header is not recongnized
-                    // Remove the header to signal the method 
-                    // that it's okay to go ahead with sending data
-                    removeRequestHeader("Expect");
-                }
-                LOG.debug("Response not available. Send the request body");
+        //try to do the read
+        try {
+            readResponse(state, connection);
+        } catch (HttpRecoverableException httpre) {
+            LOG.warn("Recoverable exception caught when reading response");
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Closing the connection.");
             }
-        }
-        if (responseExpected) {
-            //try to do the read
-            try {
-                readResponse(state, connection);
-            } catch (HttpRecoverableException httpre) {
-                LOG.warn("Recoverable exception caught when reading response");
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Closing the connection.");
-                }
-    
-                connection.close();
-                throw httpre;
-            }
+
+            connection.close();
+            throw httpre;
         }
         //everything should be OK at this point
     }
-
-    /**
-     * On a {@link HttpStatus#SC_CONTINUE continue}, if there are more request
-     * bytes to be sent, write them to the connection
-     *
-     * @param state the current state
-     * @param connection the connection for communication
-     *
-     * @throws HttpException when errors occur as part of the HTTP protocol
-     *         conversation
-     * @throws IOException when an I/O error occurs communicating with the
-     *         server
-     */
-    private void writeRemainingRequestBody(HttpState state,
-                                           HttpConnection connection)
-    throws HttpException, IOException {
-        LOG.trace("enter writeRemainingRequestBody(HttpState, HttpConnection)");
-
-        boolean writeRemaining = false;
-        boolean continueReceived = false;
-        if (statusLine == null) {
-            writeRemaining = true;
-        } else {
-            if (statusLine.getStatusCode() == HttpStatus.SC_CONTINUE) {
-                writeRemaining = true;
-                continueReceived = true;
-            }
-        }
-
-        if (writeRemaining) {
-            if (!bodySent) {
-                bodySent = writeRequestBody(state, connection);
-            } else {
-                if (continueReceived) {
-                    LOG.warn("Received status CONTINUE but the body has already been sent");
-                    // According to RFC 2616 this respose should be ignored
-                }
-            }
-            readResponse(state, connection);
-        }
-    }
-
 
     /**
      * Return the character set from the header.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.49 2003/02/28 12:48:58 olegk Exp $
- * $Revision: 1.49 $
- * $Date: 2003/02/28 12:48:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.50 2003/03/06 07:49:03 olegk Exp $
+ * $Revision: 1.50 $
+ * $Date: 2003/03/06 07:49:03 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.49 $ $Date: 2003/02/28 12:48:58 $
+ * @version   $Revision: 1.50 $ $Date: 2003/03/06 07:49:03 $
  */
 public class HttpConnection {
 
@@ -459,6 +459,25 @@ public class HttpConnection {
     }
 
     /**
+     * Return my {@link Socket}'s timeout, via {@link Socket#setSoTimeout}, if the
+     * connection is already open. If no connection is open, return the value subsequent 
+     * connection will use.
+     * <p>
+     * Note: This is not a connection timeout but a timeout on network traffic!
+     *
+     * @return the timeout value
+     */
+    public int getSoTimeout()
+        throws SocketException, IllegalStateException {
+        LOG.debug("HttpConnection.getSoTimeout()");
+        if (this.socket != null) {
+            return this.socket.getSoTimeout();
+        } else {
+            return this.soTimeout;
+        }
+    }
+
+    /**
      * Sets the connection timeout. This is the maximum time that may be spent
      * until a connection is established. The connection will fail after this
      * amount of time.
@@ -673,40 +692,6 @@ public class HttpConnection {
         throws IOException {
         assertOpen();
         return this.inputStream.available() > 0;
-    }
-
-
-    /**
-     * Waits for the specified number of milliseconds for input data to become available
-     * 
-     * @param timeout_ms Number of milliseconds to wait for input data.
-     * 
-     * @return boolean <tt>true</tt> if input data is availble, 
-     *                 <tt>false</tt> otherwise.
-     * 
-     * @throws IOException If an IO problem occurs
-     * @throws IllegalStateException If the connection isn't open.
-     */
-    public boolean waitForResponse(long timeout_ms)
-        throws IOException, IllegalStateException {
-        LOG.trace("enter HttpConnection.waitForResponse(int)");
-        if (timeout_ms < 0) {
-            throw new IllegalArgumentException("Timeout value may not be negative");
-        }
-        long overtime = System.currentTimeMillis() + timeout_ms;
-        while (System.currentTimeMillis() < overtime) {
-            if (isResponseAvailable()) {
-                return true;
-            } else {
-                synchronized(this) {
-                    try {
-                        this.wait(50);
-                    } catch (InterruptedException e) {}
-                }
-            }
-        }
-        LOG.debug("Waiting for response timeout");
-        return false;
     }
 
     /**

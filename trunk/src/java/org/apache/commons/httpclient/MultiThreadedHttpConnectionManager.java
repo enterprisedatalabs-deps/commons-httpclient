@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.11 2003/02/26 15:08:27 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/26 15:08:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.12 2003/03/06 07:49:03 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/03/06 07:49:03 $
  *
  * ====================================================================
  *
@@ -794,15 +794,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 wrappedConnection.tunnelCreated();
             } else {
                 // do nothing
-            }
-        }
-
-        public boolean waitForResponse(long timeout_ms)
-            throws IOException, IllegalStateException {
-            if (hasConnection()) {
-                return wrappedConnection.waitForResponse(timeout_ms);
-            } else {
-                return false;
             }
         }
 
