@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.1 2002/04/12 21:17:06 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/04/12 21:17:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.2 2002/12/17 02:26:57 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/12/17 02:26:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,6 +65,7 @@ package org.apache.commons.httpclient;
 import junit.framework.*;
 import java.net.MalformedURLException;
 import java.lang.reflect.*;
+import org.apache.commons.httpclient.util.URIUtil;
 
 /**
  *
@@ -72,7 +73,7 @@ import java.lang.reflect.*;
  * and should be expanded to test more functionality.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestURIUtil.java,v 1.1 2002/04/12 21:17:06 marcsaeg Exp $
+ * @version $Id: TestURIUtil.java,v 1.2 2002/12/17 02:26:57 jsdever Exp $
  */
 public class TestURIUtil extends TestCase {
     // ----------------------------------------------------- Instance Variables
@@ -136,7 +137,7 @@ public class TestURIUtil extends TestCase {
         for(int i=0;i<queryTests.length;i++){
             testValue = queryTests[i].getTestValue();
             expectedResult = queryTests[i].getExpectedResult();
-            assertEquals("Path test", expectedResult, URIUtil.getQueryString(testValue));
+            assertEquals("Path test", expectedResult, URIUtil.getQuery(testValue));
         }
     }
 

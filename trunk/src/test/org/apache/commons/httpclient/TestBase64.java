@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.4 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.5 2002/12/17 02:26:57 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/17 02:26:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,12 +64,13 @@ package org.apache.commons.httpclient;
 
 import junit.framework.*;
 import java.util.Random;
+import org.apache.commons.httpclient.util.Base64;
 
 /**
  * Simple tests of {@link Base64}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestBase64.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestBase64.java,v 1.5 2002/12/17 02:26:57 jsdever Exp $
  */
 public class TestBase64 extends TestCase {
 

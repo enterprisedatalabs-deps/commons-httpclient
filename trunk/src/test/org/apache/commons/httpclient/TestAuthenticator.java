@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.18 2002/10/23 16:29:40 jericho Exp $
- * $Revision: 1.18 $
- * $Date: 2002/10/23 16:29:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.19 2002/12/17 02:26:57 jsdever Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/12/17 02:26:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,13 +68,14 @@ import junit.framework.TestSuite;
 
 import java.util.Hashtable;
 import java.util.StringTokenizer;
+import org.apache.commons.httpclient.util.Base64;
 
 /**
  * Unit tests for {@link Authenticator}.
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.18 2002/10/23 16:29:40 jericho Exp $
+ * @version $Id: TestAuthenticator.java,v 1.19 2002/12/17 02:26:57 jsdever Exp $
  */
 public class TestAuthenticator extends TestCase {
 
