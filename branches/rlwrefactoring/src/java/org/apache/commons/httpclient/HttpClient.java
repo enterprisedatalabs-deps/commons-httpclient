@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.2 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.31.2.2 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.3 2001/08/13 23:46:50 rwaldhoff Exp $
+ * $Revision: 1.31.2.3 $
+ * $Date: 2001/08/13 23:46:50 $
  *
  * ====================================================================
  *
@@ -48,119 +48,34 @@ public class HttpClient {
 
     // -------------------------------------------------------------- Constants
 
+    /** <tt>org.apache.commons.httpclient.HttpClient</tt> log. */
     static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
-    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     /**
-     * HTTP Date format pattern (RFC 2068, 822, 1123).
-     */
-    public static final String DATE_FORMAT = "EEE, d MMM yyyy kk:mm:ss z";
-
-
-    /**
-     * User Agent.
+     * User Agent header.
      */
     public static final Header USER_AGENT =
         new Header("User-Agent", "Jakarta HTTP Client/1.0");
 
-
-    /**
-     * Date formatter.
-     */
-    protected static final DateFormat formatter =
-        new SimpleDateFormat(DATE_FORMAT);
-
-
     // ----------------------------------------------------------- Constructors
 
-
     /**
-     * Preferred constructor for HttpClient.  Call
-     * {@link #startSession(URL)} or
-     * {@link #startSession(String, int)} to begin a
-     * session.
-     *
-     * <b>Note:</b> The HttpClient constructors used to
-     * implicitly start a session.  That behavior has been
-     * removed.
+     * Constructor.
      */
     public HttpClient() {
-        //startSession();
     }
-
-
-    /**
-     *
-     * <b>Note:</b> The HttpClient constructors used to
-     * implicitly start a session.  That behavior has been
-     * removed.
-     * @param user
-     * @param password
-     * @deprecated Use a startSession method that takes credentials
-     *             instead
-     */
-    public HttpClient(String user, String password) {
-        if(null == state) {
-            state = new State();
-        }
-        state.setDefaultCredentials(new Credentials(user, password));
-    }
-
-
-    /**
-     * <b>Note:</b> The HttpClient constructor used to
-     * implicitly start a session.  That behavior has been
-     * removed.
-     *
-     * @param url
-     * @deprecated This constructor was considered misleading in
-     *             conjunction with the {@link #startSession()}
-     */
-    public HttpClient(URL url) {
-        //startSession(url);
-    }
-
-
-    /**
-     *
-     * @param url
-     * @param user
-     * @param password
-     * @deprecated This constructor was considered misleading in
-     *             conjunction with the {@link #startSession()}
-     */
-    public HttpClient(URL url, String user, String password) {
-        this(url);
-        if(null == state) {
-            state = new State();
-        }
-        state.setDefaultCredentials(new Credentials(user, password));
-    }
-
-
-
 
     // ----------------------------------------------------- Instance Variables
 
-
+    /**
+     * My {@link HttpConnection connection}.
+     */
     protected HttpConnection connection = null;
 
     /**
      * Session state.
      */
     protected State state;
-
-
-    /**
-     * Credentials to use.
-     */
-    protected Credentials credentials;
-
-
-    /**
-     * HTTP/1.1 flag.
-     */
-    protected boolean http11 = false;
 
     /**
      * Stream interceptors.
@@ -173,71 +88,14 @@ public class HttpClient {
      */
     protected ConnectionInterceptor connectionInterceptor = null;
 
-
-    /**
-     * Debug level.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
-     */
-    protected int debug = 0;
-
-
     // ------------------------------------------------------------- Properties
-
-
-    /**
-     * Set the socket to use.
-     * @deprecated Anybody need this?
-     */
-    public void setSocket(Socket socket) {
-        //this.socket = socket;
-        throw new UnsupportedOperationException("Is this ever used?");
-    }
-
-
-    /**
-     * Set the credentials to use.
-     * @deprecated
-     */
-    public void setCredentials(Credentials credentials) {
-        if(null == state) {
-            state = new State();
-        }
-        state.setDefaultCredentials(credentials);
-    }
-
-    public void setCredentials(String realm, Credentials credentials) {
-        if(null == state) {
-            state = new State();
-        }
-        state.setCredentials(realm,credentials);
-    }
-
-    /**
-     * Get the credentials used.
-     * @deprecated
-     */
-    public Credentials getCredentials() {
-        if(null == state) {
-            return null;
-        } else {
-            return state.getDefaultCredentials();
-        }
-    }
-
-    public Credentials getCredentials(String realm) {
-        if(null == state) {
-            return null;
-        } else {
-            return state.getCredentials(realm);
-        }
-    }
 
     /**
      * Set debug level.
      * @deprecated See {@link org.apache.commons.httpclient.log}
      */
     public void setDebug(int debug) {
-        this.debug = debug;
+        // merge back the log changes
     }
 
 
@@ -246,7 +104,8 @@ public class HttpClient {
      * @deprecated See {@link org.apache.commons.httpclient.log}
      */
     public int getDebug() {
-        return debug;
+        // merge back the log changes
+        return 0;
     }
 
     /**
@@ -264,57 +123,12 @@ public class HttpClient {
     }
 
     /**
-     * Get the username.
-     * @deprecated
-     */
-    public String getUserName() {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getDefaultCredentials();
-            return null == creds ? null : creds.getUserName();
-        }
-    }
-
-    public String getUserName(String realm) {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getCredentials(realm);
-            return null == creds ? null : creds.getUserName();
-        }
-    }
-
-    /**
-     * Get the password.
-     * @deprecated
-     */
-    public String getPassword() {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getDefaultCredentials();
-            return null == creds ? null : creds.getPassword();
-        }
-    }
-
-    public String getPassword(String realm) {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getCredentials(realm);
-            return null == creds ? null : creds.getPassword();
-        }
-    }
-
-    /**
      * Set stream interceptor.
      */
     public void setStreamInterceptor
         (StreamInterceptor streamInterceptor) {
         this.streamInterceptor = streamInterceptor;
     }
-
 
     /**
      * Get stream interceptor.
@@ -323,7 +137,6 @@ public class HttpClient {
         return streamInterceptor;
     }
 
-
     /**
      * Set connection interceptor.
      */
@@ -331,7 +144,6 @@ public class HttpClient {
         (ConnectionInterceptor connectionInterceptor) {
         this.connectionInterceptor = connectionInterceptor;
     }
-
 
     /**
      * Get connection interceptor.
@@ -342,23 +154,6 @@ public class HttpClient {
 
 
     // --------------------------------------------------------- Public Methods
-
-    /**
-     * Start a session.
-     *
-     * @deprecated This method opens a connection to
-     *             localhost:80.  It will be removed in a future release
-     *             to make usage more clear.
-     */
-    public void startSession() {
-        if(null == state) {
-            state = new State();
-        }
-        if (null == connection) {
-            connection = new HttpConnection("localhost",80,false);
-        }
-    }
-
 
     /**
      * Start a session.
@@ -377,9 +172,7 @@ public class HttpClient {
         if(null == state) {
             state = new State();
         }
-        if (null == connection) {
-            connection = new HttpConnection(host,port,https);
-        }
+        connection = new HttpConnection(host,port,https);
     }
 
 
@@ -399,13 +192,11 @@ public class HttpClient {
         log.debug("HttpClient.startSession(String,int,Credentials,boolean): Host:" +
                   host + " Port:" + port + " Credentials:" + creds +
                   " HTTPS:" + https);
-        setCredentials(creds);
         if(null == state) {
             state = new State();
         }
-        if (null == connection) {
-            connection = new HttpConnection(host,port,https);
-        }
+        state.setDefaultCredentials(creds);
+        connection = new HttpConnection(host,port,https);
     }
 
 
@@ -440,8 +231,11 @@ public class HttpClient {
      * @param url    URL object containing the target hostname and port
      */
     public void startSession(URL url, Credentials creds) {
-      setCredentials(creds);
-      startSession(url);
+        if(null == state) {
+            state = new State();
+        }
+        state.setDefaultCredentials(creds);
+        startSession(url);
     }
 
 
@@ -453,9 +247,7 @@ public class HttpClient {
         if(null == state) {
             state = new State();
         }
-        if (null == connection) {
-            connection = new HttpConnection(proxyhost,proxyport,host,port,false);
-        }
+        connection = new HttpConnection(proxyhost,proxyport,host,port,false);
     }
 
     public synchronized void executeMethod(HttpMethod method) throws IOException, HttpException  {
@@ -473,8 +265,8 @@ public class HttpClient {
         throws IOException {
         log.debug("HttpClient.endSession()");
         connection.close();
-        state = null;
         connection = null;
-
+        //state = null;
     }
+
 }
