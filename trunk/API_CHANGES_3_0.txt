@@ -1,4 +1,4 @@
-This document outlines API incompatibilities between 2.0 and 2.1 releases
+This document outlines API incompatibilities between 2.0 and 3.0 releases
 
 * HttpUrlMethod interface, UrlDeleteMethod, UrlHeadMethod, UrlOptionsMethod, 
   UrlPostMethod, UrlPutMethod classes removed. Use their non-Url counterparts instead.
