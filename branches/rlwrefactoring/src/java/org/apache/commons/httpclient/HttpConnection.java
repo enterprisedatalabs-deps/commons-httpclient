@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.2 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.3 2001/08/10 23:58:39 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/10 23:58:39 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -25,7 +25,7 @@ import java.util.Hashtable;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: HttpConnection.java,v 1.1.2.2 2001/08/10 22:27:12 rwaldhoff Exp $
+ * @version $Id: HttpConnection.java,v 1.1.2.3 2001/08/10 23:58:39 rwaldhoff Exp $
  */
 public class HttpConnection {
 
@@ -176,6 +176,7 @@ public class HttpConnection {
     }
 
     public void write(byte[] data) throws IOException {
+        log.debug("HttpConnection.write(byte[])");
         assertOpen();
         if(wireLog.isInfoEnabled() && data.length > 0) {
             wireLog.info(">> \"" + new String(data) + "\"");
@@ -194,6 +195,7 @@ public class HttpConnection {
     }
 
     public void writeLine(byte[] data) throws IOException {
+        log.debug("HttpConnection.writeLine(byte[])");
         assertOpen();
         if(wireLog.isInfoEnabled() && data.length > 0) {
             wireLog.info(">> \"" + new String(data) + "\"");
@@ -206,6 +208,7 @@ public class HttpConnection {
     }
 
     public void writeLine() throws IOException {
+        log.debug("HttpConnection.writeLine()");
         wireLog.info(">> \\r\\n");
         _output.write(CRLF);
         if(null != _streamInterceptor) {
@@ -226,10 +229,12 @@ public class HttpConnection {
     }
 
     public String readLine() throws IOException {
+        log.debug("HttpConnection.readLine()");
         assertOpen();
         StringBuffer buf = new StringBuffer();
         for(;;) {
             int ch = _input.read();
+//            log.debug("HttpConnection.readLine() read " + ch);
             if(ch < 0) {
                 if(buf.length() == 0) {
                     return null;
@@ -237,8 +242,10 @@ public class HttpConnection {
                     break;
                 }
             } else if (ch == '\r') {
+//                log.debug("HttpConnection.readLine() found \\r, continuing");
                 continue;
             } else if (ch == '\n') {
+//                log.debug("HttpConnection.readLine() found \\n, breaking");
                 break;
             }
             buf.append((char)ch);
@@ -254,6 +261,7 @@ public class HttpConnection {
     }
 
     public void shutdownOutput() {
+        log.debug("HttpConnection.shutdownOutput()");
         try {
             // Socket.shutdownOutput is a JDK 1.3
             // method. We'll use reflection in case
