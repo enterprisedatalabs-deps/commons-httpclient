@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.79 2002/11/21 09:54:52 oglueck Exp $
- * $Revision: 1.79 $
- * $Date: 2002/11/21 09:54:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.80 2002/12/02 06:14:56 jsdever Exp $
+ * $Revision: 1.80 $
+ * $Date: 2002/12/02 06:14:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -150,7 +150,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.79 $ $Date: 2002/11/21 09:54:52 $
+ * @version $Revision: 1.80 $ $Date: 2002/12/02 06:14:56 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1446,9 +1446,10 @@ public abstract class HttpMethodBase implements HttpMethod {
                                                 getPath(), conn.isSecure(), 
                                                 setCookieHeader);
                 state.addCookies(cookies);
-            } catch (Exception e) {
-                // FIXME: Shouldn't be catching exception!
-                log.error("Exception processing response headers", e);
+            } catch (HttpException e) {
+                if (log.isWarnEnabled()) {
+                    log.warn("Cookie rejected: \"" + setCookieHeader.getValue() + "\". " + e.getMessage());
+                }
             }
         }
     }

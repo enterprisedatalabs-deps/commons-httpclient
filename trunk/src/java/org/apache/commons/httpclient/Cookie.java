@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.27 2002/11/29 19:03:02 jsdever Exp $
- * $Revision: 1.27 $
- * $Date: 2002/11/29 19:03:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.28 2002/12/02 06:14:56 jsdever Exp $
+ * $Revision: 1.28 $
+ * $Date: 2002/12/02 06:14:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -92,7 +92,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.27 $ $Date: 2002/11/29 19:03:02 $
+ * @version $Revision: 1.28 $ $Date: 2002/12/02 06:14:56 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -807,152 +807,143 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             defaultPath = path;
         }
         
-        try {
-            HeaderElement[] headerElements =
-                HeaderElement.parse(setCookie.getValue());
-    
-            Cookie[] cookies = new Cookie[headerElements.length];
-    
-            int index = 0;
-            for (int i = 0; i < headerElements.length; i++) {
-    
-                HeaderElement headerelement = headerElements[i];
-                Cookie cookie = new Cookie(domain,
-                                           headerelement.getName(),
-                                           headerelement.getValue(),
-                                           defaultPath, 
-                                           null,
-                                           false);
-    
-                // cycle through the parameters
-                NameValuePair[] parameters = headerelement.getParameters();
-                // could be null. In case only a header element and no parameters.
-                if (parameters != null) {
-    
-                    for (int j = 0; j < parameters.length; j++) {
-    
-                        String param_name = parameters[j].getName().toLowerCase();
-                        String param_value = parameters[j].getValue();
-    
-                        if (param_name.equals("version")) {
-    
-                            if (param_value == null) {
-                                throw new HttpException("Bad cookie header: missing value for version attribute");
-                            }
+        HeaderElement[] headerElements =
+            HeaderElement.parse(setCookie.getValue());
+
+        Cookie[] cookies = new Cookie[headerElements.length];
+
+        int index = 0;
+        for (int i = 0; i < headerElements.length; i++) {
+
+            HeaderElement headerelement = headerElements[i];
+            Cookie cookie = new Cookie(domain,
+                                       headerelement.getName(),
+                                       headerelement.getValue(),
+                                       defaultPath, 
+                                       null,
+                                       false);
+
+            // cycle through the parameters
+            NameValuePair[] parameters = headerelement.getParameters();
+            // could be null. In case only a header element and no parameters.
+            if (parameters != null) {
+
+                for (int j = 0; j < parameters.length; j++) {
+
+                    String param_name = parameters[j].getName().toLowerCase();
+                    String param_value = parameters[j].getValue();
+
+                    if (param_name.equals("version")) {
+
+                        if (param_value == null) {
+                            throw new HttpException("Missing value for version attribute");
+                        }
+                        try {
+                           cookie.setVersion(Integer.parseInt(param_value));
+                        } catch (NumberFormatException e) {
+                            throw new HttpException( "Invalid version attribute: " + e.getMessage());
+                        }
+
+                    } 
+                    else if (param_name.equals("path")) {
+
+                        if (param_value == null) {
+                            throw new HttpException("Missing value for path attribute");
+                        }
+                        cookie.setPath(param_value);
+                        cookie.setPathAttributeSpecified(true);
+
+                    } 
+                    else if (param_name.equals("domain")) {
+
+                        if (param_value == null) {
+                            throw new HttpException("Missing value for domain attribute");
+                        }
+                        cookie.setDomain(param_value);
+                        cookie.setDomainAttributeSpecified(true);
+
+                    } 
+                    else if (param_name.equals("max-age")) {
+
+                        if (param_value == null) {
+                            throw new HttpException("Missing value for max-age attribute");
+                        }
+                        int age;
+                        try {
+                            age = Integer.parseInt(param_value);
+                        } catch (NumberFormatException e) {
+                            throw new HttpException( "Invalid max-age attribute: " + e.getMessage());
+                        }
+                        cookie.setExpiryDate(new Date(System.currentTimeMillis() +
+                                age * 1000L));
+
+                    } 
+                    else if (param_name.equals("secure")) {
+
+                        cookie.setSecure(true);
+
+                    } 
+                    else if (param_name.equals("comment")) {
+
+                        cookie.setComment(param_value);
+
+                    } 
+                    else if (param_name.equals("expires")) {
+
+                        if (param_value == null) {
+                            throw new HttpException("Missing value for expires attribute");
+                        }
+                        boolean set = false;
+                        // trim single quotes around expiry if present
+                        // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+                        if(param_value.length() > 1 &&
+                                param_value.startsWith("'") &&
+                                param_value.endsWith("'")) {
+                            param_value = param_value.substring(1,param_value.length()-1);
+                        }
+
+                        for(int k=0;k<expiryFormats.length;k++) {
+
                             try {
-                               cookie.setVersion(Integer.parseInt(param_value));
-                            } catch (NumberFormatException e) {
-                                throw new HttpException( "Bad cookie header: invalid version attribute: " + e.getMessage());
+                                Date date = expiryFormats[k].parse(param_value);
+                                cookie.setExpiryDate(date);
+                                set = true;
+                                break;
+                            } catch (ParseException e) {
+                                //Ignore and move on
                             }
-    
-                        } 
-                        else if (param_name.equals("path")) {
-    
-                            if (param_value == null) {
-                                throw new HttpException("Bad cookie header: missing value for path attribute");
-                            }
-                            cookie.setPath(param_value);
-                            cookie.setPathAttributeSpecified(true);
-    
-                        } 
-                        else if (param_name.equals("domain")) {
-    
-                            if (param_value == null) {
-                                throw new HttpException("Bad cookie header: missing value for domain attribute");
-                            }
-                            cookie.setDomain(param_value);
-                            cookie.setDomainAttributeSpecified(true);
-    
-                        } 
-                        else if (param_name.equals("max-age")) {
-    
-                            if (param_value == null) {
-                                throw new HttpException("Bad cookie header: missing value for max-age attribute");
-                            }
-                            int age;
-                            try {
-                                age = Integer.parseInt(param_value);
-                            } catch (NumberFormatException e) {
-                                throw new HttpException( "Bad cookie header: invalid max-age attribute: " + e.getMessage());
-                            }
-                            cookie.setExpiryDate(new Date(System.currentTimeMillis() +
-                                    age * 1000L));
-    
-                        } 
-                        else if (param_name.equals("secure")) {
-    
-                            cookie.setSecure(true);
-    
-                        } 
-                        else if (param_name.equals("comment")) {
-    
-                            cookie.setComment(param_value);
-    
-                        } 
-                        else if (param_name.equals("expires")) {
-    
-                            if (param_value == null) {
-                                throw new HttpException("Bad cookie header: missing value for expires attribute");
-                            }
-                            boolean set = false;
-                            // trim single quotes around expiry if present
-                            // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
-                            if(param_value.length() > 1 &&
-                                    param_value.startsWith("'") &&
-                                    param_value.endsWith("'")) {
-                                param_value = param_value.substring(1,param_value.length()-1);
-                            }
-    
-                            for(int k=0;k<expiryFormats.length;k++) {
-    
-                                try {
-                                    Date date = expiryFormats[k].parse(param_value);
-                                    cookie.setExpiryDate(date);
-                                    set = true;
-                                    break;
-                                } catch (ParseException e) {
-                                    //Ignore and move on
-                                }
-                            }
-                            if(!set) {
-                                throw new HttpException("Bad cookie header: unable to parse expiration date parameter: " + param_value);
-                            }
+                        }
+                        if(!set) {
+                            throw new HttpException("Unable to parse expiration date parameter: " + param_value);
                         }
                     }
                 }
-                
-                // Check if the cookie has all required attributes. If not, apply defaults
-                if (cookie.getDomain() == null) {
-                    cookie.setDomain(domain);
-                    cookie.setDomainAttributeSpecified(false);
-                    if (log.isInfoEnabled()) {
-                        log.info("Domain attribute not explicitly set. Default applied: \"" + domain + "\"");
-                    }
-                }
-                if (cookie.getPath() == null) {
-                    cookie.setPath(defaultPath);
-                    cookie.setPathAttributeSpecified(false);
-                    if (log.isInfoEnabled()) {
-                        log.info("Path attribute not explicitly set. Default applied: \"" + defaultPath + "\"");
-                    }
-                }
-    
-                validate(cookie, domain, port, path, secure);
-                
-                if(log.isDebugEnabled()){
-                    log.debug("Cookie accepted: \"" + cookie.toString() +"\"");
-                }
-                cookies[index++] = cookie;
             }
-            return cookies;
-        }
-        catch(HttpException e)
-        {
-            if (log.isInfoEnabled()) {
-                log.info("Cookie rejected: \"" + setCookie.getValue() + "\". " + e.getMessage());
+            
+            // Check if the cookie has all required attributes. If not, apply defaults
+            if (cookie.getDomain() == null) {
+                cookie.setDomain(domain);
+                cookie.setDomainAttributeSpecified(false);
+                if (log.isDebugEnabled()) {
+                    log.debug("Domain attribute not explicitly set. Default applied: \"" + domain + "\"");
+                }
             }
-            throw e;
+            if (cookie.getPath() == null) {
+                cookie.setPath(defaultPath);
+                cookie.setPathAttributeSpecified(false);
+                if (log.isDebugEnabled()) {
+                    log.debug("Path attribute not explicitly set. Default applied: \"" + defaultPath + "\"");
+                }
+            }
+
+            validate(cookie, domain, port, path, secure);
+            
+            if(log.isDebugEnabled()){
+                log.debug("Cookie accepted: \"" + cookie.toString() +"\"");
+            }
+            cookies[index++] = cookie;
         }
+        return cookies;
     }
 
 
@@ -964,7 +955,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
         // check version
         if (cookie.getVersion() < 0) {
-            throw new HttpException( "Bad cookie header: illegal version number " + cookie.getValue());
+            throw new HttpException( "Illegal version number " + cookie.getValue());
         }
 
         // security check... we musn't allow the server to give us an
@@ -983,7 +974,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             if (!domain.endsWith(cookie.getDomain())){
          
                 throw new HttpException(
-                    "Bad cookie header: illegal domain attribute \"" + cookie.getDomain() + "\". Domain of origin: \"" + domain + "\"");
+                    "Illegal domain attribute \"" + cookie.getDomain() + "\". Domain of origin: \"" + domain + "\"");
          
             }
 
@@ -1004,7 +995,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         if(!path.startsWith(cookie.getPath())) {
 
                 throw new HttpException(
-                    "Bad cookie header: illegal path attribute \"" + cookie.getPath() + "\". Path of origin: \"" + path + "\"");
+                    "Illegal path attribute \"" + cookie.getPath() + "\". Path of origin: \"" + path + "\"");
         }
     }
 
@@ -1022,14 +1013,14 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             
             if(domainParts < 2) {
 
-                throw new HttpException("Bad cookie header: domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification for special domains");
+                throw new HttpException("Domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification for special domains");
             }
         }
         else {
 
             if(domainParts < 3) {
 
-                throw new HttpException("Bad cookie header: domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification");
+                throw new HttpException("Domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification");
             }            
         }
     }
@@ -1046,7 +1037,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         int dotIndex = cookie.getDomain().indexOf('.', 1);
         if(dotIndex < 0 || dotIndex == cookie.getDomain().length()-1){
 
-                throw new HttpException("Bad cookie header: illegal domain attribute \"" + cookie.getDomain() + "\"");
+                throw new HttpException("Illegal domain attribute \"" + cookie.getDomain() + "\"");
 
         }
         // host minus domain may not contain any dots
@@ -1054,7 +1045,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
                 domain.length() -
                 cookie.getDomain().length()).indexOf('.') != -1) {
 
-                throw new HttpException("Bad cookie header: illegal domain attribute \"" + cookie.getDomain() + "\"");
+                throw new HttpException("Illegal domain attribute \"" + cookie.getDomain() + "\"");
         }
     }
 
