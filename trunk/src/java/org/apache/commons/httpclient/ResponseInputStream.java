@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.4 2001/06/20 03:15:47 remm Exp $
- * $Revision: 1.4 $
- * $Date: 2001/06/20 03:15:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.5 2001/06/20 16:00:34 remm Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/06/20 16:00:34 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.4 $ $Date: 2001/06/20 03:15:47 $
+ * @version $Revision: 1.5 $ $Date: 2001/06/20 16:00:34 $
  */
 
 public class ResponseInputStream
@@ -89,7 +89,8 @@ public class ResponseInputStream
      *
      * @param request The associated request
      */
-    public ResponseInputStream(InputStream stream, Hashtable responseHeaders) {
+    public ResponseInputStream(InputStream stream, HttpMethod method, 
+                               Hashtable responseHeaders) {
 
         super();
         closed = false;
@@ -114,6 +115,7 @@ public class ResponseInputStream
         }
 
         this.stream = stream;
+        this.method = method;
 
     }
 
@@ -182,6 +184,12 @@ public class ResponseInputStream
     protected InputStream stream = null;
 
 
+    /**
+     * The associated method.
+     */
+    protected HttpMethod method = null;
+
+
     // ------------------------------------------------------------- Properties
 
 
@@ -209,13 +217,6 @@ public class ResponseInputStream
         if (closed)
             throw new IOException("Stream is already closed");
 */
-
-        int available = stream.available();
-        // Don't do anything if no bytes are available
-        if (available <= 0) {
-            closed = true;
-            return;
-        }
 
         if (!closed) {
 
@@ -321,6 +322,11 @@ public class ResponseInputStream
         // Have we read the specified content length already?
         if ((contentLength >= 0) && (count >= contentLength))
             return false;    // End of file indicator
+
+        // If method doesn't have a body
+        if (!method.hasResponseBody()) {
+            return false;
+        }
 
         pos = 0;
         

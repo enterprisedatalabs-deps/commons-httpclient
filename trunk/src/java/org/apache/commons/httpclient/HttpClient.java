@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.15 2001/06/09 00:13:49 remm Exp $
- * $Revision: 1.15 $
- * $Date: 2001/06/09 00:13:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.16 2001/06/20 16:00:31 remm Exp $
+ * $Revision: 1.16 $
+ * $Date: 2001/06/20 16:00:31 $
  *
  * ====================================================================
  *
@@ -547,7 +547,8 @@ public class HttpClient {
                         // Consume bytes returned (if any)
                         method.processResponseHeaders(responseHeaders);
                         ResponseInputStream responseInputStream =
-                            new ResponseInputStream(input, responseHeaders);
+                            new ResponseInputStream(input, method, 
+                                                    responseHeaders);
                         // FIXME : Really set the interceptors here ?
                         // The content is meant to be discarded
                         //responseInputStream.setInterceptor
@@ -609,7 +610,7 @@ public class HttpClient {
         method.setUsed();
         // Parse response
         ResponseInputStream responseInputStream =
-            new ResponseInputStream(input, responseHeaders);
+            new ResponseInputStream(input, method, responseHeaders);
         responseInputStream.setInterceptor(streamInterceptor);
 
         method.parseResponse(responseInputStream);
@@ -925,7 +926,7 @@ public class HttpClient {
         // Writing request body
 
         RequestOutputStream requestOutputStream =
-            new RequestOutputStream(output);
+            new RequestOutputStream(output, method);
         requestOutputStream.setInterceptor(streamInterceptor);
 
         if (method.isStreamedQuery()) {

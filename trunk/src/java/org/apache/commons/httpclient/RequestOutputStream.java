@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2 2001/06/20 16:00:33 remm Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/06/20 16:00:33 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket output stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.1 $ $Date: 2001/04/25 18:42:52 $
+ * @version $Revision: 1.2 $ $Date: 2001/06/20 16:00:33 $
  */
 
 public class RequestOutputStream
@@ -89,11 +89,12 @@ public class RequestOutputStream
      *
      * @param stream Wrapped input stream
      */
-    public RequestOutputStream(OutputStream stream) {
+    public RequestOutputStream(OutputStream stream, HttpMethod method) {
 
         super();
 
         this.stream = stream;
+        this.method = method;
 
     }
 
@@ -153,6 +154,12 @@ public class RequestOutputStream
      * 1.
      */
     private byte one[] = "1".getBytes();
+
+
+    /**
+     * The associated method.
+     */
+    protected HttpMethod method = null;
 
 
     // ------------------------------------------------------------- Properties
