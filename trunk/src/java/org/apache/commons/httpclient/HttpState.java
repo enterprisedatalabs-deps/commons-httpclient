@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.3 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.4 2001/10/06 00:21:27 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/10/06 00:21:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,33 +80,36 @@ import java.util.Iterator;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.3 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.4 $ $Date: 2001/10/06 00:21:27 $
  */
 public class HttpState {
 
     // ----------------------------------------------------- Instance Variables
 
+    /**
+     * My {@link Credentials Credentials}s, by realm.
+     */
     private HashMap credMap = new HashMap();
 
-     /**
-      * Cookies.
-      */
+    /**
+     * My {@link Cookie Cookie}s.
+     */
     private ArrayList cookies = new ArrayList();
 
     // ------------------------------------------------------------- Properties
 
     /**
      * Add a cookie.
-     * If the cookie has already expired, deletes the
-     * corresponding existing cookie, if any.
+     * If the given <i>cookie</i> has already expired,
+     * deletes the corresponding existing cookie (if any).
+     * @param cookie the {@link Cookie} to add
      */
     public void addCookie(Cookie cookie) {
         if (cookie != null) {
-            // let's remove the cookie if it's already saved
+            // first remove any old cookie that is equivalent
             for (Iterator it = cookies.iterator();it.hasNext(); ) {
                 Cookie tmp = (Cookie) it.next();
-                if (cookie.getDomain().equals(tmp.getDomain()) &&
-                    cookie.getName().equals(tmp.getName())) {
+                if(cookie.equals(tmp)) {
                     it.remove();
                     break;
                 }
@@ -115,13 +118,13 @@ public class HttpState {
                 cookies.add(cookie);
             }
         }
-
     }
 
     /**
-     * Add a number of cookies
-     * If a cookie has already expired, deletes any
-     * corresponding existing cookie.
+     * Add zero or more cookies
+     * If any given <i>cookie</i> has already expired,
+     * deletes the corresponding existing cookie (if any).
+     * @param newcookies the {@link Cookie}s to add
      */
     public void addCookies(Cookie[] newcookies) {
         if (newcookies != null) {
@@ -131,10 +134,25 @@ public class HttpState {
         }
     }
 
+    /**
+     * Obtain an array of my {@link Cookie}s.
+     * @return an array of my {@link Cookie}s.
+     */
     public Cookie[] getCookies() {
         return (Cookie[])(cookies.toArray(new Cookie[cookies.size()]));
     }
 
+    /**
+     * Obtain an array of my {@link Cookie}s that
+     * match the given request parameters.
+     * @param domain the request domain
+     * @param port the request port
+     * @param path the request path
+     * @param secure <code>true</code> when using HTTPS
+     * @param now the {@link Date} by which expiration is determined
+     * @return an array of my {@link Cookie}s.
+     * @see Cookie#matches
+     */
     public Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now) {
         ArrayList list = new ArrayList(cookies.size());
         for(int i=0,m=cookies.size();i<m;i++) {
@@ -146,15 +164,27 @@ public class HttpState {
         return (Cookie[])(list.toArray(new Cookie[list.size()]));
     }
 
+
+    /**
+     * Remove all of my {@link Cookie}s that
+     * have expired according to the current
+     * system time.
+     * @see #purgeExpiredCookies(java.util.Date)
+     */
     public boolean purgeExpiredCookies() {
         return purgeExpiredCookies(new Date());
     }
 
-    public boolean purgeExpiredCookies(Date now) {
+    /**
+     * Remove all of my {@link Cookie}s that
+     * have expired by the specified <i>date</i>.
+     * @see Cookie#isExpired(java.util.Date)
+     */
+    public boolean purgeExpiredCookies(Date date) {
         boolean removed = false;
         Iterator it = cookies.iterator();
         while(it.hasNext()) {
-            if( ((Cookie)(it.next())).isExpired(now) ) {
+            if( ((Cookie)(it.next())).isExpired(date) ) {
                 it.remove();
                 removed = true;
             }
@@ -163,7 +193,18 @@ public class HttpState {
     }
 
     /**
+     * <p>
      * Set the {@link Credentials} for the given authentication realm.
+     * </p>
+     * <p>
+     * When <i>realm</i> is <code>null</code>, I'll use the given
+     * <i>credentials</i> when no other {@link Credentials} have
+     * been supplied for the given challenging realm.
+     * (I.e., use a <code>null</code> realm to set the "default"
+     * credentials.)
+     * </p>
+     * @param realm the authentication realm
+     * @param credentials the authentication credentials for the given realm
      */
     public void setCredentials(String realm, Credentials credentials) {
         credMap.put(realm,credentials);
@@ -171,31 +212,18 @@ public class HttpState {
 
 
     /**
+     * <p>
      * Get the {@link Credentials} for the given authentication realm.
+     * </p>
+     * <p>
+     * When <i>realm</i> is <code>null</code>, I'll return the
+     * "default" credentials.
+     * (See {@link #setCredentials setCredentials}.)
+     * </p>
+     * @param realm the authentication realm
      */
     public Credentials getCredentials(String realm) {
         return (Credentials)(credMap.get(realm));
-    }
-
-    /**
-     * Set the default {@link Credentials}, used when no
-     * other realm is specified, or when no credential is
-     * found to match the given realm.
-     *
-     * @deprecated Use
-     * {@link #setCredentials(java.lang.String,org.apache.commons.httpclient.Credentials)}
-     * instead.
-     */
-    public void setDefaultCredentials(Credentials credentials) {
-        this.setCredentials(null,credentials);
-    }
-
-
-    /**
-     * Get the defualt {@link Credentials}.
-     */
-    public Credentials getDefaultCredentials() {
-        return this.getCredentials(null);
     }
 
 }

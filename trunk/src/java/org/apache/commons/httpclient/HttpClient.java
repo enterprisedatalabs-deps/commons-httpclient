@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.38 2001/10/05 18:13:28 rwaldhoff Exp $
- * $Revision: 1.38 $
- * $Date: 2001/10/05 18:13:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.39 2001/10/06 00:21:27 rwaldhoff Exp $
+ * $Revision: 1.39 $
+ * $Date: 2001/10/06 00:21:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.38 $ $Date: 2001/10/05 18:13:28 $
+ * @version $Revision: 1.39 $ $Date: 2001/10/06 00:21:27 $
  */
 public class HttpClient {
 
@@ -104,14 +104,14 @@ public class HttpClient {
     private HttpConnection connection = null;
 
     /**
-     * Session state.
+     * My {@link HttpState state}.
      */
     private HttpState state;
 
     // ------------------------------------------------------------- Properties
 
     /**
-     * Get my state.
+     * Get my {@link HttpState state}.
      */
     public HttpState getState() {
         if(null == state) {
@@ -121,7 +121,7 @@ public class HttpClient {
     }
 
     /**
-     * Set my state.
+     * Set my {@link HttpState state}.
      */
     public void setState(HttpState state) {
         this.state = state;
@@ -130,15 +130,21 @@ public class HttpClient {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * Start a session.
+     * Start an HTTP session with the server at the given
+     * <i>host</i> and <i>port</i>.
+     * @param host the host to connect to
+     * @param port the port to connect to
      */
     public void startSession(String host, int port) {
         startSession(host,port,false);
     }
 
-
     /**
-     * Start a session.
+     * Start an HTTP or HTTPS session with the server at the given
+     * <i>host</i> and <i>port</i>.
+     * @param host the host to connect to
+     * @param port the port to connect to
+     * @param https when <code>true</code>, create an HTTPS session
      */
     public void startSession(String host, int port, boolean https) {
         if(log.isDebugEnabled()) {
@@ -148,14 +154,26 @@ public class HttpClient {
     }
 
     /**
-     * Start a session.
+     * Start an HTTP session with the server at the given
+     * <i>host</i> and <i>port</i> using the given default
+     * default credentials.
+     * @param host the host to connect to
+     * @param port the port to connect to
+     * @param creds the default credentials to use
      */
     public void startSession(String host, int port, Credentials creds) {
         startSession(host,port,creds,false);
     }
 
+
     /**
-     * Start a session.
+     * Start an HTTP or HTTPS session with the server at the given
+     * <i>host</i> and <i>port</i> using the given default
+     * default credentials.
+     * @param host the host to connect to
+     * @param port the port to connect to
+     * @param creds the default credentials to use
+     * @param https when <code>true</code>, create an HTTPS session
      */
     public void startSession(String host, int port, Credentials creds,
                              boolean https) {
@@ -166,14 +184,16 @@ public class HttpClient {
         connection = new HttpConnection(host,port,https);
     }
 
-
     /**
-     * Start a session.  When starting a session, only the
-     * protocol, hostname and port are considered.  The path must still
-     * be set when constructing an HttpMethod (GetMethod,
-     * PutMethod, etc.)
-     *
-     * @param url    URL object containing the target hostname and port
+     * Start an HTTP or HTTPS session with the server specified
+     * by the protocol, host and port of the given
+     * <i>url</i>.
+     * <p>
+     * Note that everything but the protocol, host and port of the
+     * given <i>url</i> is ignored.
+     * </p>
+     * @param url the {@link URL URL} from which the protocol, host,
+     *            and port of the session are determined
      */
     public void startSession(URL url) {
       if("https".equalsIgnoreCase(url.getProtocol())) {
@@ -188,14 +208,17 @@ public class HttpClient {
       }
     }
 
-
     /**
-     * Start a session.  When starting a session, only the
-     * hostname and port are considered.  The path must still
-     * be set when constructing an HttpMethod (GetMethod,
-     * PutMethod, etc.)
-     *
-     * @param url    URL object containing the target hostname and port
+     * Start an HTTP or HTTPS session with the server specified
+     * by the protocol, host and port of the given
+     * <i>url</i>, using the given credentials by default.
+     * <p>
+     * Note that everything but the protocol, host and port of the
+     * given <i>url</i> is ignored.
+     * </p>
+     * @param creds the default credentials to use
+     * @param url the {@link URL URL} from which the protocol, host,
+     *            and port of the session are determined
      */
     public void startSession(URL url, Credentials creds) {
         state.setCredentials(null,creds);
@@ -204,7 +227,13 @@ public class HttpClient {
 
 
     /**
-     * Start a session with a proxy server.
+     * Start an HTTP session with the server specified
+     * by the given <i>host</i> and <i>port</i>
+     * via the given <i>proxyhost</i> and <i>proxyport</i>.
+     * @param host the host to connect to
+     * @param port the port to connect to
+     * @param proxyhost the proxy host to connect via
+     * @param proxyport the proxy port to connect via
      */
     public void startSession(String host, int port,
                              String proxyhost, int proxyport) {
@@ -212,12 +241,14 @@ public class HttpClient {
     }
 
     /**
-     * Execute the given {@link HttpMethod}.
+     * Execute the given {@link HttpMethod} using my current
+     * {@link HttpConnection connection} and {@link HttpState}.
      *
      * @param method the {@link HttpMethod} to execute
+     * @return the method's response code
      *
      * @throws IOException if an I/O error occurs
-     * @throws HttpException  if an protocol exception occurs
+     * @throws HttpException if a protocol exception occurs
      */
     public synchronized int executeMethod(HttpMethod method) throws IOException, HttpException  {
         if(!connection.isOpen()) {
@@ -227,13 +258,14 @@ public class HttpClient {
     }
 
     /**
-     * End a session.
+     * End the current session, closing my the associated
+     * {@link Connection} if any.
      */
-    public void endSession()
-        throws IOException {
+    public void endSession() throws IOException {
         log.debug("HttpClient.endSession()");
-        connection.close();
-        connection = null;
+        if(null != connection) {
+            connection.close();
+            connection = null;
+        }
     }
-
 }

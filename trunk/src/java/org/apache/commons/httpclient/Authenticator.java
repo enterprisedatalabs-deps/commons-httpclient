@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.9 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.9 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.10 2001/10/06 00:21:27 rwaldhoff Exp $
+ * $Revision: 1.10 $
+ * $Date: 2001/10/06 00:21:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,9 +74,9 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.9 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.10 $ $Date: 2001/10/06 00:21:27 $
  */
-public class Authenticator {
+class Authenticator {
 
     /**
      * Add requisite authentication credentials to the given
@@ -88,7 +88,7 @@ public class Authenticator {
      * @throws HttpException when a parsing or other error occurs
      * @throws UnsupportedOperationException when the given challenge type is not supported
      */
-    public static boolean authenticate(HttpMethod method, HttpState state) throws HttpException {
+    static boolean authenticate(HttpMethod method, HttpState state) throws HttpException {
         log.debug("Authenticator.authenticate(HttpMethod, HttpState)");
         Header challengeHeader = method.getResponseHeader("WWW-Authenticate");
         if(null == challengeHeader) { return false; }
@@ -145,7 +145,7 @@ public class Authenticator {
      *
      * @throws HttpException when no matching credentials are available
      */
-    public static Header basic(String realm, HttpState state) throws HttpException {
+    static Header basic(String realm, HttpState state) throws HttpException {
         log.debug("Authenticator.basic(String,HttpState)");
         UsernamePasswordCredentials cred = null;
         try {
@@ -174,7 +174,7 @@ public class Authenticator {
      * Return a Basic <tt>Authorization</tt> header value for the
      * given {@link UsernamePasswordCredentials}.
      */
-    public static String basic(UsernamePasswordCredentials cred) throws HttpException {
+    static String basic(UsernamePasswordCredentials cred) throws HttpException {
         String authString = cred.getUserName() + ":" + cred.getPassword();
         return "Basic " + new String(base64.encode(authString.getBytes()));
     }
@@ -182,7 +182,7 @@ public class Authenticator {
     // -------------------------------------------------------- Class Variables
 
     /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
 
     /** Base 64 encoder. */
     private static Base64 base64 = new Base64();

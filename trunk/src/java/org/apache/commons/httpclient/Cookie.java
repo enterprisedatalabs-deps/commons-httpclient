@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.8 2001/10/05 15:17:28 rwaldhoff Exp $
- * $Revision: 1.8 $
- * $Date: 2001/10/05 15:17:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.9 2001/10/06 00:21:27 rwaldhoff Exp $
+ * $Revision: 1.9 $
+ * $Date: 2001/10/06 00:21:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.8 $ $Date: 2001/10/05 15:17:28 $
+ * @version $Revision: 1.9 $ $Date: 2001/10/06 00:21:27 $
  */
 
 public class Cookie extends NameValuePair implements Serializable {
@@ -153,7 +153,8 @@ public class Cookie extends NameValuePair implements Serializable {
     }
 
     /**
-     * Returns my expiration {@link Date}, or <tt>null</tt>.
+     * Returns my expiration {@link Date}, or <tt>null</tt>
+     * if none exists.
      * @return my expiration {@link Date}, or <tt>null</tt>.
      */
     public Date getExpiryDate() {
@@ -301,7 +302,8 @@ public class Cookie extends NameValuePair implements Serializable {
 
 
     /**
-     * Hash up name, path and domain into new hash.
+     * Returns a hash code in keeping with the
+     * {@link Object#hashCode general hashCode contract}.
      */
     public int hashCode() {
         return super.hashCode() ^
@@ -767,7 +769,6 @@ public class Cookie extends NameValuePair implements Serializable {
    /** My secure flag. */
    private boolean _secure;
 
-   // FIXME: JServ doesn't appear to explicitly set the version
    /** The version of the cookie specification I was created from. */
    private int     _version = 1;
 
