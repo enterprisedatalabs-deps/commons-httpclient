@@ -28,3 +28,8 @@ httpclient.simplelog.dateformat=yyyy/MM/dd HH:mm:ss:SSS zzz
 #httpclient.simplelog.log.org.apache.commons.httpclient.HttpClient=DEBUG
 #httpclient.simplelog.log.org.apache.commons.httpclient.HeaderElement=DEBUG
 #httpclient.simplelog.log.org.apache.commons.httpclient.Base64=DEBUG
+
+# the httpclient.wire category provides a trace of all of
+# httpclient's network communictation
+#httpclient.simplelog.log.httpclient.wire=INFO
+

@@ -8,6 +8,10 @@ log4j.rootCategory=INFO, consoleAppender
 #log4j.category.org.apache.commons.httpclient.HeaderElement=DEBUG
 #log4j.category.org.apache.commons.httpclient.HttpClient=DEBUG
 
+# the httpclient.wire category provides a trace of all of
+# httpclient's network communictation
+#log4j.category.httpclient.wire=INFO
+
 # Create an appender that prints to the console
 log4j.appender.consoleAppender=org.apache.log4j.FileAppender
 log4j.appender.consoleAppender.File=System.out

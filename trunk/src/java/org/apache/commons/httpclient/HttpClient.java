@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.22 2001/08/02 16:27:06 rwaldhoff Exp $
- * $Revision: 1.22 $
- * $Date: 2001/08/02 16:27:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.23 2001/08/02 22:08:31 rwaldhoff Exp $
+ * $Revision: 1.23 $
+ * $Date: 2001/08/02 22:08:31 $
  *
  * ====================================================================
  *
@@ -105,6 +105,7 @@ public class HttpClient {
     // -------------------------------------------------------------- Constants
 
     static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
+    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     /**
      * HTTP Date format pattern (RFC 2068, 822, 1123).
@@ -877,7 +878,7 @@ public class HttpClient {
         Enumeration headersList = method.getHeaders();
 
         // Sending request line
-        log.debug(requestLine);
+        wireLog.info(">> \"" + requestLine + "\"");
         output.write(requestLine.getBytes());
 
         // Sending headers
@@ -888,16 +889,16 @@ public class HttpClient {
                 queryStr = new String();
             query = queryStr.getBytes("UTF8");
             if (method.needContentLength()) {
-                log.debug("Content-Length: "
-                          + query.length + "\r\n");
-                output.write(("Content-Length: "
-                              + query.length + "\r\n").getBytes());
+                String contentLengthHeader = "Content-Length: " + query.length + "\r\n";
+                wireLog.info(">> \"" + contentLengthHeader + "\"");
+                output.write(contentLengthHeader.getBytes());
             }
         } else {
             // Chunking
             if ((http11) && (method.getHeader("Content-Length") == null)) {
-                log.debug("Transfer-Encoding: chunked\r\n");
-                output.write(("Transfer-Encoding: chunked\r\n").getBytes());
+                String transferEncodingHeader = "Transfer-Encoding: chunked\r\n";
+                wireLog.info(">> \"" + transferEncodingHeader + "\"");
+                output.write(transferEncodingHeader.getBytes());
             }
         }
 
@@ -906,10 +907,9 @@ public class HttpClient {
             String challengeResponse = Authenticator.challengeResponse
                 (state, credentials);
             if (challengeResponse != null) {
-                log.debug("Authorization: "
-                          + challengeResponse + "\r\n");
-                output.write(("Authorization: "
-                              + challengeResponse + "\r\n").getBytes());
+                String authorizationHeader = "Authorization: " +  challengeResponse + "\r\n";
+                wireLog.info(">> \"" + authorizationHeader + "\"");
+                output.write(authorizationHeader.getBytes());
                 if (connectionInterceptor != null) {
                     connectionInterceptor.authenticate();
                 }
@@ -919,28 +919,30 @@ public class HttpClient {
 
         // Send expectation header
         if (method.needExpectation()) {
-            output.write(("Expect: 100-continue\r\n").getBytes());
+            String expectHeader = "Expect: 100-continue\r\n";
+            wireLog.info(">> \"" + expectHeader + "\"");
+            output.write(expectHeader.getBytes());
         }
 
         // Writing HTTP headers
 
         while (headersList.hasMoreElements()) {
             Header header = (Header) headersList.nextElement();
-            log.debug(header.toString());
+            wireLog.info(">> \"" + header.toString() + "\"");
             output.write(header.toString().getBytes());
         }
 
+        wireLog.info(">> \\r\\n (closing head)");
         output.write("\r\n".getBytes());
 
         return query;
-
     }
 
 
     /**
-     * Send a WebDAV request.
+     * Send a request.
      *
-     * @param method WebDAV method to execute
+     * @param method method to execute
      */
     protected void sendRequestBody(HttpMethod method, byte[] query)
         throws IOException, HttpException {
@@ -996,6 +998,7 @@ public class HttpClient {
             }
             sb.append((char) ch);
         }
+        wireLog.info("<< \"" + sb.toString() + "\"");
         return (sb.toString());
 
     }
