@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.5 2001/10/01 16:58:02 rwaldhoff Exp $
- * $Revision: 1.3.2.5 $
- * $Date: 2001/10/01 16:58:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.6 2001/10/01 21:26:08 rwaldhoff Exp $
+ * $Revision: 1.3.2.6 $
+ * $Date: 2001/10/01 21:26:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.3.2.5 $ $Date: 2001/10/01 16:58:02 $
+ * @version $Revision: 1.3.2.6 $ $Date: 2001/10/01 21:26:08 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -310,7 +310,7 @@ public class HeaderElement extends NameValuePair {
             boolean inAString = false;
             int startPos = 0;
             HeaderElement element = new HeaderElement();
-            Vector parameters = new Vector();
+            Vector paramlist = new Vector();
             for (int i = 0 ; i < header.length ; i++) {
                 if (header[i] == ';' && !inAString) {
                     NameValuePair pair = parsePair(header, startPos, i);
@@ -324,7 +324,7 @@ public class HeaderElement extends NameValuePair {
                         element.setName(pair.getName());
                         element.setValue(pair.getValue());
                     } else {
-                        parameters.addElement(pair);
+                        paramlist.addElement(pair);
                     }
                     startPos = i + 1;
                 } else if (header[i] == '"' &&
@@ -334,11 +334,11 @@ public class HeaderElement extends NameValuePair {
             }
 
             // now let's add all the parameters into the header element
-            if (parameters.size() > 0) {
-                NameValuePair[] tmp2 = new NameValuePair[parameters.size()];
-                parameters.copyInto((NameValuePair[]) tmp2);
+            if (paramlist.size() > 0) {
+                NameValuePair[] tmp2 = new NameValuePair[paramlist.size()];
+                paramlist.copyInto((NameValuePair[]) tmp2);
                 element.parameters = tmp2;
-                parameters.removeAllElements();
+                paramlist.removeAllElements();
             }
 
             // and save the header element into the list of header elements
