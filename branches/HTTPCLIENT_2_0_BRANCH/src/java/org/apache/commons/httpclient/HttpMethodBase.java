@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.14 2003/10/13 12:19:22 mbecke Exp $
- * $Revision: 1.159.2.14 $
- * $Date: 2003/10/13 12:19:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.15 2003/10/19 18:49:56 olegk Exp $
+ * $Revision: 1.159.2.15 $
+ * $Date: 2003/10/19 18:49:56 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.14 $ $Date: 2003/10/13 12:19:22 $
+ * @version $Revision: 1.159.2.15 $ $Date: 2003/10/19 18:49:56 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2165,14 +2165,14 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
 
         //read out the HTTP status string
-        String statusString = conn.readLine();
-        while ((statusString != null) && !statusString.startsWith("HTTP")) {
+        String s = conn.readLine();
+        while ((s != null) && !StatusLine.startsWithHTTP(s)) {
             if (Wire.enabled()) {
-                Wire.input(statusString + "\r\n");
+                Wire.input(s + "\r\n");
             }
-            statusString = conn.readLine();
+            s = conn.readLine();
         }
-        if (statusString == null) {
+        if (s == null) {
             // A null statusString means the connection was lost before we got a
             // response.  Try again.
             throw new HttpRecoverableException("Error in parsing the status "
@@ -2180,10 +2180,10 @@ public abstract class HttpMethodBase implements HttpMethod {
                 + " \"HTTP\"");
         }
         if (Wire.enabled()) {
-            Wire.input(statusString + "\r\n");
+            Wire.input(s + "\r\n");
         }
         //create the status line from the status string
-        statusLine = new StatusLine(statusString);
+        statusLine = new StatusLine(s);
 
         //check for a valid HTTP-Version
         String httpVersion = statusLine.getHttpVersion();
