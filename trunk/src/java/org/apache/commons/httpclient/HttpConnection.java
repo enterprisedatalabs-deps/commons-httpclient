@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67 2003/05/26 22:07:21 oglueck Exp $
- * $Revision: 1.67 $
- * $Date: 2003/05/26 22:07:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.68 2003/07/05 22:31:20 olegk Exp $
+ * $Revision: 1.68 $
+ * $Date: 2003/07/05 22:31:20 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67 $ $Date: 2003/05/26 22:07:21 $
+ * @version   $Revision: 1.68 $ $Date: 2003/07/05 22:31:20 $
  */
 public class HttpConnection {
 
@@ -125,23 +125,7 @@ public class HttpConnection {
      * @param port the port I should connect to
      */
     public HttpConnection(String host, int port) {
-        this(null, -1, host, port, false);
-    }
-
-    /**
-     * Constructor.
-     *
-     * @param host the host I should connect to
-     * @param port the port I should connect to
-     * @param secure when <tt>true</tt>, connect via HTTPS (SSL)
-     * 
-     * @deprecated use HttpConnection(String, int, Protocol)
-     * 
-     * @see #HttpConnection(String,int,Protocol)
-     *
-     */
-    public HttpConnection(String host, int port, boolean secure) {
-        this(null, -1, host, port, secure);
+        this(null, -1, host, null, port, Protocol.getProtocol("http"));
     }
 
     /**
@@ -180,31 +164,7 @@ public class HttpConnection {
         int proxyPort,
         String host,
         int port) {
-        this(proxyHost, proxyPort, host, port, false);
-    }
-
-    /**
-     * Fully-specified constructor.
-     *
-     * @param proxyHost the host I should proxy via
-     * @param proxyPort the port I should proxy via
-     * @param host the host I should connect to. Parameter value must be non-null.
-     * @param port the port I should connect to
-     * @param secure when <tt>true</tt>, connect via HTTPS (SSL)
-     * 
-     * @deprecated use HttpConnection(String, int, String, int, Protocol)
-     * 
-     * @see #HttpConnection(String, int, String, String, int, Protocol)
-     *
-     */
-    public HttpConnection(
-        String proxyHost,
-        int proxyPort,
-        String host,
-        int port,
-        boolean secure) {
-        this(proxyHost, proxyPort, host, null, port,
-            Protocol.getProtocol(secure ? "https" : "http"));
+        this(proxyHost, proxyPort, host, null, port, Protocol.getProtocol("http"));
     }
 
     /**
@@ -413,23 +373,6 @@ public class HttpConnection {
      */
     public Protocol getProtocol() {
         return protocolInUse;
-    }
-
-    /**
-     * Set whether or not I should connect over HTTPS (SSL).
-     *
-     * @param secure whether or not I should connect over HTTPS (SSL).
-     * @throws IllegalStateException if I am already connected
-     * 
-     * @deprecated use setProtocol(Protocol)
-     * 
-     * @see #setProtocol(Protocol)
-     */
-    public void setSecure(boolean secure) throws IllegalStateException {
-        assertNotOpen();
-        protocolInUse = secure
-            ? Protocol.getProtocol("https")
-            : Protocol.getProtocol("http");
     }
 
     /**
@@ -799,49 +742,6 @@ public class HttpConnection {
             out = new WireLogOutputStream(out);
         }
         return out;
-    }
-
-    /**
-     * Return a {@link OutputStream} suitable for writing (possibly
-     * chunked) bytes to my {@link OutputStream}.
-     *
-     * @param useChunking when <tt>true</tt> the chunked transfer-encoding will
-     *      be used
-     * @throws IllegalStateException if I am not connected
-     * @throws IOException if an I/O problem occurs
-     * @return a stream to write the request to
-     * @deprecated Use new ChunkedOutputStream(httpConnecion.getRequestOutputStream());
-     */
-    public OutputStream getRequestOutputStream(boolean useChunking)
-        throws IOException, IllegalStateException {
-        LOG.trace("enter HttpConnection.getRequestOutputStream(boolean)");
-
-        OutputStream out = getRequestOutputStream();
-        if (useChunking) {
-            out = new ChunkedOutputStream(out);
-        }
-        return out;
-    }
-
-    /**
-     * Return a {@link InputStream} suitable for reading (possibly
-     * chunked) bytes from my {@link InputStream}.
-     * <p>
-     * If the given {@link HttpMethod} contains
-     * a <tt>Transfer-Encoding: chunked</tt> header,
-     * the returned stream will be configured
-     * to read chunked bytes.
-     *
-     * @param method This argument is ignored.
-     * @throws IllegalStateException if I am not connected
-     * @throws IOException if an I/O problem occurs
-     * @return a stream to read the response from
-     * @deprecated Use getResponseInputStream() instead.
-     */
-    public InputStream getResponseInputStream(HttpMethod method)
-        throws IOException, IllegalStateException {
-        LOG.trace("enter HttpConnection.getResponseInputStream(HttpMethod)");
-        return getResponseInputStream();
     }
 
     /**

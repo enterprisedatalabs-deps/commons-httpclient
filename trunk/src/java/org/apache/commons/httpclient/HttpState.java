@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.23 2003/07/05 18:51:24 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2003/07/05 18:51:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.24 2003/07/05 22:31:20 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/07/05 22:31:20 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.23 $ $Date: 2003/07/05 18:51:24 $
+ * @version $Revision: 1.24 $ $Date: 2003/07/05 22:31:20 $
  * 
  */
 public class HttpState {
@@ -249,33 +249,6 @@ public class HttpState {
      * @param port the request port
      * @param path the request path
      * @param secure <code>true</code> when using HTTPS
-     * @param now the {@link Date} by which expiration is determined
-     * @return an array of my {@link Cookie}s.
-     * 
-     * @see Cookie#matches
-     * @see #getCookies()
-     * 
-     * @deprecated use HttpState.getCookies(String, int, String, boolean)
-     */
-    public synchronized Cookie[] getCookies(
-        String domain, 
-        int port, 
-        String path, 
-        boolean secure, 
-        Date now
-    ) {
-        return getCookies(domain, port, path, secure);
-    }
-
-
-    /**
-     * Obtain an array of my {@link Cookie}s that
-     * match the given request parameters.
-     * 
-     * @param domain the request domain
-     * @param port the request port
-     * @param path the request path
-     * @param secure <code>true</code> when using HTTPS
      * @return an array of my {@link Cookie}s.
      * 
      * @see Cookie#matches
@@ -382,34 +355,6 @@ public class HttpState {
         this.cookiePolicy = policy;
     }
 
-    /**
-     * Set the Credentials for the given authentication realm.
-     *
-     * When <i>realm</i> is <code>null</code>, I'll use the given
-     * <i>credentials</i> when no other {@link Credentials} have
-     * been supplied for the given challenging realm.
-     * (I.e., use a <code>null</code> realm to set the "default"
-     * credentials.)
-     * <p>
-     * Any previous credentials for this realm will be overwritten.
-     *
-     * @deprecated This method does not distinguish between realms with the
-     * same name on different hosts.  Use
-     * {@link HttpState#setCredentials(String, Credentials)} instead.
-     * 
-     * @param realm the authentication realm
-     * @param credentials the authentication credentials for the given realm
-     * 
-     * @see #getCredentials(String, String)
-     * @see #setProxyCredentials(String, String, Credentials)
-     * 
-     */
-    
-    public synchronized void setCredentials(String realm, Credentials credentials) {
-        LOG.trace("enter HttpState.setCredentials(String, Credentials)");
-        setCredentials(realm, null, credentials);
-    }
-    
     /** Sets the credentials for <tt>realm</tt> on <tt>host</tt>.
      * with no host.
      * 
@@ -495,61 +440,6 @@ public class HttpState {
     }
 
     /**
-     * Get the Credentials for the given authentication realm.
-     *
-     * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
-     * If the <i>realm</i> exists with a <tt>null</tt> <i>host</i>, return the
-     * corresponding credentials.  If the <i>realm</i> does not exist, return
-     * the default Credentials.  If there is no default credentials, return
-     * <code>null</code>.
-     *
-     * @deprecated This method does not distinguish between realms on different
-     * servers with the same name.  Use {@link #getCredentials(String, String)}
-     * instead.
-     * 
-     * @param realm the authentication realm
-     * @return the credentials 
-     * 
-     * @see #setCredentials(String, String, Credentials)
-     * 
-     */
-    
-    public synchronized Credentials getCredentials(String realm) {
-        LOG.trace("enter HttpState.getCredentials(String)");
-
-        return getCredentials(realm, null);
-    }
-
-    /**
-     * Set the for the proxy with the given authentication realm.
-     *
-     * When <i>realm</i> is <code>null</code>, I'll use the given
-     * <i>credentials</i> when no other {@link Credentials} have
-     * been supplied for the given challenging realm.
-     * (I.e., use a <code>null</code> realm to set the "default"
-     * credentials.) Realms rarely make much sense with proxies, so
-     * <code>null</code> is normally a good choice here.
-     * <p>
-     * Any previous credentials for this realm will be overwritten.
-     *
-     * @deprecated This method does not differentiate between realms with
-     * the same name on different servers.  Use
-     * {@link #setProxyCredentials(String, String, Credentials)} instead.
-     * 
-     * @param realm the authentication realm
-     * @param credentials the authentication credentials for the given realm
-     * 
-     * @see #getProxyCredentials(String)
-     * @see #setCredentials(String, Credentials)
-     * 
-     */
-    
-    public synchronized void setProxyCredentials(String realm, Credentials credentials) {
-        LOG.trace("enter HttpState.setProxyCredentials(String, credentials)");
-        setProxyCredentials(realm, null, credentials);
-    }
-    
-    /**
      * Set the credentials for the proxy with the given authentication realm.
      *
      * When <i>realm</i> and <i>proxyHost</i> are <code>null</code>, I'll use the given
@@ -578,26 +468,6 @@ public class HttpState {
         proxyCred.put(new HttpAuthRealm(proxyHost, realm), credentials);
     }
 
-    /**
-     * Get the Credentials for the proxy with the given authentication realm.
-     *
-     * If the <i>realm</i> exists, return the coresponding credentials.  If the 
-     * <i>realm</i> does not exist, return the default Credentials.  If there is 
-     * no default credentials, return <code>null</code>.
-     * 
-     * @deprecated This method does not distinguish between realms on different hosts.
-     * Use {@link #getProxyCredentials(String, String)} instead.
-     *
-     * @param realm the authentication realm
-     * @return the credentials 
-     * @see #setProxyCredentials(String, String, Credentials)
-     */
-    
-    public synchronized Credentials getProxyCredentials(String realm) {
-        LOG.trace("enter HttpState.getProxyCredentials(String)");
-        return getProxyCredentials(realm, null);
-    }
-    
     /**
      * Get the Credentials for the proxy with the given authentication realm on the given
      * <i>host</i>.

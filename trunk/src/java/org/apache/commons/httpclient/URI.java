@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36 2003/07/01 01:12:29 mbecke Exp $
- * $Revision: 1.36 $
- * $Date: 2003/07/01 01:12:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.37 2003/07/05 22:31:20 olegk Exp $
+ * $Revision: 1.37 $
+ * $Date: 2003/07/05 22:31:20 $
  *
  * ====================================================================
  *
@@ -71,7 +71,6 @@ import java.io.UnsupportedEncodingException;
 import java.util.Locale;
 import java.util.BitSet;
 import java.util.Hashtable;
-import java.net.URL;
 import java.security.AccessController;
 import sun.security.action.GetPropertyAction;
 
@@ -146,7 +145,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.36 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.37 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -221,19 +220,6 @@ public class URI implements Cloneable, Comparable, Serializable {
      */
     public URI(String original) throws URIException {
         parseUriReference(original, false);
-    }
-
-
-    /**
-     * Construct a URI from a URL.
-     *
-     * @param url a valid URL.
-     * @throws URIException If the URI cannot be created.
-     * @since 2.0 
-     * @deprecated currently somewhat wrong and diffrent with java.net.URL usage
-     */
-    public URI(URL url) throws URIException {
-        this(url.toString());
     }
 
 

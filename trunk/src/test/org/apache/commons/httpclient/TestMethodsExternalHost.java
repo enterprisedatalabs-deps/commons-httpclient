@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.9 2003/02/07 04:50:03 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/07 04:50:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.10 2003/07/05 22:31:21 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/07/05 22:31:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Id: TestMethodsExternalHost.java,v 1.9 2003/02/07 04:50:03 jsdever Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.10 2003/07/05 22:31:21 olegk Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -120,7 +120,7 @@ public class TestMethodsExternalHost extends TestCase {
         if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
-                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                state.setProxyCredentials(null, null, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/02 11:05:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.10 2003/07/05 22:31:21 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/07/05 22:31:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestHttps.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
+ * @version $Id: TestHttps.java,v 1.10 2003/07/05 22:31:21 olegk Exp $
  */
 public class TestHttps extends TestCase {
 
@@ -118,7 +118,7 @@ public class TestHttps extends TestCase {
         if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
-                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                state.setProxyCredentials(null, null, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
@@ -147,7 +147,7 @@ public class TestHttps extends TestCase {
         if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
-                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                state.setProxyCredentials(null, null, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));

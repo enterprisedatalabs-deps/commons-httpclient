@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17 2003/06/27 03:20:32 mbecke Exp $
- * $Revision: 1.17 $
- * $Date: 2003/06/27 03:20:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.18 2003/07/05 22:31:20 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/07/05 22:31:20 $
  *
  * ====================================================================
  *
@@ -785,28 +785,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
-        public OutputStream getRequestOutputStream(boolean useChunking)
-            throws IOException, IllegalStateException {
-            if (hasConnection()) {
-                return wrappedConnection.getRequestOutputStream(useChunking);
-            } else {
-                return null;
-            }
-        }
-
         public InputStream getResponseInputStream()
             throws IOException, IllegalStateException {
             if (hasConnection()) {
                 return wrappedConnection.getResponseInputStream();
-            } else {
-                return null;
-            }
-        }
-
-        public InputStream getResponseInputStream(HttpMethod method)
-            throws IOException, IllegalStateException {
-            if (hasConnection()) {
-                return wrappedConnection.getResponseInputStream(method);
             } else {
                 return null;
             }
@@ -972,14 +954,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         public void setProxyPort(int port) throws IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.setProxyPort(port);
-            } else {
-                // do nothing
-            }
-        }
-
-        public void setSecure(boolean secure) throws IllegalStateException {
-            if (hasConnection()) {
-                wrappedConnection.setSecure(secure);
             } else {
                 // do nothing
             }

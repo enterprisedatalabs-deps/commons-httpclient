@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.21 2003/06/29 21:34:06 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2003/06/29 21:34:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.22 2003/07/05 22:31:21 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/07/05 22:31:21 $
  *
  * ====================================================================
  *
@@ -63,7 +63,6 @@
 
 package org.apache.commons.httpclient.util;
 
-import java.io.UnsupportedEncodingException;
 import java.util.BitSet;
 import org.apache.commons.httpclient.URI;
 import org.apache.commons.httpclient.URIException;
@@ -74,7 +73,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.21 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.22 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -573,116 +572,6 @@ public class URIUtil {
         throws URIException {
 
         return Coder.decode(escaped.toCharArray(), charset);
-    }
-
-    // --------------------------------- transforming a string between charsets
-
-    /**
-     * Convert a target string to the specified character encoded string with
-     * the default protocol charset.
-     *
-     * @param target a target string
-     * @return the protocol character encoded string
-     * 
-     * @throws URIException if the default protocol charset is not supported
-     * 
-     * @see URI#getDefaultProtocolCharset
-     * 
-     * @deprecated Do not use. To be removed
-     */
-    public static String toProtocolCharset(String target) throws URIException {
-        return toUsingCharset(
-            target, 
-            URI.getDefaultDocumentCharset(), 
-            URI.getDefaultProtocolCharset());
-    }
-
-
-    /**
-     * Convert a target string to the specified character encoded string with
-     * a given protocol charset.
-     *
-     * @param target a target string
-     * @param charset the transformed protocol charset
-     * @return the protocol character encoded string
-     * 
-     * @throws URIException if the charset is not supported
-     * 
-     * @deprecated Do not use. To be removed
-     */
-    public static String toProtocolCharset(String target, String charset)
-        throws URIException {
-
-        return toUsingCharset(target, URI.getDefaultDocumentCharset(), charset);
-    }
-
-
-    /**
-     * Convert a target string to the specified character encoded string with
-     * the default document charset.
-     *
-     * @param target a target string
-     * @return the document character encoded string
-     * 
-     * @throws URIException if the default protocol charset is not supported
-     * 
-     * @see URI#getDefaultDocumentCharset
-     * 
-     * @deprecated Do not use. To be removed
-     */
-    public static String toDocumentCharset(String target) throws URIException {
-        return toUsingCharset(target, URI.getDefaultProtocolCharset(),
-                URI.getDefaultDocumentCharset());
-    }
-
-
-    /**
-     * Convert a target string to the specified character encoded string with
-     * a given document charset.
-     *
-     * @param target a target string
-     * @param charset the transformed document charset
-     * @return the document character encoded string
-     * 
-     * @throws URIException if the charset is not supported
-     * 
-     * @deprecated Do not use. To be removed
-     */
-    public static String toDocumentCharset(String target, String charset)
-        throws URIException {
-
-        return toUsingCharset(target, URI.getDefaultProtocolCharset(), charset);
-    }
-
-
-    /**
-     * Convert a target string from the <code>fromCharset</code> charset to
-     * the <code>toCharset</code> charset.
-     * <p>
-     * What if the document charset is ISO-8859-1 and the protocol charset is
-     * UTF-8, when it's read from the document part and is used in the protocol
-     * part, the use of the method will be <code>toUsingCharset(the string,
-     * "ISO-8859-1", "UTF-8")</code>.
-     *
-     * @param target a target string
-     * @param fromCharset the previous charset
-     * @param toCharset the changing charset
-     * @return the document character encoded string
-     * 
-     * @throws URIException if either of the charsets are not supported
-     * 
-     * @deprecated Do not use. To be removed
-     */
-
-    public static String toUsingCharset(String target, String fromCharset,
-            String toCharset) throws URIException {
-
-        try {
-            return new String(target.getBytes(fromCharset), toCharset);
-        } catch (UnsupportedEncodingException error) {
-            throw new URIException(URIException.UNSUPPORTED_ENCODING,
-                    error.getMessage());
-        }
     }
 
     // ---------------------------------------------------------- Inner classes

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpState.java,v 1.3 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpState.java,v 1.4 2003/07/05 22:31:21 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/07/05 22:31:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,7 @@ import junit.framework.*;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Sean C. Sullivan
  * 
- * @version $Id: TestHttpState.java,v 1.3 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestHttpState.java,v 1.4 2003/07/05 22:31:21 olegk Exp $
  * 
  */
 public class TestHttpState extends TestCase {
@@ -106,10 +106,10 @@ public class TestHttpState extends TestCase {
 
     public void testHttpStateCredentials() {
         HttpState state = new HttpState();
-	state.setCredentials(realm1, creds1);
-	state.setCredentials(realm2, creds2);
-        assertEquals(creds1, state.getCredentials(realm1));
-        assertEquals(creds2, state.getCredentials(realm2));
+	state.setCredentials(realm1, null, creds1);
+	state.setCredentials(realm2, null, creds2);
+        assertEquals(creds1, state.getCredentials(realm1, null));
+        assertEquals(creds2, state.getCredentials(realm2, null));
     }
 
 	public void testToString()
@@ -123,44 +123,44 @@ public class TestHttpState extends TestCase {
         state.addCookie(new Cookie("flub", "duck", "yuck"));
         assertNotNull(state.toString());
 
-		state.setCredentials(realm1, creds1);
+		state.setCredentials(realm1, null, creds1);
         assertNotNull(state.toString());
         
-		state.setProxyCredentials(realm2, creds2);
+		state.setProxyCredentials(realm2, null, creds2);
         assertNotNull(state.toString());
 	}
 
     public void testHttpStateNoCredentials() {
         HttpState state = new HttpState();
-        assertEquals(null, state.getCredentials("bogus"));
+        assertEquals(null, state.getCredentials("bogus", null));
     }
 
     public void testHttpStateDefaultCredentials() {
         HttpState state = new HttpState();
-	state.setCredentials(null, creds1);
-	state.setCredentials(realm2, creds2);
-        assertEquals(creds1, state.getCredentials("bogus"));
+	state.setCredentials(null, null, creds1);
+	state.setCredentials(realm2, null, creds2);
+        assertEquals(creds1, state.getCredentials("bogus", null));
     }
 
 
     public void testHttpStateProxyCredentials() {
         HttpState state = new HttpState();
-	state.setProxyCredentials(realm1, creds1);
-	state.setProxyCredentials(realm2, creds2);
-        assertEquals(creds1, state.getProxyCredentials(realm1));
-        assertEquals(creds2, state.getProxyCredentials(realm2));
+	state.setProxyCredentials(realm1, null, creds1);
+	state.setProxyCredentials(realm2, null, creds2);
+        assertEquals(creds1, state.getProxyCredentials(realm1, null));
+        assertEquals(creds2, state.getProxyCredentials(realm2, null));
     }
 
     public void testHttpStateProxyNoCredentials() {
         HttpState state = new HttpState();
-        assertEquals(null, state.getProxyCredentials("bogus"));
+        assertEquals(null, state.getProxyCredentials("bogus", null));
     }
 
     public void testHttpStateProxyDefaultCredentials() {
         HttpState state = new HttpState();
-	state.setProxyCredentials(null, creds1);
-	state.setProxyCredentials(realm2, creds2);
-        assertEquals(creds1, state.getProxyCredentials("bogus"));
+	state.setProxyCredentials(null, null, creds1);
+	state.setProxyCredentials(realm2, null, creds2);
+        assertEquals(creds1, state.getProxyCredentials("bogus", null));
     }
 
 }

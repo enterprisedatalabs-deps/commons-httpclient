@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.77 2003/07/05 18:51:24 olegk Exp $
- * $Revision: 1.77 $
- * $Date: 2003/07/05 18:51:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.78 2003/07/05 22:31:20 olegk Exp $
+ * $Revision: 1.78 $
+ * $Date: 2003/07/05 22:31:20 $
  *
  * ====================================================================
  *
@@ -64,11 +64,9 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.net.URL;
 import java.security.Security; 
 import java.security.Provider;  
 
-import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -89,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sam Maloney
  * @author Laura Werner
  * 
- * @version $Revision: 1.77 $ $Date: 2003/07/05 18:51:24 $
+ * @version $Revision: 1.78 $ $Date: 2003/07/05 22:31:20 $
  */
 public class HttpClient {
 
@@ -253,237 +251,6 @@ public class HttpClient {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * @deprecated use hostConfiguration
-     * 
-     * Sets the host, port and protocol(http) to be used when executing a
-     * method.
-     * 
-     * @param host the host to connect to
-     * @param port the port to connect to
-     *
-     * @see #getHostConfiguration()
-     */
-    public void startSession(String host, int port) {
-        LOG.trace("enter HttpClient.startSession(String, int)");
-        startSession(host, port, false);
-    }
-
-    /**
-     * @deprecated use hostConfiguration
-     * 
-     * Sets the host, port and protocol to be used when executing a method.
-     * 
-     * @param host the host to connect to
-     * @param port the port to connect to
-     * @param https when <code>true</code>, create an HTTPS session
-     *
-     * @see #getHostConfiguration()
-     */    
-    public void startSession(String host, int port, boolean https) {
-        LOG.trace("enter HttpClient.startSession(String, int, boolean)");
-
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("HttpClient.startSession(String,int,boolean): Host:"
-                + host + " Port:" + port + " HTTPS:" + https);
-        }
-        
-        this.hostConfiguration.setHost(host, port, https ? "https" : "http");
-    }
-
-    /**
-     * @deprecated use hostConfiguration and httpState
-     * 
-     * Sets the host, port, protocol(http) and credentials to be used when
-     * executing a method.
-     *
-     * @param host the host to connect to
-     * @param port the port to connect to
-     * @param creds the default credentials to use
-     *
-     * @see #getHostConfiguration()
-     * @see #getState()
-     * @see #startSession(String, int, Credentials, boolean)
-     */
-    public void startSession(String host, int port, Credentials creds) {
-        LOG.trace("enter HttpClient.startSession(String, int, Credentials)");
-        startSession(host, port, creds, false);
-    }
-
-    /**
-     * @deprecated use hostConfiguration and httpState
-     *
-     * Sets the host, port, protocol and credentials to be used when executing a
-     * method.
-     *
-     * @param host the host to connect to
-     * @param port the port to connect to
-     * @param creds the default credentials to use
-     * @param https when <code>true</code>, create an HTTPS session
-     *
-     * @see #getHostConfiguration()
-     * @see #getState()
-     */
-    public void startSession(String host, int port, Credentials creds, boolean https) {
-        LOG.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
-
-        if (LOG.isDebugEnabled()) {
-            LOG.debug(
-                "Starting HttpClient session"
-                + " Host:" + host
-                + " Port:" + port + " Credentials:" + creds
-                + " HTTPS:" + https);
-        }
-        getState().setCredentials(null, creds);
-        this.hostConfiguration.setHost(
-            host,
-            port,
-            https ? "https" : "http"
-        );
-    }
-
-    /**
-     * @deprecated use hostConfiguration and httpState
-     *
-     * Sets the host, port, protocol and credentials to be used when executing a
-     * method using the server specified by the scheme, userinfo, host and port
-     * of the given <i>uri</i>.
-     * <p>
-     * Note that the path component is not utilized.
-     * <p>
-     * @param uri an <code>HttpURL</code> or <code>HttpsURL</code> instance; the
-     * {@link URI URI} from which the scheme, userinfo, host and port of the
-     * session are determined
-     *
-     * @throws IllegalStateException not enough information to process
-     * @throws URIException If the URI is bad.
-     * 
-     * @see #getHostConfiguration()
-     * @see #getState()
-     */
-    public void startSession(URI uri) 
-        throws URIException, IllegalStateException {
-            
-        LOG.trace("enter HttpClient.startSession(URI)");
-
-        String scheme = uri.getScheme();
-        if (scheme == null) {   // it may a URI instance or abs_path
-            LOG.error("no scheme to start a session");
-            throw new IllegalStateException("no scheme to start a session");
-        }
-
-        Protocol protocol = Protocol.getProtocol(scheme);
-
-        String userinfo = uri.getUserinfo();
-        if (userinfo != null) {
-            getState().setCredentials(null,
-                    new UsernamePasswordCredentials(userinfo));
-        }
-        String host = uri.getHost();
-        if (host == null || host.length() == 0) {
-            LOG.error("no host to start a session");
-            throw new IllegalStateException("no host to start a session");
-        }
-        int port = uri.getPort();
-        if (port == -1) {   // neither HttpURL or HttpsURL instance
-            LOG.error("HttpURL or HttpsURL instance required");
-            throw new IllegalStateException
-                ("HttpURL or HttpsURL instance required");
-        }
-        this.hostConfiguration.setHost(host, null, port, protocol);
-    }
-
-    /**
-     * @deprecated use hostConfiguration
-     *
-     * Sets the host, port and protocol to be used when executing a method.
-     * <p>
-     * Note that everything but the protocol, host and port of the
-     * given <i>url</i> is ignored.
-     * </p>
-     * @param url the {@link URL URL} from which the protocol, host, and port of
-     * the session are determined
-     * 
-     * @exception IllegalArgumentException if the protocol is not http or https
-     *
-     * @see #getHostConfiguration()
-     */
-    public void startSession(URL url) throws IllegalArgumentException {
-        LOG.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
-
-        int port = url.getPort();
-        Protocol protocol = Protocol.getProtocol(url.getProtocol());
-
-        hostConfiguration.setHost(url.getHost(), null, port, protocol);
-    }
-
-    /**
-     * @deprecated use hostConfiguration and httpState
-     *
-     * Sets the host, port, protocol and credentials to be used when executing a
-     * method.
-     * <p>
-     * Note that everything but the protocol, host and port of the
-     * given <i>url</i> is ignored.
-     * </p>
-     * @param url the {@link URL URL} from which the protocol, host, and port of
-     * the session are determined
-     * @param creds the default credentials to use
-     *  
-     * @exception IllegalArgumentException if the protocol is not http or https
-     *
-     * @see #getHostConfiguration()   
-     * @see #getState()
-     */
-    public void startSession(URL url, Credentials creds) 
-        throws IllegalArgumentException {
-            
-        LOG.trace("enter HttpClient.startSession(URL, Credentials)");
-        getState().setCredentials(null, creds);
-        startSession(url);
-    }
-
-    /**
-     * @deprecated use hostConfiguration
-     * 
-     * Sets the host, port, protocol(http) and proxy to be used when executing a
-     * method.
-     * 
-     * @param host the host to connect to
-     * @param port the port to connect to
-     * @param proxyhost the proxy host to connect via
-     * @param proxyport the proxy port to connect via
-     *
-     * @see #getHostConfiguration()
-     */
-    public void startSession(String host, int port, String proxyhost, int proxyport) {
-        LOG.trace("enter HttpClient.startSession(String, int, String, int)");
-        startSession(host, port, proxyhost, proxyport, false);
-    }
-
-    /**
-     * @deprecated use hostConfiguration
-     * 
-     * Sets the host, port, protocol and proxy to be used when executing a
-     * method.
-     * 
-     * @param host the host to connect to
-     * @param port the port to connect to
-     * @param proxyhost the proxy host to connect via
-     * @param proxyport the proxy port to connect via
-     * @param secure whether or not to connect using HTTPS
-     * 
-     * @see #getHostConfiguration()
-     */
-    public void startSession(String host, int port, 
-        String proxyhost, int proxyport, boolean secure) {
-            
-        LOG.trace("enter HttpClient.startSession("
-            + "String, int, String, int, boolean)");
-        this.hostConfiguration.setHost (host, port, secure ? "https" : "http");
-        this.hostConfiguration.setProxy(proxyhost, proxyport);
-    }
-
-    /**
      * Executes the given method.
      *
      * @param method the {@link HttpMethod} to execute.
@@ -633,15 +400,6 @@ public class HttpClient {
         }
         
         return method.execute(state, connection);
-    }
-
-    /**
-     * @deprecated this method has no effect. HttpMethod.releaseConnection()
-     * should be used to release resources after a HttpMethod has been executed.
-     * 
-     * @see HttpMethod#releaseConnection()
-     */
-    public void endSession() throws IOException {
     }
 
     /**

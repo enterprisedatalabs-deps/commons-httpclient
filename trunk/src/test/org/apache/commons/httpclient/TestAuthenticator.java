@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.25 2003/04/22 17:00:26 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2003/04/22 17:00:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.26 2003/07/05 22:31:21 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/07/05 22:31:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.25 2003/04/22 17:00:26 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.26 2003/07/05 22:31:21 olegk Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -641,7 +641,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testMultipleProxyChallengeBasic() throws Exception {
         HttpState state = new HttpState();
-        state.setProxyCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        state.setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
@@ -667,7 +667,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testMultipleProxyChallengeDigest() throws Exception {
         HttpState state = new HttpState();
-        state.setProxyCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        state.setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
