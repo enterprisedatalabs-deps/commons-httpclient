@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.139 2003/04/27 19:43:41 mbecke Exp $
- * $Revision: 1.139 $
- * $Date: 2003/04/27 19:43:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.140 2003/04/28 20:39:39 olegk Exp $
+ * $Revision: 1.140 $
+ * $Date: 2003/04/28 20:39:39 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.139 $ $Date: 2003/04/27 19:43:41 $
+ * @version $Revision: 1.140 $ $Date: 2003/04/28 20:39:39 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1532,6 +1532,27 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
+     * Adds a <tt>Proxy-Connection: Keep-Alive</tt> request when 
+     * communicating via a proxy server.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
+     */
+    protected void addProxyConnectionHeader(HttpState state,
+                                            HttpConnection conn)
+    throws IOException, HttpException {
+        LOG.trace("enter HttpMethodBase.addProxyConnectionHeader("
+                  + "HttpState, HttpConnection)");
+        if (!conn.isTransparent()) {
+            setRequestHeader("Proxy-Connection", "Keep-Alive");
+        }
+    }
+
+    /**
      * Populates the request headers map to with additional {@link Header
      * headers} to be submitted to the given {@link HttpConnection}.
      *
@@ -1565,6 +1586,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         addCookieRequestHeader(state, conn);
         addAuthorizationRequestHeader(state, conn);
         addProxyAuthorizationRequestHeader(state, conn);
+        addProxyConnectionHeader(state, conn);
         addContentLengthRequestHeader(state, conn);
     }
 
@@ -2056,10 +2078,19 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         //check for a valid HTTP-Version
         String httpVersion = statusLine.getHttpVersion();
+        // TODO: Once a better HTTP protocol versioning scheme is 
+        // introduced, rework the code below 
+        boolean proxied = 
+         statusLine.getStatusCode() == HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED; 
+        
         if (httpVersion.equals("HTTP/1.0")) {
-            http11 = false;
+            if (!proxied) {
+                http11 = false;
+            }
         } else if (httpVersion.equals("HTTP/1.1")) {
-            http11 = true;
+            if (!proxied) {
+                http11 = true;
+            }
         } else if (httpVersion.equals("HTTP")) {
             // some servers do not specify the version correctly, we will just assume 1.0
             http11 = false;
