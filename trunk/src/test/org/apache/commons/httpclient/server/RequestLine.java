@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/RequestLine.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/RequestLine.java,v 1.4 2004/09/14 15:50:41 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/09/14 15:50:41 $
  *
  * ====================================================================
  *
@@ -34,16 +34,25 @@ package org.apache.commons.httpclient.server;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.ProtocolException;
+
 /**
  * Defines a HTTP request-line, consisting of method name, URI and protocol.
  * Instances of this class are immutable.
  * 
  * @author Christian Kohlschuetter
+ * @author Oleg Kalnichevski
  */
 public class RequestLine {
-    private String method, uri, protocol;
 
-    public static RequestLine parseLine(String l) {
+    private HttpVersion httpversion = null;
+    private String method = null;
+    private String uri= null;
+
+    public static RequestLine parseLine(final String l) 
+    throws HttpException {
         String method = null;
         String uri = null;
         String protocol = null;
@@ -53,42 +62,51 @@ public class RequestLine {
             uri = st.nextToken();
             protocol = st.nextToken();
         } catch (NoSuchElementException e) {
+        	throw new ProtocolException("Invalid request line: " + l);
         }
-
         return new RequestLine(method, uri, protocol);
     }
     
-    public RequestLine(String method, String uri, String protocol) {
-        this.method = method;
+    public RequestLine(final String method, final String uri, final HttpVersion httpversion) {
+    	super();
+    	if (method == null) {
+    		throw new IllegalArgumentException("Method may not be null");
+    	}
+    	if (uri == null) {
+    		throw new IllegalArgumentException("URI may not be null");
+    	}
+    	if (httpversion == null) {
+    		throw new IllegalArgumentException("HTTP version may not be null");
+    	}
+    	this.method = method;
         this.uri = uri;
-        this.protocol = protocol;
+        this.httpversion = httpversion;
+    }
+
+    public RequestLine(final String method, final String uri, final String httpversion)
+    throws ProtocolException {
+    	this(method, uri, HttpVersion.parse(httpversion));
     }
 
     public String getMethod() {
-        return method;
+        return this.method;
     }
 
-    public String getProtocol() {
-        return protocol;
+    public HttpVersion getHttpVersion() {
+        return this.httpversion;
     }
 
     public String getUri() {
-        return uri;
+        return this.uri;
     }
 
     public String toString() {
         StringBuffer sb = new StringBuffer();
-        if(method != null) {
-            sb.append(method);
-            if(uri != null) {
-                sb.append(" ");
-                sb.append(uri);
-                if(protocol != null) {
-                    sb.append(" ");
-                    sb.append(protocol);
-                }
-            }
-        }
+        sb.append(this.method);
+        sb.append(" ");
+        sb.append(this.uri);
+        sb.append(" ");
+        sb.append(this.httpversion);
         return sb.toString();
     }
 }

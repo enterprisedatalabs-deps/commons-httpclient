@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestEffectiveHttpVersion.java,v 1.1 2004/05/09 12:16:12 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/05/09 12:16:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestEffectiveHttpVersion.java,v 1.2 2004/09/14 15:50:40 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/09/14 15:50:40 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -45,7 +45,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestEffectiveHttpVersion extends HttpClientTestBase {
 
@@ -75,8 +75,8 @@ public class TestEffectiveHttpVersion extends HttpClientTestBase {
         public boolean process(final SimpleRequest request, final SimpleResponse response)
             throws IOException
         {
-            String protocol = request.getRequestLine().getProtocol();
-            response.setStatusLine(protocol + " 200 OK");
+            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
+            response.setStatusLine(httpversion, HttpStatus.SC_OK);
             response.setBodyString(request.getBodyString());
             return true;
         }

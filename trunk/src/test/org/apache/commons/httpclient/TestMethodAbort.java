@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodAbort.java,v 1.1 2004/05/11 20:43:55 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/05/11 20:43:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodAbort.java,v 1.2 2004/09/14 15:50:40 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/09/14 15:50:40 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestMethodAbort extends HttpClientTestBase {
 
@@ -82,9 +82,9 @@ public class TestMethodAbort extends HttpClientTestBase {
             final String garbage = "garbage!\r\n";  
             final long count = 1000000000;  
 
-            String protocol = request.getRequestLine().getProtocol();
+            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
             ResponseWriter out = conn.getWriter();
-            out.println(protocol + " 200 OK");
+            out.println(httpversion + " 200 OK");
             out.println("Content-Type: text/plain");
             out.println("Content-Length: " + count * garbage.length()) ;
             out.println("Connection: close");

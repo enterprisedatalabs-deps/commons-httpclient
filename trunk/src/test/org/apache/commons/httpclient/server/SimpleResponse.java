@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.1 2004/02/27 19:04:32 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/02/27 19:04:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.2 2004/09/14 15:50:41 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/09/14 15:50:41 $
  *
  * ====================================================================
  *
@@ -35,6 +35,8 @@ import java.util.Iterator;
 
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderGroup;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.HttpVersion;
 
 /**
  * A generic HTTP response.
@@ -78,8 +80,24 @@ public class SimpleResponse {
         return this.statusLine;
     }
 
-    public void setStatusLine(String string) {
+    public void setStatusLine(final String string) {
         this.statusLine = string;
+    }
+
+    public void setStatusLine(final HttpVersion version, int statuscode) {
+    	if (version == null) {
+    		throw new IllegalArgumentException("HTTP version may not be null");
+    	}
+    	StringBuffer buffer = new StringBuffer();
+    	buffer.append(version);
+    	buffer.append(' ');
+    	buffer.append(statuscode);
+    	String statustext = HttpStatus.getStatusText(statuscode);
+    	if (statustext != null) {
+        	buffer.append(' ');
+        	buffer.append(statustext);
+    	}
+    	this.statusLine = buffer.toString();
     }
 
     public boolean containsHeader(final String name) {

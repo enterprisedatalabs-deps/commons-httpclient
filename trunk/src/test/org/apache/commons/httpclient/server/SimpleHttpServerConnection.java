@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.9 2004/06/13 20:22:20 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/06/13 20:22:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.10 2004/09/14 15:50:41 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/09/14 15:50:41 $
  *
  * ====================================================================
  *
@@ -37,6 +37,7 @@ import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 
+import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.logging.Log;
@@ -155,11 +156,15 @@ public class SimpleHttpServerConnection implements Runnable {
                 RequestLine.parseLine(line),
                 HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET),
                 null);
-        } catch (IOException e) {
+        } catch (HttpException e) {
             connectionClose();
             SimpleResponse response = ErrorResponse.getInstance().
                 getResponse(HttpStatus.SC_BAD_REQUEST);
             server.writeResponse(this, response);
+            return;
+        } catch (IOException e) {
+            connectionClose();
+            LOG.error("I/O error processing request", e);
             return;
         }
         server.processRequest(this, request);
