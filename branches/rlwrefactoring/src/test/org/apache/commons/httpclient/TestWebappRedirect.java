@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.5 2001/08/17 01:42:03 rwaldhoff Exp $
- * $Revision: 1.1.2.5 $
- * $Date: 2001/08/17 01:42:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.6 2001/08/27 15:33:00 rwaldhoff Exp $
+ * $Revision: 1.1.2.6 $
+ * $Date: 2001/08/27 15:33:00 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -33,7 +33,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.1.2.5 2001/08/17 01:42:03 rwaldhoff Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.1.2.6 2001/08/27 15:33:00 rwaldhoff Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
 
@@ -106,6 +106,23 @@ public class TestWebappRedirect extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
         assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+    }
+
+    public void testDetectRedirectLoop() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/redirect");
+        method.setQueryString("loop=true");
+        try {
+            client.executeMethod(method);
+            fail("Expected HTTPException");
+        } catch (HttpException t) {
+            // expected
+        }
+        assertEquals(302,method.getStatusCode());
+        assert(null != method.getResponseHeader("location"));
+        assert(null != (method.getResponseHeader("location")).getValue());
+        assertEquals("http://" + host + (port == 80 ? "" : ":" + port) + "/" + context + "/redirect?loop=true",(method.getResponseHeader("location")).getValue());
     }
 
     public void testPostRedirect() throws Exception {

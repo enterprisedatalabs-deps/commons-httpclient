@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.1.2.2 2001/08/24 00:25:29 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/24 00:25:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.1.2.3 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -83,7 +83,7 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.1.2.2 $ $Date: 2001/08/24 00:25:29 $
+ * @version $Revision: 1.1.2.3 $ $Date: 2001/08/27 15:32:59 $
  */
 
 public class URIUtil {
@@ -100,7 +100,7 @@ public class URIUtil {
      *            valid 2-digit hexadecimal number
      */
     public static final String decode(String str) {
-        return decode(str,false);
+            return decode(str,false);
     }
 
     /**
@@ -118,7 +118,11 @@ public class URIUtil {
      *            valid 2-digit hexadecimal number
      */
     public static final String decode(String str, boolean plusIsSpace) {
-        return (str == null) ? null : decode(str.getBytes(),null,plusIsSpace);
+        try {
+            return (str == null) ? null : decode(str.getBytes(),null,plusIsSpace);
+        } catch(UnsupportedEncodingException e) {
+            throw new RuntimeException("Default encoding not supported !?!");
+        }
     }
 
     /**
@@ -135,7 +139,11 @@ public class URIUtil {
      *            2-digit hexadecimal number (as bytes)
      */
     public static final String decode(byte[] bytes) {
-        return decode(bytes,null,false);
+        try {
+            return decode(bytes,null,false);
+        } catch(UnsupportedEncodingException e) {
+            throw new RuntimeException("Default encoding not supported !?!");
+        }
     }
 
     /**
@@ -157,7 +165,11 @@ public class URIUtil {
      *            2-digit hexadecimal number (as bytes)
      */
     public static final String decode(byte[] bytes, boolean plusIsSpace) {
-        return decode(bytes,null,plusIsSpace);
+        try {
+            return decode(bytes,null,plusIsSpace);
+        } catch(UnsupportedEncodingException e) {
+            throw new RuntimeException("Default encoding not supported !?!");
+        }
     }
 
     /**
@@ -177,7 +189,11 @@ public class URIUtil {
      *            2-digit hexadecimal number (as bytes)
      */
     public static final String decode(byte[] bytes, int off, int len) {
-        return decode(bytes, off, len, null, false);
+        try {
+            return decode(bytes, off, len, null, false);
+        } catch(UnsupportedEncodingException e) {
+            throw new RuntimeException("Default encoding not supported !?!");
+        }
     }
 
     /**
@@ -202,7 +218,11 @@ public class URIUtil {
      *            2-digit hexadecimal number (as bytes)
      */
     public static final String decode(byte[] bytes, int off, int len, boolean plusIsSpace) {
-        return decode(bytes, off, len, null, plusIsSpace);
+        try {
+            return decode(bytes, off, len, null, plusIsSpace);
+        } catch(UnsupportedEncodingException e) {
+            throw new RuntimeException("Default encoding not supported !?!");
+        }
     }
 
     /**
@@ -219,7 +239,7 @@ public class URIUtil {
      *            byte is not followed by a valid
      *            2-digit hexadecimal number (as bytes)
      */
-    public static final String decode(byte[] bytes, String enc) {
+    public static final String decode(byte[] bytes, String enc) throws UnsupportedEncodingException {
         return decode(bytes, 0, bytes.length, enc, false);
     }
 
@@ -242,7 +262,7 @@ public class URIUtil {
      *            byte is not followed by a valid
      *            2-digit hexadecimal number (as bytes)
      */
-    public static final String decode(byte[] bytes, String enc, boolean plusIsSpace) {
+    public static final String decode(byte[] bytes, String enc, boolean plusIsSpace) throws UnsupportedEncodingException {
         return decode(bytes, 0, bytes.length, enc, plusIsSpace);
     }
 
@@ -261,7 +281,7 @@ public class URIUtil {
      *            character is not followed by a
      *            valid 2-digit hexadecimal number
      */
-    public static final String decode(byte[] bytes, int off, int len, String enc) {
+    public static final String decode(byte[] bytes, int off, int len, String enc) throws UnsupportedEncodingException {
         return decode(bytes, 0, bytes.length, enc, false);
     }
 
@@ -285,7 +305,7 @@ public class URIUtil {
      *            character is not followed by a
      *            valid 2-digit hexadecimal number
      */
-    public static final String decode(byte[] bytes, int off, int len, String enc, boolean plusIsSpace) {
+    public static final String decode(byte[] bytes, int off, int len, String enc, boolean plusIsSpace) throws UnsupportedEncodingException {
         if(null == bytes) { return null; }
         int end = off + len;
         int ix = off;
@@ -301,13 +321,10 @@ public class URIUtil {
             bytes[ox++] = b;
         }
         if (enc != null) {
-            try {
-                return new String(bytes, off, ox, enc);
-            } catch (UnsupportedEncodingException e) {
-                e.printStackTrace();
-            }
+            return new String(bytes, off, ox, enc);
+        } else {
+            return new String(bytes, off, ox);
         }
-        return new String(bytes, off, ox);
     }
 
     // ------------------------------------------------------------------------

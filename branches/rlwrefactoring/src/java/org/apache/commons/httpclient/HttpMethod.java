@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.10 2001/08/24 00:23:48 rwaldhoff Exp $
- * $Revision: 1.5.2.10 $
- * $Date: 2001/08/24 00:23:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.11 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.5.2.11 $
+ * $Date: 2001/08/27 15:32:59 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -27,14 +27,6 @@ import org.apache.commons.httpclient.log.*;
  * @author Rod Waldhoff
  */
 public interface HttpMethod {
-
-    // -------------------------------------------------------------- Constants
-
-    /** <tt>org.apache.commons.httpclient.HttpMethod</tt> log. */
-    public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
-
-    /** <tt>httpclient.wire</tt> log. */
-    public static final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     // ------------------------------------------- Property Setters and Getters
 
@@ -138,9 +130,9 @@ public interface HttpMethod {
     public String getQueryString();
 
     /**
-     * Return an iterator over my request headers.
+     * Return an array of my request headers.
      */
-    public Iterator getRequestHeaders();
+    public Header[] getRequestHeaders();
 
     // ---------------------------------------------------------------- Queries
 
@@ -160,9 +152,9 @@ public interface HttpMethod {
     public String getStatusText();
 
     /**
-     * Return an interator over my response headers.
+     * Return an array of my response headers.
      */
-    public Iterator getResponseHeaders();
+    public Header[] getResponseHeaders();
 
     /**
      * Return the specified response header.
@@ -210,7 +202,7 @@ public interface HttpMethod {
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
-    public int execute(State state, HttpConnection connection) throws HttpException, IOException;
+    public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException;
 
     /**
      * Recycle this method so that it can be used again.

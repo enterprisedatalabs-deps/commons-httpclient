@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.12 2001/08/23 21:35:31 rwaldhoff Exp $
- * $Revision: 1.3.2.12 $
- * $Date: 2001/08/23 21:35:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.13 2001/08/27 15:33:01 rwaldhoff Exp $
+ * $Revision: 1.3.2.13 $
+ * $Date: 2001/08/27 15:33:01 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -23,8 +23,7 @@ import java.io.ByteArrayInputStream;
 import java.net.URL;
 import java.net.URLConnection;
 import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.RequestOutputStream;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
@@ -152,7 +151,7 @@ public class PutMethod
      * not already been set, in addition to the "standard"
      * set of headers.
      */
-    protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+    protected void generateRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
         super.generateRequestHeaders(state,conn);
         // Send expectation header
         if(isHttp11() && null == getRequestHeader("expect")) {
@@ -166,14 +165,11 @@ public class PutMethod
      * the <tt>100 Continue</tt> status has not be
      * read.
      */
-    protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
         if(null != getRequestHeader("expect") && getStatusCode() != HttpStatus.SC_CONTINUE) {
             return false;
         }
-        RequestOutputStream out = conn.getRequestOutputStream();
-        if(isHttp11() && (null == getRequestHeader("Content-Length"))) {
-            out.setUseChunking(true);
-        }
+        OutputStream out = conn.getRequestOutputStream((isHttp11() && (null == getRequestHeader("Content-Length"))));
 
         InputStream inputStream = null;
         if (file != null) {

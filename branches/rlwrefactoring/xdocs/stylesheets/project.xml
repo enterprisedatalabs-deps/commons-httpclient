@@ -12,6 +12,7 @@
            <item name="HTTP&#xA0;Client"              href="/index.html" />
        </menu>
        <menu name="Information">
+           <item name="Overview"                      href="/overview.html"/>
            <item name="News"                          href="/news.html"/>
            <item name="Features"                      href="/features.html"/>
            <item name="API&#xA0;Documentation"        href="/api/index.html"/>

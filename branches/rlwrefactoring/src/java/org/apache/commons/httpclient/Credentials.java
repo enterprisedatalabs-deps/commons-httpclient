@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.1.1.1.2.1 2001/08/14 18:02:13 rwaldhoff Exp $
- * $Revision: 1.1.1.1.2.1 $
- * $Date: 2001/08/14 18:02:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.1.1.1.2.2 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.2 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -64,80 +64,10 @@
 package org.apache.commons.httpclient;
 
 /**
- * Authentication credentials, such as a
- * name-and-password combination.
- *
- * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * Authentication credentials.
+ * <p>
+ * This is just a marker interface, the current implementation has no methods.
+ * @version $Revision: 1.1.1.1.2.2 $ $Date: 2001/08/27 15:32:59 $
  */
-public class Credentials {
-
-    // ----------------------------------------------------------- Constructors
-
-    /**
-     * Default constructor.
-     */
-    public Credentials() {
-    }
-
-    /**
-     * Constructor.
-     */
-    public Credentials(String userName, String password) {
-        this.userName = userName;
-        this.password = password;
-    }
-
-    // ----------------------------------------------------- Instance Variables
-
-    /**
-     * User name.
-     */
-    protected String userName;
-
-
-    /**
-     * Password.
-     */
-    protected String password;
-
-
-    // ------------------------------------------------------------- Properties
-
-
-    /**
-     * User name property setter.
-     *
-     * @param userName
-     */
-    public void setUserName(String userName) {
-        this.userName = userName;
-    }
-
-    /**
-     * User name property getter.
-     *
-     * @return String userName
-     */
-    public String getUserName() {
-        return userName;
-    }
-
-    /**
-     * Password property setter.
-     *
-     * @param password
-     */
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    /**
-     * Password property getter.
-     *
-     * @return String password
-     */
-    public String getPassword() {
-        return password;
-    }
-
+public interface Credentials {
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.1.1.1.2.2 2001/08/13 23:35:29 rwaldhoff Exp $
- * $Revision: 1.1.1.1.2.2 $
- * $Date: 2001/08/13 23:35:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.1.1.1.2.3 2001/08/27 15:33:00 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.3 $
+ * $Date: 2001/08/27 15:33:00 $
  *
  * ====================================================================
  *
@@ -67,7 +67,7 @@ import java.io.InputStream;
 import java.io.IOException;
 
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 

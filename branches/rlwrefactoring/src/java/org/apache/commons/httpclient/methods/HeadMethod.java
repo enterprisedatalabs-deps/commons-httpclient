@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.3 2001/08/13 23:35:29 rwaldhoff Exp $
- * $Revision: 1.3.2.3 $
- * $Date: 2001/08/13 23:35:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.4 2001/08/27 15:33:00 rwaldhoff Exp $
+ * $Revision: 1.3.2.4 $
+ * $Date: 2001/08/27 15:33:00 $
  *
  * ====================================================================
  *
@@ -66,7 +66,7 @@ package org.apache.commons.httpclient.methods;
 import java.io.*;
 import java.util.*;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
@@ -128,8 +128,8 @@ public class HeadMethod
      * presence of a <tt>Content-Length</tt> or
      * <tt>Transfer-Encoding</tt> header.
      */
-    protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HeadMethod.readResponseBody(State,HttpConnection)");
+    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HeadMethod.readResponseBody(HttpState,HttpConnection)");
         return; // despite the possible presence of a content-length header, HEAD returns no response body
     }
 

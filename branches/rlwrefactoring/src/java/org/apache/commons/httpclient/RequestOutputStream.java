@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.3 2001/08/23 21:45:33 rwaldhoff Exp $
- * $Revision: 1.2.2.3 $
- * $Date: 2001/08/23 21:45:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.4 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.2.2.4 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.log.*;
  * Socket output stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2.2.3 $ $Date: 2001/08/23 21:45:33 $
+ * @version $Revision: 1.2.2.4 $ $Date: 2001/08/27 15:32:59 $
  */
 
 public class RequestOutputStream
@@ -90,6 +90,16 @@ public class RequestOutputStream
      */
     public RequestOutputStream(OutputStream stream) {
         this.stream = stream;
+    }
+
+    /**
+     * Construct an output stream wrapping the given stream.
+     *
+     * @param stream Wrapped input stream
+     */
+    public RequestOutputStream(OutputStream stream, boolean useChunking) {
+        this.stream = stream;
+        this.useChunking = useChunking;
     }
 
     // ------------------------------------------------------- Static Variables

@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/MD5Encoder.java,v 1.1 2001/04/25 18:42:51 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.1.2.1 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +15,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +23,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,61 +59,84 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
-
+ */
 
 package org.apache.commons.httpclient;
 
-
 /**
- * Encode an MD5 digest into a String.
- * <p>
- * The 128 bit MD5 hash is converted into a 32 character long String.
- * Each character of the String is the hexadecimal representation of 4 bits
- * of the digest.
+ * Username and password {@link Credentials}.
  *
- * @author Remy Maucherat
- * @version $Revision: 1.1 $ $Date: 2001/04/25 18:42:51 $
+ * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  */
+public class UsernamePasswordCredentials implements Credentials {
 
-public final class MD5Encoder {
+    // ----------------------------------------------------------- Constructors
 
+    /**
+     * Default constructor.
+     */
+    public UsernamePasswordCredentials() {
+    }
+
+    /**
+     * Constructor.
+     */
+    public UsernamePasswordCredentials(String userName, String password) {
+        this.userName = userName;
+        this.password = password;
+    }
 
     // ----------------------------------------------------- Instance Variables
 
-
-    private static final char[] hexadecimal = 
-    {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 
-     'a', 'b', 'c', 'd', 'e', 'f'};
-
-
-    // --------------------------------------------------------- Public Methods
+    /**
+     * User name.
+     */
+    protected String userName;
 
 
     /**
-     * Encodes the 128 bit (16 bytes) MD5 into a 32 character String.
-     *
-     * @param binaryData Array containing the digest
-     * @return Encoded MD5, or null if encoding failed
+     * Password.
      */
-    public String encode( byte[] binaryData ) {
-        
-        if (binaryData.length != 16)
-            return null;
+    protected String password;
 
-        char[] buffer = new char[32];
-        
-        for (int i=0; i<16; i++) {
-            int low = (int) (binaryData[i] & 0x0f);
-            int high = (int) ((binaryData[i] & 0xf0) >> 4);
-            buffer[i*2] = hexadecimal[high];
-            buffer[i*2 + 1] = hexadecimal[low];
-        }
 
-        return new String(buffer);
+    // ------------------------------------------------------------- Properties
 
+
+    /**
+     * User name property setter.
+     *
+     * @param userName
+     */
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 
+    /**
+     * User name property getter.
+     *
+     * @return String userName
+     */
+    public String getUserName() {
+        return userName;
+    }
+
+    /**
+     * Password property setter.
+     *
+     * @param password
+     */
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    /**
+     * Password property getter.
+     *
+     * @return String password
+     */
+    public String getPassword() {
+        return password;
+    }
 
 }
-

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.23 2001/08/24 00:23:48 rwaldhoff Exp $
- * $Revision: 1.10.2.23 $
- * $Date: 2001/08/24 00:23:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.24 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.10.2.24 $
+ * $Date: 2001/08/27 15:32:59 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -61,7 +61,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.10.2.23 $
+ * @version $Revision: 1.10.2.24 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -268,10 +268,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return an iterator over my request headers.
+     * Return an array of my request headers.
      */
-    public Iterator getRequestHeaders() {
-        return requestHeaders.values().iterator();
+    public Header[] getRequestHeaders() {
+        return (Header[])(requestHeaders.values().toArray(new Header[requestHeaders.size()]));
     }
 
     // ---------------------------------------------------------------- Queries
@@ -301,10 +301,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return an interator over my response headers.
+     * Return an array my response headers.
      */
-    public Iterator getResponseHeaders() {
-        return responseHeaders.entrySet().iterator();
+    public Header[] getResponseHeaders() {
+        return (Header[])(responseHeaders.values().toArray(new Header[responseHeaders.size()]));
     }
 
     /**
@@ -364,8 +364,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
-    public int execute(State state, HttpConnection connection) throws HttpException, IOException {
-        log.debug("HttpMethodBase.execute(State,HttpConnection,HashMap)");
+    public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException {
+        log.debug("HttpMethodBase.execute(HttpState,HttpConnection,HashMap)");
 
         if(hasBeenUsed()) {
             throw new HttpException("Already used, but not recycled.");
@@ -379,8 +379,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         Set realms = new HashSet();
 
         for(;;) {
-            // for now, just track path and qstring
-            visited.add(getPath() + (null == getQueryString() ? "" : getQueryString()));
+            visited.add(connection.getHost() + ":" + connection.getPort() + "|" + HttpMethodBase.generateRequestLine(connection, getName(),getPath(),getQueryString(),(http11 ? "HTTP/1.1" : "HTTP/1.0")));
 
             log.debug("HttpMethodBase.execute(): looping.");
 
@@ -430,13 +429,13 @@ public abstract class HttpMethodBase implements HttpMethod {
                         realms.add(foo);
                     }
 
-                    String authresponse = null;
+                    boolean authenticated = false;
                     try {
-                        authresponse = Authenticator.challengeResponse(wwwauth.getValue(),state);
+                        authenticated = Authenticator.authenticate(this,state);
                     } catch(HttpException e) {
                         // ignored
                     }
-                    if(null == authresponse) {
+                    if(!authenticated) {
                         // won't be able to authenticate to this challenge
                         // without additional information
                         if(log.isDebugEnabled()) {
@@ -445,7 +444,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                         break;
                     } else {
                         if(log.isDebugEnabled()) {
-                            log.debug("HttpMethodBase.execute(): Server demands authentication credentials, will try again.");
+                            log.debug("HttpMethodBase.execute(): Server demanded authentication credentials, will try again.");
                         }
                         // let's try it again, using the credentials
                         continue;
@@ -528,7 +527,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                         String qs = url.getQuery();
 
                         // if we haven't already, let's try it again with the new path
-                        if(visited.contains(absolutePath + (null == qs ? "" : qs))) {
+                        if(visited.contains(connection.getHost() + ":" + connection.getPort() + "|" + HttpMethodBase.generateRequestLine(connection, getName(),absolutePath,qs,(http11 ? "HTTP/1.1" : "HTTP/1.0")))) {
                             throw new HttpException("Redirect going into a loop, visited \"" + absolutePath + "\" already.");
                         } else {
                             if(log.isDebugEnabled()) {
@@ -581,8 +580,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to write the request to
      */
-    protected void writeRequest(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HttpMethodBase.writeRequest(State,HttpConnection)");
+    protected void writeRequest(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.writeRequest(HttpState,HttpConnection)");
         writeRequestLine(state,conn);
         writeRequestHeaders(state,conn);
         conn.writeLine(); // close head
@@ -601,8 +600,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to write to
      */
-    protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HttpMethodBase.writeRequestLine(State,HttpConnection)");
+    protected void writeRequestLine(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.writeRequestLine(HttpState,HttpConnection)");
         String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),getQueryString(),(http11 ? "HTTP/1.1" : "HTTP/1.0"));
         conn.print(requestLine);
     }
@@ -622,10 +621,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to write to
      */
-    protected void writeRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HttpMethodBase.writeRequestHeaders(State,HttpConnection)");
+    protected void writeRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.writeRequestHeaders(HttpState,HttpConnection)");
         generateRequestHeaders(state,conn);
-        Iterator it = getRequestHeaders();
+        Iterator it = requestHeaders.values().iterator();
         while(it.hasNext()) {
             conn.print(((Header)it.next()).toExternalForm());
         }
@@ -651,7 +650,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} the headers will eventually be written to
      */
-    protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+    protected void generateRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
 
         // add default user agent
         if (!requestHeaders.containsKey("user-agent")) {
@@ -685,14 +684,10 @@ public abstract class HttpMethodBase implements HttpMethod {
         if(!requestHeaders.containsKey("authorization")) {
             Header wwwAuthenticateHeader = (Header)(responseHeaders.get("www-authenticate"));
             if(null != wwwAuthenticateHeader) {
-                String challengeResponse = null;
                 try {
-                    challengeResponse = Authenticator.challengeResponse(wwwAuthenticateHeader.getValue(),state);
+                    Authenticator.authenticate(this,state);
                 } catch(HttpException e) {
                     // ignored
-                }
-                if (challengeResponse != null) {
-                    setRequestHeader("Authorization",challengeResponse);
                 }
             }
         }
@@ -731,7 +726,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * This implementation writes nothing and returns <tt>true</tt>.
      * @return <tt>true</tt>
      */
-    protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
         return true;
     }
 
@@ -765,8 +760,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void readResponse(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HttpMethodBase.readResponse(State,HttpConnection)");
+    protected void readResponse(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readResponse(HttpState,HttpConnection)");
         readStatusLine(state,conn);
         processStatusLine(state,conn);
         readResponseHeaders(state,conn);
@@ -788,8 +783,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void readStatusLine(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HttpMethodBase.readStatusLine(State,HttpConnection)");
+    protected void readStatusLine(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readStatusLine(HttpState,HttpConnection)");
         statusCode = -1;
         statusText = null;
 
@@ -848,7 +843,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void processStatusLine(State state, HttpConnection conn) {
+    protected void processStatusLine(HttpState state, HttpConnection conn) {
     }
 
     /**
@@ -864,14 +859,14 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void readResponseHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+    protected void readResponseHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
         // "It must be possible to combine the multiple header fields into
         // one "field-name: field-value" pair, without changing the
         // semantics of the message, by appending each subsequent field-value
         // to the first, each separated by a comma."
         //   - HTTP/1.0 (4.3)
 
-        log.debug("HttpMethodBase.readResponseHeaders(State,HttpConnection)");
+        log.debug("HttpMethodBase.readResponseHeaders(HttpState,HttpConnection)");
         responseHeaders.clear();
 
         for(;;) {
@@ -911,7 +906,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * <p>
      * This implementation will handle the <tt>Set-Cookie</tt>
      * and <tt>Set-Cookie2</tt> headers, if any, adding the
-     * relevant cookies to the given {@link State}.
+     * relevant cookies to the given {@link HttpState}.
      * <p>
      * Subclasses may want to override this method to
      * specially process additional headers, and/or
@@ -924,7 +919,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void processResponseHeaders(State state, HttpConnection conn) {
+    protected void processResponseHeaders(HttpState state, HttpConnection conn) {
         // add cookies, if any
         // should we set cookies?
         Header setCookieHeader = getResponseHeader("set-cookie2");
@@ -934,10 +929,10 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         if(setCookieHeader != null) {
             try {
-                Cookie[] cookies = Cookie.parse(conn.getHost(), getPath(), conn.isSecure(), setCookieHeader);
+                Cookie[] cookies = Cookie.parse(conn.getHost(), conn.getPort(), getPath(), conn.isSecure(), setCookieHeader);
                 state.addCookies(cookies);
             } catch (Exception e) {
-                log.error("processResponseHeaders(State,HttpConnection)",e);
+                log.error("processResponseHeaders(HttpState,HttpConnection)",e);
             }
         }
     }
@@ -960,8 +955,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HttpMethodBase.readResponseBody(State,HttpConnection)");
+    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HttpMethodBase.readResponseBody(HttpState,HttpConnection)");
         responseBody = null;
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int expectedLength = 0;
@@ -1024,7 +1019,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      */
-    protected void processResponseBody(State state, HttpConnection conn) {
+    protected void processResponseBody(HttpState state, HttpConnection conn) {
     }
 
     /**
@@ -1048,10 +1043,16 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     // ---------------------------------------------- Protected Utility Methods
 
+    /**
+     * Return <tt>true</tt> if I should use the HTTP/1.1 protocol.
+     */
     protected boolean isHttp11() {
         return http11;
     }
 
+    /**
+     * Set whether or not I should use the HTTP/1.1 protocol.
+     */
     protected void setHttp11(boolean http11) {
         this.http11 = http11;
     }
@@ -1134,11 +1135,16 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     // -------------------------------------------------------------- Constants
 
+    /** <tt>org.apache.commons.httpclient.HttpMethod</tt> log. */
+    public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
+
+    /** <tt>httpclient.wire</tt> log. */
+    public static final Log wireLog = LogSource.getInstance("httpclient.wire");
+
     /**
      * User Agent header.
      */
-    public static final Header USER_AGENT =
-        new Header("User-Agent", "Jakarta HTTP Client/1.0");
+    public static final Header USER_AGENT = new Header("User-Agent", "Jakarta HTTP Client/1.0");
 
 }
 

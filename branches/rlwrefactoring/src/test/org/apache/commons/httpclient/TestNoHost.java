@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.1.2.2 2001/08/17 02:24:16 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/17 02:24:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.1.2.3 2001/08/27 15:33:00 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/27 15:33:00 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -21,7 +21,7 @@ import junit.framework.*;
  * (True unit tests, by some definitions.)
  *
  * @author Rodney Waldhoff
- * @version $Id: TestNoHost.java,v 1.1.2.2 2001/08/17 02:24:16 rwaldhoff Exp $
+ * @version $Id: TestNoHost.java,v 1.1.2.3 2001/08/27 15:33:00 rwaldhoff Exp $
  */
 public class TestNoHost extends TestCase {
 
@@ -36,7 +36,8 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestNVP.suite());
         suite.addTest(TestHeader.suite());
         suite.addTest(TestHeaderElement.suite());
-        suite.addTest(TestMD5Encoder.suite());
+        // MD5Encoder removed
+        // suite.addTest(TestMD5Encoder.suite());
         suite.addTest(TestAuthenticator.suite());
         return suite;
     }

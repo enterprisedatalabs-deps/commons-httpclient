@@ -7,7 +7,12 @@ import java.util.*;
 
 public class RedirectServlet extends MultiMethodServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        String to = request.getParameter("to");
+        String to = null;
+        if(null != request.getParameter("loop")) {
+            to = HttpUtils.getRequestURL(request).append("?").append(request.getQueryString()).toString();
+        } else {
+            to = request.getParameter("to");
+        }
         if(null == to) {
             to = "/";
         }

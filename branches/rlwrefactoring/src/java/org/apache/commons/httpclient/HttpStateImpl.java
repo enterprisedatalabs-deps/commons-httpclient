@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.4 2001/08/24 00:25:29 rwaldhoff Exp $
- * $Revision: 1.3.2.4 $
- * $Date: 2001/08/24 00:25:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpStateImpl.java,v 1.1.2.1 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -65,17 +65,20 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.util.HashMap;
-import java.util.Vector;
-import java.util.Enumeration;
 import java.util.Date;
+import java.util.ArrayList;
+import java.util.ListIterator;
+import java.util.Iterator;
+
 
 /**
  * Session state.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.3.2.4 $
+ * @author Rodney Waldhoff
+ * @version $Revision: 1.1.2.1 $
  */
-public class State {
+public class HttpStateImpl implements HttpState {
 
     // ----------------------------------------------------- Instance Variables
 
@@ -84,7 +87,7 @@ public class State {
      /**
       * Cookies.
       */
-    protected Vector cookies = new Vector();
+    protected ArrayList cookies = new ArrayList();
 
     // ------------------------------------------------------------- Properties
 
@@ -96,16 +99,16 @@ public class State {
     public void addCookie(Cookie cookie) {
         if (cookie != null) {
             // let's remove the cookie if it's already saved
-            for (Enumeration e = cookies.elements();e.hasMoreElements(); ) {
-                Cookie tmp = (Cookie) e.nextElement();
+            for (Iterator it = cookies.iterator();it.hasNext(); ) {
+                Cookie tmp = (Cookie) it.next();
                 if (cookie.getDomain().equals(tmp.getDomain()) &&
                     cookie.getName().equals(tmp.getName())) {
-                    cookies.removeElement(tmp);
+                    it.remove();
                     break;
                 }
             }
             if(!cookie.isExpired()) {
-                cookies.addElement(cookie);
+                cookies.add(cookie);
             }
         }
 
@@ -124,9 +127,35 @@ public class State {
         }
     }
 
-    // FIXME: this breaks encapsulation on the cookie vector
-    public Vector getCookies() {
-        return cookies;
+    public Cookie[] getCookies() {
+        return (Cookie[])(cookies.toArray(new Cookie[cookies.size()]));
+    }
+
+    public Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now) {
+        ArrayList list = new ArrayList(cookies.size());
+        for(int i=0,m=cookies.size();i<m;i++) {
+            Cookie c = (Cookie)(cookies.get(i));
+            if(c.matches(domain,port,path,secure,now)) {
+                list.add(c);
+            }
+        }
+        return (Cookie[])(list.toArray(new Cookie[list.size()]));
+    }
+
+    public boolean purgeExpiredCookies() {
+        return purgeExpiredCookies(new Date());
+    }
+
+    public boolean purgeExpiredCookies(Date now) {
+        boolean removed = false;
+        Iterator it = cookies.iterator();
+        while(it.hasNext()) {
+            if( ((Cookie)(it.next())).isExpired(now) ) {
+                it.remove();
+                removed = true;
+            }
+        }
+        return removed;
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.7 2001/08/16 15:04:49 rwaldhoff Exp $
- * $Revision: 1.2.2.7 $
- * $Date: 2001/08/16 15:04:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.8 2001/08/27 15:33:00 rwaldhoff Exp $
+ * $Revision: 1.2.2.8 $
+ * $Date: 2001/08/27 15:33:00 $
  *
  * ====================================================================
  *
@@ -67,7 +67,7 @@ import java.io.*;
 import java.util.*;
 import java.net.URLEncoder;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpConnection;
@@ -82,9 +82,7 @@ import org.apache.commons.httpclient.ResponseInputStream;
  */
 public class GetMethod extends HttpMethodBase {
 
-
     // -------------------------------------------------------------- Constants
-
 
     /**
      * Temporary directory.
@@ -118,27 +116,11 @@ public class GetMethod extends HttpMethodBase {
      * @param tempDir the directory in which to store temporary files
      */
     public GetMethod(String path, String tempDir) {
-        this(path);
-        useDisk = true;
+        super(path);
+        setUseDisk(true);
         setTempDir(tempDir);
         setFollowRedirects(true);
     }
-
-
-    /**
-     * Constructor.
-     * @param path the path to request
-     * @param useDisk whether or not to buffer contents to disk
-     * @param tempDir the directory in which to store temporary files
-     */
-    public GetMethod(String path, boolean useDisk, String tempDir) {
-        this(path);
-        setUseDisk(useDisk);
-        if (useDisk)
-            setTempDir(tempDir);
-        setFollowRedirects(true);
-    }
-
 
     /**
      * Constructor.
@@ -147,31 +129,12 @@ public class GetMethod extends HttpMethodBase {
      * @param tempFile the file (under tempDir) to buffer contents to
      */
     public GetMethod(String path, String tempDir, String tempFile) {
-        this(path);
-        useDisk = true;
+        super(path);
+        setUseDisk(true);
         setTempDir(tempDir);
         setTempFile(tempFile);
         setFollowRedirects(true);
     }
-
-    /**
-     * Constructor.
-     * @param path the path to request
-     * @param useDisk whether or not to buffer contents to disk
-     * @param tempDir the directory in which to store temporary files
-     * @param tempFile the file to buffer contents to
-     */
-    public GetMethod(String path, boolean useDisk, String tempDir,
-                     String tempFile) {
-        this(path);
-        setUseDisk(useDisk);
-        if (useDisk) {
-            setTempDir(tempDir);
-            setTempFile(tempFile);
-        }
-        setFollowRedirects(true);
-    }
-
 
     /**
      * Constructor.
@@ -190,9 +153,9 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * By default, the get method will buffer read data to the disk.
+     * By default, the get method will buffer read data to the memory.
      */
-    protected boolean useDisk = true;
+    protected boolean useDisk = false;
 
 
     /**
@@ -250,6 +213,7 @@ public class GetMethod extends HttpMethodBase {
     public void setTempDir(String tempDir) {
         checkNotUsed();
         this.tempDir = tempDir;
+        setUseDisk(true);
     }
 
 
@@ -384,13 +348,14 @@ public class GetMethod extends HttpMethodBase {
      * Overrides method in {@link HttpMethodBase} to
      * write data to the appropriate buffer.
      */
-    protected void readResponseBody(State state, HttpConnection conn) throws IOException {
-        log.debug("GetMethod.readResponseBody(State,HttpConnection)");
+    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException {
+        log.debug("GetMethod.readResponseBody(HttpState,HttpConnection)");
         OutputStream out = null;
         if (useDisk) {
             if (fileData == null) {
                 // Create a temporary file on the HD
                 File dir = new File(tempDir);
+                dir.deleteOnExit();
                 dir.mkdirs();
                 String tempFileName = null;
                 if (tempFile == null) {
@@ -406,7 +371,7 @@ public class GetMethod extends HttpMethodBase {
                     tempFileName = tempFile;
                 }
                 fileData = new File(tempDir, tempFileName);
-                fileData.deleteOnExit(); // ??? any complaints about this?
+                fileData.deleteOnExit();
             }
             out = new FileOutputStream(fileData);
         } else {

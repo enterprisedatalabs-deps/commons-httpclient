@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.8 2001/08/24 00:25:29 rwaldhoff Exp $
- * $Revision: 1.3.2.8 $
- * $Date: 2001/08/24 00:25:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.9 2001/08/27 15:33:01 rwaldhoff Exp $
+ * $Revision: 1.3.2.9 $
+ * $Date: 2001/08/27 15:33:01 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -14,7 +14,7 @@ package org.apache.commons.httpclient.methods;
 
 import java.io.*;
 import java.util.*;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
@@ -61,24 +61,11 @@ public class PostMethod extends GetMethod {
     /**
      * Constructor.
      * @param path the path to request
-     * @param useDisk whether or not to buffer temporary data to disk
-     * @param tempDir directory to store temp files in
-     */
-    public PostMethod(String path, boolean useDisk, String tempDir) {
-        super(path, useDisk, tempDir);
-    }
-
-
-    /**
-     * Constructor.
-     * @param path the path to request
-     * @param useDisk whether or not to buffer temporary data to disk
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
      */
-    public PostMethod(String path, boolean useDisk, String tempDir,
-                      String tempFile) {
-        super(path, useDisk, tempDir, tempFile);
+    public PostMethod(String path, String tempDir, String tempFile) {
+        super(path, tempDir, tempFile);
     }
 
     // ----------------------------------------------------- HttpMethod Methods
@@ -194,7 +181,7 @@ public class PostMethod extends GetMethod {
      * to also add <tt>Content-Type</tt> header
      * when appropriate.
      */
-    protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+    protected void generateRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
         super.generateRequestHeaders(state,conn);
         if(!parameters.isEmpty()) {
             setRequestHeader("Content-Type","application/x-www-form-urlencoded");
@@ -206,8 +193,8 @@ public class PostMethod extends GetMethod {
      * to write request parameters as the
      * request body.
      */
-    protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("PostMethod.writeRequestBody(State,HttpConnection)");
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("PostMethod.writeRequestBody(HttpState,HttpConnection)");
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
         }

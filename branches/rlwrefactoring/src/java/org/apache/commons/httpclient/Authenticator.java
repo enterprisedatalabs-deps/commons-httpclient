@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.3 2001/08/20 17:13:17 rwaldhoff Exp $
- * $Revision: 1.6.2.3 $
- * $Date: 2001/08/20 17:13:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.4 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.6.2.4 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -68,33 +68,33 @@ import java.util.NoSuchElementException;
 import org.apache.commons.httpclient.log.*;
 
 /**
- * Authorization helper.
+ * Utility methods for HTTP authorization and authentication.
  * <p>
  * This class provides utility methods for generating
  * responses to HTTP authentication challenges.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Id: Authenticator.java,v 1.6.2.3 2001/08/20 17:13:17 rwaldhoff Exp $
+ * @author Rodney Waldhoff
+ * @version $Revision: 1.6.2.4 $ $Date: 2001/08/27 15:32:59 $
  */
 public class Authenticator {
 
     /**
-     * Generate a response (suitable for use in an <tt>Authorization</tt>
-     * header) for the given <i>challenge</i> and <i>state</i>.
+     * Add requisite authentication credentials to the given
+     * {@link HttpMethod}, if possible.
      *
-     * @param challenge the authentication challenge
-     *                  (e.g., the <tt>WWW-Authenticate</tt> header value)
-     * @param state a {@link State} object providing {@link Credentials}
-     *
-     * @return an <tt>Authorization</tt> value
+     * @param method a {@link HttpMethod} which requires authentication
+     * @param state a {@link HttpState} object providing {@link Credentials}
      *
      * @throws HttpException when a parsing or other error occurs
      * @throws UnsupportedOperationException when the given challenge type is not supported
      */
-    public static String challengeResponse(String challenge, State state) throws HttpException {
-        log.debug("Authenticator.challengeResponse(String, State)");
-
-        if(null == challenge) { return null; }
+    public static boolean authenticate(HttpMethod method, HttpState state) throws HttpException {
+        log.debug("Authenticator.authenticate(HttpMethod, HttpState)");
+        Header challengeHeader = method.getResponseHeader("WWW-Authenticate");
+        if(null == challengeHeader) { return false; }
+        String challenge = challengeHeader.getValue();
+        if(null == challenge) { return false; }
 
         int space = challenge.indexOf(' ');
         if(space < 0) {
@@ -115,10 +115,18 @@ public class Authenticator {
             }
             String realmstr = challenge.substring(space+1,challenge.length());
             realmstr.trim();
+            if(realmstr.length()<"realm=\"\"".length()) {
+                throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
+            }
             String realm = realmstr.substring("realm=\"".length(),realmstr.length()-1);
             log.debug("Parsed realm \"" + realm + "\" from challenge \"" + challenge + "\".");
-
-            return basic(realm,state);
+            Header header = Authenticator.basic(realm,state);
+            if(null != header) {
+                method.addRequestHeader(header);
+                return true;
+            } else {
+                return false;
+            }
         } else if ("digest".equalsIgnoreCase(authScheme)) {
             throw new UnsupportedOperationException("Digest authentication is not supported.");
         } else {
@@ -127,33 +135,46 @@ public class Authenticator {
     }
 
     /**
-     * Generate a basic response (suitable for use in
-     * an <tt>Authorization</tt> header) for the given
-     * <i>realm</i> and <i>state</i>.
+     * Create a Basic <tt>Authorization</tt> header for the given
+     * <i>realm</i> and <i>state</i> to the given <i>method</i>.
      *
+     * @param method the {@link HttpMethod} to authenticate to
      * @param realm the basic realm to authenticate to
-     * @param state a {@link State} object providing {@link Credentials}
+     * @param state a {@link HttpState} object providing {@link Credentials}
      *
      * @return a basic <tt>Authorization</tt> value
      *
      * @throws HttpException when no matching credentials are available
      */
-    public static String basic(String realm, State state) throws HttpException {
-        log.debug("Authenticator.basic(String,State)");
-        Credentials cred = state.getCredentials(realm);
+    public static Header basic(String realm, HttpState state) throws HttpException {
+        log.debug("Authenticator.basic(String,HttpState)");
+        UsernamePasswordCredentials cred = null;
+        try {
+            cred = (UsernamePasswordCredentials)(state.getCredentials(realm));
+        } catch(ClassCastException e) {
+            throw new HttpException("UsernamePasswordCredentials required for Basic authentication.");
+        }
         if(null == cred) {
             if(log.isInfoEnabled()) {
                 log.info("No credentials found for realm \"" + realm + "\", attempting to use default credentials.");
             }
-            cred = state.getDefaultCredentials();
-            if(null == cred) {
-                throw new HttpException(HttpException.NO_CREDENTIALS_GIVEN);
+            try {
+                cred = (UsernamePasswordCredentials)(state.getCredentials(null));
+            } catch(ClassCastException e) {
+                throw new HttpException("UsernamePasswordCredentials required for Basic authentication.");
             }
         }
+        if(null == cred) {
+            throw new HttpException("No credentials available for the Basic authentication realm \"" + realm + "\"/");
+        } else {
+            return new Header("Authorization",Authenticator.basic(cred));
+        }
+    }
+
+    public static String basic(UsernamePasswordCredentials cred) throws HttpException {
         String authString = cred.getUserName() + ":" + cred.getPassword();
         return "Basic " + new String(base64.encode(authString.getBytes()));
     }
-
 
     // -------------------------------------------------------- Class Variables
 

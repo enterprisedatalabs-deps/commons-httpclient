@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.2 2001/08/20 17:21:20 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/20 17:21:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.3 2001/08/27 15:33:00 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/27 15:33:00 $
  *
  * ====================================================================
  *
@@ -73,7 +73,7 @@ import java.util.Date;
  *
  * @author BC Holmes
  * @author Rod Waldhoff
- * @version $Revision: 1.1.2.2 $
+ * @version $Revision: 1.1.2.3 $
  */
 public class TestCookie extends TestCase {
 
@@ -194,7 +194,8 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assert("Comment",null == parsed[0].getComment());
         assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        //assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assert("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assert("Secure",!parsed[0].getSecure());
@@ -209,7 +210,8 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assert("Comment",null == parsed[0].getComment());
         assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        //assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assert("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assert("Secure",!parsed[0].getSecure());
@@ -224,7 +226,8 @@ public class TestCookie extends TestCase {
         assert("Value",null == parsed[0].getValue());
         assert("Comment",null == parsed[0].getComment());
         assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        //assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assert("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assert("Secure",!parsed[0].getSecure());

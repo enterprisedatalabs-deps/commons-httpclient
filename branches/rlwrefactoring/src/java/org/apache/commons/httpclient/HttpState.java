@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/StreamInterceptor.java,v 1.2 2001/08/08 17:39:15 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/08/08 17:39:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.1.2.1 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -63,42 +63,77 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Vector;
+import java.util.Enumeration;
+import java.util.Date;
+
 /**
- * The stream interceptor.
+ * A container for HTTP attributes that may persist from request
+ * to request, such as {@link Cookie}s and authentication
+ * {@link Credentials}.
  *
- * @author Remy Maucherat
+ * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author Rodney Waldhoff
+ * @version $Revision: 1.1.2.1 $ $Date: 2001/08/27 15:32:59 $
  */
-
-public interface StreamInterceptor {
-
-
-    // --------------------------------------------------------- Public Methods
-
+public interface HttpState {
 
     /**
-     * Notification for bytes sent.
-     *
-     * @param b Array containing the bytes which are about to be written; this
-     * parameter can be null when writing a single byte
-     * @param data If b is not null, contains the offset from which the bytes
-     * will be read in the array; otherwise, if a single byte is written,
-     * data will have the byte's value
-     * @param count Number of bytes written, or 1 if a single byte is written
+     * Add a cookie.
+     * If the cookie has already expired, deletes the
+     * corresponding existing cookie, if any.
+     * @param cookie the {@link Cookie} to add
      */
-    public void bytesWrite(byte[] b, int data, int count);
-
+    public void addCookie(Cookie cookie);
 
     /**
-     * Notification for bytes read, which can be used for filtering.
-     *
-     * @param b Array containing the bytes which are were read; this
-     * parameter can be null when a single byte was read
-     * @param data If b is not null, contains the offset from which the bytes
-     * will be read in the array; otherwise, if a single byte is read,
-     * data will have the byte's value
-     * @param count Number of bytes read, or 1 if a single byte was read
+     * Add a number of cookies
+     * If the cookie has already expired, deletes the
+     * corresponding existing cookie, if any.
+     * @param cookie the {@link Cookie} to add
      */
-    public void bytesRead(byte[] b, int data, int count);
+    public void addCookies(Cookie[] cookies);
 
+    /**
+     * Return my {@link Cookie}s.
+     * By contract, callers must not modify the returned
+     * {@link Cookie}s, as they may be shared with the
+     * {@link HttpState}.
+     */
+    public Cookie[] getCookies();
+
+    /**
+     * Return my {@link Cookie}s that match the given parameters.
+     * By contract, callers must not modify the returned
+     * {@link Cookie}s, as they may be shared with the
+     * {@link HttpState}.
+     */
+    public Cookie[] getCookies(String host, int port, String path, boolean secure, Date now);
+
+    /**
+     * Remove all {@link Cookie}s that have
+     * expired according to the current system date.
+     * @return <tt>true</tt> if any {@link Cookie}s where actually purged
+     */
+    public boolean purgeExpiredCookies();
+
+    /**
+     * Remove all {@link Cookie}s that have
+     * expired according to the given {@link Date}.
+    * @return <tt>true</tt> if any {@link Cookie}s where actually purged
+     */
+    public boolean purgeExpiredCookies(Date now);
+
+    /**
+     * Set the {@link Credentials} for the given authentication realm.
+     */
+    public void setCredentials(String realm, Credentials credentials);
+
+    /**
+     * Get the {@link Credentials} for the given authentication realm.
+     */
+    public Credentials getCredentials(String realm);
 
 }

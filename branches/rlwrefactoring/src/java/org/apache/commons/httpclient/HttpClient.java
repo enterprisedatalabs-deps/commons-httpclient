@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.8 2001/08/23 21:45:33 rwaldhoff Exp $
- * $Revision: 1.31.2.8 $
- * $Date: 2001/08/23 21:45:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.9 2001/08/27 15:32:59 rwaldhoff Exp $
+ * $Revision: 1.31.2.9 $
+ * $Date: 2001/08/27 15:32:59 $
  *
  * ====================================================================
  *
@@ -27,7 +27,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.31.2.8 $
+ * @version $Revision: 1.31.2.9 $
  */
 public class HttpClient {
 
@@ -55,7 +55,7 @@ public class HttpClient {
     /**
      * Session state.
      */
-    protected State state;
+    protected HttpState state;
 
     // ------------------------------------------------------------- Properties
 
@@ -78,9 +78,9 @@ public class HttpClient {
     /**
      * Get my state.
      */
-    public State getState() {
+    public HttpState getState() {
         if(null == state) {
-            state = new State();
+            state = new HttpStateImpl();
         }
         return state;
     }
@@ -88,7 +88,7 @@ public class HttpClient {
     /**
      * Set my state.
      */
-    public void setState(State state) {
+    public void setHttpState(HttpState state) {
         this.state = state;
     }
 
@@ -110,9 +110,9 @@ public class HttpClient {
             log.debug("HttpClient.startSession(String,int,boolean): Host:" + host + " Port:" + port + " HTTPS:" + https);
         }
         if(null == state) {
-            state = new State();
+            state = new HttpStateImpl();
         }
-        connection = new HttpConnection(host,port,https);
+        connection = new HttpConnectionImpl(host,port,https);
     }
 
     /**
@@ -131,10 +131,10 @@ public class HttpClient {
                   host + " Port:" + port + " Credentials:" + creds +
                   " HTTPS:" + https);
         if(null == state) {
-            state = new State();
+            state = new HttpStateImpl();
         }
-        state.setDefaultCredentials(creds);
-        connection = new HttpConnection(host,port,https);
+        state.setCredentials(null,creds);
+        connection = new HttpConnectionImpl(host,port,https);
     }
 
 
@@ -170,9 +170,9 @@ public class HttpClient {
      */
     public void startSession(URL url, Credentials creds) {
         if(null == state) {
-            state = new State();
+            state = new HttpStateImpl();
         }
-        state.setDefaultCredentials(creds);
+        state.setCredentials(null,creds);
         startSession(url);
     }
 
@@ -183,9 +183,9 @@ public class HttpClient {
     public void startSession(String host, int port,
                              String proxyhost, int proxyport) {
         if(null == state) {
-            state = new State();
+            state = new HttpStateImpl();
         }
-        connection = new HttpConnection(proxyhost,proxyport,host,port,false);
+        connection = new HttpConnectionImpl(proxyhost,proxyport,host,port,false);
     }
 
     /**
