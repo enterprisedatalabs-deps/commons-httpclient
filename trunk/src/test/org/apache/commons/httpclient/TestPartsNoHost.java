@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.1 2002/10/29 06:40:15 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/10/29 06:40:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.2 2002/11/05 17:50:22 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/11/05 17:50:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.1 $ $Date: 2002/10/29 06:40:15 $
+ * @version $Revision: 1.2 $ $Date: 2002/11/05 17:50:22 $
  */
 public class TestPartsNoHost extends TestCase {
 
@@ -96,7 +96,7 @@ public class TestPartsNoHost extends TestCase {
     // ------------------------------------------------------- TestCase Methods
 
     public static Test suite() {
-        return new TestSuite(TestMethodsNoHost.class);
+        return new TestSuite(TestPartsNoHost.class);
     }
 
     // ----------------------------------------------------------------- Tests
@@ -145,7 +145,8 @@ public class TestPartsNoHost extends TestCase {
 
     public void testFilePartNoBuffer() throws Exception {
         File file = createTempTestFile();
-        FilePart part = new FilePart(NAME, file);
+        FilePart part = new FilePart(NAME,
+                new FileInputStream(file), file.getName(), file.length());
         part.setBufferData(false);
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         part.send(stream);
@@ -163,6 +164,7 @@ public class TestPartsNoHost extends TestCase {
         part.send(stream);
         String resp1 = stream.toString();
         stream = new ByteArrayOutputStream();
+        part.send(stream);
         String resp2 = stream.toString();
         assertEquals(resp1, resp2);
     }

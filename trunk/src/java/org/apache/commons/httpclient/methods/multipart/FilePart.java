@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.3 2002/10/29 06:40:15 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/10/29 06:40:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.4 2002/11/05 17:50:22 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/11/05 17:50:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,6 +70,8 @@ import java.io.OutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.security.InvalidParameterException;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 
 /**
@@ -89,6 +91,9 @@ import java.security.InvalidParameterException;
  *
  */
 public class FilePart extends Part {
+
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(FilePart.class);
 
     //TODO: make this configurable
     static int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
@@ -164,13 +169,16 @@ public class FilePart extends Part {
         // We need to cast fileLength to an int to call mark(int) on the
         // input stream, so we must ensure that the file length will fit
         // into an int before trying to use mark and reset.
-        this.markSupported = fileInputStream.markSupported() &&
-            fileLength <= Integer.MAX_VALUE;
-        this.bufferData = !markSupported;
+        if (fileInputStream != null) {
+            this.markSupported = fileInputStream.markSupported() &&
+                fileLength <= Integer.MAX_VALUE;
+            this.bufferData = !markSupported;
+        }
     }
         
     protected void sendHeader(OutputStream out) 
     throws IOException {
+        log.trace("enter sendHeader(OutputStream out)");
         super.sendHeader(out);
         sendFilename(out);
         sendContentType(out);
@@ -178,6 +186,7 @@ public class FilePart extends Part {
     
     protected void sendFilename(OutputStream out) 
     throws IOException {
+        log.trace("enter sendFilename(OutputStream out)");
         String filename = "; filename=\"" + fileName + "\"";
         out.write(filename.getBytes());
     }
@@ -185,6 +194,7 @@ public class FilePart extends Part {
     
     protected void sendContentType(OutputStream out) 
     throws IOException {
+        log.trace("enter sendContentType(OutputStream out)");
         out.write(CRLF_bytes);
         out.write("Content-Type: application/octet-stream".getBytes());
     }    
@@ -195,6 +205,7 @@ public class FilePart extends Part {
     
     protected void sendData(OutputStream out) 
     throws IOException {
+        log.trace("enter sendData(OutputStream out)");
         
         byte[] buff;
         
@@ -203,6 +214,7 @@ public class FilePart extends Part {
             // this file contains no data, so there is nothing to send.
             // we don't want to create a zero length buffer as this will
             // cause an infinite loop when reading.
+            log.debug("No data to send.");
             return;
             
         } else if (lengthOfData() > MAX_BUFF_SIZE) {
@@ -217,6 +229,7 @@ public class FilePart extends Part {
         }
         if (file != null) {
             is = new FileInputStream(file);
+            dataBuf = null;
         }
         if (dataBuf != null) {
             // Send the buffered data from a previous send.
@@ -240,6 +253,9 @@ public class FilePart extends Part {
                 fileStream.reset();
             }
         }
+        if (file != null) {
+            is.close();
+        }
     }
     
     protected long lengthOfData() 
@@ -258,6 +274,7 @@ public class FilePart extends Part {
      * @see #getBufferData()
      */
     public void setBufferData(boolean bufferData) {
+        log.trace("enter setBufferData(boolean bufferData)");
         this.bufferData = bufferData;
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.2 2002/10/11 05:16:32 sullis Exp $
- * $Revision: 1.2 $
- * $Date: 2002/10/11 05:16:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.3 2002/11/05 17:50:22 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/11/05 17:50:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,16 +71,22 @@ import java.io.IOException;
 import java.io.FileNotFoundException;
 import org.apache.commons.httpclient.*;
 import org.apache.commons.httpclient.methods.multipart.*;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * POST Method for Multipart encoded forms.
  *
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  *
  * @since 2.0
  */
 public class MultipartPostMethod extends GetMethod {
+
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(MultipartPostMethod.class);
 
     private List parameters = new ArrayList();
 
@@ -131,12 +137,14 @@ public class MultipartPostMethod extends GetMethod {
      * Clear my request body.
      */
     public void recycle() {
+        log.trace("enter recycle()");
         super.recycle();
         parameters.clear();
     }
 
 
     public void addParameter(String parameterName, String parameterValue) {
+        log.trace("enter addParameter(String parameterName, String parameterValue)");
         Part param = new StringPart(parameterName, parameterValue);
         parameters.add(param);
     }
@@ -144,6 +152,7 @@ public class MultipartPostMethod extends GetMethod {
 
     public void addParameter(String parameterName, File parameterFile) 
     throws FileNotFoundException {
+        log.trace("enter addParameter(String parameterName, File parameterFile)");
         Part param = new FilePart(parameterName, parameterFile);
         parameters.add(param);
     }
@@ -152,11 +161,13 @@ public class MultipartPostMethod extends GetMethod {
      * Adds another part to this post.
      */
     public void addPart( Part part ) {
+        log.trace("enter addPart(Part part)");
         parameters.add(part);
     }
 
     protected void addRequestHeaders(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
+        log.trace("enter addRequestHeaders(HttpState state, HttpConnection conn)");
         super.addRequestHeaders(state,conn);
         
         if (! parameters.isEmpty()) 
@@ -173,6 +184,7 @@ public class MultipartPostMethod extends GetMethod {
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
+        log.trace("enter writeRequestBody(HttpState state, HttpConnection conn)");
         OutputStream out = conn.getRequestOutputStream();
         
         for (Iterator it = parameters.iterator(); it.hasNext();) {
@@ -181,9 +193,9 @@ public class MultipartPostMethod extends GetMethod {
         }
         
         Part.sendLastBoundary(out);
+
+        out.flush();
         
-        out.close();
-            
         return true;
     }
 
@@ -196,6 +208,7 @@ public class MultipartPostMethod extends GetMethod {
      * until I am {@link #recycle recycled}.
      */
     protected int getRequestContentLength() {
+        log.trace("enter getRequestContentLength()");
         long length = 0;
         
         try {

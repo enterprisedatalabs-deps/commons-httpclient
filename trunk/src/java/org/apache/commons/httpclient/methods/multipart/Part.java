@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.2 2002/10/13 18:57:10 sullis Exp $
- * $Revision: 1.2 $
- * $Date: 2002/10/13 18:57:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.3 2002/11/05 17:50:22 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/11/05 17:50:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,16 +65,22 @@ package org.apache.commons.httpclient.methods.multipart;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * Abstract class for one Part of a multipart post object.
  *
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  *
  * @since 2.0
  */
 public abstract class Part {
+
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(Part.class);
 
     static String boundary = "----------------314159265358979323846";
     static byte[] boundary_bytes = boundary.getBytes();
@@ -89,6 +95,7 @@ public abstract class Part {
     
     public static void sendLastBoundary(OutputStream out)
     throws IOException {
+        log.trace("enter sendLastBoundary(OutputStream out)");
         out.write(extra_bytes);
         out.write(boundary_bytes);
         out.write(extra_bytes);
@@ -97,6 +104,7 @@ public abstract class Part {
     
     public static int lengthOfLastBoundary()
     throws IOException {
+        log.trace("enter lengthOfLastBoundary()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         
         sendLastBoundary(out);
@@ -108,6 +116,7 @@ public abstract class Part {
     
     protected void sendStart(OutputStream out) 
     throws IOException {
+        log.trace("enter sendStart(OutputStream out)");
         out.write(extra_bytes);
         out.write(boundary_bytes);
         out.write(CRLF_bytes);
@@ -115,6 +124,7 @@ public abstract class Part {
     
     protected int lengthOfStart()
     throws IOException {
+        log.trace("enter lengthOfStart()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendStart(out);
         return(out.size());
@@ -122,6 +132,7 @@ public abstract class Part {
     
     protected void sendHeader(OutputStream out) 
     throws IOException {
+        log.trace("enter sendHeader(OutputStream out)");
         String content_dispos = "Content-Disposition: form-data; name=\"" 
             + getName() + "\"";
     
@@ -130,6 +141,7 @@ public abstract class Part {
     
     protected int lengthOfHeader()
     throws IOException {
+        log.trace("enter lengthOfHeader()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendHeader(out);
         return(out.size());
@@ -138,12 +150,14 @@ public abstract class Part {
     
     protected void sendEndOfHeader(OutputStream out) 
     throws IOException {
+        log.trace("enter sendEndOfHeader(OutputStream out)");
         out.write(CRLF_bytes);
         out.write(CRLF_bytes);
     }
     
     protected int lengthOfEndOfHeader()
     throws IOException {
+        log.trace("enter lengthOfEndOfHeader()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendEndOfHeader(out);
         return out.size();
@@ -156,11 +170,13 @@ public abstract class Part {
     
     protected void sendEnd(OutputStream out) 
     throws IOException {
+        log.trace("enter sendEnd(OutputStream out)");
         out.write(CRLF_bytes);
     }
     
     protected int lengthOfEnd()
     throws IOException {
+        log.trace("enter lengthOfEnd()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendEnd(out);
         return out.size();
@@ -172,6 +188,7 @@ public abstract class Part {
      */
 
     final public void send(OutputStream out) throws IOException {
+        log.trace("enter send(OutputStream out)");
         sendStart(out);
         sendHeader(out);
         sendEndOfHeader(out);
@@ -180,6 +197,7 @@ public abstract class Part {
     }
     
     final public long length() throws IOException {
+        log.trace("enter length()");
         return lengthOfStart() + 
                lengthOfHeader() + 
                lengthOfEndOfHeader() +
