@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.13 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.14 2004/02/26 20:25:55 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/02/26 20:25:55 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -41,7 +41,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.13 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.14 2004/02/26 20:25:55 olegk Exp $
  */
 public class TestResponseHeaders extends TestNoHostBase {
 
@@ -187,6 +187,34 @@ public class TestResponseHeaders extends TestNoHostBase {
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
+    }
+
+    public void testInvalidContentLength1() throws Exception {
+        // test with connection header
+        String headers = "HTTP/1.1 200 OK\r\n"
+            + "Content-Length: 5\r\n"
+            + "Content-Length: stuff\r\n"
+            + "\r\n";
+
+        // test with connection header
+        conn.addResponse(headers, "12345");
+        GetMethod method = new GetMethod("/");
+        client.executeMethod(method);
+        assertEquals(5, method.getResponseContentLength()); 
+    }
+
+    public void testInvalidContentLength2() throws Exception {
+        // test with connection header
+        String headers = "HTTP/1.1 200 OK\r\n"
+            + "Content-Length: stuff\r\n"
+            + "Content-Length: 5\r\n"
+            + "\r\n";
+
+        // test with connection header
+        conn.addResponse(headers, "12345");
+        GetMethod method = new GetMethod("/");
+        client.executeMethod(method);
+        assertEquals(5, method.getResponseContentLength()); 
     }
 
     public void testProxyNoContentLength() throws Exception {
