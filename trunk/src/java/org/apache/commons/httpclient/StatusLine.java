@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.2 2002/09/05 04:48:43 sullis Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/05 04:48:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.3 2002/10/18 09:18:21 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/10/18 09:18:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import org.apache.commons.logging.Log;
  *
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: StatusLine.java,v 1.2 2002/09/05 04:48:43 sullis Exp $
+ * @version $Id: StatusLine.java,v 1.3 2002/10/18 09:18:21 oglueck Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -152,7 +152,7 @@ public class StatusLine {
         //handle the Reason-Phrase
         try {
             if (to < length) {
-                if (statusLine.endsWith("\n\r")) {
+                if (statusLine.endsWith("\r\n")) {
                     this.reasonPhrase = statusLine.substring(to+1, length-2);
                 } else {
                     this.reasonPhrase = statusLine.substring(to+1);

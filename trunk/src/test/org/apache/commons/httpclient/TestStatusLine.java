@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.1 2002/09/05 00:21:57 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/05 00:21:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.2 2002/10/18 09:18:21 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/18 09:18:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestStatusLine.java,v 1.1 2002/09/05 00:21:57 jsdever Exp $
+ * @version $Id: TestStatusLine.java,v 1.2 2002/10/18 09:18:21 oglueck Exp $
  */
 public class TestStatusLine extends TestCase {
 
@@ -114,7 +114,7 @@ public class TestStatusLine extends TestCase {
         assertEquals("Non Trouvé", statusLine.getReasonPhrase());
 
         //its ok to end with a \n\r
-        statusLine = new StatusLine("HTTP/1.1 404 Not Found\n\r");
+        statusLine = new StatusLine("HTTP/1.1 404 Not Found\r\n");
         assertEquals("Not Found", statusLine.getReasonPhrase());
 
         //this is valid according to the Status-Line BNF
