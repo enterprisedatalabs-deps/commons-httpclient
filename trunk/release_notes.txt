@@ -1,4 +1,7 @@
 Changes since Beta 1:
+ 
+ * 32765 - Fixed NullPointerException in HostConfiguration.setHost(Sting)
+           Contributed by Stuart Herring <apache -at- stuartherring.com>
 
  * 32742 - Fixed the problem with SO_TIMEOUT parameter having no effect
            on the method level.
