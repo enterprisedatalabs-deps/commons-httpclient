@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.47 2002/08/14 01:41:58 jsdever Exp $
- * $Revision: 1.47 $
- * $Date: 2002/08/14 01:41:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.48 2002/09/01 02:22:44 dion Exp $
+ * $Revision: 1.48 $
+ * $Date: 2002/09/01 02:22:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.47 $ $Date: 2002/08/14 01:41:58 $
+ * @version $Revision: 1.48 $ $Date: 2002/09/01 02:22:44 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1010,7 +1010,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         
         if (isIpAddress(host)) {
             log.debug("Adding empty Host request header: host is an ipaddress");
-            setRequestHeader("Host", null);
+            setRequestHeader("Host", "");
             return;
         }
 
