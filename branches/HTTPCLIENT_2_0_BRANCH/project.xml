@@ -106,7 +106,7 @@
     <developer>
       <name>Michael Becke</name>
       <id>mbecke</id>
-      <email>mbecke@apache.org</email>
+      <email>mbecke -at- apache.org</email>
       <organization></organization>
       <roles>
         <role>Release Prime</role>
@@ -116,7 +116,7 @@
     <developer>
       <name>Jeff Dever</name>
       <id>jsdever</id>
-      <email>jsdever@apache.org</email>
+      <email>jsdever -at- apache.org</email>
       <organization>Vault Technologies</organization>
       <roles>
         <role>List Moderator</role>
@@ -132,9 +132,9 @@
       </roles>
     </developer>
     <developer>
-      <name>Ortwin Glück</name>
+      <name>Ortwin Glueck</name>
       <id>oglueck</id>
-      <email>oglueck@apache.org</email>
+      <email>oglueck -at -apache.org</email>
       <organization>Nose Applied Intelligence AG</organization>
       <roles>
         <role>Java Developer</role>
@@ -143,7 +143,7 @@
     <developer>
       <name>Sung-Gu</name>
       <id>jericho</id>
-      <email>jericho@apache.org</email>
+      <email>jericho -at- apache.org</email>
       <organization/>
       <roles>
         <role>Java Developer</role>
@@ -152,7 +152,7 @@
     <developer>
       <name>Oleg Kalnichevski</name>
       <id>olegk</id>
-      <email>olegk@apache.org</email>
+      <email>olegk -at- apache.org</email>
       <roles>
         <role>Java Developer</role>
       </roles>
@@ -160,7 +160,7 @@
     <developer>
       <name>Sean C. Sullivan</name>
       <id>sullis</id>
-      <email>sullis@apache.org</email>
+      <email>sullis -at- apache.org</email>
       <organization>Independent consultant</organization>
       <roles>
         <role>Java Developer</role>
@@ -169,7 +169,7 @@
     <developer>
       <name>Adrian Sutton</name>
       <id>adrian</id>
-      <email>adrian.sutton@ephox.com</email>
+      <email>adrian.sutton -at- ephox.com</email>
       <organization>Intencha</organization>
       <roles>
         <role>Java Developer</role>
@@ -178,7 +178,7 @@
     <developer>
       <name>Rodney Waldhoff</name>
       <id>rwaldhoff</id>
-      <email>rwaldhoff@apache</email>
+      <email>rwaldhoff -at- apache</email>
       <organization>Britannica</organization>
       <roles>
         <role>Java Developer</role>
@@ -189,11 +189,15 @@
   <contributors>
     <contributor>
       <name>Armando Anton</name>
-      <email>armando.anton@newknow.com</email>
+      <email>armando.anton -at- newknow.com</email>
     </contributor>
     <contributor>
       <name>Ola Berg</name>
       <email></email>
+    </contributor>
+    <contributor>
+      <name>Sam Berlin</name>
+      <email>sberlin -at- limepeer.com</email>
     </contributor>
     <contributor>
       <name>Mike Bowler</name>
@@ -201,27 +205,39 @@
     </contributor>
     <contributor>
       <name>Eric Johnson</name>
-      <email>eric@tibco.com</email>
+      <email>eric -at- tibco.com</email>
+    </contributor>
+    <contributor>
+      <name>Christian Kohlschuetter</name>
+      <email>ck -at- rrzn.uni-hannover.de</email>
     </contributor>
     <contributor>
       <name>Ryan Lubke</name>
-      <email>Ryan.Lubke@Sun.COM</email>
+      <email>Ryan.Lubke -at- Sun.COM</email>
     </contributor>
     <contributor>
       <name>Sam Maloney</name>
-      <email>sam.maloney@filogix.com</email>
+      <email>sam.maloney -at- filogix.com</email>
     </contributor>
     <contributor>
       <name>Rob Di Marco</name>
-      <email>rdimarco@hmsonline.com</email>
+      <email>rdimarco -at- hmsonline.com</email>
     </contributor>
     <contributor>
       <name>Juergen Pill</name>
-      <email>Juergen.Pill@softwareag.com</email>
+      <email>Juergen.Pill -at- softwareag.com</email>
+    </contributor>
+    <contributor>
+      <name>Mohammad Rezaei</name>
+      <email>mohammad.rezaei -at- gs.com</email>
+    </contributor>
+    <contributor>
+      <name>Roland Weber</name>
+      <email>ROLWEBER -at- de.ibm.com</email>
     </contributor>
     <contributor>
       <name>Laura Werner</name>
-      <email>laura@lwerner.org</email>
+      <email>laura -at- lwerner.org</email>
     </contributor>
   </contributors>
 
