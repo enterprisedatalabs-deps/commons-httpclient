@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.20 2002/07/22 15:50:02 dion Exp $
- * $Revision: 1.20 $
- * $Date: 2002/07/22 15:50:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.21 2002/07/23 19:02:05 jsdever Exp $
+ * $Revision: 1.21 $
+ * $Date: 2002/07/23 19:02:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -93,7 +93,7 @@ import java.util.Hashtable;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.20 $ $Date: 2002/07/22 15:50:02 $
+ * @version $Revision: 1.21 $ $Date: 2002/07/23 19:02:05 $
  */
 class Authenticator {
 
@@ -217,26 +217,24 @@ class Authenticator {
             preemptive_str = PREEMPTIVE_DEFAULT;
         }
         boolean preemptive = ("true".equals(preemptive_str));
-        log.debug("Using preemptive authorization: " + preemptive);
 
-
-        //set the header preemptively if necessisary
+        //if there is no challenge, attempt to use preemptive authorization
         if (challengeHeader == null){
             if (preemptive){ 
-                Header requestHeader = Authenticator.basic(null, state, respHeader);
-                if(requestHeader != null) {  // default credentials exist, add the header
-                    log.debug("Preemptively sending default basic credentials");
+                log.debug("Preemptively sending default basic credentials");
+                try{
+                    Header requestHeader = Authenticator.basic(null, state, respHeader);
                     method.addRequestHeader(requestHeader);
                     return true;
-                } else {  // no default credentials, don't add the header
+                } catch (HttpException httpe) {
                     log.debug("No default credentials to preemptively send");
                     return false;
-                } 
-            } else {
+                }
+            } else { //no challenge and no default creds so do nothing
                 return false;
             }
         }
-        log.debug("challenge header is: " + challengeHeader);
+        log.debug("Attempting to authenticate challenge: " + challengeHeader);
 
 
         // Get the challenge from the header
