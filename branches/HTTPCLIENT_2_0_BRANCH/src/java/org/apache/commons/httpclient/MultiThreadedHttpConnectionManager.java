@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17 2003/06/27 03:20:32 mbecke Exp $
- * $Revision: 1.17 $
- * $Date: 2003/06/27 03:20:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.1 2003/07/23 01:47:20 mbecke Exp $
+ * $Revision: 1.17.2.1 $
+ * $Date: 2003/07/23 01:47:20 $
  *
  * ====================================================================
  *
@@ -427,6 +427,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             if ((hostPool.numConnections < getMaxConnectionsPerHost()) 
                 && (numConnections < getMaxTotalConnections())) {
 
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Allocating new connection for hostConfig: " + hostConfiguration);
+                }
                 connection = new HttpConnection(hostConfiguration);
                 connection.setHttpConnectionManager(MultiThreadedHttpConnectionManager.this);
                 numConnections++;
@@ -475,6 +478,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             if (hostPool.freeConnections.size() > 0) {
                 connection = (HttpConnection) hostPool.freeConnections.removeFirst();
                 freeConnections.remove(connection);
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Getting connection for hostConfig: " + hostConfiguration);
+                }
             }
             return connection;
         }
@@ -569,7 +575,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             HostConfiguration connectionConfiguration = configurationForConnection(conn);
 
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Freeing connection: " + conn);
+                LOG.debug("Freeing connection for hostConfig: " + connectionConfiguration);
             }
 
             synchronized (this) {
