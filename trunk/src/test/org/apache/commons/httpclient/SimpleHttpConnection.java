@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.19 2004/09/28 21:08:48 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2004/09/28 21:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.20 2004/09/30 18:15:22 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/09/30 18:15:22 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -171,11 +171,11 @@ class SimpleHttpConnection extends HttpConnection {
     }
 
     public void write(byte[] data)
-    throws IOException, IllegalStateException, HttpRecoverableException {
+    throws IOException, IllegalStateException {
     }
 
     public void writeLine()
-    throws IOException, IllegalStateException, HttpRecoverableException {
+    throws IOException, IllegalStateException {
     }
 
     public String readLine(String charset)

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.43 2004/09/13 16:25:19 olegk Exp $
- * $Revision: 1.43 $
- * $Date: 2004/09/13 16:25:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.44 2004/09/30 18:15:22 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2004/09/30 18:15:22 $
  *
  * ====================================================================
  *
@@ -1335,7 +1335,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @deprecated
          */
         public void print(String data)
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.print(data);
             } else {
@@ -1344,7 +1344,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void printLine()
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.printLine();
             } else {
@@ -1356,7 +1356,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @deprecated
          */
         public void printLine(String data)
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.printLine(data);
             } else {
@@ -1492,7 +1492,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void write(byte[] data, int offset, int length)
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.write(data, offset, length);
             } else {
@@ -1501,7 +1501,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void write(byte[] data)
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.write(data);
             } else {
@@ -1510,7 +1510,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void writeLine()
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.writeLine();
             } else {
@@ -1519,7 +1519,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void writeLine(byte[] data)
-            throws IOException, IllegalStateException, HttpRecoverableException {
+            throws IOException, IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.writeLine(data);
             } else {

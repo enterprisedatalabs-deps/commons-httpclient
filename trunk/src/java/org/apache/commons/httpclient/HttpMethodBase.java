@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.215 2004/09/17 08:00:51 oglueck Exp $
- * $Revision: 1.215 $
- * $Date: 2004/09/17 08:00:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.216 2004/09/30 18:15:22 olegk Exp $
+ * $Revision: 1.216 $
+ * $Date: 2004/09/30 18:15:22 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.215 $ $Date: 2004/09/17 08:00:51 $
+ * @version $Revision: 1.216 $ $Date: 2004/09/30 18:15:22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -981,12 +981,9 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @throws IOException if an I/O (transport) error occurs
      * @throws HttpException  if a protocol exception occurs.
-     * @throws HttpRecoverableException if a recoverable transport error occurs. 
-     *                    Usually this kind of exceptions can be recovered from by
-     *                    retrying the HTTP method 
      */
     public int execute(HttpState state, HttpConnection conn)
-        throws HttpException, HttpRecoverableException, IOException {
+        throws HttpException, IOException {
                 
         LOG.trace("enter HttpMethodBase.execute(HttpState, HttpConnection)");
 
@@ -1823,7 +1820,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @see StatusLine
      */
     protected void readStatusLine(HttpState state, HttpConnection conn)
-    throws IOException, HttpRecoverableException, HttpException {
+    throws IOException, HttpException {
         LOG.trace("enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
 
         final int maxGarbageLines = getParams().
