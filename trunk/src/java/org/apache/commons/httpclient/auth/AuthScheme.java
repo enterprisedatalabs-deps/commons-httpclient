@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.6 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.7 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -165,7 +165,7 @@ public interface AuthScheme {
     boolean isConnectionBased();    
     
     /**
-     * @deprecated Use {@link #authenticate(Credentials, String, String, HttpMethodParams)}
+     * @deprecated Use {@link #authenticate(Credentials, HttpMethod)}
      * 
      * Produces an authorization string for the given set of {@link Credentials},
      * method name and URI using the given authentication scheme in response to 

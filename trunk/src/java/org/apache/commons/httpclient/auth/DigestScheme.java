@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.13 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.13 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.14 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -276,6 +276,8 @@ public class DigestScheme extends RFC2617Scheme {
      * 
      * @see org.apache.commons.httpclient.HttpMethod#getName()
      * @see org.apache.commons.httpclient.HttpMethod#getPath()
+     * 
+     * @deprecated Use {@link #authenticate(Credentials, HttpMethod)}
      */
     public String authenticate(Credentials credentials, String method, String uri)
       throws AuthenticationException {

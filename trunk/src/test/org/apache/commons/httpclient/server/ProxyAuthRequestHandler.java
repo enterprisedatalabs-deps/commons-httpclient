@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.4 2003/12/11 09:19:18 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2003/12/11 09:19:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.5 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -148,7 +148,7 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
         try {
             scheme = new BasicScheme();
             scheme.processChallenge("basic realm=test");
-            String expectedAuthString = scheme.authenticate(credentials, null, null);
+            String expectedAuthString = scheme.authenticate(credentials, null);
             return expectedAuthString.equals(clientAuth.getValue());
         } catch (MalformedChallengeException e) {
             // TODO Auto-generated catch block

@@ -99,7 +99,7 @@ public class NoncompliantPostMethod extends PostMethod {
             Header header = headers[i];
             // Write all the headers but "Expect"
             if (!header.getName().equalsIgnoreCase("Expect") ) {
-                conn.print(header.toExternalForm());
+                conn.print(header.toExternalForm(), "US-ASCII");
             }
         }
     }

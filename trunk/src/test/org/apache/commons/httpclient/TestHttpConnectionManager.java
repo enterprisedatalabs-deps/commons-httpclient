@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.14 2003/11/19 13:27:02 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/11/19 13:27:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.15 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/01/06 20:08:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,13 +74,14 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 
 /**
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.14 2003/11/19 13:27:02 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.15 2004/01/06 20:08:56 olegk Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -124,7 +125,10 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         client.getHostConfiguration().setHost(
             "notARealHost", 
             1234, 
-            new Protocol("https", new FakeSecureProtocolSocketFactory(), 443)
+            new Protocol(
+                "https", 
+                (ProtocolSocketFactory)new FakeSecureProtocolSocketFactory(), 
+                443)
         );
         
         GetMethod get = new GetMethod("/");

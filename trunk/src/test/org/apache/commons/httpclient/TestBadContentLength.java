@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.2 2003/12/11 22:54:19 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/11 22:54:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.3 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/01/06 20:08:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,7 +63,6 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.ProtocolException;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
@@ -84,7 +83,7 @@ import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.2 2003/12/11 22:54:19 olegk Exp $
+ * @version $Id: TestBadContentLength.java,v 1.3 2004/01/06 20:08:56 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;

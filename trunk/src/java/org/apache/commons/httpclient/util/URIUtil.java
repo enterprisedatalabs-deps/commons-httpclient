@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.22 2003/07/05 22:31:21 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2003/07/05 22:31:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.23 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -64,6 +64,10 @@
 package org.apache.commons.httpclient.util;
 
 import java.util.BitSet;
+
+import org.apache.commons.codec.DecoderException;
+import org.apache.commons.codec.net.URLCodec;
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.URI;
 import org.apache.commons.httpclient.URIException;
 
@@ -73,7 +77,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.22 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.23 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -511,7 +515,8 @@ public class URIUtil {
      * @throws URIException if the default protocol charset is not supported
      * 
      * @see URI#getDefaultProtocolCharset
-     * @see Coder#encode
+     * 
+     * @deprecated use org.apache.commons.codec.net.URLCodec
      */
     public static String encode(String unescaped, BitSet allowed)
         throws URIException {
@@ -528,15 +533,12 @@ public class URIUtil {
      * @param allowed allowed characters not to be escaped
      * @param charset the charset
      * @return the escaped string
-     * 
-     * @throws URIException if the charset is not supported
-     * 
-     * @see Coder#encode
      */
     public static String encode(String unescaped, BitSet allowed,
             String charset) throws URIException {
-
-        return new String(Coder.encode(unescaped, allowed, charset));
+        byte[] rawdata = URLCodec.encodeUrl(allowed, 
+            EncodingUtil.getBytes(unescaped, charset));
+        return HttpConstants.getAsciiString(rawdata);
     }
 
 
@@ -547,15 +549,18 @@ public class URIUtil {
      * @param escaped a string
      * @return the unescaped string
      * 
-     * @throws URIException if the default protocol charset is not supported
+     * @throws URIException if the string cannot be decoded (invalid)
      * 
      * @see URI#getDefaultProtocolCharset
-     * @see Coder#decode
      */
     public static String decode(String escaped) throws URIException {
-        return Coder.decode(escaped.toCharArray(), URI.getDefaultProtocolCharset());
+        try {
+            byte[] rawdata = URLCodec.decodeUrl(HttpConstants.getAsciiBytes(escaped));
+            return HttpConstants.getContentString(rawdata, URI.getDefaultProtocolCharset());
+        } catch (DecoderException e) {
+            throw new URIException(e.getMessage());
+        }
     }
-
 
     /**
      * Unescape and decode a given string regarded as an escaped string.
@@ -579,6 +584,8 @@ public class URIUtil {
     /**
      * The basic and internal utility for URI escape and character encoding and
      * decoding.
+     * 
+     * @deprecated use org.apache.commons.codec.net.URLCodec
      */
     protected static class Coder extends URI {
 
@@ -592,6 +599,8 @@ public class URIUtil {
          * @return the escaped and encoded string
          * 
          * @throws URIException if the charset is not supported
+         * 
+         * @deprecated use org.apache.commons.codec.net.URLCodec
          */
         public static char[] encode(String unescapedComponent, BitSet allowed, String charset) 
             throws URIException {
@@ -608,6 +617,8 @@ public class URIUtil {
          * @return the escaped and encoded string
          * 
          * @throws URIException if the charset is not supported
+         * 
+         * @deprecated use org.apache.commons.codec.net.URLCodec
          */
         public static String decode(char[] escapedComponent, String charset)
             throws URIException {

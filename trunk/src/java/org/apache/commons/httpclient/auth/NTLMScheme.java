@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.13 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.13 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.14 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -273,6 +273,8 @@ public class NTLMScheme implements AuthScheme {
      *   be generated due to an authentication failure
      * 
      * @return an NTLM authorization string
+     * 
+     * @deprecated Use {@link #authenticate(Credentials, HttpMethod)}
      */
     public String authenticate(Credentials credentials, String method, String uri) 
       throws AuthenticationException {

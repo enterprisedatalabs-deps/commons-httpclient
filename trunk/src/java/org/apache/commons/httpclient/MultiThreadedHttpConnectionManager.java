@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.29 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.29 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.30 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.30 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -1114,6 +1114,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public void print(String data)
             throws IOException, IllegalStateException, HttpRecoverableException {
             if (hasConnection()) {
@@ -1132,6 +1135,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public void printLine(String data)
             throws IOException, IllegalStateException, HttpRecoverableException {
             if (hasConnection()) {

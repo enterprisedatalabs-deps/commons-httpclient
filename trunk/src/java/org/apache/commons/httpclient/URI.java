@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.42 2003/10/11 19:46:51 olegk Exp $
- * $Revision: 1.42 $
- * $Date: 2003/10/11 19:46:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.43 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.43 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -67,10 +67,13 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
-import java.io.UnsupportedEncodingException;
 import java.util.Locale;
 import java.util.BitSet;
 import java.util.Hashtable;
+
+import org.apache.commons.codec.DecoderException;
+import org.apache.commons.codec.net.URLCodec;
+import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
  * The interface for the URI(Uniform Resource Identifiers) version of RFC 2396.
@@ -143,7 +146,7 @@ import java.util.Hashtable;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.42 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.43 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1698,42 +1701,18 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @return URI character sequence
      * @throws URIException null component or unsupported character encoding
      */
+        
     protected static char[] encode(String original, BitSet allowed,
             String charset) throws URIException {
-
-        // encode original to uri characters.
         if (original == null) {
-            throw new URIException(URIException.PARSING, "null");
+            throw new IllegalArgumentException("Original string may not be null");
         }
-        // escape octet to uri characters.
         if (allowed == null) {
-            throw new URIException(URIException.PARSING,
-                    "null allowed characters");
+            throw new IllegalArgumentException("Allowed bitset may not be null");
         }
-        byte[] octets;
-        try {
-            octets = original.getBytes(charset);
-        } catch (UnsupportedEncodingException error) {
-            throw new URIException(URIException.UNSUPPORTED_ENCODING, charset);
-        }
-        StringBuffer buf = new StringBuffer(octets.length);
-        for (int i = 0; i < octets.length; i++) {
-            char c = (char) octets[i];
-            if (allowed.get(c)) {
-                buf.append(c);
-            } else {
-                buf.append('%');
-                byte b = octets[i]; // use the original byte value
-                char hexadecimal = Character.forDigit((b >> 4) & 0xF, 16);
-                buf.append(Character.toUpperCase(hexadecimal)); // high
-                hexadecimal = Character.forDigit(b & 0xF, 16);
-                buf.append(Character.toUpperCase(hexadecimal)); // low
-            }
-        }
-
-        return buf.toString().toCharArray();
+        byte[] rawdata = URLCodec.encodeUrl(allowed, EncodingUtil.getBytes(original, charset));
+        return HttpConstants.getAsciiString(rawdata).toCharArray();
     }
-
 
     /**
      * Decodes URI encoded string.
@@ -1765,50 +1744,57 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      */
-    protected static String decode(char[] component, String charset)
+    protected static String decode(char[] component, String charset) 
         throws URIException {
-
-        // unescape uri characters to octets
-        if (component == null) {  
-            return null;
+        if (component == null) {
+            throw new IllegalArgumentException("Component array of chars may not be null");
         }
-
-        byte[] octets;
-        try {
-            octets = new String(component).getBytes(charset);
-        } catch (UnsupportedEncodingException error) {
-            throw new URIException(URIException.UNSUPPORTED_ENCODING,
-                    "not supported " + charset + " encoding");
-        }
-        int length = octets.length;
-        int oi = 0; // output index
-        for (int ii = 0; ii < length; oi++) {
-            byte aByte = (byte) octets[ii++];
-            if (aByte == '%' && ii + 2 <= length)  {
-                byte high = (byte) Character.digit((char) octets[ii++], 16);
-                byte low = (byte) Character.digit((char) octets[ii++], 16);
-                if (high == -1 || low == -1) {
-                    throw new URIException(URIException.ESCAPING,
-                            "incomplete trailing escape pattern");
-                            
-                }
-                aByte = (byte) ((high << 4) + low);
-            }
-            octets[oi] = (byte) aByte;
-        }
-
-        String result;
-        try {
-            result = new String(octets, 0, oi, charset);
-        } catch (UnsupportedEncodingException error) {
-            throw new URIException(URIException.UNSUPPORTED_ENCODING,
-                    "not supported " + charset + " encoding");
-        }
-
-        return result;
+        return decode(new String(component), charset);
     }
 
-
+    /**
+     * Decodes URI encoded string.
+     *
+     * This is a two mapping, one from URI characters to octets, and
+     * subsequently a second from octets to original characters:
+     * <p><blockquote><pre>
+     *   URI character sequence->octet sequence->original character sequence
+     * </pre></blockquote><p>
+     *
+     * A URI must be separated into its components before the escaped
+     * characters within those components can be allowedly decoded.
+     * <p>
+     * Notice that there is a chance that URI characters that are non UTF-8
+     * may be parsed as valid UTF-8.  A recent non-scientific analysis found
+     * that EUC encoded Japanese words had a 2.7% false reading; SJIS had a
+     * 0.0005% false reading; other encoding such as ASCII or KOI-8 have a 0%
+     * false reading.
+     * <p>
+     * The percent "%" character always has the reserved purpose of being
+     * the escape indicator, it must be escaped as "%25" in order to be used
+     * as data within a URI.
+     * <p>
+     * The unescape method is internally performed within this method.
+     *
+     * @param component the URI character sequence
+     * @param charset the protocol charset
+     * @return original character sequence
+     * @throws URIException incomplete trailing escape pattern or unsupported
+     * character encoding
+     */
+    protected static String decode(String component, String charset) 
+        throws URIException {
+        if (component == null) {
+            throw new IllegalArgumentException("Component array of chars may not be null");
+        }
+        byte[] rawdata = null;
+        try { 
+            rawdata = URLCodec.decodeUrl(HttpConstants.getAsciiBytes(component));
+        } catch (DecoderException e) {
+            throw new URIException(e.getMessage());
+        }
+        return HttpConstants.getContentString(rawdata, charset);
+    }
     /**
      * Pre-validate the unescaped URI string within a specific component.
      *

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.9 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.9 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.10 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -63,11 +63,11 @@
 
 package org.apache.commons.httpclient.auth;
 
+import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
-import org.apache.commons.httpclient.util.Base64;
 import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -138,6 +138,8 @@ public class BasicScheme extends RFC2617Scheme {
      *   be generated due to an authentication failure
      * 
      * @return a basic authorization string
+     * 
+     * @deprecated Use {@link #authenticate(Credentials, HttpMethod)}
      */
     public String authenticate(Credentials credentials, String method, String uri)
       throws AuthenticationException {
@@ -233,7 +235,7 @@ public class BasicScheme extends RFC2617Scheme {
         buffer.append(credentials.getPassword());
         
         return "Basic " + HttpConstants.getAsciiString(
-                Base64.encode(EncodingUtil.getBytes(buffer.toString(), charset)));
+                Base64.encodeBase64(EncodingUtil.getBytes(buffer.toString(), charset)));
     }
     
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.2 2003/12/11 01:19:33 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/11 01:19:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.3 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -63,10 +63,11 @@
 package org.apache.commons.httpclient.util;
 
 import java.io.UnsupportedEncodingException;
-import java.util.BitSet;
 
+import org.apache.commons.codec.net.URLCodec;
+import org.apache.commons.httpclient.HttpClientError;
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.URIException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -83,31 +84,44 @@ public class EncodingUtil {
     private static final Log LOG = LogFactory.getLog(EncodingUtil.class);
 
     /**
-     * BitSet of www-form-url safe characters.
+     * Form-urlencoding routine.
+     *
+     * The default encoding for all forms is `application/x-www-form-urlencoded'. 
+     * A form data set is represented in this media type as follows:
+     *
+     * The form field names and values are escaped: space characters are replaced 
+     * by `+', and then reserved characters are escaped as per [URL]; that is, 
+     * non-alphanumeric characters are replaced by `%HH', a percent sign and two 
+     * hexadecimal digits representing the ASCII code of the character. Line breaks, 
+     * as in multi-line text field values, are represented as CR LF pairs, i.e. `%0D%0A'.
+     * 
+     * <p>
+     * if the given charset is not supported, {@link HttpConstants.DEFAULT_CONTENT_CHARSET default HTTP
+     * content encoding} is used instead.
+     * </p>
+     * 
+     * @param pairs the values to be encoded
+     * @param charset the character set of pairs to be encoded
+     * 
+     * @return the urlencoded pairs
+     * 
+     * @since 2.0 final
      */
-    private static final BitSet WWW_FORM_URL = new BitSet(256);
-
-    // Static initializer for www_form_url
-    static {
-        // alpha characters
-        for (int i = 'a'; i <= 'z'; i++) {
-            WWW_FORM_URL.set(i);
+     public static String formUrlEncode(NameValuePair[] pairs, String charset) {
+        try {
+            return doFormUrlEncode(pairs, charset);
+        } catch (UnsupportedEncodingException e) {
+            LOG.error("Encoding not supported: " + charset);
+            try {
+                return doFormUrlEncode(pairs, HttpConstants.DEFAULT_CONTENT_CHARSET);
+            } catch (UnsupportedEncodingException fatal) {
+                // Should never happen. ISO-8859-1 must be supported on all JVMs
+                throw new HttpClientError("Encoding not supported: " + 
+                    HttpConstants.DEFAULT_CONTENT_CHARSET);
+            }
         }
-        for (int i = 'A'; i <= 'Z'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        // numeric characters
-        for (int i = '0'; i <= '9'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        // blank to be replaced with +
-        WWW_FORM_URL.set(' ');
-        WWW_FORM_URL.set('-');
-        WWW_FORM_URL.set('_');
-        WWW_FORM_URL.set('.');
-        WWW_FORM_URL.set('*');
     }
-    
+
     /**
      * Form-urlencoding routine.
      *
@@ -124,37 +138,25 @@ public class EncodingUtil {
      * @param charset the character set of pairs to be encoded
      * 
      * @return the urlencoded pairs
+     * @throws UnsupportedEncodingException if charset is not supported
      * 
      * @since 2.0 final
      */
-    public static String formUrlEncode(NameValuePair[] pairs, String charset) {
-        
+     private static String doFormUrlEncode(NameValuePair[] pairs, String charset)
+        throws UnsupportedEncodingException 
+     {
         StringBuffer buf = new StringBuffer();
         for (int i = 0; i < pairs.length; i++) {
-            if (pairs[i].getName() != null) {
+            URLCodec codec = new URLCodec();
+            NameValuePair pair = pairs[i];
+            if (pair.getName() != null) {
                 if (i > 0) {
                     buf.append("&");
                 }
-                String queryName = pairs[i].getName();
-                try {
-                    queryName = URIUtil.encode(queryName, WWW_FORM_URL, charset).replace(' ', '+');
-                } catch (URIException urie) {
-                    LOG.error("Error encoding pair name: " + queryName, urie);
-                }
-                buf.append(queryName);
+                buf.append(codec.encode(pair.getName(), charset));
                 buf.append("=");
-                if (pairs[i].getValue() != null) {
-                    String queryValue = pairs[i].getValue();
-                    try {
-                        queryValue = URIUtil.encode(
-                            queryValue, 
-                            WWW_FORM_URL, 
-                            charset
-                        ).replace(' ', '+');
-                    } catch (URIException urie) {
-                        LOG.error("Error encoding pair value: " + queryValue, urie);
-                    }
-                    buf.append(queryValue);
+                if (pair.getValue() != null) {
+                    buf.append(codec.encode(pair.getValue(), charset));
                 }
             }
         }

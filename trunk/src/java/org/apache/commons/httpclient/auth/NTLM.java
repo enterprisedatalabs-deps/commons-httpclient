@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.5 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.6 2004/01/06 20:08:56 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/01/06 20:08:56 $
  *
  * ====================================================================
  *
@@ -72,8 +72,8 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.httpclient.HttpConstants;
-import org.apache.commons.httpclient.util.Base64;
 import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
@@ -95,7 +95,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.5 $ $Date: 2003/12/11 01:19:32 $
+ * @version $Revision: 1.6 $ $Date: 2004/01/06 20:08:56 $
  * @since 2.0alpha2
  */
 final class NTLM {
@@ -252,7 +252,7 @@ final class NTLM {
         } else {
             resp = currentResponse;
         }
-        return HttpConstants.getString(Base64.encode(resp));
+        return HttpConstants.getString(Base64.encodeBase64(resp));
     }
     
     /**
@@ -340,7 +340,7 @@ final class NTLM {
      */
     private byte[] parseType2Message(String message) {
         // Decode the message first.
-        byte[] msg = Base64.decode(EncodingUtil.getBytes(message, DEFAULT_CHARSET));
+        byte[] msg = Base64.decodeBase64(EncodingUtil.getBytes(message, DEFAULT_CHARSET));
         byte[] nonce = new byte[8];
         // The nonce is the 8 bytes starting from the byte in position 24.
         for (int i = 0; i < 8; i++) {
