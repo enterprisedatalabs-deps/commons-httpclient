@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.49 2002/09/01 02:24:45 dion Exp $
- * $Revision: 1.49 $
- * $Date: 2002/09/01 02:24:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.50 2002/09/01 02:31:55 dion Exp $
+ * $Revision: 1.50 $
+ * $Date: 2002/09/01 02:31:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.49 $ $Date: 2002/09/01 02:24:45 $
+ * @version $Revision: 1.50 $ $Date: 2002/09/01 02:31:55 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -814,8 +814,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                                 " to " + url.getHost() + " is not supported";
                     }
                     if (conn.getPort() != url.getPort()) {
-                        error = "Redirect from host " + conn.getHost() + 
-                                " to " + url.getHost() + " is not supported";
+                        error = "Redirect from port " + conn.getPort() + 
+                                " to " + url.getPort() + " is not supported";
                     }
                     if (error != null){
                         log.warn(error);
