@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.13 2003/02/11 03:23:05 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2003/02/11 03:23:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.14 2003/02/13 21:31:53 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/02/13 21:31:53 $
  *
  * ====================================================================
  *
@@ -87,6 +87,7 @@ import org.apache.commons.httpclient.util.HeaderParser;
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Michael Becke
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0
  *
@@ -130,7 +131,7 @@ public class ChunkedInputStream extends InputStream {
       }
         this.in = in;
         this.method = method;
-        this.chunkSize = getChunkSizeFromInputStream(in);
+        this.chunkSize = getChunkSizeFromInputStream(in, false);
         if (chunkSize == 0) {
             eof = true;
             parseTrailerHeaders();
@@ -239,11 +240,16 @@ public class ChunkedInputStream extends InputStream {
      * comment\r\n" Positions the stream at the start of the next line.
      *
      * @param in The new input stream.
+     * @param required <tt>true<tt/> if a valid chunk must be present,
+     *                 <tt>false<tt/> otherwise.
+     * 
      * @return the chunk size as integer
+     * 
      * @throws IOException when the chunk size could not be parsed
      */
     private static int getChunkSizeFromInputStream(
-        final InputStream in) throws IOException {
+      final InputStream in, boolean required) 
+      throws IOException {
             
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         // States: 0=normal, 1=\r was scanned, 2=inside quoted string, -1=end
@@ -251,7 +257,11 @@ public class ChunkedInputStream extends InputStream {
         while (state != -1) {
         int b = in.read();
             if (b == -1) { 
-                throw new IOException("chunked stream ended unexpectedly");
+                if (required) {
+                    throw new IOException("chunked stream ended unexpectedly");
+                } else {
+                    return 0;
+                }
             }
             switch (state) {
                 case 0: 
@@ -310,6 +320,21 @@ public class ChunkedInputStream extends InputStream {
         return result;
     }
 
+    /**
+     * Expects the stream to start with a chunksize in hex with optional
+     * comments after a semicolon. The line must end with a CRLF: "a3; some
+     * comment\r\n" Positions the stream at the start of the next line.
+     *
+     * @param in The new input stream.
+     * 
+     * @return the chunk size as integer
+     * 
+     * @throws IOException when the chunk size could not be parsed
+     */
+    private static int getChunkSizeFromInputStream(final InputStream in) 
+      throws IOException {
+        return getChunkSizeFromInputStream(in, true);
+    }
     /**
      * Reads and stores the Trailer headers.
      * @throws IOException If an IO problem occurs

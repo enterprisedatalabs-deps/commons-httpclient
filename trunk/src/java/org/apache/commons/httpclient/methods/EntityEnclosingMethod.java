@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.8 2003/02/08 19:22:49 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/08 19:22:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.9 2003/02/13 21:31:53 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/13 21:31:53 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -126,7 +126,8 @@ public abstract class EntityEnclosingMethod extends GetMethod {
      */
     private int requestContentLength = CONTENT_LENGTH_AUTO;
 
-    
+    /** This flag specifies whether "expect: 100-continue" handshake is
+     * to be used prior to sending the requesst body */
     private boolean useExpectHeader = true;
     
     // ----------------------------------------------------------- Constructors

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.43 2003/02/11 03:23:05 jsdever Exp $
- * $Revision: 1.43 $
- * $Date: 2003/02/11 03:23:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.44 2003/02/13 21:31:53 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2003/02/13 21:31:53 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.43 $ $Date: 2003/02/11 03:23:05 $
+ * @version   $Revision: 1.44 $ $Date: 2003/02/13 21:31:53 $
  */
 public class HttpConnection {
 
@@ -692,11 +692,29 @@ public class HttpConnection {
     }
 
     /**
+     * Tests if input data avaialble.
+     * 
+     * @return boolean <tt>true</tt> if input data is availble, 
+     *                 <tt>false</tt> otherwise.
+     * 
+     * @throws IOException If an IO problem occurs
+     * @throws IllegalStateException If the connection isn't open.
+     */
+    public boolean isResponseAvaliable() 
+        throws IOException {
+        LOG.trace("enter HttpConnection.responseAvaliable()");
+        assertOpen();
+        return this.inputStream.available() > 0;
+    }
+
+
+    /**
      * Waits for the specified number of milliseconds for input data to become available
      * 
      * @param timeout_ms Number of milliseconds to wait for input data.
      * 
-     * @return boolean <tt>true</tt> if input data is availble, <tt>false</tt> otherwise.
+     * @return boolean <tt>true</tt> if input data is availble, 
+     *                 <tt>false</tt> otherwise.
      * 
      * @throws IOException If an IO problem occurs
      * @throws IllegalStateException If the connection isn't open.
@@ -704,13 +722,12 @@ public class HttpConnection {
     public boolean waitForResponse(long timeout_ms)
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.waitForResponse(int)");
-        assertOpen();
         if (timeout_ms < 0) {
             throw new IllegalArgumentException("Timeout value may not be negative");
         }
         long overtime = System.currentTimeMillis() + timeout_ms;
         while (System.currentTimeMillis() < overtime) {
-            if (inputStream.available() > 0) {
+            if (isResponseAvaliable()) {
                 return true;
             }
         }

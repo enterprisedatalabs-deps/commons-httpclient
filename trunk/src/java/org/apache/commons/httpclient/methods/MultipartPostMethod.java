@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.9 2003/02/12 12:30:44 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/12 12:30:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.10 2003/02/13 21:31:53 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/13 21:31:53 $
  *
  * ====================================================================
  *
@@ -73,6 +73,7 @@ import java.util.List;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.methods.multipart.FilePart;
 import org.apache.commons.httpclient.methods.multipart.Part;
 import org.apache.commons.httpclient.methods.multipart.StringPart;
@@ -103,6 +104,10 @@ public class MultipartPostMethod extends GetMethod {
 
     /** The parameters for this method */
     private final List parameters = new ArrayList();
+
+    /** This flag specifies whether "expect: 100-continue" handshake is
+     * to be used prior to sending the request body */
+    private boolean useExpectHeader = true;
 
     /**
      * No-arg constructor.
@@ -141,7 +146,6 @@ public class MultipartPostMethod extends GetMethod {
         super(uri, tempDir, tempFile);
     }
 
-
     /**
      * Returns <tt>"POST"</tt>.
      * @return <tt>"POST"</tt>
@@ -151,12 +155,19 @@ public class MultipartPostMethod extends GetMethod {
     }
 
     /**
-     * Clear my request body.
+     * Returns the useExpectHeader.
+     * @return boolean
      */
-    public void recycle() {
-        LOG.trace("enter recycle()");
-        super.recycle();
-        parameters.clear();
+    public boolean getUseExpectHeader() {
+        return this.useExpectHeader;
+    }
+
+    /**
+     * Sets the useExpectHeader.
+     * @param value The useExpectHeader to set
+     */
+    public void setUseExpectHeader(boolean value) {
+        this.useExpectHeader = value;
     }
 
     /**
@@ -178,7 +189,7 @@ public class MultipartPostMethod extends GetMethod {
      */
     public void addParameter(String parameterName, File parameterFile) 
     throws FileNotFoundException {
-        LOG.trace("enter addParameter(String parameterName, File parameterFile)");
+        LOG.trace("enter MultipartPostMethod.addParameter(String parameterName, File parameterFile)");
         Part param = new FilePart(parameterName, parameterFile);
         parameters.add(param);
     }
@@ -193,7 +204,7 @@ public class MultipartPostMethod extends GetMethod {
      */
     public void addParameter(String parameterName, String fileName, File parameterFile) 
     throws FileNotFoundException {
-        LOG.trace("enter addParameter(String parameterName, String fileName, File parameterFile)");
+        LOG.trace("enter MultipartPostMethod.addParameter(String parameterName, String fileName, File parameterFile)");
         Part param = new FilePart(parameterName, fileName, parameterFile);
         parameters.add(param);
     }
@@ -216,17 +227,20 @@ public class MultipartPostMethod extends GetMethod {
         return (Part[])parameters.toArray(new Part[parameters.size()]);
     }
     /**
-     * Add a request header.
+     * Add content type header and set the <tt>Expect</tt> header 
+     * if it has not already been set, in addition to the "standard"
+     * set of headers
      * 
      * @param state the client state
      * @param conn the {@link HttpConnection} the headers will eventually be
      *        written to
+     * 
      * @throws IOException when an error occurs writing the request
      * @throws HttpException when a HTTP protocol error occurs
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
-        LOG.trace("enter addRequestHeaders(HttpState state, HttpConnection conn)");
+        LOG.trace("enter MultipartPostMethod.addRequestHeaders(HttpState state, HttpConnection conn)");
         super.addRequestHeaders(state, conn);
         
         if (!parameters.isEmpty()) {
@@ -236,6 +250,16 @@ public class MultipartPostMethod extends GetMethod {
                 buffer.append(Part.getBoundary());
             }
             setRequestHeader("Content-Type", buffer.toString());
+        }
+        boolean headerPresent = (getRequestHeader("Expect") != null);
+        if (getUseExpectHeader() && isHttp11()) { 
+            if (!headerPresent) {
+                setRequestHeader("Expect", "100-continue");
+            }
+        } else {
+            if (headerPresent) {
+                removeRequestHeader("Expect");
+            }
         }
     }
 
@@ -251,7 +275,17 @@ public class MultipartPostMethod extends GetMethod {
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
-        LOG.trace("enter writeRequestBody(HttpState state, HttpConnection conn)");
+        LOG.trace("enter MultipartPostMethod.writeRequestBody(HttpState state, HttpConnection conn)");
+        if (getRequestHeader("Expect") != null) {
+            if (getStatusLine() == null) {
+                LOG.debug("Expecting response");
+                return false;
+            }
+            if (getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
+                LOG.debug("Expecting 100-continue");
+                return false;
+            }
+        }
         OutputStream out = conn.getRequestOutputStream();
         Part.sendParts(out, getParts());
         return true;
@@ -266,7 +300,7 @@ public class MultipartPostMethod extends GetMethod {
      * @return The request content length.
      */
     protected int getRequestContentLength() {
-        LOG.trace("enter getRequestContentLength()");
+        LOG.trace("enter MultipartPostMethod.getRequestContentLength()");
         try {
             long len = Part.getLengthOfParts(getParts());
             // Chop the length to the max int value.
@@ -280,4 +314,15 @@ public class MultipartPostMethod extends GetMethod {
             throw new RuntimeException(e.toString());
         }
     }
+
+
+    /**
+     * Clear my request body.
+     */
+    public void recycle() {
+        LOG.trace("enter MultipartPostMethod.recycle()");
+        super.recycle();
+        parameters.clear();
+    }
+
 }

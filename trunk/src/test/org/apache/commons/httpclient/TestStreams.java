@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.9 2003/02/11 03:23:05 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/11 03:23:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.10 2003/02/13 21:31:53 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/13 21:31:53 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -143,6 +143,19 @@ public class TestStreams extends TestCase {
         HttpMethod method = new SimpleHttpMethod();
 
         InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(input)), method);
+        byte[] buffer = new byte[300];
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        int len;
+        while ((len = in.read(buffer)) > 0) {
+            out.write(buffer, 0, len);
+        }
+        assertEquals(0, out.size());
+    }
+
+    public void testNoncompliantEmptyChunkedInputStream() throws IOException {
+        HttpMethod method = new SimpleHttpMethod();
+
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(new byte[] {}), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
