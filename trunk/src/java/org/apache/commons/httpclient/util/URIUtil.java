@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.17 2003/01/31 00:33:37 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2003/01/31 00:33:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.18 2003/02/13 05:08:18 jericho Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/02/13 05:08:18 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.17 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.18 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -196,16 +196,16 @@ public class URIUtil {
     /**
      * Get the all escaped and encoded string with the default protocl charset.
      * It's the same function to use <code>encode(String unescaped, Bitset
-     * empty, URI.getProtocolCharset())</code>.
+     * empty, URI.getDefaultProtocolCharset())</code>.
      *
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodeAll(String unescaped) throws URIException {
-        return encodeAll(unescaped, URI.getProtocolCharset());
+        return encodeAll(unescaped, URI.getDefaultProtocolCharset());
     }
  
 
@@ -236,13 +236,13 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodeWithinAuthority(String unescaped)
         throws URIException {
 
-        return encodeWithinAuthority(unescaped, URI.getProtocolCharset());
+        return encodeWithinAuthority(unescaped, URI.getDefaultProtocolCharset());
     }
 
 
@@ -272,11 +272,11 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodePathQuery(String unescaped) throws URIException {
-        return encodePathQuery(unescaped, URI.getProtocolCharset());
+        return encodePathQuery(unescaped, URI.getDefaultProtocolCharset());
     }
 
 
@@ -313,13 +313,13 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodeWithinPath(String unescaped)
         throws URIException {
 
-        return encodeWithinPath(unescaped, URI.getProtocolCharset());
+        return encodeWithinPath(unescaped, URI.getDefaultProtocolCharset());
     }
 
 
@@ -350,11 +350,11 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodePath(String unescaped) throws URIException {
-        return encodePath(unescaped, URI.getProtocolCharset());
+        return encodePath(unescaped, URI.getDefaultProtocolCharset());
     }
 
 
@@ -385,13 +385,13 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodeWithinQuery(String unescaped)
         throws URIException {
 
-        return encodeWithinQuery(unescaped, URI.getProtocolCharset());
+        return encodeWithinQuery(unescaped, URI.getDefaultProtocolCharset());
     }
 
 
@@ -425,11 +425,11 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
     public static String encodeQuery(String unescaped) throws URIException {
-        return encodeQuery(unescaped, URI.getProtocolCharset());
+        return encodeQuery(unescaped, URI.getDefaultProtocolCharset());
     }
 
 
@@ -461,13 +461,13 @@ public class URIUtil {
      * @param allowed allowed characters not to be escaped
      * @return the escaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see Coder#encode
      */
     public static String encode(String unescaped, BitSet allowed)
         throws URIException {
 
-        return encode(unescaped, allowed, URI.getProtocolCharset());
+        return encode(unescaped, allowed, URI.getDefaultProtocolCharset());
     }
 
 
@@ -496,11 +496,11 @@ public class URIUtil {
      * @param escaped a string
      * @return the unescaped string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      * @see Coder#decode
     */
     public static String decode(String escaped) throws URIException {
-        return Coder.decode(escaped.toCharArray(), URI.getProtocolCharset());
+        return Coder.decode(escaped.toCharArray(), URI.getDefaultProtocolCharset());
     }
 
 
@@ -528,10 +528,10 @@ public class URIUtil {
      * @param target a target string
      * @return the protocol character encoded string
      * @exception URIException
-     * @see URI#getProtocolCharset
+     * @see URI#getDefaultProtocolCharset
      */
     public static String toProtocolCharset(String target) throws URIException {
-        return toUsingCharset(target, URI.getDocumentCharset(), URI.getProtocolCharset());
+        return toUsingCharset(target, URI.getDefaultDocumentCharset(), URI.getDefaultProtocolCharset());
     }
 
 
@@ -547,7 +547,7 @@ public class URIUtil {
     public static String toProtocolCharset(String target, String charset)
         throws URIException {
 
-        return toUsingCharset(target, URI.getDocumentCharset(), charset);
+        return toUsingCharset(target, URI.getDefaultDocumentCharset(), charset);
     }
 
 
@@ -558,11 +558,11 @@ public class URIUtil {
      * @param target a target string
      * @return the document character encoded string
      * @exception URIException
-     * @see URI#getDocumentCharset
+     * @see URI#getDefaultDocumentCharset
      */
     public static String toDocumentCharset(String target) throws URIException {
-        return toUsingCharset(target, URI.getProtocolCharset(),
-                URI.getDocumentCharset());
+        return toUsingCharset(target, URI.getDefaultProtocolCharset(),
+                URI.getDefaultDocumentCharset());
     }
 
 
@@ -578,7 +578,7 @@ public class URIUtil {
     public static String toDocumentCharset(String target, String charset)
         throws URIException {
 
-        return toUsingCharset(target, URI.getProtocolCharset(), charset);
+        return toUsingCharset(target, URI.getDefaultProtocolCharset(), charset);
     }
 
 

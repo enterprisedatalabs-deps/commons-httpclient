@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.31 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.31 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.32 2003/02/13 05:08:18 jericho Exp $
+ * $Revision: 1.32 $
+ * $Date: 2003/02/13 05:08:18 $
  *
  * ====================================================================
  *
@@ -146,15 +146,34 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.31 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.32 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
 
     // ----------------------------------------------------------- Constructors
-    /** Create an instance */
+
+    /** Create an instance as an internal use */
     protected URI() {
     }
+
+
+    /**
+     * Construct a URI as an escaped form of a character array with the given
+     * charset.
+     *
+     * @param escaped the URI character sequence
+     * @param charset the charset string to do escape encoding
+     * @throws URIException If the URI cannot be created.
+     * @throws NullPointerException if <code>escaped</code> is <code>null</code>
+     * @see #getProtocolCharset
+     */
+    public URI(char[] escaped, String charset) 
+        throws URIException, NullPointerException {
+        protocolCharset = charset;
+        parseUriReference(new String(escaped), true);
+    }
+
 
     /**
      * Construct a URI as an escaped form of a character array.
@@ -164,10 +183,26 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param escaped the URI character sequence
      * @throws URIException If the URI cannot be created.
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
+     * @see #getDefaultProtocolCharset
      */
     public URI(char[] escaped) 
         throws URIException, NullPointerException {
         parseUriReference(new String(escaped), true);
+    }
+
+
+    /**
+     * Construct a URI from the given string with the given charset.
+     *
+     * @param original the string to be represented to URI character sequence
+     * It is one of absoluteURI and relativeURI.
+     * @param charset the charset string to do escape encoding
+     * @throws URIException If the URI cannot be created.
+     * @see #getProtocolCharset
+     */
+    public URI(String original, String charset) throws URIException {
+        protocolCharset = charset;
+        parseUriReference(original, false);
     }
 
 
@@ -182,10 +217,12 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param original the string to be represented to URI character sequence
      * It is one of absoluteURI and relativeURI.
      * @throws URIException If the URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String original) throws URIException {
         parseUriReference(original, false);
     }
+
 
     /**
      * Construct a URI from a URL.
@@ -193,6 +230,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param url a valid URL.
      * @throws URIException If the URI cannot be created.
      * @since 2.0 
+     * @deprecated currently somewhat wrong and diffrent with java.net.URL usage
      */
     public URI(URL url) throws URIException {
         this(url.toString());
@@ -212,7 +250,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param scheme the scheme string
      * @param schemeSpecificPart scheme_specific_part
      * @param fragment the fragment string
-     * @exception URIException If the URI cannot be created.
+     * @throws URIException If the URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String schemeSpecificPart, String fragment)
         throws URIException {
@@ -227,7 +266,9 @@ public class URI implements Cloneable, Comparable, Serializable {
         } else {
             throw new URIException(URIException.PARSING, "incorrect scheme");
         }
-        _opaque = encode(schemeSpecificPart, allowed_opaque_part);
+        _opaque = encode(schemeSpecificPart, allowed_opaque_part,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
         // Set flag
         _is_opaque_part = true;
         _fragment = fragment.toCharArray(); 
@@ -253,7 +294,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String authority, String path, String query,
                String fragment) throws URIException {
@@ -295,7 +337,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param userinfo the userinfo string
      * @param host the host string
      * @param port the port number
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String userinfo, String host, int port)
         throws URIException {
@@ -312,7 +355,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String userinfo, String host, int port,
             String path) throws URIException {
@@ -330,7 +374,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String userinfo, String host, int port,
             String path, String query) throws URIException {
@@ -349,7 +394,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String userinfo, String host, int port,
             String path, String query, String fragment) throws URIException {
@@ -367,7 +413,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param host the host string
      * @param path the path string
      * @param fragment the fragment string
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
+     * @see #getDefaultProtocolCharset
      */
     public URI(String scheme, String host, String path, String fragment)
         throws URIException {
@@ -381,7 +428,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param base the base URI
      * @param relative the relative URI string
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
      */
     public URI(URI base, String relative) throws URIException {
         this(base, new URI(relative));
@@ -436,7 +483,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param base the base URI
      * @param relative the relative URI
-     * @exception URIException If the new URI cannot be created.
+     * @throws URIException If the new URI cannot be created.
      */
     public URI(URI base, URI relative) throws URIException {
 
@@ -542,27 +589,44 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * The charset of the protocol used by this URI instance.
+     */
+    protected String protocolCharset = null;
+
+
+    /**
      * The default charset of the protocol.  RFC 2277, 2396
      */
-    protected static String _protocolCharset = "UTF-8";
+    protected static String defaultProtocolCharset = "UTF-8";
 
 
     /**
      * The default charset of the document.  RFC 2277, 2396
      * The platform's charset is used for the document by default.
      */
-    protected static String _documentCharset = null;
-    // Static initializer for _documentCharset
+    protected static String defaultDocumentCharset = null;
+    protected static String defaultDocumentCharsetByLocale = null;
+    protected static String defaultDocumentCharsetByPlatform = null;
+    // Static initializer for defaultDocumentCharset
     static {
         Locale locale = Locale.getDefault();
+        // in order to support backward compatiblity
         if (locale != null) {
-            // in order to support backward compatiblity
-            _documentCharset = LocaleToCharsetMap.getCharset(locale);
-        } else {
-            _documentCharset = (String) AccessController.doPrivileged(
-                    new GetPropertyAction("file.encoding"));
+            defaultDocumentCharsetByLocale =
+                LocaleToCharsetMap.getCharset(locale);
+            // set the default document charset
+            defaultDocumentCharset = defaultDocumentCharsetByLocale;
+        }
+        // in order to support platform encoding
+        defaultDocumentCharsetByPlatform =
+            (String) AccessController.doPrivileged(
+                new GetPropertyAction("file.encoding"));
+        if (defaultDocumentCharset == null) {
+            // set the default document charset
+            defaultDocumentCharset = defaultDocumentCharsetByPlatform;
         }
     }
+
 
     /**
      * The scheme.
@@ -1551,21 +1615,6 @@ public class URI implements Cloneable, Comparable, Serializable {
     // ------------------------------------------ Character and escape encoding
     
     /**
-     * Encode with the default protocol charset.
-     *
-     * @param original the original character sequence
-     * @param allowed those characters that are allowed within a component
-     * @return URI character sequence
-     * @exception URIException null component or unsupported character encoding
-     */
-    protected static char[] encode(String original, BitSet allowed)
-        throws URIException {
-
-        return encode(original, allowed, _protocolCharset);
-    }
-
-
-    /**
      * Encodes URI string.
      *
      * This is a two mapping, one from original characters to octets, and
@@ -1598,7 +1647,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param allowed those characters that are allowed within a component
      * @param charset the protocol charset
      * @return URI character sequence
-     * @exception URIException null component or unsupported character encoding
+     * @throws URIException null component or unsupported character encoding
      */
     protected static char[] encode(String original, BitSet allowed,
             String charset) throws URIException {
@@ -1638,19 +1687,6 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Decode with the default protocol charset.
-     *
-     * @param component the URI character sequence
-     * @return original character sequence
-     * @exception URIException incomplete trailing escape pattern or unsupported
-     * character encoding
-     */
-    protected static String decode(char[] component) throws URIException {
-        return decode(component, _protocolCharset);
-    }
-
-
-    /**
      * Decodes URI encoded string.
      *
      * This is a two mapping, one from URI characters to octets, and
@@ -1677,7 +1713,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param component the URI character sequence
      * @param charset the protocol charset
      * @return original character sequence
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      */
     protected static String decode(char[] component, String charset)
@@ -1820,7 +1856,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param original the original character sequence
      * @param escaped <code>true</code> if <code>original</code> is escaped
-     * @exception URIException If an error occurs.
+     * @throws URIException If an error occurs.
      */
     protected void parseUriReference(String original, boolean escaped)
         throws URIException {
@@ -1948,14 +1984,14 @@ public class URI implements Cloneable, Comparable, Serializable {
             }
             if (!_is_abs_path) {
                 if (!escaped && prevalidate(tmp.substring(from, next),
-                            disallowed_rel_path) || escaped 
-                                && validate(tmp.substring(from, next).toCharArray(),
+                            disallowed_rel_path) || escaped &&
+                        validate(tmp.substring(from, next).toCharArray(),
                             rel_path)) {
                     // Set flag
                     _is_rel_path = true;
                 } else if (!escaped && prevalidate(tmp.substring(from, next),
-                            disallowed_opaque_part) || escaped 
-                                && validate(tmp.substring(from, next).toCharArray(),
+                            disallowed_opaque_part) || escaped &&
+                        validate(tmp.substring(from, next).toCharArray(),
                             opaque_part)) {
                     // Set flag
                     _is_opaque_part = true;
@@ -1972,6 +2008,9 @@ public class URI implements Cloneable, Comparable, Serializable {
             at = next;
         }
 
+        // set the charset to do escape encoding
+        String charset = (protocolCharset != null) ? protocolCharset :
+            defaultProtocolCharset;
         /*
          * Parse the query component.
          * <p><blockquote><pre>
@@ -1986,7 +2025,7 @@ public class URI implements Cloneable, Comparable, Serializable {
                 next = tmp.length();
             }
             _query = (escaped) ? tmp.substring(at + 1, next).toCharArray() 
-                : encode(tmp.substring(at + 1, next), allowed_query);
+                : encode(tmp.substring(at + 1, next), allowed_query, charset);
             at = next;
         }
 
@@ -2003,7 +2042,7 @@ public class URI implements Cloneable, Comparable, Serializable {
                 _fragment = "".toCharArray();
             } else {
                 _fragment = (escaped) ? tmp.substring(at + 1).toCharArray() 
-                    : encode(tmp.substring(at + 1), allowed_fragment);
+                    : encode(tmp.substring(at + 1), allowed_fragment, charset);
             }
         }
 
@@ -2106,7 +2145,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param original the original character sequence of authority component
      * @param escaped <code>true</code> if <code>original</code> is escaped
-     * @exception URIException If an error occurs.
+     * @throws URIException If an error occurs.
      */
     protected void parseAuthority(String original, boolean escaped)
         throws URIException {
@@ -2115,13 +2154,18 @@ public class URI implements Cloneable, Comparable, Serializable {
         _is_reg_name = _is_server =
         _is_hostname = _is_IPv4address = _is_IPv6reference = false;
 
+        // set the charset to do escape encoding
+        String charset = (protocolCharset != null) ? protocolCharset :
+            defaultProtocolCharset;
+
         boolean hasPort = true;
         int from = 0;
         int next = original.indexOf('@');
         if (next != -1) { // neither -1 and 0
             // each protocol extented from URI supports the specific userinfo
             _userinfo = (escaped) ? original.substring(0, next).toCharArray() 
-                : encode(original.substring(0, next), allowed_userinfo);
+                : encode(original.substring(0, next), allowed_userinfo,
+                        charset);
             from = next + 1;
         }
         next = original.indexOf('[', from);
@@ -2134,7 +2178,8 @@ public class URI implements Cloneable, Comparable, Serializable {
             }
             // In IPv6reference, '[', ']' should be excluded
             _host = (escaped) ? original.substring(from, next).toCharArray() 
-                : encode(original.substring(from, next), allowed_IPv6reference);
+                : encode(original.substring(from, next), allowed_IPv6reference,
+                        charset);
             // Set flag
             _is_IPv6reference = true;
         } else { // only for !_is_IPv6reference
@@ -2162,7 +2207,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             _is_IPv6reference = false;
             // set a registry-based naming authority
             _authority = (escaped) ? original.toString().toCharArray() 
-                : encode(original.toString(), allowed_reg_name);
+                : encode(original.toString(), allowed_reg_name, charset);
         } else {
             if (original.length() - 1 > next && hasPort 
                 && original.charAt(next) == ':') { // not empty
@@ -2425,36 +2470,37 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * <p>
      * Always all the time, the setter method is always succeeded and throws
-     * <code>CharsetChanged</code> exception.
+     * <code>DefaultCharsetChanged</code> exception.
      *
      * So API programmer must follow the following way:
-     * <code>
-     *  import org.apache.util.URI$CharsetChanged;
+     * <code><pre>
+     *  import org.apache.util.URI$DefaultCharsetChanged;
      *      .
      *      .
      *      .
      *  try {
-     *      URI.setProtocolCharset("UTF-8");
-     *  } catch (CharsetChanged cc) {
-     *      if (cc.getReasonCode() == CharsetChanged.PROTOCOL_CHARSET) {
-     *      // let user know the default protocol charset changed
+     *      URI.setDefaultProtocolCharset("UTF-8");
+     *  } catch (DefaultCharsetChanged cc) {
+     *      // CASE 1: the exception could be ignored, when it is set by user
+     *      if (cc.getReasonCode() == DefaultCharsetChanged.PROTOCOL_CHARSET) {
+     *      // CASE 2: let user know the default protocol charset changed
      *      } else {
-     *      // let user know the default document charset changed
+     *      // CASE 2: let user know the default document charset changed
      *      }
      *  }
-     *  </code>
+     *  </pre></code>
      *
      * The API programmer is responsible to set the correct charset.
      * And each application should remember its own charset to support.
      *
      * @param charset the default charset for each protocol
-     * @throws CharsetChanged charset changed
+     * @throws DefaultDefaultCharsetChanged default charset changed
      */
-    public static void setProtocolCharset(String charset) 
-        throws CharsetChanged {
+    public static void setDefaultProtocolCharset(String charset) 
+        throws DefaultCharsetChanged {
             
-        _protocolCharset = charset;
-        throw new CharsetChanged(CharsetChanged.PROTOCOL_CHARSET,
+        defaultProtocolCharset = charset;
+        throw new DefaultCharsetChanged(DefaultCharsetChanged.PROTOCOL_CHARSET,
                 "the default protocol charset changed");
     }
 
@@ -2471,10 +2517,21 @@ public class URI implements Cloneable, Comparable, Serializable {
      * For support of global compatibility it is STRONGLY RECOMMENDED that
      * clients and servers use UTF-8 encoding when exchanging URIs.
      *
-     * @return the charset string
+     * @return the default charset string
      */
-    public static String getProtocolCharset() {
-        return _protocolCharset;
+    public static String getDefaultProtocolCharset() {
+        return defaultProtocolCharset;
+    }
+
+
+    /**
+     * Get the charset of the protocol used by this current URI instance.
+     * It was set by the constructor for this instance.
+     *
+     * @return the protocol charset string
+     */
+    public String getProtocolCharset() {
+        return protocolCharset;
     }
 
 
@@ -2489,47 +2546,68 @@ public class URI implements Cloneable, Comparable, Serializable {
      * <p>
      *
      * Always all the time, the setter method is always succeeded and throws
-     * <code>CharsetChanged</code> exception.
+     * <code>DefaultCharsetChanged</code> exception.
      *
      * So API programmer must follow the following way:
-     * <code>
-     *  import org.apache.util.URI$CharsetChanged;
+     * <code><pre>
+     *  import org.apache.util.URI$DefaultCharsetChanged;
      *      .
      *      .
      *      .
      *  try {
-     *      URI.setDocumentCharset("EUC-KR");
-     *  } catch (CharsetChanged cc) {
-     *      if (cc.getReasonCode() == CharsetChanged.DOCUMENT_CHARSET) {
-     *      // let user know the default document charset changed
+     *      URI.setDefaultDocumentCharset("EUC-KR");
+     *  } catch (DefaultCharsetChanged cc) {
+     *      // CASE 1: the exception could be ignored, when it is set by user
+     *      if (cc.getReasonCode() == DefaultCharsetChanged.DOCUMENT_CHARSET) {
+     *      // CASE 2: let user know the default document charset changed
      *      } else {
-     *      // let user know the default protocol charset changed
+     *      // CASE 2: let user know the default protocol charset changed
      *      }
      *  }
-     *  </code>
+     *  </pre></code>
      *
      * The API programmer is responsible to set the correct charset.
      * And each application should remember its own charset to support.
      *
      * @param charset the default charset for the document
-     * @throws CharsetChanged charset changed
+     * @throws DefaultCharsetChanged default charset changed
      */
-    public static void setDocumentCharset(String charset) 
-        throws CharsetChanged {
+    public static void setDefaultDocumentCharset(String charset) 
+        throws DefaultCharsetChanged {
             
-        _documentCharset = charset;
-        throw new CharsetChanged(CharsetChanged.DOCUMENT_CHARSET,
+        defaultDocumentCharset = charset;
+        throw new DefaultCharsetChanged(DefaultCharsetChanged.DOCUMENT_CHARSET,
                 "the default document charset changed");
     }
 
 
     /**
-     * Get the default charset of the document.
+     * Get the recommended default charset of the document.
      *
-     * @return the charset string
+     * @return the default charset string
      */
-    public static String getDocumentCharset() {
-        return _documentCharset;
+    public static String getDefaultDocumentCharset() {
+        return defaultDocumentCharset;
+    }
+
+
+    /**
+     * Get the default charset of the document by locale.
+     *
+     * @return the default charset string by locale
+     */
+    public static String getDefaultDocumentCharsetByLocale() {
+        return defaultDocumentCharsetByLocale;
+    }
+
+
+    /**
+     * Get the default charset of the document by platform.
+     *
+     * @return the default charset string by platform
+     */
+    public static String getDefaultDocumentCharsetByPlatform() {
+        return defaultDocumentCharsetByPlatform;
     }
 
     // ------------------------------------------------------------- The scheme
@@ -2564,7 +2642,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * </pre></blockquote><p>
      *
      * @param escapedAuthority the raw escaped authority
-     * @exception URIException If {@link 
+     * @throws URIException If {@link 
      * #parseAuthority(java.lang.String,boolean)} fails
      * @throws NullPointerException null authority
      */
@@ -2582,7 +2660,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Note that there is no setAuthority method by the escape encoding reason.
      *
      * @param escapedAuthority the escaped authority string
-     * @exception URIException If {@link 
+     * @throws URIException If {@link 
      * #parseAuthority(java.lang.String,boolean)} fails
      */
     public void setEscapedAuthority(String escapedAuthority)
@@ -2617,10 +2695,12 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the authority.
      *
      * @return the authority
-     * @exception URIException If {@link #decode(char[])} fails
+     * @throws URIException If {@link #decode} fails
      */
     public String getAuthority() throws URIException {
-        return (_authority == null) ? null : decode(_authority);
+        return (_authority == null) ? null : decode(_authority,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // ----------------------------------------------------------- The userinfo
@@ -2651,11 +2731,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the userinfo.
      *
      * @return the userinfo
-     * @exception URIException If {@link #decode(char[])} fails
+     * @throws URIException If {@link #decode} fails
      * @see #getAuthority
      */
     public String getUserinfo() throws URIException {
-        return (_userinfo == null) ? null : decode(_userinfo);
+        return (_userinfo == null) ? null : decode(_userinfo,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // --------------------------------------------------------------- The host
@@ -2681,11 +2763,12 @@ public class URI implements Cloneable, Comparable, Serializable {
      * </pre></blockquote><p>
      *
      * @return the host
-     * @exception URIException If {@link #decode(char[])} fails
+     * @throws URIException If {@link #decode} fails
      * @see #getAuthority
      */
     public String getHost() throws URIException {
-        return decode(_host);
+        return decode(_host, (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // --------------------------------------------------------------- The port
@@ -2709,7 +2792,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the raw-escaped path.
      *
      * @param escapedPath the path character sequence
-     * @exception URIException encoding error or not proper for initial instance
+     * @throws URIException encoding error or not proper for initial instance
      * @see #encode
      */
     public void setRawPath(char[] escapedPath) throws URIException {
@@ -2761,7 +2844,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the escaped path.
      *
      * @param escapedPath the escaped path string
-     * @exception URIException encoding error or not proper for initial instance
+     * @throws URIException encoding error or not proper for initial instance
      * @see #encode
      */
     public void setEscapedPath(String escapedPath) throws URIException {
@@ -2778,7 +2861,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the path.
      *
      * @param path the path string
-     * @exception URIException set incorrectly or fragment only
+     * @throws URIException set incorrectly or fragment only
      * @see #encode
      */
     public void setPath(String path) throws URIException {
@@ -2788,8 +2871,11 @@ public class URI implements Cloneable, Comparable, Serializable {
             setURI();
             return;
         }
+        // set the charset to do escape encoding
+        String charset = (protocolCharset != null) ? protocolCharset :
+            defaultProtocolCharset;
         if (_is_net_path || _is_abs_path) {
-            _path = encode(path, allowed_abs_path);
+            _path = encode(path, allowed_abs_path, charset);
         } else if (_is_rel_path) {
             StringBuffer buff = new StringBuffer(path.length());
             int at = path.indexOf('/');
@@ -2798,16 +2884,18 @@ public class URI implements Cloneable, Comparable, Serializable {
                         "incorrect relative path");
             }
             if (at > 0) {
-                buff.append(encode(path.substring(0, at), allowed_rel_path));
-                buff.append(encode(path.substring(at), allowed_abs_path));
+                buff.append(encode(path.substring(0, at), allowed_rel_path,
+                            charset));
+                buff.append(encode(path.substring(at), allowed_abs_path,
+                            charset));
             } else {
-                buff.append(encode(path, allowed_rel_path));
+                buff.append(encode(path, allowed_rel_path, charset));
             }
             _path = buff.toString().toCharArray();
         } else if (_is_opaque_part) {
             StringBuffer buf = new StringBuffer();
-            buf.insert(0, encode(path.substring(0, 1), uric_no_slash));
-            buf.insert(1, encode(path.substring(1), uric));
+            buf.insert(0, encode(path.substring(0, 1), uric_no_slash, charset));
+            buf.insert(1, encode(path.substring(1), uric, charset));
             _opaque = buf.toString().toCharArray();
         } else {
             throw new URIException(URIException.PARSING, "incorrect path");
@@ -2822,7 +2910,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param basePath a character array of the basePath
      * @param relPath a character array of the relPath
      * @return the resolved path
-     * @exception URIException no more higher path level to be resolved
+     * @throws URIException no more higher path level to be resolved
      */
     protected char[] resolvePath(char[] basePath, char[] relPath)
         throws URIException {
@@ -2857,7 +2945,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param path the path
      * @return the current hierarchy level
-     * @exception URIException no hierarchy level
+     * @throws URIException no hierarchy level
      */
     protected char[] getRawCurrentHierPath(char[] path) throws URIException {
 
@@ -2884,7 +2972,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the raw-escaped current hierarchy level.
      *
      * @return the raw-escaped current hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawCurrentHierPath() throws URIException {
         return (_path == null) ? null : getRawCurrentHierPath(_path);
@@ -2895,7 +2983,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the escaped current hierarchy level.
      *
      * @return the escaped current hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public String getEscapedCurrentHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
@@ -2907,12 +2995,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the current hierarchy level.
      *
      * @return the current hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      * @see #decode
      */
     public String getCurrentHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
-        return (path == null) ? null : decode(path);
+        return (path == null) ? null : decode(path, (protocolCharset != null) ?
+                protocolCharset : defaultProtocolCharset);
     }
 
 
@@ -2920,7 +3009,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the level above the this hierarchy level.
      *
      * @return the raw above hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawAboveHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
@@ -2932,7 +3021,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the level above the this hierarchy level.
      *
      * @return the raw above hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public String getEscapedAboveHierPath() throws URIException {
         char[] path = getRawAboveHierPath();
@@ -2944,12 +3033,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the level above the this hierarchy level.
      *
      * @return the above hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      * @see #decode
      */
     public String getAboveHierPath() throws URIException {
         char[] path = getRawAboveHierPath();
-        return (path == null) ? null : decode(path);
+        return (path == null) ? null : decode(path, (protocolCharset != null) ?
+                protocolCharset : defaultProtocolCharset);
     }
 
 
@@ -2988,12 +3078,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      *   path          = [ abs_path | opaque_part ]
      * </pre></blockquote><p>
      * @return the path string
-     * @exception URIException If {@link #decode(char[])} fails.
+     * @throws URIException If {@link #decode} fails.
      * @see #decode
      */
     public String getPath() throws URIException { 
         char[] path =  getRawPath();
-        return (path == null) ? null : decode(path);
+        return (path == null) ? null : decode(path, (protocolCharset != null) ?
+                protocolCharset : defaultProtocolCharset);
     }
 
 
@@ -3036,13 +3127,15 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the basename of the path.
      *
      * @return the basename string
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      * @see #decode
      */
     public String getName() throws URIException {
         char[] basename = getRawName();
-        return (basename == null) ? null : decode(getRawName());
+        return (basename == null) ? null : decode(getRawName(),
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // ----------------------------------------------------- The path and query 
@@ -3084,13 +3177,15 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the path and query.
      *
      * @return the path and query string.
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      * @see #decode
      */
     public String getPathQuery() throws URIException {
         char[] rawPathQuery = getRawPathQuery();
-        return (rawPathQuery == null) ? null : decode(rawPathQuery);
+        return (rawPathQuery == null) ? null : decode(rawPathQuery,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // -------------------------------------------------------------- The query 
@@ -3099,7 +3194,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the raw-escaped query.
      *
      * @param escapedQuery the raw-escaped query
-     * @exception URIException escaped query not valid
+     * @throws URIException escaped query not valid
      */
     public void setRawQuery(char[] escapedQuery) throws URIException {
         if (escapedQuery == null || escapedQuery.length == 0) {
@@ -3122,7 +3217,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the escaped query string.
      *
      * @param escapedQuery the escaped query string
-     * @exception URIException escaped query not valid
+     * @throws URIException escaped query not valid
      */
     public void setEscapedQuery(String escapedQuery) throws URIException {
         if (escapedQuery == null) {
@@ -3147,7 +3242,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * implemented in each specific protocol instance.
      *
      * @param query the query string.
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      * @see #encode
      */
@@ -3157,7 +3252,8 @@ public class URI implements Cloneable, Comparable, Serializable {
             setURI();
             return;
         }
-        setRawQuery(encode(query, allowed_query));
+        setRawQuery(encode(query, allowed_query, (protocolCharset != null) ?
+                    protocolCharset : defaultProtocolCharset));
     }
 
 
@@ -3185,12 +3281,14 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the query.
      *
      * @return the query string.
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      * @see #decode
      */
     public String getQuery() throws URIException {
-        return (_query == null) ? null : decode(_query);
+        return (_query == null) ? null : decode(_query,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // ----------------------------------------------------------- The fragment 
@@ -3199,7 +3297,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the raw-escaped fragment.
      *
      * @param escapedFragment the raw-escaped fragment
-     * @exception URIException escaped fragment not valid
+     * @throws URIException escaped fragment not valid
      */
     public void setRawFragment(char[] escapedFragment) throws URIException {
         if (escapedFragment == null || escapedFragment.length == 0) {
@@ -3220,7 +3318,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the escaped fragment string.
      *
      * @param escapedFragment the escaped fragment string
-     * @exception URIException escaped fragment not valid
+     * @throws URIException escaped fragment not valid
      */
     public void setEscapedFragment(String escapedFragment) throws URIException {
         if (escapedFragment == null) {
@@ -3236,7 +3334,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the fragment.
      *
      * @param fragment the fragment string.
-     * @exception URIException If an error occurs.
+     * @throws URIException If an error occurs.
      */
     public void setFragment(String fragment) throws URIException {
         if (fragment == null || fragment.length() == 0) {
@@ -3244,7 +3342,8 @@ public class URI implements Cloneable, Comparable, Serializable {
             hash = 0;
             return;
         }
-        _fragment = encode(fragment, allowed_fragment);
+        _fragment = encode(fragment, allowed_fragment, (protocolCharset != null)
+                ? protocolCharset : defaultProtocolCharset);
         hash = 0;
     }
 
@@ -3283,12 +3382,14 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the fragment.
      *
      * @return the fragment string
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      * @see #decode
      */
     public String getFragment() throws URIException {
-        return (_fragment == null) ? null : decode(_fragment);
+        return (_fragment == null) ? null : decode(_fragment,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // ------------------------------------------------------------- Utilities 
@@ -3317,7 +3418,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param path the path to normalize
      * @return the normalized path
-     * @exception URIException no more higher path level to be normalized
+     * @throws URIException no more higher path level to be normalized
      */
     protected char[] normalize(char[] path) throws URIException {
 
@@ -3360,7 +3461,8 @@ public class URI implements Cloneable, Comparable, Serializable {
             if (at == 0) {
                 // no more higher path level to be normalized
                 if (!endsWithSlash && normalized.endsWith("/")) {
-                    normalized = normalized.substring(0, normalized.length() - 1);
+                    normalized =
+                        normalized.substring(0, normalized.length() - 1);
                 } else if (endsWithSlash && !normalized.endsWith("/")) {
                     normalized = normalized + "/";
                 }
@@ -3388,7 +3490,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     /**
      * Normalize the path part of this URI.
      *
-     * @exception URIException no more higher path level to be normalized
+     * @throws URIException no more higher path level to be normalized
      */
     public void normalize() throws URIException {
         _path = normalize(_path);
@@ -3528,7 +3630,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param obj the object to be compared.
      * @return 0, if it's same,
      * -1, if failed, first being compared with in the authority component
-     * @exception ClassCastException not URI argument
+     * @throws ClassCastException not URI argument
      */
     public int compareTo(Object obj) throws ClassCastException {
 
@@ -3565,6 +3667,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         instance._path = _path;
         instance._query = _query;
         instance._fragment = _fragment;
+        // the charset to do escape encoding for this instance
+        instance.protocolCharset = protocolCharset;
         // flags
         instance._is_hier_part = _is_hier_part;
         instance._is_opaque_part = _is_opaque_part;
@@ -3617,12 +3721,14 @@ public class URI implements Cloneable, Comparable, Serializable {
      * It can be gotten the URI character sequence.
      *
      * @return the original URI string
-     * @exception URIException incomplete trailing escape pattern or unsupported
+     * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
      * @see #decode
      */
     public String getURI() throws URIException {
-        return (_uri == null) ? null : decode(_uri);
+        return (_uri == null) ? null : decode(_uri,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
 
@@ -3659,11 +3765,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the original URI reference string.
      *
      * @return the original URI reference string
-     * @throws URIException If {@link #decode(char[])} fails.
+     * @throws URIException If {@link #decode} fails.
      */
     public String getURIReference() throws URIException {
         char[] uriReference = getRawURIReference();
-        return (uriReference == null) ? null : decode(uriReference);
+        return (uriReference == null) ? null : decode(uriReference,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
 
@@ -3694,12 +3802,8 @@ public class URI implements Cloneable, Comparable, Serializable {
     /** 
      * The charset-changed normal operation to represent to be required to
      * alert to user the fact the default charset is changed.
-     * 
-     * TODO: This should be renamed to CharsetChangedException and made a top
-     * level class.  There is no reason (that I can see) to have this as an
-     * inner class.
      */
-    public static class CharsetChanged extends RuntimeException {
+    public static class DefaultCharsetChanged extends RuntimeException {
 
         // ------------------------------------------------------- constructors
 
@@ -3709,7 +3813,7 @@ public class URI implements Cloneable, Comparable, Serializable {
          * @param reasonCode the reason code
          * @param reason the reason
          */
-        public CharsetChanged(int reasonCode, String reason) {
+        public DefaultCharsetChanged(int reasonCode, String reason) {
             super(reason);
             this.reason = reason;
             this.reasonCode = reasonCode;
@@ -3820,7 +3924,8 @@ public class URI implements Cloneable, Comparable, Serializable {
          */
         public static String getCharset(Locale locale) {
             // try for an full name match (may include country)
-            String charset = (String) LOCALE_TO_CHARSET_MAP.get(locale.toString());
+            String charset =
+                (String) LOCALE_TO_CHARSET_MAP.get(locale.toString());
             if (charset != null) { 
                 return charset;
             }

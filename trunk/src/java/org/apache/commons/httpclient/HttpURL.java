@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.9 2003/01/28 22:25:22 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/01/28 22:25:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.10 2003/02/13 05:08:18 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/13 05:08:18 $
  *
  * ====================================================================
  *
@@ -73,16 +73,36 @@ public class HttpURL extends URI {
 
     // ----------------------------------------------------------- Constructors
 
-    /** Create an instance. */
+    /** Create an instance as an internal use. */
     protected HttpURL() {
     }
+
+
+    /**
+     * Construct a HTTP URL as an escaped form of a character array with the
+     * given charset to do escape encoding.
+     *
+     * @param escaped the HTTP URL character sequence
+     * @param charset the charset string to do escape encoding
+     * @throws URIException If {@link #checkValid()} fails
+     * @throws NullPointerException if <code>escaped</code> is <code>null</code>
+     * @see #getProtocolCharset
+     */
+    public HttpURL(char[] escaped, String charset)
+        throws URIException, NullPointerException {
+        protocolCharset = charset;
+        parseUriReference(new String(escaped), true);
+        checkValid();
+    }
+
 
     /**
      * Construct a HTTP URL as an escaped form of a character array.
      *
      * @param escaped the HTTP URL character sequence
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(char[] escaped) throws URIException, NullPointerException {
         parseUriReference(new String(escaped), true);
@@ -91,10 +111,27 @@ public class HttpURL extends URI {
 
 
     /**
+     * Construct a HTTP URL from a given string with the given charset to do
+     * escape encoding.
+     *
+     * @param original the HTTP URL string
+     * @param charset the charset string to do escape encoding
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getProtocolCharset
+     */
+    public HttpURL(String original, String charset) throws URIException {
+        protocolCharset = charset;
+        parseUriReference(original, false);
+        checkValid();
+    }
+
+
+    /**
      * Construct a HTTP URL from a given string.
      *
      * @param original the HTTP URL string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String original) throws URIException {
         parseUriReference(original, false);
@@ -106,22 +143,10 @@ public class HttpURL extends URI {
      * Construct a HTTP URL from given components.
      *
      * @param host the host string
-     * @param path the path string
-     * @exception URIException If {@link #checkValid()} fails
-     */
-    public HttpURL(String host, String path) throws URIException {
-        this(null, host, -1, path, null, null);
-        checkValid();
-    }
-
-
-    /**
-     * Construct a HTTP URL from given components.
-     *
-     * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String host, int port, String path) throws URIException {
         this(null, host, port, path, null, null);
@@ -136,7 +161,8 @@ public class HttpURL extends URI {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String host, int port, String path, String query)
         throws URIException {
@@ -152,7 +178,8 @@ public class HttpURL extends URI {
      * @param user the user name
      * @param password his or her password
      * @param host the host string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String user, String password, String host)
         throws URIException {
@@ -171,7 +198,8 @@ public class HttpURL extends URI {
      * @param password his or her password
      * @param host the host string
      * @param port the port number
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String user, String password, String host, int port)
         throws URIException {
@@ -191,7 +219,8 @@ public class HttpURL extends URI {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String user, String password, String host, int port,
             String path) throws URIException {
@@ -212,7 +241,8 @@ public class HttpURL extends URI {
      * @param port the port number
      * @param path the path string
      * @param query The query string.
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String user, String password, String host, int port,
             String path, String query) throws URIException {
@@ -231,7 +261,8 @@ public class HttpURL extends URI {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String host, String path, String query, String fragment)
         throws URIException {
@@ -249,7 +280,8 @@ public class HttpURL extends URI {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String userinfo, String host, String path, String query,
             String fragment) throws URIException {
@@ -266,7 +298,8 @@ public class HttpURL extends URI {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String userinfo, String host, int port, String path)
         throws URIException {
@@ -284,7 +317,8 @@ public class HttpURL extends URI {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String userinfo, String host, int port, String path,
             String query) throws URIException {
@@ -303,7 +337,8 @@ public class HttpURL extends URI {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
      */
     public HttpURL(String userinfo, String host, int port, String path,
             String query, String fragment) throws URIException {
@@ -351,7 +386,7 @@ public class HttpURL extends URI {
      *
      * @param base the base HttpURL
      * @param relative the relative HTTP URL string
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
      */
     public HttpURL(HttpURL base, String relative) throws URIException {
         this(base, new HttpURL(relative));
@@ -363,7 +398,7 @@ public class HttpURL extends URI {
      *
      * @param base the base HttpURL
      * @param relative the relative HttpURL
-     * @exception URIException If {@link #checkValid()} fails
+     * @throws URIException If {@link #checkValid()} fails
      */
     public HttpURL(HttpURL base, HttpURL relative) throws URIException {
         super(base, relative);
@@ -439,7 +474,7 @@ public class HttpURL extends URI {
      *
      * @param escapedUser the raw-escaped user
      * @param escapedPassword the raw-escaped password; could be null
-     * @exception URIException escaped user not valid or user required; escaped
+     * @throws URIException escaped user not valid or user required; escaped
      * password not valid or username missed
      */
     public void setRawUserinfo(char[] escapedUser, char[] escapedPassword)
@@ -472,7 +507,7 @@ public class HttpURL extends URI {
      *
      * @param escapedUser the escaped user
      * @param escapedPassword the escaped password; could be null
-     * @exception URIException escaped user not valid or user required; escaped
+     * @throws URIException escaped user not valid or user required; escaped
      * password not valid or username missed
      * @throws NullPointerException null user
      */
@@ -489,13 +524,17 @@ public class HttpURL extends URI {
      *
      * @param user the user
      * @param password the password; could be null
-     * @exception URIException encoding error or username missed
+     * @throws URIException encoding error or username missed
      * @throws NullPointerException null user
      */
     public void setUserinfo(String user, String password) 
         throws URIException, NullPointerException {
-        setRawUserinfo(encode(user, within_userinfo), (password == null) 
-            ? null : encode(password, within_userinfo));
+        // set the charset to do escape encoding
+        String charset = (protocolCharset != null) ? protocolCharset :
+            defaultProtocolCharset;
+        setRawUserinfo(encode(user, within_userinfo, charset),
+                (password == null) ? null :
+                encode(password, within_userinfo, charset));
     }
 
 
@@ -503,7 +542,7 @@ public class HttpURL extends URI {
      * Set the raw-escaped user.
      *
      * @param escapedUser the raw-escaped user
-     * @exception URIException escaped user not valid or user required
+     * @throws URIException escaped user not valid or user required
      */
     public void setRawUser(char[] escapedUser) throws URIException {
         if (escapedUser == null || escapedUser.length == 0) {
@@ -529,10 +568,11 @@ public class HttpURL extends URI {
      * Set the escaped user string.
      *
      * @param escapedUser the escaped user string
-     * @exception URIException escaped user not valid
+     * @throws URIException escaped user not valid
      * @throws NullPointerException null user
      */
-    public void setEscapedUser(String escapedUser) throws URIException, NullPointerException {
+    public void setEscapedUser(String escapedUser)
+        throws URIException, NullPointerException {
         setRawUser(escapedUser.toCharArray());
     }
 
@@ -541,11 +581,13 @@ public class HttpURL extends URI {
      * Set the user string.
      *
      * @param user the user string
-     * @exception URIException user encoding error
+     * @throws URIException user encoding error
      * @throws NullPointerException null user
      */
     public void setUser(String user) throws URIException, NullPointerException {
-        setRawUser(encode(user, allowed_within_userinfo));
+        setRawUser(encode(user, allowed_within_userinfo,
+                    (protocolCharset != null) ? protocolCharset :
+                    defaultProtocolCharset));
     }
 
 
@@ -584,11 +626,12 @@ public class HttpURL extends URI {
      * Get the user.
      *
      * @return the user name
-     * @exception URIException If {@link #decode(char[])} fails
+     * @throws URIException If {@link #decode} fails
      */
     public String getUser() throws URIException {
         char[] user = getRawUser();
-        return (user == null) ? null : decode(user);
+        return (user == null) ? null : decode(user, (protocolCharset != null) ?
+                protocolCharset : defaultProtocolCharset);
     }
 
 
@@ -596,7 +639,7 @@ public class HttpURL extends URI {
      * Set the raw-escaped password.
      *
      * @param escapedPassword the raw-escaped password; could be null
-     * @exception URIException escaped password not valid or username missed
+     * @throws URIException escaped password not valid or username missed
      */
     public void setRawPassword(char[] escapedPassword) throws URIException {
         if (escapedPassword != null 
@@ -624,7 +667,7 @@ public class HttpURL extends URI {
      * Set the escaped password string.
      *
      * @param escapedPassword the escaped password string; could be null
-     * @exception URIException escaped password not valid or username missed
+     * @throws URIException escaped password not valid or username missed
      */
     public void setEscapedPassword(String escapedPassword) throws URIException {
         setRawPassword((escapedPassword == null) ? null 
@@ -636,11 +679,12 @@ public class HttpURL extends URI {
      * Set the password string.
      *
      * @param password the password string; could be null
-     * @exception URIException encoding error or username missed
+     * @throws URIException encoding error or username missed
      */
     public void setPassword(String password) throws URIException {
-        setRawPassword((password == null) ? null 
-            : encode(password, allowed_within_userinfo));
+        setRawPassword((password == null) ? null : encode(password,
+                    allowed_within_userinfo, (protocolCharset != null) ?
+                    protocolCharset : defaultProtocolCharset));
     }
 
 
@@ -676,11 +720,13 @@ public class HttpURL extends URI {
      * Get the password.
      *
      * @return the password
-     * @exception URIException If {@link #decode(char[],String)} fails.
+     * @throws URIException If {@link #decode(char[],String)} fails.
      */
     public String getPassword() throws URIException {
         char[] password = getRawPassword();
-        return (password == null) ? null : decode(password);
+        return (password == null) ? null : decode(password,
+                (protocolCharset != null) ? protocolCharset :
+                defaultProtocolCharset);
     }
 
     // --------------------------------------------------------------- The path
@@ -689,7 +735,7 @@ public class HttpURL extends URI {
      * Get the raw-escaped current hierarchy level.
      *
      * @return the raw-escaped current hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawCurrentHierPath() throws URIException {
         return (_path == null || _path.length == 0) ? rootPath 
@@ -701,7 +747,7 @@ public class HttpURL extends URI {
      * Get the level above the this hierarchy level.
      *
      * @return the raw above hierarchy level
-     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
+     * @throws URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawAboveHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
@@ -726,7 +772,7 @@ public class HttpURL extends URI {
      *
      * @param queryName the query string.
      * @param queryValue the query string.
-     * @exception URIException incomplete trailing escape pattern
+     * @throws URIException incomplete trailing escape pattern
      * Or unsupported character encoding
      * @throws NullPointerException null query
      * @see #encode
@@ -735,9 +781,12 @@ public class HttpURL extends URI {
         throws URIException, NullPointerException {
 
         StringBuffer buff = new StringBuffer();
-        buff.append(encode(queryName, allowed_within_query));
+        // set the charset to do escape encoding
+        String charset = (protocolCharset != null) ? protocolCharset :
+            defaultProtocolCharset;
+        buff.append(encode(queryName, allowed_within_query, charset));
         buff.append('=');
-        buff.append(encode(queryValue, allowed_within_query));
+        buff.append(encode(queryValue, allowed_within_query, charset));
         _query = buff.toString().toCharArray();
         setURI();
     }
@@ -748,7 +797,7 @@ public class HttpURL extends URI {
      *
      * @param queryName the array of the query string.
      * @param queryValue the array of the query string.
-     * @exception URIException incomplete trailing escape pattern,
+     * @throws URIException incomplete trailing escape pattern,
      * unsupported character encoding or wrong array size
      * @throws NullPointerException null query
      * @see #encode
@@ -762,10 +811,13 @@ public class HttpURL extends URI {
         }
 
         StringBuffer buff = new StringBuffer();
+        // set the charset to do escape encoding
+        String charset = (protocolCharset != null) ? protocolCharset :
+            defaultProtocolCharset;
         for (int i = 0; i < length; i++) {
-            buff.append(encode(queryName[i], allowed_within_query));
+            buff.append(encode(queryName[i], allowed_within_query, charset));
             buff.append('=');
-            buff.append(encode(queryValue[i], allowed_within_query));
+            buff.append(encode(queryValue[i], allowed_within_query, charset));
             if (i + 1 < length) { 
                 buff.append('&');
             }
@@ -779,7 +831,7 @@ public class HttpURL extends URI {
     /**
      * Verify the valid class use for construction.
      *
-     * @exception URIException the wrong scheme use
+     * @throws URIException the wrong scheme use
      */
     protected void checkValid() throws URIException {
         // could be explicit protocol or undefined.
