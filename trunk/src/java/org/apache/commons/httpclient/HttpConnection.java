@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.96 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.96 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.97 2004/07/19 20:08:06 olegk Exp $
+ * $Revision: 1.97 $
+ * $Date: 2004/07/19 20:08:06 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.96 $ $Date: 2004/07/05 22:46:58 $
+ * @version   $Revision: 1.97 $ $Date: 2004/07/19 20:08:06 $
  */
 public class HttpConnection {
 
@@ -686,10 +686,12 @@ public class HttpConnection {
             if (rcvBufSize >= 0) {
                 socket.setReceiveBufferSize(rcvBufSize);
             }        
-            inputStream = new PushbackInputStream(
-                socket.getInputStream());
-            outputStream = new BufferedOutputStream(
-                socket.getOutputStream(), socket.getSendBufferSize());
+            int outbuffersize = socket.getSendBufferSize();
+            if (outbuffersize > 2048) {
+                outbuffersize = 2048;
+            }
+            inputStream = new PushbackInputStream(socket.getInputStream());
+            outputStream = new BufferedOutputStream(socket.getOutputStream(), outbuffersize);
             isOpen = true;
             used = false;
         } catch (IOException e) {
@@ -735,10 +737,12 @@ public class HttpConnection {
         if (rcvBufSize >= 0) {
             socket.setReceiveBufferSize(rcvBufSize);
         }        
-        inputStream = new PushbackInputStream(
-            socket.getInputStream());
-        outputStream = new BufferedOutputStream(
-            socket.getOutputStream(), socket.getSendBufferSize());
+        int outbuffersize = socket.getSendBufferSize();
+        if (outbuffersize > 2048) {
+            outbuffersize = 2048;
+        }
+        inputStream = new PushbackInputStream(socket.getInputStream());
+        outputStream = new BufferedOutputStream(socket.getOutputStream(), outbuffersize);
         usingSecureSocket = true;
         tunnelEstablished = true;
         LOG.debug("Secure tunnel created");
