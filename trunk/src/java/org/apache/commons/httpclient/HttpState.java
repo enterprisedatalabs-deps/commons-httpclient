@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.36 2004/09/16 06:46:31 olegk Exp $
- * $Revision: 1.36 $
- * $Date: 2004/09/16 06:46:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.37 2004/09/22 23:36:10 mbecke Exp $
+ * $Revision: 1.37 $
+ * $Date: 2004/09/22 23:36:10 $
  *
  * ====================================================================
  *
@@ -57,7 +57,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.36 $ $Date: 2004/09/16 06:46:31 $
+ * @version $Revision: 1.37 $ $Date: 2004/09/22 23:36:10 $
  * 
  */
 public class HttpState {
@@ -86,6 +86,18 @@ public class HttpState {
     private int cookiePolicy = -1;
         // -------------------------------------------------------- Class Variables
 
+    /**
+     * The boolean system property name to turn on preemptive authentication.
+     * @deprecated This field and feature will be removed following HttpClient 3.0.
+     */
+    public static final String PREEMPTIVE_PROPERTY = "httpclient.authentication.preemptive";
+
+    /**
+     * The default value for {@link #PREEMPTIVE_PROPERTY}.
+     * @deprecated This field and feature will be removed following HttpClient 3.0.
+     */
+    public static final String PREEMPTIVE_DEFAULT = "false";
+    
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpState.class);
 
