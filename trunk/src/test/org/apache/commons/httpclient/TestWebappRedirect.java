@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.9 2002/10/23 01:39:39 jericho Exp $
- * $Revision: 1.9 $
- * $Date: 2002/10/23 01:39:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.10 2002/10/26 15:38:18 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/10/26 15:38:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.9 2002/10/23 01:39:39 jericho Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.10 2002/10/26 15:38:18 jericho Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     private static final Log log = LogFactory.getLog(TestWebappRedirect.class);
@@ -171,9 +171,10 @@ public class TestWebappRedirect extends TestWebappBase {
 
         String qs = "http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo";
         for(int i=0;i<2;i++) {
-            qs = "http://" + host + ":" + port + "/" + context + "/redirect?to=" + URIUtil.encodeInQuery(qs);
+            qs = "http://" + host + ":" + port + "/" + context +
+                "/redirect?to=" + URIUtil.encodeWithinQuery(qs);
         }
-        method.setQueryString("to=" + URIUtil.encodeInQuery(qs));
+        method.setQueryString("to=" + URIUtil.encodeWithinQuery(qs));
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -209,7 +210,9 @@ public class TestWebappRedirect extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         PostMethod method = new PostMethod("/" + context + "/redirect");
-        method.setQueryString("to=" + URIUtil.encodeInQuery("http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo"));
+        method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
+                    host + ":" + port + "/" + context +
+                    "/params?foo=bar&bar=foo"));
         method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
         method.setRequestContentLength(body.length());  //unbuffered request
         method.setFollowRedirects(true);
@@ -224,7 +227,9 @@ public class TestWebappRedirect extends TestWebappBase {
         assertEquals(HttpStatus.SC_MOVED_TEMPORARILY,method.getStatusCode());
 
         method = new PostMethod("/" + context + "/redirect");
-        method.setQueryString("to=" + URIUtil.encodeInQuery("http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo"));
+        method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
+                    host + ":" + port + "/" + context +
+                    "/params?foo=bar&bar=foo"));
         method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO); //buffered request
         method.setFollowRedirects(true);
@@ -244,7 +249,9 @@ public class TestWebappRedirect extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         PutMethod method = new PutMethod("/" + context + "/redirect");
-        method.setQueryString("to=" + URIUtil.encodeInQuery("http://" + host + ":" + port + "/" + context + "/body?foo=bar&bar=foo"));
+        method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
+                    host + ":" + port + "/" + context +
+                    "/body?foo=bar&bar=foo"));
         method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
         try {
             client.executeMethod(method);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.72 2002/10/25 10:15:51 oglueck Exp $
- * $Revision: 1.72 $
- * $Date: 2002/10/25 10:15:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.73 2002/10/26 15:38:18 jericho Exp $
+ * $Revision: 1.73 $
+ * $Date: 2002/10/26 15:38:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -147,7 +147,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.72 $ $Date: 2002/10/25 10:15:51 $
+ * @version $Revision: 1.73 $ $Date: 2002/10/26 15:38:18 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -379,8 +379,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Sets the query string.
      * The user must ensure that the string is properly URL encoded.
-     * URIUtil.encodeAll, URIUtil.encodeInQuery or URIUtil.encodeQuery can be
-     * used to encode parameter names and values.
+     * URIUtil.encodeAll, URIUtil.encodeWithinQuery or URIUtil.encodeQuery can
+     * be used to encode parameter names and values.
      * The query string should not start with the question mark character.
      * 
      * @param queryString the query string
@@ -408,18 +408,19 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
                 String queryName = null;
                 try {
-                    queryName = URIUtil.encodeInQuery(params[i].getName());
+                    queryName = URIUtil.encodeWithinQuery(params[i].getName());
                 } catch (URIException urie) {
-                    log.error("URI query name encoding error", urie);
+                    log.error("encoding error within query name", urie);
                     queryName = params[i].getName();
                 }
                 buf.append(queryName).append("=");
                 if (params[i].getValue() != null) {
                     String queryValue = null;
                     try {
-                        queryValue = URIUtil.encodeInQuery(params[i].getValue());
+                        queryValue =
+                            URIUtil.encodeWithinQuery(params[i].getValue());
                     } catch (URIException urie) {
-                        log.error("URI query value encoding error", urie);
+                        log.error("encoding error within query value", urie);
                         queryValue = params[i].getValue();
                     }
                     buf.append(queryValue);
