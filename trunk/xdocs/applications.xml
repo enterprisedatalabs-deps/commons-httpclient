@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.15 2004/04/19 19:33:21 olegk Exp $</revision>
+    <revision>$Id: applications.xml,v 1.16 2004/06/30 19:31:54 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -138,6 +138,23 @@
          handles communication with disparate systems transparently providing a
          simple component interface.
 	</dd>
+
+	<dt><a href="http://www.actiwate.com/">actiWATE</a></dt>
+        <dd>
+         actiWATE is a Java-based software platform that is intended to make web application
+         testing simple and cost-effective. actiWATE currently consists of:
+         <ul>
+           <li>Advanced framework for writing test scripts in Java.</li>
+           <li>Test Writing Assistant - web browser plug-in module which is intended
+            to assist the test writing process.</li>
+         </ul>
+       </dd>
+	<dt><a href="http://www.delosis.com/">Delosis Psytools</a></dt>
+        <dd>
+          Delosis Psytools is a flexible platform for distributed cognitive research.  
+          Study participants perform tasks using the Psytools smart client, which relies on
+          the HttpClient library for HTTPS communication of research tasks and resultant data.       
+       </dd>
 
       </dl>
 
