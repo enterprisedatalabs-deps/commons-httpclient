@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.51 2003/03/13 01:33:07 mbecke Exp $
- * $Revision: 1.51 $
- * $Date: 2003/03/13 01:33:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.52 2003/04/01 02:13:09 mbecke Exp $
+ * $Revision: 1.52 $
+ * $Date: 2003/04/01 02:13:09 $
  *
  * ====================================================================
  *
@@ -63,6 +63,7 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -100,13 +101,13 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.51 $ $Date: 2003/03/13 01:33:07 $
+ * @version   $Revision: 1.52 $ $Date: 2003/04/01 02:13:09 $
  */
 public class HttpConnection {
 
@@ -542,8 +543,9 @@ public class HttpConnection {
             socket.setTcpNoDelay(soNodelay);
             socket.setSoTimeout(soTimeout);
             inputStream = socket.getInputStream();
-            outputStream = socket.getOutputStream();
+            outputStream = new WrappedOutputStream(socket.getOutputStream());
             isOpen = true;
+            used = false;
         } catch (IOException e) {
             // Connection wasn't opened properly
             // so close everything out
@@ -638,12 +640,11 @@ public class HttpConnection {
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.getRequestOutputStream(boolean)");
 
-        assertOpen();
+        OutputStream out = getRequestOutputStream();
         if (useChunking) {
-            return new ChunkedOutputStream(outputStream);
-        } else {
-            return outputStream;
+            out = new ChunkedOutputStream(out);
         }
+        return out;
     }
 
     /**
@@ -743,6 +744,8 @@ public class HttpConnection {
 
         try {
             outputStream.write(data, offset, length);
+        } catch (HttpRecoverableException hre) {
+            throw hre;
         } catch (SocketException se) {
             LOG.debug(
                 "HttpConnection: Socket exception while writing data",
@@ -766,19 +769,8 @@ public class HttpConnection {
     public void writeLine(byte[] data)
         throws IOException, IllegalStateException, HttpRecoverableException {
         LOG.trace("enter HttpConnection.writeLine(byte[])");
-
-        assertOpen();
- 
-        try {
-            outputStream.write(data);
-            writeLine();
-        } catch (SocketException se) {
-            LOG.info("SocketException while writing data to output", se);
-            throw new HttpRecoverableException(se.toString());
-        } catch (IOException ioe) {
-            LOG.info("IOException while writing data to output", ioe);
-            throw ioe;
-        }
+        write(data);
+        writeLine();
     }
 
     /**
@@ -792,16 +784,7 @@ public class HttpConnection {
     public void writeLine()
         throws IOException, IllegalStateException, HttpRecoverableException {
         LOG.trace("enter HttpConnection.writeLine()");
-
-        try {
-            outputStream.write(CRLF);
-        } catch (SocketException se) {
-            LOG.warn("HttpConnection: Socket exception while writing data", se);
-            throw new HttpRecoverableException(se.toString());
-        } catch (IOException ioe) {
-            LOG.warn("HttpConnection: IO exception while writing data", ioe);
-            throw ioe;
-        }
+        write(CRLF);
     }
 
     /**
@@ -922,6 +905,8 @@ public class HttpConnection {
             // connections so we want to close them after one use
             close();
         }
+        // we are assuming that the connection will only be released once used
+        used = true;
         if (httpConnectionManager != null) {
             httpConnectionManager.releaseConnection(this);
         }
@@ -1046,6 +1031,55 @@ public class HttpConnection {
         }
     }
 
+    /**
+     * A wrapper for output streams that closes the connection and converts to recoverable
+     * exceptions as appropriable when an IOException occurs.
+     */
+    private class WrappedOutputStream extends FilterOutputStream {
+
+        /**
+         * @param out the output stream to wrap
+         */
+        public WrappedOutputStream(OutputStream out) {
+            super(out);
+        }
+
+        /**
+         * Closes the connection and conditionally converts exception to recoverable.
+         * @param ioe the exception that occurred
+         * @return the exception to be thrown
+         */
+        private IOException handleException(IOException ioe) {
+            HttpConnection.this.close();
+            if (used) {
+                LOG.debug(
+                    "Output exception occurred on a used connection.  Will treat as recoverable.", 
+                    ioe
+                );
+                return new HttpRecoverableException(ioe.toString());                
+            } else {
+                return ioe;
+            }            
+        }
+
+        public void write(int b) throws IOException {
+            try {
+                super.write(b);            
+            } catch (IOException ioe) {
+                throw handleException(ioe);
+            }
+        }
+        
+        public void flush() throws IOException {
+            try {
+                super.flush();            
+            } catch (IOException ioe) {
+                throw handleException(ioe);
+            }
+        }
+
+    }
+
     // ------------------------------------------------------- Static Variable
 
     /** <tt>"\r\n"</tt>, as bytes. */
@@ -1054,7 +1088,11 @@ public class HttpConnection {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpConnection.class);
     
-    // ----------------------------------------------------- Instance Variables    
+    // ----------------------------------------------------- Instance Variables
+    
+    /** A flag indicating if this connection has been used since being opened */
+    private boolean used = false;
+    
     /** My host. */
     private String hostName = null;
     
