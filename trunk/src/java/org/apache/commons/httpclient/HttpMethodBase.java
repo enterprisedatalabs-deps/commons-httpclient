@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.96 2003/01/23 22:47:47 jsdever Exp $
- * $Revision: 1.96 $
- * $Date: 2003/01/23 22:47:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.97 2003/01/25 03:28:29 jericho Exp $
+ * $Revision: 1.97 $
+ * $Date: 2003/01/25 03:28:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,7 +148,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.96 $ $Date: 2003/01/23 22:47:47 $
+ * @version $Revision: 1.97 $ $Date: 2003/01/25 03:28:29 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -289,6 +289,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     parsedURI.getScheme()
                 ); 
             }
+            // else { FIXME: just in case, is not abolsute uri, then?
 
             // set the path, defaulting to root
             setPath(
@@ -296,7 +297,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 ? "/"
                 : parsedURI.getPath()
             );
-            setQueryString( parsedURI.getQuery() );
+            setQueryString( parsedURI.getEscapedQuery() );
 
         } catch ( URIException e ) {
             throw new IllegalArgumentException( 
@@ -324,7 +325,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         if ( hostConfiguration == null ) {
             // just use a relative URI, the host hasn't been set
-            return new URI( null, null, path, queryString, null );
+            URI tmpUri = new URI(null, null, path, null, null);
+            tmpUri.setEscapedQuery(queryString);
+            return tmpUri;
         } else {
 
             // we only want to include the port if it's not the default
@@ -333,14 +336,17 @@ public abstract class HttpMethodBase implements HttpMethod {
                 port = -1;
             }
 
-            return new URI(
+            URI tmpUri = new URI(
                 hostConfiguration.getProtocol().getScheme(),
                 null,
                 hostConfiguration.getHost(),
                 port,
                 path,
-                queryString
+                null // to set an escaped form
             );
+            tmpUri.setEscapedQuery(queryString);
+            return tmpUri;
+
         }
 
     }
