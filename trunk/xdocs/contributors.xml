@@ -4,7 +4,7 @@
       <title>Contributors</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: contributors.xml,v 1.3 2001/10/04 18:25:39 rwaldhoff Exp $</revision>
+      <revision>$Id: contributors.xml,v 1.4 2002/02/19 04:00:29 dion Exp $</revision>
    </properties>
 
    <body>
@@ -16,11 +16,14 @@
          <!-- alphabetical by last name please -->
          <ul>
             <li>Morgan Delagrange</li>
+            <li>John Evans</li>
+            <li>dIon Gillard</li>
             <li>B.C Holmes</li>
             <li>Remy Maucherat</li>
             <li>Sung-Gu Park</li>
             <li>Juergen Pill</li>
             <li>Doug Sale</li>
+            <li>Sean C. Sullivan</li>
             <li>Rodney Waldhoff</li>
          </ul>
       </section>
