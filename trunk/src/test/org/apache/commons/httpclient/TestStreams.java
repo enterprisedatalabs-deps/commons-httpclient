@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.12 2003/07/17 21:57:42 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/07/17 21:57:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.13 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/01/13 18:47:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,10 +73,13 @@ import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.util.EncodingUtil;
 
 
 public class TestStreams extends TestCase {
 
+    private static final String CONTENT_CHARSET = "ISO-8859-1";
+    
     public TestStreams(String testName) {
         super(testName);
     }
@@ -87,14 +90,15 @@ public class TestStreams extends TestCase {
         HttpMethod method = new SimpleHttpMethod();
 
         //Test for when buffer is larger than chunk size
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correctInput)), method);
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(
+            EncodingUtil.getBytes(correctInput, CONTENT_CHARSET)), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
         while ((len = in.read(buffer)) > 0) {
             out.write(buffer, 0, len);
         }
-        String result = HttpConstants.getContentString(out.toByteArray());
+        String result = EncodingUtil.getString(out.toByteArray(), CONTENT_CHARSET);
         assertEquals(result, correctResult);
         Header footer = method.getResponseFooter("footer1");
         assertEquals(footer.getValue(), "abcde");
@@ -105,13 +109,14 @@ public class TestStreams extends TestCase {
         method.recycle();
 
         //Test for when buffer is smaller than chunk size.
-        in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correctInput)), method);
+        in = new ChunkedInputStream(new ByteArrayInputStream(
+            EncodingUtil.getBytes(correctInput, CONTENT_CHARSET)), method);
         buffer = new byte[7];
         out = new ByteArrayOutputStream();
         while ((len = in.read(buffer)) > 0) {
             out.write(buffer, 0, len);
         }
-        result = HttpConstants.getContentString(out.toByteArray());
+        result = EncodingUtil.getString(out.toByteArray(), CONTENT_CHARSET);
         assertEquals(result, correctResult);
         footer = method.getResponseFooter("footer1");
         assertEquals(footer.getValue(), "abcde");
@@ -124,7 +129,8 @@ public class TestStreams extends TestCase {
         String corrupInput = "10;key=\"value\"\r\n123456789012345\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
         HttpMethod method = new SimpleHttpMethod();
 
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(corrupInput)), method);
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(
+            EncodingUtil.getBytes(corrupInput, CONTENT_CHARSET)), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
@@ -142,7 +148,8 @@ public class TestStreams extends TestCase {
         String input = "0\r\n";
         HttpMethod method = new SimpleHttpMethod();
 
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(input)), method);
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(
+            EncodingUtil.getBytes(input, CONTENT_CHARSET)), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
@@ -154,12 +161,13 @@ public class TestStreams extends TestCase {
 
     public void testContentLengthInputStream() throws IOException {
         String correct = "1234567890123456";
-        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correct)), 10L);
+        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(
+            EncodingUtil.getBytes(correct, CONTENT_CHARSET)), 10L);
         byte[] buffer = new byte[50];
         int len = in.read(buffer);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(buffer, 0, len);
-        String result = HttpConstants.getContentString(out.toByteArray());
+        String result = EncodingUtil.getString(out.toByteArray(), CONTENT_CHARSET);
         assertEquals(result, "1234567890");
     }
 
@@ -167,7 +175,7 @@ public class TestStreams extends TestCase {
         String input = "76126;27823abcd;:q38a-\nkjc\rk%1ad\tkh/asdui\r\njkh+?\\suweb";
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         OutputStream out = new ChunkedOutputStream(buffer);
-        out.write(HttpConstants.getBytes(input));
+        out.write(EncodingUtil.getBytes(input, CONTENT_CHARSET));
         out.close();
         buffer.close();
         InputStream in = new ChunkedInputStream(new ByteArrayInputStream(buffer.toByteArray()), new GetMethod());
@@ -179,7 +187,7 @@ public class TestStreams extends TestCase {
             result.write(d, 0, len);
         }
 
-        String output = HttpConstants.getContentString(result.toByteArray());
+        String output = EncodingUtil.getString(result.toByteArray(), CONTENT_CHARSET);
         assertEquals(input, output);
     }
 

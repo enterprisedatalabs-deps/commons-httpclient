@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.8 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.9 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -68,6 +68,7 @@ import java.io.InputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -125,13 +126,14 @@ public class HttpParser {
      * If no input data available, <code>null</code> is returned
      *
      * @param inputStream the stream to read from
+     * @param charset charset of HTTP protocol elements
      *
      * @throws IOException if an I/O problem occurs
      * @return a line from the stream
      */
 
-    public static String readLine(InputStream inputStream) throws IOException {
-        LOG.trace("enter HttpParser.readLine()");
+    public static String readLine(InputStream inputStream, String charset) throws IOException {
+        LOG.trace("enter HttpParser.readLine(InputStream, String)");
         byte[] rawdata = readRawLine(inputStream);
         if (rawdata == null) {
             return null;
@@ -148,28 +150,48 @@ public class HttpParser {
                 }
             }
         }
-        return HttpConstants.getString(rawdata, 0, len - offset);
+        return EncodingUtil.getString(rawdata, 0, len - offset, charset);
     }
 
+    /**
+     * Read up to <tt>"\n"</tt> from an (unchunked) input stream.
+     * If the stream ends before the line terminator is found,
+     * the last part of the string will still be returned.
+     * If no input data available, <code>null</code> is returned
+     *
+     * @param inputStream the stream to read from
+     *
+     * @throws IOException if an I/O problem occurs
+     * @return a line from the stream
+     * 
+     * @deprecated use #readLine(InputStream, String)
+     */
+
+    public static String readLine(InputStream inputStream) throws IOException {
+        LOG.trace("enter HttpParser.readLine(InputStream)");
+        return readLine(inputStream, "US-ASCII");
+    }
+    
     /**
      * Parses headers from the given stream.  Headers with the same name are not
      * combined.
      * 
      * @param is the stream to read headers from
+     * @param charset the charset to use for reading the data
      * 
      * @return an array of headers in the order in which they were parsed
      * 
      * @throws IOException if an IO error occurs while reading from the stream
      * @throws HttpException if there is an error parsing a header value
      */
-    public static Header[] parseHeaders(InputStream is) throws IOException, HttpException {
-        LOG.trace("enter HeaderParser.parseHeaders(HttpConnection, HeaderGroup)");
+    public static Header[] parseHeaders(InputStream is, String charset) throws IOException, HttpException {
+        LOG.trace("enter HeaderParser.parseHeaders(InputStream, String)");
 
         ArrayList headers = new ArrayList();
         String name = null;
         StringBuffer value = null;
         for (; ;) {
-            String line = HttpParser.readLine(is);
+            String line = HttpParser.readLine(is, charset);
             if ((line == null) || (line.length() < 1)) {
                 break;
             }
@@ -210,5 +232,22 @@ public class HttpParser {
         
         return (Header[]) headers.toArray(new Header[headers.size()]);    
     }
-    
+
+    /**
+     * Parses headers from the given stream.  Headers with the same name are not
+     * combined.
+     * 
+     * @param is the stream to read headers from
+     * 
+     * @return an array of headers in the order in which they were parsed
+     * 
+     * @throws IOException if an IO error occurs while reading from the stream
+     * @throws HttpException if there is an error parsing a header value
+     * 
+     * @deprecated use #parseHeaders(InputStream, String)
+     */
+    public static Header[] parseHeaders(InputStream is) throws IOException, HttpException {
+        LOG.trace("enter HeaderParser.parseHeaders(InputStream, String)");
+        return parseHeaders(is, "US-ASCII");
+    }
 }

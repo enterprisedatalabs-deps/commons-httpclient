@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.util.URIUtil;
 
 public class TestMethodCharEncoding extends TestCase {
 
-    static final String CHARSET_DEFAULT = HttpConstants.DEFAULT_CONTENT_CHARSET;
+    static final String CHARSET_DEFAULT = "ISO-8859-1";
     static final String CHARSET_ASCII = "US-ASCII";
     static final String CHARSET_UTF8 = "UTF-8";
     static final String CHARSET_KOI8_R = "KOI8_R";

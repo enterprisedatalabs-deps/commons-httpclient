@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.27 2003/12/14 22:39:04 mbecke Exp $
- * $Revision: 1.27 $
- * $Date: 2003/12/14 22:39:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.28 2004/01/13 18:47:26 olegk Exp $
+ * $Revision: 1.28 $
+ * $Date: 2004/01/13 18:47:26 $
  *
  * ====================================================================
  *
@@ -72,11 +72,11 @@ import java.io.OutputStream;
 import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.ProtocolException;
 import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.27 $
+ * @version $Revision: 1.28 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -209,7 +209,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         if (this.buffer != null) { 
             return this.buffer;
         } else if (this.requestString != null) {
-            return HttpConstants.getContentBytes(this.requestString, getRequestCharSet());
+            return EncodingUtil.getBytes(this.requestString, getRequestCharSet());
         } else {
             return null;
         }
@@ -435,7 +435,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         LOG.trace("enter EntityEnclosingMethod.getRequestBodyAsString()");
         byte [] content = generateRequestBody();
         if (content != null) {
-            return HttpConstants.getContentString(content, getRequestCharSet());
+            return EncodingUtil.getString(content, getRequestCharSet());
         } else {
             return null;
         }

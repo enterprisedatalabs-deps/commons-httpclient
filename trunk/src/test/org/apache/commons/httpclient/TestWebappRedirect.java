@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.19 2003/07/17 21:57:42 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/07/17 21:57:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.20 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -70,6 +70,7 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -91,7 +92,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.19 2003/07/17 21:57:42 olegk Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.20 2004/01/13 18:47:27 olegk Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
@@ -227,7 +228,7 @@ public class TestWebappRedirect extends TestWebappBase {
         method.setQueryString("to=" + URIUtil.encodeWithinQuery(
                     client.getHostConfiguration().getHostURL() + "/" 
                     + getWebappContext() + "/params?foo=bar&bar=foo"));
-        byte[] body = HttpConstants.getContentBytes(bodyStr);
+        byte[] body = EncodingUtil.getBytes(bodyStr, "ISO-8859-1");
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength((long)body.length);  //unbuffered request
         

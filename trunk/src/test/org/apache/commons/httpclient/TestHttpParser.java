@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpParser.java,v 1.1 2003/10/19 18:46:03 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/10/19 18:46:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpParser.java,v 1.2 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/01/13 18:47:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,9 +71,11 @@ import junit.framework.*;
  * Simple tests for {@link HttpParser}.
  *
  * @author Oleg Kalnichevski
- * @version $Id: TestHttpParser.java,v 1.1 2003/10/19 18:46:03 olegk Exp $
+ * @version $Id: TestHttpParser.java,v 1.2 2004/01/13 18:47:27 olegk Exp $
  */
 public class TestHttpParser extends TestCase {
+
+    private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
 
     // ------------------------------------------------------------ Constructor
     public TestHttpParser(String testName) {
@@ -94,16 +96,16 @@ public class TestHttpParser extends TestCase {
 
     public void testReadHttpLine() throws Exception {
         InputStream instream = new ByteArrayInputStream(
-            "\r\r\nstuff\r\n".getBytes("US-ASCII")); 
-        assertEquals("\r", HttpParser.readLine(instream));
-        assertEquals("stuff", HttpParser.readLine(instream));
-        assertEquals(null, HttpParser.readLine(instream));
+            "\r\r\nstuff\r\n".getBytes(HTTP_ELEMENT_CHARSET)); 
+        assertEquals("\r", HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
+        assertEquals("stuff", HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
+        assertEquals(null, HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
 
         instream = new ByteArrayInputStream(
             "\n\r\nstuff\r\n".getBytes("US-ASCII")); 
-        assertEquals("", HttpParser.readLine(instream));
-        assertEquals("", HttpParser.readLine(instream));
-        assertEquals("stuff", HttpParser.readLine(instream));
-        assertEquals(null, HttpParser.readLine(instream));
+        assertEquals("", HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
+        assertEquals("", HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
+        assertEquals("stuff", HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
+        assertEquals(null, HttpParser.readLine(instream, HTTP_ELEMENT_CHARSET));
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.30 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.30 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.31 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.31 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -1147,9 +1147,20 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public String readLine() throws IOException, IllegalStateException {
             if (hasConnection()) {
                 return wrappedConnection.readLine();
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public String readLine(String charset) throws IOException, IllegalStateException {
+            if (hasConnection()) {
+                return wrappedConnection.readLine(charset);
             } else {
                 throw new IllegalStateException("Connection has been released");
             }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.50 2003/12/14 22:39:03 mbecke Exp $
- * $Revision: 1.50 $
- * $Date: 2003/12/14 22:39:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.51 2004/01/13 18:47:26 olegk Exp $
+ * $Revision: 1.51 $
+ * $Date: 2004/01/13 18:47:26 $
  *
  * ====================================================================
  *
@@ -67,7 +67,6 @@ import java.util.Iterator;
 import java.util.Vector;
 
 import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
@@ -103,7 +102,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.50 $
+ * @version $Revision: 1.51 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -207,7 +206,7 @@ public class PostMethod extends EntityEnclosingMethod {
         LOG.trace("enter PostMethod.renerateRequestBody()");
         if (!this.params.isEmpty()) {
             String content = EncodingUtil.formUrlEncode(getParameters(), getRequestCharSet());
-            return HttpConstants.getContentBytes(content);
+            return EncodingUtil.getAsciiBytes(content);
         } else {
             return super.generateRequestBody();
         }

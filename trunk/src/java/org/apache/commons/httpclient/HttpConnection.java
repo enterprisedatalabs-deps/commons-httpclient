@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.82 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.82 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.83 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.83 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -122,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.82 $ $Date: 2003/12/11 01:19:32 $
+ * @version   $Revision: 1.83 $ $Date: 2004/01/13 18:47:25 $
  */
 public class HttpConnection {
 
@@ -995,7 +995,7 @@ public class HttpConnection {
     public void print(String data)
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.print(String)");
-        write(HttpConstants.getBytes(data));
+        write(EncodingUtil.getBytes(data, "ISO-8859-1"));
     }
 
     /**
@@ -1025,7 +1025,7 @@ public class HttpConnection {
     public void printLine(String data)
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.printLine(String)");
-        writeLine(HttpConstants.getBytes(data));
+        writeLine(EncodingUtil.getBytes(data, "ISO-8859-1"));
     }
 
     /**
@@ -1063,12 +1063,32 @@ public class HttpConnection {
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      * @return a line from the response
+     * 
+     * @deprecated use #readLine(String)
      */
     public String readLine() throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.readLine()");
 
         assertOpen();
         return HttpParser.readLine(inputStream);
+    }
+
+    /**
+     * Reads up to <tt>"\n"</tt> from the (unchunked) input stream.
+     * If the stream ends before the line terminator is found,
+     * the last part of the string will still be returned.
+     * 
+     * @params charset the charset to use for reading the data
+     *
+     * @throws IllegalStateException if the connection is not open
+     * @throws IOException if an I/O problem occurs
+     * @return a line from the response
+     */
+    public String readLine(final String charset) throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.readLine()");
+
+        assertOpen();
+        return HttpParser.readLine(inputStream, charset);
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.37 2004/01/12 18:50:15 olegk Exp $
- * $Revision: 1.37 $
- * $Date: 2004/01/12 18:50:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.38 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.38 $
+ * $Date: 2004/01/13 18:47:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,13 +76,14 @@ import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.DigestScheme;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.auth.NTLMScheme;
+import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
  * Unit tests for {@link Authenticator}.
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.37 2004/01/12 18:50:15 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.38 2004/01/13 18:47:27 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -262,8 +263,8 @@ public class TestAuthenticator extends TestNoHostBase {
         authscheme.processChallenge(challenge);
         assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + HttpConstants.getString(
-            Base64.encodeBase64(HttpConstants.getBytes("username:password")));
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
 
@@ -274,8 +275,8 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
         assertTrue(authenticate(new BasicScheme(), method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + HttpConstants.getString(
-            Base64.encodeBase64(HttpConstants.getBytes("username:password")));
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
 
@@ -288,8 +289,8 @@ public class TestAuthenticator extends TestNoHostBase {
         authscheme.processChallenge(challenge);
         assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + HttpConstants.getString(
-            Base64.encodeBase64(HttpConstants.getBytes("username:password")));
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
     
@@ -302,7 +303,7 @@ public class TestAuthenticator extends TestNoHostBase {
         
         UsernamePasswordCredentials credentials = new UsernamePasswordCredentials("dh", buffer.toString());
         assertEquals("Basic ZGg65C32Lfw=", 
-            BasicScheme.authenticate(credentials, HttpConstants.DEFAULT_CONTENT_CHARSET));
+            BasicScheme.authenticate(credentials, "ISO-8859-1"));
     }
     
     public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
@@ -319,16 +320,16 @@ public class TestAuthenticator extends TestNoHostBase {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge1));
             assertTrue(authenticate(authscheme1, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            String expected = "Basic " + HttpConstants.getString(
-                Base64.encodeBase64(HttpConstants.getBytes("username:password")));
+            String expected = "Basic " + EncodingUtil.getAsciiString(
+                Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
             assertEquals(expected,method.getRequestHeader("Authorization").getValue());
         }
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge2));
             assertTrue(authenticate(authscheme2, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            String expected = "Basic " + HttpConstants.getString(
-                Base64.encodeBase64(HttpConstants.getBytes("uname2:password2")));
+            String expected = "Basic " + EncodingUtil.getAsciiString(
+                Base64.encodeBase64(EncodingUtil.getAsciiBytes("uname2:password2")));
             assertEquals(expected,method.getRequestHeader("Authorization").getValue());
         }
     }
@@ -340,8 +341,8 @@ public class TestAuthenticator extends TestNoHostBase {
 
         assertTrue(authenticate(new BasicScheme(), method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + HttpConstants.getString(
-            Base64.encodeBase64(HttpConstants.getBytes("username:password")));
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
         assertEquals(expected, method.getRequestHeader("Authorization").getValue());
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.7 2003/12/11 22:54:19 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/12/11 22:54:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.8 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -198,6 +198,14 @@ public class HttpMethodParams extends DefaultHttpParams {
     public static final String HTTP_ELEMENT_CHARSET = "http.protocol.element-charset"; 
     
     /**
+     * Defines the charset to be used for encoding content body.
+     * <p>
+     * This parameter expects a value of type {@link String}.
+     * </p>
+     */
+    public static final String HTTP_CONTENT_CHARSET = "http.protocol.content-charset"; 
+    
+    /**
      * Defines {@link CookiePolicy cookie policy} to be used for cookie management.
      * <p>
      * This parameter expects a value of type {@link String}.
@@ -289,6 +297,29 @@ public class HttpMethodParams extends DefaultHttpParams {
      */
     public void setHttpElementCharset(String charset) {
         setParameter(HTTP_ELEMENT_CHARSET, charset);
+    }
+
+    /**
+     * Returns the default charset to be used for writing content body, 
+     * when no charset explicitly specified.
+     * @return The charset
+     */
+    public String getContentCharset() {
+        String charset = (String) getParameter(HTTP_CONTENT_CHARSET);
+        if (charset == null) {
+            LOG.warn("Default content charset not configured, using ISO-8859-1");
+            charset = "ISO-8859-1";
+        }
+        return charset;
+    }
+    
+    /**
+     * Sets the default charset to be used for writing content body,
+     * when no charset explicitly specified.
+     * @param charset The charset
+     */
+    public void setContentCharset(String charset) {
+        setParameter(HTTP_CONTENT_CHARSET, charset);
     }
 
     /**

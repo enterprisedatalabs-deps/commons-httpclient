@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.3 2003/12/11 09:19:18 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2003/12/11 09:19:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.4 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -72,7 +72,6 @@ import java.io.Writer;
 import java.net.Socket;
 
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpURL;
 import org.apache.commons.httpclient.URI;
 
@@ -122,7 +121,7 @@ public class TransparentProxyRequestHandler implements HttpRequestHandler {
     private void sendHeaders(Header[] headers, OutputStream os) throws IOException {
         Writer out;
         try {
-            out = new OutputStreamWriter(os, HttpConstants.HTTP_ELEMENT_CHARSET);
+            out = new OutputStreamWriter(os, "US-ASCII");
         } catch (UnsupportedEncodingException e) {
             throw new RuntimeException(e.toString());
         }

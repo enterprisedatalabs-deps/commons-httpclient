@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.195 2003/12/14 22:39:04 mbecke Exp $
- * $Revision: 1.195 $
- * $Date: 2003/12/14 22:39:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.196 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.196 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -122,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.195 $ $Date: 2003/12/14 22:39:04 $
+ * @version $Revision: 1.196 $ $Date: 2004/01/13 18:47:25 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -732,7 +732,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             rawdata = getResponseBody();
         }
         if (rawdata != null) {
-            return HttpConstants.getContentString(rawdata, getResponseCharSet());
+            return EncodingUtil.getString(rawdata, getResponseCharSet());
         } else {
             return null;
         }
@@ -1716,7 +1716,9 @@ public abstract class HttpMethodBase implements HttpMethod {
             + "HttpConnection)");
 
         getResponseHeaderGroup().clear();
-        Header[] headers = HttpParser.parseHeaders(conn.getResponseInputStream());
+        
+        Header[] headers = HttpParser.parseHeaders(
+            conn.getResponseInputStream(), getParams().getHttpElementCharset());
         if (Wire.enabled()) {
             for (int i = 0; i < headers.length; i++) {
                 Wire.input(headers[i].toExternalForm());
@@ -1757,7 +1759,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         int count = 0;
         String s;
         do {
-            s = conn.readLine();
+            s = conn.readLine(getParams().getHttpElementCharset());
             if (Wire.enabled()) {
                 Wire.input(s + "\r\n");
             }
@@ -2097,7 +2099,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param contentheader The content header.
      * @return String The character set.
      */
-    protected static String getContentCharSet(Header contentheader) {
+    protected String getContentCharSet(Header contentheader) {
         LOG.trace("enter getContentCharSet( Header contentheader )");
         String charset = null;
         if (contentheader != null) {
@@ -2114,10 +2116,10 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
         }
         if (charset == null) {
+            charset = getParams().getContentCharset();
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Default charset used: " + HttpConstants.DEFAULT_CONTENT_CHARSET);
+                LOG.debug("Default charset used: " + charset);
             }
-            charset = HttpConstants.DEFAULT_CONTENT_CHARSET;
         }
         return charset;
     }

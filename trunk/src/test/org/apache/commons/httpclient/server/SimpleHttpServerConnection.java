@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.3 2003/12/11 09:19:18 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2003/12/11 09:19:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.4 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -84,6 +84,7 @@ import org.apache.commons.logging.LogFactory;
 public class SimpleHttpServerConnection implements Runnable {
 
     private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
+    private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
 
     private SimpleHttpServer server;
     private Socket socket;
@@ -180,7 +181,7 @@ public class SimpleHttpServerConnection implements Runnable {
     private void readRequest() throws IOException {
         String line;
         do {
-            line = HttpParser.readLine(in);
+            line = HttpParser.readLine(in, HTTP_ELEMENT_CHARSET);
         } while (line != null && line.length() == 0);
 
         if (line == null) {
@@ -190,7 +191,7 @@ public class SimpleHttpServerConnection implements Runnable {
 
         try {
             requestLine = RequestLine.parseLine(line);
-            headers = HttpParser.parseHeaders(in);
+            headers = HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET);
         } catch (IOException e) {
             connectionClose();
             ErrorResponse.getInstance().getResponse(HttpStatus.SC_BAD_REQUEST).processRequest(this);

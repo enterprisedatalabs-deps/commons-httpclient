@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.19 2003/08/05 19:29:30 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/08/05 19:29:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.20 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -67,6 +67,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.httpclient.util.ExceptionUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -313,7 +314,7 @@ public class ChunkedInputStream extends InputStream {
         }
 
         //parse data
-        String dataString = HttpConstants.getString(baos.toByteArray());
+        String dataString = EncodingUtil.getAsciiString(baos.toByteArray());
         int separator = dataString.indexOf(';');
         dataString = (separator > 0)
             ? dataString.substring(0, separator).trim()
@@ -335,7 +336,8 @@ public class ChunkedInputStream extends InputStream {
     private void parseTrailerHeaders() throws IOException {
         Header[] footers = null;
         try {
-            footers = HttpParser.parseHeaders(in);
+            footers = HttpParser.parseHeaders(in, 
+                method.getParams().getHttpElementCharset());
         } catch(HttpException e) {
             LOG.error("Error parsing trailer headers", e);
             IOException ioe = new IOException(e.getMessage());

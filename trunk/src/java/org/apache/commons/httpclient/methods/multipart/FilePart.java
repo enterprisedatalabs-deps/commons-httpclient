@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.15 2003/10/10 04:18:35 mbecke Exp $
- * $Revision: 1.15 $
- * $Date: 2003/10/10 04:18:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.16 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -68,7 +68,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import org.apache.commons.httpclient.HttpConstants;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -93,7 +93,7 @@ public class FilePart extends PartBase {
     public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
     /** Default charset of file attachments. */
-    public static final String DEFAULT_CHARSET = HttpConstants.DEFAULT_CONTENT_CHARSET;
+    public static final String DEFAULT_CHARSET = "ISO-8859-1";
 
     /** Default transfer encoding of file attachments. */
     public static final String DEFAULT_TRANSFER_ENCODING = "binary";
@@ -106,7 +106,7 @@ public class FilePart extends PartBase {
 
     /** Attachment's file name as a byte array */
     protected static final byte[] FILE_NAME_BYTES = 
-      HttpConstants.getAsciiBytes(FILE_NAME);
+        EncodingUtil.getAsciiBytes(FILE_NAME);
 
     /** Source of the file part. */
     private PartSource source;
@@ -126,7 +126,7 @@ public class FilePart extends PartBase {
         super(
             name, 
             contentType == null ? DEFAULT_CONTENT_TYPE : contentType, 
-            charset == null ? DEFAULT_CHARSET : charset, 
+            charset == null ? "ISO-8859-1" : charset, 
             DEFAULT_TRANSFER_ENCODING
         );
 
@@ -229,7 +229,7 @@ public class FilePart extends PartBase {
         if (filename != null) {
             out.write(FILE_NAME_BYTES);
             out.write(QUOTE_BYTES);
-            out.write(HttpConstants.getAsciiBytes(filename));
+            out.write(EncodingUtil.getAsciiBytes(filename));
             out.write(QUOTE_BYTES);
         }
     }

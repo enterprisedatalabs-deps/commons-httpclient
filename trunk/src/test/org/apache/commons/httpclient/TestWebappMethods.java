@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.18 2003/07/17 21:57:42 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/07/17 21:57:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.19 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/01/13 18:47:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,6 +67,7 @@ import java.io.InputStream;
 
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
+import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
  * This suite of tests depends upon the httpclienttest webapp,
@@ -86,7 +87,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.18 2003/07/17 21:57:42 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.19 2004/01/13 18:47:27 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -325,7 +326,7 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String bodyStr = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
-		byte[] body = HttpConstants.getContentBytes(bodyStr);
+		byte[] body = EncodingUtil.getBytes(bodyStr, "ISO-8859-1");
 
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength((long)body.length);
@@ -396,7 +397,7 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String bodyStr = "Like, hello, and stuff";
-        byte [] body = HttpConstants.getContentBytes(bodyStr);
+        byte [] body = EncodingUtil.getBytes(bodyStr, "ISO-8859-1");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength((long)body.length);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.15 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.16 2004/01/13 18:47:26 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/01/13 18:47:26 $
  *
  * ====================================================================
  *
@@ -69,7 +69,6 @@ import java.util.StringTokenizer;
 
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.HttpClientError;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.util.EncodingUtil;
@@ -290,7 +289,7 @@ public class DigestScheme extends RFC2617Scheme {
         String digest = createDigest(
             usernamepassword.getUserName(),
             usernamepassword.getPassword(),
-            HttpConstants.DEFAULT_CONTENT_CHARSET);
+            "ISO-8859-1");
 
         return "Digest " + createDigestHeader(usernamepassword.getUserName(), digest);
     }
@@ -415,7 +414,7 @@ public class DigestScheme extends RFC2617Scheme {
         } else {
             a2 = method + ":" + uri;
         }
-        String md5a2 = encode(md5Helper.digest(HttpConstants.getBytes(a2)));
+        String md5a2 = encode(md5Helper.digest(EncodingUtil.getAsciiBytes(a2)));
 
         // 3.2.2.1
         String serverDigestValue;
@@ -448,7 +447,7 @@ public class DigestScheme extends RFC2617Scheme {
         }
 
         String serverDigest =
-            encode(md5Helper.digest(HttpConstants.getBytes(serverDigestValue)));
+            encode(md5Helper.digest(EncodingUtil.getAsciiBytes(serverDigestValue)));
 
         return serverDigest;
     }
@@ -552,7 +551,7 @@ public class DigestScheme extends RFC2617Scheme {
         }
 
         cnonce = Long.toString(System.currentTimeMillis());
-        cnonce = encode(md5Helper.digest(HttpConstants.getBytes(cnonce)));
+        cnonce = encode(md5Helper.digest(EncodingUtil.getAsciiBytes(cnonce)));
 
         return cnonce;
     }

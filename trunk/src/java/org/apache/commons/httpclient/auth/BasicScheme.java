@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.11 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.12 2004/01/13 18:47:26 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/01/13 18:47:26 $
  *
  * ====================================================================
  *
@@ -65,7 +65,6 @@ package org.apache.commons.httpclient.auth;
 
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.httpclient.Credentials;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.util.EncodingUtil;
@@ -236,7 +235,7 @@ public class BasicScheme extends RFC2617Scheme {
      * @return a basic authorization string
      */
     public static String authenticate(UsernamePasswordCredentials credentials) {
-        return authenticate(credentials, HttpConstants.DEFAULT_CONTENT_CHARSET);
+        return authenticate(credentials, "ISO-8859-1");
     }
 
     /**
@@ -263,7 +262,7 @@ public class BasicScheme extends RFC2617Scheme {
         buffer.append(":");
         buffer.append(credentials.getPassword());
         
-        return "Basic " + HttpConstants.getAsciiString(
+        return "Basic " + EncodingUtil.getAsciiString(
                 Base64.encodeBase64(EncodingUtil.getBytes(buffer.toString(), charset)));
     }
     

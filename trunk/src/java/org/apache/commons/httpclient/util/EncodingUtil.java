@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.3 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.4 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -66,7 +66,6 @@ import java.io.UnsupportedEncodingException;
 
 import org.apache.commons.codec.net.URLCodec;
 import org.apache.commons.httpclient.HttpClientError;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -75,10 +74,14 @@ import org.apache.commons.logging.LogFactory;
  * The home for utility methods that handle various encoding tasks.
  * 
  * @author Michael Becke
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
  * @since 2.0 final
  */
 public class EncodingUtil {
+
+    /** Default content encoding chatset */
+    private static final String DEFAULT_CHARSET = "ISO-8859-1";
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(EncodingUtil.class);
@@ -96,7 +99,7 @@ public class EncodingUtil {
      * as in multi-line text field values, are represented as CR LF pairs, i.e. `%0D%0A'.
      * 
      * <p>
-     * if the given charset is not supported, {@link HttpConstants.DEFAULT_CONTENT_CHARSET default HTTP
+     * if the given charset is not supported, {@link DEFAULT_CONTENT_CHARSET default HTTP
      * content encoding} is used instead.
      * </p>
      * 
@@ -113,11 +116,11 @@ public class EncodingUtil {
         } catch (UnsupportedEncodingException e) {
             LOG.error("Encoding not supported: " + charset);
             try {
-                return doFormUrlEncode(pairs, HttpConstants.DEFAULT_CONTENT_CHARSET);
+                return doFormUrlEncode(pairs, DEFAULT_CHARSET);
             } catch (UnsupportedEncodingException fatal) {
                 // Should never happen. ISO-8859-1 must be supported on all JVMs
                 throw new HttpClientError("Encoding not supported: " + 
-                    HttpConstants.DEFAULT_CONTENT_CHARSET);
+                    DEFAULT_CHARSET);
             }
         }
     }
@@ -164,6 +167,57 @@ public class EncodingUtil {
     }
     
     /**
+     * Converts the byte array of HTTP content characters to a string. If
+     * the specified charset is not supported, default system encoding
+     * is used.
+     *
+     * @param data the byte array to be encoded
+     * @param offset the index of the first byte to encode
+     * @param length the number of bytes to encode 
+     * @param charset the desired character encoding
+     * @return The result of the conversion.
+     */
+    public static String getString(
+        final byte[] data, 
+        int offset, 
+        int length, 
+        String charset
+    ) {
+
+        if (data == null) {
+            throw new IllegalArgumentException("Parameter may not be null");
+        }
+
+        if (charset == null || charset.length() == 0) {
+            throw new IllegalArgumentException("charset may not be null or empty");
+        }
+
+        try {
+            return new String(data, offset, length, charset);
+        } catch (UnsupportedEncodingException e) {
+
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unsupported encoding: " + charset + ". System encoding used");
+            }
+            return new String(data, offset, length);
+        }
+    }
+
+
+    /**
+     * Converts the byte array of HTTP content characters to a string. If
+     * the specified charset is not supported, default system encoding
+     * is used.
+     *
+     * @param data the byte array to be encoded
+     * @param charset the desired character encoding
+     * @return The result of the conversion.
+     */
+    public static String getString(final byte[] data, String charset) {
+        return getString(data, 0, data.length, charset);
+    }
+
+    /**
      * Converts the specified string to a byte array.  If the charset is not supported the
      * default system charset is used.
      *
@@ -193,6 +247,60 @@ public class EncodingUtil {
         }
     }    
     
+    /**
+     * Converts the specified string to byte array of ASCII characters.
+     *
+     * @param data the string to be encoded
+     * @return The string as a byte array.
+     */
+    public static byte[] getAsciiBytes(final String data) {
+
+        if (data == null) {
+            throw new IllegalArgumentException("Parameter may not be null");
+        }
+
+        try {
+            return data.getBytes("US-ASCII");
+        } catch (UnsupportedEncodingException e) {
+            throw new HttpClientError("HttpClient requires ASCII support");
+        }
+    }
+
+    /**
+     * Converts the byte array of ASCII characters to a string. This method is
+     * to be used when decoding content of HTTP elements (such as response
+     * headers)
+     *
+     * @param data the byte array to be encoded
+     * @param offset the index of the first byte to encode
+     * @param length the number of bytes to encode 
+     * @return The string representation of the byte array
+     */
+    public static String getAsciiString(final byte[] data, int offset, int length) {
+
+        if (data == null) {
+            throw new IllegalArgumentException("Parameter may not be null");
+        }
+
+        try {
+            return new String(data, offset, length, "US-ASCII");
+        } catch (UnsupportedEncodingException e) {
+            throw new HttpClientError("HttpClient requires ASCII support");
+        }
+    }
+
+    /**
+     * Converts the byte array of ASCII characters to a string. This method is
+     * to be used when decoding content of HTTP elements (such as response
+     * headers)
+     *
+     * @param data the byte array to be encoded
+     * @return The string representation of the byte array
+     */
+    public static String getAsciiString(final byte[] data) {
+        return getAsciiString(data, 0, data.length);
+    }
+
     /**
      * This class should not be instantiated.
      */

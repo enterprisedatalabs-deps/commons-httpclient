@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.11 2003/08/05 19:29:30 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/08/05 19:29:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.12 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -65,6 +65,8 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.io.OutputStream;
+
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -78,7 +80,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.11 $ $Date: 2003/08/05 19:29:30 $
+ * @version $Revision: 1.12 $ $Date: 2004/01/13 18:47:25 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -142,7 +144,7 @@ public class ChunkedOutputStream extends OutputStream {
         if (s == null) {
             s = "null";
         }
-        write(HttpConstants.getBytes(s));
+        write(s.getBytes());
     }
 
     /**
@@ -201,7 +203,7 @@ public class ChunkedOutputStream extends OutputStream {
         if (closed) {
             throw new IllegalStateException("Output stream already closed"); 
         }
-        byte chunkHeader[] = HttpConstants.getBytes (
+        byte chunkHeader[] = EncodingUtil.getAsciiBytes (
             Integer.toHexString(len) + "\r\n");
         stream.write(chunkHeader, 0, chunkHeader.length);
         stream.write(b, off, len);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.16 2003/09/11 20:08:33 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/09/11 20:08:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.17 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/01/13 18:47:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,6 +72,7 @@ import java.io.OutputStreamWriter;
 import java.util.Vector;
 
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -163,7 +164,7 @@ class SimpleHttpConnection extends HttpConnection {
             writer.close();
 
             byte[] headerContent = headerOutputStream.toByteArray();
-            byte[] bodyContent = HttpConstants.getContentBytes((String)bodies.elementAt(hits));
+            byte[] bodyContent = EncodingUtil.getBytes((String)bodies.elementAt(hits), "ISO-8859-1");
 
             // combine the header and body content so they can be read from one steam
             byte[] content = new byte[headerContent.length + bodyContent.length];
@@ -207,6 +208,16 @@ class SimpleHttpConnection extends HttpConnection {
     throws IOException, IllegalStateException, HttpRecoverableException {
     }
 
+    public String readLine(String charset)
+    throws IOException, IllegalStateException {
+        String str = HttpParser.readLine(inputStream, charset);
+        log.debug("read: " + str);
+        return str;
+    }
+    
+    /**
+     * @deprecated
+     */
     public String readLine()
     throws IOException, IllegalStateException {
         String str = HttpParser.readLine(inputStream);

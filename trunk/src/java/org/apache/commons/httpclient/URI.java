@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.43 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.43 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.44 2004/01/13 18:47:25 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2004/01/13 18:47:25 $
  *
  * ====================================================================
  *
@@ -146,7 +146,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.43 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.44 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1711,7 +1711,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             throw new IllegalArgumentException("Allowed bitset may not be null");
         }
         byte[] rawdata = URLCodec.encodeUrl(allowed, EncodingUtil.getBytes(original, charset));
-        return HttpConstants.getAsciiString(rawdata).toCharArray();
+        return EncodingUtil.getAsciiString(rawdata).toCharArray();
     }
 
     /**
@@ -1789,11 +1789,11 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
         byte[] rawdata = null;
         try { 
-            rawdata = URLCodec.decodeUrl(HttpConstants.getAsciiBytes(component));
+            rawdata = URLCodec.decodeUrl(EncodingUtil.getAsciiBytes(component));
         } catch (DecoderException e) {
             throw new URIException(e.getMessage());
         }
-        return HttpConstants.getContentString(rawdata, charset);
+        return EncodingUtil.getString(rawdata, charset);
     }
     /**
      * Pre-validate the unescaped URI string within a specific component.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.11 2003/10/10 04:18:35 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2003/10/10 04:18:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.12 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -67,7 +67,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 
-import org.apache.commons.httpclient.HttpConstants;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -93,55 +93,55 @@ public abstract class Part {
     protected static final String BOUNDARY = "----------------314159265358979323846";
     
     /** The boundary as a byte array */
-    protected static final byte[] BOUNDARY_BYTES = HttpConstants.getAsciiBytes(BOUNDARY);
+    protected static final byte[] BOUNDARY_BYTES = EncodingUtil.getAsciiBytes(BOUNDARY);
     
     /** Carriage return/linefeed */
     protected static final String CRLF = "\r\n";
     
     /** Carriage return/linefeed as a byte array */
-    protected static final byte[] CRLF_BYTES = HttpConstants.getAsciiBytes(CRLF);
+    protected static final byte[] CRLF_BYTES = EncodingUtil.getAsciiBytes(CRLF);
     
     /** Content dispostion characters */
     protected static final String QUOTE = "\"";
     
     /** Content dispostion as a byte array */
     protected static final byte[] QUOTE_BYTES = 
-      HttpConstants.getAsciiBytes(QUOTE);
+      EncodingUtil.getAsciiBytes(QUOTE);
 
     /** Extra characters */
     protected static final String EXTRA = "--";
     
     /** Extra characters as a byte array */
     protected static final byte[] EXTRA_BYTES = 
-      HttpConstants.getAsciiBytes(EXTRA);
+      EncodingUtil.getAsciiBytes(EXTRA);
     
     /** Content dispostion characters */
     protected static final String CONTENT_DISPOSITION = "Content-Disposition: form-data; name=";
     
     /** Content dispostion as a byte array */
     protected static final byte[] CONTENT_DISPOSITION_BYTES = 
-      HttpConstants.getAsciiBytes(CONTENT_DISPOSITION);
+      EncodingUtil.getAsciiBytes(CONTENT_DISPOSITION);
 
     /** Content type header */
     protected static final String CONTENT_TYPE = "Content-Type: ";
 
     /** Content type header as a byte array */
     protected static final byte[] CONTENT_TYPE_BYTES = 
-      HttpConstants.getAsciiBytes(CONTENT_TYPE);
+      EncodingUtil.getAsciiBytes(CONTENT_TYPE);
 
     /** Content charset */
     protected static final String CHARSET = "; charset=";
 
     /** Content charset as a byte array */
     protected static final byte[] CHARSET_BYTES = 
-      HttpConstants.getAsciiBytes(CHARSET);
+      EncodingUtil.getAsciiBytes(CHARSET);
 
     /** Content type header */
     protected static final String CONTENT_TRANSFER_ENCODING = "Content-Transfer-Encoding: ";
 
     /** Content type header as a byte array */
     protected static final byte[] CONTENT_TRANSFER_ENCODING_BYTES = 
-      HttpConstants.getAsciiBytes(CONTENT_TRANSFER_ENCODING);
+      EncodingUtil.getAsciiBytes(CONTENT_TRANSFER_ENCODING);
 
     /**
      * Return the boundary string.
@@ -198,7 +198,7 @@ public abstract class Part {
         LOG.trace("enter sendDispositionHeader(OutputStream out)");
         out.write(CONTENT_DISPOSITION_BYTES);
         out.write(QUOTE_BYTES);
-        out.write(HttpConstants.getAsciiBytes(getName()));
+        out.write(EncodingUtil.getAsciiBytes(getName()));
         out.write(QUOTE_BYTES);
     }
     
@@ -213,11 +213,11 @@ public abstract class Part {
         if (contentType != null) {
             out.write(CRLF_BYTES);
             out.write(CONTENT_TYPE_BYTES);
-            out.write(HttpConstants.getAsciiBytes(contentType));
+            out.write(EncodingUtil.getAsciiBytes(contentType));
             String charSet = getCharSet();
             if (charSet != null) {
                 out.write(CHARSET_BYTES);
-                out.write(HttpConstants.getAsciiBytes(charSet));
+                out.write(EncodingUtil.getAsciiBytes(charSet));
             }
         }
     }
@@ -235,7 +235,7 @@ public abstract class Part {
         if (transferEncoding != null) {
             out.write(CRLF_BYTES);
             out.write(CONTENT_TRANSFER_ENCODING_BYTES);
-            out.write(HttpConstants.getAsciiBytes(transferEncoding));
+            out.write(EncodingUtil.getAsciiBytes(transferEncoding));
         }
     }
 

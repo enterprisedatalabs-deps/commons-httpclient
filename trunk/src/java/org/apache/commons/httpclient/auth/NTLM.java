@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.7 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.8 2004/01/13 18:47:26 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/01/13 18:47:26 $
  *
  * ====================================================================
  *
@@ -73,7 +73,6 @@ import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.commons.codec.binary.Base64;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
@@ -95,7 +94,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.7 $ $Date: 2004/01/12 18:50:14 $
+ * @version $Revision: 1.8 $ $Date: 2004/01/13 18:47:26 $
  * @since 2.0alpha2
  */
 final class NTLM {
@@ -252,7 +251,7 @@ final class NTLM {
         } else {
             resp = currentResponse;
         }
-        return HttpConstants.getString(Base64.encodeBase64(resp));
+        return EncodingUtil.getAsciiString(Base64.encodeBase64(resp));
     }
     
     /**

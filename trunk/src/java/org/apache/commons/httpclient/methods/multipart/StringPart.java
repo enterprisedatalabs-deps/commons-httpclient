@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.8 2003/10/10 04:18:35 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/10/10 04:18:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.9 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -65,7 +65,8 @@ package org.apache.commons.httpclient.methods.multipart;
 
 import java.io.OutputStream;
 import java.io.IOException;
-import org.apache.commons.httpclient.HttpConstants;
+
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -143,7 +144,7 @@ public class StringPart extends PartBase {
      */
     private byte[] getContent() {
         if (content == null) {
-            content = HttpConstants.getContentBytes(value, getCharSet());
+            content = EncodingUtil.getBytes(value, getCharSet());
         }
         return content;
     }

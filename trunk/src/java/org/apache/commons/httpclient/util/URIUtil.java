@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.23 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.24 2004/01/13 18:47:27 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2004/01/13 18:47:27 $
  *
  * ====================================================================
  *
@@ -67,7 +67,6 @@ import java.util.BitSet;
 
 import org.apache.commons.codec.DecoderException;
 import org.apache.commons.codec.net.URLCodec;
-import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.URI;
 import org.apache.commons.httpclient.URIException;
 
@@ -77,7 +76,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.23 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.24 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -538,7 +537,7 @@ public class URIUtil {
             String charset) throws URIException {
         byte[] rawdata = URLCodec.encodeUrl(allowed, 
             EncodingUtil.getBytes(unescaped, charset));
-        return HttpConstants.getAsciiString(rawdata);
+        return EncodingUtil.getAsciiString(rawdata);
     }
 
 
@@ -555,8 +554,8 @@ public class URIUtil {
      */
     public static String decode(String escaped) throws URIException {
         try {
-            byte[] rawdata = URLCodec.decodeUrl(HttpConstants.getAsciiBytes(escaped));
-            return HttpConstants.getContentString(rawdata, URI.getDefaultProtocolCharset());
+            byte[] rawdata = URLCodec.decodeUrl(EncodingUtil.getAsciiBytes(escaped));
+            return EncodingUtil.getString(rawdata, URI.getDefaultProtocolCharset());
         } catch (DecoderException e) {
             throw new URIException(e.getMessage());
         }
