@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.3 2004/11/01 02:21:15 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2004/11/01 02:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.4 2004/12/10 16:23:39 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/12/10 16:23:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * 
- * @version $Id: TestPostMethod.java,v 1.3 2004/11/01 02:21:15 mbecke Exp $
+ * @version $Id: TestPostMethod.java,v 1.4 2004/12/10 16:23:39 oglueck Exp $
  */
 public class TestPostMethod extends HttpClientTestBase {
 
@@ -94,6 +94,10 @@ public class TestPostMethod extends HttpClientTestBase {
         assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d",
             getRequestAsString(post.getRequestEntity()));
 
+        post.setRequestBody(new NameValuePair[]{ new NameValuePair("escaping", ",.-צהü!+@#*&()=?:;}{[]$") });
+        assertEquals("escaping=%2C.-%F6%E4%FC%21%2B%40%23*%26%28%29%3D%3F%3A%3B%7D%7B%5B%5D%24",
+            getRequestAsString(post.getRequestEntity()));
+        
     }
 
     public void testPostSetRequestBody() throws Exception {
