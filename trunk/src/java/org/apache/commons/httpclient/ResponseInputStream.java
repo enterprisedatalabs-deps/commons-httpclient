@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.2 2001/04/30 22:12:25 morgand Exp $
- * $Revision: 1.2 $
- * $Date: 2001/04/30 22:12:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.3 2001/05/01 16:17:33 morgand Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/05/01 16:17:33 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2 $ $Date: 2001/04/30 22:12:25 $
+ * @version $Revision: 1.3 $ $Date: 2001/05/01 16:17:33 $
  */
 
 public class ResponseInputStream
@@ -260,6 +260,11 @@ public class ResponseInputStream
             return (-1);
         
         int toCopy = avail;
+
+        if (toCopy < 0) {
+          return (-1);
+        }
+
         if (avail > len)
             toCopy = len;
         System.arraycopy(buffer, pos, b, off, toCopy);
