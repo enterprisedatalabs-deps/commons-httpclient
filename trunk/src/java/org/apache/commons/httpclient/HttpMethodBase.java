@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.140 2003/04/28 20:39:39 olegk Exp $
- * $Revision: 1.140 $
- * $Date: 2003/04/28 20:39:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.141 2003/04/28 23:19:56 mbecke Exp $
+ * $Revision: 1.141 $
+ * $Date: 2003/04/28 23:19:56 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.140 $ $Date: 2003/04/28 20:39:39 $
+ * @version $Revision: 1.141 $ $Date: 2003/04/28 23:19:56 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -814,6 +814,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
+     * @return the current response stream
+     */
+    protected InputStream getResponseStream() {
+        return responseStream;
+    }
+    
+    /**
      * Provide access to the status text
      *
      * @return the status text (or "reason phrase") associated with the latest
@@ -863,6 +870,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * only be left open if we are using HTTP1.1 or if "Connection: keep-alive" 
      * was sent.
      * 
+     * @param conn the connection in question
+     * 
      * @return boolean true if we should close the connection.
      */
     protected boolean shouldCloseConnection(HttpConnection conn) {
@@ -882,14 +891,14 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (connectionHeader != null) {
             if (connectionHeader.getValue().equalsIgnoreCase("close")) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Should close connection in response to " + 
-                      connectionHeader.toExternalForm());
+                    LOG.debug("Should close connection in response to " 
+                        + connectionHeader.toExternalForm());
                 }
                 return true;
             } else if (connectionHeader.getValue().equalsIgnoreCase("keep-alive")) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Should NOT close connection in response to " + 
-                      connectionHeader.toExternalForm());
+                    LOG.debug("Should NOT close connection in response to " 
+                        + connectionHeader.toExternalForm());
                 }
                 return false;
             } else {
@@ -2658,15 +2667,22 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * This method is a dirty hack intended to work around 
      * current (2.0) design flaw that prevents the user from
-     * obraining correct status code and headers from the 
+     * obtaining correct status code, headers and response body from the 
      * preceding HTTP CONNECT method.
      * 
      * TODO: Remove this crap as soon as possible
      */
-
-    protected void fakeResponse(StatusLine statusline, HeaderGroup responseheaders) {
+    protected void fakeResponse(
+        StatusLine statusline, 
+        HeaderGroup responseheaders,
+        InputStream responseStream
+    ) {
+        // set used so that the response can be read
+        this.used = true;
         this.statusLine = statusline;
         this.responseHeaders = responseheaders;
+        this.responseBody = null;
+        this.responseStream = responseStream;
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.7 2003/04/13 03:51:39 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/04/13 03:51:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8 2003/04/28 23:19:58 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/04/28 23:19:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.7 2003/04/13 03:51:39 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.8 2003/04/28 23:19:58 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -106,6 +106,81 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
 
         mgr.setMaxConnectionsPerHost(10);
         assertEquals("MaxConnections", 10, mgr.getMaxConnectionsPerHost());
+    }
+
+    /**
+     * Test that the ConnectMethod correctly releases connections when
+     * CONNECT fails.
+     */
+    public void testConnectMethodFailureRelease() {
+        
+        MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
+        mgr.setMaxTotalConnections(1);
+        
+        // we're going to execute a connect method against the localhost, assuming
+        // that CONNECT is not supported.  This should test the fakeResponse()
+        // code on HttpMethodBase.
+        HostConfiguration hostConfiguration = new HostConfiguration();
+        hostConfiguration.setHost(getHost(), getPort(), getProtocol());
+        
+        GetMethod get = new GetMethod("/");
+        try {
+            HttpConnection connection = mgr.getConnection(hostConfiguration);
+            ConnectMethod connect = new ConnectMethod(get);
+            assertTrue(connect.execute(new HttpState(), connection) != 200);
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail("Error executing connect: " + e);
+        }
+
+        // this should calling releaseConnection() releases the connection
+        try {
+            get.releaseConnection();
+            mgr.getConnection(hostConfiguration, 1).releaseConnection();
+        } catch (HttpException e1) {
+            fail("Connection should have been available.");
+        }
+        
+        get = new GetMethod("/");
+        
+        try {
+            HttpConnection connection = mgr.getConnection(hostConfiguration);
+            ConnectMethod connect = new ConnectMethod(get);                        
+            assertTrue(connect.execute(new HttpState(), connection) != 200);
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail("Error executing connect: " + e);
+        }
+
+        // make sure reading the response fully releases the connection        
+        try {
+            get.getResponseBodyAsString();
+            mgr.getConnection(hostConfiguration, 1).releaseConnection();
+        } catch (HttpException e1) {
+            fail("Connection should have been available.");
+        }     
+        
+        get = new GetMethod("/");
+        
+        try {
+            HttpConnection connection = mgr.getConnection(hostConfiguration);
+            ConnectMethod connect = new ConnectMethod(get);                        
+            assertTrue(connect.execute(new HttpState(), connection) != 200);
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail("Error executing connect: " + e);
+        }
+
+        // make sure closing the output stream releases the connection        
+        try {
+            get.getResponseBodyAsStream().close();
+            mgr.getConnection(hostConfiguration, 1).releaseConnection();
+        } catch (HttpException e) {
+            fail("Connection should have been available.");
+        } catch (IOException e) {
+            e.printStackTrace();
+            fail("Close connection failed: " + e);   
+        }
     }
 
     public void testGetConnection() {

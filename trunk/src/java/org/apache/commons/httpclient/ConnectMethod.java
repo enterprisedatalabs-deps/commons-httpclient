@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.13 2003/04/28 20:39:39 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/04/28 20:39:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.14 2003/04/28 23:19:57 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/04/28 23:19:57 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.13 $ $Date: 2003/04/28 20:39:39 $
+ * @version $Revision: 1.14 $ $Date: 2003/04/28 23:19:57 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -117,8 +117,7 @@ public class ConnectMethod extends HttpMethodBase {
      * @see HttpMethodBase#addAuthorizationRequestHeader(HttpState, HttpConnection)
      */
     protected void addAuthorizationRequestHeader(HttpState state, HttpConnection conn)
-        throws IOException, HttpException
-    {
+        throws IOException, HttpException {
         // Do nothing. Not applicable to CONNECT method
     }
 
@@ -136,8 +135,7 @@ public class ConnectMethod extends HttpMethodBase {
      * @see HttpMethodBase#addContentLengthRequestHeader(HttpState, HttpConnection)
      */
     protected void addContentLengthRequestHeader(HttpState state, HttpConnection conn)
-        throws IOException, HttpException
-    {
+        throws IOException, HttpException {
         // Do nothing. Not applicable to CONNECT method
     }
 
@@ -155,8 +153,7 @@ public class ConnectMethod extends HttpMethodBase {
      * @see HttpMethodBase#addCookieRequestHeader(HttpState, HttpConnection)
      */
     protected void addCookieRequestHeader(HttpState state, HttpConnection conn)
-        throws IOException, HttpException
-    {
+        throws IOException, HttpException {
         // Do nothing. Not applicable to CONNECT method
     }
 
@@ -179,8 +176,7 @@ public class ConnectMethod extends HttpMethodBase {
      * @see #writeRequestHeaders
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
-        throws IOException, HttpException
-    {
+        throws IOException, HttpException {
         LOG.trace("enter ConnectMethod.addRequestHeaders(HttpState, "
             + "HttpConnection)");
         addUserAgentRequestHeader(state, conn);
@@ -220,13 +216,22 @@ public class ConnectMethod extends HttpMethodBase {
             // contains the correct status line, headers & 
             // response body.
             
-            LOG.debug("Release connection and fake the response for the original method");
-            releaseConnection();
-            if (method instanceof HttpMethodBase ) {
-                // This sucks
-                ((HttpMethodBase)method).fakeResponse(
-                  this.getStatusLine(), 
-                  this.getResponseHeaderGroup());
+            LOG.debug("CONNECT failed, fake the response for the original method");
+            if (method instanceof HttpMethodBase) {
+                // Pass the status, headers and response stream to the wrapped
+                // method.
+                // To ensure that the connection is not released more than once
+                // this method is still responsible for releasing the connection. 
+                // This will happen when the response body is consumed, or when
+                // the wrapped method closes the response connection in 
+                // releaseConnection().
+                ((HttpMethodBase) method).fakeResponse(
+                    getStatusLine(), 
+                    getResponseHeaderGroup(),
+                    getResponseStream()
+                );
+            } else {
+                releaseConnection();
             }
         }
         return code;
