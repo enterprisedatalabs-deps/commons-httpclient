@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.68 2002/10/21 12:28:15 oglueck Exp $
- * $Revision: 1.68 $
- * $Date: 2002/10/21 12:28:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.69 2002/10/21 13:57:41 oglueck Exp $
+ * $Revision: 1.69 $
+ * $Date: 2002/10/21 13:57:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -147,7 +147,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.68 $ $Date: 2002/10/21 12:28:15 $
+ * @version $Revision: 1.69 $ $Date: 2002/10/21 13:57:41 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -377,7 +377,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Set my query string.
+     * Sets the query string.
+     * The user must ensure that the string is properly URL encoded.
+     * URIUtil.encodeQuery can be used to encode parameter names and values.
+     * The query string should not start with the question mark character.
      * 
      * @param queryString the query string
      */
@@ -1329,12 +1332,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 buf.append("?");
             }
             String queryString = null;
-            try {
-                queryString = (query == null) ? "/" : URIUtil.encodeQuery(query);
-            } catch (URIException urie) {
-                log.error("URI query encoding error");
-                queryString = query;
-            }
+            queryString = (query == null) ? "/" : query;
             buf.append(queryString);
         }
 
