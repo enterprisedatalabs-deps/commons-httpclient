@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.6 2003/06/21 11:15:47 adrian Exp $
- * $Revision: 1.6 $
- * $Date: 2003/06/21 11:15:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.7 2003/07/05 22:48:19 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/07/05 22:48:19 $
  *
  * ====================================================================
  *
@@ -64,7 +64,6 @@
 package org.apache.commons.httpclient.auth;
 
 import org.apache.commons.httpclient.HttpException;
-import org.apache.commons.httpclient.NTLM;
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.NTCredentials;
 import org.apache.commons.logging.Log;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.12 2003/02/11 03:41:14 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/02/11 03:41:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.1 2003/07/05 22:48:19 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2003/07/05 22:48:19 $
  *
  * ====================================================================
  *
@@ -61,7 +61,7 @@
  *
  */
 
-package org.apache.commons.httpclient;
+package org.apache.commons.httpclient.auth;
 
 import java.io.UnsupportedEncodingException;
 import java.security.InvalidKeyException;
@@ -74,6 +74,8 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.SecretKeySpec;
 
+import org.apache.commons.httpclient.HttpConstants;
+import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.util.Base64;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -87,16 +89,14 @@ import org.apache.commons.logging.LogFactory;
  * exists for it.  This class is based upon the reverse engineering
  * efforts of a wide range of people.</p>
  *
- * @deprecated this class will be made package access for 2.0beta2
- *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.12 $ $Date: 2003/02/11 03:41:14 $
+ * @version $Revision: 1.1 $ $Date: 2003/07/05 22:48:19 $
  * @since 2.0alpha2
  */
-public final class NTLM {
+final class NTLM {
 
     /** The current response */
     private byte[] currentResponse;
