@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.43 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.43 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.44 2004/06/05 16:49:20 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2004/06/05 16:49:20 $
  *
  * ====================================================================
  *
@@ -58,7 +58,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.43 $ $Date: 2004/04/18 23:51:34 $
+ * @version $Revision: 1.44 $ $Date: 2004/06/05 16:49:20 $
  */
 public class Cookie extends NameValuePair implements Serializable, Comparator {
 
@@ -108,14 +108,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         if (name == null) {
             throw new IllegalArgumentException("Cookie name may not be null");
         }
-        if (name.equals("")) {
+        if (name.trim().equals("")) {
             throw new IllegalArgumentException("Cookie name may not be blank");
-        }
-        if (name.indexOf(' ') != -1) {
-            throw new IllegalArgumentException("Cookie name may not contain blanks");
-        }
-        if (name.startsWith("$")) {
-            throw new IllegalArgumentException("Cookie name may not start with $");
         }
         this.setPath(path);
         this.setDomain(domain);

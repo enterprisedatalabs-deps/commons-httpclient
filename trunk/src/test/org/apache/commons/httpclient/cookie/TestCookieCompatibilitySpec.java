@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.5 2004/04/27 22:35:21 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/04/27 22:35:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.6 2004/06/05 16:49:20 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/06/05 16:49:20 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.NameValuePair;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 
@@ -702,31 +702,26 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
     /**
      * Tests if cookie constructor rejects cookie name containing blanks.
      */
-    public void testInvalidCookieName() {
-        try {
-            CookieSpec cookiespec = new CookieSpecBase();
-            cookiespec.parse("localhost", 80, "/", false, "invalid name="); 
-            fail("MalformedCookieException must have been thrown");
-        }
-        catch(MalformedCookieException e) {
-            // Expected            
-        }
+    public void testCookieNameWithBlanks() throws Exception {
+        Header setcookie = new Header("Set-Cookie", "invalid name=");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "/", false, setcookie);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
     }
 
 
     /**
      * Tests if cookie constructor rejects cookie name starting with $.
      */
-    public void testInvalidCookieName2() {
-        try {
-            CookieSpec cookiespec = new CookieSpecBase();
-            cookiespec.parse("localhost", 80, "/", false, "$invalid_name="); 
-            fail("MalformedCookieException must have been thrown");
-        }
-        catch(MalformedCookieException e) {
-            // Expected            
-        }
+    public void testCookieNameStartingWithDollarSign() throws Exception {
+        Header setcookie = new Header("Set-Cookie", "$invalid_name=");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "/", false, setcookie);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
     }
+
 
     /**
      * Tests if malformatted expires attribute is parsed correctly.
