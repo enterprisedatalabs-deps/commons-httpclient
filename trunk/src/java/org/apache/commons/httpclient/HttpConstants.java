@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.6 2003/02/08 19:22:49 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/02/08 19:22:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.7 2003/02/12 12:54:24 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/02/12 12:54:24 $
  *
  * ====================================================================
  *
@@ -119,16 +119,18 @@ public class HttpConstants {
      * response headers)
      *
      * @param data the byte array to be encoded
+     * @param offset the index of the first byte to encode
+     * @param length the number of bytes to encode 
      * @return The resulting string.
      */
-    public static String getString(final byte[] data) {
+    public static String getString(final byte[] data, int offset, int length) {
 
         if (data == null) {
             throw new IllegalArgumentException("Parameter may not be null");
         }
 
         try {
-            return new String(data, HTTP_ELEMENT_CHARSET);
+            return new String(data, offset, length, HTTP_ELEMENT_CHARSET);
         } catch (UnsupportedEncodingException e) {
 
             if (LOG.isWarnEnabled()) {
@@ -137,8 +139,20 @@ public class HttpConstants {
                     + ". System default encoding used");
             }
 
-            return new String(data);
+            return new String(data, offset, length);
         }
+    }
+
+    /**
+     * Converts the byte array of HTTP element characters to a string This
+     * method is to be used when decoding content of HTTP elements (such as
+     * response headers)
+     *
+     * @param data the byte array to be encoded
+     * @return The resulting string.
+     */
+    public static String getString(final byte[] data) {
+        return getString(data, 0, data.length);
     }
 
     /**
@@ -193,10 +207,12 @@ public class HttpConstants {
      * (ISO-8859-1) is applied
      *
      * @param data the byte array to be encoded
+     * @param offset the index of the first byte to encode
+     * @param length the number of bytes to encode 
      * @param charset the desired character encoding
      * @return The result of the conversion.
      */
-    public static String getContentString(final byte[] data, String charset) {
+    public static String getContentString(final byte[] data, int offset, int length, String charset) {
 
         if (data == null) {
             throw new IllegalArgumentException("Parameter may not be null");
@@ -207,7 +223,7 @@ public class HttpConstants {
         }
 
         try {
-            return new String(data, charset);
+            return new String(data, offset, length, charset);
         } catch (UnsupportedEncodingException e) {
 
             if (LOG.isWarnEnabled()) {
@@ -217,7 +233,7 @@ public class HttpConstants {
             }
 
             try {
-                return new String(data, DEFAULT_CONTENT_CHARSET);
+                return new String(data, offset, length, DEFAULT_CONTENT_CHARSET);
             } catch (UnsupportedEncodingException e2) {
 
                 if (LOG.isWarnEnabled()) {
@@ -226,9 +242,24 @@ public class HttpConstants {
                         + ". System encoding used");
                 }
 
-                return new String(data);
+                return new String(data, offset, length);
             }
         }
+    }
+
+
+    /**
+     * Converts the byte array of HTTP content characters to a string This
+     * method is to be used when decoding content of HTTP request/response If
+     * the specified charset is not supported, default HTTP content encoding
+     * (ISO-8859-1) is applied
+     *
+     * @param data the byte array to be encoded
+     * @param charset the desired character encoding
+     * @return The result of the conversion.
+     */
+    public static String getContentString(final byte[] data, String charset) {
+        return getContentString(data, 0, data.length);
     }
 
     /**
@@ -241,6 +272,20 @@ public class HttpConstants {
      */
     public static byte[] getContentBytes(final String data) {
         return getContentBytes(data, null);
+    }
+
+    /**
+     * Converts the byte array of HTTP content characters to a string using
+     * default HTTP content encoding (ISO-8859-1) This method is to be used when
+     * decoding content of HTTP request/response
+     *
+     * @param data the byte array to be encoded
+     * @param offset the index of the first byte to encode
+     * @param length the number of bytes to encode 
+     * @return The string representation of the byte array.
+     */
+    public static String getContentString(final byte[] data, int offset, int length) {
+        return getContentString(data, offset, length, null);
     }
 
     /**
@@ -280,18 +325,32 @@ public class HttpConstants {
      * headers)
      *
      * @param data the byte array to be encoded
+     * @param offset the index of the first byte to encode
+     * @param length the number of bytes to encode 
      * @return The string representation of the byte array
      */
-    public static String getAsciiString(final byte[] data) {
+    public static String getAsciiString(final byte[] data, int offset, int length) {
 
         if (data == null) {
             throw new IllegalArgumentException("Parameter may not be null");
         }
 
         try {
-            return new String(data, "US-ASCII");
+            return new String(data, offset, length, "US-ASCII");
         } catch (UnsupportedEncodingException e) {
             throw new RuntimeException("HttpClient requires ASCII support");
         }
+    }
+
+    /**
+     * Converts the byte array of ASCII characters to a string. This method is
+     * to be used when decoding content of HTTP elements (such as response
+     * headers)
+     *
+     * @param data the byte array to be encoded
+     * @return The string representation of the byte array
+     */
+    public static String getAsciiString(final byte[] data) {
+        return getAsciiString(data, 0, data.length);
     }
 }
