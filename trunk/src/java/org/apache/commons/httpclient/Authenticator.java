@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.5 2001/08/08 19:01:18 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/08/08 19:01:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6 2001/08/08 20:37:28 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/08/08 20:37:28 $
  *
  * ====================================================================
  *
@@ -94,7 +94,7 @@ public class Authenticator {
      * @param state State
      * @param credentials Credentials to use to answser the challenge
      * @return String response to the challenge
-     * @deprecated Use {@link challengeResponse(java.lang.String,org.apache.commons.httpclient.State)}
+     * @deprecated Use {@link #challengeResponse(java.lang.String,org.apache.commons.httpclient.State)}
      */
     public static String challengeResponse(State state,
                                            Credentials credentials)
@@ -164,7 +164,7 @@ public class Authenticator {
      * Generate a basic response.
      *
      * @param credentials Credentials to use to answser the challenge
-     * @deprecated Use {@link basic(java.lang.String,org.apache.commons.httpclient.State)}
+     * @deprecated Use {@link #basic(java.lang.String,org.apache.commons.httpclient.State)}
      */
     public static String basic(State state, Credentials credentials) {
         log.debug("Authenticator.basic(State,Credentials)");
