@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.17 2003/11/03 22:40:29 olegk Exp $
- * $Revision: 1.159.2.17 $
- * $Date: 2003/11/03 22:40:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.18 2003/11/03 23:21:08 olegk Exp $
+ * $Revision: 1.159.2.18 $
+ * $Date: 2003/11/03 23:21:08 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.17 $ $Date: 2003/11/03 22:40:29 $
+ * @version $Revision: 1.159.2.18 $ $Date: 2003/11/03 23:21:08 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1080,7 +1080,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
                 // Discard status line
                 this.statusLine = null;
-				this.connectionCloseForced = false;
+                this.connectionCloseForced = false;
 
                 //write the request and read the response, will retry
                 processRequest(state, conn);
@@ -2535,17 +2535,17 @@ public abstract class HttpMethodBase implements HttpMethod {
                 realmsUsed.add(realm);
             }
 
+            removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+            removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
             try {
                 //remove preemptive header and reauthenticate
                 switch (statusCode) {
                     case HttpStatus.SC_UNAUTHORIZED:
-                        removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticate(
                             authscheme, this, conn, state);
                         this.realm = authscheme.getRealm();
                         break;
                     case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                        removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticateProxy(
                             authscheme, this, conn, state);
                         this.proxyRealm = authscheme.getRealm();
@@ -2754,7 +2754,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 responseConnection.close();
             }
         }
-		this.connectionCloseForced = false;
+        this.connectionCloseForced = false;
         doneWithConnection = true;
         if (!inExecute) {
             ensureConnectionRelease();
