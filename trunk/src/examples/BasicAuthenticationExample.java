@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/Attic/BasicAuthenticatonExample.java,v 1.5 2003/07/15 23:37:48 adrian Exp $
- * $Revision: 1.5 $
- * $Date: 2003/07/15 23:37:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.1 2003/08/13 20:30:40 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2003/08/13 20:30:40 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,12 +71,12 @@ import org.apache.commons.httpclient.methods.GetMethod;
  *
  * @author Michael Becke
  */
-public class BasicAuthenticatonExample {
+public class BasicAuthenticationExample {
 
     /**
      * Constructor for BasicAuthenticatonExample.
      */
-    public BasicAuthenticatonExample() {
+    public BasicAuthenticationExample() {
     }
 
     public static void main(String[] args) throws Exception {
