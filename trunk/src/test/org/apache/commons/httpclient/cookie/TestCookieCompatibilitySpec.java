@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.2 2004/04/24 23:28:04 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/04/24 23:28:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.3 2004/04/24 23:51:57 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/04/24 23:51:57 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.NameValuePair;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 
@@ -878,8 +878,8 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
     
     public void testCookieMatch4() throws Exception {
         CookieSpec cookiespec = new CookieSpecBase();
-        Cookie cookie = new Cookie("host", "name", "value", "/foobar/r", null, false);
-        assertTrue(cookiespec.match("host", 80, "/foobar/", false, cookie));
+        Cookie cookie = new Cookie("host", "name", "value", "/", null, false);
+        assertTrue(cookiespec.match("host", 80, "/foobar", false, cookie));
     }
     
     public void testCookieMismatch1() throws Exception {
@@ -906,7 +906,13 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         assertFalse(cookiespec.match("host", 80, "/foobar/", false, cookie));
     }
     
-    public void testCookieMismatch5() throws Exception {
+    public void testCookieMatch5() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/foobar/r", null, false);
+        assertFalse(cookiespec.match("host", 80, "/foobar/", false, cookie));
+    }
+    
+    public void testCookieMismatch6() throws Exception {
         CookieSpec cookiespec = new CookieSpecBase();
         Cookie cookie = new Cookie("host", "name", "value", "/foobar", null, true);
         assertFalse(cookiespec.match("host", 80, "/foobar", false, cookie));
@@ -925,7 +931,7 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
             new Cookie("host", "name2", "value", "/foobar/yada", null, false),
             new Cookie("host", "name3", "value", "/foobar", null, false),
             new Cookie("host", "name1", "value", "/foobar/yada/yada", null, false)};
-        Cookie[] matched = cookiespec.match("host", 80, "/foobar", false, cookies);
+        Cookie[] matched = cookiespec.match("host", 80, "/foobar/yada/yada", false, cookies);
         assertNotNull(matched);
         assertEquals(3, matched.length);
         assertEquals("name1", matched[0].getName());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.24 2004/04/24 23:28:04 olegk Exp $
- * $Revision: 1.24 $
- * $Date: 2004/04/24 23:28:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.25 2004/04/24 23:51:57 olegk Exp $
+ * $Revision: 1.25 $
+ * $Date: 2004/04/24 23:51:57 $
  *
  * ====================================================================
  *
@@ -505,7 +505,7 @@ public class CookieSpecBase implements CookieSpec {
      * @return true if the paths match
      */
     private static boolean pathMatch(
-        final String topmostPath, final String path) {
+        final String path, final String topmostPath) {
             
         boolean match = path.startsWith (topmostPath);
         

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.10 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.11 2004/04/24 23:51:57 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/04/24 23:51:57 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -38,7 +38,7 @@ import org.apache.commons.httpclient.params.HttpClientParams;
 
 /**
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 public class TestMethodsRedirectNoHost extends TestNoHostBase {
 
@@ -243,7 +243,7 @@ public class TestMethodsRedirectNoHost extends TestNoHostBase {
                 ++cookiecount;
             }
         }
-        assertTrue("There can only be one (cookie)", cookiecount == 1);            
+        assertEquals("There can only be one (cookie)", 1, cookiecount);            
     }
 
 }
