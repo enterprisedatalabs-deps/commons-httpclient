@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.1 2002/02/22 19:24:23 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/02/22 19:24:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.2 2002/03/28 03:45:48 marcsaeg Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/03/28 03:45:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -169,6 +169,10 @@ public class HttpConnectionManager
     public HttpConnection getConnection(String sURL) throws MalformedURLException
     {
         HttpConnection conn = null;
+
+        if(sURL == null){
+            throw new MalformedURLException("sURL = null");
+        }
 
         URL url = null;
         try{
