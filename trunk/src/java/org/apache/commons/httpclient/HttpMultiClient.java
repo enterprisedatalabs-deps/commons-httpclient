@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.14 2002/09/01 01:27:37 dion Exp $
- * $Revision: 1.14 $
- * $Date: 2002/09/01 01:27:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.15 2002/09/02 14:52:48 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/09/02 14:52:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -93,7 +93,7 @@ public class HttpMultiClient {
     /** manager of http connections on a host:port basis */
     private HttpConnectionManager mgr = new HttpConnectionManager();
     /** specifies strict HTTP compliance */
-    private boolean strictMode = true;
+    private boolean strictMode = false; //experimental features off
     /** how long to wait for a connection to become available */
     private int timeoutConnection = 0;
     /** how long to wait for a request to complete */

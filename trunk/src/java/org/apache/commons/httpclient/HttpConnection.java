@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.18 2002/08/20 23:22:48 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2002/08/20 23:22:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.19 2002/09/02 14:52:47 jsdever Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/09/02 14:52:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.18 $ $Date: 2002/08/20 23:22:48 $
+ * @version $Revision: 1.19 $ $Date: 2002/09/02 14:52:47 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -457,7 +457,7 @@ public class HttpConnection {
     throws IOException, IllegalStateException {
         log.trace("enter HttpConnection.getRequestOutputStream(HttpMethod)");
         assertOpen();
-        return new ResponseInputStream(_input,method);
+        return _input;
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.16 2002/09/01 01:27:37 dion Exp $
- * $Revision: 1.16 $
- * $Date: 2002/09/01 01:27:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.17 2002/09/02 14:52:48 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/09/02 14:52:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,6 +74,7 @@ import java.net.URLEncoder;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -96,7 +97,8 @@ public class GetMethod extends HttpMethodBase {
     /** Temporary directory. */
     private static final String TEMP_DIR = "temp/";
 
-    //~ Instance variables ·····················································
+
+    // ----------------------------------------------------- Instance Variables
 
     /** File which contains the buffered data. */
     private File fileData;
@@ -106,11 +108,6 @@ public class GetMethod extends HttpMethodBase {
 
     /** Temporary file to use. */
     private String tempFile = null;
-
-    /** If we're not using the HD, we're using a memory byte buffer. */
-    private byte[] memoryData;
-
-    // ----------------------------------------------------- Instance Variables
 
     /** By default, the get method will buffer read data to the memory. */
     private boolean useDisk = false;
@@ -241,37 +238,7 @@ public class GetMethod extends HttpMethodBase {
         log.trace("enter GetMethod.getResponseBody()");
 
         checkUsed();
-
-        if (useDisk) {
-            try {
-                InputStream is = new FileInputStream(fileData);
-                byte[] buffer = new byte[4096];
-                ByteArrayOutputStream os = new ByteArrayOutputStream();
-                int nb = 0;
-
-                while (true) {
-                    nb = is.read(buffer);
-
-                    if (nb == -1) {
-                        break;
-                    }
-
-                    os.write(buffer, 0, nb);
-                }
-
-                is.close();
-
-                return os.toByteArray();
-            } catch (IOException e) {
-                log.error("Exception in GetMethod.getResponseBody() while "
-                          + "retrieving data from file \"" + fileData + "\".",
-                          e);
-
-                return null;
-            }
-        } else {
-            return memoryData;
-        }
+        return super.getResponseBody();
     }
 
     /**
@@ -288,37 +255,9 @@ public class GetMethod extends HttpMethodBase {
         log.trace("enter GetMethod.getResponseBodyAsStream()");
 
         checkUsed();
-
-        if (useDisk) {
-            return new FileInputStream(fileData);
-        } else {
-            if (null == memoryData) {
-                return null;
-            } else {
-                return new ByteArrayInputStream(memoryData);
-            }
-        }
+        return super.getResponseBodyAsStream();
     }
 
-    /**
-     * Return the response body as a String
-     * 
-     * @return Return my response body, if any, as a {@link String}. Otherwise
-     *         return <tt>null</tt>.
-     * 
-     * @since 2.0
-     */
-    public String getResponseBodyAsString() {
-        log.trace("enter GetMethod.getResponseBodyAsString()");
-
-        byte[] data = getResponseBody();
-
-        if (null == data) {
-            return null;
-        } else {
-            return new String(data);
-        }
-    }
 
     /**
      * Temporary directory setter.
@@ -402,7 +341,6 @@ public class GetMethod extends HttpMethodBase {
         log.trace("enter GetMethod.recycle()");
 
         super.recycle();
-        this.memoryData = null;
         this.fileData = null;
         setFollowRedirects(true);
     }
@@ -421,51 +359,55 @@ public class GetMethod extends HttpMethodBase {
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
-                             throws IOException {
-        log.trace("enter GetMethod.readResponseBody(HttpState, "
-            + "HttpConnection)");
+    throws IOException, HttpException {
+        log.trace("enter GetMethod.readResponseBody(HttpState, HttpConnection)");
 
+        super.readResponseBody(state, conn);
+
+        
         OutputStream out = null;
-
         if (useDisk) {
-            if (fileData == null) {
-                // Create a temporary file on the HD
-                File dir = new File(tempDir);
-                dir.deleteOnExit();
-                dir.mkdirs();
-
-                String tempFileName = null;
-
-                if (tempFile == null) {
-                    String encodedPath = URLEncoder.encode(getPath());
-                    int length = encodedPath.length();
-
-                    if (length > 200) {
-                        encodedPath = encodedPath.substring(length - 190, 
-                                                            length);
-                    }
-
-                    tempFileName = System.currentTimeMillis() + "-"
-                                   + encodedPath + ".tmp";
-                } else {
-                    tempFileName = tempFile;
-                }
-
-                fileData = new File(tempDir, tempFileName);
-                fileData.deleteOnExit();
+            out = new FileOutputStream(createTempFile());
+            InputStream in = getResponseBodyAsStream();
+            byte[] buffer = new byte[10000];
+            int len ;
+            while ((len = in.read(buffer)) > 0) {
+                out.write(buffer, 0, len);
             }
-
-            out = new FileOutputStream(fileData);
-        } else {
-            out = new ByteArrayOutputStream();
+            out.close();
+            setResponseStream(new FileInputStream(createTempFile()));
         }
+    }
 
-        readResponseBody(state, conn, out);
-
-        if (!useDisk) {
-            memoryData = ((ByteArrayOutputStream) out).toByteArray();
+    /**
+     * Returns the file buffer, creating it if necessary. The created file is
+     * deleted when the VM exits.
+     * @return Temporary file to hold the data buffer.
+     */
+    private File createTempFile() {
+        if (fileData == null) {
+            // Create a temporary file on the HD
+            File dir = new File(tempDir);
+            dir.deleteOnExit();
+            dir.mkdirs();
+            String tempFileName = null;
+            if (tempFile == null) {
+                String encodedPath = URLEncoder.encode(getPath());
+                int length = encodedPath.length();
+                if (length > 200) {
+                    encodedPath =
+                        encodedPath.substring(length - 190, length);
+                }
+                tempFileName = System.currentTimeMillis() + "-"
+                    + encodedPath + ".tmp";
+            } else {
+                tempFileName = tempFile;
+            }
+            fileData = new File(tempDir, tempFileName);
+ 
+            fileData = new File(tempDir, tempFileName);
+            fileData.deleteOnExit();
         }
-
-        out.close();
+        return fileData;
     }
 }

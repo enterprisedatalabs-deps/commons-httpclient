@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.14 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.15 2002/09/02 14:52:47 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/09/02 14:52:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,7 @@ import java.io.InputStream;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.14 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.15 $ $Date: 2002/09/02 14:52:47 $
  */
 public interface HttpMethod {
 
@@ -239,6 +239,18 @@ public interface HttpMethod {
     public Header getResponseHeader(String headerName);
 
     /**
+     * Return an array of my response footers
+     * @return <tt>null</tt> if no footers are available
+     */
+    public Header[] getResponseFooters();
+
+    /**
+     * Return the specified response footer.
+     * Note that footer-name matching is case insensitive.
+     */
+    public Header getResponseFooter(String footerName);
+
+    /**
      * Return my response body, if any,
      * as a byte array.
      * Otherwise return <tt>null</tt>.
@@ -286,4 +298,9 @@ public interface HttpMethod {
      * once this method has been called.
      */
     public void recycle();
+
+    /**
+     * Use this method internally to add footers.
+     */
+    public void addResponseFooter(Header footer);
 }

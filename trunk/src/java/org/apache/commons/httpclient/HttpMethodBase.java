@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.51 2002/09/01 14:28:15 dion Exp $
- * $Revision: 1.51 $
- * $Date: 2002/09/01 14:28:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.52 2002/09/02 14:52:47 jsdever Exp $
+ * $Revision: 1.52 $
+ * $Date: 2002/09/02 14:52:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,6 +68,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URL;
 import java.util.Date;
+import java.util.Map;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -145,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.51 $ $Date: 2002/09/01 14:28:15 $
+ * @version $Revision: 1.52 $ $Date: 2002/09/02 14:52:47 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -184,7 +185,15 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** My response headers, if any. */
     private HashMap responseHeaders = new HashMap();
-    // ----------------------------------------------------- Instance Variables
+
+    /** My response footers, if any. */
+    private Map responseFooters = null;
+
+    /** Realms that we tried to authenticate to */
+    private Set realms = null;
+
+    /** Proxy Realms that we tried to authenticate to */
+    private Set proxyRealms = null;
 
     /** My request path. */
     private String path = null;
@@ -196,6 +205,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     private String statusText = null;
 
     /** The response body, assuming it has not be intercepted by a sub-class. */
+    private InputStream responseStream = null;
+
+    /** Buffer for the response */
     private byte[] responseBody = null;
 
     /** Whether or not the request body has been sent. */
@@ -303,6 +315,34 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
+     * Add the specified request header.
+     *
+     * If a header of the same name already exists, the new value will be
+     * appended onto the the existing value list. 
+     * A <i>header</i> value of <code>null</code> will be ignored. 
+     * Note that header-name matching is case insensitive.
+     *
+     * @param header the header to add to the request
+     */
+    public void addRequestHeader(Header header) {
+        log.trace("HttpMethodBase.addRequestHeader(Header)");
+
+        if (header == null) {
+          log.debug("null header value ignored");
+        } else {
+            addRequestHeader(header.getName(), header.getValue());
+        }
+    }
+
+    /**
+     * adds a response footer to the internal list
+     */
+    public void addResponseFooter(Header footer) {
+        if (responseFooters == null) responseFooters = new HashMap();
+        responseFooters.put(footer.getName().toLowerCase(), footer);
+    }
+
+    /**
      * Get the path part of my request.
      * 
      * @return the path to request or "/" if the path is blank.
@@ -403,36 +443,30 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return my response body, if any, as a byte array. Otherwise return
-     * <tt>null</tt>.
+     * Provide access to the status code.
      * 
-     * @return the response body
+     * @return the status code associated with the latest response.
      */
-    public byte[] getResponseBody() {
-        return responseBody;
+    public int getStatusCode() {
+        return statusCode;
     }
 
     /**
-     * Return my response body, if any, as an {@link InputStream}. Otherwise
-     * return <tt>null</tt>.
-     * 
-     * @return the response body as an {@link InputStream}
-     * 
-     * @throws IOException when there are errors obtaining the response
+     * Checks if response data is available.
+     * @return true if response data is available, false otherwise.
      */
-    public InputStream getResponseBodyAsStream() throws IOException {
-        return (null == responseBody)
-               ? null : new ByteArrayInputStream(responseBody);
+    private boolean responseAvailable() {
+        return (responseBody != null) || (responseStream != null);
     }
 
     /**
-     * Gets the response body as a string.
+     * Provide access to the response headers
      * 
-     * @return my response body, if any, as a {@link String}. Otherwise return
-     *         <tt>null</tt>.
+     * @return an array of my response headers.
      */
-    public String getResponseBodyAsString() {
-        return (null == responseBody) ? null : new String(responseBody);
+    public Header[] getResponseHeaders() {
+        return (Header[]) (responseHeaders.values().toArray(
+            new Header[responseHeaders.size()]));
     }
 
     /**
@@ -452,22 +486,98 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Provide access to the response headers
-     * 
-     * @return an array of my response headers.
+     * Return my response body, if any, as a byte array.
+     * Otherwise return <tt>null</tt>.
      */
-    public Header[] getResponseHeaders() {
-        return (Header[]) (responseHeaders.values().toArray(
-            new Header[responseHeaders.size()]));
+    public byte[] getResponseBody() {
+        if (responseBody == null) {
+            try {
+                ByteArrayOutputStream os = new ByteArrayOutputStream();
+                InputStream is = getResponseBodyAsStream();
+                byte[] buffer = new byte[10000];
+                int len;
+                while ((len = is.read(buffer)) > 0) {
+                    os.write(buffer, 0, len);
+                }
+                responseBody = os.toByteArray();
+                setResponseStream(null);
+                log.debug("buffering response body");
+            } catch(IOException e) {
+                log.error("getResponseBody failed", e);
+                responseBody = null;
+            }
+        }
+        return responseBody;
     }
 
     /**
-     * Provide access to the status code.
+     * Return my response body, if any, as an {@link InputStream}. Otherwise
+     * return <tt>null</tt>.
      * 
-     * @return the status code associated with the latest response.
+     * @return the response body as an {@link InputStream}
+     * 
+     * @throws IOException when there are errors obtaining the response
      */
-    public int getStatusCode() {
-        return statusCode;
+    public InputStream getResponseBodyAsStream() throws IOException {
+        if (responseStream != null) {
+            return responseStream;
+        }
+        if (responseBody != null) {
+            responseStream = new ByteArrayInputStream(responseBody);
+            log.debug("re-creating response stream from byte array");
+            return responseStream;
+        }
+        return null;
+    }
+
+    /**
+     * Gets the response body as a string.
+     * 
+     * <b>Note:</b> The string conversion done on the data is done with the
+     * default character encoding.  The use of this method may be non-portable.
+     *
+     * @return my response body, if any, as a {@link String}. Otherwise return
+     *         <tt>null</tt>.
+     */
+    public String getResponseBodyAsString() {
+        //FIXME: Take into account any character encoding information and
+        //use the correct (rather than default) encoding.
+        return responseAvailable() ? new String(getResponseBody()) : null;
+    }
+
+
+    /**
+     * Return an array of response footers.
+     * @return <tt>null</tt> if no footers are available
+     */
+    public Header[] getResponseFooters() {
+        if (responseFooters == null) {
+            return null;
+        }
+        return (Header[])(responseFooters.values().toArray(
+            new Header[responseFooters.size()]));
+    }
+
+    /**
+     * Get the response footer associated with the given name.
+     * Footer name matching is case insensitive.
+     * <tt>null</tt> will be returned if either <i>footerName</i> is
+     * <tt>null</tt> or there is no matching header for <i>footerName</i>
+     * or there are no footers available.
+     * @param footerName the footer name to match
+     * @return the matching footer
+     */
+    public Header getResponseFooter(String footerName) {
+        if (responseFooters == null) {
+            return null;
+        }
+        return (footerName == null) ? null :
+            (Header)(responseFooters.get(footerName.toLowerCase()));
+    }
+
+
+    protected void setResponseStream(InputStream responseStream) {
+        this.responseStream = responseStream;
     }
 
     /**
@@ -528,7 +638,13 @@ public abstract class HttpMethodBase implements HttpMethod {
         setRequestHeader(header);
     }
 
+
     /**
+     * Close the provided HTTP connection, if:
+     *  http 1.0 and not using the 'connect' method, or
+     *  http 1.1 and the Connection: close header is sent
+     *
+     * @param connection the HTTP connection to process
      * Add the specified request header. If a header of the same name already
      * exists, the new value will be appended onto the the existing value
      * list.  A <i>header</i> value of <code>null</code> will be ignored. Note
@@ -536,14 +652,32 @@ public abstract class HttpMethodBase implements HttpMethod {
      * 
      * @param header the header to add to the request
      */
-    public void addRequestHeader(Header header) {
-        log.trace("HttpMethodBase.addRequestHeader(Header)");
-
-        if (header == null) {
-            log.debug("null header value ignored");
-        } else {
-            addRequestHeader(header.getName(), header.getValue());
+    private void closeConnection(HttpConnection connection) {
+        if (shouldCloseConnection(connection)) {
+            connection.close();
         }
+    }
+
+    private boolean shouldCloseConnection(HttpConnection connection) {
+        if (!http11) {
+            if (getName().equals(ConnectMethod.NAME) && 
+                    (statusCode == HttpStatus.SC_OK)) {
+                log.debug("Will leave connection open for tunneling");
+                return false;
+            } else {
+                log.debug("Should close connection since using HTTP/1.0, " +
+                        "ConnectMethod and status is OK");
+                return true;
+            }
+        } else {
+            Header connectionHeader = getResponseHeader("connection");
+            if (null != connectionHeader
+                && "close".equalsIgnoreCase(connectionHeader.getValue())) {
+                log.debug("Should close connection since \"Connection: close\" header found.");
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -594,6 +728,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         Set visited = new HashSet();
+        realms = new HashSet();
+        proxyRealms = new HashSet();
         int forwardCount = 0; //protect from an infinite loop
 
         while (forwardCount++ < maxForwards) {
@@ -606,9 +742,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             //if SC_CONTINUE write the request body
             writeRemainingRequestBody(state, conn);
-
-            //close connection if required
-            closeConnection(conn);
 
             switch (statusCode) {
                 case HttpStatus.SC_UNAUTHORIZED:
@@ -642,20 +775,20 @@ public abstract class HttpMethodBase implements HttpMethod {
                                   + "'");
                     }
 
-                    URL url; //the new url
+                    URL url = null; //the new url
 
-                    if (isStrictMode()) {
-                        //rfc2616 demands the location value be a complete URI
-                        //Location       = "Location" ":" absoluteURI
-                        try {
-                            url = new URL(location);
-                        } catch (Exception ex) {
-                            log.warn("Redirected location '"
-                                     + locationHeader.getValue()
-                                     + "' is not acceptable in strict mode");
-                            return statusCode;
+                    //rfc2616 demands the location value be a complete URI
+                    //Location       = "Location" ":" absoluteURI
+                    try {
+                        url = new URL(location);
+                    } catch (Exception ex) {
+                        if (isStrictMode()) {
+                            log.error("Redirected location '" + locationHeader.getValue() +
+                                    "' is not acceptable in strict mode");
+                            return statusCode; //should we throw an exception?
                         }
-                    } else { //not strict mode
+                    }
+                    if (url == null) {
                         //try to construct the new url based on the current url
                         try {
                             URL currentUrl = new URL(conn.getProtocol(), 
@@ -714,16 +847,23 @@ public abstract class HttpMethodBase implements HttpMethod {
                     return statusCode;
             } //end of switch
 
+/*
+    Revisiting may be desired. We do not know about the server's internal state.
+
             //check to see if we have visited this url before
             if (visited.contains(generateVisitedKey(conn))) {
                 log.error("Link " + generateVisitedKey(conn) + "' revisited");
                 return statusCode;
             }
             visited.add(generateVisitedKey(conn));
+*/
+
+            //close connection if required
+            closeConnection(conn);
         } //end of loop
 
         log.error("Narrowly avoided an infinite loop in execute");
-        return statusCode;
+        throw new HttpException("Maximum redirects ("+ maxForwards +") exceeded");
     }
 
     /**
@@ -1301,8 +1441,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                                     OutputStream out)
     throws IOException {
         log.trace(
-            "enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
-
+            "enter HttpMethodBase.readResponseBody(HttpState, HttpConnection, OutputStream)");
         responseBody = null;
         int expectedLength = 0;
         int foundLength = 0;
@@ -1363,6 +1502,55 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
             }
         }
+    }
+
+    /**
+     * Read the response body from the given {@link HttpConnection}.
+     * <p>
+     * The current implementation returns an appropriate stream
+     * (according to the values of the
+     * <tt>Content-Length</tt> and <tt>Transfer-Encoding</tt>
+     * headers, if any).
+     * <p>
+     *
+     * @see #readResponse
+     * @see #processResponseBody
+     *
+     * @param state the client state
+     * @param conn the {@link HttpConnection} to read the response from
+     * @returns InputStream to read the response body from
+     */
+    private InputStream _readResponseBody(HttpState state, HttpConnection conn) throws IOException {
+        log.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
+
+        responseBody = null; // is this desired?
+        Header lengthHeader = getResponseHeader("Content-Length");
+        Header transferEncodingHeader = getResponseHeader("Transfer-Encoding");
+        InputStream is = conn.getResponseInputStream(this);
+        if (wireLog.isDebugEnabled()) {
+            is = new WireLogInputStream(is);
+        }
+        InputStream result = null;
+        if (null != lengthHeader) {
+            try {
+                int expectedLength = Integer.parseInt(lengthHeader.getValue());
+                result = new ContentLengthInputStream(is, expectedLength);
+            } catch(NumberFormatException e) {
+                // ignored
+            }
+        } else if (null != transferEncodingHeader) {
+            if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
+                result = new ChunkedInputStream(is, this);
+            }
+        } else if(canResponseHaveBody(statusCode) && !getName().equals(ConnectMethod.NAME)){
+            result = is;
+        }
+        if (result == null) return null;
+
+        if (shouldCloseConnection(conn)) {
+            result = new AutoCloseInputStream(result, conn);
+        }
+        return result;
     }
 
     /**
@@ -1711,6 +1899,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         return true;
     }
 
+
     /**
      * "It must be possible to combine the multiple header fields into one
      * "field-name: field-value" pair, without changing the semantics of the
@@ -1772,35 +1961,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Close the provided HTTP connection, if: http 1.0 and not using the
-     * 'connect' method, or http 1.1 and the Connection: close header is sent
-     * 
-     * @param connection the HTTP connection to process
-     */
-    private void closeConnection(HttpConnection connection) {
-        log.trace("enter closeConnection(HttpConnection)");
-
-        if (!http11) {
-            if (getName().equals(ConnectMethod.NAME)
-                && (statusCode == HttpStatus.SC_OK)) {
-                log.debug("Leaving connection open for tunneling");
-            } else {
-                log.debug("Closing connection since using HTTP/1.0, "
-                          + "ConnectMethod and status is OK");
-                connection.close();
-            }
-        } else {
-            Header connectionHeader = getResponseHeader("connection");
-            if ((null != connectionHeader)
-                && "close".equalsIgnoreCase(connectionHeader.getValue())) {
-                log.debug("Closing connection since \"Connection: close\" "
-                    + "header found.");
-                connection.close();
-            }
-        }
-    }
-
-    /**
      * Generates a key used for idenifying visited URLs.
      * 
      * @param conn DOCUMENT ME!
@@ -1826,9 +1986,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                                                   HttpConnection connection) {
         log.trace("enter HttpMethodBase.processAuthenticationResponse("
             + "HttpState, HttpConnection)");
-
-        Set realms = new HashSet();
-        Set proxyRealms = new HashSet();
 
         // handle authentication required
         Header wwwauth = null;

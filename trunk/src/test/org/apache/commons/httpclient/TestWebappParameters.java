@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.4 2002/09/02 14:52:48 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/02 14:52:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestWebappParameters.java,v 1.4 2002/09/02 14:52:48 jsdever Exp $
  */
 public class TestWebappParameters extends TestWebappBase {
 
@@ -210,7 +210,7 @@ public class TestWebappParameters extends TestWebappBase {
         }
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"param-without-value\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"param-without-value=\"</p>") >= 0);
     }
 
     /**

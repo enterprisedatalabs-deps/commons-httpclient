@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappBase.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappBase.java,v 1.3 2002/09/02 14:52:48 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/09/02 14:52:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,17 +72,18 @@ import org.apache.commons.httpclient.methods.*;
  * <p>
  * The webapp should be deployed in the context "httpclienttest"
  * on a servlet engine running on port 8080 on the localhost
- * (IP 127.0.0.1).
+ * (name localhost).
  * <p>
  * You can change the assumed port by setting the
  * "httpclient.test.localPort" property.
  * You can change the assumed host by setting the
- * "httpclient.test.localHost" property.
+ * "httpclient.test.localHost" property. A DNS name is preferred over
+ * an IP address here.
  * You can change the assumed context by setting the
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBase.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestWebappBase.java,v 1.3 2002/09/02 14:52:48 jsdever Exp $
  */
 public abstract class TestWebappBase extends TestCase {
 
@@ -93,7 +94,7 @@ public abstract class TestWebappBase extends TestCase {
     // -------------------------------------------------------------- Constants
 
     protected static final String context = System.getProperty("httpclient.test.webappContext","httpclienttest");
-    protected static final String host = System.getProperty("httpclient.test.localHost","127.0.0.1");
+    protected static final String host = System.getProperty("httpclient.test.localHost","localhost");
     protected static final int port;
     static {
         String portString = System.getProperty("httpclient.test.localPort","8080");
