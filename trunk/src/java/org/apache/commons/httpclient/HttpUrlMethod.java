@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.3 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.4 2002/09/01 01:27:37 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/01 01:27:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,36 +59,37 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
 package org.apache.commons.httpclient;
 
 import java.net.MalformedURLException;
 
 /**
- * HttpUrlMethod extends HttpMethod.  HttpMethod only contains
- * the path portion of a URL and gets the host:port from the connection
- * maintained in HttpCleint.  HttpUrlMethod is initialized with a fully
- * specified URL and is used with HttpMultiClient.  HttpMultiClient 
- * chooses the appropriate HttpConnectoin (via HttpConnectionManager)
- * based on the host and port in the URL.
- *
+ * HttpUrlMethod extends HttpMethod.  HttpMethod only contains the path portion
+ * of a URL and gets the host:port from the connection maintained in
+ * HttpCleint.  HttpUrlMethod is initialized with a fully specified URL and is
+ * used with HttpMultiClient.  HttpMultiClient  chooses the appropriate
+ * HttpConnectoin (via HttpConnectionManager) based on the host and port in
+ * the URL.
+ * 
  * @author Marc A. Saegesser
  */
-public interface HttpUrlMethod extends HttpMethod
-{
+public interface HttpUrlMethod extends HttpMethod {
+    //~ Methods ································································
+
     /**
-     * Sets the URL.  Calls the underlying HttpMethod.setPath()
-     * with the url's path.  If the url contains a query string
-     * the underlying HttpMethod.setQueryString() is called.
-     *
+     * Sets the URL.  Calls the underlying HttpMethod.setPath() with the url's
+     * path.  If the url contains a query string the underlying
+     * HttpMethod.setQueryString() is called.
+     * 
      * @param url - the URL for this request.
+     * @throws MalformedURLException when the {@link URL} can't be created
      */
-    public void setUrl(String url) throws MalformedURLException;
+    void setUrl(String url) throws MalformedURLException;
 
     /**
      * Returns this request's URL.
      * 
      * @return the request's URL.
      */
-    public String getUrl();
+    String getUrl();
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.16 2002/08/08 21:51:36 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2002/08/08 21:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.17 2002/09/01 01:27:37 dion Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/09/01 01:27:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,8 +59,15 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
 package org.apache.commons.httpclient.methods;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Vector;
 
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpConnection;
@@ -71,43 +78,46 @@ import org.apache.commons.httpclient.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import java.util.Vector;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.IOException;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Vector;
-
 /**
- * POST Method.
- * This class encapsulates the HTTP POST specification.  According to
- * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
- * <blockquote>The POST method is used to request that the origin server accept the
- * entity enclosed in the request as a new subordinate of the resource
- * identified by the Request-URI in the Request-Line. POST is designed
- * to allow a uniform method to cover the following functions:
- * <ul><li>Annotation of existing resources;
- *     <li>Posting a message to a bulletin board, newsgroup, mailing list,
- *         or similar group of articles;
- *     <li>Providing a block of data, such as the result of submitting a
- *         form, to a data-handling process;
- *     <li>Extending a database through an append operation.
+ * POST Method. This class encapsulates the HTTP POST specification.  According
+ * to <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
+ * <blockquote>
+ * The POST method is used to request that the origin server accept the entity
+ * enclosed in the request as a new subordinate of the resource identified by
+ * the Request-URI in the Request-Line. POST is designed to allow a uniform
+ * method to cover the following functions:
+ * 
+ * <ul>
+ * <li>
+ * Annotation of existing resources;
+ * </li>
+ * <li>
+ * Posting a message to a bulletin board, newsgroup, mailing list, or similar
+ * group of articles;
+ * </li>
+ * <li>
+ * Providing a block of data, such as the result of submitting a form, to a
+ * data-handling process;
+ * </li>
+ * <li>
+ * Extending a database through an append operation.
+ * </li>
  * </ul>
+ * 
  * </blockquote>
- *
+ * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- *
  * @since 1.0
  */
 public class PostMethod extends GetMethod {
+    //~ Static variables/initializers ··········································
+
     /**
-     * The content length will be calculated automatically. This implies buffering
-     * of the content.
+     * The content length will be calculated automatically. This implies
+     * buffering of the content.
      */
     public static final int CONTENT_LENGTH_AUTO = -2;
 
@@ -118,11 +128,37 @@ public class PostMethod extends GetMethod {
      */
     public static final int CONTENT_LENGTH_CHUNKED = -1;
 
+    // -------------------------------------------------------------- Constants
+
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(PostMethod.class);
+
+    /** The Content-Type header for www-form-urlcoded. */
+    static final Header CONTENT_TYPE = new Header("Content-Type", 
+        "application/x-www-form-urlencoded");
+
+    /** DOCUMENT ME! */
+    private ByteArrayOutputStream buffer = null;
+
+    /** DOCUMENT ME! */
+    private InputStream requestBody = null;
+
+    /** DOCUMENT ME! */
+    private Vector parameters = new Vector();
+
+    /** DOCUMENT ME! */
+    private int repeatCount = 0;
+
+    /** DOCUMENT ME! */
+    private int requestContentLength = CONTENT_LENGTH_AUTO;
+
+    //~ Constructors ···························································
+
     // ----------------------------------------------------------- Constructors
 
     /**
      * No-arg constructor.
-     *
+     * 
      * @since 1.0
      */
     public PostMethod() {
@@ -132,8 +168,9 @@ public class PostMethod extends GetMethod {
 
     /**
      * Path-setting constructor.
+     * 
      * @param path the path to request
-     *
+     * 
      * @since 1.0
      */
     public PostMethod(String path) {
@@ -143,9 +180,10 @@ public class PostMethod extends GetMethod {
 
     /**
      * Path and temp directory constructor.
+     * 
      * @param path the path to request
      * @param tempDir directory to store temp files in
-     *
+     * 
      * @since 1.0
      */
     public PostMethod(String path, String tempDir) {
@@ -155,10 +193,11 @@ public class PostMethod extends GetMethod {
 
     /**
      * Path, temp directory and temp file constructor.
+     * 
      * @param path the path to request
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
-     *
+     * 
      * @since 1.0
      */
     public PostMethod(String path, String tempDir, String tempFile) {
@@ -166,13 +205,32 @@ public class PostMethod extends GetMethod {
         setFollowRedirects(false);
     }
 
+    //~ Methods ································································
+
+    /**
+     * A POST request can only be redirected if input is buffered. Overrides
+     * method of {@link org.apache.commons.httpclient.HttpMethodBase}.
+     * 
+     * @return true if request is buffered and <code>setFollowRedirects</code>
+     *         was set to <code>true</code>.
+     * 
+     * @since 2.0
+     */
+    public boolean getFollowRedirects() {
+        if (!super.getFollowRedirects()) {
+            return false;
+        }
+
+        return (buffer == null);
+    }
 
     // ----------------------------------------------------- Instance Methods
 
     /**
      * Returns <tt>"POST"</tt>.
+     * 
      * @return <tt>"POST"</tt>
-     *
+     * 
      * @since 2.0
      */
     public String getName() {
@@ -180,316 +238,145 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * A POST request can only be redirected if input is buffered.
-     * Overrides method of {@link org.apache.commons.httpclient.HttpMethodBase}.
-     * @return true if request is buffered and <code>setFollowRedirects</code>
-     * was set to <code>true</code>.
-     *
+     * Set the value of parameter with parameterName to parameterValue. Does
+     * not preserve the initial insertion order.
+     * 
+     * @param parameterName DOCUMENT ME!
+     * @param parameterValue DOCUMENT ME!
+     * 
+     * @throws IllegalStateException if my request body has already been
+     *         generated.
+     * 
      * @since 2.0
-     */
-    public boolean getFollowRedirects() {
-        if (!super.getFollowRedirects()) return false;
-        return (buffer == null);
-    }
-
-
-    /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
-     * to clear my request body.
-     *
-     * @since 1.0
-     */
-    public void recycle() {
-        log.trace("enter PostMethod.recycle()");
-        super.recycle();
-        requestBody = null;
-        requestContentLength = CONTENT_LENGTH_AUTO;
-        buffer = null;
-        parameters.clear();
-    }
-
-    /**
-     * Set the value of parameter with parameterName to parameterValue.
-     * Does not preserve the initial insertion order.
-     *
-     * @throws IllegalStateException if my request body has already been generated.
-     * @deprecated use {@link #removeParameter(String,String)} followed by 
-     * {@link #addParameter(String,String)}.
-     *
-     * @since 2.0
+     * @deprecated use {@link #removeParameter(String,String)} followed by
+     *             {@link #addParameter(String,String)}.
      */
     public void setParameter(String parameterName, String parameterValue) {
         log.trace("enter PostMethod.setParameter(String, String)");
 
-        if(null != requestBody) {
+        if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
+
         removeParameter(parameterName, parameterValue);
         addParameter(parameterName, parameterValue);
     }
 
     /**
-     * Sets length information about the request body.
-     * <p>Note: If you specify a content length the request is unbuffered. This
-     * prevents automatic retry if a request fails the first time. This means
-     * that the HttpClient can not perform authorization automatically but will
-     * throw an Exception. You will have to set the necessary 'Authorization' or
-     * 'Proxy-Authorization' headers manually.</p>
-     *
-     * @param length size in bytes or any of CONTENT_LENGTH_AUTO,
-     * CONTENT_LENGTH_CHUNKED. If number of bytes is specified the content will
-     * not be buffered internally and the Content-Length header of the request
-     * will be used. In this case the user is responsible to supply the correct
-     * content length.
-     *
-     * @since 2.0
-     */
-    public void setRequestContentLength(int length) {
-        log.trace("enter PostMethod.setRequestContentLength(int)");
-
-        if ((length == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
-            throw new RuntimeException("Chunked transfer encoding not allowed for HTTP/1.0");
-        }
-        requestContentLength = length;
-    }
-
-    /**
-     * Add a new parameter to be used in the POST request body.
-     *
-     * @param paramName The parameter name to add.
-     * @param paramValue The parameter value to add.
-     * @throws IllegalStateException if my request body has already been generated.
-     * @throws IllegalArgumentException if either argument is null
-     *
-     * @since 1.0
-     */
-    public void addParameter(String paramName, String paramValue) {
-        log.trace("enter PostMethod.addParameter(String, String)");
-
-        if(null != requestBody) {
-            throw new IllegalStateException("Request body already generated.");
-        }
-        if (paramName == null || paramValue == null){
-            throw new IllegalArgumentException("Arguments to addParameter(String, String) cannot be null");
-        }else{
-            parameters.add(new NameValuePair(paramName, paramValue));
-        }
-    }
-
-
-    /**
-     * Add a new parameter to be used in the POST request body.
-     *
-     * @param parameter The parameter to add.
-     * @throws IllegalStateException if my request body has already been generated.
-     * @throws IllegalArgumentException if the argument is null or contains null values
-     * @see #addParameter(String,String)
-     *
-     * @since 2.0
-     */
-    public void addParameter(NameValuePair param) {
-        log.trace("enter PostMethod.addParameter(NameValuePair)");
-
-        if(null != requestBody) {
-            throw new IllegalStateException("Request body already generated.");
-        }
-        if(null == param){
-            throw new IllegalArgumentException("Argument to addParameter(NameValuePair) cannot be null");
-        }else{
-            addParameter(param.getName(), param.getValue());
-        }
-    }
-
-    /**
-     * Add an Array of parameters to be used in the POST request body.
-     * Logs a warning if the parameters argument is null.
-     *
-     * @param parameter The array of parameters to add.
-     * @throws IllegalStateException if my request body has already been generated.
-     * @see #addParameter(org.apache.commons.httpclient.NameValuePair)
-     *
-     * @since 2.0
-     */
-    public void addParameters(NameValuePair[] parameters) {
-        log.trace("enter PostMethod.addParameters(NameValuePair[])");
-
-        if(null != requestBody) {
-            throw new IllegalStateException("Request body already generated.");
-        }
-        if(null == parameters){
-            log.warn("Attempt to addParameters(null) ignored");
-        }else{
-            for (int i=0; i<parameters.length; i++){
-                addParameter(parameters[i]);
-            }
-        }
-    }
-
-
-    /**
-     * Gets the parameter of the specified name.
-     *
-     * If there exists more than one parameter with the name paramName,
-     * then only the first one is returned.
+     * Gets the parameter of the specified name. If there exists more than one
+     * parameter with the name paramName, then only the first one is returned.
+     * 
+     * @param paramName DOCUMENT ME!
      * 
      * @return If a parameter exists with the name argument, the coresponding
-     * NameValuePair is returned.  Otherwise null.
-     *
+     *         NameValuePair is returned.  Otherwise null.
+     * 
      * @since 2.0
      */
-    public NameValuePair getParameter(String paramName){
+    public NameValuePair getParameter(String paramName) {
         log.trace("enter PostMethod.getParameter(String)");
 
-        if (paramName == null){
+        if (paramName == null) {
             return null;
         }
+
         Iterator iter = parameters.iterator();
-        while(iter.hasNext()){
-            NameValuePair parameter = (NameValuePair)iter.next();
-            if (paramName.equals(parameter.getName())){
+
+        while (iter.hasNext()) {
+            NameValuePair parameter = (NameValuePair) iter.next();
+
+            if (paramName.equals(parameter.getName())) {
                 return parameter;
             }
         }
+
         return null;
     }
 
     /**
-     * Gets the parameters currently added to the PostMethod.
-     *
-     * If there are no parameters, a valid array is returned with
-     * zero elements.
-     * The returned array object contains an array of pointers to 
-     * the internal data members.
-     * TODO: is it ok to return internal data?
+     * Gets the parameters currently added to the PostMethod. If there are no
+     * parameters, a valid array is returned with zero elements. The returned
+     * array object contains an array of pointers to  the internal data
+     * members. TODO: is it ok to return internal data?
      * 
      * @return An array of the current parameters
-     * @see #getParameter(java.lang.String)
-     *
+     * 
      * @since 2.0
+     * @see #getParameter(java.lang.String)
      */
-    public NameValuePair[] getParameters(){
+    public NameValuePair[] getParameters() {
         log.trace("enter PostMethod.getParameters()");
 
         int numPairs = parameters.size();
-        Object[] objectArr= parameters.toArray();
+        Object[] objectArr = parameters.toArray();
         NameValuePair[] nvPairArr = new NameValuePair[numPairs];
-        for(int i=0; i<numPairs; i++){
-            nvPairArr[i] = (NameValuePair)objectArr[i];
+
+        for (int i = 0; i < numPairs; i++) {
+            nvPairArr[i] = (NameValuePair) objectArr[i];
         }
+
         return nvPairArr;
     }
 
     /**
-     * Removes all parameters with the given paramName.
-     * If there is more than one parameter with the given paramName, all
-     * of them are removed.  If there is just one, it is removed.  If there
-     * are none, then the request is ignored.
-     * 
-     * @param paramName The parameter name to remove.
-     * @return true if at least one parameter was removed
-     * @throws IllegalStateException if my request body has already been generated.
-     *
-     * @since 2.0
-     */
-    public boolean removeParameter(String paramName) {
-        log.trace("enter PostMethod.removeParameter(String)");
-
-        if(null != requestBody) {
-            throw new IllegalStateException("Request body already generated.");
-        }
-        if (paramName == null){
-            throw new IllegalArgumentException("Argument passed to removeParameter(String) cannot be null");
-        }
-        boolean removed = true;
-        Iterator iter = parameters.iterator();
-        while(iter.hasNext()){
-            NameValuePair pair = (NameValuePair)iter.next();
-            if (paramName.equals(pair.getName())){
-                iter.remove();
-                removed = true;
-            }
-        }
-        return removed;
-    }
-
-    /**
-     * Removes all parameter with the given paramName and paramValue.
-     * If there is more than one parameter with the given paramName, only
-     * one is removed.  If there are none, then the request is ignored.
-     *
-     * @param paramName The parameter name to remove.
-     * @param paramValue The parameter value to remove.
-     * @return true if a parameter was removed.
-     * @throws IllegalStateException if my request body has already been generated.
-     *
-     * @since 2.0
-     */
-    public boolean removeParameter(String paramName, String paramValue) {
-        log.trace("enter PostMethod.removeParameter(String, String)");
-
-        if(null != requestBody) {
-            throw new IllegalStateException("Request body already generated.");
-        }
-        if (paramName == null || paramValue == null){
-            throw new IllegalArgumentException("Argument passed to removeParameter(String,String) cannot be null");
-        }
-        Iterator iter = parameters.iterator();
-        while(iter.hasNext()){
-            NameValuePair pair = (NameValuePair)iter.next();
-            if (paramName.equals(pair.getName()) && paramValue.equals(pair.getValue())){
-                iter.remove();
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** 
      * Sets the request body to be the specified string.
      * 
-     * <p>Once this method has been invoked,  the request parameters 
-     * cannot be altered until I am {@link #recycle recycled}.
+     * <p>
+     * Once this method has been invoked,  the request parameters  cannot be
+     * altered until I am {@link #recycle recycled}.
+     * </p>
+     * 
+     * @param body DOCUMENT ME!
      * 
      * @throws IllegalStateException if request params have been added
-     * @deprecated This method converts characters to bytes in a platform dependent
-     * encoding. Use {@link #setRequestBody(java.io.InputStream)} instead.
-     *
+     * 
      * @since 2.0
+     * @deprecated This method converts characters to bytes in a platform
+     *             dependent encoding. Use {@link
+     *             #setRequestBody(java.io.InputStream)} instead.
      */
     public void setRequestBody(String body) {
         log.trace("enter PostMethod.setRequestBody(String)");
 
-        if(!parameters.isEmpty()) {
-            throw new IllegalStateException("Request parameters have already been added.");
+        if (!parameters.isEmpty()) {
+            throw new IllegalStateException(
+                "Request parameters have already been added.");
         }
+
         requestBody = new ByteArrayInputStream(body.getBytes());
     }
 
-    /** 
+    /**
      * Sets the request body to be the specified inputstream.
      * 
-     * <p>Once this method has been invoked,  the request parameters 
-     * cannot be altered until I am {@link #recycle recycled}.
+     * <p>
+     * Once this method has been invoked,  the request parameters  cannot be
+     * altered until I am {@link #recycle recycled}.
+     * </p>
+     * 
+     * @param body DOCUMENT ME!
      * 
      * @throws IllegalStateException if request params have been added
-     *
+     * 
      * @since 2.0
      */
     public void setRequestBody(InputStream body) {
         log.trace("enter PostMethod.getRequestBody(InputStream)");
-	
-        if(!parameters.isEmpty()) {
-            throw new IllegalStateException("Request parameters have already been added.");
+
+        if (!parameters.isEmpty()) {
+            throw new IllegalStateException(
+                "Request parameters have already been added.");
         }
+
         requestBody = body;
     }
 
     /**
      * Gets the requestBody as it would be if it was executed.
-     *
-     * @return The request body if it has been set.  The generated 
-     * request body from the paramters if they exist.  Null otherwise.
-     *
+     * 
+     * @return The request body if it has been set.  The generated  request
+     *         body from the paramters if they exist.  Null otherwise.
+     * 
      * @since 2.0
      */
     public InputStream getRequestBody() {
@@ -503,104 +390,259 @@ public class PostMethod extends GetMethod {
             return null;
         }
     }
-    
+
     /**
+     * DOCUMENT ME!
+     * 
      * @return the request body as a string
-     *
+     * @throws IOException DOCUMENT ME!
+     * 
      * @since 2.0
      */
-    public String getRequestBodyAsString() throws IOException{
+    public String getRequestBodyAsString() throws IOException {
         log.trace("enter PostMethod.getRequestBodyAsString()");
 
         StringBuffer buffer = new StringBuffer();
         InputStream requestBody = getRequestBody();
         int data = requestBody.read();
+
         while (data != -1) {
             buffer.append((char) data);
             data = requestBody.read();
         }
+
         return buffer.toString();
     }
 
-
     /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase} to 
-     * also add <tt>Content-Type</tt> header
-     * when appropriate.
-     *
+     * Sets length information about the request body.
+     * 
+     * <p>
+     * Note: If you specify a content length the request is unbuffered. This
+     * prevents automatic retry if a request fails the first time. This means
+     * that the HttpClient can not perform authorization automatically but
+     * will throw an Exception. You will have to set the necessary
+     * 'Authorization' or 'Proxy-Authorization' headers manually.
+     * </p>
+     * 
+     * @param length size in bytes or any of CONTENT_LENGTH_AUTO,
+     *        CONTENT_LENGTH_CHUNKED. If number of bytes is specified the
+     *        content will not be buffered internally and the Content-Length
+     *        header of the request will be used. In this case the user is
+     *        responsible to supply the correct content length.
+     * @throws RuntimeException DOCUMENT ME!
+     * 
      * @since 2.0
      */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        super.addRequestHeaders(state,conn);
-        if(!parameters.isEmpty()) { //there are some parameters, so set the contentType header
-            setRequestHeader(CONTENT_TYPE);
+    public void setRequestContentLength(int length) {
+        log.trace("enter PostMethod.setRequestContentLength(int)");
+
+        if ((length == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
+            throw new RuntimeException(
+                "Chunked transfer encoding not allowed for HTTP/1.0");
+        }
+
+        requestContentLength = length;
+    }
+
+    /**
+     * Add a new parameter to be used in the POST request body.
+     * 
+     * @param paramName The parameter name to add.
+     * @param paramValue The parameter value to add.
+     * 
+     * @throws IllegalStateException if my request body has already been
+     *         generated.
+     * @throws IllegalArgumentException if either argument is null
+     * 
+     * @since 1.0
+     */
+    public void addParameter(String paramName, String paramValue) {
+        log.trace("enter PostMethod.addParameter(String, String)");
+
+        if (null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+
+        if ((paramName == null) || (paramValue == null)) {
+            throw new IllegalArgumentException(
+                "Arguments to addParameter(String, String) cannot be null");
+        } else {
+            parameters.add(new NameValuePair(paramName, paramValue));
         }
     }
 
-    
+    /**
+     * Add a new parameter to be used in the POST request body.
+     * 
+     * @param param The parameter to add.
+     * 
+     * @throws IllegalStateException if my request body has already been
+     *         generated.
+     * @throws IllegalArgumentException if the argument is null or contains
+     *         null values
+     * 
+     * @since 2.0
+     * @see #addParameter(String,String)
+     */
+    public void addParameter(NameValuePair param) {
+        log.trace("enter PostMethod.addParameter(NameValuePair)");
+
+        if (null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+
+        if (null == param) {
+            throw new IllegalArgumentException(
+                "Argument to addParameter(NameValuePair) cannot be null");
+        } else {
+            addParameter(param.getName(), param.getValue());
+        }
+    }
+
+    /**
+     * Add an Array of parameters to be used in the POST request body. Logs a
+     * warning if the parameters argument is null.
+     * 
+     * @param parameters The array of parameters to add.
+     * 
+     * @throws IllegalStateException if my request body has already been
+     *         generated.
+     * 
+     * @since 2.0
+     * @see #addParameter(org.apache.commons.httpclient.NameValuePair)
+     */
+    public void addParameters(NameValuePair[] parameters) {
+        log.trace("enter PostMethod.addParameters(NameValuePair[])");
+
+        if (null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+
+        if (null == parameters) {
+            log.warn("Attempt to addParameters(null) ignored");
+        } else {
+            for (int i = 0; i < parameters.length; i++) {
+                addParameter(parameters[i]);
+            }
+        }
+    }
+
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
-     * to write request parameters as the request body.
+     * to clear my request body.
      * 
-     * The input stream will be truncated after the specified content length.
-     * @throws IOException if the stream ends before the specified content length.
-     *
-     * <p>Once this method has been invoked,  the request parameters 
-     * cannot be altered until I am {@link #recycle recycled}.
-     *
-     * @return always returns true
-     *
-     * @since 2.0
+     * @since 1.0
      */
-    protected boolean writeRequestBody(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        log.trace("enter PostMethod.writeRequestBody(HttpState, HttpConnection)");
-
-        if(null == requestBody) {
-            requestBody = generateRequestBody(parameters);
-        }
-        if ((repeatCount > 0) && (buffer == null)) {
-            throw new HttpException("Sorry, unbuffered POST request can not be repeated.");
-        }
-        repeatCount++;
-
-        byte[] data = new byte[10000];
-        int l = requestBody.read(data);
-        int total = 0;
-        while (l > 0) {
-            if ((requestContentLength > 0) && (total + l > requestContentLength)) {
-                l = requestContentLength - total;
-                conn.write(data, 0, l);
-                break;
-            }
-            conn.write(data, 0, l);
-            total += l;
-            l = requestBody.read(data);
-        }
-        if ((requestContentLength > 0) && (total < requestContentLength)) {
-            throw new IOException("unexpected end of input stream");
-        }
-        if (buffer != null) {
-            //restore buffered content for repeated requests
-            requestBody = new ByteArrayInputStream(buffer.toByteArray());
-        }
-        return true;
+    public void recycle() {
+        log.trace("enter PostMethod.recycle()");
+        super.recycle();
+        requestBody = null;
+        requestContentLength = CONTENT_LENGTH_AUTO;
+        buffer = null;
+        parameters.clear();
     }
 
+    /**
+     * Removes all parameters with the given paramName. If there is more than
+     * one parameter with the given paramName, all of them are removed.  If
+     * there is just one, it is removed.  If there are none, then the request
+     * is ignored.
+     * 
+     * @param paramName The parameter name to remove.
+     * 
+     * @return true if at least one parameter was removed
+     * 
+     * @throws IllegalStateException if my request body has already been
+     *         generated.
+     * @throws IllegalArgumentException When the parameter name passed is null
+     * 
+     * @since 2.0
+     */
+    public boolean removeParameter(String paramName) {
+        log.trace("enter PostMethod.removeParameter(String)");
+
+        if (null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+
+        if (paramName == null) {
+            throw new IllegalArgumentException(
+                "Argument passed to removeParameter(String) cannot be null");
+        }
+
+        boolean removed = true;
+        Iterator iter = parameters.iterator();
+
+        while (iter.hasNext()) {
+            NameValuePair pair = (NameValuePair) iter.next();
+
+            if (paramName.equals(pair.getName())) {
+                iter.remove();
+                removed = true;
+            }
+        }
+
+        return removed;
+    }
+
+    /**
+     * Removes all parameter with the given paramName and paramValue. If there
+     * is more than one parameter with the given paramName, only one is
+     * removed.  If there are none, then the request is ignored.
+     * 
+     * @param paramName The parameter name to remove.
+     * @param paramValue The parameter value to remove.
+     * 
+     * @return true if a parameter was removed.
+     * 
+     * @throws IllegalStateException if my request body has already been
+     *         generated.
+     * @throws IllegalArgumentException when param name or value are null
+     * 
+     * @since 2.0
+     */
+    public boolean removeParameter(String paramName, String paramValue) {
+        log.trace("enter PostMethod.removeParameter(String, String)");
+
+        if (null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+
+        if ((paramName == null) || (paramValue == null)) {
+            throw new IllegalArgumentException(
+                "Argument passed to removeParameter(String,String) cannot be "
+                + "null");
+        }
+
+        Iterator iter = parameters.iterator();
+
+        while (iter.hasNext()) {
+            NameValuePair pair = (NameValuePair) iter.next();
+
+            if (paramName.equals(pair.getName())
+                && paramValue.equals(pair.getValue())) {
+                iter.remove();
+
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to return the length of the request body.
-     *
+     * 
      * @return number of bytes in the request body
-     *
+     * 
      * @since 2.0
      */
     protected int getRequestContentLength() {
         log.trace("enter PostMethod.getRequestContentLength()");
 
-        if(null == requestBody) {
+        if (null == requestBody) {
             requestBody = generateRequestBody(parameters);
             bufferContent();
         }
@@ -615,41 +657,98 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Buffers the request body and calculates the content length.
-     * If the method was called earlier it returns immediately.
-     *
-     * @since 1.0
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
+     * to  also add <tt>Content-Type</tt> header when appropriate.
+     * 
+     * @param state DOCUMENT ME!
+     * @param conn DOCUMENT ME!
+     * @throws IOException DOCUMENT ME!
+     * @throws HttpException DOCUMENT ME!
+     * 
+     * @since 2.0
      */
-    private void bufferContent() {
-        log.trace("enter PostMethod.bufferContent()");
+    protected void addRequestHeaders(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        super.addRequestHeaders(state, conn);
 
-        if (buffer != null) return;
-        try {
-            buffer = new ByteArrayOutputStream();
-            byte[] data = new byte[10000];
-            int l = requestBody.read(data);
-            int total = 0;
-            while (l > 0) {
-                buffer.write(data, 0, l);
-                total += l;
-                l = requestBody.read(data);
-            }
-            requestBody = new ByteArrayInputStream(buffer.toByteArray());
-            requestContentLength = total;
-        } catch(IOException e) {
-            requestBody = null;
-            requestContentLength = 0;
+        if (!parameters.isEmpty()) { 
+            //there are some parameters, so set the contentType header
+            setRequestHeader(CONTENT_TYPE);
         }
     }
 
-    // -------------------------------------------------------------- Class Methods
+    /**
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
+     * to write request parameters as the request body.  The input stream will
+     * be truncated after the specified content length.
+     * 
+     * @param state DOCUMENT ME!
+     * @param conn DOCUMENT ME!
+     * 
+     * @return always returns true
+     * 
+     * @throws IOException if the stream ends before the specified content
+     *         length. <p>
+     * @throws HttpException DOCUMENT ME!
+     * 
+     * @since 2.0
+     */
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        log.trace(
+            "enter PostMethod.writeRequestBody(HttpState, HttpConnection)");
 
-    /** 
+        if (null == requestBody) {
+            requestBody = generateRequestBody(parameters);
+        }
+
+        if ((repeatCount > 0) && (buffer == null)) {
+            throw new HttpException(
+                "Sorry, unbuffered POST request can not be repeated.");
+        }
+
+        repeatCount++;
+
+        byte[] data = new byte[10000];
+        int l = requestBody.read(data);
+        int total = 0;
+
+        while (l > 0) {
+            if ((requestContentLength > 0)
+                && (total + l > requestContentLength)) {
+                l = requestContentLength - total;
+                conn.write(data, 0, l);
+
+                break;
+            }
+
+            conn.write(data, 0, l);
+            total += l;
+            l = requestBody.read(data);
+        }
+
+        if ((requestContentLength > 0) && (total < requestContentLength)) {
+            throw new IOException("unexpected end of input stream");
+        }
+
+        if (buffer != null) {
+            //restore buffered content for repeated requests
+            requestBody = new ByteArrayInputStream(buffer.toByteArray());
+        }
+
+        return true;
+    }
+
+    // ------------------------------------------------------------Class Methods
+
+    /**
      * Encode the list of parameters into a urlencoded string.
-     *
      * TODO: consider moving this out into URIUtil.
+     * 
+     * @param params DOCUMENT ME!
+     * 
      * @return urlencoded string
-     *
+     * 
      * @since 1.0
      */
     static InputStream generateRequestBody(List params) {
@@ -657,32 +756,57 @@ public class PostMethod extends GetMethod {
 
         Iterator it = params.iterator();
         StringBuffer sb = new StringBuffer();
-        while(it.hasNext()) {
-            NameValuePair parameter = (NameValuePair)it.next();
+
+        while (it.hasNext()) {
+            NameValuePair parameter = (NameValuePair) it.next();
+
+
             //TODO: make sure these encodings conform to the RFC
-            sb.append(URIUtil.encode(parameter.getName(), URIUtil.queryStringValueSafe(), false));
+            sb.append(URIUtil.encode(parameter.getName(), 
+                                     URIUtil.queryStringValueSafe(), false));
             sb.append("=");
-            sb.append(URIUtil.encode(parameter.getValue(), URIUtil.queryStringValueSafe(), true));
-            if (it.hasNext()){ 
+            sb.append(URIUtil.encode(parameter.getValue(), 
+                                     URIUtil.queryStringValueSafe(), true));
+
+            if (it.hasNext()) {
                 sb.append("&");
             }
         }
+
         return new ByteArrayInputStream(sb.toString().getBytes());
     }
 
-    // -------------------------------------------------------------- Instance Variables 
+    /**
+     * Buffers the request body and calculates the content length. If the
+     * method was called earlier it returns immediately.
+     * 
+     * @since 1.0
+     */
+    private void bufferContent() {
+        log.trace("enter PostMethod.bufferContent()");
 
-    private InputStream requestBody = null;
-    private Vector parameters = new Vector();
-    private int requestContentLength = CONTENT_LENGTH_AUTO;
-    private ByteArrayOutputStream buffer = null;
-    private int repeatCount = 0;
+        if (buffer != null) {
+            return;
+        }
 
-    // -------------------------------------------------------------- Constants
+        try {
+            buffer = new ByteArrayOutputStream();
 
-    /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(PostMethod.class);
+            byte[] data = new byte[10000];
+            int l = requestBody.read(data);
+            int total = 0;
 
-    /** The Content-Type header for www-form-urlcoded. */
-    static final Header CONTENT_TYPE = new Header ("Content-Type","application/x-www-form-urlencoded");
+            while (l > 0) {
+                buffer.write(data, 0, l);
+                total += l;
+                l = requestBody.read(data);
+            }
+
+            requestBody = new ByteArrayInputStream(buffer.toByteArray());
+            requestContentLength = total;
+        } catch (IOException e) {
+            requestBody = null;
+            requestContentLength = 0;
+        }
+    }
 }

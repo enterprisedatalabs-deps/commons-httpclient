@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.15 2002/08/08 21:51:36 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/08/08 21:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.16 2002/09/01 01:27:37 dion Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/09/01 01:27:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,14 +59,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
 package org.apache.commons.httpclient.methods;
-
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -78,18 +71,22 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLEncoder;
 
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
- * GET Method.
- * Implements an HTTP GET request.
- *
+ * GET Method. Implements an HTTP GET request.
+ * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
  * @author Sean C. Sullivan
- *
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
+    //~ Static variables/initializers ··········································
 
     // -------------------------------------------------------------- Constants
 
@@ -99,23 +96,43 @@ public class GetMethod extends HttpMethodBase {
     /** Temporary directory. */
     private static final String TEMP_DIR = "temp/";
 
-    // ----------------------------------------------------------- Constructors
+    //~ Instance variables ·····················································
 
+    /** File which contains the buffered data. */
+    private File fileData;
+
+    /** Temporary directory to use. */
+    private String tempDir = TEMP_DIR;
+
+    /** Temporary file to use. */
+    private String tempFile = null;
+
+    /** If we're not using the HD, we're using a memory byte buffer. */
+    private byte[] memoryData;
+
+    // ----------------------------------------------------- Instance Variables
+
+    /** By default, the get method will buffer read data to the memory. */
+    private boolean useDisk = false;
+
+    //~ Constructors ···························································
+
+    // ----------------------------------------------------------- Constructors
 
     /**
      * No-arg constructor.
-     *
+     * 
      * @since 1.0
      */
     public GetMethod() {
         setFollowRedirects(true);
     }
 
-
     /**
      * Path-setting constructor.
+     * 
      * @param path the path to request
-     *
+     * 
      * @since 1.0
      */
     public GetMethod(String path) {
@@ -124,12 +141,12 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
-
     /**
      * Constructor.
+     * 
      * @param path the path to request
      * @param tempDir the directory in which to store temporary files
-     *
+     * 
      * @since 1.0
      */
     public GetMethod(String path, String tempDir) {
@@ -142,10 +159,11 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * Constructor.
+     * 
      * @param path the path to request
      * @param tempDir the directory in which to store temporary files
      * @param tempFile the file (under tempDir) to buffer contents to
-     *
+     * 
      * @since 1.0
      */
     public GetMethod(String path, String tempDir, String tempFile) {
@@ -159,9 +177,10 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * Constructor.
+     * 
      * @param path the path to request
-     * @param tempFile the file to buffer contents to
-     *
+     * @param fileData the file to buffer contents to
+     * 
      * @since 1.0
      */
     public GetMethod(String path, File fileData) {
@@ -172,72 +191,140 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
-    // ----------------------------------------------------- Instance Variables
+    //~ Methods ································································
 
     /**
-     * By default, the get method will buffer read data to the memory.
-     */
-    protected boolean useDisk = false;
-
-
-    /**
-     * If we're not using the HD, we're using a memory byte buffer.
-     */
-    protected byte[] memoryData;
-
-
-    /**
-     * File which contains the buffered data.
-     */
-    protected File fileData;
-
-
-    /**
-     * Temporary directory to use.
-     */
-    protected String tempDir = TEMP_DIR;
-
-
-    /**
-     * Temporary file to use.
-     */
-    protected String tempFile = null;
-
-
-    // ------------------------------------------------------------- Properties
-
-
-    /**
-     * Buffer the response in a file or not. The default is false.
-     *
-     * @param useDisk If true the entire response will be buffered in a
-     * temporary file.
-     *
+     * File data setter.
+     * 
+     * @param fileData the file to buffer data to
+     * 
      * @since 1.0
      */
-    public void setUseDisk(boolean useDisk) {
+    public void setFileData(File fileData) {
         checkNotUsed();
-        this.useDisk = useDisk;
+        this.fileData = fileData;
     }
 
-
     /**
-     * Tells if the response will be buffered in a file.
-     *
-     * @param boolean If true the entire response will be buffered in a
-     * temporary file.
-     *
+     * File data getter.
+     * 
+     * @return the file being used for buffering data
+     * 
      * @since 1.0
      */
-    public boolean getUseDisk() {
-        return useDisk;
+    public File getFileData() {
+        return fileData;
+    }
+
+    // --------------------------------------------------------- Public Methods
+
+    /**
+     * Returns <tt>"GET"</tt>.
+     * 
+     * @return <tt>"GET"</tt>
+     * 
+     * @since 2.0
+     */
+    public String getName() {
+        return "GET";
+    }
+
+    /**
+     * Return my response body, if any, as a byte array. Otherwise return
+     * <tt>null</tt>.
+     * 
+     * @return the response body as a byte array
+     * 
+     * @since 2.0
+     */
+    public byte[] getResponseBody() {
+        log.trace("enter GetMethod.getResponseBody()");
+
+        checkUsed();
+
+        if (useDisk) {
+            try {
+                InputStream is = new FileInputStream(fileData);
+                byte[] buffer = new byte[4096];
+                ByteArrayOutputStream os = new ByteArrayOutputStream();
+                int nb = 0;
+
+                while (true) {
+                    nb = is.read(buffer);
+
+                    if (nb == -1) {
+                        break;
+                    }
+
+                    os.write(buffer, 0, nb);
+                }
+
+                is.close();
+
+                return os.toByteArray();
+            } catch (IOException e) {
+                log.error("Exception in GetMethod.getResponseBody() while "
+                          + "retrieving data from file \"" + fileData + "\".",
+                          e);
+
+                return null;
+            }
+        } else {
+            return memoryData;
+        }
+    }
+
+    /**
+     * Return my response body, if any, as an {@link InputStream}. Otherwise
+     * return <tt>null</tt>.
+     * 
+     * @return a stream to read the response from
+     * 
+     * @throws IOException when there is an error reading the response
+     * 
+     * @since 2.0
+     */
+    public InputStream getResponseBodyAsStream() throws IOException {
+        log.trace("enter GetMethod.getResponseBodyAsStream()");
+
+        checkUsed();
+
+        if (useDisk) {
+            return new FileInputStream(fileData);
+        } else {
+            if (null == memoryData) {
+                return null;
+            } else {
+                return new ByteArrayInputStream(memoryData);
+            }
+        }
+    }
+
+    /**
+     * Return the response body as a String
+     * 
+     * @return Return my response body, if any, as a {@link String}. Otherwise
+     *         return <tt>null</tt>.
+     * 
+     * @since 2.0
+     */
+    public String getResponseBodyAsString() {
+        log.trace("enter GetMethod.getResponseBodyAsString()");
+
+        byte[] data = getResponseBody();
+
+        if (null == data) {
+            return null;
+        } else {
+            return new String(data);
+        }
     }
 
     /**
      * Temporary directory setter.
-     *
+     * 
      * @param tempDir New value of tempDir
-     *
+     * 
      * @since 1.0
      */
     public void setTempDir(String tempDir) {
@@ -246,22 +333,22 @@ public class GetMethod extends HttpMethodBase {
         setUseDisk(true);
     }
 
-
     /**
      * Temporary directory getter.
-     *
+     * 
+     * @return the current temporary directory
+     * 
      * @since 1.0
      */
     public String getTempDir() {
         return tempDir;
     }
 
-
     /**
      * Temporary file setter.
-     *
+     * 
      * @param tempFile New value of tempFile
-     *
+     * 
      * @since 1.0
      */
     public void setTempFile(String tempFile) {
@@ -269,57 +356,49 @@ public class GetMethod extends HttpMethodBase {
         this.tempFile = tempFile;
     }
 
-
     /**
      * Temporary file getter.
-     *
+     * 
+     * @return the current temporary file
+     * 
      * @since 1.0
      */
     public String getTempFile() {
         return tempFile;
     }
 
+    // ------------------------------------------------------------- Properties
 
     /**
-     * File data getter.
-     *
+     * Buffer the response in a file or not. The default is false.
+     * 
+     * @param useDisk If true the entire response will be buffered in a
+     *        temporary file.
+     * 
      * @since 1.0
      */
-    public File getFileData() {
-        return fileData;
-    }
-
-
-    /**
-     * File data setter.
-     *
-     * @since 1.0
-     */
-    public void setFileData(File fileData) {
+    public void setUseDisk(boolean useDisk) {
         checkNotUsed();
-        this.fileData = fileData;
+        this.useDisk = useDisk;
     }
-
-
-    // --------------------------------------------------------- Public Methods
 
     /**
-     * Returns <tt>"GET"</tt>.
-     * @return <tt>"GET"</tt>
-     *
-     * @since 2.0
-     */
-    public String getName() {
-        return "GET";
-    }
-
-
-   /** 
-     * Override recycle to reset redirects default.
-     *
+     * Tells if the response will be buffered in a file.
+     * 
+     * @return true if the response will be buffered
+     * 
      * @since 1.0
      */
-   public void recycle() {
+    public boolean getUseDisk() {
+        return useDisk;
+    }
+
+    /**
+     * Override recycle to reset redirects default.
+     * 
+     * @since 1.0
+     */
+    public void recycle() {
         log.trace("enter GetMethod.recycle()");
 
         super.recycle();
@@ -328,118 +407,54 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
-   /**
-     * Return my response body, if any,
-     * as a byte array.
-     * Otherwise return <tt>null</tt>.
-     *
-     * @since 2.0
-     */
-   public byte[] getResponseBody() {
-       log.trace("enter GetMethod.getResponseBody()");
-
-       checkUsed();
-       if(useDisk) {
-           try {
-               InputStream is = new FileInputStream(fileData);
-               byte[] buffer = new byte[4096];
-               ByteArrayOutputStream os = new ByteArrayOutputStream();
-               int nb = 0;
-               while (true) {
-                   nb = is.read(buffer);
-                   if (nb == -1)
-                       break;
-                   os.write(buffer, 0, nb);
-               }
-               is.close();
-               return os.toByteArray();
-           } catch(IOException e) {
-               log.error("Exception in GetMethod.getResponseBody() while retrieving data from file \"" + fileData + "\".",e);
-               return null;
-           }
-       } else {
-           return memoryData;
-       }
-   }
-
-   /**
-    * Return my response body, if any,
-    * as a {@link String}.
-    * Otherwise return <tt>null</tt>.
-     *
-     * @since 2.0
-    */
-   public String getResponseBodyAsString() {
-       log.trace("enter GetMethod.getResponseBodyAsString()");
-
-       byte[] data = getResponseBody();
-       if(null == data) {
-           return null;
-       } else {
-           return new String(data);
-       }
-   }
-
-
-    /**
-     * Return my response body, if any,
-     * as an {@link InputStream}.
-     * Otherwise return <tt>null</tt>.
-     *
-     * @since 2.0
-     */
-    public InputStream getResponseBodyAsStream()
-    throws IOException {
-        log.trace("enter GetMethod.getResponseBodyAsStream()");
-
-        checkUsed();
-        if (useDisk) {
-            return new FileInputStream(fileData);
-        } else {
-            if(null == memoryData) {
-                return null;
-            } else {
-                return new ByteArrayInputStream(memoryData);
-            }
-        }
-    }
-
-
     // ----------------------------------------------------- HttpMethod Methods
 
     /**
-     * Overrides method in {@link HttpMethodBase} to
-     * write data to the appropriate buffer.
-     *
+     * Overrides method in {@link HttpMethodBase} to write data to the
+     * appropriate buffer.
+     * 
+     * @param state the shared http state
+     * @param conn the connection to read data from
+     * 
+     * @throws IOException when there are problems reading from the connection
+     * 
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
-    throws IOException {
-        log.trace("enter GetMethod.readResponseBody(HttpState, HttpConnection)");
+                             throws IOException {
+        log.trace("enter GetMethod.readResponseBody(HttpState, "
+            + "HttpConnection)");
 
         OutputStream out = null;
+
         if (useDisk) {
             if (fileData == null) {
                 // Create a temporary file on the HD
                 File dir = new File(tempDir);
                 dir.deleteOnExit();
                 dir.mkdirs();
+
                 String tempFileName = null;
+
                 if (tempFile == null) {
                     String encodedPath = URLEncoder.encode(getPath());
                     int length = encodedPath.length();
+
                     if (length > 200) {
-                        encodedPath =
-                            encodedPath.substring(length - 190, length);
+                        encodedPath = encodedPath.substring(length - 190, 
+                                                            length);
                     }
+
                     tempFileName = System.currentTimeMillis() + "-"
-                        + encodedPath + ".tmp";
+                                   + encodedPath + ".tmp";
                 } else {
                     tempFileName = tempFile;
                 }
+
                 fileData = new File(tempDir, tempFileName);
                 fileData.deleteOnExit();
             }
+
             out = new FileOutputStream(fileData);
         } else {
             out = new ByteArrayOutputStream();

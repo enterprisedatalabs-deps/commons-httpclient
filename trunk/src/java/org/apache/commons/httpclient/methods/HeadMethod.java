@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.10 2002/08/08 21:51:36 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2002/08/08 21:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.11 2002/09/01 01:27:37 dion Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/09/01 01:27:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,48 +59,45 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
 package org.apache.commons.httpclient.methods;
+
+import java.io.IOException;
 
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import java.io.IOException;
-
-
 /**
  * HEAD Method.
- *
+ * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- *
  * @since 1.0
  */
-public class HeadMethod
-    extends HttpMethodBase {
+public class HeadMethod extends HttpMethodBase {
+    //~ Static variables/initializers ··········································
 
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(HeadMethod.class);
 
-    // ----------------------------------------------------------- Constructors
-
+    //~ Constructors ···························································
 
     /**
      * No-arg constructor.
-     *
+     * 
      * @since 1.0
      */
     public HeadMethod() {
         setFollowRedirects(true);
     }
 
-
     /**
      * Path-setting constructor.
+     * 
      * @param path the path to request
-     *
+     * 
      * @since 1.0
      */
     public HeadMethod(String path) {
@@ -108,26 +105,13 @@ public class HeadMethod
         setFollowRedirects(true);
     }
 
-
-    // ---------------------------------------------------------------- Methods
-
-
-    /** Override recycle to reset redirects default.
-     *
-     * @since 1.0
-     */
-    public void recycle() {
-         super.recycle();
-         setFollowRedirects(true);
-     }
-
-
-    // --------------------------------------------------- WebdavMethod Methods
+    //~ Methods ································································
 
     /**
      * Returns <tt>"HEAD"</tt>.
+     * 
      * @return <tt>"HEAD"</tt>
-     *
+     * 
      * @since 2.0
      */
     public String getName() {
@@ -135,22 +119,35 @@ public class HeadMethod
     }
 
     /**
-     * Overrides {@link HttpMethodBase} method to
-     * <i>not</i> read a response body, despite the
-     * presence of a <tt>Content-Length</tt> or
+     * Override recycle to reset redirects default.
+     * 
+     * @since 1.0
+     */
+    public void recycle() {
+        super.recycle();
+        setFollowRedirects(true);
+    }
+
+    /**
+     * Overrides {@link HttpMethodBase} method to <i>not</i> read a response
+     * body, despite the presence of a <tt>Content-Length</tt> or
      * <tt>Transfer-Encoding</tt> header.
-     *
+     * 
+     * @param state shared http state
+     * @param conn the http connection to read from
+     * 
+     * @throws IOException when there's an error reading data
+     * @throws HttpException never FIXME
+     * 
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
-        return; // despite the possible presence of a content-length header, HEAD returns no response body
+        log.trace(
+            "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
+
+        // despite the possible presence of a content-length header, 
+        // HEAD returns no response body
+        return;
     }
-
-
-    // -------------------------------------------------------------- Class Variables
-
-    /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HeadMethod.class);
 }

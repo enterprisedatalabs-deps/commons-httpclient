@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.13 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.14 2002/09/01 01:27:37 dion Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/09/01 01:27:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -98,7 +98,7 @@ public class HttpMultiClient {
     private int timeoutConnection = 0;
     /** how long to wait for a request to complete */
     private int timeoutRequest = 0;
-
+    /** factory for ssl connections */
     private SSLSocketFactory sslSocketFactory = null;
 
     // ----------------------------------------------------------- Constructors
@@ -176,12 +176,15 @@ public class HttpMultiClient {
     }
 
     /**
-     * Sets the connection timeout.  The connection timeout is how long (in milliseconds) HttpMultiClient
-     * will block in executeMethod waiting for connection to the requested server to
-     * become available.  Setting the connection timeout to 0 will cause executeMethod() to
+     * Sets the connection timeout. The connection timeout is how long (in
+     * milliseconds) HttpMultiClient will block in executeMethod waiting for 
+     * a connection to the requested server to become available.
+     * <br />
+     * Setting the connection timeout to 0 will cause executeMethod() to
      * block indefinitely (this is the default behaviour).
      *
-     * @param timeout the time, in milliseconds, to block waiting for an available connection
+     * @param timeout the time, in milliseconds, to block waiting for an 
+     *      available connection
      * @see #getConnectionTimeout
      * @see #executeMethod
      */
@@ -200,8 +203,9 @@ public class HttpMultiClient {
     }
 
     /**
-     * Sets the request timeout.  The executeMethod method calls HttpConnection.setSoTimeout()
-     * with this value before executing the request.
+     * Sets the request timeout. The executeMethod method calls 
+     * HttpConnection.setSoTimeout() with this value before executing the 
+     * request.
      *
      * @param timeout the SoTimeout value, in milliseconds
      * @see #getRequestTimeout
@@ -256,8 +260,10 @@ public class HttpMultiClient {
 
     /**
      * Specifies an alternative factory for SSL sockets.
-     * @see HttpConnection#setSSLSocketFactory(SSLSocketFactory) HttpConnection.setSSLSocketFactory
-     * @param sslSocketFactory a living instance of the alternative SSLSocketFactory
+     * @see HttpConnection#setSSLSocketFactory(SSLSocketFactory) HttpConnection
+     *      setSSLSocketFactory
+     * @param sslSocketFactory a living instance of the alternative
+     *      SSLSocketFactory
      */
     public void setSSLSocketFactory(SSLSocketFactory sslSocketFactory) {
         this.sslSocketFactory = sslSocketFactory;
