@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.45 2003/04/19 22:29:31 mbecke Exp $
- * $Revision: 1.45 $
- * $Date: 2003/04/19 22:29:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.46 2003/05/26 22:07:21 oglueck Exp $
+ * $Revision: 1.46 $
+ * $Date: 2003/05/26 22:07:21 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glï¿½ck
+ * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>

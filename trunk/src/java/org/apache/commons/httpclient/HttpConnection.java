@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.66 2003/05/12 02:42:42 mbecke Exp $
- * $Revision: 1.66 $
- * $Date: 2003/05/12 02:42:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67 2003/05/26 22:07:21 oglueck Exp $
+ * $Revision: 1.67 $
+ * $Date: 2003/05/26 22:07:21 $
  *
  * ====================================================================
  *
@@ -104,7 +104,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @author Ortwin Glï¿½ck
+ * @author Ortwin Glück
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.66 $ $Date: 2003/05/12 02:42:42 $
+ * @version   $Revision: 1.67 $ $Date: 2003/05/26 22:07:21 $
  */
 public class HttpConnection {
 

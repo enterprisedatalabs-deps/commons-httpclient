@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.10 2003/04/04 02:37:02 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/04/04 02:37:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.11 2003/05/26 22:07:22 oglueck Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/05/26 22:07:22 $
  *
  * ====================================================================
  *
@@ -70,7 +70,7 @@ import java.io.InputStream;
 /**
  * Logs all data read to the wire LOG.
  *
- * @author Ortwin Glï¿½ck
+ * @author Ortwin Glück
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.149 2003/05/23 02:49:01 mbecke Exp $
- * $Revision: 1.149 $
- * $Date: 2003/05/23 02:49:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.150 2003/05/26 22:07:21 oglueck Exp $
+ * $Revision: 1.150 $
+ * $Date: 2003/05/26 22:07:21 $
  *
  * ====================================================================
  *
@@ -129,13 +129,13 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @author Ortwin Glï¿½ck
+ * @author Ortwin Glück
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.149 $ $Date: 2003/05/23 02:49:01 $
+ * @version $Revision: 1.150 $ $Date: 2003/05/26 22:07:21 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.42 2003/04/19 22:29:32 mbecke Exp $
- * $Revision: 1.42 $
- * $Date: 2003/04/19 22:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.43 2003/05/26 22:07:22 oglueck Exp $
+ * $Revision: 1.43 $
+ * $Date: 2003/05/26 22:07:22 $
  *
  * ====================================================================
  *
@@ -100,11 +100,11 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glï¿½ck
+ * @author Ortwin Glück
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.42 $
+ * @version $Revision: 1.43 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {

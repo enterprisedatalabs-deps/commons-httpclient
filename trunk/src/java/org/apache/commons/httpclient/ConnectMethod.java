@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.16 2003/05/26 18:09:35 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/05/26 18:09:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.17 2003/05/26 22:07:22 oglueck Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/05/26 22:07:22 $
  *
  * ====================================================================
  *
@@ -71,12 +71,12 @@ import org.apache.commons.logging.LogFactory;
 /**
  * <p>Wraps another method to tunnel through a proxy.</p>
  *
- * @author Ortwin Glueck
+ * @author Ortwin Glück
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.16 $ $Date: 2003/05/26 18:09:35 $
+ * @version $Revision: 1.17 $ $Date: 2003/05/26 22:07:22 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
