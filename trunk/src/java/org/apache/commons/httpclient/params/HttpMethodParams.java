@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.3 2003/10/03 20:57:36 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2003/10/03 20:57:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.4 2003/10/20 22:17:12 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/10/20 22:17:12 $
  *
  * ====================================================================
  *
@@ -64,6 +64,7 @@
 package org.apache.commons.httpclient.params;
 
 import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -76,7 +77,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -86,7 +87,9 @@ public class HttpMethodParams extends DefaultHttpParams {
     /**
      * Defines the content of the <tt>User-Agent</tt> header used by  
      * {@link org.apache.commons.httpclient.HttpMethod HTTP methods}.
+     * <p>
      * This parameter expects a value of type {@link String}.
+     * </p>
      */
     public static final String USER_AGENT = "http.useragent"; 
 
@@ -94,35 +97,45 @@ public class HttpMethodParams extends DefaultHttpParams {
      * Defines the {@link HttpVersion HTTP protocol version} used by  
      * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} per
      * default.
+     * <p>
      * This parameter expects a value of type {@link HttpVersion}.
+     * </p>
      */
     public static final String PROTOCOL_VERSION = "http.protocol.version"; 
 
     /**
      * Defines whether {@link org.apache.commons.httpclient.HttpMethod HTTP methods} should
      * reject ambiguous {@link org.apache.commons.httpclient.StatusLine HTTP status line}.
+     * <p>
      * This parameter expects a value of type {@link Boolean}.
+     * </p>
      */
     public static final String UNAMBIGUOUS_STATUS_LINE = "http.protocol.unambiguous-statusline"; 
 
     /**
      * Defines whether {@link org.apache.commons.httpclient.Cookie cookies} should be put on 
      * a single {@link org.apache.commons.httpclient.Header response header}.
+     * <p>
      * This parameter expects a value of type {@link Boolean}.
+     * </p>
      */
     public static final String SINGLE_COOKIE_HEADER = "http.protocol.single-cookie-header"; 
 
     /**
      * Defines whether responses with an invalid <tt>Transfer-Encoding</tt> header should be 
      * rejected.
+     * <p>
      * This parameter expects a value of type {@link Boolean}.
+     * </p>
      */
     public static final String STRICT_TRANSFER_ENCODING = "http.protocol.strict-transfer-encoding"; 
 
     /**
      * Defines whether the content body sent in response to 
      * {@link org.apache.commons.httpclient.methods.HeadMethod} should be rejected.
+     * <p>
      * This parameter expects a value of type {@link Boolean}.
+     * </p>
      */
     public static final String REJECT_HEAD_BODY = "http.protocol.reject-head-body"; 
 
@@ -131,7 +144,9 @@ public class HttpMethodParams extends DefaultHttpParams {
      * {@link org.apache.commons.httpclient.methods.HeadMethod HEAD method} from a 
      * non-compliant server. If the parameter is not set or set to <tt>-1</tt> non-compliant 
      * response body check is disabled.
+     * <p>
      * This parameter expects a value of type {@link Integer}.
+     * </p>
      */
     public static final String HEAD_BODY_CHECK_TIMEOUT = "http.protocol.head-body-timeout"; 
 
@@ -162,6 +177,14 @@ public class HttpMethodParams extends DefaultHttpParams {
      * This parameter expects a value of type {@link Boolean}.
      */
     public static final String USE_EXPECT_CONTINUE = "http.protocol.expect-continue"; 
+
+    /**
+     * Defines {@link CookiePolicy cookie policy} to be used for cookie management.
+     * <p>
+     * This parameter expects a value of type {@link String}.
+     * </p>
+     */
+    public static final String COOKIE_POLICY = "http.protocol.cookie-policy"; 
 
     /**
      * Creates a new collection of parameters with the collection returned
@@ -214,6 +237,33 @@ public class HttpMethodParams extends DefaultHttpParams {
      */
     public void setVersion(HttpVersion version) {
         setParameter(PROTOCOL_VERSION, version);
+    }
+
+
+    /**
+     * Returns {@link CookiePolicy cookie policy} to be used by the 
+     * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} 
+     * this collection of parameters applies to. 
+     *
+     * @return {@link CookiePolicy cookie policy}
+     */
+    public String getCookiePolicy() { 
+        Object param = getParameter(COOKIE_POLICY);
+        if (param == null) {
+            return CookiePolicy.DEFAULT;
+        }
+        return (String)param;
+    }
+    
+    /**
+     * Assigns the {@link CookiePolicy cookie policy} to be used by the 
+     * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} 
+     * this collection of parameters applies to. 
+     *
+     * @param policy the {@link CookiePolicy cookie policy}
+     */
+    public void setCookiePolicy(String policy) {
+        setParameter(COOKIE_POLICY, policy);
     }
 
 

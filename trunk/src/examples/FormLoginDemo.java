@@ -84,7 +84,7 @@ public class FormLoginDemo
 
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(LOGON_SITE, LOGON_PORT, "http");
-        client.getState().setCookiePolicy(CookiePolicy.COMPATIBILITY);
+        client.getParams().setCookiePolicy(CookiePolicy.BROWSER_COMPATIBILITY);
      	// 'developer.java.sun.com' has cookie compliance problems
         // Their session cookie's domain attribute is in violation of the RFC2109
         // We have to resort to using compatibility cookie policy

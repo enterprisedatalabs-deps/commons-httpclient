@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.27 2003/09/16 21:29:45 olegk Exp $
- * $Revision: 1.27 $
- * $Date: 2003/09/16 21:29:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.28 2003/10/20 22:17:12 olegk Exp $
+ * $Revision: 1.28 $
+ * $Date: 2003/10/20 22:17:12 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.27 $ $Date: 2003/09/16 21:29:45 $
+ * @version $Revision: 1.28 $ $Date: 2003/10/20 22:17:12 $
  * 
  */
 public class HttpState {
@@ -124,15 +124,11 @@ public class HttpState {
      * Array of {@link Cookie cookies} that this HTTP state contains.
      */
     private ArrayList cookies = new ArrayList();
-    /**
-     * Cookie policy that applies to this HTTP state. Default is 
-     * {@link CookiePolicy#RFC2109}
-     */
-    private int cookiePolicy = CookiePolicy.RFC2109;
 
     private boolean preemptive = false;
 
-    // -------------------------------------------------------- Class Variables
+    private int cookiePolicy = 0;
+        // -------------------------------------------------------- Class Variables
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpState.class);
@@ -141,11 +137,7 @@ public class HttpState {
      * Default constructor.
      */
     public HttpState() {
-        
         super();
-        
-        this.cookiePolicy = CookiePolicy.getDefaultPolicy();
-
     }
 
     // ------------------------------------------------------------- Properties
@@ -290,10 +282,14 @@ public class HttpState {
      * HTTP state.
      * 
      * @return The {@link CookiePolicy cookie policy}.
+     * 
+     * @deprecated Use 
+     *  {@link org.apache.commons.httpclient.params.HttpMethodParams#getCookiePolicy()},
+     *  {@link HttpMethod#getParams()}.     
      */
     
     public int getCookiePolicy() {
-        return this.cookiePolicy;
+        return CookiePolicy.getDefaultPolicy();
     }
     
 
@@ -338,6 +334,10 @@ public class HttpState {
      * {@link CookiePolicy#RFC2109}.
      * 
      * @param policy new {@link CookiePolicy cookie policy}
+     * 
+     * @deprecated 
+     *  Use {@link org.apache.commons.httpclient.params.HttpMethodParams#setCookiePolicy(String)},
+     *  {@link HttpMethod#getParams()}.     
      */
     
     public void setCookiePolicy(int policy) {

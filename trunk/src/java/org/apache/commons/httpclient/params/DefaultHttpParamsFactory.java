@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.3 2003/10/11 19:46:51 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2003/10/11 19:46:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.4 2003/10/20 22:17:12 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/10/20 22:17:12 $
  *
  * ====================================================================
  *
@@ -68,6 +68,7 @@ import java.util.Arrays;
 
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.SimpleHttpConnectionManager;
+import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.util.DateParser;
 
 
@@ -100,6 +101,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         params.setParameter(HttpMethodParams.USER_AGENT, "Jakarta Commons-HttpClient/2.1m1");
         params.setVersion(HttpVersion.HTTP_1_1);
         params.setConnectionManagerClass(SimpleHttpConnectionManager.class);
+        params.setCookiePolicy(CookiePolicy.RFC_2109);
 
         ArrayList datePatterns = new ArrayList();
         datePatterns.addAll(
@@ -149,6 +151,22 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
             }
         }
         
+        // TODO: To be removed. Provided for backward compatibility
+        String defaultCookiePolicy = null;
+        try {
+            defaultCookiePolicy = System.getProperty("apache.commons.httpclient.cookiespec");
+        } catch (SecurityException ignore) {
+        }
+        if (defaultCookiePolicy != null) {
+            if ("COMPATIBILITY".equalsIgnoreCase(defaultCookiePolicy)) {
+                params.setCookiePolicy(CookiePolicy.BROWSER_COMPATIBILITY);
+            } else if ("NETSCAPE_DRAFT".equalsIgnoreCase(defaultCookiePolicy)) {
+                params.setCookiePolicy(CookiePolicy.NETSCAPE);
+            } else if ("RFC2109".equalsIgnoreCase(defaultCookiePolicy)) {
+                params.setCookiePolicy(CookiePolicy.RFC_2109);
+            }
+        }
+
         return params;
     } 
 

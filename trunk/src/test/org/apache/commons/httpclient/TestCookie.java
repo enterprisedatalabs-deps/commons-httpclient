@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.23 2003/07/19 08:46:59 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2003/07/19 08:46:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.24 2003/10/20 22:17:12 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/10/20 22:17:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  */
 public class TestCookie extends TestCase {
 
@@ -120,10 +120,10 @@ public class TestCookie extends TestCase {
 
     // ------------------------------------------------------- Helper Methods
 
-	private static Cookie[] cookieParse(int policy, String host, String path, boolean isSecure, Header setHeader)
+	private static Cookie[] cookieParse(String policy, String host, String path, boolean isSecure, Header setHeader)
 	  throws MalformedCookieException 
 	{
-		CookieSpec parser = CookiePolicy.getSpecByPolicy(policy);
+		CookieSpec parser = CookiePolicy.getCookieSpec(policy);
 		Cookie[] cookies = parser.parse(host, DEFAULT_PORT, path, isSecure, setHeader);
 		if (cookies != null)
 		{
@@ -139,27 +139,27 @@ public class TestCookie extends TestCase {
 	private static Cookie[] cookieParse(String host, String path, boolean isSecure, Header setHeader)
 	  throws MalformedCookieException 
 	{
-		return cookieParse(CookiePolicy.RFC2109, host, path, isSecure, setHeader);
+		return cookieParse(CookiePolicy.RFC_2109, host, path, isSecure, setHeader);
 	}
 
 
 	private static Cookie[] cookieParse(String host, String path, Header setHeader)
 	  throws MalformedCookieException 
 	{
-		return cookieParse(CookiePolicy.RFC2109, host, path, false, setHeader);
+		return cookieParse(CookiePolicy.RFC_2109, host, path, false, setHeader);
 	}
 
 
 	private static Cookie[] netscapeCcookieParse(String host, String path, Header setHeader)
 	  throws MalformedCookieException 
 	{
-		return cookieParse(CookiePolicy.NETSCAPE_DRAFT, host, path, false, setHeader);
+		return cookieParse(CookiePolicy.NETSCAPE, host, path, false, setHeader);
 	}
 
 
-    public static Header cookieCreateHeader(int policy, String domain, int port, String path, boolean secure, Cookie[] cookies)
+    public static Header cookieCreateHeader(String policy, String domain, int port, String path, boolean secure, Cookie[] cookies)
     {
-        CookieSpec matcher = CookiePolicy.getSpecByPolicy(policy);
+        CookieSpec matcher = CookiePolicy.getCookieSpec(policy);
         cookies = matcher.match(domain, port, path, secure, cookies);
         if ((cookies != null) && (cookies.length > 0))
         {
@@ -173,20 +173,20 @@ public class TestCookie extends TestCase {
 
     public static Header cookieCreateHeader(String domain, int port, String path, boolean secure, Cookie[] cookies)
     {
-    	return cookieCreateHeader(CookiePolicy.RFC2109, domain, port, path, secure, cookies);
+    	return cookieCreateHeader(CookiePolicy.RFC_2109, domain, port, path, secure, cookies);
     }
 
 
-    public boolean cookieMatch(int policy, String domain, int port, String path, boolean secure, Cookie cookie)
+    public boolean cookieMatch(String policy, String domain, int port, String path, boolean secure, Cookie cookie)
     {
-        CookieSpec matcher = CookiePolicy.getSpecByPolicy(policy);
+        CookieSpec matcher = CookiePolicy.getCookieSpec(policy);
         return matcher.match(domain, port, path, secure, cookie);
     }
 
 
     public boolean cookieMatch(String domain, int port, String path, boolean secure, Cookie cookie)
     {
-        return cookieMatch(CookiePolicy.RFC2109, domain, port, path, secure, cookie);
+        return cookieMatch(CookiePolicy.RFC_2109, domain, port, path, secure, cookie);
     }
 
     // ------------------------------------------------------------ Parse1 Test
@@ -886,7 +886,7 @@ public class TestCookie extends TestCase {
         Header setCookie = new Header(
           "Set-Cookie", "name=value; path=/; domain=.mydomain.com");
         try {
-            CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.COMPATIBILITY);
+            CookieSpec parser = CookiePolicy.getCookieSpec(CookiePolicy.BROWSER_COMPATIBILITY);
             Cookie[] cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
             parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
             String s = parser.formatCookie(cookies[0]);
@@ -906,7 +906,7 @@ public class TestCookie extends TestCase {
         Header setCookie = new Header(
           "Set-Cookie", "name=value; path=/; domain=.mydomain.com");
         try {
-            CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.NETSCAPE_DRAFT);
+            CookieSpec parser = CookiePolicy.getCookieSpec(CookiePolicy.NETSCAPE);
             Cookie[] cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
             parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
             String s = parser.formatCookie(cookies[0]);
@@ -924,7 +924,7 @@ public class TestCookie extends TestCase {
      */
     
     public void testRFC2109CookieFormatting() {
-        CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        CookieSpec parser = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
         Header setCookie = null;
         Cookie[] cookies = null;
         try {
@@ -954,7 +954,7 @@ public class TestCookie extends TestCase {
      */
     
     public void testNetscapeCookieExpireAttribute() {
-        CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.NETSCAPE_DRAFT);
+        CookieSpec parser = CookiePolicy.getCookieSpec(CookiePolicy.NETSCAPE);
         Header setCookie = null;
         Cookie[] cookies = null;
         try {
@@ -991,11 +991,11 @@ public class TestCookie extends TestCase {
         CookieSpec parser = null;
         String s = null;
 
-        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.COMPATIBILITY);
+        parser = CookiePolicy.getCookieSpec(CookiePolicy.BROWSER_COMPATIBILITY);
         s = parser.formatCookie(cookie);
         assertEquals("name=", s);
 
-        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        parser = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
         s = parser.formatCookie(cookie);
         assertEquals("$Version=0; name=; $Domain=.whatever.com; $Path=/", s);
     }
@@ -1009,7 +1009,7 @@ public class TestCookie extends TestCase {
         Cookie[] cookies = null;
         Header header = new Header("Set-Cookie", "a=b,c");
 
-        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        parser = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109); 
         cookies = parser.parse("localhost", 80, "/", false, header);
         assertEquals("number of cookies", 2, cookies.length);
         assertEquals("a", cookies[0].getName());
@@ -1017,7 +1017,7 @@ public class TestCookie extends TestCase {
         assertEquals("c", cookies[1].getName());
         assertEquals(null, cookies[1].getValue());
 
-        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.NETSCAPE_DRAFT);
+        parser = CookiePolicy.getCookieSpec(CookiePolicy.NETSCAPE);
         cookies = parser.parse("localhost", 80, "/", false, header);
         assertEquals("number of cookies", 1, cookies.length);
         assertEquals("a", cookies[0].getName());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.8 2003/10/11 19:46:51 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/10/11 19:46:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.9 2003/10/20 22:17:12 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/10/20 22:17:12 $
  *
  * ====================================================================
  *
@@ -63,6 +63,10 @@
 
 package org.apache.commons.httpclient.cookie;
 
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -73,14 +77,11 @@ import org.apache.commons.logging.LogFactory;
  * can be  chosen when appropriate or set default when desired
  * <p>The following specifications are provided:
  *  <ul>
- *   <li><tt>COMPATIBILITY</tt>: compatible with the common cookie management
- *   practices *  (even if they are not 100% standards compliant)
- *   <li><tt>NETSCAPE_DRAFT</tt>: Netscape cookie draft compliant
- *   <li><tt>RFC2109</tt>: RFC2109 compliant (default)
+ *   <li><tt>BROWSER_COMPATIBILITY</tt>: compatible with the common cookie 
+ *   management practices (even if they are not 100% standards compliant)
+ *   <li><tt>NETSCAPE</tt>: Netscape cookie draft compliant
+ *   <li><tt>RFC_2109</tt>: RFC2109 compliant (default)
  *  </ul>
- * <p>Default policy can be set on JVM start-up through the system property 
- *  <tt>"apache.commons.httpclient.cookiespec"</tt>. Recognized values: 
- *  <tt>COMPATIBILITY</tt>, <tt>NETSCAPE_DRAFT</tt>, <tt>RFC2109</tt>.
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -89,52 +90,125 @@ import org.apache.commons.logging.LogFactory;
  */
 public abstract class CookiePolicy {
 
-    /** cookiespec system property. */
-    private static final String SYSTEM_PROPERTY =
-        "apache.commons.httpclient.cookiespec";
+    private static Map SPECS = Collections.synchronizedMap(new HashMap());
+    
+    /**
+     * The policy that provides high degree of compatibilty 
+     * with common cookie management of popular HTTP agents.
+     */
+    public static final String BROWSER_COMPATIBILITY = "compatibility";
+    
+    /** 
+     * The Netscape cookie draft compliant policy. 
+     */
+    public static final String NETSCAPE = "netscape";
 
+    /** 
+     * The RFC 2109 compliant policy. 
+     */
+    public static final String RFC_2109 = "rfc2109";
+    
+    /** 
+     * The default cookie policy. 
+     */
+    public static final String DEFAULT = "default";
+    
+    static {
+        CookiePolicy.registerCookieSpec(DEFAULT, new RFC2109Spec());
+        CookiePolicy.registerCookieSpec(RFC_2109, new RFC2109Spec());
+        CookiePolicy.registerCookieSpec(BROWSER_COMPATIBILITY, new CookieSpecBase());
+        CookiePolicy.registerCookieSpec(NETSCAPE, new NetscapeDraftSpec());
+    }
+    
     /**
      * The <tt>COMPATIBILITY</tt> policy provides high compatibilty 
      * with common cookie management of popular HTTP agents.
+     * 
+     * @deprecated Use {@link #BROWSER_COMPATIBILITY}
      */
     public static final int COMPATIBILITY = 0;
 
-    /** The <tt>NETSCAPE_DRAFT</tt> Netscape draft compliant policy. */
+    /** 
+     * The <tt>NETSCAPE_DRAFT</tt> Netscape draft compliant policy.
+     * 
+     * @deprecated Use {@link #NETSCAPE} 
+     */
     public static final int NETSCAPE_DRAFT = 1;
 
-    /** The <tt>RFC2109</tt> RFC 2109 compliant policy. */
+    /** 
+     * The <tt>RFC2109</tt> RFC 2109 compliant policy.
+     * 
+     * @deprecated Use {@link #RFC_2109} 
+     */
     public static final int RFC2109 = 2;
 
-    /** The default cookie policy. */
+    /** 
+     * The default cookie policy.
+     *  
+     * @deprecated Use {@link #DEFAULT} 
+     */
     private static int defaultPolicy = RFC2109;
 
     /** Log object. */
     protected static final Log LOG = LogFactory.getLog(CookiePolicy.class);
 
-    static {
-        String s = null;
-        try {
-            s = System.getProperty(SYSTEM_PROPERTY);
-        } catch (SecurityException ignore) {
+    /**
+     * Registers a new {@link CookieSpec cookie specification} with the given identifier. 
+     * If a specification with the given ID already exists it will be overridden.  
+     * This ID is the same one used to retrieve the {@link CookieSpec cookie specification} 
+     * from {@link #getCookieSpec(String)}.
+     * 
+     * @param id the identifier for this specification
+     * @param spec the {@link CookieSpec cookie specification} to register
+     * 
+     * @see #getCookieSpec(String)
+     */
+    public static void registerCookieSpec(final String id, final CookieSpec spec) {
+         if (id == null) {
+             throw new IllegalArgumentException("Id may not be null");
+         }
+        if (spec == null) {
+            throw new IllegalArgumentException("Cookie spec may not be null");
         }
-        if ("COMPATIBILITY".equalsIgnoreCase(s)) {
-            setDefaultPolicy(COMPATIBILITY);
-        } else if ("NETSCAPE_DRAFT".equalsIgnoreCase(s)) {
-            setDefaultPolicy(NETSCAPE_DRAFT);
-        } else if ("RFC2109".equalsIgnoreCase(s)) {
-            setDefaultPolicy(RFC2109);
-        } else {
-            if (s != null) {
-                LOG.warn("Unrecognized cookiespec property '" + s
-                    + "' - using default");
-            }
-            setDefaultPolicy(defaultPolicy);
-        }
+        SPECS.put(id, spec);
     }
+
+    /**
+     * Unregisters the {@link CookieSpec cookie specification} with the given ID.
+     * 
+     * @param id the ID of the {@link CookieSpec cookie specification} to unregister
+     */
+    public static void unregisterCookieSpec(final String id) {
+         if (id == null) {
+             throw new IllegalArgumentException("Id may not be null");
+         }
+        SPECS.remove(id);
+    }
+
+    /**
+     * Gets the {@link CookieSpec cookie specification} with the given ID.
+     * 
+     * @param id the {@link CookieSpec cookie specification} ID
+     * 
+     * @return {@link CookieSpec cookie specification}
+     * 
+     * @throws IllegalStateException if a policy with the ID cannot be found
+     */
+    public static CookieSpec getCookieSpec(final String id) 
+        throws IllegalStateException {
+
+        if (id == null) {
+            throw new IllegalArgumentException("Id may not be null");
+        }
+        return (CookieSpec)SPECS.get(id);
+    } 
 
     /**
      * @return default cookie policy
      *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     * 
+     * @deprecated Use {@link CookiePolicy#getCookieSpec(String)}
+     * @see #DEFAULT 
      */
     public static int getDefaultPolicy() {
         return defaultPolicy;
@@ -144,16 +218,19 @@ public abstract class CookiePolicy {
     /**
      * @param policy new default cookie policy
      *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     * 
+     * @deprecated Use {@link CookiePolicy#registerCookieSpec(String, CookieSpec)}
      */
     public static void setDefaultPolicy(int policy) {
         defaultPolicy = policy;
     }
     
-
     /**
      * @param policy cookie policy to get the CookieSpec for
      * @return cookie specification interface for the given policy
      *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     * 
+     * @deprecated Use {@link CookiePolicy#getCookieSpec(String)} 
      */
     public static CookieSpec getSpecByPolicy(int policy) {
         switch(policy) {
@@ -164,16 +241,27 @@ public abstract class CookiePolicy {
             case RFC2109:
                 return new RFC2109Spec();
             default:
-                return getSpecByPolicy(defaultPolicy); 
+                return getDefaultSpec(); 
         }
     }
 
 
     /**
-     * @return default cookie specification interface
+     * Returns {@link CookieSpec cookie specification} registered as {@link #DEFAULT}. 
+     * If no default {@link CookieSpec cookie specification} has been registered, 
+     * {@link RFC2109Spec RFC2109 specification} is returned.
+     *  
+     * @return default {@link CookieSpec cookie specification}
+     * 
+     * @see #DEFAULT
      */
     public static CookieSpec getDefaultSpec() {
-        return getSpecByPolicy(defaultPolicy);
+        try {
+            return getCookieSpec(DEFAULT);
+        } catch (IllegalStateException e) {
+            LOG.warn("Default cookie policy is not registered");
+            return new RFC2109Spec();
+        }
     }
     
 
@@ -182,14 +270,16 @@ public abstract class CookiePolicy {
      * 
      * <p>Supported versions:
      * <ul>
-     *  <li><tt>version 0</tt> corresponds to the NETSCAPE_DRAFT
-     *  <li><tt>version 1</tt> corresponds to the RFC2109
+     *  <li><tt>version 0</tt> corresponds to the Netscape draft
+     *  <li><tt>version 1</tt> corresponds to the RFC 2109
      *  <li>Any other cookie value coresponds to the default spec
      * <ul>
      *
      * @param ver the cookie version to get the spec for
      * @return cookie specification interface intended for processing 
-     *  cookies with the given version 
+     *  cookies with the given version
+     * 
+     * @deprecated Use {@link CookiePolicy#getCookieSpec(String)}
      */
     public static CookieSpec getSpecByVersion(int ver) {
         switch(ver) {
@@ -205,6 +295,8 @@ public abstract class CookiePolicy {
     /**
      * @return cookie specification interface that provides high compatibilty 
      * with common cookie management of popular HTTP agents
+     * 
+     * @deprecated Use {@link CookiePolicy#getCookieSpec(String)}
      */
     public static CookieSpec getCompatibilitySpec() {
         return getSpecByPolicy(COMPATIBILITY);

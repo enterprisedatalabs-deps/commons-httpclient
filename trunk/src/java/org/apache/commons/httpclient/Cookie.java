@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.39 2003/07/05 22:31:20 olegk Exp $
- * $Revision: 1.39 $
- * $Date: 2003/07/05 22:31:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.40 2003/10/20 22:17:11 olegk Exp $
+ * $Revision: 1.40 $
+ * $Date: 2003/10/20 22:17:11 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.39 $ $Date: 2003/07/05 22:31:20 $
+ * @version $Revision: 1.40 $ $Date: 2003/10/20 22:17:11 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -468,8 +468,13 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return a string suitable for sending in a Cookie header.
      */
     public String toExternalForm() {
-        return CookiePolicy.getSpecByVersion(
-            getVersion()).formatCookie(this);
+        CookieSpec spec = null;
+        if (getVersion() > 0) {
+            spec = CookiePolicy.getDefaultSpec(); 
+        } else {
+            spec = CookiePolicy.getCookieSpec(CookiePolicy.NETSCAPE); 
+        }
+        return spec.formatCookie(this); 
     }
 
     /**
