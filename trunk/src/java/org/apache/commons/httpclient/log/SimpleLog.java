@@ -17,7 +17,7 @@ import java.util.Date;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: SimpleLog.java,v 1.3 2001/08/07 17:37:22 rwaldhoff Exp $
+ * @version $Id: SimpleLog.java,v 1.4 2001/08/08 21:51:29 rwaldhoff Exp $
  */
 public class SimpleLog implements Log {
     static protected final Properties _simplelogProps = new Properties();
@@ -56,12 +56,7 @@ public class SimpleLog implements Log {
         }
     }
 
-    protected static final int DEBUG  = 5;
-    protected static final int INFO   = 4;
-    protected static final int WARN   = 3;
-    protected static final int ERROR  = 2;
-    protected static final int FATAL  = 1;
-    protected int _logLevel = 2;
+    protected int _logLevel = Log.ERROR;
 
     protected String _name = null;
 
@@ -93,7 +88,7 @@ public class SimpleLog implements Log {
     }
 
     protected void log(int type, Object message, Throwable t) {
-        if(_logLevel >= type) {
+        if(_logLevel <= type) {
             StringBuffer buf = new StringBuffer();
             if(_showtime) {
                 buf.append(_df.format(new Date()));
@@ -121,49 +116,53 @@ public class SimpleLog implements Log {
     }
 
     public final void debug(Object message) {
-        log(DEBUG,message,null);
+        log(Log.DEBUG,message,null);
     }
 
     public final void debug(Object message, Throwable t) {
-        log(DEBUG,message,t);
+        log(Log.DEBUG,message,t);
     }
 
     public final void info(Object message) {
-        log(INFO,message,null);
+        log(Log.INFO,message,null);
     }
 
     public final void info(Object message, Throwable t) {
-        log(INFO,message,t);
+        log(Log.INFO,message,t);
     }
 
     public final void warn(Object message) {
-        log(WARN,message,null);
+        log(Log.WARN,message,null);
     }
     public final void warn(Object message, Throwable t) {
-        log(WARN,message,t);
+        log(Log.WARN,message,t);
     }
 
     public final void error(Object message) {
-        log(ERROR,message,null);
+        log(Log.ERROR,message,null);
     }
 
     public final void error(Object message, Throwable t) {
-        log(ERROR,message,t);
+        log(Log.ERROR,message,t);
     }
 
     public final void fatal(Object message) {
-        log(FATAL,message,null);
+        log(Log.FATAL,message,null);
     }
 
     public final void fatal(Object message, Throwable t) {
-        log(FATAL,message,t);
+        log(Log.FATAL,message,t);
     }
 
     public final boolean isDebugEnabled() {
-        return (_logLevel >= DEBUG);
+        return (_logLevel <= DEBUG);
     }
 
     public final boolean isInfoEnabled() {
-        return (_logLevel >= INFO);
+        return (_logLevel <= INFO);
+    }
+
+    public final void setLevel(int level) {
+        _logLevel = level;
     }
 }
