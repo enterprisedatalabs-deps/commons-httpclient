@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.1 2002/09/26 11:40:16 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/26 11:40:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.2 2002/09/28 03:14:13 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/28 03:14:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,11 +67,20 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.1 $ $Date: 2002/09/26 11:40:16 $
+ * @version $Revision: 1.2 $ $Date: 2002/09/28 03:14:13 $
  * 
  * @since 2.0
  */
 public class NTCredentials extends UsernamePasswordCredentials {
+
+    // ----------------------------------------------------- Instance Variables
+
+    /** The Domain.  */
+    private final String domain;
+
+    /** The Host.  */
+    private final String host;
+
 
     // ----------------------------------------------------------- Constructors
 
@@ -79,31 +88,19 @@ public class NTCredentials extends UsernamePasswordCredentials {
      * Default constructor.
      */
     public NTCredentials() {
+        super();
     }
 
     /**
      * Constructor.
      */
     public NTCredentials(String userName, String password, String host,
-			String domain) {
-		super(userName, password);
-		this.domain = domain;
-		this.host = host;
+            String domain) {
+        super(userName, password);
+        this.domain = domain;
+        this.host = host;
     }
-
-    // ----------------------------------------------------- Instance Variables
-
-    /**
-     * Domain.
-     */
-    private String domain;
-
-	/**
-	 * Host.
-	 */
-	private String host;
-
-    // ------------------------------------------------------------- Properties
+    // ------------------------------------------------------- Instance Methods
 
 
     /**
@@ -130,33 +127,32 @@ public class NTCredentials extends UsernamePasswordCredentials {
         return domain;
     }
 
-	/**
-	 * Host property setter.
-	 *
-	 * @param host the Host the user is logged into.
-	 */
-	public void setHost(String host) {
-		this.host = host;
-	}
+    /**
+     * Host property setter.
+     *
+     * @param host the Host the user is logged into.
+     */
+    public void setHost(String host) {
+        this.host = host;
+    }
 
-	/**
-	 * Host property getter.
-	 *
-	 * @return String host.
-	 */
-	public String getHost() {
-		return this.host;
-	}
+    /**
+     * Host property getter.
+     *
+     * @return String host.
+     */
+    public String getHost() {
+        return this.host;
+    }
     
-    public String toString()
-    {
-    	StringBuffer sbResult = new StringBuffer(super.toString());
-    	
-		sbResult.append(":");
+    public String toString() {
+        StringBuffer sbResult = new StringBuffer(super.toString());
+        
+        sbResult.append(":");
         sbResult.append(this.host == null ? "null" : this.host);
         sbResult.append(this.domain == null ? "null" : this.domain);
 
-		return sbResult.toString();
+        return sbResult.toString();
     }
 
 }
