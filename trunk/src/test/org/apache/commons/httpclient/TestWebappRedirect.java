@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.7 2002/10/21 14:03:07 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2002/10/21 14:03:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.8 2002/10/22 18:23:25 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/10/22 18:23:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.7 2002/10/21 14:03:07 oglueck Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.8 2002/10/22 18:23:25 oglueck Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     private static final Log log = LogFactory.getLog(TestWebappRedirect.class);
@@ -169,11 +169,11 @@ public class TestWebappRedirect extends TestWebappBase {
         client.startSession(host, port);
         GetMethod method = new GetMethod("/" + context + "/redirect");
 
-        String qs = URIUtil.encodeQuery("http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo");
-        for(int i=0;i<10;i++) {
-            qs = "to=" + URIUtil.encodeQuery("http://" + host + ":" + port + "/" + context + "/redirect?to=" + qs);
+        String qs = "http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo";
+        for(int i=0;i<2;i++) {
+            qs = "http://" + host + ":" + port + "/" + context + "/redirect?to=" + URIUtil.encodeQuery(qs);
         }
-        method.setQueryString(qs);
+        method.setQueryString("to=" + URIUtil.encodeQuery(qs));
         method.setUseDisk(false);
         try {
             client.executeMethod(method);

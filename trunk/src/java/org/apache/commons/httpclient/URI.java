@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.5 2002/10/21 13:57:42 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2002/10/21 13:57:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.6 2002/10/22 18:23:24 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/10/22 18:23:24 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.5 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.6 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1413,6 +1413,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         allowed_query.clear('%');
         allowed_query.clear('=');
         allowed_query.clear('&');
+        allowed_query.clear('?');
+        allowed_query.clear('#');
     }
 
 

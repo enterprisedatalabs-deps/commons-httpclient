@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.69 2002/10/21 13:57:41 oglueck Exp $
- * $Revision: 1.69 $
- * $Date: 2002/10/21 13:57:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.70 2002/10/22 18:23:24 oglueck Exp $
+ * $Revision: 1.70 $
+ * $Date: 2002/10/22 18:23:24 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -147,7 +147,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.69 $ $Date: 2002/10/21 13:57:41 $
+ * @version $Revision: 1.70 $ $Date: 2002/10/22 18:23:24 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -877,7 +877,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     String absolutePath = URIUtil.getPath(url.toString());
                     String query = URIUtil.getQuery(url.toString());
                     setPath(URIUtil.decode(absolutePath));
-                    setQueryString(query == null ? null : URIUtil.decode(query));
+                    setQueryString(query == null ? null : query);
 
                     if (log.isDebugEnabled()) {
                         log.debug("Changing path from \"" + getPath()
