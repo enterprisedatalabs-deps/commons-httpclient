@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22 2003/06/12 19:12:16 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2003/06/12 19:12:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22.2.1 2003/10/20 22:27:37 olegk Exp $
+ * $Revision: 1.22.2.1 $
+ * $Date: 2003/10/20 22:27:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.22.2.1 $
  */
 public class TestCookie extends TestCase {
 
@@ -786,10 +786,11 @@ public class TestCookie extends TestCase {
     public void testInvalidCookieName() {
         try
         {
-            Cookie dummy = new Cookie("localhost", "invalid name", "cooke name may not have blanks");
-            fail("IllegalArgumentException must have been thrown");
+            CookieSpec parser = new CookieSpecBase();
+            parser.parse("localhost", 80, "/", false, "invalid name="); 
+            fail("MalformedCookieException must have been thrown");
         }
-        catch(IllegalArgumentException e)
+        catch(MalformedCookieException e)
         {
             // Expected            
         }
@@ -802,10 +803,11 @@ public class TestCookie extends TestCase {
     public void testInvalidCookieName2() {
         try
         {
-            Cookie dummy = new Cookie("localhost", "$invalid_name", "cooke name may not start with $");
-            fail("IllegalArgumentException must have been thrown");
+            CookieSpec parser = new CookieSpecBase();
+            parser.parse("localhost", 80, "/", false, "$invalid_name="); 
+            fail("MalformedCookieException must have been thrown");
         }
-        catch(IllegalArgumentException e)
+        catch(MalformedCookieException e)
         {
             // Expected            
         }
