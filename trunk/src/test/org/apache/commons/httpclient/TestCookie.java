@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.4 2002/02/14 00:02:34 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/02/14 00:02:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.5 2002/02/18 02:43:16 dion Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/02/18 02:43:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,7 @@ import java.util.Iterator;
  * @author Rod Waldhoff
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class TestCookie extends TestCase {
 
@@ -87,6 +87,10 @@ public class TestCookie extends TestCase {
     // -------------------------------------------------------------- Constants
 
     private static final String DOMAIN_NAME = "www.apache.org";
+    private static final String TEST_COOKIE = "cookie-name=cookie-value";
+    private static final String OLD_EXPIRY = "Expires=Thu, 01-Jan-1970 00:00:10 GMT";
+    private static final String SEP = ";";
+    private static final String ROOT_PATH = "/";
 
     private String[] testName = { "custno", "name", "name" };
     private String[] testValue = { "12345", "John", "Doe, John" };
@@ -445,4 +449,35 @@ public class TestCookie extends TestCase {
             // expected
         }
     }
+    
+    /** Check parse works with no path
+     */
+    public void testParseWithNullPath() throws Exception {
+        Header setCookie = new Header("Set-Cookie",
+                                      TEST_COOKIE + SEP + OLD_EXPIRY);
+        // null path
+        Cookie[] parsed = Cookie.parse(DOMAIN_NAME, null, true, setCookie);
+        assertNull(parsed[0].getPath());
+    }
+    
+    /** Check parse works with no domain
+     */
+    public void testParseWithNullDomain() throws Exception {
+        Header setCookie = new Header("Set-Cookie",
+                                      TEST_COOKIE + SEP + OLD_EXPIRY);
+        // null path
+        Cookie[] parsed = Cookie.parse(null, ROOT_PATH, true, setCookie);
+        assertNull(parsed[0].getDomain());
+    }
+    
+    /** Check parse works with no domain and path
+     */
+    public void testParseWithNullDomainAndPath() throws Exception {
+        Header setCookie = new Header("Set-Cookie",
+                                      TEST_COOKIE + SEP + OLD_EXPIRY);
+        // null path
+        Cookie[] parsed = Cookie.parse(null, null, true, setCookie);
+        assertNull(parsed[0].getDomain());
+    }
+
 }
