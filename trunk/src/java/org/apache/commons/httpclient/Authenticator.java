@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.19 2002/07/21 04:12:44 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2002/07/21 04:12:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.20 2002/07/22 15:50:02 dion Exp $
+ * $Revision: 1.20 $
+ * $Date: 2002/07/22 15:50:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -92,7 +92,8 @@ import java.util.Hashtable;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.19 $ $Date: 2002/07/21 04:12:44 $
+ * @author Ortwin Glück
+ * @version $Revision: 1.20 $ $Date: 2002/07/22 15:50:02 $
  */
 class Authenticator {
 
