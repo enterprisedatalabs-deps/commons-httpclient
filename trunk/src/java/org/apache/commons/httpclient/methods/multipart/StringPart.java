@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.6 2003/02/12 12:30:44 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2003/02/12 12:30:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.7 2003/04/06 22:31:54 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/04/06 22:31:54 $
  *
  * ====================================================================
  *
@@ -168,11 +168,15 @@ public class StringPart extends Part {
      * Return the transfer encoding of this part.
      * @return String The name.
      */
-
     public String getTransferEncoding() {
         return DEFAULT_TRANSFER_ENCODING;
     }
     
+    /**
+     * Writes the data to the given OutputStream.
+     * @param out the OutputStream to write to
+     * @throws IOException if there is a write error
+     */
     protected void sendData(OutputStream out) throws IOException {
         LOG.trace("enter sendData(OutputStream)");
         out.write(this.content);

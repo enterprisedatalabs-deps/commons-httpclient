@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.129 2003/04/04 02:37:02 mbecke Exp $
- * $Revision: 1.129 $
- * $Date: 2003/04/04 02:37:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.130 2003/04/06 22:31:52 jsdever Exp $
+ * $Revision: 1.130 $
+ * $Date: 2003/04/06 22:31:52 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -134,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.129 $ $Date: 2003/04/04 02:37:02 $
+ * @version $Revision: 1.130 $ $Date: 2003/04/06 22:31:52 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 

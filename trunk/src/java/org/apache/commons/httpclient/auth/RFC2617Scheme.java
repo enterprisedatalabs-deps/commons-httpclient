@@ -1,4 +1,8 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.3 2003/04/06 22:31:53 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/04/06 22:31:53 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,6 +71,8 @@ import java.util.Map;
  * RFC 2617 compliant authetication schemes and provides capabilities common 
  * to all authentication schemes defined in RFC 2617.
  * </p>
+ *
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
 */
 public abstract class RFC2617Scheme extends AuthSchemeBase {
 

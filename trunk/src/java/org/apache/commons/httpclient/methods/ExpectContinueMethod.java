@@ -1,4 +1,8 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.5 2003/04/06 22:31:54 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/04/06 22:31:54 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
