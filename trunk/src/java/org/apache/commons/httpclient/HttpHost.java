@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpHost.java,v 1.1 2004/10/06 17:32:03 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/06 17:32:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpHost.java,v 1.2 2004/10/07 00:36:25 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/07 00:36:25 $
  *
  * ====================================================================
  *
@@ -139,7 +139,7 @@ public class HttpHost implements Cloneable {
      * 
      * @return the host port, or <code>-1</code> if not set
      */
-    public synchronized int getPort() {
+    public int getPort() {
         return this.port;
     }
 
@@ -147,7 +147,7 @@ public class HttpHost implements Cloneable {
      * Returns the protocol.
      * @return The protocol.
      */
-    public synchronized Protocol getProtocol() {
+    public Protocol getProtocol() {
         return this.protocol;
     }
 
