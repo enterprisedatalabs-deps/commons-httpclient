@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.141 2003/04/28 23:19:56 mbecke Exp $
- * $Revision: 1.141 $
- * $Date: 2003/04/28 23:19:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.142 2003/05/01 12:27:42 mbecke Exp $
+ * $Revision: 1.142 $
+ * $Date: 2003/05/01 12:27:42 $
  *
  * ====================================================================
  *
@@ -135,11 +135,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.141 $ $Date: 2003/04/28 23:19:56 $
+ * @version $Revision: 1.142 $ $Date: 2003/05/01 12:27:42 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
-
-    // ------------------------------------------ Static variables/initializers 
 
     /** Maximum number of redirects and authentications that will be followed */
     private static final int MAX_FORWARDS = 100;
@@ -2507,7 +2505,13 @@ public abstract class HttpMethodBase implements HttpMethod {
                 recoverableExceptionCount++;
                 
                 // test if this method should be retried                
-                if (!getMethodRetryHandler().retryMethod(this, httpre, execCount, requestSent)) {
+                if (!getMethodRetryHandler().retryMethod(
+                        this, 
+                        connection, 
+                        httpre, 
+                        execCount, 
+                        requestSent)
+                ) {
                     LOG.warn(
                         "Recoverable exception caught but MethodRetryHandler.retryMethod() "
                         + "returned false, rethrowing exception"
@@ -2640,18 +2644,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     public MethodRetryHandler getMethodRetryHandler() {
         
         if (methodRetryHandler == null) {
-            // a retry handler that will retry 3 times as long as the request has 
-            // not been sent
-            methodRetryHandler = new MethodRetryHandler() {
-                public boolean retryMethod(
-                    HttpMethod method,
-                    HttpRecoverableException recoverableException,
-                    int executionCount,
-                    boolean requestSent
-                ) {
-                    return (!requestSent && (executionCount <= 3));
-                }
-            };
+            methodRetryHandler = new DefaultMethodRetryHandler();
         }
 
         return methodRetryHandler;

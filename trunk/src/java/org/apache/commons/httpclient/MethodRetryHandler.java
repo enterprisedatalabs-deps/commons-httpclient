@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MethodRetryHandler.java,v 1.1 2003/04/18 12:53:27 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2003/04/18 12:53:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MethodRetryHandler.java,v 1.2 2003/05/01 12:27:42 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/05/01 12:27:42 $
  *
  * ====================================================================
  *
@@ -79,6 +79,7 @@ public interface MethodRetryHandler {
      * occurs during execution.
      * 
      * @param method the method being executed
+     * @param connection the connection the method is using
      * @param recoverableException the exception that occurred
      * @param executionCount the number of times this method has been 
      * unsuccessfully executed
@@ -89,6 +90,7 @@ public interface MethodRetryHandler {
      */
     boolean retryMethod(
         HttpMethod method, 
+        HttpConnection connection,
         HttpRecoverableException recoverableException,
         int executionCount,
         boolean requestSent);
