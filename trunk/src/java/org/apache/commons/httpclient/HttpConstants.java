@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.8 2003/04/04 02:37:02 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/04/04 02:37:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.9 2003/04/10 17:18:49 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/04/10 17:18:49 $
  *
  * ====================================================================
  *
@@ -264,7 +264,7 @@ public class HttpConstants {
      * @return The result of the conversion.
      */
     public static String getContentString(final byte[] data, String charset) {
-        return getContentString(data, 0, data.length);
+        return getContentString(data, 0, data.length, charset);
     }
 
     /**
