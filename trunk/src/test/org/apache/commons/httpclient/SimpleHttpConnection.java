@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.9 2003/02/11 03:23:05 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/11 03:23:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.10 2003/02/16 13:08:34 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/16 13:08:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -186,7 +186,7 @@ class SimpleHttpConnection extends HttpConnection {
 
     public String readLine()
     throws IOException, IllegalStateException {
-        String str = HttpConnection.readLine(inputStream);
+        String str = HttpParser.readLine(inputStream);
         log.debug("read: " + str);
         return str;
     }

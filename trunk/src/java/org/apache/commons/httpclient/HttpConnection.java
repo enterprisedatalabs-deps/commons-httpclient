@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.44 2003/02/13 21:31:53 olegk Exp $
- * $Revision: 1.44 $
- * $Date: 2003/02/13 21:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.45 2003/02/16 13:08:32 olegk Exp $
+ * $Revision: 1.45 $
+ * $Date: 2003/02/16 13:08:32 $
  *
  * ====================================================================
  *
@@ -106,45 +106,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.44 $ $Date: 2003/02/13 21:31:53 $
+ * @version   $Revision: 1.45 $ $Date: 2003/02/16 13:08:32 $
  */
 public class HttpConnection {
-
-    /**
-     * Read up to <tt>"\r\n"</tt> from an (unchunked) input stream.
-     * If the stream ends before the line terminator is found,
-     * the last part of the string will still be returned.
-     * '\r' and '\n' are allowed to appear individually in the stream.
-     *
-     * @param inputStream the stream to read from
-     *
-     * @throws IOException if an I/O problem occurs
-     * @return a line from the stream
-     * 
-     * @since 2.0beta1
-     */
-    public static String readLine(InputStream inputStream) throws IOException {
-        LOG.trace("enter HttpConnection.readLine()");
-
-        StringBuffer buf = new StringBuffer();
-        int ch = inputStream.read();
-        while (ch >= 0) {
-            if (ch == '\r') {
-                ch = inputStream.read();
-                if (ch == '\n') {
-                    break;
-                } else {
-                    buf.append('\r');
-                }
-            }
-            buf.append((char) ch);
-            ch = inputStream.read();
-        }
-        if (WIRE_LOG.isDebugEnabled()) {
-            WIRE_LOG.debug("<< \"" + buf.toString() + (ch>0 ? "\" [\\r\\n]" : ""));
-        }
-        return (buf.toString());
-    }
 
     // ----------------------------------------------------------- Constructors
 
@@ -911,7 +875,7 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.readLine()");
 
         assertOpen();
-        return HttpConnection.readLine(inputStream);
+        return HttpParser.readLine(inputStream);
     }
 
     /**

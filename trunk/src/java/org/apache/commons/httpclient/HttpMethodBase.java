@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.111 2003/02/11 03:23:05 jsdever Exp $
- * $Revision: 1.111 $
- * $Date: 2003/02/11 03:23:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.112 2003/02/16 13:08:32 olegk Exp $
+ * $Revision: 1.112 $
+ * $Date: 2003/02/16 13:08:32 $
  *
  * ====================================================================
  *
@@ -75,7 +75,6 @@ import java.util.StringTokenizer;
 
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
-import org.apache.commons.httpclient.util.HeaderParser;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -133,7 +132,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.111 $ $Date: 2003/02/11 03:23:05 $
+ * @version $Revision: 1.112 $ $Date: 2003/02/16 13:08:32 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1862,7 +1861,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             + "HttpConnection)");
 
         getResponseHeaderGroup().clear();
-        Header[] headers = HeaderParser.parseHeaders(conn.getResponseInputStream());
+        Header[] headers = HttpParser.parseHeaders(conn.getResponseInputStream());
         getResponseHeaderGroup().setHeaders(headers);
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.14 2003/02/13 21:31:53 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2003/02/13 21:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.15 2003/02/16 13:08:32 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/02/16 13:08:32 $
  *
  * ====================================================================
  *
@@ -67,7 +67,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.apache.commons.httpclient.util.HeaderParser;
 
 /**
  * <p>Transparently coalesces chunks of a HTTP stream that uses
@@ -340,7 +339,7 @@ public class ChunkedInputStream extends InputStream {
      * @throws IOException If an IO problem occurs
      */
     private void parseTrailerHeaders() throws IOException {
-        Header[] footers = HeaderParser.parseHeaders(in);
+        Header[] footers = HttpParser.parseHeaders(in);
         
         for (int i = 0; i < footers.length; i++) {
             method.addResponseFooter(footers[i]);
