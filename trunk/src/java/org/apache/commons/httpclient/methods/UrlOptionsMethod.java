@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlOptionsMethod.java,v 1.1 2002/02/22 19:24:23 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/02/22 19:24:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlOptionsMethod.java,v 1.2 2002/03/28 03:53:13 marcsaeg Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/03/28 03:53:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,7 @@
 
 package org.apache.commons.httpclient.methods;
 
+import java.net.URL;
 import java.net.MalformedURLException;
 
 import org.apache.commons.httpclient.URIUtil;
@@ -95,18 +96,26 @@ public class UrlOptionsMethod extends OptionsMethod implements HttpUrlMethod
     }
 
     /**
-     * Set the URL for this method.
-     * @param url - a fully specified URL
+     * Sets the URL.  Calls the underlying HttpMethod.setPath()
+     * with the url's path.  If the url contains a query string
+     * the underlying HttpMethod.setQueryString() is called.
+     *
+     * @param url - the URL for this request.
      */
     public void setUrl(String url) throws MalformedURLException
     {
         super.setPath(URIUtil.getPath(url));
         this.url = url;
+        String query = new URL(url).getQuery();
+        if(query != null && query.length() > 0){
+            super.setQueryString(query);
+        }
     }
 
     /**
-     * Get the URL
-     * @return the url
+     * Returns this request's URL.
+     * 
+     * @return the request's URL.
      */
     public String getUrl()
     {
