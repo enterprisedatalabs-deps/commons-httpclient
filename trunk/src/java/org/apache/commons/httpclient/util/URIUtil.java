@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.8 2002/10/26 15:34:32 jericho Exp $
- * $Revision: 1.8 $
- * $Date: 2002/10/26 15:34:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.9 2002/10/26 16:25:34 jericho Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/10/26 16:25:34 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.8 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.9 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -384,8 +384,8 @@ public class URIUtil {
     /**
      * Escape and encode a string regarded as within the query component of an
      * URI with the default protocol charset.
-     * Within a query component, the characters ";", "/", "?", ":", "@", "&",
-     * "=", "+", ",", and "$" are reserved.
+     * Within a query component, the characters ";", "/", "?", ":", "@",
+     * "&amp;", "=", "+", ",", and "$" are reserved.
      *
      * @param unescaped an unescaped string
      * @return the escaped string
@@ -403,8 +403,8 @@ public class URIUtil {
     /**
      * Escape and encode a string regarded as within the query component of an
      * URI with a given charset.
-     * Within a query component, the characters ";", "/", "?", ":", "@", "&",
-     * "=", "+", ",", and "$" are reserved.
+     * Within a query component, the characters ";", "/", "?", ":", "@",
+     * "&amp;", "=", "+", ",", and "$" are reserved.
      *
      * @param unescaped an unescaped string
      * @param charset the charset
