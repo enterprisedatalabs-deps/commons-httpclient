@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.4 2003/04/07 19:23:36 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/04/07 19:23:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.5 2003/04/19 22:29:32 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/04/19 22:29:32 $
  *
  * ====================================================================
  *
@@ -239,7 +239,8 @@ public final class HttpAuthenticator {
         HttpConnection conn,
         HttpState state)
       throws AuthenticationException {
-        LOG.trace("enter HttpAuthenticator.authenticateDefault(HttpMethod, HttpConnection, HttpState)");
+        LOG.trace(
+            "enter HttpAuthenticator.authenticateDefault(HttpMethod, HttpConnection, HttpState)");
         return doAuthenticateDefault(method, conn, state, false);
     }
 
@@ -307,8 +308,9 @@ public final class HttpAuthenticator {
                 LOG.debug("Using '" + realm + "' authentication realm");
             }
         }
-        Credentials credentials = proxy ? 
-            state.getProxyCredentials(realm, host) : state.getCredentials(realm, host);
+        Credentials credentials = proxy 
+            ? state.getProxyCredentials(realm, host) 
+            : state.getCredentials(realm, host);
         if (credentials == null) {
             throw new AuthenticationException(
                 "No credentials available for the " + authscheme.getSchemeName() 
@@ -348,7 +350,9 @@ public final class HttpAuthenticator {
         HttpConnection conn,
         HttpState state) 
         throws AuthenticationException {
-       LOG.trace("enter HttpAuthenticator.authenticate(AuthScheme, HttpMethod, HttpConnection, HttpState)");
+       LOG.trace(
+            "enter HttpAuthenticator.authenticate(AuthScheme, HttpMethod, HttpConnection, "
+            + "HttpState)");
         return doAuthenticate(authscheme, method, conn, state, false);
     }
 

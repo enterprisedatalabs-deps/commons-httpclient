@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.44 2003/04/07 19:23:36 olegk Exp $
- * $Revision: 1.44 $
- * $Date: 2003/04/07 19:23:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.45 2003/04/19 22:29:31 mbecke Exp $
+ * $Revision: 1.45 $
+ * $Date: 2003/04/19 22:29:31 $
  *
  * ====================================================================
  *
@@ -144,7 +144,8 @@ public class Authenticator {
      *         supported
      * @see HttpState#setCredentials(String,Credentials)
      * 
-     * @deprecated use {@link HttpAuthenticator#authenticate(AuthScheme, HttpMethod, HttpState)}
+     * @deprecated use {@link 
+     * HttpAuthenticator#authenticate(AuthScheme, HttpMethod, HttpConnection, HttpState)}
      */
     public static boolean authenticate(HttpMethod method, HttpState state)
         throws HttpException, UnsupportedOperationException {
@@ -167,7 +168,8 @@ public class Authenticator {
      *         not supported
      * @see HttpState#setProxyCredentials(String,Credentials)
      * 
-     * @deprecated use {@link HttpAuthenticator#authenticateProxy(AuthScheme,HttpMethod,HttpState)}
+     * @deprecated use {@link 
+     * HttpAuthenticator#authenticateProxy(AuthScheme, HttpMethod, HttpConnection, HttpState)}
      */
     public static boolean authenticateProxy(HttpMethod method, HttpState state)
         throws HttpException, UnsupportedOperationException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.9 2003/02/28 12:48:58 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/28 12:48:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.10 2003/04/19 22:29:31 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/04/19 22:29:31 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.9 $ $Date: 2003/02/28 12:48:58 $
+ * @version $Revision: 1.10 $ $Date: 2003/04/19 22:29:31 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -110,9 +110,6 @@ public class ChunkedOutputStream extends OutputStream {
 
     /** The underlying output stream to which we will write data */
     private OutputStream stream = null;
-
-    /** True if printing a chunk */
-    private boolean writingChunk = false;
 
     // ----------------------------------------------------------- Constructors
 

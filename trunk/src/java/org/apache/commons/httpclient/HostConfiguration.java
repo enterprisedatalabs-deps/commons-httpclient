@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.9 2003/04/09 18:37:59 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/04/09 18:37:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.10 2003/04/19 22:29:31 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/04/19 22:29:31 $
  *
  * ====================================================================
  *
@@ -276,9 +276,8 @@ public class HostConfiguration implements Cloneable {
     
 
     /**
-     *  Set the given host. Select default protocol and port. 
+     * Set the given host. Select default protocol and port. 
      * @param host The host.
-     * @param port The port
      */
     public synchronized void setHost(String host) {
         Protocol defaultProtocol = Protocol.getProtocol("http"); 

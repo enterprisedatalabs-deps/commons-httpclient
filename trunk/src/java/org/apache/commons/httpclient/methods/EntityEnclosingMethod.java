@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.15 2003/04/17 11:34:19 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/04/17 11:34:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.16 2003/04/19 22:29:32 mbecke Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/04/19 22:29:32 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -195,17 +195,16 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     protected boolean hasRequestContent() {
         LOG.trace("enter EntityEnclosingMethod.hasRequestContent()");
-        return (this.buffer != null) || 
-               (this.requestStream != null) || 
-               (this.requestString != null);
+        return (this.buffer != null) 
+            || (this.requestStream != null) 
+            || (this.requestString != null);
     }
 
     /**
-     * Clears request body
+     * Clears request body.
      * 
-     * <P>This method must be overwritten by sub-classes that implement
-     * alternative request content input methods
-     * </p>
+     * <p>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods.</p>
      * 
      * @since 2.0beta1
      */
@@ -217,16 +216,14 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         this.contentCache = null;
     }
 
-
     /**
      * Generates request body.   
      * 
+     * <p>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods.</p>
+     * 
      * @return request body as an array of bytes. If the request content 
      *          has not been set, returns <tt>null</null>.
-     * 
-     * <P>This method must be overwritten by sub-classes that implement
-     * alternative request content input methods
-     * </p>
      * 
      * @since 2.0beta1
      */

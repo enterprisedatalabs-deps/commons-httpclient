@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.19 2003/04/06 22:31:54 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2003/04/06 22:31:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.20 2003/04/19 22:29:32 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/04/19 22:29:32 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.19 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.20 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -92,7 +92,7 @@ public class URIUtil {
      * @return the basename string; an empty string if the path ends with slash
      */
     public static String getName(String uri) {
-        if (uri == null || uri.length() == 0) return uri;
+        if (uri == null || uri.length() == 0) { return uri; } 
         String path = URIUtil.getPath(uri);
         int at = path.lastIndexOf("/");
         int to = path.length();
@@ -107,21 +107,26 @@ public class URIUtil {
      * @return the query string; <code>null</code> if empty or undefined
      */
     public static String getQuery(String uri) {
-        if (uri == null || uri.length() == 0) return null;
+        if (uri == null || uri.length() == 0) { return null; } 
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", at >= 0 ?
-                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        int from = uri.indexOf(
+            "/", 
+            at >= 0 ? (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0
+        );
         // the authority part of URI ignored
         int to = uri.length();
         // reuse the at and from variables to consider the query
         at = uri.indexOf("?", from);
         if (at >= 0) {
             from = at + 1;
-        } else return null;
+        } else {
+            return null;
+        }
         // check the fragment
-        if (uri.lastIndexOf("#") > from)
+        if (uri.lastIndexOf("#") > from) {
             to = uri.lastIndexOf("#");
+        }
         // get the path and query.
         return (from < 0 || from == to) ? null : uri.substring(from, to);
     }
@@ -134,19 +139,25 @@ public class URIUtil {
      * @return the path string
      */
     public static String getPath(String uri) {
-        if (uri == null) return null;
+        if (uri == null) {
+            return null;
+        } 
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", at >= 0 ?
-                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        int from = uri.indexOf(
+            "/", 
+            at >= 0 ? (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0
+        );
         // the authority part of URI ignored 
         int to = uri.length();
         // check the query
-        if (uri.indexOf('?', from) != -1)
+        if (uri.indexOf('?', from) != -1) {
             to = uri.indexOf('?', from);
+        }
         // check the fragment
-        if (uri.lastIndexOf("#") > from && uri.lastIndexOf("#") < to)
+        if (uri.lastIndexOf("#") > from && uri.lastIndexOf("#") < to) {
             to = uri.lastIndexOf("#");
+        }
         // get only the path.
         return (from < 0) ? (at >= 0 ? "/" : uri) : uri.substring(from, to);
     }
@@ -159,17 +170,22 @@ public class URIUtil {
      * @return the path and query string
      */
     public static String getPathQuery(String uri) {
-        if (uri == null) return null;
+        if (uri == null) {
+            return null;
+        } 
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", at >= 0 ?
-                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        int from = uri.indexOf(
+            "/", 
+            at >= 0 ? (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0
+        );
         // the authority part of URI ignored
         int to = uri.length();
         // Ignore the '?' mark so to ignore the query.
         // check the fragment
-        if (uri.lastIndexOf("#") > from)
+        if (uri.lastIndexOf("#") > from) {
             to = uri.lastIndexOf("#");
+        }
         // get the path and query.
         return (from < 0) ? (at >= 0 ? "/" : uri) : uri.substring(from, to);
     }
@@ -182,11 +198,15 @@ public class URIUtil {
      * @return the string from the path part
      */
     public static String getFromPath(String uri) {
-        if (uri == null) return null;
+        if (uri == null) {
+            return null;
+        } 
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", at >= 0 ?
-                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        int from = uri.indexOf(
+            "/", 
+            at >= 0 ? (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0
+        );
         // get the path and its rest.
         return (from < 0) ? (at >= 0 ? "/" : uri) : uri.substring(from);
     }
@@ -200,7 +220,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     *
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -217,7 +239,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodeAll(String unescaped, String charset)
@@ -235,7 +259,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -255,7 +281,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodeWithinAuthority(String unescaped, String charset)
@@ -271,7 +299,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -287,7 +317,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodePathQuery(String unescaped, String charset)
@@ -312,7 +344,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -333,7 +367,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodeWithinPath(String unescaped, String charset)
@@ -349,7 +385,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -365,7 +403,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodePath(String unescaped, String charset)
@@ -384,7 +424,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -405,7 +447,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodeWithinQuery(String unescaped, String charset)
@@ -424,7 +468,9 @@ public class URIUtil {
      *
      * @param unescaped an unescaped string
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see #encode
      */
@@ -443,7 +489,9 @@ public class URIUtil {
      * @param unescaped an unescaped string
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see #encode
      */
     public static String encodeQuery(String unescaped, String charset)
@@ -460,7 +508,9 @@ public class URIUtil {
      * @param unescaped a string
      * @param allowed allowed characters not to be escaped
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see Coder#encode
      */
@@ -479,7 +529,9 @@ public class URIUtil {
      * @param allowed allowed characters not to be escaped
      * @param charset the charset
      * @return the escaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see Coder#encode
      */
     public static String encode(String unescaped, BitSet allowed,
@@ -495,10 +547,12 @@ public class URIUtil {
      *
      * @param escaped a string
      * @return the unescaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      * @see Coder#decode
-    */
+     */
     public static String decode(String escaped) throws URIException {
         return Coder.decode(escaped.toCharArray(), URI.getDefaultProtocolCharset());
     }
@@ -510,9 +564,11 @@ public class URIUtil {
      * @param escaped a string
      * @param charset the charset
      * @return the unescaped string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
+     * 
      * @see Coder#decode
-    */
+     */
     public static String decode(String escaped, String charset)
         throws URIException {
 
@@ -527,11 +583,16 @@ public class URIUtil {
      *
      * @param target a target string
      * @return the protocol character encoded string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultProtocolCharset
      */
     public static String toProtocolCharset(String target) throws URIException {
-        return toUsingCharset(target, URI.getDefaultDocumentCharset(), URI.getDefaultProtocolCharset());
+        return toUsingCharset(
+            target, 
+            URI.getDefaultDocumentCharset(), 
+            URI.getDefaultProtocolCharset());
     }
 
 
@@ -542,7 +603,8 @@ public class URIUtil {
      * @param target a target string
      * @param charset the transformed protocol charset
      * @return the protocol character encoded string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
      */
     public static String toProtocolCharset(String target, String charset)
         throws URIException {
@@ -557,7 +619,9 @@ public class URIUtil {
      *
      * @param target a target string
      * @return the document character encoded string
-     * @exception URIException
+     * 
+     * @throws URIException if the default protocol charset is not supported
+     * 
      * @see URI#getDefaultDocumentCharset
      */
     public static String toDocumentCharset(String target) throws URIException {
@@ -573,7 +637,8 @@ public class URIUtil {
      * @param target a target string
      * @param charset the transformed document charset
      * @return the document character encoded string
-     * @exception URIException
+     * 
+     * @throws URIException if the charset is not supported
      */
     public static String toDocumentCharset(String target, String charset)
         throws URIException {
@@ -595,7 +660,8 @@ public class URIUtil {
      * @param fromCharset the previous charset
      * @param toCharset the changing charset
      * @return the document character encoded string
-     * @exception URIException
+     * 
+     * @throws URIException if either of the charsets are not supported
      */
 
     public static String toUsingCharset(String target, String fromCharset,
@@ -624,8 +690,9 @@ public class URIUtil {
          * @param unescapedComponent an unescaped component
          * @param allowed allowed characters not to be escaped
          * @param charset the charset to encode
-         * @exception URIException
          * @return the escaped and encoded string
+         * 
+         * @throws URIException if the charset is not supported
          */
         public static char[] encode(String unescapedComponent, BitSet allowed, String charset) 
             throws URIException {
@@ -639,8 +706,9 @@ public class URIUtil {
          *
          * @param escapedComponent an being-unescaped component
          * @param charset the charset to decode
-         * @exception URIException
          * @return the escaped and encoded string
+         * 
+         * @throws URIException if the charset is not supported
          */
         public static String decode(char[] escapedComponent, String charset)
             throws URIException {
@@ -662,8 +730,9 @@ public class URIUtil {
                     return false;
                 } else if (c == '%') {
                     if (Character.digit(original[++i], 16) == -1 
-                        || Character.digit(original[++i], 16) == -1)
+                        || Character.digit(original[++i], 16) == -1) {
                         return false;
+                    }
                 }
             }
             return true;

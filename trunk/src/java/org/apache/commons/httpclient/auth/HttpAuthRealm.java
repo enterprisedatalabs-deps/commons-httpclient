@@ -124,10 +124,10 @@ public class HttpAuthRealm {
         if (!(o instanceof HttpAuthRealm)) {
             return super.equals(o);
         }
-        HttpAuthRealm that = (HttpAuthRealm)o;
+        HttpAuthRealm that = (HttpAuthRealm) o;
         return 
-          domainAttribMatch(this.domain, that.domain) && 
-          realmAttribMatch(this.realm, that.realm);
+          domainAttribMatch(this.domain, that.domain) 
+          && realmAttribMatch(this.realm, that.realm);
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.41 2003/04/17 11:34:19 olegk Exp $
- * $Revision: 1.41 $
- * $Date: 2003/04/17 11:34:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.42 2003/04/19 22:29:32 mbecke Exp $
+ * $Revision: 1.42 $
+ * $Date: 2003/04/19 22:29:32 $
  *
  * ====================================================================
  *
@@ -104,7 +104,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.41 $
+ * @version $Revision: 1.42 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -206,11 +206,10 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Clears request body
+     * Clears request body.
      * 
-     * <P>This method must be overwritten by sub-classes that implement
-     * alternative request content input methods
-     * </p>
+     * <p>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods</p>
      * 
      * @since 2.0beta1
      */
@@ -222,14 +221,14 @@ public class PostMethod extends EntityEnclosingMethod {
 
 
     /**
-     * Generates request body.   
+     * Generates request body.
+     * 
+     * <p>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>   
      * 
      * @return request body as an array of bytes. If the request content 
      *          has not been set, returns <tt>null</null>.
-     * 
-     * <P>This method must be overwritten by sub-classes that implement
-     * alternative request content input methods
-     * </p>
      * 
      * @since 2.0beta1
      */
@@ -243,7 +242,7 @@ public class PostMethod extends EntityEnclosingMethod {
                 if (i > 0) {
                     buff.append("&");
                 }
-                NameValuePair parameter = (NameValuePair)this.params.get(i);
+                NameValuePair parameter = (NameValuePair) this.params.get(i);
                 String queryName = null;
                 try {
                     queryName = URIUtil.encodeWithinQuery(parameter.getName(), charset);

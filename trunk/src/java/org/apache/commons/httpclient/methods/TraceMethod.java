@@ -64,8 +64,6 @@
 package org.apache.commons.httpclient.methods;
 
 import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 /**
  * Implements the HTTP TRACE specification.
@@ -92,12 +90,8 @@ import org.apache.commons.logging.LogFactory;
  * 
  */
 public class TraceMethod extends HttpMethodBase {
-    //~ Static variables/initializers ··········································
 
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(TraceMethod.class);
-
-    //~ Constructors ···························································
+    //~ Constructors
 
     /**
      * Constructor specifying a URI.
@@ -112,7 +106,7 @@ public class TraceMethod extends HttpMethodBase {
         setFollowRedirects(false);
     }
 
-    //~ Methods ································································
+    //~ Methods
 
     /**
      * Returns <tt>"TRACE"</tt>.
