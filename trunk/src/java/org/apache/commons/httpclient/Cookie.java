@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.29 2002/12/08 06:09:46 jsdever Exp $
- * $Revision: 1.29 $
- * $Date: 2002/12/08 06:09:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.30 2002/12/16 01:40:51 jsdever Exp $
+ * $Revision: 1.30 $
+ * $Date: 2002/12/16 01:40:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -88,7 +88,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.29 $ $Date: 2002/12/08 06:09:46 $
+ * @version $Revision: 1.30 $ $Date: 2002/12/16 01:40:51 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -735,7 +735,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
    private boolean _hasDomainAttribute = false;
 
    /** The version of the cookie specification I was created from. */
-   private int     _version = 1;
+   private int     _version = 0;
 
    // -------------------------------------------------------------- Constants
 

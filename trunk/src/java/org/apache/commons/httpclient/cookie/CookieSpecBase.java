@@ -214,101 +214,9 @@ public class CookieSpecBase implements CookieSpec
             // could be null. In case only a header element and no parameters.
             if (parameters != null) {
 
-                for (int j = 0; j < parameters.length; j++) {
-
-                    String param_name = parameters[j].getName().toLowerCase();
-                    String param_value = parameters[j].getValue();
-
-                    if (param_name.equals("version")) {
-
-                        if (param_value == null) {
-                            throw new MalformedCookieException("Missing value for version attribute");
-                        }
-                        try {
-                           cookie.setVersion(Integer.parseInt(param_value));
-                        } catch (NumberFormatException e) {
-                            throw new MalformedCookieException( "Invalid version attribute: " + e.getMessage());
-                        }
-
-                    } 
-                    else if (param_name.equals("path")) {
-
-                        if (param_value == null) {
-                            throw new MalformedCookieException("Missing value for path attribute");
-                        }
-                        if (param_value.trim().equals("")) {
-                            throw new MalformedCookieException("Blank value for path attribute");
-                        }
-                        cookie.setPath(param_value);
-                        cookie.setPathAttributeSpecified(true);
-
-                    } 
-                    else if (param_name.equals("domain")) {
-
-                        if (param_value == null) {
-                            throw new MalformedCookieException("Missing value for domain attribute");
-                        }
-                        if (param_value.trim().equals("")) {
-                            throw new MalformedCookieException("Blank value for domain attribute");
-                        }
-                        cookie.setDomain(param_value);
-                        cookie.setDomainAttributeSpecified(true);
-
-                    } 
-                    else if (param_name.equals("max-age")) {
-
-                        if (param_value == null) {
-                            throw new MalformedCookieException("Missing value for max-age attribute");
-                        }
-                        int age;
-                        try {
-                            age = Integer.parseInt(param_value);
-                        } catch (NumberFormatException e) {
-                            throw new MalformedCookieException( "Invalid max-age attribute: " + e.getMessage());
-                        }
-                        cookie.setExpiryDate(new Date(System.currentTimeMillis() +
-                                age * 1000L));
-
-                    } 
-                    else if (param_name.equals("secure")) {
-
-                        cookie.setSecure(true);
-
-                    } 
-                    else if (param_name.equals("comment")) {
-
-                        cookie.setComment(param_value);
-
-                    } 
-                    else if (param_name.equals("expires")) {
-
-                        if (param_value == null) {
-                            throw new MalformedCookieException("Missing value for expires attribute");
-                        }
-                        boolean set = false;
-                        // trim single quotes around expiry if present
-                        // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
-                        if(param_value.length() > 1 &&
-                                param_value.startsWith("'") &&
-                                param_value.endsWith("'")) {
-                            param_value = param_value.substring(1,param_value.length()-1);
-                        }
-
-                        for(int k=0;k<expiryFormats.length;k++) {
-
-                            try {
-                                Date date = expiryFormats[k].parse(param_value);
-                                cookie.setExpiryDate(date);
-                                set = true;
-                                break;
-                            } catch (ParseException e) {
-                                //Ignore and move on
-                            }
-                        }
-                        if(!set) {
-                            throw new MalformedCookieException("Unable to parse expiration date parameter: " + param_value);
-                        }
-                    }
+                for (int j = 0; j < parameters.length; j++)
+                {
+                    parseAttribute(parameters[j], cookie);
                 }
             }
             cookies[i] = cookie;
@@ -349,11 +257,122 @@ public class CookieSpecBase implements CookieSpec
     public Cookie[] parse(String host, int port, String path, boolean secure, final Header header)
       throws MalformedCookieException
     {
+        log.trace("enter CookieSpecBase.parse(String, port, path, boolean, String)");
         if(header == null)
         {
             throw new IllegalArgumentException("Header may not be null.");
         }
         return parse(host, port, path, secure, header.getValue());
+    }
+
+
+    /**
+      * Parse the cookie attribute and update the corresponsing {@link Cookie} properties.
+      *
+      * @param attribute {@link HeaderElement} cookie attribute from the <tt>Set-Cookie</tt>
+      * @param cookie {@link Cookie} to be updated
+      * @throws MalformedCookieException if an exception occurs during parsing
+      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      */
+
+    public void parseAttribute(final NameValuePair attribute, final Cookie cookie)
+      throws MalformedCookieException
+    {
+        if(attribute == null)
+        {
+            throw new IllegalArgumentException("Attribute may not be null.");
+        }
+        if(cookie == null)
+        {
+            throw new IllegalArgumentException("Cookie may not be null.");
+        }
+        String param_name = attribute.getName().toLowerCase();
+        String param_value = attribute.getValue();
+
+        if (param_name.equals("path")) {
+
+            if (param_value == null) {
+                throw new MalformedCookieException("Missing value for path attribute");
+            }
+            if (param_value.trim().equals("")) {
+                throw new MalformedCookieException("Blank value for path attribute");
+            }
+            cookie.setPath(param_value);
+            cookie.setPathAttributeSpecified(true);
+
+        } 
+        else if (param_name.equals("domain")) {
+
+            if (param_value == null) {
+                throw new MalformedCookieException("Missing value for domain attribute");
+            }
+            if (param_value.trim().equals("")) {
+                throw new MalformedCookieException("Blank value for domain attribute");
+            }
+            cookie.setDomain(param_value);
+            cookie.setDomainAttributeSpecified(true);
+
+        } 
+        else if (param_name.equals("max-age")) {
+
+            if (param_value == null) {
+                throw new MalformedCookieException("Missing value for max-age attribute");
+            }
+            int age;
+            try {
+                age = Integer.parseInt(param_value);
+            } catch (NumberFormatException e) {
+                throw new MalformedCookieException( "Invalid max-age attribute: " + e.getMessage());
+            }
+            cookie.setExpiryDate(new Date(System.currentTimeMillis() +
+                    age * 1000L));
+
+        } 
+        else if (param_name.equals("secure")) {
+
+            cookie.setSecure(true);
+
+        } 
+        else if (param_name.equals("comment")) {
+
+            cookie.setComment(param_value);
+
+        } 
+        else if (param_name.equals("expires")) {
+
+            if (param_value == null) {
+                throw new MalformedCookieException("Missing value for expires attribute");
+            }
+            boolean set = false;
+            // trim single quotes around expiry if present
+            // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+            if(param_value.length() > 1 &&
+                    param_value.startsWith("'") &&
+                    param_value.endsWith("'")) {
+                param_value = param_value.substring(1,param_value.length()-1);
+            }
+
+            for(int k=0;k<expiryFormats.length;k++) {
+
+                try {
+                    Date date = expiryFormats[k].parse(param_value);
+                    cookie.setExpiryDate(date);
+                    set = true;
+                    break;
+                } catch (ParseException e) {
+                    //Ignore and move on
+                }
+            }
+            if(!set) {
+                throw new MalformedCookieException("Unable to parse expiration date parameter: " + param_value);
+            }
+        }
+        else {
+            if (log.isWarnEnabled())
+            {
+                log.warn("Unrecognized cookie attribute: " + attribute.toString());
+            }
+        }
     }
 
     
@@ -599,7 +618,7 @@ public class CookieSpecBase implements CookieSpec
 
     public String formatCookie(Cookie cookie)
     {
-        log.trace("enter CookieSpecBase.toExternalForm(Cookie)");
+        log.trace("enter CookieSpecBase.formatCookie(Cookie)");
         if(cookie == null)
         {
             throw new IllegalArgumentException("Cookie may not be null");

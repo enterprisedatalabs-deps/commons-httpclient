@@ -58,6 +58,7 @@
 package org.apache.commons.httpclient.cookie;
 
 import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Cookie;
 
 /**
@@ -111,6 +112,18 @@ public interface CookieSpec
       */
 
     public Cookie[] parse(String host, int port, String path, boolean secure, final Header header)
+      throws MalformedCookieException;
+
+    /**
+      * Parse the cookie attribute and update the corresponsing {@link Cookie} properties.
+      *
+      * @param attribute {@link NameValuePair} cookie attribute from the <tt>Set-Cookie</tt>
+      * @param cookie {@link Cookie} to be updated
+      * @throws MalformedCookieException if an exception occurs during parsing
+      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      */
+
+    public void parseAttribute(final NameValuePair attribute, final Cookie cookie)
       throws MalformedCookieException;
 
     /**

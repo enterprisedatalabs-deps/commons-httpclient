@@ -58,6 +58,12 @@
 package org.apache.commons.httpclient.cookie;
 
 import java.util.StringTokenizer;
+import java.util.Date;
+import java.util.Locale;   
+import java.text.DateFormat; 
+import java.text.SimpleDateFormat;  
+import java.text.ParseException; 
+import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Cookie;
 
 /**
@@ -86,6 +92,50 @@ public class NetscapeDraftSpec extends CookieSpecBase
         super();
     }
 
+
+    /**
+      * Parse the cookie attribute and update the corresponsing {@link Cookie} properties
+      * as defined by the Netscape draft specification
+      *
+      * @param attribute {@link HeaderElement} cookie attribute from the <tt>Set-Cookie</tt>
+      * @param cookie {@link Cookie} to be updated
+      * @throws MalformedCookieException if an exception occurs during parsing
+      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      */
+
+    public void parseAttribute(final NameValuePair attribute, final Cookie cookie)
+      throws MalformedCookieException
+    {
+        if(attribute == null)
+        {
+            throw new IllegalArgumentException("Attribute may not be null.");
+        }
+        if(cookie == null)
+        {
+            throw new IllegalArgumentException("Cookie may not be null.");
+        }
+        String param_name = attribute.getName().toLowerCase();
+        String param_value = attribute.getValue();
+
+        if (param_name.equals("expires")) {
+
+            if (param_value == null) {
+                throw new MalformedCookieException("Missing value for expires attribute");
+            }
+            try
+            {
+                DateFormat expiryFormat = new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
+                Date date = expiryFormat.parse(param_value);
+                cookie.setExpiryDate(date);
+            } 
+            catch (ParseException e) {
+                throw new MalformedCookieException("Invalid expires attribute: " + e.getMessage());
+            }
+        }
+        else {
+            super.parseAttribute(attribute, cookie);
+        }
+    }
 
     /**
       * Performs Netscape draft compliant {@link Cookie} validation

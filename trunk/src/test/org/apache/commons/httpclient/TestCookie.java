@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.16 2002/12/11 13:16:09 oglueck Exp $
- * $Revision: 1.16 $
- * $Date: 2002/12/11 13:16:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.17 2002/12/16 01:40:52 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/12/16 01:40:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  */
 public class TestCookie extends TestCase {
 
@@ -223,7 +223,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/path",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",1,parsed[0].getVersion());
+        assertEquals("Version",0,parsed[0].getVersion());
     }
  
  
@@ -240,7 +240,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",1,parsed[0].getVersion());
+        assertEquals("Version",0,parsed[0].getVersion());
     }
 
     public void testParseWithWhiteSpace() throws Exception {
@@ -429,7 +429,7 @@ public class TestCookie extends TestCase {
     }
 
     public void testParseWithWrongNetscapeDomain2() throws Exception {
-        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; version=0; domain=.y.z");
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.y.z");
         try {
             Cookie[] parsed = Cookie.parse("x.y.z","/",setCookie);
             fail("HttpException exception should have been thrown");
@@ -673,7 +673,7 @@ public class TestCookie extends TestCase {
      */
     public void testDefaultConsttuctor() {
         Cookie dummy = new Cookie();
-        assertEquals( "noname=\"null\"", dummy.toExternalForm() );
+        assertEquals( "noname=null", dummy.toExternalForm() );
     }
 
     /**
@@ -747,6 +747,26 @@ public class TestCookie extends TestCase {
     }
 
     /**
+     * Tests generic cookie formatting.
+     */
+    
+    public void testGenericCookieFormatting() {
+        Header setCookie = new Header(
+          "Set-Cookie", "name=value; path=/; domain=.mydomain.com");
+        try {
+            CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.COMPATIBILITY);
+            Cookie[] cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+            String s = parser.formatCookie(cookies[0]);
+            assertEquals("name=value", s);
+        }
+        catch(HttpException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+    }    
+
+    /**
      * Tests Netscape specific cookie formatting.
      */
     
@@ -772,22 +792,62 @@ public class TestCookie extends TestCase {
      */
     
     public void testRFC2109CookieFormatting() {
-        Header setCookie = new Header(
-          "Set-Cookie", "name=\"value\"; path=\"/\"; domain=\".mydomain.com\"");
+        CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        Header setCookie = null;
+        Cookie[] cookies = null;
         try {
-            CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
-            Cookie[] cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            setCookie = new Header(
+            "Set-Cookie", "name=\"value\"; version=\"1\"; path=\"/\"; domain=\".mydomain.com\"");
+            cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
             parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
-            String s = parser.formatCookie(cookies[0]);
-            assertEquals(s, "name=\"value\"; $Domain=\".mydomain.com\"; $Path=\"/\"");
+            String s1 = parser.formatCookie(cookies[0]);
+            assertEquals(s1, "name=\"value\"; $Domain=\".mydomain.com\"; $Path=\"/\"");
+
+            setCookie = new Header(
+            "Set-Cookie", "name=value; path=/; domain=.mydomain.com");
+            cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+            String s2 = parser.formatCookie(cookies[0]);
+            assertEquals(s2, "name=value; $Domain=.mydomain.com; $Path=/");
         }
         catch(HttpException e) {
             e.printStackTrace();
             fail("Unexpected exception: " + e.toString());
         }
     }
+
+
+    /**
+     * Tests Netscape specific expire attribute parsing.
+     */
+    
+    public void testNetscapeCookieExpireAttribute() {
+        CookieSpec parser = CookiePolicy.getSpecByPolicy(CookiePolicy.NETSCAPE_DRAFT);
+        Header setCookie = null;
+        Cookie[] cookies = null;
+        try {
+            setCookie = new Header(
+              "Set-Cookie", "name=value; path=/; domain=.mydomain.com; expires=Thu, 01-Jan-2070 00:00:10 GMT; comment=no_comment");
+            cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+        }
+        catch(MalformedCookieException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+        try {
+            setCookie = new Header(
+              "Set-Cookie", "name=value; path=/; domain=.mydomain.com; expires=Thu 01-Jan-2070 00:00:10 GMT; comment=no_comment");
+            cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
+            parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+            fail("MalformedCookieException must have been thrown");
+        }
+        catch(MalformedCookieException e) {
+            //expected
+        }
+    }
     
 
-    
+
 }
 

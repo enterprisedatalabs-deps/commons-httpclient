@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.87 2002/12/11 13:21:43 oglueck Exp $
- * $Revision: 1.87 $
- * $Date: 2002/12/11 13:21:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.88 2002/12/16 01:40:51 jsdever Exp $
+ * $Revision: 1.88 $
+ * $Date: 2002/12/16 01:40:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.87 $ $Date: 2002/12/11 13:21:43 $
+ * @version $Revision: 1.88 $ $Date: 2002/12/16 01:40:51 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1512,15 +1512,14 @@ public abstract class HttpMethodBase implements HttpMethod {
             for (int i = 0; i < cookies.length; i++)
             {
                 Cookie cookie = cookies[i];
-                CookieSpec validator = CookiePolicy.getSpecByVersion(cookie.getVersion());
-                validator.validate(
+                parser.validate(
                   conn.getHost(), 
                   conn.getPort(),
                   getPath(), 
                   conn.isSecure(),
                   cookie);
                 if (log.isDebugEnabled()) {
-                    log.debug("Cookie accepted: \"" + validator.formatCookie(cookie) + "\"");
+                    log.debug("Cookie accepted: \"" + parser.formatCookie(cookie) + "\"");
                 }
                 state.addCookie(cookie);
             }
