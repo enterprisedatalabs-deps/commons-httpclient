@@ -90,6 +90,12 @@
       <tag>HTTPCLIENT_2_0_ALPHA1</tag>
     </version>
   </versions>
+  
+  <branches>
+    <branch>
+      <tag>HTTPCLIENT_2_0_BRANCH</tag>
+    </branch>
+  </branches>
 
   <mailingLists>
     <mailingList>
@@ -150,6 +156,10 @@
       <roles>
         <role>Java Developer</role>
       </roles>
+      <url>http://www.odi.ch/</url>
+      <!-- don't include this until http://jira.codehaus.org/browse/MPXDOC-121 is resolved
+      <timezone>1</timezone>
+      -->
     </developer>
     <developer>
       <name>Sung-Gu</name>
@@ -252,6 +262,14 @@
     </contributor>
   </contributors>
 
+  <licenses>
+    <license>
+      <name>Apache License</name>
+      <url>http://www.apache.org/licenses/LICENSE-2.0</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
   <dependencies>
     <dependency>
       <id>junit</id>
@@ -270,20 +288,17 @@
     </dependency>
   </dependencies>
 
-    <build>
+  <build>
     <nagEmailAddress>commons-httpclient-dev@jakarta.apache.org</nagEmailAddress>
     <sourceDirectory>src/java</sourceDirectory>
     <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
-    <integrationUnitTestSourceDirectory/>
     <aspectSourceDirectory/>
-
-        <unitTest>
-            <includes>
-                <include>**/TestNoHost.java</include>
-            </includes>
-        </unitTest>
-	<jars></jars>
-    </build>
+    <unitTest>
+      <includes>
+        <include>**/TestNoHost.java</include>
+      </includes>
+    </unitTest>
+  </build>
 
   <reports>
   	<report>maven-changelog-plugin</report>
