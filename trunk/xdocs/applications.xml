@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.19 2004/09/22 20:19:52 olegk Exp $</revision>
+    <revision>$Id: applications.xml,v 1.20 2004/09/30 03:20:52 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -68,6 +68,12 @@
           thousands of daily users of LimeWire
         </dd>
 
+        <dt><a href="http://crawler.archive.org/">Heritrix</a></dt>
+        <dd>
+          Heritrix is the <a href="http://www.archive.org/">Internet Archive's</a> open-source, 
+          extensible, web-scale, archival-quality web crawler project.
+        </dd>
+        
         <dt><a href="http://www.xsmiles.org/">X-Smiles</a></dt>
         <dd>
          X-Smiles is an Open-Source XML parser, that has extensive standards support.
