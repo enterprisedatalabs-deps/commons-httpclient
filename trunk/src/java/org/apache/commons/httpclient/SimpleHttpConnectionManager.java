@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.19 2004/04/25 21:49:34 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2004/04/25 21:49:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.20 2004/05/13 02:40:36 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/05/13 02:40:36 $
  *
  * ====================================================================
  *
@@ -211,8 +211,8 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         this.params = params;
     }
     
-    /* (non-Javadoc)
-     * @see org.apache.commons.httpclient.HttpConnectionManager#closeIdleConnections(long)
+    /**
+     * @since 3.0
      */
     public void closeIdleConnections(long idleTimeout) {
         long maxIdleTime = System.currentTimeMillis() - idleTimeout;

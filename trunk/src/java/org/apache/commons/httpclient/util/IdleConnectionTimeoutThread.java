@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/IdleConnectionTimeoutThread.java,v 1.1 2004/04/25 21:49:35 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/25 21:49:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/IdleConnectionTimeoutThread.java,v 1.2 2004/05/13 02:40:36 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/05/13 02:40:36 $
  *
  * ====================================================================
  *
@@ -38,6 +38,8 @@ import org.apache.commons.httpclient.HttpConnectionManager;
  * A utility class for periodically closing idle connections.
  * 
  * @see org.apache.commons.httpclient.HttpConnectionManager#closeIdleConnections(long)
+ * 
+ * @since 3.0
  */
 public class IdleConnectionTimeoutThread extends Thread {
     

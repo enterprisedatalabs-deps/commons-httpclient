@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.20 2004/04/25 21:49:34 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2004/04/25 21:49:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.21 2004/05/13 02:40:36 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/05/13 02:40:36 $
  *
  * ====================================================================
  *
@@ -121,6 +121,8 @@ public interface HttpConnectionManager {
      * connections that are currently owned, not checked out, are subject to idle timeouts.
      * 
      * @param idleTime the minimum idle time, in milliseconds, for connections to be closed
+     * 
+     * @since 3.0
      */
     void closeIdleConnections(long idleTimeout);
     

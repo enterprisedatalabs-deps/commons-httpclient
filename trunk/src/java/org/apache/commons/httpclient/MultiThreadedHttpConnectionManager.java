@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.37 2004/05/12 20:43:53 olegk Exp $
- * $Revision: 1.37 $
- * $Date: 2004/05/12 20:43:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.38 2004/05/13 02:40:36 mbecke Exp $
+ * $Revision: 1.38 $
+ * $Date: 2004/05/13 02:40:36 $
  *
  * ====================================================================
  *
@@ -548,8 +548,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
     }
 
-    /* (non-Javadoc)
-     * @see org.apache.commons.httpclient.HttpConnectionManager#closeIdleConnections(long)
+    /**
+     * @since 3.0
      */
     public void closeIdleConnections(long idleTimeout) {
         connectionPool.closeIdleConnections(idleTimeout);
