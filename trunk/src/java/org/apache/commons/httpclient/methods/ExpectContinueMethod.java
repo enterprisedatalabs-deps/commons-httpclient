@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.9 2003/08/09 19:37:58 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/08/09 19:37:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.10 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/10/03 20:57:36 $
  *
  * ====================================================================
  *
@@ -69,6 +69,7 @@ import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -101,10 +102,6 @@ import org.apache.commons.logging.LogFactory;
  */
 
 public abstract class ExpectContinueMethod extends HttpMethodBase {
-    
-    /** This flag specifies whether "expect: 100-continue" handshake is
-     * to be used prior to sending the request body */
-    private boolean useExpectHeader = false;
     
     /** LOG object for this class. */
     private static final Log LOG = LogFactory.getLog(ExpectContinueMethod.class);
@@ -143,9 +140,15 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
      * be used, <tt>false</tt> otherwise.
      * 
      * @since 2.0beta1
+     * 
+     * @deprecated Use {@link HttpMethodParams}
+     * 
+     * @see #getParams()
+     * @see HttpMethodParams
+     * @see HttpMethodParams#USE_EXPECT_CONTINUE
      */
     public boolean getUseExpectHeader() {
-        return this.useExpectHeader;
+        return getParams().getBooleanParameter(HttpMethodParams.USE_EXPECT_CONTINUE, false);
     }
 
     /**
@@ -172,11 +175,16 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
      * 
      * @param value boolean value
      * 
-     * 
      * @since 2.0beta1
+     * 
+     * @deprecated Use {@link HttpMethodParams}
+     * 
+     * @see #getParams()
+     * @see HttpMethodParams
+     * @see HttpMethodParams#USE_EXPECT_CONTINUE
      */
     public void setUseExpectHeader(boolean value) {
-        this.useExpectHeader = value;
+        getParams().setBooleanParameter(HttpMethodParams.USE_EXPECT_CONTINUE, value);
     }
 
     /**
@@ -214,7 +222,7 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
         // = HTTP/1.1 or higher
         // = request body present
 
-        if (getUseExpectHeader() 
+        if (getParams().isParameterTrue(HttpMethodParams.USE_EXPECT_CONTINUE) 
         && getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1) 
         && hasRequestContent())
         {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.10 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.11 2003/10/03 20:57:35 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/10/03 20:57:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -124,7 +124,7 @@ public class CookieDemoApp {
 
         // Get HTTP client instance
         HttpClient httpclient = new HttpClient();
-        httpclient.setConnectionTimeout(30000);
+        httpclient.getParams().setConnectionTimeout(30000);
         httpclient.setState(initialState);
         // Get HTTP GET method
         GetMethod httpget = new GetMethod(strURL);

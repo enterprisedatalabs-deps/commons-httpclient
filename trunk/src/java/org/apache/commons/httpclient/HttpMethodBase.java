@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.180 2003/09/11 20:08:32 olegk Exp $
- * $Revision: 1.180 $
- * $Date: 2003/09/11 20:08:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.181 2003/10/03 20:57:35 olegk Exp $
+ * $Revision: 1.181 $
+ * $Date: 2003/10/03 20:57:35 $
  *
  * ====================================================================
  *
@@ -124,7 +124,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.180 $ $Date: 2003/09/11 20:08:32 $
+ * @version $Revision: 1.181 $ $Date: 2003/10/03 20:57:35 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2073,7 +2073,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Returns {@link HttpParams HTTP protocol parameters}.
+     * Returns {@link HttpMethodParams HTTP protocol parameters} associated with this method.
      *
      * @return HTTP parameters.
      *
@@ -2081,6 +2081,17 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public HttpMethodParams getParams() {
         return this.params;
+    }
+
+    /**
+     * Assigns {@link HttpMethodParams HTTP protocol parameters} for this method.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpMethodParams
+     */
+    public void setParams(final HttpMethodParams params) {
+        this.params = params;
     }
 
     /**

@@ -83,6 +83,7 @@ import javax.swing.JTextField;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.methods.MultipartPostMethod;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 
 /**
  *
@@ -181,18 +182,13 @@ public class MultipartFileUploadApp {
                     MultipartPostMethod filePost =
                         new MultipartPostMethod(targetURL);
 
-					if (cbxExpectHeader.isSelected()) {
-						filePost.setUseExpectHeader(true);
-					}
-					else {
-						filePost.setUseExpectHeader(false);
-					}
-
+                    filePost.getParams().setBooleanParameter(HttpMethodParams.USE_EXPECT_CONTINUE,
+                    cbxExpectHeader.isSelected());
                     try {
                         appendMessage("Uploading " + targetFile.getName() + " to " + targetURL);
                         filePost.addParameter(targetFile.getName(), targetFile);
                         HttpClient client = new HttpClient();
-                        client.setConnectionTimeout(5000);
+                        client.getParams().setConnectionTimeout(5000);
                         int status = client.executeMethod(filePost);
                         if (status == HttpStatus.SC_OK) {
                             appendMessage(

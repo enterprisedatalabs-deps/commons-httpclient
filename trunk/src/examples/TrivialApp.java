@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.13 2003/05/08 18:39:07 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/05/08 18:39:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.14 2003/10/03 20:57:35 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/10/03 20:57:35 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ public class TrivialApp
         HttpClient client = new HttpClient();
 
         //establish a connection within 5 seconds
-        client.setConnectionTimeout(5000);
+        client.getParams().setConnectionTimeout(5000);
 
         //set the default credentials
         if (creds != null) {

@@ -129,7 +129,7 @@ public class TestHttpConnection extends TestLocalHostBase {
         connectionManager.setConnection(new HttpConnection(getHost(), getPort(), testProtocol));
         HttpClient client = createHttpClient(connectionManager);
         client.getHostConfiguration().setHost(getHost(), getPort(), testProtocol);
-        client.setConnectionTimeout(1);
+        client.getParams().setConnectionTimeout(1);
         
         try {
             GetMethod get = new GetMethod();

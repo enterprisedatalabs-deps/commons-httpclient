@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.2 2003/09/23 19:51:49 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2003/09/23 19:51:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.3 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/10/03 20:57:36 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -125,6 +125,43 @@ public class HttpMethodParams extends DefaultHttpParams {
      * This parameter expects a value of type {@link Boolean}.
      */
     public static final String REJECT_HEAD_BODY = "http.protocol.reject-head-body"; 
+
+    /**
+     * Sets period of time in milliseconds to wait for a content body sent in response to 
+     * {@link org.apache.commons.httpclient.methods.HeadMethod HEAD method} from a 
+     * non-compliant server. If the parameter is not set or set to <tt>-1</tt> non-compliant 
+     * response body check is disabled.
+     * This parameter expects a value of type {@link Integer}.
+     */
+    public static final String HEAD_BODY_CHECK_TIMEOUT = "http.protocol.head-body-timeout"; 
+
+    /**
+     * <p>
+     * Activates 'Expect: 100-Continue' handshake for the 
+     * {@link org.apache.commons.httpclient.methods.ExpectContinueMethod 
+     * entity enclosing methods}. The purpose of the 'Expect: 100-Continue'
+     * handshake to allow a client that is sending a request message with 
+     * a request body to determine if the origin server is willing to 
+     * accept the request (based on the request headers) before the client
+     * sends the request body.
+     * </p>
+     * 
+     * <p>
+     * The use of the 'Expect: 100-continue' handshake can result in 
+     * noticable peformance improvement for entity enclosing requests
+     * (such as POST and PUT) that require the target server's 
+     * authentication.
+     * </p>
+     * 
+     * <p>
+     * 'Expect: 100-continue' handshake should be used with 
+     * caution, as it may cause problems with HTTP servers and 
+     * proxies that do not support HTTP/1.1 protocol.
+     * </p>
+     * 
+     * This parameter expects a value of type {@link Boolean}.
+     */
+    public static final String USE_EXPECT_CONTINUE = "http.protocol.expect-continue"; 
 
     /**
      * Creates a new collection of parameters with the collection returned

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.29 2003/09/11 20:08:32 olegk Exp $
- * $Revision: 1.29 $
- * $Date: 2003/09/11 20:08:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.30 2003/10/03 20:57:35 olegk Exp $
+ * $Revision: 1.30 $
+ * $Date: 2003/10/03 20:57:35 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.29 $ $Date: 2003/09/11 20:08:32 $
+ * @version $Revision: 1.30 $ $Date: 2003/10/03 20:57:35 $
  * 
  * @since 1.0
  */
@@ -523,12 +523,21 @@ public interface HttpMethod {
 
 
     /**
-     * Returns a collection of parameters associated with this method
+     * Returns {@link HttpMethodParams HTTP protocol parameters} associated with this method.
      * 
      * @since 2.1
      * 
      * @see HttpMethodParams
      */
     public HttpMethodParams getParams();
+
+    /**
+     * Assigns {@link HttpMethodParams HTTP protocol parameters} for this method.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpMethodParams
+     */
+    public void setParams(final HttpMethodParams params);
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.25 2003/09/11 20:08:33 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2003/09/11 20:08:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.26 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/10/03 20:57:36 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -104,8 +104,6 @@ public class HeadMethod extends HttpMethodBase {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HeadMethod.class);
-
-    private int bodyCheckTimeout = -1; /* Disabled per default */
 
     //~ Constructors
 
@@ -182,16 +180,19 @@ public class HeadMethod extends HttpMethodBase {
         LOG.trace(
             "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
         
-        if (this.bodyCheckTimeout < 0) {
+        int bodyCheckTimeout = 
+            getParams().getIntParameter(HttpMethodParams.HEAD_BODY_CHECK_TIMEOUT, -1);
+
+        if (bodyCheckTimeout < 0) {
             responseBodyConsumed();
         } else {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Check for non-compliant response body. Timeout in " 
-                 + this.bodyCheckTimeout + " ms");    
+                 + bodyCheckTimeout + " ms");    
             }
             boolean responseAvailable = false;
             try {
-                responseAvailable = conn.isResponseAvailable(this.bodyCheckTimeout);
+                responseAvailable = conn.isResponseAvailable(bodyCheckTimeout);
             } catch (IOException e) {
                 LOG.debug("An IOException occurred while testing if a response was available,"
                     + " we will assume one is not.", 
@@ -212,25 +213,37 @@ public class HeadMethod extends HttpMethodBase {
     }
     
     /**
-     * Return non-compliant response body check timeout.
+     * Returns non-compliant response body check timeout.
      * 
      * @return The period of time in milliseconds to wait for a response 
      *         body from a non-compliant server. <tt>-1</tt> returned when 
      *         non-compliant response body check is disabled
+     * 
+     * @deprecated Use {@link HttpMethodParams}
+     * 
+     * @see #getParams()
+     * @see HttpMethodParams
+     * @see HttpMethodParams#HEAD_BODY_CHECK_TIMEOUT
      */
     public int getBodyCheckTimeout() {
-        return this.bodyCheckTimeout;
+        return getParams().getIntParameter(HttpMethodParams.HEAD_BODY_CHECK_TIMEOUT, -1);
     }
 
     /**
-     * Set non-compliant response body check timeout.
+     * Sets non-compliant response body check timeout.
      * 
      * @param timeout The period of time in milliseconds to wait for a response 
      *         body from a non-compliant server. <tt>-1</tt> can be used to 
-     *         disable non-compliant response body check 
+     *         disable non-compliant response body check
+     *  
+     * @deprecated Use {@link HttpMethodParams}
+     * 
+     * @see #getParams()
+     * @see HttpMethodParams
+     * @see HttpMethodParams#HEAD_BODY_CHECK_TIMEOUT
      */
     public void setBodyCheckTimeout(int timeout) {
-        this.bodyCheckTimeout = timeout;
+        getParams().setIntParameter(HttpMethodParams.HEAD_BODY_CHECK_TIMEOUT, timeout);
     }
 
 }

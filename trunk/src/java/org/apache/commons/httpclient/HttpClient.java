@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.84 2003/09/23 19:51:48 olegk Exp $
- * $Revision: 1.84 $
- * $Date: 2003/09/23 19:51:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.85 2003/10/03 20:57:35 olegk Exp $
+ * $Revision: 1.85 $
+ * $Date: 2003/10/03 20:57:35 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.84 $ $Date: 2003/09/23 19:51:48 $
+ * @version $Revision: 1.85 $ $Date: 2003/10/03 20:57:35 $
  */
 public class HttpClient {
 
@@ -534,8 +534,26 @@ public class HttpClient {
         this.httpConnectionManager = httpConnectionManager;
     }
 
-    public HttpParams getParams() {
+    /**
+     * Returns {@link HttpClientParams HTTP protocol parameters} associated with this HttpClient.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpClientParams
+     */
+    public HttpClientParams getParams() {
         return this.params;
+    }
+
+    /**
+     * Assigns {@link HttpClientParams HTTP protocol parameters} for this HttpClient.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpClientParams
+     */
+    public void setParams(final HttpClientParams params) {
+        this.params = params;
     }
 
 }

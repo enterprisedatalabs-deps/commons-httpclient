@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.12 2003/07/17 21:57:42 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/07/17 21:57:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.13 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/10/03 20:57:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Simple tests of {@link GetMethod}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.12 2003/07/17 21:57:42 olegk Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.13 2003/10/03 20:57:36 olegk Exp $
  */
 public class TestGetMethodLocal extends TestLocalHostBase {
 
@@ -201,12 +201,10 @@ public class TestGetMethodLocal extends TestLocalHostBase {
             GetMethod method1 = new GetMethod(path);
             method1.addRequestHeader("Connection", "close");
             client.executeMethod(method1);
-            assertEquals(0, method1.getRecoverableExceptionCount() );
 
             // issue another GET.
             GetMethod method2 = new GetMethod(path);
             client.executeMethod(method2);
-            assertEquals(0, method2.getRecoverableExceptionCount() );
         }
         catch (Exception ioe) {
 

@@ -64,6 +64,7 @@ import org.apache.commons.httpclient.HostConfiguration;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 
 /**
  * In this class are only methods to copy a HttpMethod: 
@@ -83,7 +84,6 @@ public class HttpMethodCloner {
         throws java.io.IOException
      {
          copy.setRequestBody(m.getRequestBodyAsString());
-         copy.setUseExpectHeader(m.getUseExpectHeader());
      }
  
     private static void copyHttpMethodBase(
@@ -92,8 +92,11 @@ public class HttpMethodCloner {
             copy.setHostConfiguration(
               new HostConfiguration(m.getHostConfiguration()));
         }
-        copy.setHttp11(m.isHttp11());
-        copy.setStrictMode(m.isStrictMode());
+        try {
+            copy.setParams((HttpMethodParams)m.getParams().clone());
+        } catch (CloneNotSupportedException e) {
+            // Should never happen
+        }
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.10 2003/10/03 18:44:32 oglueck Exp $
- * $Revision: 1.10 $
- * $Date: 2003/10/03 18:44:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.11 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/10/03 20:57:36 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ public class DigestScheme extends RFC2617Scheme {
         'e', 'f'
     };
     
-    //@TODO: supply a real nonce-count, currently a server will interprete a repeated request as a replay  
+    //TODO: supply a real nonce-count, currently a server will interprete a repeated request as a replay  
     private static final String NC = "00000001"; //nonce-count is always 1
     private static final int QOP_MISSING = 0;
     private static final int QOP_AUTH_INT = 1;
@@ -310,7 +310,7 @@ public class DigestScheme extends RFC2617Scheme {
         if (qopVariant == QOP_AUTH_INT) {
             LOG.error("Unhandled qop auth-int");
             //we do not have access to the entity-body or its hash
-            //@TODO: add Method ":" digest-uri-value ":" H(entity-body)      
+            //TODO: add Method ":" digest-uri-value ":" H(entity-body)      
         } else {
             a2 = method + ":" + uri;
         }

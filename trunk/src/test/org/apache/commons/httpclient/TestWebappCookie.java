@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.11 2003/03/05 04:02:56 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2003/03/05 04:02:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.12 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/10/03 20:57:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,6 +66,7 @@ import junit.framework.*;
 
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.methods.*;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 
 /**
  * This suite of tests depends upon the httpclienttest webapp,
@@ -86,7 +87,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Id: TestWebappCookie.java,v 1.11 2003/03/05 04:02:56 mbecke Exp $
+ * @version $Id: TestWebappCookie.java,v 1.12 2003/10/03 20:57:36 olegk Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -109,7 +110,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetCookieGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         GetMethod method = new GetMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set");
@@ -130,7 +131,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetCookiePost() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         PostMethod method = new PostMethod("/" + getWebappContext() + "/cookie/write");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("simple","set") } );
@@ -151,7 +152,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetCookiePut() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         PutMethod method = new PutMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set");
@@ -172,7 +173,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetExpiredCookieGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         GetMethod method = new GetMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=unset");
@@ -191,7 +192,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetExpiredCookiePut() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         PutMethod method = new PutMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=unset");
@@ -210,7 +211,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetUnsetCookieGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         GetMethod method = new GetMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set");
@@ -246,7 +247,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetMultiCookieGetStrict() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         GetMethod method = new GetMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
@@ -309,7 +310,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetMultiCookiePut() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         PutMethod method = new PutMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
@@ -333,7 +334,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSendCookieGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         GetMethod method = new GetMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set");
@@ -368,7 +369,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testMultiSendCookieGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
         GetMethod method = new GetMethod("/" + getWebappContext() + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
@@ -407,7 +408,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testDeleteCookieGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
 
 
         {
@@ -485,9 +486,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testDeleteCookiePut() throws Exception {
         HttpClient client = createHttpClient();
-        client.setStrictMode(true);
-
-
+        client.getParams().setBooleanParameter(HttpMethodParams.SINGLE_COOKIE_HEADER, true);
         {
             PutMethod method = new PutMethod("/" + getWebappContext() + "/cookie/write");
             method.setQueryString("simple=set&domain=set");

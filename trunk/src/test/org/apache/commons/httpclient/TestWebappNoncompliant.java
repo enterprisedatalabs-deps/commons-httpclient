@@ -60,6 +60,7 @@ package org.apache.commons.httpclient;
 
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 
 /**
  * Tests cases intended to test if entity enclosing methods
@@ -97,7 +98,7 @@ public class TestWebappNoncompliant extends TestWebappBase
     {
         HttpClient client = createHttpClient();
         NoncompliantPostMethod method = new NoncompliantPostMethod("/" + getWebappContext() + "/body");
-        method.setUseExpectHeader(true);
+        method.getParams().setBooleanParameter(HttpMethodParams.USE_EXPECT_CONTINUE, true);
         method.setRequestBody("This is data to be sent in the body of an HTTP POST.");
         try {
             client.executeMethod(method);
@@ -137,7 +138,7 @@ public class TestWebappNoncompliant extends TestWebappBase
       throws Exception {
           HttpClient client = createHttpClient();
           HeadMethod method = new NoncompliantHeadMethod("/" + getWebappContext() + "/redirect");
-          method.setBodyCheckTimeout(50);
+          method.getParams().setIntParameter(HttpMethodParams.HEAD_BODY_CHECK_TIMEOUT, 50);
           client.executeMethod(method);
           assertEquals(200,method.getStatusCode());
           method.releaseConnection();
@@ -151,9 +152,9 @@ public class TestWebappNoncompliant extends TestWebappBase
     public void testNoncompliantHeadStrictMode() 
       throws Exception {
           HttpClient client = createHttpClient();
-          client.setStrictMode(true);
+          client.getParams().setBooleanParameter(HttpMethodParams.REJECT_HEAD_BODY, true);
           HeadMethod method = new NoncompliantHeadMethod("/" + getWebappContext() + "/body");
-          method.setBodyCheckTimeout(50);
+          method.getParams().setIntParameter(HttpMethodParams.HEAD_BODY_CHECK_TIMEOUT, 50);
           try {
               client.executeMethod(method);
               fail("HttpException should have been thrown"); 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.31 2003/09/18 13:56:22 oglueck Exp $
- * $Revision: 1.31 $
- * $Date: 2003/09/18 13:56:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.32 2003/10/03 20:57:36 olegk Exp $
+ * $Revision: 1.32 $
+ * $Date: 2003/10/03 20:57:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.31 2003/09/18 13:56:22 oglueck Exp $
+ * @version $Id: TestAuthenticator.java,v 1.32 2003/10/03 20:57:36 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -225,7 +225,6 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
 
-        state.setAuthenticationPreemptive(true);
         assertTrue(!HttpAuthenticator.authenticateDefault(method, null, state));
         assertTrue(null == method.getRequestHeader("Authorization"));
     }
@@ -235,7 +234,6 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod();
         state.setCredentials(null, null, new UsernamePasswordCredentials("username","password"));
 
-        state.setAuthenticationPreemptive(true);
         assertTrue(HttpAuthenticator.authenticateDefault(method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
