@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.14 2002/07/12 06:02:52 dion Exp $
- * $Revision: 1.14 $
- * $Date: 2002/07/12 06:02:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.15 2002/07/14 02:14:59 dion Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/07/14 02:14:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,9 +62,8 @@
 
 package org.apache.commons.httpclient;
 
-import java.util.StringTokenizer;
-import java.util.NoSuchElementException;
-import org.apache.commons.httpclient.log.*;
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * <p>Utility methods for HTTP authorization and authentication.</p>
@@ -75,9 +74,16 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
- * @version $Revision: 1.14 $ $Date: 2002/07/12 06:02:52 $
+ * @version $Revision: 1.15 $ $Date: 2002/07/14 02:14:59 $
  */
 class Authenticator {
+    
+    /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
+
+    /** Base 64 encoder. */
+    private static Base64 base64 = new Base64();
+
     /**
      * The www authenticate challange header
      */
@@ -260,11 +266,4 @@ class Authenticator {
         return "Basic " + new String(base64.encode(authString.getBytes()));
     }
 
-    // -------------------------------------------------------- Class Variables
-
-    /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
-    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
-
-    /** Base 64 encoder. */
-    private static Base64 base64 = new Base64();
 }
