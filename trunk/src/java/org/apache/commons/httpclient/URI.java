@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.26 2003/01/28 22:25:22 jsdever Exp $
- * $Revision: 1.26 $
- * $Date: 2003/01/28 22:25:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.27 2003/01/29 16:03:33 jericho Exp $
+ * $Revision: 1.27 $
+ * $Date: 2003/01/29 16:03:33 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.26 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.27 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -523,6 +523,12 @@ public class URI implements Cloneable, Comparable, Serializable {
     // --------------------------------------------------- Instance Variables
 
     static final long serialVersionUID = 604752400577948726L;
+
+
+    /**
+     * Cache the hash code for this URI.
+     */
+    protected int hash = 0;
 
 
     /**
@@ -2216,6 +2222,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
         // ignore the fragment identifier
         _uri = buf.toString().toCharArray();
+        hash = 0;
     }
 
     // ----------------------------------------------------------- Test methods
@@ -3165,13 +3172,14 @@ public class URI implements Cloneable, Comparable, Serializable {
     public void setRawFragment(char[] escapedFragment) throws URIException {
         if (escapedFragment == null || escapedFragment.length == 0) {
             _fragment = escapedFragment;
+            hash = 0;
             return;
         }
         if (!validate(escapedFragment, fragment))
             throw new URIException(URIException.ESCAPING,
                     "escaped fragment not valid");
         _fragment = escapedFragment;
-        setURI();
+        hash = 0;
     }
 
 
@@ -3184,6 +3192,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     public void setEscapedFragment(String escapedFragment) throws URIException {
         if (escapedFragment == null) {
             _fragment = null;
+            hash = 0;
             return;
         }
         setRawFragment(escapedFragment.toCharArray());
@@ -3199,10 +3208,11 @@ public class URI implements Cloneable, Comparable, Serializable {
     public void setFragment(String fragment) throws URIException {
         if (fragment == null || fragment.length() == 0) {
             _fragment = (fragment == null) ? null : fragment.toCharArray();
+            hash = 0;
             return;
         }
         _fragment = encode(fragment, allowed_fragment);
-        setURI();
+        hash = 0;
     }
 
 
@@ -3436,6 +3446,31 @@ public class URI implements Cloneable, Comparable, Serializable {
         throws ClassNotFoundException, IOException {
 
         ois.defaultReadObject();
+    }
+
+    // -------------------------------------------------------------- Hash code
+
+    /**
+     * Return a hash code for this URI.
+     *
+     * @return a has code value for this URI
+     */
+    public int hashCode() {
+        if (hash == 0) {
+            char[] c = _uri;
+            if (c != null) {
+                for (int i = 0, len = c.length; i < len; i++) {
+                    hash = 31 * hash + c[i];
+                }
+            }
+            c = _fragment;
+            if (c != null) {
+                for (int i = 0, len = c.length; i < len; i++) {
+                    hash = 31 * hash + c[i];
+                }
+            }
+        }
+        return hash;
     }
 
     // ------------------------------------------------------------- Comparison 
