@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.3 2002/11/03 17:15:05 jericho Exp $
- * $Revision: 1.3 $
- * $Date: 2002/11/03 17:15:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.4 2002/12/18 02:41:05 jericho Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/12/18 02:41:05 $
  *
  * ====================================================================
  *
@@ -73,7 +73,7 @@ import java.io.IOException;
  * <p>
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
- * @version $Revision: 1.3 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.4 $ $Date: 2002/03/14 15:14:01 
  */
 public class URIException extends IOException {
 
@@ -179,7 +179,7 @@ public class URIException extends IOException {
     /**
      * Set the reason code.
      *
-     * @param the reason code
+     * @param reasonCode the reason code
      */
     public void setReasonCode(int reasonCode) {
         this.reasonCode = reasonCode;
@@ -199,7 +199,7 @@ public class URIException extends IOException {
     /**
      * Set the reason message.
      *
-     * @param the reason message
+     * @param reason the reason message
      */
     public void setReason(String reason) {
         this.reason = reason;
