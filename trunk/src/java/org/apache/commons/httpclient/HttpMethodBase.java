@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.70 2002/10/22 18:23:24 oglueck Exp $
- * $Revision: 1.70 $
- * $Date: 2002/10/22 18:23:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.71 2002/10/23 01:39:39 jericho Exp $
+ * $Revision: 1.71 $
+ * $Date: 2002/10/23 01:39:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -147,7 +147,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.70 $ $Date: 2002/10/22 18:23:24 $
+ * @version $Revision: 1.71 $ $Date: 2002/10/23 01:39:39 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -379,7 +379,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Sets the query string.
      * The user must ensure that the string is properly URL encoded.
-     * URIUtil.encodeQuery can be used to encode parameter names and values.
+     * URIUtil.encodeAll, URIUtil.encodeInQuery or URIUtil.encodeQuery can be
+     * used to encode parameter names and values.
      * The query string should not start with the question mark character.
      * 
      * @param queryString the query string
@@ -407,7 +408,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
                 String queryName = null;
                 try {
-                    queryName = URIUtil.encodeQuery(params[i].getName());
+                    queryName = URIUtil.encodeInQuery(params[i].getName());
                 } catch (URIException urie) {
                     log.error("URI query name encoding error", urie);
                     queryName = params[i].getName();
@@ -416,7 +417,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if (params[i].getValue() != null) {
                     String queryValue = null;
                     try {
-                        queryValue = URIUtil.encodeQuery(params[i].getValue());
+                        queryValue = URIUtil.encodeInQuery(params[i].getValue());
                     } catch (URIException urie) {
                         log.error("URI query value encoding error", urie);
                         queryValue = params[i].getValue();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.5 2002/10/21 12:48:00 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2002/10/21 12:48:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.6 2002/10/23 01:39:39 jericho Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/10/23 01:39:39 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.5 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.6 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -82,6 +82,16 @@ public class URIUtil {
     // ----------------------------------------------------- Instance variables
 
     protected static final BitSet empty = new BitSet(1);
+
+    protected static final BitSet allowed_in_query = new BitSet(256);
+    // Static initializer for allowed_in_query
+    static {
+        allowed_in_query.or(URI.allowed_query);
+        allowed_in_query.clear('?');
+        allowed_in_query.clear('=');
+        allowed_in_query.clear('&');
+        allowed_in_query.clear('#');
+    }
 
     // ---------------------------------------------------------- URI utilities
 
@@ -195,6 +205,8 @@ public class URIUtil {
 
     /**
      * Get the all escaped and encoded string with the default protocl charset.
+     * It's the same function to use <code>encode(String unescaped, Bitset
+     * empty, URI.getProtocolCharset())</code>.
      *
      * @param unescaped an unescaped string
      * @param charset the charset
@@ -210,6 +222,8 @@ public class URIUtil {
 
     /**
      * Get the all escaped and encoded string with a given charset.
+     * It's the same function to use <code>encode(String unescaped, Bitset
+     * empty, String charset)</code>.
      *
      * @param unescaped an unescaped string
      * @param charset the charset
@@ -298,6 +312,38 @@ public class URIUtil {
 
 
     /**
+     * Escape and encode a string regarded as inside the query component of an
+     * URI with the default protocol charset.
+     *
+     * @param unescaped an unescaped string
+     * @return the escaped string
+     * @exception URIException
+     * @see URI#getProtocolCharset
+     * @see #encode
+     */
+    public static String encodeInQuery(String unescaped) throws URIException {
+        return encodeQuery(unescaped, URI.getProtocolCharset());
+    }
+
+
+    /**
+     * Escape and encode a string regarded as inside the query component of an
+     * URI with a given charset.
+     *
+     * @param unescaped an unescaped string
+     * @param charset the charset
+     * @return the escaped string
+     * @exception URIException
+     * @see #encode
+     */
+    public static String encodeInQuery(String unescaped, String charset)
+        throws URIException {
+
+        return encode(unescaped, allowed_in_query, charset);
+    }
+
+
+    /**
      * Escape and encode a string regarded as the query component of an URI with
      * the default protocol charset.
      *
@@ -328,21 +374,6 @@ public class URIUtil {
         return encode(unescaped, URI.allowed_query, charset);
     }
 
-
-    /**
-     * Escape and encode a given string and the default protocol charset.
-     *
-     * @param unescaped a string
-     * @return the escaped string
-     * @exception URIException
-     * @see URI#getProtocolCharset
-     * @see Coder#encode
-     */
-    public static String encode(String unescaped)
-        throws URIException {
-
-        return encode(unescaped, empty, URI.getProtocolCharset());
-    }
 
     /**
      * Escape and encode a given string with allowed characters not to be

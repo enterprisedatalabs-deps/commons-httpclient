@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.21 2002/10/21 14:07:48 oglueck Exp $
- * $Revision: 1.21 $
- * $Date: 2002/10/21 14:07:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.22 2002/10/23 01:39:39 jericho Exp $
+ * $Revision: 1.22 $
+ * $Date: 2002/10/23 01:39:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -767,7 +767,7 @@ public class PostMethod extends GetMethod {
 
             String queryName = null;
             try {
-                queryName = URIUtil.encodeQuery(parameter.getName());
+                queryName = URIUtil.encodeInQuery(parameter.getName());
             } catch (URIException urie) {
                 log.error("URI query name encoding error", urie);
                 queryName = parameter.getName();
@@ -775,7 +775,7 @@ public class PostMethod extends GetMethod {
             buff.append(queryName).append("=");
             String queryValue = null;
             try {
-                queryValue = URIUtil.encodeQuery(parameter.getValue());
+                queryValue = URIUtil.encodeInQuery(parameter.getValue());
             } catch (URIException urie) {
                 log.error("URI query value encoding error", urie);
                 queryValue = parameter.getValue();
