@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.81 2003/09/11 20:08:32 olegk Exp $
- * $Revision: 1.81 $
- * $Date: 2003/09/11 20:08:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.82 2003/09/16 21:29:45 olegk Exp $
+ * $Revision: 1.82 $
+ * $Date: 2003/09/16 21:29:45 $
  *
  * ====================================================================
  *
@@ -74,9 +74,9 @@ import org.apache.commons.logging.LogFactory;
 
 /**
  * <p>
- * An HTTP "user-agent", containing an {@link HttpState} and
- * one or more {@link HttpConnection}s, to which
- * {@link HttpMethod}s can be applied.
+ * An HTTP "user-agent", containing an {@link HttpState HTTP state} and
+ * one or more {@link HttpConnection HTTP connections}, to which
+ * {@link HttpMethod HTTP methods} can be applied.
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
@@ -87,8 +87,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * @author Laura Werner
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.81 $ $Date: 2003/09/11 20:08:32 $
+ * @version $Revision: 1.82 $ $Date: 2003/09/16 21:29:45 $
  */
 public class HttpClient {
 
@@ -120,7 +121,8 @@ public class HttpClient {
     // ----------------------------------------------------------- Constructors
 
     /**
-     * Creates an HttpClient using <code>SimpleHttpConnectionManager</code>.
+     * Creates an instance of HttpClient using a
+     * {@link SimpleHttpConnectionManager simple HTTP connection manager}.
      * 
      * @see SimpleHttpConnectionManager
      */
@@ -129,8 +131,9 @@ public class HttpClient {
     }
 
     /**
-     * Creates an HttpClient with a user specified connection manager.
-     * @param httpConnectionManager The connection manager to use.
+     * Creates an instance of HttpClient with a user specified connection manager.
+     * @param httpConnectionManager The {@link HttpConnectionManager connection manager}
+     * to use.
      * 
      * @since 2.0
      */
@@ -150,23 +153,29 @@ public class HttpClient {
     
     // ----------------------------------------------------- Instance Variables
 
-    /** The current connection manager */
+    /** 
+     * The {@link HttpConnectionManager connection manager} being used to manage
+     * connections for this HttpClient
+     */
     private HttpConnectionManager httpConnectionManager;
 
     /**
-     * My {@link HttpState state}.
+     * The {@link HttpState HTTP state} associated with this HttpClient.
      */
     private HttpState state;
     
     private HttpClientParams params; 
 
-    /** The host configuration to use */
+    /** 
+     * The {@link HostConfiguration host configuration} associated with
+     * the HttpClient
+     */
     private HostConfiguration hostConfiguration;
     
     // ------------------------------------------------------------- Properties
 
     /**
-     * Get my {@link HttpState state}.
+     * Returns {@link HttpState HTTP state} associated with the HttpClient.
      *
      * @see #setState(HttpState)
      * @return the shared client state
@@ -176,18 +185,25 @@ public class HttpClient {
     }
 
     /**
-     * Set my {@link HttpState state}.
+     * Assigns {@link HttpState HTTP state} for the HttpClient.
      *
      * @see #getState()
-     * @param state the new state for the client
+     * @param state the new {@link HttpState HTTP state} for the client
      */
     public synchronized void setState(HttpState state) {
         this.state = state;
     }
 
     /**
-     *
-     * @param strictMode <code>true</code> if strict mode should be used
+     * Defines how strictly the method follows the HTTP protocol specification  
+     * (see RFC 2616 and other relevant RFCs). 
+     * 
+     * In the strict mode the method precisely
+     * implements the requirements of the specification, whereas in non-strict mode 
+     * it attempts to mimic the exact behaviour of commonly used HTTP agents, 
+     * which many HTTP servers expect.
+     * 
+     * @param strictMode <tt>true</tt> for strict mode, <tt>false</tt> otherwise
      *
      * @see #isStrictMode()
      *
@@ -203,8 +219,9 @@ public class HttpClient {
     }
 
     /**
-     *
-     * @return <code>false</code>
+     * Returns the value of the strict mode flag.
+     * 
+     * @return <tt>true</tt> if strict mode is enabled, <tt>false</tt> otherwise
      *
      * @see #setStrictMode(boolean)
      *
@@ -216,9 +233,9 @@ public class HttpClient {
     }
 
     /**
-     * Sets the SO_TIMEOUT which is the timeout for waiting for data.
-     *
-     * A timeout value of zero is interpreted as an infinite timeout.
+     * Sets the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
+     * timeout for waiting for data. A timeout value of zero is interpreted as an 
+     * infinite timeout.
      *
      * @param newTimeoutInMilliseconds Timeout in milliseconds
      * 
@@ -231,8 +248,9 @@ public class HttpClient {
     }
 
     /**
-     * Sets the timeout used when retrieving an HttpConnection from the
-     * HttpConnectionManager.
+     * Sets the timeout in milliseconds used when retrieving an 
+     * {@link HttpConnection HTTP connection} from the
+     * {@link HttpConnectionManager HTTP connection manager}.
      * 
      * @param timeout the timeout in milliseconds
      * 
@@ -246,8 +264,9 @@ public class HttpClient {
     }
 
     /**
-     * Sets the timeout until a connection is etablished. A value of 0 means
-     * the timeout is not used. The default value is 0.
+     * Sets the timeout until a connection is etablished. A value of zero 
+     * means the timeout is not used. The default value is zero.
+     * 
      * @see HttpConnection#setConnectionTimeout(int)
      * @param newTimeoutInMilliseconds Timeout in milliseconds.
      * 
@@ -260,14 +279,16 @@ public class HttpClient {
 
     // --------------------------------------------------------- Public Methods
 
-    /**
-     * Executes the given method.
+   /**
+     * Executes the given {@link HttpMethod HTTP method}.
      *
-     * @param method the {@link HttpMethod} to execute.
+     * @param method the {@link HttpMethod HTTP method} to execute.
      * @return the method's response code
      *
-     * @throws IOException if an I/O error occurs
-     * @throws HttpException if a protocol exception occurs
+     * @throws IOException If an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.      
+     * @throws HttpException  If a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      */
     public int executeMethod(HttpMethod method)
         throws IOException, HttpException  {
@@ -285,14 +306,17 @@ public class HttpClient {
     }
 
     /**
-    * Executes the given method.
+    * Executes the given {@link HttpMethod HTTP method} using custom 
+    * {@link HostConfiguration host configuration}.
     *
-    * @param hostConfiguration The configuration to use.
-    * @param method the {@link HttpMethod} to execute.
+    * @param hostConfiguration The {@link HostConfiguration host configuration} to use.
+    * @param method the {@link HttpMethod HTTP method} to execute.
     * @return the method's response code
     *
-    * @throws IOException if an I/O error occurs
-    * @throws HttpException if a protocol exception occurs
+    * @throws IOException If an I/O (transport) error occurs. Some transport exceptions
+    *                     can be recovered from.
+    * @throws HttpException  If a protocol exception occurs. Usually protocol exceptions 
+    *                    cannot be recovered from.
     * @since 2.0
     */
     public int executeMethod(HostConfiguration hostConfiguration, HttpMethod method)
@@ -306,17 +330,21 @@ public class HttpClient {
 
     
     /**
-     * Executes the given method.
+     * Executes the given {@link HttpMethod HTTP method} using the given custom 
+     * {@link HostConfiguration host configuration} with the given custom 
+     * {@link HttpState HTTP state}.
      *
-     * @param hostConfiguration The configuration to use.
-     * @param method the {@link HttpMethod} to execute.
-     * @param state the {@link HttpState} to use when executing the method.
+     * @param hostConfiguration The {@link HostConfiguration host configuration} to use.
+     * @param method the {@link HttpMethod HTTP method} to execute.
+     * @param state the {@link HttpState HTTP state} to use when executing the method.
      * If <code>null</code>, the state returned by {@link #getState} will be used instead.
      *
      * @return the method's response code
      *
-     * @throws IOException if an I/O error occurs
-     * @throws HttpException if a protocol exception occurs
+     * @throws IOException If an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  If a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      * @since 2.0
      */
     public int executeMethod(HostConfiguration hostConfiguration, 
@@ -387,7 +415,7 @@ public class HttpClient {
     }
 
     /**
-      * Return the host that the client is accessing.
+      * Returns the host that the client is accessing.
       *
       * @return The host that the client is accessing, or <code>null</code> if
       * the session has not been started via startSession.
@@ -397,7 +425,7 @@ public class HttpClient {
      }
 
      /**
-      * Return the port that the client is accessing.
+      * Returns the port that the client is accessing.
       *
       * @return The port that the client is accessing, or -1 if the session
       * has not been started via startSession().
@@ -407,8 +435,10 @@ public class HttpClient {
      }
      
     /**
-     * Returns the hostConfiguration.
-     * @return HostConfiguration
+     * Returns the {@link HostConfiguration host configuration} associated with the 
+     * HttpClient.
+     * 
+     * @return {@link HostConfiguration host configuration}
      * 
      * @since 2.0
      */
@@ -417,8 +447,10 @@ public class HttpClient {
     }
 
     /**
-     * Sets the hostConfiguration.
-     * @param hostConfiguration The hostConfiguration to set
+     * Assigns the {@link HostConfiguration host configuration} to use with the
+     * HttpClient.
+     * 
+     * @param hostConfiguration The {@link HostConfiguration host configuration} to set
      * 
      * @since 2.0
      */
@@ -427,8 +459,10 @@ public class HttpClient {
     }
 
     /**
-     * Returns the httpConnectionManager.
-     * @return HttpConnectionManager
+     * Returns the {@link HttpConnectionManager HTTP connection manager} associated 
+     * with the HttpClient.
+     * 
+     * @return {@link HttpConnectionManager HTTP connection manager}
      * 
      * @since 2.0
      */
@@ -437,8 +471,11 @@ public class HttpClient {
     }
 
     /**
-     * Sets the httpConnectionManager.
-     * @param httpConnectionManager The httpConnectionManager to set
+     * Assigns the {@link HttpConnectionManager HTTP connection manager} to use with
+     * the HttpClient.
+     * 
+     * @param httpConnectionManager The {@link HttpConnectionManager HTTP connection manager}
+     *  to set
      * 
      * @since 2.0
      */
