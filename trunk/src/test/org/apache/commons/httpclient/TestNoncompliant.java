@@ -54,12 +54,12 @@ public class TestNoncompliant extends HttpClientTestBase {
     }
 
     /**
-     * Tests if client is able able to recover gracefully when HTTP server or
+     * Tests if client is able to recover gracefully when HTTP server or
      * proxy fails to send 100 status code when expected. The client should
      * resume sending the request body after a defined timeout without having
      * received "continue" code.
      */
-    public void testNoncompliantPostMethodString() {
+    public void testNoncompliantPostMethodString() throws Exception {
         this.server.setRequestHandler(new HttpRequestHandler() {
             public boolean processRequest(SimpleHttpServerConnection conn,
                     SimpleRequest request) throws IOException {
@@ -78,12 +78,7 @@ public class TestNoncompliant extends HttpClientTestBase {
                 HttpMethodParams.USE_EXPECT_CONTINUE, true);
         method.setRequestEntity(new StringRequestEntity(
                 "This is data to be sent in the body of an HTTP POST."));
-        try {
-            client.executeMethod(method);
-        } catch (Exception e) {
-            e.printStackTrace();
-            fail("Unexpected exception: " + e.toString());
-        }
+        client.executeMethod(method);
         assertEquals(200, method.getStatusCode());
     }
 
@@ -175,4 +170,54 @@ public class TestNoncompliant extends HttpClientTestBase {
         method.releaseConnection();
     }
 
+    /**
+     * Tests if client is able to handle gracefully malformed responses
+     * that may not include response body.
+     */
+    public void testMalformed304Response() throws Exception {
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 304 OK");
+                out.println("Connection: keep-alive");
+                out.println("Content-Length: 100");
+                out.println();
+                out.flush();
+                conn.setKeepAlive(true);
+                conn.setSocketTimeout(20000);
+                return true;
+            }
+        });
+
+        GetMethod method = new GetMethod("/");
+        method.getParams().setSoTimeout(1000);
+        client.executeMethod(method);
+        assertEquals(HttpStatus.SC_NOT_MODIFIED, method.getStatusCode());
+        method.getResponseBody();
+    }
+
+    public void testMalformed204Response() throws Exception {
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 204 OK");
+                out.println("Connection: close");
+                out.println("Content-Length: 100");
+                out.println();
+                out.flush();
+                conn.setKeepAlive(true);
+                conn.setSocketTimeout(20000);
+                return true;
+            }
+        });
+
+        GetMethod method = new GetMethod("/");
+        method.getParams().setSoTimeout(1000);
+        client.executeMethod(method);
+        assertEquals(HttpStatus.SC_NO_CONTENT, method.getStatusCode());
+        method.getResponseBody();
+    }
+    
 }

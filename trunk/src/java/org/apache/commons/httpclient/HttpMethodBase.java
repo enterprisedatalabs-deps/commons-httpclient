@@ -1716,23 +1716,26 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
             long expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
-                if (canResponseHaveBody(statusLine.getStatusCode())) {
-                    Header connectionHeader = responseHeaders.getFirstHeader("Connection");
-                    String connectionDirective = null;
-                    if (connectionHeader != null) {
-                        connectionDirective = connectionHeader.getValue();
-                    }
-                    if (this.effectiveVersion.greaterEquals(HttpVersion.HTTP_1_1) && 
-                        !"close".equalsIgnoreCase(connectionDirective)) {
-                        LOG.info("Response content length is not known");
-                        setConnectionCloseForced(true);
-                    }
-                    result = is;            
+                Header connectionHeader = responseHeaders.getFirstHeader("Connection");
+                String connectionDirective = null;
+                if (connectionHeader != null) {
+                    connectionDirective = connectionHeader.getValue();
                 }
+                if (this.effectiveVersion.greaterEquals(HttpVersion.HTTP_1_1) && 
+                    !"close".equalsIgnoreCase(connectionDirective)) {
+                    LOG.info("Response content length is not known");
+                    setConnectionCloseForced(true);
+                }
+                result = is;            
             } else {
                 result = new ContentLengthInputStream(is, expectedLength);
             }
         } 
+
+        // See if the response is supposed to have a response body
+        if (!canResponseHaveBody(statusLine.getStatusCode())) {
+            result = null;
+        }
         // if there is a result - ALWAYS wrap it in an observer which will
         // close the underlying stream as soon as it is consumed, and notify
         // the watcher that the stream has been consumed.
