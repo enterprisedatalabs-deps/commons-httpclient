@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.16 2004/01/14 20:48:43 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/01/14 20:48:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.17 2004/01/21 21:10:44 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/01/21 21:10:44 $
  *
  * ====================================================================
  *
@@ -95,6 +95,7 @@ public class NTLMScheme implements AuthScheme {
     private static final int TYPE1_MSG_GENERATED = 2;
     private static final int TYPE2_MSG_RECEIVED  = 3;
     private static final int TYPE3_MSG_GENERATED = 4;
+    private static final int FAILED              = Integer.MAX_VALUE;
 
     /** Authentication process state */
     private int state;
@@ -140,7 +141,11 @@ public class NTLMScheme implements AuthScheme {
             this.state = TYPE2_MSG_RECEIVED;
         } else {
             this.ntlmchallenge = "";
-            this.state = INITIATED;
+            if (this.state == UNINITIATED) {
+                this.state = INITIATED;
+            } else {
+                this.state = FAILED;
+            }
         }
     }
 
@@ -151,7 +156,7 @@ public class NTLMScheme implements AuthScheme {
      *   <tt>false</tt> otherwise.
      */
     public boolean isComplete() {
-        return this.state == TYPE3_MSG_GENERATED;
+        return this.state == TYPE3_MSG_GENERATED || this.state == FAILED;
     }
 
     /**
