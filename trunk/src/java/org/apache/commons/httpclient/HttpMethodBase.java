@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.89 2002/12/16 03:51:04 jsdever Exp $
- * $Revision: 1.89 $
- * $Date: 2002/12/16 03:51:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.90 2002/12/16 05:16:04 jsdever Exp $
+ * $Revision: 1.90 $
+ * $Date: 2002/12/16 05:16:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.89 $ $Date: 2002/12/16 03:51:04 $
+ * @version $Revision: 1.90 $ $Date: 2002/12/16 05:16:04 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1258,11 +1258,14 @@ public abstract class HttpMethodBase implements HttpMethod {
             return;
         }
 
-        if (isIpAddress(host)) {
-            log.debug("Adding empty Host request header: host is an ipaddress");
-            setRequestHeader("Host", "");
-            return;
-        }
+        // Note: RFC 2616 uses the term "internet host name" for what goes on the
+        // host line.  It would seem to imply that host should be blank if the
+        // host is a number instead of an name.  Based on the behavior of web
+        // browsers, and the fact that RFC 2616 never defines the phrase "internet
+        // host name", and the bad behavior of HttpClient that follows if we
+        // send blank, I interpret this as a small misstatement in the RFC, where
+        // they meant to say "internet host".  So IP numbers get sent as host
+        // entries too. -- Eric Johnson 12/13/2002
         if (log.isDebugEnabled()) {
             log.debug("Adding Host request header");
         }

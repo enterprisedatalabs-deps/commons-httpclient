@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.4 2002/07/13 09:07:01 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/07/13 09:07:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/16 05:16:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.4 2002/07/13 09:07:01 dion Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -193,8 +193,10 @@ public class TestWebappHeaders extends TestWebappBase {
         HttpClient client = new HttpClient();
         GetMethod get = new GetMethod("/" + context);
 
-        // Open connection using IP.  Host header should be
-        // sent, but with no value.
+        // Open connection using IP.  Host header should be sent
+        // Note: RFC 2616 is somewhat unclear on whether a host should
+        // be sent in this context - however, both Mozilla and IE send
+        // the header for an IP address, instead of sending blank.
         client.startSession(ip, port);
         try {
             client.executeMethod(get);
@@ -205,7 +207,6 @@ public class TestWebappHeaders extends TestWebappBase {
         client.endSession();
         Header hostHeader = get.getRequestHeader("Host");
         assertTrue(hostHeader != null);
-        assertTrue(hostHeader.getValue().equals(""));
 
         // reset 
         get.recycle();

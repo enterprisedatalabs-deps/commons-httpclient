@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.5 2002/12/09 09:16:17 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2002/12/09 09:16:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.6 2002/12/16 05:16:04 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/12/16 05:16:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,18 +80,16 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.5 2002/12/09 09:16:17 oglueck Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.6 2002/12/16 05:16:04 jsdever Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
 
     // -------------------------------------------------------------- Constants
 
-
-    private static final String webAppContext = System.getProperty("httpclient.test.webappContext");
-    private static final String host = "127.0.0.1";
-    private static final int port = 8080;
-
+    private static final String webAppContext = TestGetMethodLocal.getTestContext();
+    private static final String host = TestGetMethodLocal.getTestHost();
+    private static final int port = TestGetMethodLocal.getTestPort();
 
     // ------------------------------------------------------------ Constructor
 

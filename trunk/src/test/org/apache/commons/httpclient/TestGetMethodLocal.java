@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.4 2002/12/09 09:16:17 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2002/12/09 09:16:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/16 05:16:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,17 +81,18 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.localHost" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.4 2002/12/09 09:16:17 oglueck Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
  */
 public class TestGetMethodLocal extends TestCase {
 
 
-    // -------------------------------------------------------------- Constants
+    // -------------------------------------------------------------- Environment
 
-    private static final String host = System.getProperty("httpclient.test.localHost","127.0.0.1");
-    private static final String webAppContext = System.getProperty("httpclient.test.webappContext");
-    private static final int port;
-    static {
+    public static String getTestHost() {
+        return System.getProperty("httpclient.test.localHost","127.0.0.1");
+    }
+
+    public static int getTestPort() {
         String portString = System.getProperty("httpclient.test.localPort","8080");
         int tempPort = 8080;
         try {
@@ -99,8 +100,18 @@ public class TestGetMethodLocal extends TestCase {
         } catch(Exception e) {
             tempPort = 8080;
         }
-        port = tempPort;
+        return tempPort;
+
     }
+
+    public static String getTestContext() {
+        return System.getProperty("httpclient.test.webappContext");
+    }
+    // -------------------------------------------------------------- Constants
+
+    private static final String host = getTestHost();
+    private static final String webAppContext = getTestContext();
+    private static final int port = getTestPort();
 
     // ------------------------------------------------------------ Constructor
 
