@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.22.2.4 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.22.2.4 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.22.2.5 2004/09/22 23:36:58 mbecke Exp $
+ * $Revision: 1.22.2.5 $
+ * $Date: 2004/09/22 23:36:58 $
  *
  * ====================================================================
  *
@@ -64,7 +64,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.22.2.4 $ $Date: 2004/02/22 18:21:13 $
+ * @version $Revision: 1.22.2.5 $ $Date: 2004/09/22 23:36:58 $
  * 
  */
 public class HttpState {
@@ -77,13 +77,14 @@ public class HttpState {
     private boolean preemptive;
 
     /**
-     * The boolean property name to turn on preemptive authentication.
+     * The boolean system property name to turn on preemptive authentication.
+     * @deprecated This field and feature will be removed following HttpClient 3.0.
      */
-    public static final String PREEMPTIVE_PROPERTY = 
-        "httpclient.authentication.preemptive";
+    public static final String PREEMPTIVE_PROPERTY = "httpclient.authentication.preemptive";
 
     /**
-     * The default property value for #PREEMPTIVE_PROPERTY.
+     * The default value for {@link #PREEMPTIVE_PROPERTY}.
+     * @deprecated This field and feature will be removed following HttpClient 3.0.
      */
     public static final String PREEMPTIVE_DEFAULT = "false";
 
