@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.89 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.89 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.90 2004/05/11 20:43:54 olegk Exp $
+ * $Revision: 1.90 $
+ * $Date: 2004/05/11 20:43:54 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.89 $ $Date: 2004/04/18 23:51:34 $
+ * @version   $Revision: 1.90 $ $Date: 2004/05/11 20:43:54 $
  */
 public class HttpConnection {
 
@@ -1035,6 +1035,8 @@ public class HttpConnection {
     /**
      * Attempts to shutdown the {@link Socket}'s output, via Socket.shutdownOutput()
      * when running on JVM 1.3 or higher.
+     * 
+     * @deprecated unused
      */
     public void shutdownOutput() {
         LOG.trace("enter HttpConnection.shutdownOutput()");

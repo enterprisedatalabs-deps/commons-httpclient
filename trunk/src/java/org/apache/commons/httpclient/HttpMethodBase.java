@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.205 2004/05/08 10:12:07 olegk Exp $
- * $Revision: 1.205 $
- * $Date: 2004/05/08 10:12:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.206 2004/05/11 20:43:54 olegk Exp $
+ * $Revision: 1.206 $
+ * $Date: 2004/05/11 20:43:54 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.205 $ $Date: 2004/05/08 10:12:07 $
+ * @version $Revision: 1.206 $ $Date: 2004/05/11 20:43:54 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -167,6 +167,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** HTTP protocol version used for execution of this method. */
     private HttpVersion effectiveVersion = null;
+
+    /** Whether the execution of this method has been aborted */
+    private transient boolean aborted = false;
 
     // ----------------------------------------------------------- Constructors
 
@@ -917,10 +920,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (conn == null) {
             throw new IllegalArgumentException("HttpConnection parameter may not be null");
         }
-        // TODO: do we care
-//        if (hasBeenUsed()) {
-//            throw new IllegalStateException("Already used, but not recycled.");
-//        }
+        if (this.aborted) {
+            throw new IllegalStateException("Method has been aborted");
+        }
         if (!validate()) {
             throw new ProtocolException("HttpMethodBase object not valid");
         }
@@ -974,6 +976,21 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
+     * Aborts the execution of this method.
+     */
+
+    public void abort() {
+        if (this.aborted) {
+            return;
+        }
+        this.aborted = true;
+        HttpConnection conn = this.responseConnection; 
+        if (conn != null) {
+            conn.close();
+        }
+    }
+
+    /**
      * Returns <tt>true</tt> if the HTTP method has been already {@link #execute executed},
      * but not {@link #recycle recycled}.
      * 
@@ -1004,6 +1021,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         getResponseHeaderGroup().clear();
         getResponseTrailerHeaderGroup().clear();
         statusLine = null;
+        effectiveVersion = null;
+        aborted = false;
         used = false;
         params = new HttpMethodParams();
         responseBody = null;
@@ -2288,4 +2307,16 @@ public abstract class HttpMethodBase implements HttpMethod {
     public AuthState getProxyAuthState() {
         return this.proxyAuthState;
     }
+    
+    /**
+     * Tests whether the execution of this method has been aborted
+     * 
+     * @return <tt>true</tt> if the execution of this method has been aborted,
+     *  <tt>false</tt> otherwise
+     * 
+     * @since 3.0
+     */
+    public boolean isAborted() {
+        return this.aborted;
+    }    
 }

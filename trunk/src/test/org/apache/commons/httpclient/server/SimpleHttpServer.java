@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.5 2004/02/27 19:01:34 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/27 19:01:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.6 2004/05/11 20:43:55 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/05/11 20:43:55 $
  *
  * ====================================================================
  *
@@ -35,7 +35,6 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.net.SocketException;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
@@ -277,20 +276,15 @@ public class SimpleHttpServer implements Runnable {
                     t.setDaemon(true);
                     t.start();
                 } catch (IOException e) {
-                    LOG.error("SimpleHttpServer error", e);
-                    throw new RuntimeException(e.getMessage());
+                    LOG.error("I/O error: " + e.getMessage());
                 }
                 Thread.sleep(100);
             }
         } catch (InterruptedException accept) {
-        } catch (SocketException e) {
-            if (!stopped) {
-                LOG.error("SimpleHttpServer error", e);
-                throw new RuntimeException(e.getMessage());
-            }
         } catch (IOException e) {
-            LOG.error("SimpleHttpServer error", e);
-            throw new RuntimeException(e.getMessage());
+            if (!stopped) {
+                LOG.error("I/O error: " + e.getMessage());
+            }
         } finally {
             destroy();
         }

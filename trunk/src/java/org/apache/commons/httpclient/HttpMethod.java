@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.36 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.36 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.37 2004/05/11 20:43:54 olegk Exp $
+ * $Revision: 1.37 $
+ * $Date: 2004/05/11 20:43:54 $
  *
  * ====================================================================
  *
@@ -33,7 +33,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import org.apache.commons.httpclient.auth.AuthState;
-import org.apache.commons.httpclient.params.*;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 
 /**
  * <p>
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.36 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision: 1.37 $ $Date: 2004/05/11 20:43:54 $
  * 
  * @since 1.0
  */
@@ -433,6 +433,13 @@ public interface HttpMethod {
      */
     int execute(HttpState state, HttpConnection connection) 
         throws HttpException, IOException;
+
+    /**
+     * Aborts the execution of the HTTP method.
+     * 
+     * @see #execute(HttpState, HttpConnection)
+     */
+    void abort();
 
     /**
      * Recycles the HTTP method so that it can be used again.

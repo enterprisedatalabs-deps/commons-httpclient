@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.37 2004/05/09 12:16:12 olegk Exp $
- * $Revision: 1.37 $
- * $Date: 2004/05/09 12:16:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.38 2004/05/11 20:43:55 olegk Exp $
+ * $Revision: 1.38 $
+ * $Date: 2004/05/11 20:43:55 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.cookie.TestCookieAll;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.37 $ $Date: 2004/05/09 12:16:12 $
+ * @version $Revision: 1.38 $ $Date: 2004/05/11 20:43:55 $
  */
 public class TestNoHost extends TestCase {
 
@@ -89,6 +89,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestBadContentLength.suite());
         suite.addTest(TestEquals.suite());
         suite.addTestSuite(TestIdleConnectionTimeout.class);
+        suite.addTest(TestMethodAbort.suite());
         return suite;
     }
 

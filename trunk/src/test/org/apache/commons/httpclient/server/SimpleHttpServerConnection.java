@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.7 2004/02/27 19:01:34 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/02/27 19:01:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.8 2004/05/11 20:43:55 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/05/11 20:43:55 $
  *
  * ====================================================================
  *
@@ -36,7 +36,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
-import java.net.SocketException;
 
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
@@ -92,10 +91,8 @@ public class SimpleHttpServerConnection implements Runnable {
                 ++this.requestNo;
                 readRequest();
             } while (keepAlive);
-        } catch (SocketException ignore) {
         } catch (IOException e) {
-            LOG.error("ServerConnection read error", e);
-            throw new RuntimeException(e.getMessage());
+            LOG.error("I/O error: " + e.getMessage());
         } finally {
             destroy();
         }
