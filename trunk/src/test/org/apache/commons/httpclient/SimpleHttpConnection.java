@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.12 2003/04/09 18:38:00 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/04/09 18:38:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.13 2003/04/20 21:34:41 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/04/20 21:34:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -142,6 +142,10 @@ class SimpleHttpConnection extends HttpConnection {
         if (inputStream != null) {
             throw new IllegalStateException();
         }
+    }
+    
+    public boolean isOpen() {
+        return inputStream != null;
     }
     
     public void open() throws IOException {
