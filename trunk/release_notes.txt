@@ -1,5 +1,6 @@
 Changes since Release Candidate 1:
-
+ * 33947 - Exception in HttpConnection because of unchecked buffer size
+ 
  * 33856 - Fixed the problem with the credential-charset parameter not having an effect on
            the encoding of the NTLM credentials
            Contributed by Oleg Kalnichevski <olegk at apache.org>
