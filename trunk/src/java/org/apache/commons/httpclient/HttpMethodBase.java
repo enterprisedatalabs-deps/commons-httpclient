@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.20 2001/12/04 21:47:57 rwaldhoff Exp $
- * $Revision: 1.20 $
- * $Date: 2001/12/04 21:47:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.21 2001/12/15 01:09:08 rwaldhoff Exp $
+ * $Revision: 1.21 $
+ * $Date: 2001/12/15 01:09:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.20 $ $Date: 2001/12/04 21:47:57 $
+ * @version $Revision: 1.21 $ $Date: 2001/12/15 01:09:08 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1124,15 +1124,17 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Return <tt>true</tt> if I should use the HTTP/1.1 protocol.
+     * @internal
      */
-    protected boolean isHttp11() {
+    public boolean isHttp11() {
         return http11;
     }
 
     /**
      * Set whether or not I should use the HTTP/1.1 protocol.
+     * @internal
      */
-    protected void setHttp11(boolean http11) {
+    public void setHttp11(boolean http11) {
         this.http11 = http11;
     }
 
