@@ -6,10 +6,41 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.20.2.14 2004/10/10 00:00:35 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.15 2004/10/11 12:06:41 adrian Exp $</revision>
   </properties>
 
   <body>
+        <section name="11 October 2004 - HttpClient issue tracking in Bugzilla">
+            <p>
+                HttpClient project has taken a very important step toward becoming 
+                a full-fledged Jakarta level project. From today, HttpClient is
+                a separate project in Apache Bugzilla issue tracking system. It is no 
+                longer a component of the Commons project. Please use the following
+                details when filing bug reports for 2.0 and 3.0 branches of HttpClient:
+              </p>
+                <table border="0">
+                  <tr> 
+                    <td><strong>Product:</strong></td>
+                    <td>HttpClient</td>
+                  </tr> 
+                  <tr> 
+                    <td><strong>Component:</strong></td>
+                    <td>Commons HttpClient</td>
+                  </tr> 
+                </table>
+                <p>Use the following URL for convenience:
+                <a href="http://issues.apache.org/bugzilla/enter_bug.cgi?product=HttpClient">
+                  Jakarta HttpClient new issue report</a>.
+               </p>
+               <p>
+                Currently HttpClient project is debating whether we should continue using Bugzilla
+                as an issue tracking system or migrate to JIRA. 
+                <a href="http://www.atlassian.com/software/jira/">JIRA</a> is a newer, more flexible 
+                issue tracking system. However, <a href="http://www.atlassian.com/software/jira/">
+                JIRA</a> is not open-source software. If you have a strong opinion on this matter, 
+                please let us know.
+            </p>
+        </section>
         <section name="11 October 2004 - HttpClient 2.0.2 released">
             <p>
                 We are pleased to announce the latest stable release of HttpClient, 
