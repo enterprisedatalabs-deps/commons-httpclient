@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ChunkEncodedPost.java,v 1.2 2003/01/23 22:47:42 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2003/01/23 22:47:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ChunkEncodedPost.java,v 1.3 2003/02/02 00:04:15 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/02/02 00:04:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,32 +59,31 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
+import java.io.File;
+import java.io.FileInputStream;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.methods.PostMethod;
 
 /**
- * Example how to use unbuffered POST request.
+ * Example how to use unbuffered chunk-encoded POST request.
  *
  * @author Oleg Kalnichevski
  */
 public class ChunkEncodedPost {
 
   public static void main(String[] args) throws Exception {
-    String body = "Hi there!!!";
-    if (args.length > 0)  {
-      body = args[0];
+    if (args.length != 1)  {
+        System.out.println("Usage: ChunkEncodedPost <file>");
+        System.out.println("<file> - full path to a file to be posted");
+        System.exit(1);
     }
-
     HttpClient client = new HttpClient();
 
     PostMethod httppost = new PostMethod("http://localhost:8080/httpclienttest/body");
-
     httppost.setUseDisk(false);
-    // Normally you would use setRequestBody(InputStream) here
-    // if you have unbuffered data
-    httppost.setRequestBody(body);
+
+    httppost.setRequestBody(new FileInputStream(new File(args[0])));
     httppost.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);
 
     client.executeMethod(httppost);
