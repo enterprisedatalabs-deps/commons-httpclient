@@ -1,4 +1,8 @@
 Changes since Release 2.0.2
+
+ * 33988 - All classes overriding Object#hashCode & Object#equals methods have been reviewed 
+           regarding their hashCode/equals contract compliance
+
  * 33947 - Exception in HttpConnection because of unchecked buffer size
 
 Release 2.0.2
