@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/13 16:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.1.2.2 2001/08/14 22:39:21 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/14 22:39:21 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebapp.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
+ * @version $Id: TestWebapp.java,v 1.1.2.2 2001/08/14 22:39:21 rwaldhoff Exp $
  */
 public class TestWebapp extends TestCase {
 
@@ -45,6 +45,7 @@ public class TestWebapp extends TestCase {
         suite.addTest(TestWebappMethods.suite());
         suite.addTest(TestWebappParameters.suite());
         suite.addTest(TestWebappHeaders.suite());
+        suite.addTest(TestWebappRedirect.suite());
         return suite;
     }
 

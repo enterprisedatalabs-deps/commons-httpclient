@@ -20,6 +20,11 @@
         <servlet-class>org.apache.commons.httpclient.RequestBodyServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>redirect</servlet-name>
+        <servlet-class>org.apache.commons.httpclient.RedirectServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>params</servlet-name>
         <url-pattern>/params</url-pattern>
@@ -33,5 +38,10 @@
     <servlet-mapping>
         <servlet-name>body</servlet-name>
         <url-pattern>/body</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>redirect</servlet-name>
+        <url-pattern>/redirect</url-pattern>
     </servlet-mapping>
 </web-app>

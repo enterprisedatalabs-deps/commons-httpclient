@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.13 2001/08/14 20:22:29 rwaldhoff Exp $
- * $Revision: 1.10.2.13 $
- * $Date: 2001/08/14 20:22:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.14 2001/08/14 22:39:21 rwaldhoff Exp $
+ * $Revision: 1.10.2.14 $
+ * $Date: 2001/08/14 22:39:21 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -67,7 +67,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.13 2001/08/14 20:22:29 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.14 2001/08/14 22:39:21 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -375,7 +375,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         for(;;) {
             // for now, just track path and qstring
-            visited.add(getPath() + queryString);
+            visited.add(getPath() + (null == getQueryString() ? "" : getQueryString()));
 
             log.debug("HttpMethodBase.execute(): looping.");
 
@@ -517,7 +517,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                         String qs = url.getQuery();
 
                         // if we haven't already, let's try it again with the new path
-                        if(visited.contains(absolutePath + queryString)) {
+                        if(visited.contains(absolutePath + (null == qs ? "" : qs))) {
                             throw new HttpException("Redirect going into a loop, visited \"" + absolutePath + "\" already.");
                         } else {
                             if(log.isDebugEnabled()) {
