@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.1 2001/08/07 17:42:21 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2001/08/07 17:42:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.2 2001/08/08 15:29:05 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/08/08 15:29:05 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -18,7 +18,7 @@ import junit.framework.*;
  * Unit tests for {@link Authenticator}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestAuthenticator.java,v 1.1 2001/08/07 17:42:21 rwaldhoff Exp $
+ * @version $Id: TestAuthenticator.java,v 1.2 2001/08/08 15:29:05 rwaldhoff Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -41,16 +41,76 @@ public class TestAuthenticator extends TestCase {
 
     // ----------------------------------------------------------- Test Methods
 
-    public void testChallengeResponseWithNullCreds() {
+    public void testBasicAuthenticationWithNoCreds() {
         State state = new State();
+        state.setAuthenticateToken("Basic realm1");
         try {
-            Authenticator.challengeResponse(state,null);
-            fail("Should have thrown an HttpException");
+            Authenticator.challengeResponse(state);
+            fail("Should have thrown HttpException");
         } catch(HttpException e) {
-        } catch(Throwable t) {
-            fail("Should have thrown an HttpException, found " + t + " instead.");
+            // expected
         }
     }
 
+    public void testBasicAuthenticationWithNoRealm() {
+        State state = new State();
+        state.setAuthenticateToken("Basic");
+        try {
+            Authenticator.challengeResponse(state);
+            fail("Should have thrown HttpException");
+        } catch(HttpException e) {
+            // expected
+        }
+    }
+
+    public void testBasicAuthenticationWithNoChallenge() throws Exception {
+        State state = new State();
+        assert(null == Authenticator.challengeResponse(state));
+    }
+
+    public void testBasicAuthenticationWithNullState() throws Exception {
+        try {
+            Authenticator.challengeResponse(null);
+            fail("Should have thrown NullPointerException");
+        } catch(NullPointerException e) {
+            // expected
+        }
+    }
+
+    public void testBasicAuthenticationWithDefaultCreds() throws Exception {
+        State state = new State();
+        state.setAuthenticateToken("Basic realm1");
+        state.setDefaultCredentials(new Credentials("username","password"));
+        String response = Authenticator.challengeResponse(state);
+        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        assertEquals(expected,response);
+    }
+
+    public void testBasicAuthentication() throws Exception {
+        State state = new State();
+        state.setAuthenticateToken("Basic realm1");
+        state.setCredentials("realm1",new Credentials("username","password"));
+        String response = Authenticator.challengeResponse(state);
+        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        assertEquals(expected,response);
+    }
+
+    public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
+        State state = new State();
+        state.setCredentials("realm1",new Credentials("username","password"));
+        state.setCredentials("realm2",new Credentials("uname2","password2"));
+        {
+            state.setAuthenticateToken("Basic realm1");
+            String response = Authenticator.challengeResponse(state);
+            String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+            assertEquals(expected,response);
+        }
+        {
+            state.setAuthenticateToken("Basic realm2");
+            String response = Authenticator.challengeResponse(state);
+            String expected = "Basic " + new String(Base64.encode("uname2:password2".getBytes()));
+            assertEquals(expected,response);
+        }
+    }
 
 }

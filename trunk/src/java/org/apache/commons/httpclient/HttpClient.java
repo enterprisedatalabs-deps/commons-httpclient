@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.24 2001/08/02 23:00:58 rwaldhoff Exp $
- * $Revision: 1.24 $
- * $Date: 2001/08/02 23:00:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.25 2001/08/08 15:29:05 rwaldhoff Exp $
+ * $Revision: 1.25 $
+ * $Date: 2001/08/08 15:29:05 $
  *
  * ====================================================================
  *
@@ -107,7 +107,10 @@ public class HttpClient {
      *             instead
      */
     public HttpClient(String user, String password) {
-        setCredentials(new Credentials(user, password));
+        if(null == state) {
+            state = new State();
+        }
+        state.setDefaultCredentials(new Credentials(user, password));
     }
 
 
@@ -135,12 +138,10 @@ public class HttpClient {
      */
     public HttpClient(URL url, String user, String password) {
         this(url);
-        /*
-         * when this constructor is finally removed,
-         * the endSession method should be altered
-         * to null out the credentials
-         */
-        setCredentials(new Credentials(user, password));
+        if(null == state) {
+            state = new State();
+        }
+        state.setDefaultCredentials(new Credentials(user, password));
     }
 
 
@@ -245,22 +246,45 @@ public class HttpClient {
 
     /**
      * Set the credentials to use.
+     * @deprecated
      */
     public void setCredentials(Credentials credentials) {
-        this.credentials = credentials;
+        if(null == state) {
+            state = new State();
+        }
+        state.setDefaultCredentials(credentials);
     }
 
+    public void setCredentials(String realm, Credentials credentials) {
+        if(null == state) {
+            state = new State();
+        }
+        state.setCredentials(realm,credentials);
+    }
 
     /**
      * Get the credentials used.
+     * @deprecated
      */
     public Credentials getCredentials() {
-        return credentials;
+        if(null == state) {
+            return null;
+        } else {
+            return state.getDefaultCredentials();
+        }
     }
 
+    public Credentials getCredentials(String realm) {
+        if(null == state) {
+            return null;
+        } else {
+            return state.getCredentials(realm);
+        }
+    }
 
     /**
      * Set debug level.
+     * @deprecated
      */
     public void setDebug(int debug) {
         this.debug = debug;
@@ -309,19 +333,47 @@ public class HttpClient {
 
     /**
      * Get the username.
+     * @deprecated
      */
     public String getUserName() {
-        return (credentials != null) ? credentials.getUserName() : null;
+        if(null == state) {
+            return null;
+        } else {
+            Credentials creds = state.getDefaultCredentials();
+            return null == creds ? null : creds.getUserName();
+        }
     }
 
+    public String getUserName(String realm) {
+        if(null == state) {
+            return null;
+        } else {
+            Credentials creds = state.getCredentials(realm);
+            return null == creds ? null : creds.getUserName();
+        }
+    }
 
     /**
      * Get the password.
+     * @deprecated
      */
     public String getPassword() {
-        return (credentials != null) ? credentials.getPassword() : null;
+        if(null == state) {
+            return null;
+        } else {
+            Credentials creds = state.getDefaultCredentials();
+            return null == creds ? null : creds.getPassword();
+        }
     }
 
+    public String getPassword(String realm) {
+        if(null == state) {
+            return null;
+        } else {
+            Credentials creds = state.getCredentials(realm);
+            return null == creds ? null : creds.getPassword();
+        }
+    }
 
     /**
      * Set stream interceptor.
@@ -855,8 +907,7 @@ public class HttpClient {
 
         if (state.getAuthenticateToken() != null) {
 
-            String challengeResponse = Authenticator.challengeResponse
-                (state, credentials);
+            String challengeResponse = Authenticator.challengeResponse(state);
             if (challengeResponse != null) {
                 String authorizationHeader = "Authorization: " +  challengeResponse + "\r\n";
                 wireLog.info(">> \"" + authorizationHeader + "\"");

@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.2 2001/07/22 19:28:33 remm Exp $
- * $Revision: 1.2 $
- * $Date: 2001/07/22 19:28:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3 2001/08/08 15:29:05 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/08/08 15:29:05 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +15,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +23,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,38 +59,40 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
+ */
 
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.util.Hashtable;
+import java.util.HashMap;
 import java.util.Vector;
 import java.util.Enumeration;
 
 /**
  * Session state.
- * 
+ *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  */
 public class State {
-    
-    
+
+
     // ----------------------------------------------------- Instance Variables
-    
-    
+
+    protected HashMap credMap = new HashMap();
+    protected Credentials defaultCred = null;
+
     /**
      * Authenticate token.
      */
     protected String authenticateToken = null;
-    
-    
+
+
      /**
       * Cookies.
       */
     protected Vector cookies = new Vector();
-    
-    
+
+
     /**
      * URL encoding switch.
      */
@@ -101,8 +103,8 @@ public class State {
      * URL encoding charset.
      */
     protected String URLEncodingCharset = "UTF8";
-    
-    
+
+
     /**
      * URL decoding charset.
      */
@@ -110,22 +112,22 @@ public class State {
 
 
     // ------------------------------------------------------------- Properties
-    
-    
+
+
     /**
      * Add a cookie
      */
     public void addCookie(Cookie cookie) {
-        
+
         if (cookie != null) {
-            
+
             boolean found = false;
-            
+
             // let's remove the cookie if it's already saved
-            for (Enumeration e = cookies.elements(); 
+            for (Enumeration e = cookies.elements();
                  !found && e.hasMoreElements(); ) {
                 Cookie tmp = (Cookie) e.nextElement();
-                if (cookie.getDomain().equals(tmp.getDomain()) && 
+                if (cookie.getDomain().equals(tmp.getDomain()) &&
                     cookie.getName().equals(tmp.getName())) {
                     found = true;
                     cookies.removeElement(tmp);
@@ -133,10 +135,10 @@ public class State {
             }
             cookies.addElement(cookie);
         }
-        
+
     }
-    
-    
+
+
     /**
      * Add a number of cookies
      */
@@ -147,34 +149,34 @@ public class State {
             }
         }
     }
-    
-    
+
+
     // FIXME: this breaks encapsulation on the cookie vector
     public Vector getCookies() {
         return cookies;
     }
-    
-    
+
+
     /**
      * Authenticate token setter.
-     * 
+     *
      * @param authenticateToken Authenticate token
      */
     public void setAuthenticateToken(String authenticateToken) {
         this.authenticateToken = authenticateToken;
     }
-    
-    
+
+
     /**
      * Authenticate token accessor.
-     * 
+     *
      * @return String authenticate token
      */
     public String getAuthenticateToken() {
         return authenticateToken;
     }
-    
-    
+
+
     /**
      * Set the URL encoding flag.
      */
@@ -198,10 +200,45 @@ public class State {
         this.URLDecodingCharset = URLDecodingCharset;
     }
 
+    /**
+     * Set the {@link Credentials} for the given authentication realm.
+     */
+    public void setCredentials(String realm, Credentials credentials) {
+        credMap.put(realm,credentials);
+    }
+
+
+    /**
+     * Get the {@link Credentials} for the given authentication realm.
+     */
+    public Credentials getCredentials(String realm) {
+        return (Credentials)(credMap.get(realm));
+    }
+
+    /**
+     * Set the default {@link Credentials}, used when no
+     * other realm is specified, or when no credential is
+     * found to match the given realm.
+     *
+     * @deprecated Use
+     * {@link #setCredentials(java.lang.String,org.apache.commons.httpclient.Credentials)}
+     * instead.
+     */
+    public void setDefaultCredentials(Credentials credentials) {
+        defaultCred = credentials;
+    }
+
+
+    /**
+     * Get the defualt {@link Credentials}.
+     */
+    public Credentials getDefaultCredentials() {
+        return defaultCred;
+    }
 
     // --------------------------------------------------------- Public Methods
-    
-    
+
+
     /**
      * URL encode.
      */

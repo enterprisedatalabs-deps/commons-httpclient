@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.2 2001/05/11 21:42:50 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/11 21:42:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.3 2001/08/08 15:29:05 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/08/08 15:29:05 $
  *
  * ====================================================================
  *
@@ -63,12 +63,17 @@
 
 package org.apache.commons.httpclient;
 
+import java.util.StringTokenizer;
+import java.util.NoSuchElementException;
+import org.apache.commons.httpclient.log.*;
+
 /**
  * Authenticate helper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  */
 public class Authenticator {
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
 
 
     // ----------------------------------------------------- Instance Variables
@@ -89,17 +94,20 @@ public class Authenticator {
      * @param state State
      * @param credentials Credentials to use to answser the challenge
      * @return String response to the challenge
+     * @deprecated
      */
     public static String challengeResponse(State state,
                                            Credentials credentials)
         throws HttpException {
+        log.debug("Authenticator.challengeResponse(State,Credentials)");
 
         if (credentials == null)
             throw new HttpException(HttpException.NO_CREDENTIALS_GIVEN);
 
         String challenge = state.getAuthenticateToken();
-        if (challenge == null)
+        if (challenge == null) {
             return null;
+        }
 
         int space = challenge.indexOf(' ');
         if (space < 0)
@@ -107,42 +115,74 @@ public class Authenticator {
 
         String challengeName = challenge.substring(0, space);
 
-        if (challengeName.equalsIgnoreCase("basic")) {
+        if ("basic".equalsIgnoreCase(challengeName)) {
             return basic(state, credentials);
-        } else if (challengeName.equalsIgnoreCase("digest")) {
-            return digest(state, credentials);
+        } else if ("digest".equalsIgnoreCase(challengeName)) {
+            throw new UnsupportedOperationException("Digest authentication is not supported.");
         } else {
-
+            throw new UnsupportedOperationException("Authentication type \"" + challengeName + "\" is not recognized.");
         }
-        return null;
-
     }
 
+
+    public static String challengeResponse(State state) throws HttpException {
+        log.debug("Authenticator.challengeResponse(State)");
+        String challenge = state.getAuthenticateToken();
+        if (challenge == null) {
+            return null;
+        }
+
+        StringTokenizer toker = new StringTokenizer(challenge);
+        String challengeName = null;
+        try {
+            challengeName = toker.nextToken();
+        } catch(NoSuchElementException e) {
+            return null;
+        }
+
+        if ("basic".equalsIgnoreCase(challengeName)) {
+            String realm = null;
+            try {
+                realm = toker.nextToken();
+            } catch(NoSuchElementException e) {
+                throw new HttpException("Expected realm name in basic authentication challenge.");
+            }
+            return basic(realm,state);
+        } else if ("digest".equalsIgnoreCase(challengeName)) {
+            throw new UnsupportedOperationException("Digest authentication is not supported.");
+        } else {
+            throw new UnsupportedOperationException("Authentication type \"" + challengeName + "\" is not recognized.");
+        }
+    }
 
     /**
      * Generate a basic response.
      *
      * @param credentials Credentials to use to answser the challenge
+     * @deprecated
      */
     public static String basic(State state, Credentials credentials) {
-
+        log.debug("Authenticator.basic(State,Credentials)");
         String authString = credentials.getUserName() + ":"
             + credentials.getPassword();
         return "Basic " + new String(base64.encode(authString.getBytes()));
 
     }
 
-
-    /**
-     * Generate a basic response.
-     *
-     * @param credentials Credentials to use to answser the challenge
-     */
-    public static String digest(State state, Credentials credentials) {
-
-        return null;
-
+    public static String basic(String realm, State state) throws HttpException {
+        log.debug("Authenticator.basic(String,State)");
+        Credentials cred = state.getCredentials(realm);
+        if(null == cred) {
+            if(log.isInfoEnabled()) {
+                log.info("No credentials found for realm \"" + realm + "\", attempting to use default credentials.");
+            }
+            cred = state.getDefaultCredentials();
+            if(null == cred) {
+                throw new HttpException(HttpException.NO_CREDENTIALS_GIVEN);
+            }
+        }
+        String authString = cred.getUserName() + ":" + cred.getPassword();
+        return "Basic " + new String(base64.encode(authString.getBytes()));
     }
-
 
 }
