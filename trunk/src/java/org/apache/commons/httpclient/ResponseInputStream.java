@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.3 2001/05/01 16:17:33 morgand Exp $
- * $Revision: 1.3 $
- * $Date: 2001/05/01 16:17:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.4 2001/06/20 03:15:47 remm Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/06/20 03:15:47 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.3 $ $Date: 2001/05/01 16:17:33 $
+ * @version $Revision: 1.4 $ $Date: 2001/06/20 03:15:47 $
  */
 
 public class ResponseInputStream
@@ -209,6 +209,14 @@ public class ResponseInputStream
         if (closed)
             throw new IOException("Stream is already closed");
 */
+
+        int available = stream.available();
+        // Don't do anything if no bytes are available
+        if (available <= 0) {
+            closed = true;
+            return;
+        }
+
         if (!closed) {
 
             if (chunk) {
@@ -327,9 +335,10 @@ public class ResponseInputStream
                 length = Integer.parseInt(numberValue.trim(), 16);
             } catch (NumberFormatException e) {
                 // Critical error, unable to parse the chunk length
-                length = 0;
+                length = -1;
                 chunk = false;
-                close();
+                endChunk = true;
+                closed = true;
                 return false;
             }
             
