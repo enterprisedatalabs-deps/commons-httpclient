@@ -25,6 +25,11 @@
         <servlet-class>org.apache.commons.httpclient.RedirectServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>basicauth</servlet-name>
+        <servlet-class>org.apache.commons.httpclient.BasicAuthServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>params</servlet-name>
         <url-pattern>/params</url-pattern>
@@ -44,4 +49,10 @@
         <servlet-name>redirect</servlet-name>
         <url-pattern>/redirect</url-pattern>
     </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>basicauth</servlet-name>
+        <url-pattern>/auth/basic</url-pattern>
+    </servlet-mapping>
+
 </web-app>

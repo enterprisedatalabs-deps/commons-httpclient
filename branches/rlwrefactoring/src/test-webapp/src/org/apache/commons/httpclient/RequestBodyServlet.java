@@ -7,13 +7,8 @@ import java.util.*;
 
 public class RequestBodyServlet extends HttpServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        response.setContentType("text/html");
         PrintWriter out = response.getWriter();
-        if("100-continue".equalsIgnoreCase(request.getHeader("Expect"))) {
-            out.println("HTTP/1.1 200 OK");
-            out.println("");
-            out.flush();
-        }
-        // response.setContentType("text/html");
         StringBuffer buf = null;
         if(request.getContentLength() > 0) {
             buf = new StringBuffer();
