@@ -64,14 +64,12 @@
 import org.apache.commons.httpclient.*;
 import org.apache.commons.httpclient.methods.*;
 import java.io.*;
+import java.lang.reflect.InvocationTargetException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
-
-import javax.swing.text.BadLocationException;
-import javax.swing.text.StyledDocument;
 import javax.swing.text.html.*;
 
 /**
@@ -94,170 +92,175 @@ public class ClientApp
 		f.setVisible(true);
 	}
 
-	public static class HttpClientMainFrame
-		extends javax.swing.JFrame
+	public static class HttpClientMainFrame extends javax.swing.JFrame
 	{
 		private HttpClientPanel m_panel;
-		
+
 		public HttpClientMainFrame()
 		{
 			m_panel = new HttpClientPanel();
 			this.getContentPane().add(m_panel);
 		}
 	}
-	
-	public static class HttpClientPanel
-		extends JPanel
+
+	public static class HttpClientPanel extends JPanel
 	{
 		private static final String strTenSpaces = "          ";
-		private static final String strFortySpaces = strTenSpaces
-			+ strTenSpaces
-			+ strTenSpaces
-			+ strTenSpaces;
-		private static final String strEightySpaces = strFortySpaces
-			+ strFortySpaces;
-			
+		private static final String strFortySpaces =
+			strTenSpaces + strTenSpaces + strTenSpaces + strTenSpaces;
+		private static final String strEightySpaces =
+			strFortySpaces + strFortySpaces;
+
 		public HttpClientPanel()
 		{
 			final JPanel panInput = new JPanel();
 			panInput.setLayout(new FlowLayout());
-			
+
 			final JPanel panDisplay = new JPanel();
 			panDisplay.setLayout(new BorderLayout());
 
-			String[] aURLs = 
-					{
-						"http://www.apache.org/",
-						"http://www.google.com/",
-						"http://www.opensource.org/",
-						"http://www.yahoo.com/"
-					};
-					
+			String[] aURLs =
+				{
+					"http://www.apache.org/",
+					"http://www.google.com/",
+					"http://www.opensource.org/",
+					"http://www.anybrowser.org/" };
+
 			final JComboBox cmbURL = new JComboBox(aURLs);
 			cmbURL.setToolTipText("Enter a URL");
 			cmbURL.setPrototypeDisplayValue(strEightySpaces);
 			cmbURL.setEditable(true);
 			cmbURL.setSelectedIndex(0);
-			
+
 			final JTextArea taTextResponse = new JTextArea();
 			taTextResponse.setEditable(false);
 			taTextResponse.setCaretPosition(0);
-			
+
 			final JLabel lblURL = new JLabel("URL:");
-			
+
 			final JButton btnGET = new JButton("GET");
 
 			cmbURL.addActionListener(new ActionListener()
+			{
+				public void actionPerformed(ActionEvent ae)
 				{
-					public void actionPerformed(ActionEvent ae)
-					{
-						btnGET.doClick();
-					}
-				});
-				
+					btnGET.doClick();
+				}
+			});
+
 			btnGET.addActionListener(new ActionListener()
+			{
+				public void actionPerformed(ActionEvent ae)
 				{
-					public void actionPerformed(ActionEvent ae)
+					final String strRawURL = (String) cmbURL.getSelectedItem();
+					if (strRawURL.length() > 0)
 					{
-						String strRawURL = (String) cmbURL.getSelectedItem();
-						if (strRawURL.length() > 0)
+						final URL u;
+						try
 						{
-							URL u = null;
-							try
+							u = new URL(strRawURL.trim());
+							Thread t = new Thread()
 							{
-								u = new URL(strRawURL.trim());
-								HttpClient client = new HttpClient();
-								GetMethod get = new GetMethod();
-								client.startSession(u);
-								client.setTimeout(30000 /* milliseconds */);
-								int iResultCode;
-								try
+								public void run()
 								{
-									iResultCode = client.executeMethod(get);
-									System.out.println(iResultCode);
-									String strResponseBody = get.getResponseBodyAsString();
-									if (strResponseBody != null)
+									HttpClient client = new HttpClient();
+									GetMethod get = new GetMethod();
+									client.startSession(u);
+									client.setTimeout(30000 /* milliseconds */
+									);
+									int iResultCode;
+									try
 									{
-										panDisplay.removeAll();
-
-										taTextResponse.setText(strResponseBody);
-										taTextResponse.setCaretPosition(0);
-										taTextResponse.requestFocus();
-										
-										/* 
-										final HTMLPanel panHTML = new HTMLPanel(
-											"<html><body><h1>Testing</h1><ul><li>1</li><li>2</li></ul></body></html>");
-											*/
-
-										JEditorPane htmlPane = new JEditorPane(u.toExternalForm());
-										htmlPane.setEditable(false);
-										
-										final JSplitPane splitResponsePane = new JSplitPane(
-												JSplitPane.HORIZONTAL_SPLIT,
-												new JScrollPane(taTextResponse),
-												new JScrollPane(htmlPane));
-										splitResponsePane.setOneTouchExpandable(true);
-										panDisplay.add(
-													splitResponsePane, 
-													BorderLayout.CENTER);
-													
-										splitResponsePane.setDividerLocation(panDisplay.getWidth() / 2);
-										
-													
-										panDisplay.validate();
+										iResultCode = client.executeMethod(get);
+										System.out.println(iResultCode);
+										final String strResponseBody =
+											get.getResponseBodyAsString();
+										if (strResponseBody != null)
+										{
+											Runnable r = new Runnable()
+											{
+												public void run()
+												{
+													panDisplay.removeAll();
+		
+													taTextResponse.setText(
+														strResponseBody);
+													taTextResponse.setCaretPosition(0);
+													taTextResponse.requestFocus();
+		
+													try
+													{
+														JEditorPane htmlPane =
+															new JEditorPane(
+																u.toExternalForm());
+														htmlPane.setEditable(false);
+			
+														final JSplitPane splitResponsePane =
+															new JSplitPane(
+																JSplitPane.HORIZONTAL_SPLIT,
+																new JScrollPane(taTextResponse),
+																new JScrollPane(htmlPane));
+														splitResponsePane
+															.setOneTouchExpandable(
+															false);
+														panDisplay.add(
+															splitResponsePane,
+															BorderLayout.CENTER);
+			
+														splitResponsePane
+															.setDividerLocation(
+															panDisplay.getWidth() / 2);
+			
+														panDisplay.validate();
+													}
+													catch (java.io.IOException ex)
+													{
+														ex.printStackTrace();
+													}
+												}
+											};
+											try
+											{
+												SwingUtilities.invokeAndWait(r);
+											}
+											catch (InvocationTargetException ex)
+											{
+												ex.printStackTrace();
+											}
+											catch (InterruptedException ex)
+											{
+												ex.printStackTrace();
+											}
+										}
+									}
+									catch (HttpException ex)
+									{
+										ex.printStackTrace();
+									}
+									catch (IOException ex)
+									{
+										ex.printStackTrace();
 									}
 								}
-								catch (HttpException ex)
-								{
-									ex.printStackTrace();
-								}
-								catch (IOException ex)
-								{
-									ex.printStackTrace();
-								}
-							}
-							catch (MalformedURLException ignored)
-							{
-								// ignore
-							}
+							};
+							t.start();
+						}
+						catch (MalformedURLException ignored)
+						{
+							// ignore
 						}
 					}
-				});
-				
+				}
+			});
+
 			panInput.add(lblURL);
 			panInput.add(cmbURL);
 			panInput.add(btnGET);
-			
+
 			this.setLayout(new BorderLayout());
-			
+
 			this.add(panInput, BorderLayout.NORTH);
 			this.add(panDisplay, BorderLayout.CENTER);
-		}
-	}
-	
-	/**
-	 *  
-	 * 
-	 * 
-	 * 
-	 * 
-	 * 
-	 */
-	public static class HTMLPanel extends JPanel
-	{
-		private JTextPane m_textPane;
-		
-		public HTMLPanel(String strHtml)
-		{
-			this.setLayout(new BorderLayout());
-			
-			m_textPane = new JTextPane();
-			m_textPane.setEditable(false);
-			HTMLEditorKit kit = new HTMLEditorKit();
-			m_textPane.setEditorKit(kit);
-			m_textPane.setEditable(false);
-			m_textPane.setText(strHtml);
-			this.add(m_textPane, BorderLayout.CENTER);
 		}
 	}
 }
