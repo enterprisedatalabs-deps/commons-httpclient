@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.53 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.53 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.54 2002/08/09 04:44:16 sullis Exp $
+ * $Revision: 1.54 $
+ * $Date: 2002/08/09 04:44:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.53 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.54 $ $Date: 2002/08/09 04:44:16 $
  */
 
 public class HttpClient {
@@ -114,7 +114,7 @@ public class HttpClient {
 
     private SSLSocketFactory sslSocketFactory = null;
 
-    private int timeout = 0;
+    private int timeoutInMilliseconds = 0;
 
     // ------------------------------------------------------------- Properties
 
@@ -152,10 +152,14 @@ public class HttpClient {
 
     /**
      * Sets the SO_TIMEOUT which is the timeout for waiting for data.
-     * @param timeout Timeout in milliseconds
+     * 
+     * A timeout value of zero is interpreted as an infinite timeout.
+     * 
+     * @param newTimeoutInMilliseconds Timeout in milliseconds
+     * 
      */
-    public void setTimeout(int timeout) {
-        this.timeout = timeout;
+    public void setTimeout(int newTimeoutInMilliseconds) {
+        this.timeoutInMilliseconds = newTimeoutInMilliseconds;
     }
 
     // --------------------------------------------------------- Public Methods
@@ -346,7 +350,7 @@ public class HttpClient {
 
         if (!connection.isOpen()) {
             connection.setSSLSocketFactory(sslSocketFactory);
-            connection.setSoTimeout(timeout);
+            connection.setSoTimeout(timeoutInMilliseconds);
             connection.open();
             if (connection.isProxied() && connection.isSecure()) {
                 method = new ConnectMethod(method);
