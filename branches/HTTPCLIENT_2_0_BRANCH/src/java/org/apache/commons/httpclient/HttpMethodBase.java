@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.24 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.159.2.24 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.25 2004/02/26 20:26:45 olegk Exp $
+ * $Revision: 1.159.2.25 $
+ * $Date: 2004/02/26 20:26:45 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.24 $ $Date: 2004/02/22 18:21:13 $
+ * @version $Revision: 1.159.2.25 $ $Date: 2004/02/26 20:26:45 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -652,7 +652,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (headers.length > 1) {
             LOG.warn("Multiple content-length headers detected");
         }
-        for (int i = headers.length - 1; i >= 0; i++) {
+        for (int i = headers.length - 1; i >= 0; i--) {
             Header header = headers[i];
             try {
                 return Integer.parseInt(header.getValue());
