@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.22 2002/12/16 17:07:12 jsdever Exp $
+        $Id: build.xml,v 1.23 2002/12/16 19:25:55 rwaldhoff Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -283,6 +283,7 @@
       <java classname="${test.runner}" fork="yes" failonerror="${test.failonerror}">
         <jvmarg value="-Djava.protocol.handler.pkgs=${java.protocol.handler.pkgs}"/>
         <jvmarg value="-Dorg.apache.commons.logging.Log=${httpclient.test.log}"/>
+        <jvmarg value="-Dhttpclient.test.webappContext=${httpclient.test.webappContext}" />
         <arg value="${test.entry}"/>
         <classpath refid="test.classpath"/>
       </java>

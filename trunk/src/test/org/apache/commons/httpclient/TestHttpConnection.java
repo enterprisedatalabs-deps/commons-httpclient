@@ -108,6 +108,8 @@ public class TestHttpConnection extends TestLocalHostBase {
     public void testConnTimeout() {
         HttpConnection conn = new HttpConnection(host,port);
         // 1 ms is short enough to make this fail
+        // (not always. we should probably add some sort of delayServlet 
+        // the test webapp to force this to fail - rlw)
         conn.setConnectionTimeout(1);
         try {
             conn.open();

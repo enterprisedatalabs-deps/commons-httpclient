@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/12/16 05:16:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.6 2002/12/16 19:25:55 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/12/16 19:25:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,8 +63,12 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
  * Simple tests of {@link GetMethod} hitting
@@ -81,7 +85,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.localHost" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.6 2002/12/16 19:25:55 rwaldhoff Exp $
  */
 public class TestGetMethodLocal extends TestCase {
 
@@ -105,13 +109,14 @@ public class TestGetMethodLocal extends TestCase {
     }
 
     public static String getTestContext() {
-        return System.getProperty("httpclient.test.webappContext");
+        return System.getProperty(CONTEXT_PROPERTY);
     }
     // -------------------------------------------------------------- Constants
 
     private static final String host = getTestHost();
     private static final String webAppContext = getTestContext();
     private static final int port = getTestPort();
+    private static final String CONTEXT_PROPERTY = "httpclient.test.webappContext";
 
     // ------------------------------------------------------------ Constructor
 
@@ -131,6 +136,11 @@ public class TestGetMethodLocal extends TestCase {
 
     // ------------------------------------------------------------------ Tests
 
+    public void testWebappContextPropertySet() {
+        assertNotNull(
+            "The property \"" + CONTEXT_PROPERTY + "\" should be set",
+            getTestContext());
+    }
 
     public void testGetSlashWithoutDisk() {
         HttpClient client = new HttpClient();
