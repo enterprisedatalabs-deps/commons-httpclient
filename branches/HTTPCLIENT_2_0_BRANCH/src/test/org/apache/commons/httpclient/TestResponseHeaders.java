@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.8 2003/06/20 13:33:09 adrian Exp $
- * $Revision: 1.8 $
- * $Date: 2003/06/20 13:33:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.8.2.1 2003/11/03 22:40:29 olegk Exp $
+ * $Revision: 1.8.2.1 $
+ * $Date: 2003/11/03 22:40:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import junit.framework.TestSuite;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.8 2003/06/20 13:33:09 adrian Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.8.2.1 2003/11/03 22:40:29 olegk Exp $
  */
 public class TestResponseHeaders extends TestCase {
 
@@ -95,18 +95,6 @@ public class TestResponseHeaders extends TestCase {
     }
 
 
-
-    /**
-     * Simple extension of HttpMethodBase.
-     */
-    private class SimpleHttpMethod extends HttpMethodBase {
-        public SimpleHttpMethod() {
-            super("");
-        }
-        public String getName() {
-            return "simple";
-        }
-    }
 
     // ----------------------------------------------------------- Test Methods
     public void testHeaders() throws Exception {
@@ -310,4 +298,32 @@ public class TestResponseHeaders extends TestCase {
         assertEquals("UserLand Frontier/7.0-WinNT", method.getResponseHeader("Server").getValue());
         assertTrue(method.getResponseHeader("Content-Type").toString().indexOf("boundary") != -1);
     }
+
+
+	public void testForceCloseConnection() throws Exception {
+		String body = "stuff";
+		String headers =
+				"HTTP/1.1 200 OK\r\n" +
+				"Content-Type: garbage\r\n";
+		HttpState state = new HttpState();
+		SimpleHttpMethod method = new SimpleHttpMethod();
+		SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
+		method.execute(state, conn);
+		assertTrue("Connection should be closed", method.shouldCloseConnection(conn));
+		assertTrue("Connection should be force-closed", method.isConnectionCloseForced());
+	}
+    
+	public void testForceCloseConnection2() throws Exception {
+		String body = "stuff";
+		String headers =
+				"HTTP/1.1 200 OK\r\n" +
+				"Content-Type: garbage\r\n" +
+				"Connection: close\r\n";
+		HttpState state = new HttpState();
+		SimpleHttpMethod method = new SimpleHttpMethod();
+		SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
+		method.execute(state, conn);
+		assertTrue("Connection should be closed", method.shouldCloseConnection(conn));
+		assertFalse("Connection should NOT be closed", method.isConnectionCloseForced());
+	}
 }
