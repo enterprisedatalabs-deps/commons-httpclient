@@ -2,6 +2,19 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 29874 - Deprecated old HTTP method retry handler based on HttpRecoverableException
+           and replaced it with a new one that acts upon plain IOExceptions
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * 29883 - Fixed handling of multi-byte characters in the StringRequestEntity class
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * 29383 - Added method to delete closed connections from the connection pool
+           Contributed by Michael Becke <mbecke at apache.org>
+
+ * 29549 - Split wire log into header and body parts
+           Contributed by Michael Becke <mbecke at apache.org>
+
  * 29540 - Fixed credentials scope matching algorithm in HttpState#matchCredentials.
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
