@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.45 2002/02/17 11:47:52 dion Exp $
- * $Revision: 1.45 $
- * $Date: 2002/02/17 11:47:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.46 2002/05/01 07:40:20 rwaldhoff Exp $
+ * $Revision: 1.46 $
+ * $Date: 2002/05/01 07:40:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.45 $ $Date: 2002/02/17 11:47:52 $
+ * @version $Revision: 1.46 $ $Date: 2002/05/01 07:40:20 $
  */
 public class HttpClient {
 
@@ -255,7 +255,6 @@ public class HttpClient {
         startSession(url);
     }
 
-
     /**
      * Start an HTTP session with the server specified
      * by the given <i>host</i> and <i>port</i>
@@ -270,7 +269,27 @@ public class HttpClient {
      */
     public void startSession(String host, int port,
                              String proxyhost, int proxyport) {
-        connection = new HttpConnection(proxyhost,proxyport,host,port,false);
+        startSession(host,port,proxyhost,proxyport,false);
+    }
+
+
+    /**
+     * Start an HTTP session with the server specified
+     * by the given <i>host</i> and <i>port</i>
+     * via the given <i>proxyhost</i> and <i>proxyport</i>.
+     * @param host the host to connect to
+     * @param port the port to connect to
+     * @param proxyhost the proxy host to connect via
+     * @param proxyport the proxy port to connect via
+     * @param secure whether or not to connect using HTTPS
+     *
+     * @see #endSession()
+     *
+     */
+    public void startSession(String host, int port,
+                             String proxyhost, int proxyport,
+                             boolean secure) {
+        connection = new HttpConnection(proxyhost,proxyport,host,port,secure);
     }
 
     /**
