@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.5 2003/06/21 08:25:47 adrian Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.5.2.1 2003/08/14 09:08:50 adrian Exp $</revision>
   </properties>
 
   <body>
@@ -106,7 +106,10 @@
 		<p>NTLM authentication requires an instance of NTCredentials be
 		available for the <i>domain name</i> of the server or the default
 		credentials.  Note that since NTLM does not use the notion of realms
-		HttpClient uses the domain name of the server as the name of the realm.</p>
+		HttpClient uses the domain name of the server as the name of the realm.
+		Also note that the username provided to the NTCredentials should not
+		be prefixed with the domain - ie: "adrian" is correct whereas
+		"DOMAIN\adrian" is not correct.</p>
 
 		<p>There are some significant differences in the way that NTLM works
 		compared with basic and digest authentication.  These differences
@@ -151,8 +154,15 @@
       of basic authentication available in the       
       <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/">example directory</a> in CVS.
       </p>
-	</section>
-
+  </section>
+  
+  <section name="Troubleshooting">
+      <p>Some authentication schemes may use cryptographic algorithms. It is recommended to include the
+         <a href="http://java.sun.com/products/jce/" target="_blank">Java Cryptography Extension</a> in
+         your runtime environment prior to JDK 1.4.
+        
+      </p>
+  </section>
   </body>
 
 </document>
