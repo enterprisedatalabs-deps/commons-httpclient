@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.2 2001/10/04 17:49:14 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.3 2002/01/15 20:53:47 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/01/15 20:53:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,8 @@ public class RedirectServlet extends MultiMethodServlet {
         if(null == to) {
             to = "/";
         }
-        response.sendRedirect(to);
+        response.setStatus(HttpServletResponse.SC_MOVED_TEMPORARILY);
+        response.setHeader("Location",to);
     }
 }
 

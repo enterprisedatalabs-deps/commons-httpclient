@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.23 2002/01/15 20:32:15 rwaldhoff Exp $
- * $Revision: 1.23 $
- * $Date: 2002/01/15 20:32:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.24 2002/01/15 20:53:47 rwaldhoff Exp $
+ * $Revision: 1.24 $
+ * $Date: 2002/01/15 20:53:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.23 $ $Date: 2002/01/15 20:32:15 $
+ * @version $Revision: 1.24 $ $Date: 2002/01/15 20:53:47 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -503,7 +503,19 @@ public abstract class HttpMethodBase implements HttpMethod {
                     if(location != null) {
                         URL url = null;
                         try {
-                            url = new URL(location.getValue());
+                            if(location.getValue().startsWith("/")) {
+                                if(log.isDebugEnabled()) {
+                                    log.debug("Following relative Location header \"" + location + "\".");
+                                }
+                                String protocol = connection.isSecure() ? "https" : "http";
+                                int port = connection.getPort();
+                                if(-1 == port) {
+                                    port = connection.isSecure() ? 443 : 80;
+                                }
+                                url = new URL(protocol,connection.getHost(),port,location.getValue());                                
+                            } else {
+                                url = new URL(location.getValue());
+                            }                            
                         } catch(MalformedURLException e) {
                             log.error("Exception while parsing location header \"" + location + "\"",e);
                             throw new HttpException(e.toString());
