@@ -5,7 +5,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: news.xml,v 1.6 2002/10/03 02:07:54 jsdever Exp $</revision>
+      <revision>$Id: news.xml,v 1.7 2002/10/03 02:18:47 jsdever Exp $</revision>
    </properties>
 
    <body>
@@ -14,8 +14,8 @@
             specific to HttpClient, that a new mailing list was created
             to partition the traffic.  If you wish to subscribe to this new
             mailing list, you can send mail to
-            <a href="mailto:httpclient-dev@jakarta.apache.org">
-            httpclient-dev@jakarta.apache.org</a>
+            <a href="mailto:httpclient-dev-subscribe@jakarta.apache.org">
+            httpclient-dev-subscribe@jakarta.apache.org</a>
          </p>
       </section>
  
