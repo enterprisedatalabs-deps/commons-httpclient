@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.5 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.6 2003/02/06 15:51:57 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/02/06 15:51:57 $
  *
  * ====================================================================
  *
@@ -77,6 +77,7 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.logging.Log;
@@ -90,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -356,16 +357,23 @@ public abstract class EntityEnclosingMethod extends GetMethod {
     throws IOException, HttpException {
         LOG.trace("enter EntityEnclosingMethod.addRequestHeaders(HttpState, HttpConnection)");
         
-        if (!isHttp11() && getUseExpectHeader()) {
-            LOG.warn("100-continue not allowed for HTTP/1.0");
-        }
-
         super.addRequestHeaders(state, conn);
-        // Send expectation header, provided there's something to be sent
-        if (isHttp11() && getUseExpectHeader() && ((this.requestBodyStream != null) 
-                    || this.buffer != null)) {
-            if (getRequestHeader("Expect") == null) {
+        // If the request is being retried, the header may already be present
+        boolean headerPresent = (getRequestHeader("Expect") != null);
+        // See if the expect header should be sent
+        // = HTTP/1.1 or higher
+        // = request body present
+        if (getUseExpectHeader() && isHttp11() && 
+           ((this.requestBodyStream != null) || this.buffer != null)) {
+            if (!headerPresent) {
                 setRequestHeader("Expect", "100-continue");
+            }
+        }
+        else {
+            if (headerPresent) {
+                removeRequestHeader("Expect");
+            } else {
+                LOG.warn("100-continue not allowed for HTTP/1.0");
             }
         }
     }
