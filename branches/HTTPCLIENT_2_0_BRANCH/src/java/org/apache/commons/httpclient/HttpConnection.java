@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.11 2004/06/25 03:27:40 mbecke Exp $
- * $Revision: 1.67.2.11 $
- * $Date: 2004/06/25 03:27:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.12 2004/07/19 20:06:26 olegk Exp $
+ * $Revision: 1.67.2.12 $
+ * $Date: 2004/07/19 20:06:26 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67.2.11 $ $Date: 2004/06/25 03:27:40 $
+ * @version   $Revision: 1.67.2.12 $ $Date: 2004/07/19 20:06:26 $
  */
 public class HttpConnection {
 
@@ -682,10 +682,14 @@ public class HttpConnection {
             if (sendBufferSize != -1) {
                 socket.setSendBufferSize(sendBufferSize);
             }
+            int outbuffersize = socket.getSendBufferSize();
+            if (outbuffersize > 2048) {
+                outbuffersize = 2048;
+            }
             inputStream = new PushbackInputStream(socket.getInputStream());
             outputStream = new BufferedOutputStream(
                 new WrappedOutputStream(socket.getOutputStream()),
-                socket.getSendBufferSize()
+                outbuffersize
             );
             isOpen = true;
             used = false;
@@ -735,10 +739,14 @@ public class HttpConnection {
         if (sendBufferSize != -1) {
             socket.setSendBufferSize(sendBufferSize);
         }        
+        int outbuffersize = socket.getSendBufferSize();
+        if (outbuffersize > 2048) {
+            outbuffersize = 2048;
+        }
         inputStream = new PushbackInputStream(socket.getInputStream());
         outputStream = new BufferedOutputStream(
             new WrappedOutputStream(socket.getOutputStream()),
-            socket.getSendBufferSize()
+            outbuffersize
         );
         usingSecureSocket = true;
         tunnelEstablished = true;
