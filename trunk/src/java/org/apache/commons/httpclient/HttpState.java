@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.6 2002/07/10 02:53:31 dion Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/10 02:53:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.7 2002/07/16 02:54:30 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/16 02:54:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,8 @@ import java.util.Iterator;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.6 $ $Date: 2002/07/10 02:53:31 $
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @version $Revision: 1.7 $ $Date: 2002/07/16 02:54:30 $
  */
 public class HttpState {
 
@@ -197,17 +198,18 @@ public class HttpState {
         return removed;
     }
 
+
     /**
-     * <p>
-     * Set the {@link Credentials} for the given authentication realm.
-     * </p>
-     * <p>
+     * Set the Credentials for the given authentication realm.
+     *
      * When <i>realm</i> is <code>null</code>, I'll use the given
      * <i>credentials</i> when no other {@link Credentials} have
      * been supplied for the given challenging realm.
      * (I.e., use a <code>null</code> realm to set the "default"
      * credentials.)
-     * </p>
+     * <p>
+     * Any previous credentials for this realm will be overwritten.
+     *
      * @param realm the authentication realm
      * @param credentials the authentication credentials for the given realm
      */
@@ -217,33 +219,37 @@ public class HttpState {
 
 
     /**
-     * <p>
-     * Get the {@link Credentials} for the given authentication realm.
-     * </p>
-     * <p>
-     * When <i>realm</i> is <code>null</code>, I'll return the
-     * "default" credentials.
-     * (See {@link #setCredentials setCredentials}.)
-     * </p>
+     * Get the Credentials for the given authentication realm.
+     *
+     * If the <i>realm</i> exists, return the coresponding credentials.  If the 
+     * <i>realm</i> does not exist, return the default Credentials.  If there is 
+     * no default credentials, return <code>null</code>.
+     *
      * @param realm the authentication realm
+     * @return the credentials 
+     * @see #setCredentials
      */
     public Credentials getCredentials(String realm) {
-        return (Credentials)(credMap.get(realm));
+        Credentials creds = (Credentials) credMap.get(realm);
+	if (creds == null) {
+	   creds = (Credentials) credMap.get(null);
+	}
+	return creds;
     }
 
+
     /**
-     * <p>
-     * Set the {@link Credentials} for the proxy with the given
-     * authentication realm.
-     * </p>
-     * <p>
+     * Set the for the proxy with the given authentication realm.
+     *
      * When <i>realm</i> is <code>null</code>, I'll use the given
      * <i>credentials</i> when no other {@link Credentials} have
      * been supplied for the given challenging realm.
      * (I.e., use a <code>null</code> realm to set the "default"
      * credentials.) Realms rarely make much sense with proxies, so
      * <code>null</code> is normally a good choice here.
-     * </p>
+     * <p>
+     * Any previous credentials for this realm will be overwritten.
+     *
      * @param realm the authentication realm
      * @param credentials the authentication credentials for the given realm
      */
@@ -251,20 +257,24 @@ public class HttpState {
         proxyCred.put(realm, credentials);
     }
 
+
     /**
-     * <p>
-     * Get the {@link Credentials} for the proxy with the given authentication
-     * realm.
-     * </p>
-     * <p>
-     * When <i>realm</i> is <code>null</code>, I'll return the
-     * "default" credentials.
-     * (See {@link #setCredentials setCredentials}.)
-     * </p>
+     * Get the Credentials for the proxy with the given authentication realm.
+     *
+     * If the <i>realm</i> exists, return the coresponding credentials.  If the 
+     * <i>realm</i> does not exist, return the default Credentials.  If there is 
+     * no default credentials, return <code>null</code>.
+     *
      * @param realm the authentication realm
-     * @return
+     * @return the credentials 
+     * @see #setProxyCredentials
      */
     public Credentials getProxyCredentials(String realm) {
-        return (Credentials) (proxyCred.get(realm));
+        Credentials creds = (Credentials) proxyCred.get(realm);
+	if (creds == null) {
+	   creds = (Credentials) proxyCred.get(null);
+	}
+	return creds;
     }
+
 }
