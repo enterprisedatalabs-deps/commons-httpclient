@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.11.2.1 2003/07/31 02:31:09 mbecke Exp $
- * $Revision: 1.11.2.1 $
- * $Date: 2003/07/31 02:31:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.11.2.2 2003/09/05 02:09:41 mbecke Exp $
+ * $Revision: 1.11.2.2 $
+ * $Date: 2003/09/05 02:09:41 $
  *
  * ====================================================================
  *
@@ -68,7 +68,9 @@ import org.apache.commons.httpclient.protocol.Protocol;
 import java.net.InetAddress;
 
 /**
- *
+ * Holds all of the variables needed to describe an HTTP connection to a host.  This includes 
+ * remote host, port and protocol, proxy host and port, local address, and virtual host.
+ * 
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -151,8 +153,7 @@ public class HostConfiguration implements Cloneable {
      */
     public Object clone() {
         return new HostConfiguration(this);
-    }
-    
+    }    
     
     /**
      * @see java.lang.Object#toString()
@@ -196,15 +197,16 @@ public class HostConfiguration implements Cloneable {
     }    
     
     /**
-     * Tests if the host configuration equals the configuraiton set on the
-     * connection. True only if the host, port and protocol are equal.  If no
-     * host configuration has been set false will be returned.
+     * Tests if the host configuration equals the configuration set on the
+     * connection. True only if the host, port, protocol, local address and virtual address
+     * are equal.  If no host configuration has been set false will be returned.
      * 
      * @param connection the connection to test against
-     * @return true if the connection's host information equals that of this
+     * @return <code>true</code> if the connection's host information equals that of this
      * configuration
      * 
      * @see #proxyEquals(HttpConnection)
+     * @see #isHostSet()
      */
     public synchronized boolean hostEquals(HttpConnection connection) {
         
@@ -244,11 +246,11 @@ public class HostConfiguration implements Cloneable {
     }
 
     /**
-     * Tests if the proxy configuration equals the configuraiton set on the
+     * Tests if the proxy configuration equals the configuration set on the
      * connection. True only if the proxyHost and proxyPort are equal.
      *
      * @param connection the connection to test against
-     * @return true if the connection's proxy information equals that of this
+     * @return <code>true</code> if the connection's proxy information equals that of this
      * configuration
      *
      * @see #hostEquals(HttpConnection)
@@ -263,21 +265,20 @@ public class HostConfiguration implements Cloneable {
                 && proxyPort == connection.getProxyPort()
             );
         }
-        
     }    
     
     /**
-     * Return true if the host is set.
-     * @return boolean True if the host is set.
+     * Returns true if the host is set.
+     * @return <code>true</code> if the host is set.
      */
     public synchronized boolean isHostSet() {
         return hostSet;
     }
 
     /**
-     *  Set the given host, port and protocol
+     * Sets the given host, port and protocol
      * 
-     * @param host the host, IP or DNS name
+     * @param host the host(IP or DNS name)
      * @param port The port
      * @param protocol The protocol.
      */
@@ -286,10 +287,10 @@ public class HostConfiguration implements Cloneable {
     }
     
     /**
-     * Set the given host, virtual host, port and protocol.
+     * Sets the given host, virtual host, port and protocol.
      * 
-     * @param host the host, IP or DNS name
-     * @param virtualHost the virtual host name
+     * @param host the host(IP or DNS name)
+     * @param virtualHost the virtual host name or <code>null</code>
      * @param port the host port or -1 to use protocol default
      * @param protocol the protocol
      */
@@ -309,40 +310,38 @@ public class HostConfiguration implements Cloneable {
         this.protocol = protocol;
         
         this.hostSet = true;
-        
     }
 
     /**
-     *  Set the given host, port and protocol.
+     * Sets the given host, port and protocol.
      *   
-     * @param host the host, IP or DNS name
+     * @param host the host(IP or DNS name)
      * @param port The port
      * @param protocol the protocol
      */
     public synchronized void setHost(String host, int port, Protocol protocol) {
         setHost(host, null, port, protocol);
     }
-    
 
     /**
-     *  Set the given host and port. Select default protocol. 
-     * @param host the host, IP or DNS name
+     * Sets the given host and port.  Uses the default protocol "http".
+     * 
+     * @param host the host(IP or DNS name)
      * @param port The port
      */
     public synchronized void setHost(String host, int port) {
         setHost(host, null, port, Protocol.getProtocol("http"));
     }
     
-
     /**
-     * Set the given host. Select default protocol and port. 
-     * @param host The host.
+     * Set the given host. Uses the default protocol("http") and its port.
+     * 
+     * @param host The host(IP or DNS name).
      */
     public synchronized void setHost(String host) {
         Protocol defaultProtocol = Protocol.getProtocol("http"); 
         setHost(host, null, defaultProtocol.getDefaultPort(), defaultProtocol);
     }
-    
     
     /**
      * Sets the protocol, host and port from the given URI.
@@ -359,7 +358,7 @@ public class HostConfiguration implements Cloneable {
     /**
      * Return the host url.
      * 
-     * @return String The host url.
+     * @return The host url.
      */
     public synchronized String getHostURL() {
         
@@ -376,12 +375,14 @@ public class HostConfiguration implements Cloneable {
         }
         
         return url;
-        
     }
 
     /**
      * Returns the host.
-     * @return String
+     * 
+     * @return the host(IP or DNS name), or <code>null</code> if not set
+     * 
+     * @see #isHostSet()
      */
     public synchronized String getHost() {
         return host;
@@ -389,7 +390,8 @@ public class HostConfiguration implements Cloneable {
 
     /**
      * Returns the virtual host.
-     * @return String
+     * 
+     * @return the virtual host name, or <code>null</code> if not set
      */
     public synchronized String getVirtualHost() {
         return virtualHost;
@@ -397,7 +399,10 @@ public class HostConfiguration implements Cloneable {
 
     /**
      * Returns the port.
-     * @return int
+     * 
+     * @return the host port, or <code>-1</code> if not set
+     * 
+     * @see #isHostSet()
      */
     public synchronized int getPort() {
         return port;
@@ -405,14 +410,18 @@ public class HostConfiguration implements Cloneable {
 
     /**
      * Returns the protocol.
-     * @return String The protocol.
+     * @return The protocol.
      */
     public synchronized Protocol getProtocol() {
         return protocol;
     }
 
     /**
-     * @return boolean True if a proxy server has been set.
+     * Tests if the proxy host/port have been set.
+     * 
+     * @return <code>true</code> if a proxy server has been set.
+     * 
+     * @see #setProxy(String, int)
      */    
     public synchronized boolean isProxySet() {
         return proxySet;   
@@ -433,7 +442,10 @@ public class HostConfiguration implements Cloneable {
 
     /**
      * Returns the proxyHost.
-     * @return String
+     * 
+     * @return the proxy host, or <code>null</code> if not set
+     * 
+     * @see #isProxySet()
      */
     public synchronized String getProxyHost() {
         return proxyHost;
@@ -441,7 +453,10 @@ public class HostConfiguration implements Cloneable {
 
     /**
      * Returns the proxyPort.
-     * @return int
+     * 
+     * @return the proxy port, or <code>-1</code> if not set
+     * 
+     * @see #isProxySet()
      */
     public synchronized int getProxyPort() {
         return proxyPort;
@@ -462,7 +477,7 @@ public class HostConfiguration implements Cloneable {
      * Return the local address to be used when creating connections.
      * If this is unset, the default address should be used.
      * 
-     * @return InetAddress the local address to be used when creating Sockets
+     * @return the local address to be used when creating Sockets, or <code>null</code>
      */
     public synchronized InetAddress getLocalAddress() {
         return this.localAddress;
