@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.5 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.6 2001/10/05 15:27:22 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/10/05 15:27:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,6 +71,8 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.ResponseInputStream;
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * GET Method.
@@ -83,9 +85,13 @@ public class GetMethod extends HttpMethodBase {
 
     // -------------------------------------------------------------- Constants
 
-    /**
-     * Temporary directory.
-     */
+    /** <tt>org.apache.commons.httpclient.methods.GetMethod</tt> log. */
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.GetMethod");
+
+    /** <tt>httpclient.wire</tt> log. */
+    private static final Log wireLog = LogSource.getInstance("httpclient.wire");
+
+    /** Temporary directory. */
     private static final String TEMP_DIR = "temp/";
 
     // ----------------------------------------------------------- Constructors
@@ -147,9 +153,7 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
-
     // ----------------------------------------------------- Instance Variables
-
 
     /**
      * By default, the get method will buffer read data to the memory.

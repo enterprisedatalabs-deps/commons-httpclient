@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.6 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.7 2001/10/05 15:27:22 rwaldhoff Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/10/05 15:27:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,6 +72,8 @@ import org.apache.commons.httpclient.URIUtil;
 import java.util.Iterator;
 import java.util.HashMap;
 import java.util.List;
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * POST Method.
@@ -303,4 +305,9 @@ public class PostMethod extends GetMethod {
 
     private String requestBody = null;
     private HashMap parameters = new HashMap();
+
+    // -------------------------------------------------------------- Constants
+
+    /** <tt>org.apache.commons.httpclient.methods.PostMethod</tt> log. */
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.PostMethod");
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.5 2001/10/04 17:49:15 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/10/04 17:49:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.6 2001/10/05 15:27:22 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/10/05 15:27:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,6 +70,8 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * HEAD Method.
@@ -132,4 +134,9 @@ public class HeadMethod
         return; // despite the possible presence of a content-length header, HEAD returns no response body
     }
 
+
+    // -------------------------------------------------------------- Constants
+
+    /** <tt>org.apache.commons.httpclient.methods.HeadMethod</tt> log. */
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.HeadMethod");
 }

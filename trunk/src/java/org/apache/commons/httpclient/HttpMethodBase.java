@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.14 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.14 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.15 2001/10/05 15:27:22 rwaldhoff Exp $
+ * $Revision: 1.15 $
+ * $Date: 2001/10/05 15:27:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.14 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.15 $ $Date: 2001/10/05 15:27:22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1251,10 +1251,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     // -------------------------------------------------------------- Constants
 
     /** <tt>org.apache.commons.httpclient.HttpMethod</tt> log. */
-    protected static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
 
     /** <tt>httpclient.wire</tt> log. */
-    protected static final Log wireLog = LogSource.getInstance("httpclient.wire");
+    private static final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     /** <tt>User-Agent: Jakarta HTTP Client/1.0</tt> header. */
     protected static final Header USER_AGENT = new Header("User-Agent", "Jakarta HTTP Client/1.0");

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.6 2001/10/04 17:49:15 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/10/04 17:49:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.7 2001/10/05 15:27:22 rwaldhoff Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/10/05 15:27:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,8 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpStatus;
-
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * PUT Method.
@@ -269,4 +270,7 @@ public class PutMethod
         url = null;
         file = null;
     }
+
+    /** <tt>org.apache.commons.httpclient.methods.PutMethod</tt> log. */
+    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.PutMethod");
 }
