@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.8 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.9 2003/04/01 00:25:24 mbecke Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/04/01 00:25:24 $
  *
  * ====================================================================
  *
@@ -84,7 +84,7 @@ package org.apache.commons.httpclient;
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Id: StatusLine.java,v 1.8 2003/01/30 05:01:54 jsdever Exp $
+ * @version $Id: StatusLine.java,v 1.9 2003/04/01 00:25:24 mbecke Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -121,9 +121,9 @@ public class StatusLine {
 
 
         //check validity of the Status-Line
-        if (!statusLine.startsWith("HTTP/")) {
+        if (!statusLine.startsWith("HTTP")) {
             throw new HttpException("Status-Line '" + statusLine 
-                + "' does not start with HTTP/");
+                + "' does not start with HTTP");
         }
 
         //handle the HTTP-Version
