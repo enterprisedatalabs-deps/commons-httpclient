@@ -3,7 +3,7 @@
 
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.1 2001/04/25 18:42:49 remm Exp $
+        $Id: build.xml,v 1.2 2001/04/30 18:24:39 remm Exp $
 -->
 
 
@@ -48,7 +48,7 @@
   <property name="conf.home"               value="src/conf"/>
 
   <!-- The base directory for distribution targets -->
-  <property name="dist.home"               value="build"/>
+  <property name="dist.home"               value="dist"/>
 
   <!-- The base directory for component sources -->
   <property name="source.home"             value="src/java"/>
@@ -110,7 +110,8 @@
     <mkdir dir="${build.home}"/>
     <mkdir dir="${build.home}/classes"/>
     <mkdir dir="${build.home}/conf"/>
-    <mkdir dir="${build.home}/javadoc"/>
+    <mkdir dir="${build.home}/docs"/>
+    <mkdir dir="${build.home}/docs/api"/>
     <mkdir dir="${build.home}/tests"/>
   </target>
 
@@ -168,9 +169,10 @@
   <target name="javadoc" depends="compile"
    description="Create component Javadoc documentation">
     <mkdir      dir="${dist.home}"/>
-    <mkdir      dir="${dist.home}/javadoc"/>
+    <mkdir      dir="${dist.home}/docs"/>
+    <mkdir      dir="${dist.home}/docs/api"/>
     <javadoc sourcepath="${source.home}"
-                destdir="${dist.home}/javadoc"
+                destdir="${dist.home}/docs/api"
            packagenames="org.apache.commons.*"
                  author="true"
                 private="true"
@@ -185,6 +187,8 @@
    description="Create binary distribution">
     <!-- TODO: top level files like LICENSE and README -->
     <mkdir      dir="${dist.home}"/>
+    <copy      file="../LICENSE"
+              todir="${dist.home}"/>
     <jar    jarfile="${dist.home}/commons-${component.name}.jar"
             basedir="${build.home}/classes"
            manifest="${build.home}/conf/MANIFEST.MF"/>
