@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.4 2002/04/12 21:11:34 marcsaeg Exp $
- * $Revision: 1.4 $
- * $Date: 2002/04/12 21:11:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.5 2002/04/15 18:35:29 marcsaeg Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/04/15 18:35:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -320,8 +320,8 @@ public class HttpConnectionManager
     /**
      * In getConnection, if the maximum number of connections has already
      * been reached the call will block.  This class is used to help provide
-     * a timeout facility for this wait.  Because does not provide a way to
-     * determine if wait() returned due to a notify() or a timeout we need
+     * a timeout facility for this wait.  Because Java does not provide a way to
+     * determine if wait() returned due to a notify() or a timeout, we need
      * an outside mechanism to interrupt the waiting thread after the specified
      * timeout interval.
      */
@@ -368,4 +368,3 @@ public class HttpConnectionManager
         }
     }
 }
-
