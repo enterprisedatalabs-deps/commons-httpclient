@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.18 2002/05/01 07:07:50 rwaldhoff Exp $
- * $Revision: 1.18 $
- * $Date: 2002/05/01 07:07:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.19 2002/07/14 02:23:42 dion Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/07/14 02:23:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,21 +63,21 @@
 package org.apache.commons.httpclient;
 
 import java.io.Serializable;
-
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.RuleBasedCollator;
+import java.text.SimpleDateFormat;
+import java.util.Comparator;
 import java.util.Date;
-import java.util.Enumeration;
-import java.util.Vector;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Locale;
 import java.util.StringTokenizer;
-import java.util.List;
-import java.util.LinkedList;
-import java.util.Comparator;
-import java.util.Iterator;
-import java.text.RuleBasedCollator;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.text.ParseException;
-import org.apache.commons.httpclient.log.*;
+
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
+
 
 /**
  * <p>An HTTP "magic-cookie", as specified in RFC 2109.</p>
@@ -90,7 +90,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.18 $ $Date: 2002/05/01 07:07:50 $
+ * @version $Revision: 1.19 $ $Date: 2002/07/14 02:23:42 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
