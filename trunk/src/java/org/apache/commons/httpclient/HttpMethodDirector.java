@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.22 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.23 2004/05/08 10:12:07 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/05/08 10:12:07 $
  *
  * ====================================================================
  *
@@ -45,6 +45,7 @@ import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.HttpAuthRealm;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.params.HttpClientParams;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.params.HttpParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -122,7 +123,10 @@ class HttpMethodDirector {
         if (method == null) {
             throw new IllegalArgumentException("Method may not be null");
         }
-        method.getParams().setDefaults(this.params);
+        // Link all parameter collections to form the hierarchy:
+        // Global -> HttpClient -> HostConfiguration -> HttpMethod
+        this.hostConfiguration.getParams().setDefaults(this.params);
+        method.getParams().setDefaults(this.hostConfiguration.getParams());
         try {
             int maxRedirects = this.params.getIntParameter(HttpClientParams.MAX_REDIRECTS, 100);
 

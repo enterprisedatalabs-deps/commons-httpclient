@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.12 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.13 2004/05/08 10:12:08 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/05/08 10:12:08 $
  *
  * ====================================================================
  *
@@ -189,7 +189,7 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
         // = request body present
 
         if (getParams().isParameterTrue(HttpMethodParams.USE_EXPECT_CONTINUE) 
-        && getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1) 
+        && getEffectiveVersion().greaterEquals(HttpVersion.HTTP_1_1) 
         && hasRequestContent())
         {
             if (!headerPresent) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.204 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.204 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.205 2004/05/08 10:12:07 olegk Exp $
+ * $Revision: 1.205 $
+ * $Date: 2004/05/08 10:12:07 $
  *
  * ====================================================================
  *
@@ -81,7 +81,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @author Ortwin Gl�ck
+ * @author Ortwin Glueck
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.204 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision: 1.205 $ $Date: 2004/05/08 10:12:07 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -164,6 +164,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** Number of milliseconds to wait for 100-contunue response. */
     private static final int RESPONSE_WAIT_TIME_MS = 3000;
+
+    /** HTTP protocol version used for execution of this method. */
+    private HttpVersion effectiveVersion = null;
 
     // ----------------------------------------------------------- Constructors
 
@@ -352,7 +355,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @deprecated Use {@link HttpMethodParams#getVersion()}
      */
     public boolean isHttp11() {
-        return getHttpVersion().equals(HttpVersion.HTTP_1_1);
+        return this.params.getVersion().equals(HttpVersion.HTTP_1_1);
     }
 
     /**
@@ -886,17 +889,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         LOG.debug("Resorting to protocol version default close connection policy");
         // missing or invalid connection header, do the default
-        HttpVersion version = getHttpVersion();
-        if (version.greaterEquals(HttpVersion.HTTP_1_1)) {
+        if (this.effectiveVersion.greaterEquals(HttpVersion.HTTP_1_1)) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Should NOT close connection, using " + version.toString());
+                LOG.debug("Should NOT close connection, using " + this.effectiveVersion.toString());
             }
         } else {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Should close connection, using " + version.toString());
+                LOG.debug("Should close connection, using " + this.effectiveVersion.toString());
             }
         }
-        return version.lessEquals(HttpVersion.HTTP_1_0);
+        return this.effectiveVersion.lessEquals(HttpVersion.HTTP_1_0);
     }
     
     /**
@@ -956,7 +958,11 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         conn.setLastResponseInputStream(null);
 
-        // TODO: this needs to be exposed
+        // determine the effective protocol version
+        if (this.effectiveVersion == null) {
+            this.effectiveVersion = this.params.getVersion(); 
+        }
+
         boolean requestSent = false;
         writeRequest(state, conn);
         requestSent = true;
@@ -1776,7 +1782,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 statusLine.toString());
             }
         } else {
-            getParams().setVersion(HttpVersion.parse(versionStr));
+            this.effectiveVersion = HttpVersion.parse(versionStr);
         }
 
     }
@@ -1996,7 +2002,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private String getRequestLine(HttpConnection conn) {
         return  HttpMethodBase.generateRequestLine(conn, getName(),
-                getPath(), getQueryString(), getHttpVersion().toString());
+                getPath(), getQueryString(), this.effectiveVersion.toString());
     }
 
     /**
@@ -2025,14 +2031,15 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Returns the HTTP version to be used with this method.
+     * Returns the HTTP version used with this method (may be <tt>null</tt>
+     * if undefined, that is, the method has not been executed)
      *
      * @return HTTP version.
      *
-     * @since 2.1
+     * @since 3.0
      */
-    protected HttpVersion getHttpVersion() {
-        return this.params.getVersion();
+    public HttpVersion getEffectiveVersion() {
+        return this.effectiveVersion;
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.32 2004/04/28 02:23:17 mbecke Exp $
- * $Revision: 1.32 $
- * $Date: 2004/04/28 02:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.33 2004/05/08 10:12:07 olegk Exp $
+ * $Revision: 1.33 $
+ * $Date: 2004/05/08 10:12:07 $
  *
  * ====================================================================
  *
@@ -51,7 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.32 $
+ * @version $Revision: 1.33 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -355,7 +355,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
             if (len >= 0) {
                 addRequestHeader("Content-Length", String.valueOf(len));
             } else if ((len == CONTENT_LENGTH_CHUNKED) 
-                    && (getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1))) {
+                    && (getEffectiveVersion().greaterEquals(HttpVersion.HTTP_1_1))) {
                 addRequestHeader("Transfer-Encoding", "chunked");
             }
         }
@@ -419,10 +419,10 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         long contentLength = getRequestContentLength();
 
         if ((contentLength == CONTENT_LENGTH_CHUNKED) 
-         && getHttpVersion().lessEquals(HttpVersion.HTTP_1_0)) {
+         && getEffectiveVersion().lessEquals(HttpVersion.HTTP_1_0)) {
             throw new ProtocolException(
                 "Chunked transfer encoding not allowed for " +
-                 getHttpVersion().toString());
+                getEffectiveVersion().toString());
         }
         
         this.requestEntity = generateRequestEntity();

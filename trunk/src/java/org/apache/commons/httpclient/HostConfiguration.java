@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.15 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.16 2004/05/08 10:12:07 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/05/08 10:12:07 $
  *
  * ====================================================================
  *
@@ -29,6 +29,7 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.params.HostParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 
 import java.net.InetAddress;
@@ -73,6 +74,9 @@ public class HostConfiguration implements Cloneable {
     /** The local address to use when creating the socket, or null to use the default */
     private InetAddress localAddress;
 
+    /** Parameters specific to this host */
+    private HostParams params;
+
     /**
      * Constructor for HostConfiguration.
      */
@@ -88,6 +92,7 @@ public class HostConfiguration implements Cloneable {
         this.proxyPort = -1;
         this.proxySet = false;
         this.localAddress = null;
+        this.params = new HostParams();
     }
     
     /**
@@ -110,6 +115,11 @@ public class HostConfiguration implements Cloneable {
             this.proxyPort = hostConfiguration.getProxyPort();
             this.proxySet = hostConfiguration.isProxySet();
             this.localAddress = hostConfiguration.getLocalAddress();
+            try {
+                this.params = (HostParams)hostConfiguration.getParams().clone();
+            } catch (CloneNotSupportedException e) {
+                this.params = new HostParams();
+            }
         }
         
     }
@@ -450,6 +460,31 @@ public class HostConfiguration implements Cloneable {
     }
     
     /**
+     * Returns {@link HostParams HTTP protocol parameters} associated with this host.
+     *
+     * @return HTTP parameters.
+     *
+     * @since 2.1
+     */
+    public HostParams getParams() {
+        return this.params;
+    }
+
+    /**
+     * Assigns {@link HostParams HTTP protocol parameters} specific to this host.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpMethodParams
+     */
+    public void setParams(final HostParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
+        this.params = params;
+    }
+
+    /**
      * @see java.lang.Object#equals(java.lang.Object)
      */
     public synchronized boolean equals(Object o) {
@@ -526,4 +561,5 @@ public class HostConfiguration implements Cloneable {
             return super.hashCode();
         }
     }
+
 }

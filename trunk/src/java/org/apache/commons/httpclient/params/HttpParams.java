@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.4 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.5 2004/05/08 10:12:08 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/05/08 10:12:08 $
  *
  * ====================================================================
  *
@@ -37,7 +37,7 @@ package org.apache.commons.httpclient.params;
  *   
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  *
  */
 public interface HttpParams {
@@ -185,6 +185,26 @@ public interface HttpParams {
      */ 
     public void setBooleanParameter(final String name, boolean value);
 
+    /**
+     * Returns <tt>true</tt> if the parameter is set at any level, <tt>false</tt> otherwise.
+     * 
+     * @param name parameter name
+     * 
+     * @return <tt>true</tt> if the parameter is set at any level, <tt>false</tt>
+     * otherwise.
+     */
+    public boolean isParameterSet(final String name);
+        
+    /**
+     * Returns <tt>true</tt> if the parameter is set locally, <tt>false</tt> otherwise.
+     * 
+     * @param name parameter name
+     * 
+     * @return <tt>true</tt> if the parameter is set locally, <tt>false</tt>
+     * otherwise.
+     */
+    public boolean isParameterSetLocally(final String name);
+        
     /**
      * Returns <tt>true</tt> if the parameter is set and is <tt>true</tt>, <tt>false</tt>
      * otherwise.

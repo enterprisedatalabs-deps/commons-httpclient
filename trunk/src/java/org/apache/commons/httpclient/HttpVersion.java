@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpVersion.java,v 1.3 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpVersion.java,v 1.4 2004/05/08 10:12:07 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/08 10:12:07 $
  *
  * ====================================================================
  *
@@ -63,10 +63,10 @@ package org.apache.commons.httpclient;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.3 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision: 1.4 $ $Date: 2004/05/08 10:12:07 $
 *
  */
-public class HttpVersion {
+public class HttpVersion implements Comparable {
 
     /** Major version number of the HTTP protocol */
     private int major = 0;
@@ -141,16 +141,39 @@ public class HttpVersion {
     }
 
     /**
+     * Compares this HTTP protocol version with another one.
+     * 
+     * @param anotherVer the version to be compared with.
+     *  
+     * @return a negative integer, zero, or a positive integer as this version is less than, 
+     *    equal to, or greater than the specified version.     
+     */
+    public int compareTo(HttpVersion anotherVer) {
+        if (anotherVer == null) {
+            throw new IllegalArgumentException("Version parameter may not be null"); 
+        }
+        int delta = getMajor() - anotherVer.getMajor();
+        if (delta == 0) {
+            delta = getMinor() - anotherVer.getMinor();
+        }
+        return delta;
+    }
+
+    /**
+     * @see java.lang.Comparable#compareTo(java.lang.Object)
+     */
+    public int compareTo(Object o) {
+        return compareTo((HttpVersion)o);
+    }
+
+    /**
      * Test if the HTTP protocol version is equal to the given number.
      * 
      * @return <tt>true</tt> if HTTP protocol version is given to the given number, 
      *         <tt>false</tt> otherwise.
      */
     public boolean equals(HttpVersion version) {
-        if (version == null) {
-            throw new IllegalArgumentException("Version parameter may not be null"); 
-        }
-        return (getMajor() == version.getMajor() && getMinor() == version.getMinor());  
+        return compareTo(version) == 0;  
     }
 
     /**
@@ -160,14 +183,7 @@ public class HttpVersion {
      *         given number, <tt>false</tt> otherwise.
      */
     public boolean greaterEquals(HttpVersion version) {
-        if (version == null) {
-            throw new IllegalArgumentException("Version parameter may not be null"); 
-        }
-        int delta = getMajor() - version.getMajor();
-        if (delta == 0) {
-            delta = getMinor() - version.getMinor();
-        }
-        return delta >= 0;
+        return compareTo(version) >= 0;
     }
 
     /**
@@ -177,11 +193,7 @@ public class HttpVersion {
      *         given number, <tt>false</tt> otherwise.
      */
     public boolean lessEquals(HttpVersion version) {
-        int delta = getMajor() - version.getMajor();
-        if (delta == 0) {
-            delta = getMinor() - version.getMinor();
-        }
-        return delta <= 0;
+        return compareTo(version) <= 0;
     }
 
     /**
@@ -231,4 +243,5 @@ public class HttpVersion {
         }
         return new HttpVersion(major, minor);
     }
+
 }
