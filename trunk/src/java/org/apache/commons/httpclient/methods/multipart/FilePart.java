@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.13 2003/02/26 02:33:15 mbecke Exp $
- * $Revision: 1.13 $
- * $Date: 2003/02/26 02:33:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.14 2003/03/16 12:05:03 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/03/16 12:05:03 $
  *
  * ====================================================================
  *
@@ -294,14 +294,15 @@ public class FilePart extends Part {
         
         byte[] tmp = new byte[4096];
         InputStream instream = source.createInputStream();
-
-        int len;
-        while ((len = instream.read(tmp)) >= 0) {
-            out.write(tmp, 0, len);
+        try {
+            int len;
+            while ((len = instream.read(tmp)) >= 0) {
+                out.write(tmp, 0, len);
+            }
+        } finally {
+            // we're done with the stream, close it
+            instream.close();
         }
-        
-        // we're done with the stream, close it
-        instream.close();
     }
 
     /**
