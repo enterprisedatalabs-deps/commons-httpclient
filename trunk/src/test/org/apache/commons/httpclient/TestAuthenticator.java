@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.21 2003/01/23 22:48:25 jsdever Exp $
- * $Revision: 1.21 $
- * $Date: 2003/01/23 22:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.22 2003/03/27 20:58:28 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/03/27 20:58:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,6 +68,7 @@ import junit.framework.TestSuite;
 
 import java.util.Hashtable;
 import java.util.StringTokenizer;
+import org.apache.commons.httpclient.auth.*;
 import org.apache.commons.httpclient.util.Base64;
 
 /**
@@ -75,7 +76,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.21 2003/01/23 22:48:25 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.22 2003/03/27 20:58:28 olegk Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -108,7 +109,7 @@ public class TestAuthenticator extends TestCase {
         }
         String response = (String) table.get("response");
         table.put( "methodname", methodName );
-        String digest = Authenticator.createDigest(cred.getUserName(),cred.getPassword(), table);
+        String digest = DigestScheme.createDigest(cred.getUserName(),cred.getPassword(), table);
         assertEquals(response, digest);
     }
 
@@ -120,7 +121,7 @@ public class TestAuthenticator extends TestCase {
     }
 
 
-    // ---------------------------------- Test Methods for Basic Authentication
+    // ---------------------------------- Test Methods for BasicScheme Authentication
 
     public void testBasicAuthenticationWithNoCreds() {
         HttpState state = new HttpState();
@@ -166,8 +167,8 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
         try {
             Authenticator.authenticate(method,(HttpState)null);
-            fail("Should have thrown NullPointerException");
-        } catch(NullPointerException e) {
+            fail("Should have thrown IllegalArgumentException");
+        } catch(IllegalArgumentException e) {
             // expected
         }
     }
@@ -249,7 +250,7 @@ public class TestAuthenticator extends TestCase {
         HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
 
-        System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "true");
+        state.setAuthenticationPreemptive(true);
         assertTrue(! Authenticator.authenticate(method,state));
         assertTrue(null == method.getRequestHeader("Authorization"));
     }
@@ -259,7 +260,7 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod();
         state.setCredentials(null, new UsernamePasswordCredentials("username","password"));
 
-        System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "true");
+        state.setAuthenticationPreemptive(true);
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
@@ -270,13 +271,13 @@ public class TestAuthenticator extends TestCase {
         HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
 
-        System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "false");
+        state.setAuthenticationPreemptive(false);
         state.setCredentials(null, new UsernamePasswordCredentials("username","password"));
         assertTrue(! Authenticator.authenticate(method,state));
         assertTrue(null == method.getRequestHeader("Authorization"));
     }
 
-    // --------------------------------- Test Methods for Digest Authentication
+    // --------------------------------- Test Methods for DigestScheme Authentication
 
     public void testDigestAuthenticationWithNoCreds() {
         HttpState state = new HttpState();
@@ -315,8 +316,8 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
         try {
             Authenticator.authenticate(method,(HttpState)null);
-            fail("Should have thrown NullPointerException");
-        } catch(NullPointerException e) {
+            fail("Should have thrown IllegalArgumentException");
+        } catch(IllegalArgumentException e) {
             // expected
         }
     }
@@ -392,8 +393,8 @@ public class TestAuthenticator extends TestCase {
         method.addRequestHeader("Host", "host");
         try {
             Authenticator.authenticate(method,(HttpState)null);
-            fail("Should have thrown NullPointerException");
-        } catch(NullPointerException e) {
+            fail("Should have thrown IllegalArgumentException");
+        } catch(IllegalArgumentException e) {
             // expected
         }
     }

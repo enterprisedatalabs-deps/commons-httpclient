@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.9 2003/03/16 00:09:17 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/03/16 00:09:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.10 2003/03/27 20:58:27 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/03/27 20:58:27 $
  *
  * ====================================================================
  *
@@ -64,6 +64,8 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+
+import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -74,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
- * @version $Revision: 1.9 $ $Date: 2003/03/16 00:09:17 $
+ * @version $Revision: 1.10 $ $Date: 2003/03/27 20:58:27 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -143,9 +145,9 @@ public class ConnectMethod extends HttpMethodBase {
         if (Wire.enabled()) {
             Wire.output(line);
         }
-        Header header = method.getRequestHeader(Authenticator.PROXY_AUTH_RESP);
+        Header header = method.getRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
         if (header == null) {
-            header = getRequestHeader(Authenticator.PROXY_AUTH_RESP);
+            header = getRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
         }
         if (header != null) {
             line = header.toExternalForm();

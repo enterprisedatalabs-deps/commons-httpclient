@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.17 2003/01/28 22:25:21 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2003/01/28 22:25:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.18 2003/03/27 20:58:27 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/03/27 20:58:27 $
  *
  * ====================================================================
  *
@@ -64,6 +64,7 @@
 package org.apache.commons.httpclient;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -81,6 +82,12 @@ import org.apache.commons.logging.LogFactory;
  * to request, such as {@link Cookie}s and authentication
  * {@link Credentials}.
  * </p>
+ * <p>
+ * Preemptive authentication can be turned on by using the property value of
+ * #PREEMPTIVE_PROPERTY.  If left unspecified, it has the default value of
+ * #PREEMPTIVE_DEFAULT.  This configurable behaviour conforms to rcf2617:
+ * </p>
+ * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
@@ -89,12 +96,28 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.17 $ $Date: 2003/01/28 22:25:21 $
+ * @version $Revision: 1.18 $ $Date: 2003/03/27 20:58:27 $
  * 
  */
 public class HttpState {
 
     // ----------------------------------------------------- Instance Variables
+
+    /**
+     * Whether I should attempt to authenticate preemptively.
+     */
+    private boolean preemptive;
+
+    /**
+     * The boolean property name to turn on preemptive authentication.
+     */
+    public static final String PREEMPTIVE_PROPERTY = 
+        "httpclient.authentication.preemptive";
+
+    /**
+     * The default property value for #PREEMPTIVE_PROPERTY.
+     */
+    public static final String PREEMPTIVE_DEFAULT = "false";
 
     /**
      * My {@link Credentials Credentials}s, by realm.
@@ -132,7 +155,22 @@ public class HttpState {
         
         this.httpConnectionManager = new SimpleHttpConnectionManager();
         this.cookiePolicy = CookiePolicy.getDefaultPolicy();
-        
+
+        // check the preemptive policy
+        // TODO: this needs to be a service from some configuration class
+        String preemptiveDefault =
+            System.getProperties().getProperty(PREEMPTIVE_PROPERTY,
+                    PREEMPTIVE_DEFAULT);
+        preemptiveDefault = preemptiveDefault.trim().toLowerCase();
+
+        if (!(preemptiveDefault.equals("true")
+                    || preemptiveDefault.equals("false"))) { // property problem
+            LOG.warn("Configuration property " + PREEMPTIVE_PROPERTY
+                     + " must be either true or false.  Using default: "
+                     + PREEMPTIVE_DEFAULT);
+            preemptiveDefault = PREEMPTIVE_DEFAULT;
+        }
+        this.preemptive = ("true".equals(preemptiveDefault));
     }
 
     // ------------------------------------------------------------- Properties
@@ -306,6 +344,30 @@ public class HttpState {
     
 
     /**
+     * Defines whether preemptive authentication should be 
+     * attempted or not.
+     * 
+     * @param value boolean flag
+     */
+    
+    public void setAuthenticationPreemptive(boolean value) {
+        this.preemptive = value;
+    }
+
+
+    /**
+     * Return <tt>true</tt> if preemptive authentication should be 
+     * attempted, otherwise return <tt>false</tt>
+     * 
+     * @return boolean flag.
+     */
+    
+    public boolean isAuthenticationPreemptive() {
+        return this.preemptive;
+    }
+    
+
+    /**
      * Set the {@link CookiePolicy} to one of {@link
      * CookiePolicy#COMPATIBILITY}, {@link CookiePolicy#NETSCAPE_DRAFT} or
      * {@link CookiePolicy#RFC2109}
@@ -363,7 +425,6 @@ public class HttpState {
         }
         return creds;
     }
-
 
     /**
      * Set the for the proxy with the given authentication realm.
@@ -512,5 +573,4 @@ public class HttpState {
     ) {
         this.httpConnectionManager = httpConnectionManager;
     }
-
 }

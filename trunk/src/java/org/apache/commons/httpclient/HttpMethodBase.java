@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.125 2003/03/27 03:53:08 mbecke Exp $
- * $Revision: 1.125 $
- * $Date: 2003/03/27 03:53:08 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.126 2003/03/27 20:58:27 olegk Exp $
+ * $Revision: 1.126 $
+ * $Date: 2003/03/27 20:58:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +69,11 @@ import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.util.HashSet;
 import java.util.Set;
-
+import org.apache.commons.httpclient.auth.AuthScheme;
+import org.apache.commons.httpclient.auth.AuthenticationException;
+import org.apache.commons.httpclient.auth.HttpAuthenticator;
+import org.apache.commons.httpclient.auth.MalformedChallengeException;
+import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
@@ -132,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.125 $ $Date: 2003/03/27 03:53:08 $
+ * @version $Revision: 1.126 $ $Date: 2003/03/27 20:58:27 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -893,7 +896,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if (doAuthentication) { //process authentication response
                     //if the authentication is successful, return the statusCode
                     //otherwise, drop through the switch and try again.
-                    if (processAuthenticationResponse(state)) {
+                    if (processAuthenticationResponse(state, conn)) {
                         return false;
                     }
                 } else { //let the client handle the authenticaiton
@@ -985,9 +988,23 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         try {
             //pre-emptively add the authorization header, if required.
-            Authenticator.authenticate(this, state);
-            if (conn.isProxied()) {
-                Authenticator.authenticateProxy(this, state);
+            if (state.isAuthenticationPreemptive()) {
+
+                LOG.debug("Preemptively sending default basic credentials");
+
+                try {
+                    if (HttpAuthenticator.authenticateDefault(this, state)) {
+                        LOG.debug("Default basic credentials applied");
+                    }
+                    if (conn.isProxied()) {
+                        if (HttpAuthenticator.authenticateProxyDefault(this, state)) {
+                            LOG.debug("Default basic proxy credentials applied");
+                        }
+                    }
+                } catch(AuthenticationException e) {
+                    // Log error and move on
+                    LOG.error(e.getMessage(), e);
+                }
             }
 
             realms = new HashSet();
@@ -1315,14 +1332,18 @@ public abstract class HttpMethodBase implements HttpMethod {
                   + "HttpState, HttpConnection)");
 
         // add authorization header, if needed
-        if (getRequestHeader(Authenticator.WWW_AUTH_RESP) == null) {
-            Header wwwAuthenticateHeader = getResponseHeader(
-                                               Authenticator.WWW_AUTH);
-            if (null != wwwAuthenticateHeader) {
+        if (getRequestHeader(HttpAuthenticator.WWW_AUTH_RESP) == null) {
+            Header[] challenges = getResponseHeaderGroup().getHeaders(
+                                               HttpAuthenticator.WWW_AUTH);
+            if (challenges.length > 0) {
                 try {
-                    Authenticator.authenticate(this, state);
+                    AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
+                    HttpAuthenticator.authenticate(authscheme, this, state);
                 } catch (HttpException e) {
-                    // ignored
+                    // log and move on
+                    if (LOG.isErrorEnabled()) {
+                        LOG.error(e.getMessage(), e);
+                    }
                 }
             }
         }
@@ -1458,14 +1479,18 @@ public abstract class HttpMethodBase implements HttpMethod {
                   + "HttpState, HttpConnection)");
 
         // add proxy authorization header, if needed
-        if (getRequestHeader(Authenticator.PROXY_AUTH_RESP) == null) {
-            Header wwwAuthenticateHeader = getResponseHeader(
-                                               Authenticator.PROXY_AUTH);
-            if (null != wwwAuthenticateHeader) {
+        if (getRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP) == null) {
+            Header[] challenges = getResponseHeaderGroup().getHeaders(
+                                               HttpAuthenticator.PROXY_AUTH);
+            if (challenges.length > 0) {
                 try {
-                    Authenticator.authenticateProxy(this, state);
+                    AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
+                    HttpAuthenticator.authenticateProxy(authscheme, this, state);
                 } catch (HttpException e) {
-                    // ignored
+                    // log and move on
+                    if (LOG.isErrorEnabled()) {
+                        LOG.error(e.getMessage(), e);
+                    }
                 }
             }
         }
@@ -2241,64 +2266,85 @@ public abstract class HttpMethodBase implements HttpMethod {
      * process a response that requires authentication
      *
      * @param state the current state
+     * @param conn The connection
      *
      * @return true if the request has completed process, false if more
      *         attempts are needed
      */
-    private boolean processAuthenticationResponse(HttpState state) {
+    private boolean processAuthenticationResponse(HttpState state, HttpConnection conn) {
         LOG.trace("enter HttpMethodBase.processAuthenticationResponse("
             + "HttpState, HttpConnection)");
 
         int statusCode = statusLine.getStatusCode();
         // handle authentication required
-        Header wwwauth = null;
+        Header[] challenges = null;
         Set realmsUsed = null;
         switch (statusCode) {
             case HttpStatus.SC_UNAUTHORIZED:
-                wwwauth = getResponseHeader(Authenticator.WWW_AUTH);
+                challenges = getResponseHeaderGroup().getHeaders(HttpAuthenticator.WWW_AUTH);
                 realmsUsed = realms;
                 break;
             case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                wwwauth = getResponseHeader(Authenticator.PROXY_AUTH);
+                challenges = getResponseHeaderGroup().getHeaders(HttpAuthenticator.PROXY_AUTH);
                 realmsUsed = proxyRealms;
                 break;
         }
         boolean authenticated = false;
         // if there was a header requesting authentication
-        if (null != wwwauth) {
-            String pathAndCreds = getPath() + ":" + wwwauth.getValue();
-            if (realmsUsed.contains(pathAndCreds)) {
+        if (challenges.length > 0) {
+            AuthScheme authscheme = null;
+            try {
+                authscheme = HttpAuthenticator.selectAuthScheme(challenges);
+            } catch(MalformedChallengeException e) {
+                if (LOG.isErrorEnabled()) {
+                    LOG.error(e.getMessage(), e);
+                }
+                return true;
+            } catch (UnsupportedOperationException e) {
+                if (LOG.isErrorEnabled()) {
+                    LOG.error(e.getMessage(), e);
+                }
+                return true;
+            }
+        
+            StringBuffer buffer = new StringBuffer();
+            buffer.append(conn.getHost());
+            int port = conn.getPort();
+            if (conn.getProtocol().getDefaultPort() != port) {
+                buffer.append(':');
+                buffer.append(port);
+            }
+            buffer.append('#');
+            buffer.append(authscheme.getRealm());
+            String realm = buffer.toString();
+
+            if (realmsUsed.contains(realm)) {
                 if (LOG.isInfoEnabled()) {
                     LOG.info("Already tried to authenticate to \""
-                             + wwwauth.getValue() + "\" but still receiving "
+                             + realm + "\" but still receiving "
                              + statusCode + ".");
                 }
                 return true;
             } else {
-                realmsUsed.add(pathAndCreds);
+                realmsUsed.add(realm);
             }
 
             try {
                 //remove preemptive header and reauthenticate
                 switch (statusCode) {
                     case HttpStatus.SC_UNAUTHORIZED:
-                        removeRequestHeader(Authenticator.WWW_AUTH_RESP);
-                        authenticated = Authenticator.authenticate(this, state);
+                        removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+                        authenticated = HttpAuthenticator.authenticate(authscheme, this, state);
                         break;
                     case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                        removeRequestHeader(Authenticator.PROXY_AUTH_RESP);
-                        authenticated = Authenticator.authenticateProxy(this,
-                                                                        state);
+                        removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
+                        authenticated = HttpAuthenticator.authenticateProxy(authscheme, this, state);
                         break;
                 }
-            } catch (HttpException httpe) {
-                LOG.warn(httpe.getMessage());
+            } catch (AuthenticationException e) {
+                LOG.warn(e.getMessage());
                 return true; // finished request
-            } catch (UnsupportedOperationException uoe) {
-                LOG.warn(uoe.getMessage());
-                //FIXME: should this return true?
             }
-
             if (!authenticated) {
                 // won't be able to authenticate to this challenge
                 // without additional information

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.11 2003/03/13 01:23:37 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2003/03/13 01:23:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.12 2003/03/27 20:58:28 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/03/27 20:58:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,7 +87,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.11 2003/03/13 01:23:37 mbecke Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.12 2003/03/27 20:58:28 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -254,7 +254,6 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testHeadAuth() throws Exception {
         HttpClient client = new HttpClient();
         HttpState state = client.getState();
-        System.setProperty(Authenticator.PREEMPTIVE_PROPERTY, Authenticator.PREEMPTIVE_DEFAULT);
         Credentials cred = new UsernamePasswordCredentials("jakarta", "commons");
         state.setCredentials(null, cred);
         HostConfiguration hc = new HostConfiguration();
