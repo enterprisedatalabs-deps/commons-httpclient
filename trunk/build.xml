@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.30 2003/07/08 22:07:33 olegk Exp $
+        $Id: build.xml,v 1.31 2004/01/06 20:15:09 olegk Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -22,6 +22,7 @@
   <property name="lib.dir" value="./lib"/>
 
   <property name="commons-logging.jar" value="${lib.dir}/commons-logging.jar"/>
+  <property name="commons-codec.jar" value="${lib.dir}/commons-codec.jar"/>
 
 <!-- ========== Properties: Javadoc Properties    ========================= -->
 
@@ -102,6 +103,7 @@
     <pathelement location="${jcert.jar}"/>
     <pathelement location="${jnet.jar}"/>
     <pathelement location="${commons-logging.jar}"/>
+    <pathelement location="${commons-codec.jar}"/>
   </path>
 
 <!-- ========== Test Execution Defaults =================================== -->
@@ -116,6 +118,7 @@
     <pathelement location="${jcert.jar}"/>
     <pathelement location="${jnet.jar}"/>
     <pathelement location="${commons-logging.jar}"/>
+    <pathelement location="${commons-codec.jar}"/>
     <pathelement location="${conf.home}"/>
     <pathelement location="${servlet.jar}"/>
   </path>
@@ -164,7 +167,6 @@
     <mkdir dir="${build.home}/docs/api"/>
     <mkdir dir="${build.home}/tests"/>
     <mkdir dir="${build.home}/examples"/>
-    <mkdir dir="${build.home}/contrib"/>
     <mkdir dir="${test-webapp.dest}"/>
     <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}"/>
     <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}/WEB-INF"/>
@@ -235,13 +237,6 @@
     </javac>
     <javac srcdir      ="${source.home}/examples"
            destdir     ="${build.home}/examples"
-           debug       ="${compile.debug}"
-           deprecation ="${compile.deprecation}"
-           optimize    ="${compile.optimize}">
-      <classpath refid="compile.classpath"/>
-    </javac>
-    <javac srcdir      ="${source.home}/contrib"
-           destdir     ="${build.home}/contrib"
            debug       ="${compile.debug}"
            deprecation ="${compile.deprecation}"
            optimize    ="${compile.optimize}">
