@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.49 2003/09/12 07:34:16 olegk Exp $
- * $Revision: 1.49 $
- * $Date: 2003/09/12 07:34:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.50 2003/12/14 22:39:03 mbecke Exp $
+ * $Revision: 1.50 $
+ * $Date: 2003/12/14 22:39:03 $
  *
  * ====================================================================
  *
@@ -103,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.49 $
+ * @version $Revision: 1.50 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -199,7 +199,7 @@ public class PostMethod extends EntityEnclosingMethod {
      * </p>   
      * 
      * @return request body as an array of bytes. If the request content 
-     *          has not been set, returns <tt>null</null>.
+     *          has not been set, returns <tt>null</tt>.
      * 
      * @since 2.0beta1
      */

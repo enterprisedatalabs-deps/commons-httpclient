@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.194 2003/12/11 22:54:18 olegk Exp $
- * $Revision: 1.194 $
- * $Date: 2003/12/11 22:54:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.195 2003/12/14 22:39:04 mbecke Exp $
+ * $Revision: 1.195 $
+ * $Date: 2003/12/14 22:39:04 $
  *
  * ====================================================================
  *
@@ -122,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.194 $ $Date: 2003/12/11 22:54:18 $
+ * @version $Revision: 1.195 $ $Date: 2003/12/14 22:39:04 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -311,7 +311,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * (status code 302, etc.)
      * 
      * @param followRedirects <tt>true</tt> if the method will automatically follow redirects,
-     * <tt>false</ff> otherwise.
+     * <tt>false</tt> otherwise.
      */
     public void setFollowRedirects(boolean followRedirects) {
         this.followRedirects = followRedirects;
@@ -322,7 +322,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * (status code 302, etc.), <tt>false</tt> otherwise.
      * 
      * @return <tt>true</tt> if the method will automatically follow HTTP redirects, 
-     * <tt>false</ff> otherwise.
+     * <tt>false</tt> otherwise.
      */
     public boolean getFollowRedirects() {
         return this.followRedirects;
@@ -1075,7 +1075,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     // ---------------------------------------------------------------- Queries
 
     /**
-     * Returns <tt>true</tt> the method is ready to execute, <tt>false</ff> otherwise.
+     * Returns <tt>true</tt> the method is ready to execute, <tt>false</tt> otherwise.
      * 
      * @return This implementation always returns <tt>true</tt>.
      */
