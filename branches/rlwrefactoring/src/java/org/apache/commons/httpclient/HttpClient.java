@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.4 2001/08/13 23:51:44 rwaldhoff Exp $
- * $Revision: 1.31.2.4 $
- * $Date: 2001/08/13 23:51:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.5 2001/08/16 23:56:13 rwaldhoff Exp $
+ * $Revision: 1.31.2.5 $
+ * $Date: 2001/08/16 23:56:13 $
  *
  * ====================================================================
  *
@@ -107,9 +107,12 @@ public class HttpClient {
     }
 
     /**
-     * Get the state for lock information.
+     * Get the state.
      */
     public State getState() {
+        if(null == state) {
+            state = new State();
+        }
         return state;
     }
 
