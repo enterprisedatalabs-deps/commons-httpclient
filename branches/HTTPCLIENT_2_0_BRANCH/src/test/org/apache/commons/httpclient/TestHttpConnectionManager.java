@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8.2.1 2003/11/19 00:10:45 mbecke Exp $
- * $Revision: 1.8.2.1 $
- * $Date: 2003/11/19 00:10:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8.2.2 2003/11/19 13:27:42 mbecke Exp $
+ * $Revision: 1.8.2.2 $
+ * $Date: 2003/11/19 13:27:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.8.2.1 2003/11/19 00:10:45 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.8.2.2 2003/11/19 13:27:42 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -232,6 +232,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         httpClient = null;
         method = null;
         
+        System.gc();
+
         // this sleep appears to be necessary in order to give the JVM
         // time to clean up the miscellaneous pointers to the connection manager
         try {
@@ -240,7 +242,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             fail("shouldn't be interrupted.");
         }
 
-        System.gc();
         Object connectionManager = wr.get();
         assertNull("connectionManager should be null", connectionManager);
     }    
