@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.4 2004/05/04 21:24:51 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/05/04 21:24:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.5 2004/12/20 11:39:04 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/12/20 11:39:04 $
  *
  * ====================================================================
  *
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.params.HttpParams;
  * 
  * @since 3.0
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class ProxyClient {
 
@@ -179,10 +179,10 @@ public class ProxyClient {
      */
     public ConnectResponse connect() throws IOException, HttpException {
         
-        if (!getHostConfiguration().isProxySet()) {
+        if (getHostConfiguration().getProxyHost() == null) {
             throw new IllegalStateException("proxy host must be configured");
         }
-        if (!getHostConfiguration().isHostSet()) {
+        if (getHostConfiguration().getHost() == null) {
             throw new IllegalStateException("destination host must be configured");
         }
         
