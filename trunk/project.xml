@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>2.1-m1</currentVersion>
+  <currentVersion>3.0-alpha1</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -34,6 +34,26 @@
   </repository>
 
   <versions>
+    <version>
+      <id>3.0-alpha1</id>
+      <name>3.0-alpha1</name>
+      <tag>HTTPCLIENT_3_0_ALPHA1</tag>
+    </version>
+    <version>
+      <id>2.0</id>
+      <name>2.0</name>
+      <tag>HTTPCLIENT_2_0_FINAL</tag>
+    </version>
+    <version>
+      <id>rc3</id>
+      <name>2.0-rc3</name>
+      <tag>HTTPCLIENT_2_0_RC3</tag>
+    </version>
+    <version>
+      <id>rc2</id>
+      <name>2.0-rc2</name>
+      <tag>HTTPCLIENT_2_0_RC2</tag>
+    </version>
     <version>
       <id>rc1</id>
       <name>2.0-rc1</name>
@@ -94,6 +114,7 @@
       <email>mbecke -at- apache.org</email>
       <organization></organization>
       <roles>
+        <role>Release Prime</role>
         <role>Java Developer</role>
       </roles>
     </developer>
@@ -145,7 +166,7 @@
     <developer>
       <name>Sean C. Sullivan</name>
       <id>sullis</id>
-      <email>sullis -at- apache</email>
+      <email>sullis -at- apache.org</email>
       <organization>Independent consultant</organization>
       <roles>
         <role>Java Developer</role>
