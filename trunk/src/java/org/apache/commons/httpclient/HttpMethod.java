@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.25 2003/08/02 22:26:55 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2003/08/02 22:26:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.26 2003/08/03 21:59:13 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/08/03 21:59:13 $
  *
  * ====================================================================
  *
@@ -77,7 +77,7 @@ import java.io.InputStream;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.25 $ $Date: 2003/08/02 22:26:55 $
+ * @version $Revision: 1.26 $ $Date: 2003/08/03 21:59:13 $
  * 
  * @since 1.0
  */
@@ -86,7 +86,7 @@ public interface HttpMethod {
     // ------------------------------------------- Property Setters and Getters
 
     /**
-     * Obtain the name of the HTTP method as used in the HTTP request line,
+     * Obtains the name of the HTTP method as used in the HTTP request line,
      * for example <tt>"GET"</tt> or <tt>"POST"</tt>.
      * 
      * @return the name of this method
@@ -102,8 +102,11 @@ public interface HttpMethod {
 
     /**
      * Sets the path of the HTTP method.
+     * It is responsibility of the caller to ensure that the path is
+     * properly encoded (URL safe).
      * 
-     * @param path the path of the HTTP method
+     * @param path the path of the HTTP method. The path is expected
+     *        to be URL-encoded
      */
     void setPath(String path);
 
@@ -114,7 +117,7 @@ public interface HttpMethod {
      * return the <em>actual</em> path, following any redirects automatically
      * handled by this HTTP method.
      * 
-     * @return the path to request
+     * @return the path of the HTTP method
      */
     String getPath();
 
@@ -138,12 +141,13 @@ public interface HttpMethod {
     void setURI(URI uri) throws URIException;
 
     /**
-     * <p>Turns strict mode on or off. In the strict mode the HTTP method exactly 
-     * follows the HTTP specification. In the non-strict mode the HTTP method attempts 
-     * to violate the specification in the same way that most HTTP user agent's do 
-     * (and, unfortunately, as many HTTP servers expect).</p>
-     *
-     * @param strictMode <tt>true</tt> to enable the strict mode.
+     * Defines how strictly the method follows the HTTP protocol specification  
+     * (RFC 2616 and other relevant RFCs). In the strict mode the method precisely
+     * implements the requirements of the specification, whereas in non-strict mode 
+     * it attempts to mimic the exact behaviour of commonly used HTTP agents, 
+     * which many HTTP servers expect.
+     * 
+     * @param strictMode <tt>true</tt> for strict mode, <tt>false</tt> otherwise
      */
     void setStrictMode(boolean strictMode);
 
@@ -343,7 +347,8 @@ public interface HttpMethod {
      * Execute the HTTP method.
      *
      * @param state the {@link HttpState state} information to associate with this method
-     * @param connection the {@link HttpConnection connection} to be used
+     * @param connection the {@link HttpConnection connection} used to execute
+     *        this HTTP method
      *
      * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
      *                     can be recovered from.
