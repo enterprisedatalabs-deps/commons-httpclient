@@ -1,5 +1,9 @@
 Changes since Release Candidate 1:
 
+ * 34262 - Fixed broken handling of responses that may not include an entity body
+           (status code 204, 304)
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * ----- - Fixed broken InputStreamRequestEntity#isRepeatable method
            Contributed by Matthew-J Watson <matthew-j.watson at db.com>
 
