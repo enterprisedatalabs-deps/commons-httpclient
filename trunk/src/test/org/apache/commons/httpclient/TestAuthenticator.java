@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.41 2004/02/27 19:01:33 olegk Exp $
- * $Revision: 1.41 $
- * $Date: 2004/02/27 19:01:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.42 2004/04/29 14:28:29 olegk Exp $
+ * $Revision: 1.42 $
+ * $Date: 2004/04/29 14:28:29 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -48,7 +48,7 @@ import org.apache.commons.httpclient.auth.NTLMScheme;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.41 2004/02/27 19:01:33 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.42 2004/04/29 14:28:29 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -169,44 +169,38 @@ public class TestAuthenticator extends TestNoHostBase {
 
     // --------------------------------- Test Methods for DigestScheme Authentication
 
-    public void testDigestAuthenticationWithNoCreds() {
-        String challenge = "Digest realm=\"realm1\"";
+    public void testDigestAuthenticationWithNoCreds() throws Exception {
+        String challenge = "Digest realm=\"realm1\", nonce=\"ABC123\"";
         HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
             authenticate(authscheme, method, null, state);
-            fail("Should have thrown HttpException");
-        } catch(HttpException e) {
+            fail("Should have thrown CredentialsNotAvailableException");
+        } catch(CredentialsNotAvailableException e) {
             // expected
         }
     }
 
-    public void testDigestAuthenticationWithNoRealm() {
+    public void testDigestAuthenticationWithNoRealm() throws Exception {
         String challenge = "Digest";
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
-            authenticate(authscheme, method, null, state);
-            fail("Should have thrown HttpException");
-        } catch(HttpException e) {
+            fail("Should have thrown MalformedChallengeException");
+        } catch(MalformedChallengeException e) {
             // expected
         }
     }
 
-    public void testDigestAuthenticationWithNoRealm2() {
+    public void testDigestAuthenticationWithNoRealm2() throws Exception {
         String challenge = "Digest ";
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
-            authenticate(authscheme, method, null, state);
-            fail("Should have thrown HttpException");
-        } catch(HttpException e) {
+            fail("Should have thrown MalformedChallengeException");
+        } catch(MalformedChallengeException e) {
             // expected
         }
     }

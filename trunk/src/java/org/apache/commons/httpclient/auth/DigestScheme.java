@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.19 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.20 2004/04/29 14:28:29 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/04/29 14:28:29 $
  *
  * ====================================================================
  *
@@ -153,6 +153,9 @@ public class DigestScheme extends RFC2617Scheme {
       throws MalformedChallengeException {
         super.processChallenge(challenge);
         
+        if (getParameter("realm") == null) {
+            throw new MalformedChallengeException("missing realm in challange");
+        }
         if (getParameter("nonce") == null) {
             throw new MalformedChallengeException("missing nonce in challange");   
         }
