@@ -4,10 +4,17 @@
   <properties>
     <title>HttpClient News</title>
     <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient Team</author>
-    <revision>$Id: news.xml,v 1.20.2.8 2004/02/15 15:48:42 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.9 2004/04/19 19:37:42 olegk Exp $</revision>
   </properties>
 
   <body>
+
+    <section name="16 April 2004 - Welcome Jakarta HttpClient!">
+      <p>By the count 26 votes in favor, none against, Jakarta Commons HttpClient as been promoted 
+      to the Jakarta sub-project level. The move to the Jakarta sub-project level is a next step in 
+      HttpClient evolution which will result in many exiting changes and new developments. 
+      So, stay tuned.</p>
+    </section>
 
     <section name="15 February 2004 - HttpClient 2.0 Final released">
       <p>At last 2.0 final is upon us.  This release represents a great deal of work by quite
