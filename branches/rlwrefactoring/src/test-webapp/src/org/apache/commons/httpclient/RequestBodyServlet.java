@@ -7,9 +7,11 @@ import java.util.*;
 
 public class RequestBodyServlet extends HttpServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        if("100-continue".equals(request.getHeader("Expect"))) {
-            response.setStatus(100);
-            response.flushBuffer();
+        PrintWriter out = response.getWriter();
+        if("100-continue".equalsIgnoreCase(request.getHeader("Expect"))) {
+            out.println("HTTP/1.1 200 OK");
+            out.println("");
+            out.flush();
         }
         // response.setContentType("text/html");
         StringBuffer buf = null;
@@ -37,12 +39,6 @@ public class RequestBodyServlet extends HttpServlet {
            }
         }
 
-        PrintWriter out = response.getWriter();
-        if("100-continue".equals(request.getHeader("Expect"))) {
-            out.println("HTTP/1.1 200 OK");
-            out.println("");
-            out.flush();
-        }
         out.println("<html>");
         out.println("<head><title>Request Body Servlet: " + request.getMethod() + "</title></head>");
         out.println("<body>");
