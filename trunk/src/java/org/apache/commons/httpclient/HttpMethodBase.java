@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.5 2001/06/20 15:58:14 remm Exp $
- * $Revision: 1.5 $
- * $Date: 2001/06/20 15:58:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.6 2001/07/17 19:57:08 morgand Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/07/17 19:57:08 $
  *
  * ====================================================================
  *
@@ -532,7 +532,16 @@ public abstract class HttpMethodBase
                 requestString += "?";
             }
             requestString += queryString;
-        } else if (!parameters.isEmpty()) {
+        }
+        
+        // append parameters, even if the query string
+        // has been set
+        if (!parameters.isEmpty()) {
+
+            if (queryString.indexOf("?") < 0) {
+                requestString += "?";
+            }
+
             // Parsing parameters list
             StringBuffer parametersString = new StringBuffer();
             Enumeration paramNames = parameters.keys();
@@ -546,7 +555,7 @@ public abstract class HttpMethodBase
                     parametersString.append("&");
                 }
             }
-            requestString = requestString + "?" + parametersString.toString();
+            requestString += parametersString.toString();
         }
 
         return (getName() + " " + requestString + " " + PROTOCOL + "\r\n");
