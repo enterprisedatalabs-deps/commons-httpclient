@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.8 2003/01/28 04:40:23 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/28 04:40:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.9 2003/01/28 22:09:48 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/28 22:09:48 $
  * 
  * ====================================================================
  *
@@ -167,17 +167,22 @@ public class RFC2109Spec extends CookieSpecBase {
             if (dotIndex < 0 || dotIndex == cookie.getDomain().length() - 1) {
                 throw new MalformedCookieException("Domain attribute \"" 
                     + cookie.getDomain() 
-                    + "\" violates RFC 2109: domain must contain an "
-                    + "embedded dot");
+                    + "\" violates RFC 2109: domain must contain an embedded dot");
             }
-            // host minus domain may not contain any dots
-            if (host.substring(0,
-                    host.length()
-                    - cookie.getDomain().length()).indexOf('.') != -1) {
-                throw new MalformedCookieException("Domain attribute \"" 
-                    + cookie.getDomain() 
-                    + "\" violates RFC 2109: host minus domain may not "
-                    + "contain any dots");
+            host = host.toLowerCase();
+            if (host.indexOf('.') >= 0) {
+                if (!host.endsWith(cookie.getDomain())) {
+                    throw new MalformedCookieException(
+                        "Illegal domain attribute \"" + cookie.getDomain() 
+                        + "\". Domain of origin: \"" + host + "\"");
+                }
+                // host minus domain may not contain any dots
+                String hostWithoutDomain = host.substring(0, host.length() - cookie.getDomain().length());
+                if (hostWithoutDomain.indexOf('.') != -1) {
+                    throw new MalformedCookieException("Domain attribute \"" 
+                        + cookie.getDomain() 
+                        + "\" violates RFC 2109: host minus domain may not contain any dots");
+                }
             }
         }
     }
@@ -246,7 +251,13 @@ public class RFC2109Spec extends CookieSpecBase {
         if (cookie == null) {
             throw new IllegalArgumentException("Cookie may not be null");
         }
-        return formatCookieAsVer(cookie, cookie.getVersion());
+        int ver = cookie.getVersion();
+        StringBuffer buffer = new StringBuffer();
+        buffer.append(formatNameValuePair("$Version", 
+          Integer.toString(ver), ver));
+        buffer.append("; ");
+        buffer.append(formatCookieAsVer(cookie, ver));
+        return buffer.toString();
     }
 
     /**
@@ -286,11 +297,6 @@ public class RFC2109Spec extends CookieSpecBase {
      */
     public Header formatCookieHeader(Cookie cookie) {
         LOG.trace("enter RFC2109Spec.formatCookieHeader(Cookie)");
-        StringBuffer buffer = new StringBuffer();
-        buffer.append(formatNameValuePair("$Version", 
-            Integer.toString(cookie.getVersion()), cookie.getVersion()));
-        buffer.append("; ");
-        buffer.append(formatCookie(cookie));
-        return new Header("Cookie", buffer.toString());
+        return new Header("Cookie", formatCookie(cookie));
     }
 }

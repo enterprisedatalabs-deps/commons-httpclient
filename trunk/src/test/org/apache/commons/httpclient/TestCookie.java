@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.19 2003/01/23 22:48:25 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2003/01/23 22:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.20 2003/01/28 22:09:51 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/01/28 22:09:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  */
 public class TestCookie extends TestCase {
 
@@ -792,7 +792,48 @@ public class TestCookie extends TestCase {
             // Expected            
         }
     }
+
+    /**
+     * Tests if default cookie validator rejects cookies originating from a host without domain
+     * where domain attribute does not match the host of origin 
+     */
     
+    public void testInvalidDomainWithSimpleHostName() {    
+        CookieSpec parser = CookiePolicy.getDefaultSpec();
+        Header setCookie = null;
+        Cookie[] cookies = null;
+        try {
+            setCookie = new Header(
+            "Set-Cookie", "name=\"value\"; version=\"1\"; path=\"/\"; domain=\".mydomain.com\"");
+            cookies = parser.parse("host", 80, "/", false, setCookie );
+            try {
+                parser.validate("host", 80, "/", false, cookies[0]);
+                fail("MalformedCookieException must have thrown");
+            }
+            catch(MalformedCookieException expected) {
+            }
+        }
+        catch(HttpException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+        try {
+            setCookie = new Header(
+            "Set-Cookie", "name=\"value\"; version=\"1\"; path=\"/\"; domain=\"host1\"");
+            cookies = parser.parse("host2", 80, "/", false, setCookie );
+            try {
+                parser.validate("host2", 80, "/", false, cookies[0]);
+                fail("MalformedCookieException must have thrown");
+            }
+            catch(MalformedCookieException expected) {
+            }
+        }
+        catch(HttpException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+    }
+
     /**
      * Makes sure that a cookie matches with a path of the same value.
      */
@@ -816,6 +857,7 @@ public class TestCookie extends TestCase {
         }
                    
     }
+
 
     /**
      * Tests generic cookie formatting.
@@ -872,14 +914,14 @@ public class TestCookie extends TestCase {
             cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
             parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
             String s1 = parser.formatCookie(cookies[0]);
-            assertEquals(s1, "name=\"value\"; $Domain=\".mydomain.com\"; $Path=\"/\"");
+            assertEquals(s1, "$Version=\"1\"; name=\"value\"; $Domain=\".mydomain.com\"; $Path=\"/\"");
 
             setCookie = new Header(
             "Set-Cookie", "name=value; path=/; domain=.mydomain.com");
             cookies = parser.parse("myhost.mydomain.com", 80, "/", false, setCookie );
             parser.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
             String s2 = parser.formatCookie(cookies[0]);
-            assertEquals(s2, "name=value; $Domain=.mydomain.com; $Path=/");
+            assertEquals(s2, "$Version=0; name=value; $Domain=.mydomain.com; $Path=/");
         }
         catch(HttpException e) {
             e.printStackTrace();
