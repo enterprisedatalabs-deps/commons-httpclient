@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.17 2002/04/23 18:59:47 marcsaeg Exp $
- * $Revision: 1.17 $
- * $Date: 2002/04/23 18:59:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.18 2002/05/01 07:07:50 rwaldhoff Exp $
+ * $Revision: 1.18 $
+ * $Date: 2002/05/01 07:07:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.17 $ $Date: 2002/04/23 18:59:47 $
+ * @version $Revision: 1.18 $ $Date: 2002/05/01 07:07:50 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -836,6 +836,15 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
                     } else if (name.equals("expires")) {
                         boolean set = false;
                         String expiryDate = parameters[j].getValue();
+                        // trim single quotes around expiry if present
+                        // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+                        if(null != expiryDate) {
+                            if(expiryDate.length() > 1 &&
+                                    expiryDate.startsWith("'") &&
+                                    expiryDate.endsWith("'")) {
+                                expiryDate = expiryDate.substring(1,expiryDate.length()-1);
+                            }
+                        }
                         for(int k=0;k<expiryFormats.length;k++) {
                             try {
                                 Date date = expiryFormats[k].parse(expiryDate);

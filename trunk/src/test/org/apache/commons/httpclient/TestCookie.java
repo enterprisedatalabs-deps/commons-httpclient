@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.9 2002/04/23 19:01:03 marcsaeg Exp $
- * $Revision: 1.9 $
- * $Date: 2002/04/23 19:01:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.10 2002/05/01 07:07:50 rwaldhoff Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/05/01 07:07:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import java.util.Iterator;
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 public class TestCookie extends TestCase {
 
@@ -184,6 +184,16 @@ public class TestCookie extends TestCase {
     }
 
     // ------------------------------------------------------------- More Tests
+
+    // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+    public void testQuotedExpiresAttribute() throws Exception {
+        String headerValue = "custno=12345;Expires='Thu, 01-Jan-2070 00:00:10 GMT'";
+        Cookie[] cookies = Cookie.parse(DOMAIN_NAME,"/",true,new Header(
+            "set-cookie", headerValue));
+        assertNotNull("Expected some cookies",cookies);
+        assertEquals("Expected 1 cookie",1,cookies.length);
+        assertNotNull("Expected cookie to have getExpiryDate",cookies[0].getExpiryDate());
+    }
 
     public void testSecurityError() throws Exception {
         String headerValue = "custno=12345;comment=test; version=1," +
