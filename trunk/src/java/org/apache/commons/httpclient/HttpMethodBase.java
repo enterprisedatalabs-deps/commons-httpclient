@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.220 2004/11/09 19:25:42 olegk Exp $
- * $Revision: 1.220 $
- * $Date: 2004/11/09 19:25:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.221 2004/12/20 11:42:30 olegk Exp $
+ * $Revision: 1.221 $
+ * $Date: 2004/12/20 11:42:30 $
  *
  * ====================================================================
  *
@@ -92,7 +92,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.220 $ $Date: 2004/11/09 19:25:42 $
+ * @version $Revision: 1.221 $ $Date: 2004/12/20 11:42:30 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -903,17 +903,22 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (connectionHeader == null) {
             connectionHeader = responseHeaders.getFirstHeader("connection");
         }
+        // In case the response does not contain any explict connection
+        // directives, check whether the request does
+        if (connectionHeader == null) {
+            connectionHeader = requestHeaders.getFirstHeader("connection");
+        }
         if (connectionHeader != null) {
             if (connectionHeader.getValue().equalsIgnoreCase("close")) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Should close connection in response to " 
-                        + connectionHeader.toExternalForm());
+                    LOG.debug("Should close connection in response to directive: " 
+                        + connectionHeader.getValue());
                 }
                 return true;
             } else if (connectionHeader.getValue().equalsIgnoreCase("keep-alive")) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Should NOT close connection in response to " 
-                        + connectionHeader.toExternalForm());
+                    LOG.debug("Should NOT close connection in response to directive: " 
+                        + connectionHeader.getValue());
                 }
                 return false;
             } else {

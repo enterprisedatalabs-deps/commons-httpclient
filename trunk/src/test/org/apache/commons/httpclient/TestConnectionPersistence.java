@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestConnectionPersistence.java,v 1.1 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestConnectionPersistence.java,v 1.2 2004/12/20 11:42:30 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/12/20 11:42:30 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -31,6 +31,10 @@ import java.io.IOException;
 
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
+import org.apache.commons.httpclient.server.HttpRequestHandler;
+import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
+import org.apache.commons.httpclient.server.SimpleRequest;
+import org.apache.commons.httpclient.server.SimpleResponse;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
@@ -40,7 +44,7 @@ import junit.framework.TestSuite;
  * 
  * @author Oleg Kalnichevski
  *
- * @version $Id: TestConnectionPersistence.java,v 1.1 2004/11/07 12:31:42 olegk Exp $
+ * @version $Id: TestConnectionPersistence.java,v 1.2 2004/12/20 11:42:30 olegk Exp $
  */
 public class TestConnectionPersistence extends HttpClientTestBase {
     
@@ -171,6 +175,44 @@ public class TestConnectionPersistence extends HttpClientTestBase {
             httppost.releaseConnection();
         }
         assertTrue(connman.getConection().isOpen());
+    }
+
+    public void testRequestConnClose() throws Exception {
+        this.server.setRequestHandler(new HttpRequestHandler() {
+           
+            public boolean processRequest(
+                    final SimpleHttpServerConnection conn,
+                    final SimpleRequest request) throws IOException {
+
+                // Make sure the request if fully consumed
+                request.getBodyBytes();
+                
+                SimpleResponse response = new SimpleResponse();
+                response.setStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK);
+                response.setBodyString("stuff back");
+
+                conn.setKeepAlive(true);
+                conn.writeResponse(response);
+                
+                return true;
+            }
+            
+        });
+
+        AccessibleHttpConnectionManager connman = new AccessibleHttpConnectionManager();
+        
+        this.client.getParams().setVersion(HttpVersion.HTTP_1_0);
+        this.client.setHttpConnectionManager(connman);
+        
+        PostMethod httppost = new PostMethod("/test/");
+        httppost.setRequestHeader("Connection", "close");
+        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        try {
+            this.client.executeMethod(httppost);
+        } finally {
+            httppost.releaseConnection();
+        }
+        assertFalse(connman.getConection().isOpen());
     }
 
 }
