@@ -3,10 +3,8 @@
 
    <properties>
       <title>HttpClient Downloads</title>
-      <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
-      <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: downloads.xml,v 1.19.2.7 2004/01/17 02:57:03 mbecke Exp $</revision>
+      <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient Team</author>
+      <revision>$Id: downloads.xml,v 1.19.2.8 2004/02/15 15:48:42 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -16,7 +14,7 @@
          The following releases are available for download:
        </p>
        <ul>
-         <li>2.0 Release Candidate 3 - 16 January 2004 - 
+         <li>2.0 Final - 15 February 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
        </ul>
@@ -44,7 +42,7 @@
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>2.0-rc3</version>
+    <version>2.0-final</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
