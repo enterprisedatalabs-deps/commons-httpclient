@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.7 2001/10/04 17:49:14 rwaldhoff Exp $
+        $Id: build.xml,v 1.8 2001/10/06 00:35:48 rwaldhoff Exp $
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -296,7 +296,7 @@
              destdir      ="${dist.home}/docs/api"
              packagenames ="org.apache.commons.*"
              author       ="true"
-             private      ="true"
+             protected    ="true"
              version      ="true"
              doctitle     ="&lt;h1&gt;${component.title}&lt;/h1&gt;"
              windowtitle  ="${component.title} (Version ${component.version})"
