@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.22 2001/08/23 21:45:33 rwaldhoff Exp $
- * $Revision: 1.10.2.22 $
- * $Date: 2001/08/23 21:45:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.23 2001/08/24 00:23:48 rwaldhoff Exp $
+ * $Revision: 1.10.2.23 $
+ * $Date: 2001/08/24 00:23:48 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -61,7 +61,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.10.2.22 $
+ * @version $Revision: 1.10.2.23 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -141,6 +141,53 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public void setRequestHeader(Header header) {
         requestHeaders.put(header.getName().toLowerCase(),header);
+    }
+
+    /**
+     * Add the specified request header, NOT overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param headerName the header's name
+     * @param headerValue the header's value
+     */
+    public void addRequestHeader(String headerName, String headerValue) {
+        // "It must be possible to combine the multiple header fields into
+        // one "field-name: field-value" pair, without changing the
+        // semantics of the message, by appending each subsequent field-value
+        // to the first, each separated by a comma."
+        //   - HTTP/1.0 (4.3)
+        Header header = (Header)(requestHeaders.get(headerName.toLowerCase()));
+        if(null == header) {
+            header = new Header(headerName, headerValue);
+        } else {
+            header.setValue( (null == header.getValue() ? "" : header.getValue()) +
+                             ", " +
+                             (null == headerValue ? "" : headerValue));
+        }
+        requestHeaders.put(headerName.toLowerCase(),header);
+    }
+
+    /**
+     * Add the specified request header, NOT overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param header the header
+     */
+    public void addRequestHeader(Header header) {
+        // "It must be possible to combine the multiple header fields into
+        // one "field-name: field-value" pair, without changing the
+        // semantics of the message, by appending each subsequent field-value
+        // to the first, each separated by a comma."
+        //   - HTTP/1.0 (4.3)
+        Header orig = (Header)(requestHeaders.get(header.getName().toLowerCase()));
+        if(null == orig) {
+            orig = header;
+        } else {
+            orig.setValue( (null == orig.getValue() ? "" : orig.getValue()) +
+                           ", " +
+                           (null == header.getValue() ? "" : header.getValue()));
+        }
+        requestHeaders.put(orig.getName().toLowerCase(),orig);
     }
 
     /**
@@ -818,6 +865,12 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param conn the {@link HttpConnection} to read the response from
      */
     protected void readResponseHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+        // "It must be possible to combine the multiple header fields into
+        // one "field-name: field-value" pair, without changing the
+        // semantics of the message, by appending each subsequent field-value
+        // to the first, each separated by a comma."
+        //   - HTTP/1.0 (4.3)
+
         log.debug("HttpMethodBase.readResponseHeaders(State,HttpConnection)");
         responseHeaders.clear();
 

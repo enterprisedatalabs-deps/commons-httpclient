@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.9 2001/08/20 17:21:19 rwaldhoff Exp $
- * $Revision: 1.5.2.9 $
- * $Date: 2001/08/20 17:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.10 2001/08/24 00:23:48 rwaldhoff Exp $
+ * $Revision: 1.5.2.10 $
+ * $Date: 2001/08/24 00:23:48 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -71,6 +71,23 @@ public interface HttpMethod {
      * @param header the header
      */
     public void setRequestHeader(Header header);
+
+    /**
+     * Adds the specified request header, NOT overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param headerName the header's name
+     * @param headerValue the header's value
+     */
+    public void addRequestHeader(String headerName, String headerValue);
+
+    /**
+     * Adds the specified request header, NOT overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param header the header
+     */
+    public void addRequestHeader(Header header);
 
     /**
      * Get the request header associated with the given name.
