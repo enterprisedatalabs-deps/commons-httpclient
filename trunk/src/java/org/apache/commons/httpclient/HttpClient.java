@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.21 2001/07/27 22:53:53 rwaldhoff Exp $
- * $Revision: 1.21 $
- * $Date: 2001/07/27 22:53:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.22 2001/08/02 16:27:06 rwaldhoff Exp $
+ * $Revision: 1.22 $
+ * $Date: 2001/08/02 16:27:06 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import java.net.URL;
 import java.lang.reflect.Method;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
-import org.apache.log4j.Category;
+import org.apache.commons.httpclient.log.*;
 
 /**
  * HTTP client main class.
@@ -104,7 +104,7 @@ public class HttpClient {
 
     // -------------------------------------------------------------- Constants
 
-    static private final Category log = Category.getInstance("org.apache.commons.httpclient.HttpClient");
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
 
     /**
      * HTTP Date format pattern (RFC 2068, 822, 1123).

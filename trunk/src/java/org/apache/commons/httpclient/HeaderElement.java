@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.2 2001/07/27 22:53:53 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/07/27 22:53:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3 2001/08/02 16:27:06 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/08/02 16:27:06 $
  *
  * ====================================================================
  *
@@ -67,7 +67,7 @@ import java.util.BitSet;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import org.apache.log4j.Category;
+import org.apache.commons.httpclient.log.*;
 
 /**
  * Some HTTP headers (such as the set-cookie header) have values that
@@ -131,7 +131,7 @@ public class HeaderElement extends NameValuePair {
     }
 
     // -------------------------------------------------------- Class Variables
-    static private final Category log = Category.getInstance("org.apache.commons.httpclient.HeaderElement");
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HeaderElement");
 
     private static final BitSet SEPARATORS = new BitSet(128);
     private static final BitSet TOKEN_CHAR = new BitSet(128);

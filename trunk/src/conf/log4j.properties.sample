@@ -1,6 +1,6 @@
-######################################
-# Configure the log4j logging system
-######################################
+###################################################
+# Sample configuraion for the log4j logging system
+###################################################
 
 # Set the root output level and appenders
 log4j.rootCategory=INFO, consoleAppender

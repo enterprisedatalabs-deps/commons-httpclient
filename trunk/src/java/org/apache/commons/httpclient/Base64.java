@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.2 2001/07/27 22:53:53 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/07/27 22:53:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.3 2001/08/02 16:27:06 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/08/02 16:27:06 $
  *
  * ====================================================================
  *
@@ -64,7 +64,7 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.log4j.Category;
+import org.apache.commons.httpclient.log.*;
 
 /**
  * This class provides encode/decode for RFC 2045 Base64 as
@@ -75,7 +75,7 @@ import org.apache.log4j.Category;
  * This class is used by XML Schema binary format validation
  *
  * @author Jeffrey Rodriguez
- * @version     $Id: Base64.java,v 1.2 2001/07/27 22:53:53 rwaldhoff Exp $
+ * @version     $Id: Base64.java,v 1.3 2001/08/02 16:27:06 rwaldhoff Exp $
  */
 
 public final class  Base64 {
@@ -90,7 +90,7 @@ public final class  Base64 {
     static private final byte PAD                = ( byte ) '=';
     static private byte [] base64Alphabet       = new byte[BASELENGTH];
     static private byte [] lookUpBase64Alphabet = new byte[LOOKUPLENGTH];
-    static private final Category log = Category.getInstance("org.apache.commons.httpclient.Base64");
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.Base64");
 
     static {
 
