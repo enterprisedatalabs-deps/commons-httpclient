@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.7 2003/02/06 16:08:05 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/06 16:08:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.8 2003/02/08 19:22:49 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/08 19:22:49 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -363,13 +363,12 @@ public abstract class EntityEnclosingMethod extends GetMethod {
         // See if the expect header should be sent
         // = HTTP/1.1 or higher
         // = request body present
-        if (getUseExpectHeader() && isHttp11() && 
-           ((this.requestBodyStream != null) || this.buffer != null)) {
+        if (getUseExpectHeader() && isHttp11() 
+                && ((this.requestBodyStream != null) || this.buffer != null)) {
             if (!headerPresent) {
                 setRequestHeader("Expect", "100-continue");
             }
-        }
-        else {
+        } else {
             if (headerPresent) {
                 removeRequestHeader("Expect");
             }

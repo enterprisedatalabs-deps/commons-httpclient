@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.41 2003/02/08 01:12:15 jsdever Exp $
- * $Revision: 1.41 $
- * $Date: 2003/02/08 01:12:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.42 2003/02/08 19:22:49 jsdever Exp $
+ * $Revision: 1.42 $
+ * $Date: 2003/02/08 19:22:49 $
  *
  * ====================================================================
  *
@@ -105,9 +105,10 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version   $Revision: 1.41 $ $Date: 2003/02/08 01:12:15 $
+ * @version   $Revision: 1.42 $ $Date: 2003/02/08 19:22:49 $
  */
 public class HttpConnection {
+
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -183,11 +184,7 @@ public class HttpConnection {
         String host,
         int port,
         boolean secure) {
-        this(
-            proxyHost,
-            proxyPort,
-            host,
-            port,
+        this(proxyHost, proxyPort, host, port,
             Protocol.getProtocol(secure ? "https" : "http"));
     }
 
@@ -197,12 +194,11 @@ public class HttpConnection {
      * @param hostConfiguration the host/proxy/protocol to use
      */
     public HttpConnection(HostConfiguration hostConfiguration) {
-        this(
-            hostConfiguration.getProxyHost(),
-            hostConfiguration.getProxyPort(),
-            hostConfiguration.getHost(),
-            hostConfiguration.getPort(),
-            hostConfiguration.getProtocol());
+        this(hostConfiguration.getProxyHost(),
+             hostConfiguration.getProxyPort(),
+             hostConfiguration.getHost(),
+             hostConfiguration.getPort(),
+             hostConfiguration.getProtocol());
     }
 
     /**
@@ -222,18 +218,9 @@ public class HttpConnection {
         Protocol protocol) {
 
         if (LOG.isDebugEnabled()) {
-            LOG.debug(
-                "HttpConnectionManager.getConnection:  creating "
-                    + " connection for "
-                    + host
-                    + ":"
-                    + port
-                    + " via "
-                    + proxyHost
-                    + ":"
-                    + proxyPort
-                    + " using protocol: "
-                    + protocol);
+            LOG.debug("HttpConnectionManager.getConnection:  creating  connection for "
+                    + host + ":" + port + " via " + proxyHost + ":" + proxyPort
+                    + " using protocol: " + protocol);
         }
 
         if (host == null) {
@@ -374,10 +361,9 @@ public class HttpConnection {
      */
     public void setSecure(boolean secure) throws IllegalStateException {
         assertNotOpen();
-        protocolInUse =
-            (secure
-                ? Protocol.getProtocol("https")
-                : Protocol.getProtocol("http"));
+        protocolInUse = secure
+            ? Protocol.getProtocol("https")
+            : Protocol.getProtocol("http");
     }
 
     /**
@@ -543,19 +529,10 @@ public class HttpConnection {
             throw e;
         } catch (TimeoutController.TimeoutException e) {
             if (LOG.isWarnEnabled()) {
-                LOG.warn(
-                    "The host "
-                        + hostName
-                        + ":"
-                        + portNumber
-                        + " (or proxy "
-                        + proxyHostName
-                        + ":"
-                        + proxyPortNumber
-                        + ") did not accept the connection "
-                        + "within timeout of "
-                        + connectTimeout
-                        + " milliseconds");
+                LOG.warn( "The host " + hostName + ":" + portNumber
+                        + " (or proxy " + proxyHostName + ":" + proxyPortNumber
+                        + ") did not accept the connection within timeout of "
+                        + connectTimeout + " milliseconds");
             }
             throw new ConnectionTimeoutException();
         }
@@ -740,14 +717,9 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.write(byte[], int, int)");
 
         if (offset + length > data.length) {
-            throw new HttpRecoverableException(
-                "Unable to write:"
-                    + " offset="
-                    + offset
-                    + " length="
-                    + length
-                    + " data.length="
-                    + data.length);
+            throw new HttpRecoverableException( "Unable to write:"
+                    + " offset=" + offset + " length=" + length
+                    + " data.length=" + data.length);
         } else if (data.length <= 0) {
             throw new HttpRecoverableException(
                 "Unable to write:" + " data.length=" + data.length);
@@ -1038,10 +1010,12 @@ public class HttpConnection {
         }
     }
 
+
     /**
      * Helper class for wrapping socket based tasks.
      */
     private abstract class SocketTask implements Runnable {
+
         /** The socket */
         private Socket socket;
         /** The exception */
@@ -1054,6 +1028,7 @@ public class HttpConnection {
         protected void setSocket(final Socket newSocket) {
             socket = newSocket;
         }
+
         /**
          * Return the socket.
          * @return Socket The socket.
@@ -1077,7 +1052,10 @@ public class HttpConnection {
         }
     }
 
-    // ------------------------------------------------------------- Attributes
+    // ------------------------------------------------------- Static Variable
+
+    /** <tt>"\r\n"</tt>, as bytes. */
+    private static final byte[] CRLF = new byte[] {(byte) 13, (byte) 10};
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpConnection.class);
@@ -1085,6 +1063,7 @@ public class HttpConnection {
     /** Log for any wire messages. */
     private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
     
+    // ----------------------------------------------------- Instance Variables    
     /** My host. */
     private String hostName = null;
     
@@ -1114,9 +1093,6 @@ public class HttpConnection {
     
     /** the protocol being used */
     private Protocol protocolInUse;
-    
-    /** <tt>"\r\n"</tt>, as bytes. */
-    private static final byte[] CRLF = HttpConstants.getBytes("\r\n");
     
     /** SO_TIMEOUT socket value */
     private int soTimeout = 0;

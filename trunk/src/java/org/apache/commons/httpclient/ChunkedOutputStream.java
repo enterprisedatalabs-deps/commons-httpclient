@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.7 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.8 2003/02/08 19:22:49 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/08 19:22:49 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.7 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.8 $ $Date: 2003/02/08 19:22:49 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -86,22 +86,19 @@ import org.apache.commons.logging.LogFactory;
  */
 public class ChunkedOutputStream extends OutputStream {
 
-    // ----------------------------------------------------------- Constructors
-
-    /**
-     * Construct an output stream wrapping the given stream.
-     * The stream will not use chunking.
-     *
-     * @param stream wrapped output stream. Must be non-null.
-     */
-    public ChunkedOutputStream(OutputStream stream) {
-        if (stream == null) {
-            throw new NullPointerException("stream parameter is null");
-        }
-        this.stream = stream;
-    }
-
     // ------------------------------------------------------- Static Variables
+
+    /** <tt>"\r\n"</tt>, as bytes. */
+    private static final byte CRLF[] = new byte[] {(byte) 13, (byte) 10};
+
+    /** End chunk */
+    private static final byte ENDCHUNK[] = CRLF;
+
+    /** 0 */
+    private static final byte ZERO[] = new byte[] {(byte) '0'};
+
+    /** 1 */
+    private static final byte ONE[] = new byte[] {(byte) '1'};
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(ChunkedOutputStream.class);
@@ -120,17 +117,20 @@ public class ChunkedOutputStream extends OutputStream {
     /** True if printing a chunk */
     private boolean writingChunk = false;
 
-    /** End chunk */
-    private static final byte ENDCHUNK[] = new byte[] {(byte) 13, (byte) 10};
+    // ----------------------------------------------------------- Constructors
 
-    /** CRLF */
-    private static final byte CRLF[] = new byte[] {(byte) 13, (byte) 10};
-
-    /** 0 */
-    private static final byte ZERO[] = new byte[] {(byte) '0'};
-
-    /** 1 */
-    private static final byte ONE[] = new byte[] {(byte) '1'};
+    /**
+     * Construct an output stream wrapping the given stream.
+     * The stream will not use chunking.
+     *
+     * @param stream wrapped output stream. Must be non-null.
+     */
+    public ChunkedOutputStream(OutputStream stream) {
+        if (stream == null) {
+            throw new NullPointerException("stream parameter is null");
+        }
+        this.stream = stream;
+    }
 
 
     // --------------------------------------------------------- Public Methods

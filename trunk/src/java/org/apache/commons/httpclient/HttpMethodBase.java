@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.109 2003/02/08 01:12:15 jsdever Exp $
- * $Revision: 1.109 $
- * $Date: 2003/02/08 01:12:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.110 2003/02/08 19:22:49 jsdever Exp $
+ * $Revision: 1.110 $
+ * $Date: 2003/02/08 19:22:49 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.109 $ $Date: 2003/02/08 01:12:15 $
+ * @version $Revision: 1.110 $ $Date: 2003/02/08 19:22:49 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2349,8 +2349,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (connection.waitForResponse(RESPONSE_WAIT_TIME_MS)) {
                 responseExpected = true;
                 LOG.debug("Response available");
-            }
-            else {
+            } else {
                 responseExpected = false;
                 // Something is wrong. 
                 if (getRequestHeader("Expect") != null) {
@@ -2400,8 +2399,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         boolean continueReceived = false;
         if (statusLine == null) {
             writeRemaining = true;
-        }
-        else {
+        } else {
             if (statusLine.getStatusCode() == HttpStatus.SC_CONTINUE) {
                 writeRemaining = true;
                 continueReceived = true;

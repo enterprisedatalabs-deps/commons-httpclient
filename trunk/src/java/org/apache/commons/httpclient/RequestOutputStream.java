@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.18 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.19 2003/02/08 19:22:49 jsdever Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/02/08 19:22:49 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import java.io.OutputStream;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.18 $ $Date: 2003/01/30 05:01:54 $
+ * @version $Revision: 1.19 $ $Date: 2003/02/08 19:22:49 $
  *
  * @see ResponseInputStream
  *
@@ -135,11 +135,11 @@ public class RequestOutputStream
     /** True if printing a chunk */
     private boolean writingChunk = false;
 
-    /** End chunk */
-    private static final byte ENDCHUNK[] = new byte[] {(byte) 13, (byte) 10};
-
-    /** CRLF */
+    /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte CRLF[] = new byte[] {(byte) 13, (byte) 10};
+
+    /** End chunk */
+    private static final byte ENDCHUNK[] = CRLF;
 
     /** 0 */
     private static final byte ZERO[] = new byte[] {(byte) '0'};
