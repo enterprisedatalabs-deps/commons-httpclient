@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.9 2003/01/25 00:59:11 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/01/25 00:59:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.10 2003/01/28 22:25:31 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/01/28 22:25:31 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -80,6 +81,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *   
  * @since 2.0 
  *
@@ -87,10 +89,13 @@ import org.apache.commons.logging.LogFactory;
 public class FilePart extends Part {
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(FilePart.class);
+    private static final Log LOG = LogFactory.getLog(FilePart.class);
 
-    //TODO: make this configurable
-    static int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
+    /**
+     * <p>The maximum buffer size.</p>
+     * TODO: make this configurable
+     */
+    private static final int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
     
     /** Name of the file part. */
     private String name;
@@ -144,45 +149,70 @@ public class FilePart extends Part {
 
     }
         
+    /**
+     * Write the header to the output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs
+     * @see org.apache.commons.httpclient.methods.multipart.Part#sendHeader(OutputStream)
+     */
     protected void sendHeader(OutputStream out) 
     throws IOException {
-        log.trace("enter sendHeader(OutputStream out)");
+        LOG.trace("enter sendHeader(OutputStream out)");
         super.sendHeader(out);
         sendFilename(out);
         sendContentType(out);
     }
     
+    /**
+     * Write the filename to the output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs
+     */
     protected void sendFilename(OutputStream out) 
     throws IOException {
-        log.trace("enter sendFilename(OutputStream out)");
+        LOG.trace("enter sendFilename(OutputStream out)");
         String filename = "; filename=\"" + source.getFileName() + "\"";
         out.write(HttpConstants.getBytes(filename));
     }
 
-    
+    /**
+     * Write the Content-Type header to the output stream
+     * @param out The output stream.
+     * @throws IOException If an IO problem occurs
+     */
     protected void sendContentType(OutputStream out) 
     throws IOException {
-        log.trace("enter sendContentType(OutputStream out)");
-        out.write(CRLF_bytes);
+        LOG.trace("enter sendContentType(OutputStream out)");
+        out.write(CRLF_BYTES);
         out.write(HttpConstants.getBytes("Content-Type: application/octet-stream"));
     }    
 
+    /**
+     * Return the name.
+     * @return The name.
+     * @see org.apache.commons.httpclient.methods.multipart.Part#getName()
+     */
     public String getName() { 
         return name; 
     }
     
-    protected void sendData(OutputStream out) 
-    throws IOException {
-        log.trace("enter sendData(OutputStream out)");
+    /**
+     * Write the data in "source" to the specified stream.
+     * @param out The output stream.
+     * @throws IOException if an IO problem occurs.
+     * @see org.apache.commons.httpclient.methods.multipart.Part#sendData(OutputStream)
+     */
+    protected void sendData(OutputStream out) throws IOException {
+        LOG.trace("enter sendData(OutputStream out)");
         
         byte[] buff;
         
-        if ( lengthOfData() == 0 ) {
+        if (lengthOfData() == 0) {
             
             // this file contains no data, so there is nothing to send.
             // we don't want to create a zero length buffer as this will
             // cause an infinite loop when reading.
-            log.debug("No data to send.");
+            LOG.debug("No data to send.");
             return;
             
         } else if (lengthOfData() > MAX_BUFF_SIZE) {
@@ -199,9 +229,14 @@ public class FilePart extends Part {
         }
 
     }
-    
-    protected long lengthOfData() 
-    throws IOException {
+
+    /**
+     * Return the length of the data.
+     * @return The length.
+     * @throws IOException if an IO problem occurs
+     * @see org.apache.commons.httpclient.methods.multipart.Part#lengthOfData()
+     */    
+    protected long lengthOfData() throws IOException {
         return source.getLength();
     }    
 

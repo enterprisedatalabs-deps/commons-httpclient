@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.25 2003/01/28 05:17:21 jsdever Exp $
- * $Revision: 1.25 $
- * $Date: 2003/01/28 05:17:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.26 2003/01/28 22:25:22 jsdever Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/01/28 22:25:22 $
  *
  * ====================================================================
  *
@@ -143,7 +143,8 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.25 $ $Date: 2002/03/14 15:14:01 
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.26 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -249,7 +250,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(String scheme, String authority, String path, String query,
                String fragment) throws URIException {
@@ -291,7 +292,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param userinfo the userinfo string
      * @param host the host string
      * @param port the port number
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(String scheme, String userinfo, String host, int port)
         throws URIException {
@@ -308,7 +309,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(String scheme, String userinfo, String host, int port,
             String path) throws URIException {
@@ -326,7 +327,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(String scheme, String userinfo, String host, int port,
             String path, String query) throws URIException {
@@ -345,7 +346,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(String scheme, String userinfo, String host, int port,
             String path, String query, String fragment) throws URIException {
@@ -363,7 +364,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param host the host string
      * @param path the path string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(String scheme, String host, String path, String fragment)
         throws URIException {
@@ -377,7 +378,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param base the base URI
      * @param relative the relative URI string
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(URI base, String relative) throws URIException {
         this(base, new URI(relative));
@@ -432,7 +433,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param base the base URI
      * @param relative the relative URI
-     * @exception URIException
+     * @exception URIException If the new URI cannot be created.
      */
     public URI(URI base, URI relative) throws URIException {
 
@@ -2828,7 +2829,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             throw new URIException(URIException.PARSING, "no hierarchy level");
         }
         if (path == null) {
-            throw new URIException(URIException.PARSING, "emtpy path");
+            throw new URIException(URIException.PARSING, "empty path");
         }
         String buff = new String(path);
         int first = buff.indexOf('/');
@@ -2847,7 +2848,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the raw-escaped current hierarchy level.
      *
      * @return the raw-escaped current hierarchy level
-     * @exception URIException no hierarchy level
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawCurrentHierPath() throws URIException {
         return (_path == null) ? null : getRawCurrentHierPath(_path);
@@ -2858,7 +2859,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the escaped current hierarchy level.
      *
      * @return the escaped current hierarchy level
-     * @exception URIException no hierarchy level
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public String getEscapedCurrentHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
@@ -2870,7 +2871,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the current hierarchy level.
      *
      * @return the current hierarchy level
-     * @exception URIException
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      * @see #decode
      */
     public String getCurrentHierPath() throws URIException {
@@ -2883,7 +2884,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the level above the this hierarchy level.
      *
      * @return the raw above hierarchy level
-     * @exception URIException
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawAboveHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
@@ -2895,7 +2896,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the level above the this hierarchy level.
      *
      * @return the raw above hierarchy level
-     * @exception URIException
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public String getEscapedAboveHierPath() throws URIException {
         char[] path = getRawAboveHierPath();
@@ -2907,7 +2908,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the level above the this hierarchy level.
      *
      * @return the above hierarchy level
-     * @exception URIException
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      * @see #decode
      */
     public String getAboveHierPath() throws URIException {

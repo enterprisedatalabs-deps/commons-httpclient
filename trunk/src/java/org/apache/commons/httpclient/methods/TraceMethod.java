@@ -2,6 +2,7 @@
  * $Header: $
  * $Revision: $
  * $Date: $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -61,7 +62,6 @@
  */
  
 package org.apache.commons.httpclient.methods;
-
 
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.logging.Log;

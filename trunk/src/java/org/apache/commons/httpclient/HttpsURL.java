@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpsURL.java,v 1.4 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpsURL.java,v 1.5 2003/01/28 22:25:22 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/28 22:25:22 $
  *
  * ====================================================================
  *
@@ -67,11 +67,15 @@ package org.apache.commons.httpclient;
  * The HTTPS URL.
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  */
 public class HttpsURL extends HttpURL {
 
     // ----------------------------------------------------------- Constructors
 
+    /**
+     * Create an instance.
+     */
     protected HttpsURL() {
     }
 
@@ -79,10 +83,10 @@ public class HttpsURL extends HttpURL {
      * Construct a HTTPS URL as an escaped form of a character array.
      *
      * @param escaped the HTTPS URL character sequence
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
      */
-    public HttpsURL(char[] escaped) throws URIException {
+    public HttpsURL(char[] escaped) throws URIException, NullPointerException {
         parseUriReference(new String(escaped), true);
         checkValid();
     }
@@ -92,7 +96,7 @@ public class HttpsURL extends HttpURL {
      * Construct a HTTPS URL from a given string.
      *
      * @param original the HTTPS URL string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String original) throws URIException {
         parseUriReference(original, false);
@@ -105,7 +109,7 @@ public class HttpsURL extends HttpURL {
      *
      * @param host the host string
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String host, String path) throws URIException {
         this(null, host, -1, path, null, null);
@@ -119,7 +123,7 @@ public class HttpsURL extends HttpURL {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String host, int port, String path) throws URIException {
         this(null, host, port, path, null, null);
@@ -134,7 +138,7 @@ public class HttpsURL extends HttpURL {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String host, int port, String path, String query)
         throws URIException {
@@ -150,13 +154,13 @@ public class HttpsURL extends HttpURL {
      * @param user the user name
      * @param password his or her password
      * @param host the host string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String user, String password, String host)
         throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' +  password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' +  password),
                 host, -1, null, null, null);
         checkValid();
     }
@@ -169,13 +173,13 @@ public class HttpsURL extends HttpURL {
      * @param password his or her password
      * @param host the host string
      * @param port the port number
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String user, String password, String host, int port)
         throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' +  password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' +  password),
                 host, port, null, null, null);
         checkValid();
     }
@@ -189,13 +193,13 @@ public class HttpsURL extends HttpURL {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String user, String password, String host, int port,
             String path) throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' +  password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' +  password),
                 host, port, path, null, null);
         checkValid();
     }
@@ -209,13 +213,14 @@ public class HttpsURL extends HttpURL {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @param query The query string.
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String user, String password, String host, int port,
             String path, String query) throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' + password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' + password),
                 host, port, path, query, null);
         checkValid();
     }
@@ -228,7 +233,7 @@ public class HttpsURL extends HttpURL {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String host, String path, String query, String fragment)
         throws URIException {
@@ -246,7 +251,7 @@ public class HttpsURL extends HttpURL {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String userinfo, String host, String path, String query,
             String fragment) throws URIException {
@@ -263,7 +268,7 @@ public class HttpsURL extends HttpURL {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String userinfo, String host, int port, String path)
         throws URIException {
@@ -281,7 +286,7 @@ public class HttpsURL extends HttpURL {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String userinfo, String host, int port, String path,
             String query) throws URIException {
@@ -300,7 +305,7 @@ public class HttpsURL extends HttpURL {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(String userinfo, String host, int port, String path,
             String query, String fragment) throws URIException {
@@ -308,7 +313,7 @@ public class HttpsURL extends HttpURL {
         // validate and contruct the URI character sequence
         StringBuffer buff = new StringBuffer();
         if (userinfo != null || host != null || port != -1) {
-            _scheme = _default_scheme; // in order to verify the own protocol
+            _scheme = DEFAULT_SCHEME; // in order to verify the own protocol
             buff.append(_default_scheme);
             buff.append("://");
             if (userinfo != null) {
@@ -317,7 +322,7 @@ public class HttpsURL extends HttpURL {
             }
             if (host != null) {
                 buff.append(host);
-                if (port != -1 || port != _default_port) {
+                if (port != -1 || port != DEFAULT_PORT) {
                     buff.append(':');
                     buff.append(port);
                 }
@@ -348,7 +353,7 @@ public class HttpsURL extends HttpURL {
      *
      * @param base the base HttpsURL
      * @param relative the relative HTTPS URL string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(HttpsURL base, String relative) throws URIException {
         this(base, new HttpsURL(relative));
@@ -360,7 +365,7 @@ public class HttpsURL extends HttpURL {
      *
      * @param base the base HttpsURL
      * @param relative the relative HttpsURL
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpsURL(HttpsURL base, HttpsURL relative) throws URIException {
         super(base, relative);
@@ -371,14 +376,30 @@ public class HttpsURL extends HttpURL {
 
     /**
      * Default scheme for HTTPS URL.
+     * TODO: Should this really be public?  Who else is going to use it?
      */
-    public static final char[] _default_scheme = { 'h', 't', 't', 'p', 's' };
+    public static final char[] DEFAULT_SCHEME = { 'h', 't', 't', 'p', 's' };
+    
+    /**
+     * Default scheme for HTTPS URL.
+     * @deprecated Use {@link #DEFAULT_SCHEME} instead.  This one doesn't
+     * conform to the project naming conventions.
+     */
+    public static final char[] _default_scheme = DEFAULT_SCHEME;
 
 
     /**
      * Default port for HTTPS URL.
+     * TODO: Should this really be public?  Who else is going to use it?
      */
-    public static final int _default_port = 443;
+    public static final int DEFAULT_PORT = 443;
+
+    /**
+     * Default port for HTTPS URL.
+     * @deprecated Use {@link #DEFAULT_PORT} instead.  This one doesn't conform
+     * to the project naming conventions.
+     */
+    public static final int _default_port = DEFAULT_PORT;
 
 
     /**
@@ -395,7 +416,7 @@ public class HttpsURL extends HttpURL {
      */
     protected void checkValid() throws URIException {
         // could be explicit protocol or undefined.
-        if (!(equals(_scheme, _default_scheme) || _scheme == null)) {
+        if (!(equals(_scheme, DEFAULT_SCHEME) || _scheme == null)) {
             throw new URIException(URIException.PARSING, "wrong class use");
         }
     }

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.21 2003/01/23 22:48:06 jsdever Exp $
- * $Revision: 1.21 $
- * $Date: 2003/01/23 22:48:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.22 2003/01/28 22:25:25 jsdever Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/01/28 22:25:25 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -59,6 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.File;
@@ -82,6 +84,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
  * @author Sean C. Sullivan
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
@@ -90,7 +93,7 @@ public class GetMethod extends HttpMethodBase {
     // -------------------------------------------------------------- Constants
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(GetMethod.class);
+    private static final Log LOG = LogFactory.getLog(GetMethod.class);
 
     /** Temporary directory. */
     private static final String TEMP_DIR = "temp/";
@@ -132,7 +135,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String uri) {
         super(uri);
-        log.trace("enter GetMethod(String)");
+        LOG.trace("enter GetMethod(String)");
         setFollowRedirects(true);
     }
 
@@ -146,7 +149,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path, String tempDir) {
         super(path);
-        log.trace("enter GetMethod(String, String)");
+        LOG.trace("enter GetMethod(String, String)");
         setUseDisk(true);
         setTempDir(tempDir);
         setFollowRedirects(true);
@@ -163,7 +166,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path, String tempDir, String tempFile) {
         super(path);
-        log.trace("enter GetMethod(String, String, String)");
+        LOG.trace("enter GetMethod(String, String, String)");
         setUseDisk(true);
         setTempDir(tempDir);
         setTempFile(tempFile);
@@ -180,7 +183,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path, File fileData) {
         this(path);
-        log.trace("enter GetMethod(String, File)");
+        LOG.trace("enter GetMethod(String, File)");
         useDisk = true;
         this.fileData = fileData;
         setFollowRedirects(true);
@@ -233,7 +236,7 @@ public class GetMethod extends HttpMethodBase {
      * @since 2.0
      */
     public byte[] getResponseBody() {
-        log.trace("enter GetMethod.getResponseBody()");
+        LOG.trace("enter GetMethod.getResponseBody()");
 
         checkUsed();
         return super.getResponseBody();
@@ -250,7 +253,7 @@ public class GetMethod extends HttpMethodBase {
      * @since 2.0
      */
     public InputStream getResponseBodyAsStream() throws IOException {
-        log.trace("enter GetMethod.getResponseBodyAsStream()");
+        LOG.trace("enter GetMethod.getResponseBodyAsStream()");
 
         checkUsed();
         return super.getResponseBodyAsStream();
@@ -336,7 +339,7 @@ public class GetMethod extends HttpMethodBase {
      * @since 1.0
      */
     public void recycle() {
-        log.trace("enter GetMethod.recycle()");
+        LOG.trace("enter GetMethod.recycle()");
 
         super.recycle();
         this.fileData = null;
@@ -353,12 +356,12 @@ public class GetMethod extends HttpMethodBase {
      * @param conn the connection to read data from
      * 
      * @throws IOException when there are problems reading from the connection
-     * 
+     * @throws HttpException when a protocol error occurs or state is invalid
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter GetMethod.readResponseBody(HttpState, HttpConnection)");
+        LOG.trace("enter GetMethod.readResponseBody(HttpState, HttpConnection)");
 
         super.readResponseBody(state, conn);
 

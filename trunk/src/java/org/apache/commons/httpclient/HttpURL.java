@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.8 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.9 2003/01/28 22:25:22 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/28 22:25:22 $
  *
  * ====================================================================
  *
@@ -67,11 +67,13 @@ package org.apache.commons.httpclient;
  * The HTTP URL.
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  */
 public class HttpURL extends URI {
 
     // ----------------------------------------------------------- Constructors
 
+    /** Create an instance. */
     protected HttpURL() {
     }
 
@@ -79,10 +81,10 @@ public class HttpURL extends URI {
      * Construct a HTTP URL as an escaped form of a character array.
      *
      * @param escaped the HTTP URL character sequence
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
      */
-    public HttpURL(char[] escaped) throws URIException {
+    public HttpURL(char[] escaped) throws URIException, NullPointerException {
         parseUriReference(new String(escaped), true);
         checkValid();
     }
@@ -92,7 +94,7 @@ public class HttpURL extends URI {
      * Construct a HTTP URL from a given string.
      *
      * @param original the HTTP URL string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String original) throws URIException {
         parseUriReference(original, false);
@@ -105,7 +107,7 @@ public class HttpURL extends URI {
      *
      * @param host the host string
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String host, String path) throws URIException {
         this(null, host, -1, path, null, null);
@@ -119,7 +121,7 @@ public class HttpURL extends URI {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String host, int port, String path) throws URIException {
         this(null, host, port, path, null, null);
@@ -134,7 +136,7 @@ public class HttpURL extends URI {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String host, int port, String path, String query)
         throws URIException {
@@ -150,13 +152,13 @@ public class HttpURL extends URI {
      * @param user the user name
      * @param password his or her password
      * @param host the host string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String user, String password, String host)
         throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' +  password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' +  password),
                 host, -1, null, null, null);
         checkValid();
     }
@@ -169,13 +171,13 @@ public class HttpURL extends URI {
      * @param password his or her password
      * @param host the host string
      * @param port the port number
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String user, String password, String host, int port)
         throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' +  password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' +  password),
                 host, port, null, null, null);
         checkValid();
     }
@@ -189,13 +191,13 @@ public class HttpURL extends URI {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String user, String password, String host, int port,
             String path) throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' +  password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' +  password),
                 host, port, path, null, null);
         checkValid();
     }
@@ -209,13 +211,14 @@ public class HttpURL extends URI {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @param query The query string.
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String user, String password, String host, int port,
             String path, String query) throws URIException {
 
-        this((user == null) ? null : user +
-                ((password == null) ? "" : ':' + password),
+        this((user == null) ? null : user 
+            + ((password == null) ? "" : ':' + password),
                 host, port, path, query, null);
         checkValid();
     }
@@ -228,7 +231,7 @@ public class HttpURL extends URI {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String host, String path, String query, String fragment)
         throws URIException {
@@ -246,7 +249,7 @@ public class HttpURL extends URI {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String userinfo, String host, String path, String query,
             String fragment) throws URIException {
@@ -263,7 +266,7 @@ public class HttpURL extends URI {
      * @param host the host string
      * @param port the port number
      * @param path the path string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String userinfo, String host, int port, String path)
         throws URIException {
@@ -281,7 +284,7 @@ public class HttpURL extends URI {
      * @param port the port number
      * @param path the path string
      * @param query the query string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String userinfo, String host, int port, String path,
             String query) throws URIException {
@@ -300,7 +303,7 @@ public class HttpURL extends URI {
      * @param path the path string
      * @param query the query string
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(String userinfo, String host, int port, String path,
             String query, String fragment) throws URIException {
@@ -308,7 +311,7 @@ public class HttpURL extends URI {
         // validate and contruct the URI character sequence
         StringBuffer buff = new StringBuffer();
         if (userinfo != null || host != null || port != -1) {
-            _scheme = _default_scheme; // in order to verify the own protocol
+            _scheme = DEFAULT_SCHEME; // in order to verify the own protocol
             buff.append(_default_scheme);
             buff.append("://");
             if (userinfo != null) {
@@ -317,7 +320,7 @@ public class HttpURL extends URI {
             }
             if (host != null) {
                 buff.append(host);
-                if (port != -1 || port != _default_port) {
+                if (port != -1 || port != DEFAULT_PORT) {
                     buff.append(':');
                     buff.append(port);
                 }
@@ -348,7 +351,7 @@ public class HttpURL extends URI {
      *
      * @param base the base HttpURL
      * @param relative the relative HTTP URL string
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(HttpURL base, String relative) throws URIException {
         this(base, new HttpURL(relative));
@@ -360,7 +363,7 @@ public class HttpURL extends URI {
      *
      * @param base the base HttpURL
      * @param relative the relative HttpURL
-     * @exception URIException
+     * @exception URIException If {@link #checkValid()} fails
      */
     public HttpURL(HttpURL base, HttpURL relative) throws URIException {
         super(base, relative);
@@ -372,14 +375,26 @@ public class HttpURL extends URI {
     /**
      * Default scheme for HTTP URL.
      */
-    public static final char[] _default_scheme = { 'h', 't', 't', 'p' };
+    public static final char[] DEFAULT_SCHEME = { 'h', 't', 't', 'p' };
 
+    /**
+     * Default scheme for HTTP URL.
+     * @deprecated Use {@link #DEFAULT_SCHEME} instead.  This one doesn't
+     * conform to the project naming conventions.
+     */
+    public static final char[] _default_scheme = DEFAULT_SCHEME;
 
     /**
      * Default port for HTTP URL.
      */
-    public static final int _default_port = 80;
+    public static final int DEFAULT_PORT = 80;
 
+    /**
+     * Default port for HTTP URL.
+     * @deprecated Use {@link #DEFAULT_PORT} instead.  This one doesn't conform
+     * to the project naming conventions.
+     */
+    public static final int _default_port = DEFAULT_PORT;
 
     /**
      * The serialVersionUID.
@@ -394,7 +409,7 @@ public class HttpURL extends URI {
      * @return the scheme
      */
     public char[] getRawScheme() {
-        return (_scheme == null) ? null : _default_scheme;
+        return (_scheme == null) ? null : DEFAULT_SCHEME;
     }
 
 
@@ -404,16 +419,17 @@ public class HttpURL extends URI {
      * @return the scheme null if empty or undefined
      */
     public String getScheme() {
-        return (_scheme == null) ? null : new String(_default_scheme);
+        return (_scheme == null) ? null : new String(DEFAULT_SCHEME);
     }
 
     // --------------------------------------------------------------- The port
 
     /**
      * Get the port number.
+     * @return the port number
      */
     public int getPort() {
-        return (_port == -1) ? _default_port : _port;
+        return (_port == -1) ? DEFAULT_PORT : _port;
     }
 
     // ----------------------------------------------------------- The userinfo
@@ -429,16 +445,18 @@ public class HttpURL extends URI {
     public void setRawUserinfo(char[] escapedUser, char[] escapedPassword)
         throws URIException {
 
-        if (escapedUser == null || escapedUser.length == 0)
+        if (escapedUser == null || escapedUser.length == 0) {
             throw new URIException(URIException.PARSING, "user required");
-        if (!validate(escapedUser, within_userinfo) ||
-                ((escapedPassword != null) &&
-                 !validate(escapedPassword, within_userinfo)))
+        }
+        if (!validate(escapedUser, within_userinfo) 
+            || ((escapedPassword != null) 
+            && !validate(escapedPassword, within_userinfo))) {
             throw new URIException(URIException.ESCAPING,
                     "escaped userinfo not valid");
+        }
         String username = new String(escapedUser);
-        String password = (escapedPassword == null) ? null :
-            new String(escapedPassword);
+        String password = (escapedPassword == null) 
+            ? null : new String(escapedPassword);
         String userinfo = username + ((password == null) ? "" : ":" + password);
         String hostname = new String(getRawHost());
         String hostport = (_port == -1) ? hostname : hostname + _port;
@@ -459,10 +477,10 @@ public class HttpURL extends URI {
      * @throws NullPointerException null user
      */
     public void setEscapedUserinfo(String escapedUser, String escapedPassword)
-        throws URIException {
+        throws URIException, NullPointerException {
 
-        setRawUserinfo(escapedUser.toCharArray(), (escapedPassword == null) ?
-            null : escapedPassword.toCharArray());
+        setRawUserinfo(escapedUser.toCharArray(), (escapedPassword == null) 
+            ? null : escapedPassword.toCharArray());
     }
 
 
@@ -474,24 +492,27 @@ public class HttpURL extends URI {
      * @exception URIException encoding error or username missed
      * @throws NullPointerException null user
      */
-    public void setUserinfo(String user, String password) throws URIException {
-        setRawUserinfo(encode(user, within_userinfo), (password == null) ?
-                null : encode(password, within_userinfo));
+    public void setUserinfo(String user, String password) 
+        throws URIException, NullPointerException {
+        setRawUserinfo(encode(user, within_userinfo), (password == null) 
+            ? null : encode(password, within_userinfo));
     }
 
 
     /**
      * Set the raw-escaped user.
      *
-     * @param the raw-escaped user
+     * @param escapedUser the raw-escaped user
      * @exception URIException escaped user not valid or user required
      */
     public void setRawUser(char[] escapedUser) throws URIException {
-        if (escapedUser == null || escapedUser.length == 0)
+        if (escapedUser == null || escapedUser.length == 0) {
             throw new URIException(URIException.PARSING, "user required");
-        if (!validate(escapedUser, within_userinfo))
+        }
+        if (!validate(escapedUser, within_userinfo)) {
             throw new URIException(URIException.ESCAPING,
                     "escaped user not valid");
+        }
         String username = new String(escapedUser);
         String password = new String(getRawPassword());
         String userinfo = username + ((password == null) ? "" : ":" + password);
@@ -511,7 +532,7 @@ public class HttpURL extends URI {
      * @exception URIException escaped user not valid
      * @throws NullPointerException null user
      */
-    public void setEscapedUser(String escapedUser) throws URIException {
+    public void setEscapedUser(String escapedUser) throws URIException, NullPointerException {
         setRawUser(escapedUser.toCharArray());
     }
 
@@ -523,7 +544,7 @@ public class HttpURL extends URI {
      * @exception URIException user encoding error
      * @throws NullPointerException null user
      */
-    public void setUser(String user) throws URIException {
+    public void setUser(String user) throws URIException, NullPointerException {
         setRawUser(encode(user, allowed_within_userinfo));
     }
 
@@ -563,7 +584,7 @@ public class HttpURL extends URI {
      * Get the user.
      *
      * @return the user name
-     * @exception URIException
+     * @exception URIException If {@link #decode(char[])} fails
      */
     public String getUser() throws URIException {
         char[] user = getRawUser();
@@ -574,16 +595,18 @@ public class HttpURL extends URI {
     /**
      * Set the raw-escaped password.
      *
-     * @param password the raw-escaped password; could be null
+     * @param escapedPassword the raw-escaped password; could be null
      * @exception URIException escaped password not valid or username missed
      */
     public void setRawPassword(char[] escapedPassword) throws URIException {
-        if (escapedPassword != null &&
-                !validate(escapedPassword, within_userinfo))
+        if (escapedPassword != null 
+            && !validate(escapedPassword, within_userinfo)) {
             throw new URIException(URIException.ESCAPING,
-                    "escaped password not valid");
-        if (getRawUser() == null || getRawUser().length == 0)
+               "escaped password not valid");
+        }
+        if (getRawUser() == null || getRawUser().length == 0) {
             throw new URIException(URIException.PARSING, "username required");
+        }
         String username = new String(getRawUser());
         String password = new String(escapedPassword);
         // an emtpy string is allowed as a password
@@ -600,12 +623,12 @@ public class HttpURL extends URI {
     /**
      * Set the escaped password string.
      *
-     * @param password the escaped password string; could be null
+     * @param escapedPassword the escaped password string; could be null
      * @exception URIException escaped password not valid or username missed
      */
     public void setEscapedPassword(String escapedPassword) throws URIException {
-        setRawPassword((escapedPassword == null) ? null :
-                escapedPassword.toCharArray());
+        setRawPassword((escapedPassword == null) ? null 
+            : escapedPassword.toCharArray());
     }
 
 
@@ -616,8 +639,8 @@ public class HttpURL extends URI {
      * @exception URIException encoding error or username missed
      */
     public void setPassword(String password) throws URIException {
-        setRawPassword((password == null) ? null :
-                encode(password, allowed_within_userinfo));
+        setRawPassword((password == null) ? null 
+            : encode(password, allowed_within_userinfo));
     }
 
 
@@ -653,7 +676,7 @@ public class HttpURL extends URI {
      * Get the password.
      *
      * @return the password
-     * @exception URIException
+     * @exception URIException If {@link #decode(char[],String)} fails.
      */
     public String getPassword() throws URIException {
         char[] password = getRawPassword();
@@ -666,11 +689,11 @@ public class HttpURL extends URI {
      * Get the raw-escaped current hierarchy level.
      *
      * @return the raw-escaped current hierarchy level
-     * @exception URIException no hierarchy level
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawCurrentHierPath() throws URIException {
-        return (_path == null || _path.length == 0) ? rootPath :
-            super.getRawCurrentHierPath(_path);
+        return (_path == null || _path.length == 0) ? rootPath 
+            : super.getRawCurrentHierPath(_path);
     }
 
 
@@ -678,12 +701,11 @@ public class HttpURL extends URI {
      * Get the level above the this hierarchy level.
      *
      * @return the raw above hierarchy level
-     * @exception URIException
+     * @exception URIException If {@link #getRawCurrentHierPath(char[])} fails.
      */
     public char[] getRawAboveHierPath() throws URIException {
         char[] path = getRawCurrentHierPath();
-        return (path == null || path.length == 0) ? rootPath :
-            getRawCurrentHierPath(path);
+        return (path == null || path.length == 0) ? rootPath : getRawCurrentHierPath(path);
     }
 
 
@@ -710,7 +732,7 @@ public class HttpURL extends URI {
      * @see #encode
      */
     public void setQuery(String queryName, String queryValue)
-        throws URIException {
+        throws URIException, NullPointerException {
 
         StringBuffer buff = new StringBuffer();
         buff.append(encode(queryName, allowed_within_query));
@@ -732,18 +754,21 @@ public class HttpURL extends URI {
      * @see #encode
      */
     public void setQuery(String[] queryName, String[] queryValue)
-        throws URIException {
+        throws URIException, NullPointerException {
 
         int length = queryName.length;
-        if (length != queryValue.length)
+        if (length != queryValue.length) {
             throw new URIException("wrong array size of query");
+        }
 
         StringBuffer buff = new StringBuffer();
         for (int i = 0; i < length; i++) {
             buff.append(encode(queryName[i], allowed_within_query));
             buff.append('=');
             buff.append(encode(queryValue[i], allowed_within_query));
-            if (i + 1 < length) buff.append('&');
+            if (i + 1 < length) { 
+                buff.append('&');
+            }
         }
         _query = buff.toString().toCharArray();
         setURI();
@@ -758,7 +783,7 @@ public class HttpURL extends URI {
      */
     protected void checkValid() throws URIException {
         // could be explicit protocol or undefined.
-        if (!(equals(_scheme, _default_scheme) || _scheme == null)) {
+        if (!(equals(_scheme, DEFAULT_SCHEME) || _scheme == null)) {
             throw new URIException(URIException.PARSING, "wrong class use");
         }
     }

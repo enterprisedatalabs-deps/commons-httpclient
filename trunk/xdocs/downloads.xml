@@ -6,7 +6,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: downloads.xml,v 1.13 2003/01/26 22:31:30 jsdever Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.14 2003/01/28 22:25:33 jsdever Exp $</revision>
    </properties>
 
    <body>
@@ -36,6 +36,20 @@
        <p>
          The best way to get <em>HttpClient</em>, is to checkout the souce from our public 
          <a href="http://jakarta.apache.org/site/cvsindex.html">CVS server</a>.
+       </p>
+       <p>
+         If you are using Maven for your project, you can create a dependancy in your
+         project.xml with the following block:
+         <pre>
+<dependency>
+    <id>commons-httpclient</id>
+    <version>2.0-alpha2</version>
+    <url>http://jakarta.apache.org/commons/httpclient/</url>
+</dependency>
+         </pre>
+           There are also other jar versions available.  You can check
+           <a href="http://www.ibiblio.org/maven/commons-httpclient/">HttpClient on ibiblio</a>
+           for exactly what is available.
        </p>
      </section>
 

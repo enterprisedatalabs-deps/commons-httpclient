@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.4 2003/01/25 00:59:11 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/25 00:59:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.5 2003/01/28 22:25:31 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/28 22:25:31 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -71,6 +72,7 @@ import org.apache.commons.httpclient.HttpConstants;
  *
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 2.0
  */
@@ -85,7 +87,7 @@ public class StringPart extends Part {
     /**
      * Constructor.
      *
-     * @param name
+     * @param name The name of the part
      * @param value the string to post
      */
     public StringPart(String name, String value) {
@@ -94,19 +96,30 @@ public class StringPart extends Part {
     }
 
     /**
+     * Return the name of this part.
      * @return the name of this StringPart.
      */
     public String getName() {
         return name; 
     }
     
-    protected void sendData(OutputStream out) 
-    throws IOException {
+    /**
+     * Write the data to the specified output stream
+     * @param out The output stream.
+     * @throws IOException If an IO problem occurs
+     * @see org.apache.commons.httpclient.methods.multipart.Part#sendData(OutputStream)
+     */
+    protected void sendData(OutputStream out) throws IOException {
         out.write(HttpConstants.getBytes(value));    
     }
     
-    protected long lengthOfData() 
-    throws IOException {
+    /**
+     * Return the length of the data.
+     * @return The length of the data.
+     * @throws IOException If an IO problem occurs
+     * @see org.apache.commons.httpclient.methods.multipart.Part#lengthOfData()
+     */
+    protected long lengthOfData() throws IOException {
         return HttpConstants.getBytes(value).length;
     }
 }

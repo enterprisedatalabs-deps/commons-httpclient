@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.14 2003/01/23 22:48:06 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2003/01/23 22:48:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.15 2003/01/28 22:25:25 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/01/28 22:25:25 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -59,6 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.IOException;
@@ -74,13 +76,14 @@ import org.apache.commons.logging.LogFactory;
  * HEAD Method.
  * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
     //~ Static variables/initializers ··········································
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HeadMethod.class);
+    private static final Log LOG = LogFactory.getLog(HeadMethod.class);
 
     //~ Constructors ···························································
 
@@ -143,7 +146,7 @@ public class HeadMethod extends HttpMethodBase {
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace(
+        LOG.trace(
             "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
 
         // despite the possible presence of a content-length header,

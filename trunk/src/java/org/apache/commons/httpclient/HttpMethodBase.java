@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.102 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.102 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.103 2003/01/28 22:25:15 jsdever Exp $
+ * $Revision: 1.103 $
+ * $Date: 2003/01/28 22:25:15 $
  *
  * ====================================================================
  *
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.102 $ $Date: 2003/01/28 04:40:21 $
+ * @version $Revision: 1.103 $ $Date: 2003/01/28 22:25:15 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -161,20 +161,21 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
     // ------------------------------------------ Static variables/initializers 
 
     /** Maximum number of redirects and authentications that will be followed */
-    private static int maxForwards = 100;
+    private static final int MAX_FORWARDS = 100;
     // -------------------------------------------------------------- Constants
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HttpMethod.class);
+    private static final Log LOG = LogFactory.getLog(HttpMethod.class);
 
     /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
+    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     /** The User-Agent header sent on every request. */
     protected static final Header USER_AGENT;
@@ -251,8 +252,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private int maxRetries = 3;
 
+    /** true if we are currently executing */
     private boolean inExecute = false;
 
+    /** true if we are finished with the connection */
     private boolean doneWithConnection = false;
 
     // ----------------------------------------------------------- Constructors
@@ -271,12 +274,13 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws IllegalArgumentException when URI is invalid
      * @throws IllegalStateException when protocol of the absolute URI is not recognised
      */
-    public HttpMethodBase(String uri) {
+    public HttpMethodBase(String uri) 
+        throws IllegalArgumentException, IllegalStateException {
 
         try {
 
             // create a URI and allow for null/empty uri values
-            if (uri == null || uri.equals( "" )) {
+            if (uri == null || uri.equals("")) {
                 uri = "/";
             }
 
@@ -290,7 +294,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
 
             // only set the host if specified by the URI
-            if ( parsedURI.isAbsoluteURI() ) {
+            if (parsedURI.isAbsoluteURI()) {
                 hostConfiguration = new HostConfiguration();
                 hostConfiguration.setHost(
                     parsedURI.getHost(),
@@ -306,11 +310,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                 ? "/"
                 : parsedURI.getPath()
             );
-            setQueryString( parsedURI.getEscapedQuery() );
+            setQueryString(parsedURI.getEscapedQuery());
 
-        } catch ( URIException e ) {
-            throw new IllegalArgumentException( 
-                "Invalid uri '" + uri + "': " + e.getMessage() 
+        } catch (URIException e) {
+            throw new IllegalArgumentException("Invalid uri '" 
+                + uri + "': " + e.getMessage() 
             );
         }
     }
@@ -326,11 +330,14 @@ public abstract class HttpMethodBase implements HttpMethod {
     public abstract String getName();
 
     /**
+     * Return the URI
+     * @return The URI
+     * @throws URIException If the URI cannot be created.
      * @see org.apache.commons.httpclient.HttpMethod#getURI()
      */
     public URI getURI() throws URIException {
 
-        if ( hostConfiguration == null ) {
+        if (hostConfiguration == null) {
             // just use a relative URI, the host hasn't been set
             URI tmpUri = new URI(null, null, path, null, null);
             tmpUri.setEscapedQuery(queryString);
@@ -339,7 +346,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             // we only want to include the port if it's not the default
             int port = hostConfiguration.getPort();
-            if ( port == hostConfiguration.getProtocol().getDefaultPort() ) {
+            if (port == hostConfiguration.getProtocol().getDefaultPort()) {
                 port = -1;
             }
 
@@ -441,10 +448,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param header the header to add to the request
      */
     public void addRequestHeader(Header header) {
-        log.trace("HttpMethodBase.addRequestHeader(Header)");
+        LOG.trace("HttpMethodBase.addRequestHeader(Header)");
 
         if (header == null) {
-          log.debug("null header value ignored");
+          LOG.debug("null header value ignored");
         } else {
             addRequestHeader(header.getName(), header.getValue());
         }
@@ -452,9 +459,12 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * adds a response footer to the internal list
+     * @param footer The new footer to add.
      */
     public void addResponseFooter(Header footer) {
-        if (responseFooters == null) responseFooters = new HashMap();
+        if (responseFooters == null) { 
+            responseFooters = new HashMap();
+        }
         responseFooters.put(footer.getName().toLowerCase(), footer);
     }
 
@@ -487,7 +497,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *        parameterss
      */
     public void setQueryString(NameValuePair[] params) {
-        log.trace("enter HttpMethodBase.setQueryString(NameValuePair[])");
+        LOG.trace("enter HttpMethodBase.setQueryString(NameValuePair[])");
         StringBuffer buf = new StringBuffer();
         boolean needAmp = false;
         for (int i = 0; i < params.length; i++) {
@@ -501,7 +511,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 try {
                     queryName = URIUtil.encodeWithinQuery(params[i].getName());
                 } catch (URIException urie) {
-                    log.error("encoding error within query name", urie);
+                    LOG.error("encoding error within query name", urie);
                     queryName = params[i].getName();
                 }
                 buf.append(queryName).append("=");
@@ -511,7 +521,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                         queryValue =
                             URIUtil.encodeWithinQuery(params[i].getValue());
                     } catch (URIException urie) {
-                        log.error("encoding error within query value", urie);
+                        LOG.error("encoding error within query value", urie);
                         queryValue = params[i].getValue();
                     }
                     buf.append(queryValue);
@@ -631,8 +641,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return my response body, if any, as a byte array.
-     * Otherwise return <tt>null</tt>.
+     * Return my response body, if any, as a byte array. Otherwise return
+     * <tt>null</tt>.
+     * @return The response body as a byte array.
      */
     public byte[] getResponseBody() {
         if (responseBody == null) {
@@ -648,9 +659,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                 os.close();
                 responseBody = os.toByteArray();
                 setResponseStream(null);
-                log.debug("buffering response body");
-            } catch(IOException e) {
-                log.error("getResponseBody failed", e);
+                LOG.debug("buffering response body");
+            } catch (IOException e) {
+                LOG.error("getResponseBody failed", e);
                 responseBody = null;
             }
         }
@@ -671,7 +682,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         if (responseBody != null) {
             InputStream byteResponseStream = new ByteArrayInputStream(responseBody);
-            log.debug("re-creating response stream from byte array");
+            LOG.debug("re-creating response stream from byte array");
             return byteResponseStream;
         }
         return null;
@@ -686,18 +697,16 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return my response body, if any, as a {@link String}. Otherwise return
      *         <tt>null</tt>.
      */
-    public String getResponseBodyAsString()
-    {
-		byte[] rawdata = null;
+    public String getResponseBodyAsString() {
+        byte[] rawdata = null;
         if (responseAvailable()) {
             rawdata = getResponseBody();
         }
         if (rawdata != null) {
-	        return HttpConstants.getContentString(rawdata, getResponseCharSet());
+            return HttpConstants.getContentString(rawdata, getResponseCharSet());
+        } else {
+            return null;
         }
-	    else {
-	        return null;
-	    }
     }
 
 
@@ -709,7 +718,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (responseFooters == null) {
             return null;
         }
-        return (Header[])(responseFooters.values().toArray(
+        return (Header[]) (responseFooters.values().toArray(
             new Header[responseFooters.size()]));
     }
 
@@ -726,11 +735,14 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (responseFooters == null) {
             return null;
         }
-        return (footerName == null) ? null :
-            (Header)(responseFooters.get(footerName.toLowerCase()));
+        return (footerName == null) ? null 
+            : (Header) (responseFooters.get(footerName.toLowerCase()));
     }
 
-
+    /**
+     * Set the response stream.
+     * @param responseStream The new response stream.
+     */
     protected void setResponseStream(InputStream responseStream) {
         this.responseStream = responseStream;
     }
@@ -793,33 +805,46 @@ public abstract class HttpMethodBase implements HttpMethod {
         setRequestHeader(header);
     }
 
+    /**
+     * Return true if we should close the connection now.  The connection will
+     * only be left open if we are using HTTP1.1
+     * @return boolean true if we should close the connection.
+     */
     protected boolean shouldCloseConnection() {
         if (!http11) {
-            if (getName().equals(ConnectMethod.NAME) &&
-                    (statusLine.getStatusCode() == HttpStatus.SC_OK)) {
-                log.debug("Will leave connection open for tunneling");
+            if (getName().equals(ConnectMethod.NAME) 
+                && (statusLine.getStatusCode() == HttpStatus.SC_OK)) {
+                LOG.debug("Will leave connection open for tunneling");
                 return false;
             } else {
-                log.debug("Should close connection since using HTTP/1.0, " +
-                        "ConnectMethod and status is OK");
+                LOG.debug("Should close connection since using HTTP/1.0, " 
+                    + "ConnectMethod and status is OK");
                 return true;
             }
         } else {
             Header connectionHeader = getResponseHeader("connection");
             if (null != connectionHeader
                 && "close".equalsIgnoreCase(connectionHeader.getValue())) {
-                log.debug("Should close connection since \"Connection: close\" header found.");
+                LOG.debug("Should close connection since \"Connection: close\" header found.");
                 return true;
             }
         }
         return false;
     }
-
+    
+    
+    /**
+     * Return true if a retry is needed.
+     * @param statusCode The status code
+     * @param state The state.
+     * @param conn The connection
+     * @return boolean true if a retry is needed.
+     */
     private boolean isRetryNeeded(int statusCode, HttpState state, HttpConnection conn) {
         switch (statusCode) {
             case HttpStatus.SC_UNAUTHORIZED:
             case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                log.debug("Authorization required");
+                LOG.debug("Authorization required");
                 if (doAuthentication) { //process authentication response
                     //if the authentication is successful, return the statusCode
                     //otherwise, drop through the switch and try again.
@@ -834,9 +859,9 @@ public abstract class HttpMethodBase implements HttpMethod {
             case HttpStatus.SC_MOVED_TEMPORARILY:
             case HttpStatus.SC_MOVED_PERMANENTLY:
             case HttpStatus.SC_TEMPORARY_REDIRECT:
-                log.debug("Redirect required");
+                LOG.debug("Redirect required");
 
-                if (! processRedirectResponse(conn)) {
+                if (!processRedirectResponse(conn)) {
                     return false;
                 }
                 break;
@@ -849,6 +874,14 @@ public abstract class HttpMethodBase implements HttpMethod {
         return true;
     }
 
+    /**
+     * TODO: Determine what the intent of this method is.  It appears to be
+     * checking validity of the method.
+     * 
+     * @param state The state.
+     * @param conn The connection.
+     * @throws HttpException If the method isn't valid.
+     */
     private void checkExecuteConditions(HttpState state, HttpConnection conn)
     throws HttpException {
 
@@ -894,8 +927,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws NullPointerException if the state is null
      */
     public int execute(HttpState state, HttpConnection conn)
-    throws HttpException, IOException, NullPointerException {
-        log.trace("enter HttpMethodBase.execute(HttpState, HttpConnection)");
+        throws HttpException, HttpRecoverableException, 
+            IOException, NullPointerException {
+                
+        LOG.trace("enter HttpMethodBase.execute(HttpState, HttpConnection)");
 
         checkExecuteConditions(state, conn);
         inExecute = true;
@@ -914,13 +949,13 @@ public abstract class HttpMethodBase implements HttpMethod {
             proxyRealms = new HashSet();
             int forwardCount = 0; //protect from an infinite loop
 
-            while (forwardCount++ < maxForwards) {
+            while (forwardCount++ < MAX_FORWARDS) {
                 // on every retry, reset this state information.
                 responseConnection = conn;
                 conn.setLastResponseInputStream(null);
 
-                if (log.isDebugEnabled()) {
-                    log.debug("Execute loop try " + forwardCount);
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Execute loop try " + forwardCount);
                 }
 
                 //write the request and read the response, will retry
@@ -953,12 +988,12 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             } //end of retry loop
 
-            if (forwardCount >= maxForwards) {
-                log.error("Narrowly avoided an infinite loop in execute");
-                throw new HttpRecoverableException("Maximum redirects ("+ maxForwards +") exceeded");
+            if (forwardCount >= MAX_FORWARDS) {
+                LOG.error("Narrowly avoided an infinite loop in execute");
+                throw new HttpRecoverableException("Maximum redirects ("
+                    + MAX_FORWARDS + ") exceeded");
             }
-        }
-        finally {
+        } finally {
             inExecute = false;
             // If the response has been fully processed, return the connection
             // to the pool.  Use this flag, rather than other tests (like
@@ -973,10 +1008,15 @@ public abstract class HttpMethodBase implements HttpMethod {
         return statusLine.getStatusCode();
     }
 
+    /**
+     * Process the redirect response.
+     * @param conn The connection to use.
+     * @return boolean true if the redirect was successful.
+     */
     private boolean processRedirectResponse(HttpConnection conn) {
 
         if (!getFollowRedirects()) {
-            log.info("Redirect requested but followRedirects is "
+            LOG.info("Redirect requested but followRedirects is "
                     + "disabled");
             return false;
         }
@@ -985,13 +1025,13 @@ public abstract class HttpMethodBase implements HttpMethod {
         Header locationHeader = getResponseHeader("location");
         if (locationHeader == null) {
             // got a redirect response, but no location header
-            log.error("Received redirect response " + getStatusCode()
+            LOG.error("Received redirect response " + getStatusCode()
                     + " but no location header");
             return false;
         }
         String location = locationHeader.getValue();
-        if (log.isDebugEnabled()) {
-            log.debug("Redirect requested to location '" + location
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Redirect requested to location '" + location
                     + "'");
         }
 
@@ -1006,15 +1046,15 @@ public abstract class HttpMethodBase implements HttpMethod {
             redirectUrl = new URL(location);
         } catch (MalformedURLException e) {
             if (isStrictMode()) {
-                log.warn("Redirected location '" + location +
-                        "' is not acceptable in strict mode");
+                LOG.warn("Redirected location '" + location 
+                    + "' is not acceptable in strict mode");
                 return false;
             } else { //location is incomplete, use current values for defaults
                 try {
-                    log.debug("Redirect URL is not absolute - parsing as relative");
+                    LOG.debug("Redirect URL is not absolute - parsing as relative");
                     redirectUrl = new URL(currentUrl, location);
                 } catch (MalformedURLException ex) {
-                    log.warn("Redirected location '" + location
+                    LOG.warn("Redirected location '" + location
                             + "' is malformed");
                     return false;
                 }
@@ -1022,22 +1062,22 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         //check for redirect to a different protocol, host or port
-        try{
+        try {
             checkValidRedirect(currentUrl, redirectUrl);
         } catch (HttpException ex) {
             //LOG the error and let the client handle the redirect
-            log.warn(ex.getMessage());
+            LOG.warn(ex.getMessage());
             return false;
         }
 
         //update the current location with the redirect location.
         //avoiding use of URL.getPath() and URL.getQuery() to keep
         //jdk1.2 comliance.
-        setPath( URIUtil.getPath( redirectUrl.toString() ) );
-        setQueryString( URIUtil.getQuery( redirectUrl.toString() ) );
+        setPath(URIUtil.getPath(redirectUrl.toString()));
+        setQueryString(URIUtil.getQuery(redirectUrl.toString()));
 
-        if (log.isDebugEnabled()) {
-            log.debug("Redirecting from '" + currentUrl.toExternalForm()
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Redirecting from '" + currentUrl.toExternalForm()
                     + "' to '" + redirectUrl.toExternalForm());
         }
 
@@ -1057,18 +1097,18 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private static void checkValidRedirect(URL currentUrl, URL redirectUrl)
     throws HttpException {
-        log.trace("enter HttpMethodBase.checkValidRedirect(HttpConnection, URL)");
+        LOG.trace("enter HttpMethodBase.checkValidRedirect(HttpConnection, URL)");
 
         String oldProtocol = currentUrl.getProtocol();
         String newProtocol = redirectUrl.getProtocol();
-        if (! oldProtocol.equals(newProtocol)) {
+        if (!oldProtocol.equals(newProtocol)) {
             throw new HttpException("Redirect from protocol " + oldProtocol
                     + " to " + newProtocol + " is not supported");
         }
 
         String oldHost = currentUrl.getHost();
         String newHost = redirectUrl.getHost();
-        if (! oldHost.equalsIgnoreCase(newHost)) {
+        if (!oldHost.equalsIgnoreCase(newHost)) {
             throw new HttpException("Redirect from host " + oldHost
                     + " to " + newHost + " is not supported");
         }
@@ -1100,10 +1140,9 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private static int getDefaultPort(String protocol) {
         String proto = protocol.toLowerCase().trim();
-        if (proto.equals("http")){
+        if (proto.equals("http")) {
             return 80;
-        }
-        else if (proto.equals("https")){
+        } else if (proto.equals("https")) {
             return 443;
         }
         return -1;
@@ -1124,7 +1163,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * variables will be reset once this method has been called.
      */
     public void recycle() {
-        log.trace("enter HttpMethodBase.recycle()");
+        LOG.trace("enter HttpMethodBase.recycle()");
 
         releaseConnection();
 
@@ -1220,7 +1259,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void addAuthorizationRequestHeader(HttpState state,
                                                  HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addAuthorizationRequestHeader("
+        LOG.trace("enter HttpMethodBase.addAuthorizationRequestHeader("
                   + "HttpState, HttpConnection)");
 
         // add authorization header, if needed
@@ -1252,7 +1291,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void addContentLengthRequestHeader(HttpState state,
                                                  HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addContentLengthRequestHeader("
+        LOG.trace("enter HttpMethodBase.addContentLengthRequestHeader("
                   + "HttpState, HttpConnection)");
 
         // add content length or chunking
@@ -1277,19 +1316,15 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws HttpException when a recoverable error occurs
      */
     protected void addCookieRequestHeader(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addCookieRequestHeader(HttpState, "
+        throws IOException, HttpException {
+
+        LOG.trace("enter HttpMethodBase.addCookieRequestHeader(HttpState, "
                   + "HttpConnection)");
 
         CookieSpec matcher = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
-        Cookie[] cookies = matcher.match(
-          conn.getHost(),
-          conn.getPort(),
-          getPath(),
-          conn.isSecure(),
-          state.getCookies());
-        if ((cookies != null) && (cookies.length > 0))
-        {
+        Cookie[] cookies = matcher.match(conn.getHost(), conn.getPort(),
+            getPath(), conn.isSecure(), state.getCookies());
+        if ((cookies != null) && (cookies.length > 0)) {
             setRequestHeader(matcher.formatCookieHeader(cookies));
         }
     }
@@ -1307,7 +1342,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void addHostRequestHeader(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addHostRequestHeader(HttpState, "
+        LOG.trace("enter HttpMethodBase.addHostRequestHeader(HttpState, "
                   + "HttpConnection)");
 
         // Per 19.6.1.1 of RFC 2616, it is legal for HTTP/1.0 based
@@ -1318,7 +1353,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         int port = conn.getPort();
 
         if (getRequestHeader("host") != null) {
-            log.debug(
+            LOG.debug(
                 "Request to add Host header ignored: header already added");
             return;
         }
@@ -1331,12 +1366,12 @@ public abstract class HttpMethodBase implements HttpMethod {
         // send blank, I interpret this as a small misstatement in the RFC, where
         // they meant to say "internet host".  So IP numbers get sent as host
         // entries too. -- Eric Johnson 12/13/2002
-        if (log.isDebugEnabled()) {
-            log.debug("Adding Host request header");
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Adding Host request header");
         }
 
         //appends the port only if not using the default port for the protocol
-        if ( conn.getProtocol().getDefaultPort() != port ) {
+        if (conn.getProtocol().getDefaultPort() != port) {
             host += (":" + port);
         }
 
@@ -1357,7 +1392,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void addProxyAuthorizationRequestHeader(HttpState state,
                                                       HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addProxyAuthorizationRequestHeader("
+        LOG.trace("enter HttpMethodBase.addProxyAuthorizationRequestHeader("
                   + "HttpState, HttpConnection)");
 
         // add proxy authorization header, if needed
@@ -1400,7 +1435,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addRequestHeaders(HttpState, "
+        LOG.trace("enter HttpMethodBase.addRequestHeaders(HttpState, "
             + "HttpConnection)");
 
         addUserAgentRequestHeader(state, conn);
@@ -1424,7 +1459,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void addUserAgentRequestHeader(HttpState state,
                                              HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addUserAgentRequestHeaders(HttpState, "
+        LOG.trace("enter HttpMethodBase.addUserAgentRequestHeaders(HttpState, "
             + "HttpConnection)");
 
         if (getRequestHeader("user-agent") == null) {
@@ -1470,7 +1505,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected static String generateRequestLine(HttpConnection connection,
         String name, String requestPath, String query, String protocol) {
-        log.trace("enter HttpMethodBase.generateRequestLine(HttpConnection, "
+        LOG.trace("enter HttpMethodBase.generateRequestLine(HttpConnection, "
             + "String, String, String, String)");
 
         StringBuffer buf = new StringBuffer();
@@ -1478,7 +1513,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         try {
             path = (requestPath == null) ? "/" : URIUtil.encodePath(requestPath);
         } catch (URIException urie) {
-            log.error("URI path encoding error");
+            LOG.error("URI path encoding error");
             path = requestPath;
         }
         buf.append(path);
@@ -1557,7 +1592,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void processResponseHeaders(HttpState state,
         HttpConnection conn) {
-        log.trace("enter HttpMethodBase.processResponseHeaders(HttpState, "
+        LOG.trace("enter HttpMethodBase.processResponseHeaders(HttpState, "
             + "HttpConnection)");
 
         // add cookies, if any
@@ -1567,7 +1602,9 @@ public abstract class HttpMethodBase implements HttpMethod {
             setCookieHeader = getResponseHeader("set-cookie");
         }
 
-        if (setCookieHeader == null) return;
+        if (setCookieHeader == null) { 
+            return;
+        }
         try {
 
             CookieSpec parser = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
@@ -1577,8 +1614,7 @@ public abstract class HttpMethodBase implements HttpMethod {
               getPath(),
               conn.isSecure(),
               setCookieHeader);
-            for (int i = 0; i < cookies.length; i++)
-            {
+            for (int i = 0; i < cookies.length; i++) {
                 Cookie cookie = cookies[i];
                 parser.validate(
                   conn.getHost(),
@@ -1586,15 +1622,18 @@ public abstract class HttpMethodBase implements HttpMethod {
                   getPath(),
                   conn.isSecure(),
                   cookie);
-                if (log.isDebugEnabled()) {
-                    log.debug("Cookie accepted: \"" + parser.formatCookie(cookie) + "\"");
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Cookie accepted: \"" 
+                        + parser.formatCookie(cookie) + "\"");
                 }
                 state.addCookie(cookie);
             }
 
         } catch (HttpException e) {
-            if (log.isWarnEnabled()) {
-                log.warn("Cookie rejected: \"" + setCookieHeader.getValue() + "\". " + e.getMessage());
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Cookie rejected: \"" 
+                    + setCookieHeader.getValue() 
+                    + "\". " + e.getMessage());
             }
         }
     }
@@ -1667,7 +1706,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void readResponse(HttpState state, HttpConnection conn)
     throws HttpException {
-        log.trace(
+        LOG.trace(
             "enter HttpMethodBase.readResponse(HttpState, HttpConnection)");
         try {
             readStatusLine(state, conn);
@@ -1676,7 +1715,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             processResponseHeaders(state, conn);
             readResponseBody(state, conn);
             processResponseBody(state, conn);
-        } catch(IOException e) {
+        } catch (IOException e) {
             throw new HttpRecoverableException(e.toString());
         }
     }
@@ -1706,17 +1745,16 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace(
+        LOG.trace(
             "enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
         // assume we are not done with the connection if we get a stream
         doneWithConnection = false;
-        InputStream stream = _readResponseBody(conn);
+        InputStream stream = readResponseBody(conn);
         if (stream == null) {
             // done using the connection!
             responseBodyConsumed();
-        }
-        else {
+        } else {
             conn.setLastResponseInputStream(stream);
             setResponseStream(stream);
         }
@@ -1736,16 +1774,18 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @param conn the {@link HttpConnection} to read the response from
      * @return InputStream to read the response body from
+     * @throws IOException if an IO problem occurs.
      */
-    private InputStream _readResponseBody(HttpConnection conn)
-    throws IOException {
-        log.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
+    private InputStream readResponseBody(HttpConnection conn)
+        throws IOException {
+
+        LOG.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
         responseBody = null; // is this desired?
         Header lengthHeader = getResponseHeader("Content-Length");
         Header transferEncodingHeader = getResponseHeader("Transfer-Encoding");
         InputStream is = conn.getResponseInputStream();
-        if (wireLog.isDebugEnabled()) {
+        if (WIRE_LOG.isDebugEnabled()) {
             is = new WireLogInputStream(is);
         }
         InputStream result = null;
@@ -1762,7 +1802,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             HeaderElement[] lengthElements = lengthHeader.getValues();
             String lengthValue = null;
 
-            if ( lengthElements.length > 1 ) {
+            if (lengthElements.length > 1) {
                 // looks like the content length header was duplicated. if so
                 // they won't be key=value pairs so we just want to get
                 // the name not the value (which should be null)
@@ -1777,7 +1817,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 // FIXME: what if the content length is 0, perhaps we should
                 // just return an empty stream in that case
                 result = new ContentLengthInputStream(is, expectedLength);
-            } catch(NumberFormatException e) {
+            } catch (NumberFormatException e) {
                 throw new HttpException(
                     "Unable to parse server response content length: '"
                     + lengthValue + "'"
@@ -1785,8 +1825,8 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             }
 
-        } else if(canResponseHaveBody(statusLine.getStatusCode())
-                && !getName().equals(ConnectMethod.NAME)){
+        } else if (canResponseHaveBody(statusLine.getStatusCode())
+                && !getName().equals(ConnectMethod.NAME)) {
             result = is;
         }
 
@@ -1794,7 +1834,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         // close the underlying stream as soon as it is consumed, and notify
         // the watcher that the stream has been consumed.
         if (result != null) {
-            result = new AutoCloseInputStream(result, m_responseWatcher);
+            result = new AutoCloseInputStream(result, responseWatcher);
         }
 
         return result;
@@ -1826,7 +1866,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void readResponseHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.readResponseHeaders(HttpState,"
+        LOG.trace("enter HttpMethodBase.readResponseHeaders(HttpState,"
             + "HttpConnection)");
 
         responseHeaders.clear();
@@ -1904,7 +1944,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void readStatusLine(HttpState state, HttpConnection conn)
     throws IOException, HttpRecoverableException, HttpException {
-        log.trace(
+        LOG.trace(
             "enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
 
         //read out the HTTP status string
@@ -1925,9 +1965,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         //check for a valid HTTP-Version
         String httpVersion = statusLine.getHttpVersion();
-        if (httpVersion.equals("HTTP/1.0")){
+        if (httpVersion.equals("HTTP/1.0")) {
             http11 = false;
-        } else if (httpVersion.equals("HTTP/1.1")){
+        } else if (httpVersion.equals("HTTP/1.1")) {
             http11 = true;
         } else {
             throw new HttpException("Unrecognized server protocol: '"
@@ -1978,7 +2018,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void writeRequest(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace(
+        LOG.trace(
             "enter HttpMethodBase.writeRequest(HttpState, HttpConnection)");
         writeRequestLine(state, conn);
         writeRequestHeaders(state, conn);
@@ -2040,7 +2080,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void writeRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.writeRequestHeaders(HttpState,"
+        LOG.trace("enter HttpMethodBase.writeRequestHeaders(HttpState,"
             + "HttpConnection)");
         addRequestHeaders(state, conn);
         Iterator it = requestHeaders.values().iterator();
@@ -2066,7 +2106,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void writeRequestLine(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace(
+        LOG.trace(
             "enter HttpMethodBase.writeRequestLine(HttpState, HttpConnection)");
         String requestLine = getRequestLine(conn);
         conn.print(requestLine);
@@ -2076,6 +2116,9 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Gets the request line that was sent to the http server.
      * Consider making this public.  Consider creating a new class
      * RequestLine for this purpose.
+     * 
+     * @param conn The http connection
+     * @return The request line.
      */
     private String getRequestLine(HttpConnection conn) {
         return  HttpMethodBase.generateRequestLine(conn, getName(),
@@ -2101,7 +2144,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return boolean - true if value is valid, otherwise false
      */
     private static boolean isIpAddress(String value) {
-        log.trace("enter HttpMethodBase.isIpAddress(String)");
+        LOG.trace("enter HttpMethodBase.isIpAddress(String)");
 
         value = value.trim();
 
@@ -2179,7 +2222,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *         contain a message body
      */
     private static boolean canResponseHaveBody(int status) {
-        log.trace("enter HttpMethodBase.canResponseHaveBody(int)");
+        LOG.trace("enter HttpMethodBase.canResponseHaveBody(int)");
 
         boolean result = true;
 
@@ -2200,7 +2243,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *         attempts are needed
      */
     private boolean processAuthenticationResponse(HttpState state) {
-        log.trace("enter HttpMethodBase.processAuthenticationResponse("
+        LOG.trace("enter HttpMethodBase.processAuthenticationResponse("
             + "HttpState, HttpConnection)");
 
         int statusCode = statusLine.getStatusCode();
@@ -2222,8 +2265,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (null != wwwauth) {
             String pathAndCreds = getPath() + ":" + wwwauth.getValue();
             if (realmsUsed.contains(pathAndCreds)) {
-                if (log.isInfoEnabled()) {
-                    log.info("Already tried to authenticate to \""
+                if (LOG.isInfoEnabled()) {
+                    LOG.info("Already tried to authenticate to \""
                              + wwwauth.getValue() + "\" but still receiving "
                              + statusCode + ".");
                 }
@@ -2246,21 +2289,21 @@ public abstract class HttpMethodBase implements HttpMethod {
                         break;
                 }
             } catch (HttpException httpe) {
-                log.warn(httpe.getMessage());
+                LOG.warn(httpe.getMessage());
                 return true; // finished request
             } catch (UnsupportedOperationException uoe) {
-                log.warn(uoe.getMessage());
+                LOG.warn(uoe.getMessage());
                 //FIXME: should this return true?
             }
 
             if (!authenticated) {
                 // won't be able to authenticate to this challenge
                 // without additional information
-                log.debug("HttpMethodBase.execute(): Server demands "
+                LOG.debug("HttpMethodBase.execute(): Server demands "
                           + "authentication credentials, but none are "
                           + "available, so aborting.");
             } else {
-                log.debug("HttpMethodBase.execute(): Server demanded "
+                LOG.debug("HttpMethodBase.execute(): Server demanded "
                           + "authentication credentials, will try again.");
                 // let's try it again, using the credentials
             }
@@ -2292,36 +2335,36 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private void processRequest(HttpState state, HttpConnection connection)
     throws HttpException, IOException {
-        log.trace(
+        LOG.trace(
             "enter HttpMethodBase.processRequest(HttpState, HttpConnection)");
 
         //try to do the write
         int retryCount = 0;
         do {
             retryCount++;
-            if (log.isTraceEnabled()) {
-                log.trace("Attempt number " + retryCount + " to write request");
+            if (LOG.isTraceEnabled()) {
+                LOG.trace("Attempt number " + retryCount + " to write request");
             }
             try {
                 if (!connection.isOpen()) {
-                    log.debug("Opening the connection.");
+                    LOG.debug("Opening the connection.");
                     connection.open();
                 }
                 writeRequest(state, connection);
                 used = true; //write worked, mark this method as used
                 break; //move onto the write
             } catch (HttpRecoverableException httpre) {
-                if (log.isDebugEnabled()) {
-                    log.debug("Closing the connection.");
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Closing the connection.");
                 }
 
                 // update the recoverable exception count.
                 recoverableExceptionCount++;
 
                 connection.close();
-                log.info("Recoverable exception caught when writing request");
+                LOG.info("Recoverable exception caught when writing request");
                 if (retryCount == maxRetries) {
-                    log.warn(
+                    LOG.warn(
                         "Attempt to write request has reached max retries: "
                         + maxRetries);
                     throw httpre;
@@ -2333,9 +2376,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         try {
             readResponse(state, connection);
         } catch (HttpRecoverableException httpre) {
-            log.warn("Recoverable exception caught when reading response");
-            if (log.isDebugEnabled()) {
-                log.debug("Closing the connection.");
+            LOG.warn("Recoverable exception caught when reading response");
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Closing the connection.");
             }
 
             connection.close();
@@ -2359,13 +2402,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     private void writeRemainingRequestBody(HttpState state,
                                            HttpConnection connection)
     throws HttpException, IOException {
-        log.trace("enter writeRemainingRequestBody(HttpState, HttpConnection)");
+        LOG.trace("enter writeRemainingRequestBody(HttpState, HttpConnection)");
 
         if (HttpStatus.SC_CONTINUE == statusLine.getStatusCode()) {
             if (!bodySent) {
                 bodySent = writeRequestBody(state, connection);
             } else {
-                log.warn("Received status CONTINUE but the body has already "
+                LOG.warn("Received status CONTINUE but the body has already "
                     + "been sent");
                 // According to RFC 2616 this respose should be ignored
             }
@@ -2374,11 +2417,15 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
 
-    protected static String getContentCharSet(Header contentheader)
-    {
-        log.trace("enter getContentCharSet( Header contentheader )");
+    /**
+     * Return the character set from the header.
+     * @param contentheader The content header.
+     * @return String The character set.
+     */
+    protected static String getContentCharSet(Header contentheader) {
+        LOG.trace("enter getContentCharSet( Header contentheader )");
         String charset = null;
-        if (contentheader != null){
+        if (contentheader != null) {
             try {
                 HeaderElement values[] = contentheader.getValues();
                 // I expect only one header element to be there
@@ -2386,18 +2433,18 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if (values.length == 1) {
                     NameValuePair param = values[0].getParameterByName("charset");
                     if (param != null) {
-                        // If I get anything "funny" UnsupportedEncondingException will result
+                        // If I get anything "funny" 
+                        // UnsupportedEncondingException will result
                         charset = param.getValue();
                     }
                 }
-            }
-            catch(HttpException e){
-                log.error(e);
+            } catch (HttpException e) {
+                LOG.error(e);
             }
         }
         if (charset == null) {
-            if (log.isDebugEnabled()) {
-                log.debug("Default charset used: " + HttpConstants.DEFAULT_CONTENT_CHARSET);
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Default charset used: " + HttpConstants.DEFAULT_CONTENT_CHARSET);
             }
             charset = HttpConstants.DEFAULT_CONTENT_CHARSET;
         }
@@ -2405,11 +2452,21 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
 
+    /**
+     * Return the character set for the request.  This is determined from the
+     * "Content-Type" header.
+     * @return String The character set.
+     */
     public String getRequestCharSet() {
         return getContentCharSet(getRequestHeader("Content-Type"));
     }
 
 
+    /**  
+     * Return the character set for the response.  This is determined from the
+     * "Content-Type" header.
+     * @return String The character set.
+     */
     public String getResponseCharSet() {
         return getContentCharSet(getResponseHeader("Content-Type"));
     }
@@ -2454,7 +2511,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Insure that the connection is released back to the pool.
      */
     private void ensureConnectionRelease() {
-        if ( responseConnection != null ) {
+        if (responseConnection != null) {
             responseConnection.releaseConnection();
             responseConnection = null;
         }
@@ -2464,7 +2521,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * This exists so that the public interface to this class need not include
      * either the responseConsumed or the responseBodyConsumed methods.
      */
-    private ResponseConsumedWatcher m_responseWatcher = new ResponseConsumedWatcher() {
+    private ResponseConsumedWatcher responseWatcher = new ResponseConsumedWatcher() {
         public void responseConsumed() {
             responseBodyConsumed();
         }

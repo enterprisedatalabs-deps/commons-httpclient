@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.33 2003/01/23 22:48:08 jsdever Exp $
- * $Revision: 1.33 $
- * $Date: 2003/01/23 22:48:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.34 2003/01/28 22:25:26 jsdever Exp $
+ * $Revision: 1.34 $
+ * $Date: 2003/01/28 22:25:26 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -59,6 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.ByteArrayInputStream;
@@ -115,6 +117,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 1.0
  */
 public class PostMethod extends GetMethod {
@@ -135,10 +138,10 @@ public class PostMethod extends GetMethod {
     // -------------------------------------------------------------- Constants
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(PostMethod.class);
+    private static final Log LOG = LogFactory.getLog(PostMethod.class);
 
     /** The Content-Type header for www-form-urlcoded. */
-    static final Header CONTENT_TYPE = new Header("Content-Type",
+    private static final Header CONTENT_TYPE = new Header("Content-Type",
         "application/x-www-form-urlencoded");
 
     /** The buffered request body. */
@@ -153,8 +156,10 @@ public class PostMethod extends GetMethod {
     /** Counts how often the request was sent to the server. */
     protected int repeatCount = 0;
 
-    /** The content length of the <code>requestBody</code> or one of
-     *  <code>CONTENT_LENGTH_AUTO</code> and <code>CONTENT_LENGTH_CHUNKED</code>.
+    /**
+     * The content length of the <code>requestBody</code> or one of
+     * <code>{@link #CONTENT_LENGTH_AUTO}</code> and
+     * <code>{@link #CONTENT_LENGTH_CHUNKED}</code>.
      */
     protected int requestContentLength = CONTENT_LENGTH_AUTO;
 
@@ -190,8 +195,8 @@ public class PostMethod extends GetMethod {
      *
      * @since 1.0
      */
-    public PostMethod(String uti, String tempDir) {
-        super(uti, tempDir);
+    public PostMethod(String uri, String tempDir) {
+        super(uri, tempDir);
         setFollowRedirects(false);
     }
 
@@ -257,8 +262,9 @@ public class PostMethod extends GetMethod {
      * @deprecated use {@link #removeParameter(String,String)} followed by
      *             {@link #addParameter(String,String)}.
      */
-    public void setParameter(String parameterName, String parameterValue) {
-        log.trace("enter PostMethod.setParameter(String, String)");
+    public void setParameter(String parameterName, String parameterValue) 
+        throws IllegalStateException {
+        LOG.trace("enter PostMethod.setParameter(String, String)");
 
         if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -280,7 +286,7 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public NameValuePair getParameter(String paramName) {
-        log.trace("enter PostMethod.getParameter(String)");
+        LOG.trace("enter PostMethod.getParameter(String)");
 
         if (paramName == null) {
             return null;
@@ -311,7 +317,7 @@ public class PostMethod extends GetMethod {
      * @see #getParameter(java.lang.String)
      */
     public NameValuePair[] getParameters() {
-        log.trace("enter PostMethod.getParameters()");
+        LOG.trace("enter PostMethod.getParameters()");
 
         int numPairs = parameters.size();
         Object[] objectArr = parameters.toArray();
@@ -338,8 +344,8 @@ public class PostMethod extends GetMethod {
      *
      * @since 2.0
      */
-    public void setRequestBody(String body) {
-        log.trace("enter PostMethod.setRequestBody(String)");
+    public void setRequestBody(String body) throws IllegalStateException {
+        LOG.trace("enter PostMethod.setRequestBody(String)");
 
         if (!parameters.isEmpty()) {
             throw new IllegalStateException(
@@ -369,8 +375,8 @@ public class PostMethod extends GetMethod {
      *
      * @since 2.0
      */
-    public void setRequestBody(InputStream body) {
-        log.trace("enter PostMethod.getRequestBody(InputStream)");
+    public void setRequestBody(InputStream body) throws IllegalStateException {
+        LOG.trace("enter PostMethod.getRequestBody(InputStream)");
 
         if (!parameters.isEmpty()) {
             throw new IllegalStateException(
@@ -389,7 +395,7 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public InputStream getRequestBody() {
-        log.trace("enter PostMethod.getRequestBody()");
+        LOG.trace("enter PostMethod.getRequestBody()");
 
         if (requestBody != null) {
             return requestBody;
@@ -401,15 +407,15 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * DOCUMENT ME!
+     * Return the request body as a string.
      *
      * @return the request body as a string
-     * @throws IOException DOCUMENT ME!
+     * @throws IOException If an IO problem occurs.
      *
      * @since 2.0
      */
     public String getRequestBodyAsString() throws IOException {
-        log.trace("enter PostMethod.getRequestBodyAsString()");
+        LOG.trace("enter PostMethod.getRequestBodyAsString()");
 
         StringBuffer buffer = new StringBuffer();
         InputStream requestBody = getRequestBody();
@@ -446,8 +452,11 @@ public class PostMethod extends GetMethod {
      *
      * @since 2.0
      */
-    public void setRequestContentLength(int length) {
-        log.trace("enter PostMethod.setRequestContentLength(int)");
+    public void setRequestContentLength(int length) 
+        throws RuntimeException {
+        //TODO: We should be throwing a more specific exception than this.
+            
+        LOG.trace("enter PostMethod.setRequestContentLength(int)");
 
         if ((length == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
             throw new RuntimeException(
@@ -469,8 +478,10 @@ public class PostMethod extends GetMethod {
      *
      * @since 1.0
      */
-    public void addParameter(String paramName, String paramValue) {
-        log.trace("enter PostMethod.addParameter(String, String)");
+    public void addParameter(String paramName, String paramValue) 
+        throws IllegalStateException, IllegalArgumentException {
+            
+        LOG.trace("enter PostMethod.addParameter(String, String)");
 
         if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -497,8 +508,10 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      * @see #addParameter(String,String)
      */
-    public void addParameter(NameValuePair param) {
-        log.trace("enter PostMethod.addParameter(NameValuePair)");
+    public void addParameter(NameValuePair param) 
+        throws IllegalStateException, IllegalArgumentException {
+            
+        LOG.trace("enter PostMethod.addParameter(NameValuePair)");
 
         if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -524,15 +537,17 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      * @see #addParameter(org.apache.commons.httpclient.NameValuePair)
      */
-    public void addParameters(NameValuePair[] parameters) {
-        log.trace("enter PostMethod.addParameters(NameValuePair[])");
+    public void addParameters(NameValuePair[] parameters) 
+        throws IllegalStateException {
+            
+        LOG.trace("enter PostMethod.addParameters(NameValuePair[])");
 
         if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
 
         if (null == parameters) {
-            log.warn("Attempt to addParameters(null) ignored");
+            LOG.warn("Attempt to addParameters(null) ignored");
         } else {
             for (int i = 0; i < parameters.length; i++) {
                 addParameter(parameters[i]);
@@ -547,7 +562,7 @@ public class PostMethod extends GetMethod {
      * @since 1.0
      */
     public void recycle() {
-        log.trace("enter PostMethod.recycle()");
+        LOG.trace("enter PostMethod.recycle()");
         super.recycle();
         requestBody = null;
         requestContentLength = CONTENT_LENGTH_AUTO;
@@ -572,8 +587,10 @@ public class PostMethod extends GetMethod {
      *
      * @since 2.0
      */
-    public boolean removeParameter(String paramName) {
-        log.trace("enter PostMethod.removeParameter(String)");
+    public boolean removeParameter(String paramName) 
+        throws IllegalArgumentException, IllegalStateException {
+            
+        LOG.trace("enter PostMethod.removeParameter(String)");
 
         if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -615,8 +632,10 @@ public class PostMethod extends GetMethod {
      *
      * @since 2.0
      */
-    public boolean removeParameter(String paramName, String paramValue) {
-        log.trace("enter PostMethod.removeParameter(String, String)");
+    public boolean removeParameter(String paramName, String paramValue)
+        throws IllegalArgumentException, IllegalStateException {
+            
+        LOG.trace("enter PostMethod.removeParameter(String, String)");
 
         if (null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -653,7 +672,7 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     protected int getRequestContentLength() {
-        log.trace("enter PostMethod.getRequestContentLength()");
+        LOG.trace("enter PostMethod.getRequestContentLength()");
 
         if (null == requestBody) {
             requestBody = generateRequestBody(parameters);
@@ -708,7 +727,7 @@ public class PostMethod extends GetMethod {
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
-        log.trace(
+        LOG.trace(
             "enter PostMethod.writeRequestBody(HttpState, HttpConnection)");
 
         if (null == requestBody) {
@@ -742,11 +761,12 @@ public class PostMethod extends GetMethod {
             total += i;
         }
         if (outstream instanceof ChunkedOutputStream) {
-            ((ChunkedOutputStream)outstream).writeClosingChunk();
+            ((ChunkedOutputStream) outstream).writeClosingChunk();
         }
         if ((this.requestContentLength > 0) && (total < this.requestContentLength)) {
             throw new IOException("Unexpected end of input stream after "
-                +total +" bytes (expected "+ this.requestContentLength +" bytes)");
+                + total + " bytes (expected " 
+                + this.requestContentLength + " bytes)");
         }
 
         if (buffer != null) {
@@ -768,8 +788,8 @@ public class PostMethod extends GetMethod {
      * @since 1.0
      */
     protected InputStream generateRequestBody(List params) {
-        log.trace("enter PostMethod.generateRequestBody(List)");
-		String body = generateRequestBodyAsString(params);
+        LOG.trace("enter PostMethod.generateRequestBody(List)");
+        String body = generateRequestBodyAsString(params);
 
         return new ByteArrayInputStream(
           HttpConstants.getContentBytes(body, getRequestCharSet()));
@@ -788,7 +808,7 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     protected static String generateRequestBodyAsString(List params) {
-        log.trace("enter PostMethod.generateRequestBodyAsString(List)");
+        LOG.trace("enter PostMethod.generateRequestBodyAsString(List)");
 
         Iterator it = params.iterator();
         StringBuffer buff = new StringBuffer();
@@ -800,7 +820,7 @@ public class PostMethod extends GetMethod {
             try {
                 queryName = URIUtil.encodeWithinQuery(parameter.getName());
             } catch (URIException urie) {
-                log.error("encoding error within query name", urie);
+                LOG.error("encoding error within query name", urie);
                 queryName = parameter.getName();
             }
             buff.append(queryName).append("=");
@@ -808,7 +828,7 @@ public class PostMethod extends GetMethod {
             try {
                 queryValue = URIUtil.encodeWithinQuery(parameter.getValue());
             } catch (URIException urie) {
-                log.error("encoding error within query value", urie);
+                LOG.error("encoding error within query value", urie);
                 queryValue = parameter.getValue();
             }
             buff.append(queryValue);
@@ -826,7 +846,7 @@ public class PostMethod extends GetMethod {
      * @since 1.0
      */
     private void bufferContent() {
-        log.trace("enter PostMethod.bufferContent()");
+        LOG.trace("enter PostMethod.bufferContent()");
 
         if (buffer != null) {
             return;

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.6 2003/01/23 22:48:08 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/23 22:48:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.7 2003/01/28 22:25:25 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/28 22:25:25 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -62,15 +63,19 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.util.List;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Iterator;
-import java.io.File;
-import java.io.OutputStream;
-import java.io.IOException;
-import java.io.FileNotFoundException;
-import org.apache.commons.httpclient.*;
-import org.apache.commons.httpclient.methods.multipart.*;
+import java.util.List;
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.methods.multipart.FilePart;
+import org.apache.commons.httpclient.methods.multipart.Part;
+import org.apache.commons.httpclient.methods.multipart.StringPart;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -81,15 +86,17 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 2.0
  */
 public class MultipartPostMethod extends GetMethod {
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(MultipartPostMethod.class);
+    private static final Log LOG = LogFactory.getLog(MultipartPostMethod.class);
 
-    private List parameters = new ArrayList();
+    /** The parameters for this method */
+    private final List parameters = new ArrayList();
 
     /**
      * No-arg constructor.
@@ -141,65 +148,96 @@ public class MultipartPostMethod extends GetMethod {
      * Clear my request body.
      */
     public void recycle() {
-        log.trace("enter recycle()");
+        LOG.trace("enter recycle()");
         super.recycle();
         parameters.clear();
     }
 
-
+    /**
+     * Add a parameter
+     * @param parameterName The name of the parameter.
+     * @param parameterValue The value of the parameter.
+     */
     public void addParameter(String parameterName, String parameterValue) {
-        log.trace("enter addParameter(String parameterName, String parameterValue)");
+        LOG.trace("enter addParameter(String parameterName, String parameterValue)");
         Part param = new StringPart(parameterName, parameterValue);
         parameters.add(param);
     }
 
-
+    /**
+     * Add a parameter
+     * @param parameterName The name of the parameter
+     * @param parameterFile The name of the file.
+     * @throws FileNotFoundException If the file cannot be found.
+     */
     public void addParameter(String parameterName, File parameterFile) 
     throws FileNotFoundException {
-        log.trace("enter addParameter(String parameterName, File parameterFile)");
+        LOG.trace("enter addParameter(String parameterName, File parameterFile)");
         Part param = new FilePart(parameterName, parameterFile);
         parameters.add(param);
     }
 
+    /**
+     * Add a parameter.
+     * 
+     * @param parameterName The name of the parameter
+     * @param fileName The file name
+     * @param parameterFile The file
+     * @throws FileNotFoundException If the file cannot be found.
+     */
     public void addParameter(String parameterName, String fileName, File parameterFile) 
     throws FileNotFoundException {
-        log.trace("enter addParameter(String parameterName, String fileName, File parameterFile)");
+        LOG.trace("enter addParameter(String parameterName, String fileName, File parameterFile)");
         Part param = new FilePart(parameterName, fileName, parameterFile);
         parameters.add(param);
     }
         
     /**
      * Adds another part to this post.
+     * @param part The part to add.
      */
-    public void addPart( Part part ) {
-        log.trace("enter addPart(Part part)");
+    public void addPart (final Part part) {
+        LOG.trace("enter addPart(Part part)");
         parameters.add(part);
     }
 
+    /**
+     * Add a request header.
+     * 
+     * @param state the client state
+     * @param conn the {@link HttpConnection} the headers will eventually be
+     *        written to
+     * @throws IOException when an error occurs writing the request
+     * @throws HttpException when a HTTP protocol error occurs
+     */
     protected void addRequestHeaders(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
-        log.trace("enter addRequestHeaders(HttpState state, HttpConnection conn)");
-        super.addRequestHeaders(state,conn);
+        LOG.trace("enter addRequestHeaders(HttpState state, HttpConnection conn)");
+        super.addRequestHeaders(state, conn);
         
-        if (! parameters.isEmpty()) 
-        {
+        if (!parameters.isEmpty()) {
             setRequestHeader("Content-Type", 
                  "multipart/form-data; boundary=" + Part.getBoundary());
         }
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
-     * to write request parameters as the
-     * request body.
+     * Write the request body.
+     * 
+     * @param state the client state
+     * @param conn the connection to write to
+     *
+     * @return <tt>true</tt>
+     * @throws IOException when i/o errors occur reading the response
+     * @throws HttpException when a protocol error occurs or state is invalid
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
-        log.trace("enter writeRequestBody(HttpState state, HttpConnection conn)");
+        LOG.trace("enter writeRequestBody(HttpState state, HttpConnection conn)");
         OutputStream out = conn.getRequestOutputStream();
         
         for (Iterator it = parameters.iterator(); it.hasNext();) {
-            Part part = (Part)it.next();
+            final Part part = (Part) it.next();
             part.send(out);
         }
         
@@ -211,20 +249,20 @@ public class MultipartPostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
-     * to return the length of the request body.
+     * <p>Return the length of the request body.</p>
      *
-     * Once this method has been invoked,
-     * the request parameters cannot be altered
-     * until I am {@link #recycle recycled}.
+     * <p>Once this method has been invoked, the request parameters cannot be
+     * altered until I am {@link #recycle recycled}.</p>
+     * 
+     * @return The request content length.
      */
     protected int getRequestContentLength() {
-        log.trace("enter getRequestContentLength()");
+        LOG.trace("enter getRequestContentLength()");
         long length = 0;
         
         try {
             for (Iterator it = parameters.iterator(); it.hasNext();) {
-                Part part = (Part)it.next();
+                final Part part = (Part) it.next();
             
                 length += part.length();
             }
@@ -237,9 +275,9 @@ public class MultipartPostMethod extends GetMethod {
         
         // Chop the length to the max int value.
         if (length <= Integer.MAX_VALUE) {
-            return((new Long(length)).intValue());
+            return ((new Long(length)).intValue());
         } else {
-            return(Integer.MAX_VALUE);
+            return (Integer.MAX_VALUE);
         }
     }
 }

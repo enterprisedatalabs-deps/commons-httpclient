@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.5 2003/01/25 00:59:11 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/25 00:59:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.6 2003/01/28 22:25:31 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/28 22:25:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +28,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -73,6 +73,7 @@ import java.io.InputStream;
  * 
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *   
  * @since 2.0 
  */
@@ -94,11 +95,11 @@ public class FilePartSource implements PartSource {
      */
     public FilePartSource(File file) throws FileNotFoundException {
         
-        if (! file.isFile()) {
+        if (!file.isFile()) {
             throw new FileNotFoundException("File is not a normal file.");
         }
     
-        if (! file.canRead()) {
+        if (!file.canRead()) {
             throw new FileNotFoundException("File is not readable.");
         }
         
@@ -118,11 +119,11 @@ public class FilePartSource implements PartSource {
     public FilePartSource(String fileName, File file) 
     throws FileNotFoundException {
         
-        if (! file.isFile()) {
+        if (!file.isFile()) {
             throw new FileNotFoundException("File is not a normal file.");
         }
     
-        if (! file.canRead()) {
+        if (!file.canRead()) {
             throw new FileNotFoundException("File is not readable.");
         }
         
@@ -131,6 +132,8 @@ public class FilePartSource implements PartSource {
     }
     
     /**
+     * Return the length of the file
+     * @return the length of the file.
      * @see PartSource#getLength()
      */
     public long getLength() {
@@ -138,6 +141,8 @@ public class FilePartSource implements PartSource {
     }
 
     /**
+     * Return the current filename
+     * @return the filename.
      * @see PartSource#getFileName()
      */
     public String getFileName() {
@@ -145,6 +150,8 @@ public class FilePartSource implements PartSource {
     }
 
     /**
+     * Return a new {@link FileInputStream} for the current filename.
+     * @return the new input stream.
      * @see PartSource#createInputStream()
      */
     public InputStream createInputStream() throws IOException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.11 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.12 2003/01/28 22:25:21 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/01/28 22:25:21 $
  *
  * ====================================================================
  *
@@ -72,9 +72,10 @@ import org.apache.commons.logging.Log;
  * <p>Constants enumerating the HTTP status codes.</p>
  * 
  * @see StatusLine
+ * @author Unascribed
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Id: HttpStatus.java,v 1.11 2003/01/28 04:40:21 jsdever Exp $
- * 
+ * @version $Id: HttpStatus.java,v 1.12 2003/01/28 22:25:21 jsdever Exp $
  */
 public class HttpStatus {
 
@@ -82,10 +83,10 @@ public class HttpStatus {
     // -------------------------------------------------------- Class Variables
 
     /** Reason phrases (as Strings), by status code (as Integer). */
-    private static Hashtable mapStatusCodes = new Hashtable();
+    private static final Hashtable MAP_STATUS_CODES = new Hashtable();
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HttpStatus.class);
+    private static final Log LOG = LogFactory.getLog(HttpStatus.class);
 
 
     // --------------------------------------------------------- Public Methods
@@ -98,15 +99,14 @@ public class HttpStatus {
      * @return the reason phrase associated with the given status code
      */
     public static String getStatusText(int nHttpStatusCode) {
-        log.trace("enter HttpStatus.getStatusText(int)");
+        LOG.trace("enter HttpStatus.getStatusText(int)");
 
         Integer intKey = new Integer(nHttpStatusCode);
-        if (!mapStatusCodes.containsKey(intKey)) {
-	     log.warn("No status text available for status code " + nHttpStatusCode);
+        if (!MAP_STATUS_CODES.containsKey(intKey)) {
+            LOG.warn("No status text available for status code " + nHttpStatusCode);
             return null;
-
         } else {
-            return (String) mapStatusCodes.get(intKey);
+            return (String) MAP_STATUS_CODES.get(intKey);
         }
     }
 
@@ -114,11 +114,12 @@ public class HttpStatus {
     // -------------------------------------------------------- Private Methods
 
     /**
-     * Store the given reason phrase (as String),
-     * by status code (as Integer).
+     * Store the given reason phrase (as String), by status code (as Integer).
+     * @param nKey The status code
+     * @param strVal The reason phrase
      */
     private static void addStatusCodeMap(int nKey, String strVal) {
-        mapStatusCodes.put(new Integer(nKey), strVal);
+        MAP_STATUS_CODES.put(new Integer(nKey), strVal);
     }
 
 
@@ -149,7 +150,10 @@ public class HttpStatus {
     public static final int SC_RESET_CONTENT = 205;
     /** <tt>206 Partial Content</tt> (HTTP/1.1 - RFC 2616) */
     public static final int SC_PARTIAL_CONTENT = 206;
-    /** <tt>207 Multi-Status</tt> (WebDAV - RFC 2518) or <tt>207 Partial Update OK</tt> (HTTP/1.1 - draft-ietf-http-v11-spec-rev-01?) */
+    /** 
+     * <tt>207 Multi-Status</tt> (WebDAV - RFC 2518) or <tt>207 Partial Update
+     * OK</tt> (HTTP/1.1 - draft-ietf-http-v11-spec-rev-01?)
+     */
     public static final int SC_MULTI_STATUS = 207;
 
     // --- 3xx Redirection ---
@@ -292,9 +296,9 @@ public class HttpStatus {
         addStatusCodeMap(SC_PAYMENT_REQUIRED, "Payment Required");
         addStatusCodeMap(SC_NOT_ACCEPTABLE, "Not Acceptable");
         addStatusCodeMap(SC_PROXY_AUTHENTICATION_REQUIRED, 
-		"Proxy Authentication Required");
+            "Proxy Authentication Required");
         addStatusCodeMap(SC_REQUEST_TIMEOUT, 
-		"Request Timeout");
+            "Request Timeout");
 
         addStatusCodeMap(SC_SWITCHING_PROTOCOLS, "Switching Protocols");
         addStatusCodeMap(SC_NON_AUTHORITATIVE_INFORMATION,

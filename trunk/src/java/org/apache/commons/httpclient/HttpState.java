@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.16 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.17 2003/01/28 22:25:21 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/01/28 22:25:21 $
  *
  * ====================================================================
  *
@@ -87,8 +87,9 @@ import org.apache.commons.logging.LogFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.16 $ $Date: 2003/01/28 04:40:21 $
+ * @version $Revision: 1.17 $ $Date: 2003/01/28 22:25:21 $
  * 
  */
 public class HttpState {
@@ -110,16 +111,17 @@ public class HttpState {
      */
     private ArrayList cookies = new ArrayList();
     /**
-     * My cookie policy.
+     * My cookie policy.  Default is {@link CookiePolicy.RFC2109}
      */
     private int cookiePolicy = CookiePolicy.RFC2109;
 
+    /** The current connection manager */
     private HttpConnectionManager httpConnectionManager;
 
     // -------------------------------------------------------- Class Variables
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HttpState.class);
+    private static final Log LOG = LogFactory.getLog(HttpState.class);
 
     /**
      * Constructor for HttpState.
@@ -146,18 +148,18 @@ public class HttpState {
      * 
      */
     public synchronized void addCookie(Cookie cookie) {
-        log.trace("enter HttpState.addCookie(Cookie)");
+        LOG.trace("enter HttpState.addCookie(Cookie)");
 
         if (cookie != null) {
             // first remove any old cookie that is equivalent
-            for (Iterator it = cookies.iterator();it.hasNext(); ) {
+            for (Iterator it = cookies.iterator(); it.hasNext();) {
                 Cookie tmp = (Cookie) it.next();
-                if(cookie.equals(tmp)) {
+                if (cookie.equals(tmp)) {
                     it.remove();
                     break;
                 }
             }
-            if(!cookie.isExpired()) {
+            if (!cookie.isExpired()) {
                 cookies.add(cookie);
             }
         }
@@ -175,7 +177,7 @@ public class HttpState {
      * 
      */
     public synchronized void addCookies(Cookie[] newcookies) {
-        log.trace("enter HttpState.addCookies(Cookie[])");
+        LOG.trace("enter HttpState.addCookies(Cookie[])");
 
         if (newcookies != null) {
             for (int i = 0; i < newcookies.length; i++) {
@@ -193,8 +195,8 @@ public class HttpState {
      * 
      */
     public synchronized Cookie[] getCookies() {
-        log.trace("enter HttpState.getCookies()");
-        return (Cookie[])(cookies.toArray(new Cookie[cookies.size()]));
+        LOG.trace("enter HttpState.getCookies()");
+        return (Cookie[]) (cookies.toArray(new Cookie[cookies.size()]));
     }
 
     /**
@@ -244,17 +246,17 @@ public class HttpState {
         String path, 
         boolean secure
     ) {
-        log.trace("enter HttpState.getCookies(String, int, String, boolean)");
+        LOG.trace("enter HttpState.getCookies(String, int, String, boolean)");
 
-		CookieSpec matcher = CookiePolicy.getDefaultSpec();
+        CookieSpec matcher = CookiePolicy.getDefaultSpec();
         ArrayList list = new ArrayList(cookies.size());
-        for(int i=0,m=cookies.size();i<m;i++) {
-            Cookie cookie = (Cookie)(cookies.get(i));
-            if(matcher.match(domain, port, path, secure, cookie)) {
+        for (int i = 0, m = cookies.size(); i < m; i++) {
+            Cookie cookie = (Cookie) (cookies.get(i));
+            if (matcher.match(domain, port, path, secure, cookie)) {
                 list.add(cookie);
             }
         }
-        return (Cookie[])(list.toArray(new Cookie[list.size()]));
+        return (Cookie[]) (list.toArray(new Cookie[list.size()]));
     }
 
     /**
@@ -266,24 +268,25 @@ public class HttpState {
      * 
      */
     public synchronized boolean purgeExpiredCookies() {
-        log.trace("enter HttpState.purgeExpiredCookies()");
+        LOG.trace("enter HttpState.purgeExpiredCookies()");
         return purgeExpiredCookies(new Date());
     }
 
     /**
-     * Remove all of my {@link Cookie}s that
-     * have expired by the specified <i>date</i>.
+     * Remove all of my {@link Cookie}s that have expired by the specified
+     * <i>date</i>.
      * 
+     * @param date The date to compare against.
+     * @return true if any cookies were purged.
      * @see Cookie#isExpired(java.util.Date)
      * @see #purgeExpiredCookies()
-     * 
      */
     public synchronized boolean purgeExpiredCookies(Date date) {
-        log.trace("enter HttpState.purgeExpiredCookies(Date)");
+        LOG.trace("enter HttpState.purgeExpiredCookies(Date)");
         boolean removed = false;
         Iterator it = cookies.iterator();
-        while(it.hasNext()) {
-            if( ((Cookie)(it.next())).isExpired(date) ) {
+        while (it.hasNext()) {
+            if (((Cookie) (it.next())).isExpired(date)) {
                 it.remove();
                 removed = true;
             }
@@ -293,21 +296,23 @@ public class HttpState {
 
 
     /**
-     * @return cookie policy <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     * Return the current {@link CookiePolicy}
+     * @return The cookie policy.
      */
     
-    public int getCookiePolicy()
-    {
+    public int getCookiePolicy() {
         return this.cookiePolicy;
     }
     
 
     /**
-     * @param new cookie policy <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     * Set the {@link CookiePolicy} to one of {@link
+     * CookiePolicy#COMPATIBILITY}, {@link CookiePolicy#NETSCAPE_DRAFT} or
+     * {@link CookiePolicy#RFC2109}
+     * @param policy new cookie policy
      */
     
-    public void setCookiePolicy(int policy)
-    {
+    public void setCookiePolicy(int policy) {
         this.cookiePolicy = policy;
     }
 
@@ -331,8 +336,8 @@ public class HttpState {
      * 
      */
     public synchronized void setCredentials(String realm, Credentials credentials) {
-        log.trace("enter HttpState.setCredentials(String, Credentials)");
-        credMap.put(realm,credentials);
+        LOG.trace("enter HttpState.setCredentials(String, Credentials)");
+        credMap.put(realm, credentials);
     }
 
 
@@ -350,7 +355,7 @@ public class HttpState {
      * 
      */
     public synchronized Credentials getCredentials(String realm) {
-        log.trace("enter HttpState.getCredentials(String)");
+        LOG.trace("enter HttpState.getCredentials(String)");
 
         Credentials creds = (Credentials) credMap.get(realm);
         if (creds == null) {
@@ -380,7 +385,7 @@ public class HttpState {
      * 
      */
     public synchronized void setProxyCredentials(String realm, Credentials credentials) {
-        log.trace("enter HttpState.setProxyCredentials(String, credentials)");
+        LOG.trace("enter HttpState.setProxyCredentials(String, credentials)");
         proxyCred.put(realm, credentials);
     }
 
@@ -397,7 +402,7 @@ public class HttpState {
      * @see #setProxyCredentials
      */
     public synchronized Credentials getProxyCredentials(String realm) {
-        log.trace("enter HttpState.getProxyCredentials(String)");
+        LOG.trace("enter HttpState.getProxyCredentials(String)");
         Credentials creds = (Credentials) proxyCred.get(realm);
         if (creds == null) {
             creds = (Credentials) proxyCred.get(null);
@@ -405,75 +410,85 @@ public class HttpState {
         return creds;
     }
     
-    public synchronized String toString()
-    {
-    	StringBuffer sbResult = new StringBuffer();
+    /**
+     * Return a string representation of this object.
+     * @return The string representation.
+     * @see java.lang.Object#toString()
+     */
+    public synchronized String toString() {
+        StringBuffer sbResult = new StringBuffer();
 
-		sbResult.append("[");
-		sbResult.append(getProxyCredentialsStringRepresentation(proxyCred));
-		sbResult.append(" | ");
-		sbResult.append(getCredentialsStringRepresentation(proxyCred));
-		sbResult.append(" | ");
-		sbResult.append(getCookiesStringRepresentation(cookies));
-		sbResult.append("]");
-		
-    	String strResult = sbResult.toString();
+        sbResult.append("[");
+        sbResult.append(getProxyCredentialsStringRepresentation(proxyCred));
+        sbResult.append(" | ");
+        sbResult.append(getCredentialsStringRepresentation(proxyCred));
+        sbResult.append(" | ");
+        sbResult.append(getCookiesStringRepresentation(cookies));
+        sbResult.append("]");
 
-    	return strResult;
+        String strResult = sbResult.toString();
+
+        return strResult;
     }
     
-    private static StringBuffer getProxyCredentialsStringRepresentation(final Map proxyCredMap)
-    {
-    	StringBuffer sbResult = new StringBuffer();
-    	Iterator iter = proxyCredMap.keySet().iterator();
-    	while (iter.hasNext())
-    	{
-    		String key = (String) iter.next();
-    		Credentials cred = (Credentials) proxyCredMap.get(key);
-    		if (sbResult.length() > 0)
-    		{
-    			sbResult.append(", ");
-    		}
-    		sbResult.append(key);
-    		sbResult.append("#");
-    		sbResult.append(cred.toString());
-    	}
-    	return sbResult;
-    }
-
-    private static StringBuffer getCredentialsStringRepresentation(final Map credMap)
-    {
-    	StringBuffer sbResult = new StringBuffer();
-    	Iterator iter = credMap.keySet().iterator();
-    	while (iter.hasNext())
-    	{
-    		String key = (String) iter.next();
-    		Credentials cred = (Credentials) credMap.get(key);
-    		if (sbResult.length() > 0)
-    		{
-    			sbResult.append(", ");
-    		}
-    		sbResult.append(key);
-    		sbResult.append("#");
-    		sbResult.append(cred.toString());
-    	}
-    	return sbResult;
+    /**
+     * Return a string representation of the proxy credentials
+     * @param proxyCredMap The proxy credentials
+     * @return StringBuffer The string representation.
+     */
+    private static StringBuffer getProxyCredentialsStringRepresentation(final Map proxyCredMap) {
+        StringBuffer sbResult = new StringBuffer();
+        Iterator iter = proxyCredMap.keySet().iterator();
+        while (iter.hasNext()) {
+            String key = (String) iter.next();
+            Credentials cred = (Credentials) proxyCredMap.get(key);
+            if (sbResult.length() > 0) {
+                sbResult.append(", ");
+            }
+            sbResult.append(key);
+            sbResult.append("#");
+            sbResult.append(cred.toString());
+        }
+        return sbResult;
     }
     
-    private static StringBuffer getCookiesStringRepresentation(final List cookies)
-    {
-    	StringBuffer sbResult = new StringBuffer();
-    	Iterator iter = cookies.iterator();
-    	while (iter.hasNext())
-    	{
-    		Cookie ck = (Cookie) iter.next();
-    		if (sbResult.length() > 0)
-    		{
-    			sbResult.append("#");
-    		}
-    		sbResult.append(ck.toExternalForm());
-    	}
-    	return sbResult;
+    /**
+     *  Return a string representation of the credentials.
+     * @param credMap The credentials.
+     * @return StringBuffer The string representation.
+     */
+    private static StringBuffer getCredentialsStringRepresentation(final Map credMap) {
+        StringBuffer sbResult = new StringBuffer();
+        Iterator iter = credMap.keySet().iterator();
+        while (iter.hasNext()) {
+            String key = (String) iter.next();
+            Credentials cred = (Credentials) credMap.get(key);
+            if (sbResult.length() > 0) {
+                sbResult.append(", ");
+            }
+            sbResult.append(key);
+            sbResult.append("#");
+            sbResult.append(cred.toString());
+        }
+        return sbResult;
+    }
+    
+    /**
+     * Return a string representation of the cookies.
+     * @param cookies The cookies
+     * @return StringBuffer The string representation.
+     */
+    private static StringBuffer getCookiesStringRepresentation(final List cookies) {
+        StringBuffer sbResult = new StringBuffer();
+        Iterator iter = cookies.iterator();
+        while (iter.hasNext()) {
+            Cookie ck = (Cookie) iter.next();
+            if (sbResult.length() > 0) {
+                sbResult.append("#");
+            }
+            sbResult.append(ck.toExternalForm());
+        }
+        return sbResult;
     }
     
     /**

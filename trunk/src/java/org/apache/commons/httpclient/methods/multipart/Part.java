@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.6 2003/01/25 00:59:11 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/25 00:59:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.7 2003/01/28 22:25:31 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/28 22:25:31 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -75,38 +76,65 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 2.0
  */
 public abstract class Part {
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(Part.class);
+    private static final Log LOG = LogFactory.getLog(Part.class);
 
     //TODO: Make this configurable
-    static String boundary = "----------------314159265358979323846";
-    static byte[] boundary_bytes = HttpConstants.getBytes(boundary);
-    static String CRLF = "\r\n";
-    static byte[] CRLF_bytes = HttpConstants.getBytes(CRLF);
-    static String extra = "--";
-    static byte[] extra_bytes = HttpConstants.getBytes(extra);
     
+    /** The boundary */
+    private static final String BOUNDARY = "----------------314159265358979323846";
+    
+    /** The boundary as a byte array */
+    private static final byte[] BOUNDARY_BYTES = HttpConstants.getBytes(BOUNDARY);
+    
+    /** Carriage return/linefeed */
+    private static final String CRLF = "\r\n";
+    
+    /** Carriage return/linefeed as a byte array */
+    protected static final byte[] CRLF_BYTES = HttpConstants.getBytes(CRLF);
+    
+    /** Extra characters */
+    private static final String EXTRA = "--";
+    
+    /** Extra characters as a byte array */
+    private static final byte[] EXTRA_BYTES = HttpConstants.getBytes(EXTRA);
+    
+    /**
+     * Return the boundary string.
+     * @return the boundary string
+     */
     public static String getBoundary() {
-        return boundary;
+        return BOUNDARY;
     }
     
+    /**
+     * Write the last boundary to the specified output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
     public static void sendLastBoundary(OutputStream out)
     throws IOException {
-        log.trace("enter sendLastBoundary(OutputStream out)");
-        out.write(extra_bytes);
-        out.write(boundary_bytes);
-        out.write(extra_bytes);
-        out.write(CRLF_bytes);
+        LOG.trace("enter sendLastBoundary(OutputStream out)");
+        out.write(EXTRA_BYTES);
+        out.write(BOUNDARY_BYTES);
+        out.write(EXTRA_BYTES);
+        out.write(CRLF_BYTES);
     }
     
-    public static int lengthOfLastBoundary()
-    throws IOException {
-        log.trace("enter lengthOfLastBoundary()");
+    /**
+     * Return the length of the last boundary string
+     * 
+     * @return int The length of the last boundary string
+     * @throws IOException If an IO problem occurs
+     */
+    public static int lengthOfLastBoundary() throws IOException {
+        LOG.trace("enter lengthOfLastBoundary()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         
         sendLastBoundary(out);
@@ -114,71 +142,121 @@ public abstract class Part {
         return out.size();
     }
     
+    /**
+     * Return the name of this part.
+     * @return String The name.
+     */
     public abstract String getName();
     
-    protected void sendStart(OutputStream out) 
-    throws IOException {
-        log.trace("enter sendStart(OutputStream out)");
-        out.write(extra_bytes);
-        out.write(boundary_bytes);
-        out.write(CRLF_bytes);
+    /**
+     * Write the start to the specified output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
+    protected void sendStart(OutputStream out) throws IOException {
+        LOG.trace("enter sendStart(OutputStream out)");
+        out.write(EXTRA_BYTES);
+        out.write(BOUNDARY_BYTES);
+        out.write(CRLF_BYTES);
     }
     
-    protected int lengthOfStart()
-    throws IOException {
-        log.trace("enter lengthOfStart()");
+    /**
+     * Return the length of the starting data
+     * @return int The length of the data
+     * @throws IOException If an IO problem occurs
+     */
+    protected int lengthOfStart() throws IOException {
+        LOG.trace("enter lengthOfStart()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendStart(out);
         return out.size();
     }
     
-    protected void sendHeader(OutputStream out) 
-    throws IOException {
-        log.trace("enter sendHeader(OutputStream out)");
-        String content_dispos = "Content-Disposition: form-data; name=\"" 
+    /**
+     * Write the header to the specified output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
+    protected void sendHeader(OutputStream out) throws IOException {
+        LOG.trace("enter sendHeader(OutputStream out)");
+        String contentDisposition = "Content-Disposition: form-data; name=\"" 
             + getName() + "\"";
     
-        out.write(HttpConstants.getBytes(content_dispos));
+        out.write(HttpConstants.getBytes(contentDisposition));
     }
     
-    protected int lengthOfHeader()
-    throws IOException {
-        log.trace("enter lengthOfHeader()");
+    /**
+     * Return the length of the header
+     * 
+     * @return long The length.
+     * @throws IOException If an IO problem occurs
+     */
+    protected int lengthOfHeader() throws IOException {
+        LOG.trace("enter lengthOfHeader()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendHeader(out);
-        return(out.size());
+        return (out.size());
     }
     
     
-    protected void sendEndOfHeader(OutputStream out) 
-    throws IOException {
-        log.trace("enter sendEndOfHeader(OutputStream out)");
-        out.write(CRLF_bytes);
-        out.write(CRLF_bytes);
+    /**
+     * Write the end of the header to the output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
+    protected void sendEndOfHeader(OutputStream out) throws IOException {
+        LOG.trace("enter sendEndOfHeader(OutputStream out)");
+        out.write(CRLF_BYTES);
+        out.write(CRLF_BYTES);
     }
     
-    protected int lengthOfEndOfHeader()
-    throws IOException {
-        log.trace("enter lengthOfEndOfHeader()");
+    /**
+     * Return the length of the end of header
+     * 
+     * @return long The length.
+     * @throws IOException If an IO problem occurs
+     */
+    protected int lengthOfEndOfHeader() throws IOException {
+        LOG.trace("enter lengthOfEndOfHeader()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendEndOfHeader(out);
         return out.size();
     }
     
     
+    /**
+     * Write the data to the specified output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
     protected abstract void sendData(OutputStream out) throws IOException;
     
+    /**
+     * Return the length of the main content
+     * 
+     * @return long The length.
+     * @throws IOException If an IO problem occurs
+     */
     protected abstract long lengthOfData() throws IOException;
     
-    protected void sendEnd(OutputStream out) 
-    throws IOException {
-        log.trace("enter sendEnd(OutputStream out)");
-        out.write(CRLF_bytes);
+    /**
+     * Write the end data to the output stream.
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
+    protected void sendEnd(OutputStream out) throws IOException {
+        LOG.trace("enter sendEnd(OutputStream out)");
+        out.write(CRLF_BYTES);
     }
     
-    protected int lengthOfEnd()
-    throws IOException {
-        log.trace("enter lengthOfEnd()");
+    /**
+     * Return the length of the end data
+     * 
+     * @return long The length.
+     * @throws IOException If an IO problem occurs
+     */
+    protected int lengthOfEnd() throws IOException {
+        LOG.trace("enter lengthOfEnd()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendEnd(out);
         return out.size();
@@ -189,8 +267,13 @@ public abstract class Part {
      * is to make sure they AREN'T overridden. 
      */
 
+    /**
+     * Write all the data to the output stream.
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
     public final void send(OutputStream out) throws IOException {
-        log.trace("enter send(OutputStream out)");
+        LOG.trace("enter send(OutputStream out)");
         sendStart(out);
         sendHeader(out);
         sendEndOfHeader(out);
@@ -198,15 +281,26 @@ public abstract class Part {
         sendEnd(out);
     }
     
+    /**
+     * Return the full length of all the data.
+     * 
+     * @return long The length.
+     * @throws IOException If an IO problem occurs
+     */
     public final long length() throws IOException {
-        log.trace("enter length()");
+        LOG.trace("enter length()");
         return lengthOfStart()
                + lengthOfHeader()
                + lengthOfEndOfHeader()
                + lengthOfData()
                + lengthOfEnd();
     }
-    
+
+    /**
+     * Return a string representation of this object.
+     * @return A string representation of this object.
+     * @see java.lang.Object#toString()
+     */    
     public String toString() {
         return this.getName();
     }

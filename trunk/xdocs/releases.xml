@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.4 2003/01/28 04:57:16 jsdever Exp $</revision>
+    <revision>$Id: releases.xml,v 1.5 2003/01/28 22:25:35 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -165,7 +165,7 @@
         <li>Deploy the jar file to the ibiblio repository.
           <ul>
             <li>If you have an account on the ibiblio server, run <code>maven jar:deploy</code></li>
-            <li>If you don't have this account, contact <a href="mailto:dion@jakarta.apache.org">dion</a>
+            <li>If you don't have this account, contact <a href="mailto:dion@apache.org">dion</a>
               and ask him <i>nicely</i> to do it.</li>
           </ul>
         </li>

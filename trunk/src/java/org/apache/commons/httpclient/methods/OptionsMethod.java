@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.10 2003/01/23 22:48:08 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/23 22:48:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.11 2003/01/28 22:25:25 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/28 22:25:25 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -78,6 +79,7 @@ import java.util.Vector;
  * OPTIONS Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 1.0
  */
@@ -88,7 +90,7 @@ public class OptionsMethod
     // --------------------------------------------------------- Class Variables
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(OptionsMethod.class);
+    private static final Log LOG = LogFactory.getLog(OptionsMethod.class);
 
     // ----------------------------------------------------------- Constructors
 
@@ -126,7 +128,8 @@ public class OptionsMethod
     // --------------------------------------------------------- Public Methods
 
     /**
-     *
+     * Get the name.
+     * @return "OPTIONS"
      * @since 2.0
      */
     public String getName() {
@@ -136,7 +139,9 @@ public class OptionsMethod
 
     /**
      * Is the specified method allowed ?
-     *
+     * 
+     * @param method The method to check.
+     * @return true if the specified method is allowed.
      * @since 1.0
      */
     public boolean isAllowed(String method) {
@@ -147,6 +152,7 @@ public class OptionsMethod
 
     /**
      * Get a list of allowed methods.
+     * @return An enumeration of all the allowed methods.
      *
      * @since 1.0
      */
@@ -159,11 +165,13 @@ public class OptionsMethod
     // ----------------------------------------------------- HttpMethod Methods
 
     /**
-     *
+     * Process the response headers.
+     * @param state The state.
+     * @param conn The connection.
      * @since 2.0
      */
     protected void processResponseHeaders(HttpState state, HttpConnection conn) {
-        log.trace("enter OptionsMethod.processResponseHeaders(HttpState, HttpConnection)");
+        LOG.trace("enter OptionsMethod.processResponseHeaders(HttpState, HttpConnection)");
 
         Header allowHeader = getResponseHeader("allow");
         if (allowHeader != null) {

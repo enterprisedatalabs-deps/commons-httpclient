@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/PartSource.java,v 1.3 2003/01/25 00:59:11 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/25 00:59:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/PartSource.java,v 1.4 2003/01/28 22:25:31 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/28 22:25:31 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -64,7 +65,6 @@ package org.apache.commons.httpclient.methods.multipart;
 
 import java.io.IOException;
 import java.io.InputStream;
-import org.apache.commons.httpclient.methods.MultipartPostMethod;
 
 /**
  * An interface for providing access to data when posting MultiPart messages.
