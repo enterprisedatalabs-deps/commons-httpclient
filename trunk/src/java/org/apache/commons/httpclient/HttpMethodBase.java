@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.162 2003/07/08 21:24:37 olegk Exp $
- * $Revision: 1.162 $
- * $Date: 2003/07/08 21:24:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.163 2003/07/08 21:59:18 olegk Exp $
+ * $Revision: 1.163 $
+ * $Date: 2003/07/08 21:59:18 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.162 $ $Date: 2003/07/08 21:24:37 $
+ * @version $Revision: 1.163 $ $Date: 2003/07/08 21:59:18 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -258,8 +258,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** true if we are finished with the connection */
     private boolean doneWithConnection = false;
 
-    /** true if the connection must be dropped */
-    private boolean forceCloseConnection = false;
+    /** true if the connection must be closed when no longer needed */
+    private boolean connectionCloseForced = false;
 
     /** Number of milliseconds to wait for 100-contunue response. */
     private static final int RESPONSE_WAIT_TIME_MS = 3000;
@@ -846,28 +846,25 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return <tt>true</tt> if the connection must be dropped due to some 
-     * abnormal circumstances, <tt>false</tt> if normal decision
-     * process should take place.
+     * Tests if the connection should be force-closed when no longer needed.
      * 
-     * @return <tt>true</tt> if the connection must be dropped.
+     * @return <code>true</code> if the connection must be closed
      */
-    protected boolean getForceCloseConnection() {
-        return this.forceCloseConnection;
+    protected boolean isConnectionCloseForced() {
+        return this.connectionCloseForced;
     }
 
     /**
-     * Set to <tt>true</tt> if the connection must be dropped due to some 
-     * abnormal circumstances. Set to <tt>false</tt> if normal decision
-     * process should take place.
+     * Sets whether or not the connection should be force-closed when no longer 
+     * needed. This value should only be set to <code>true</code> in abnormal 
+     * circumstances. 
      * 
-     * @param b <tt>true</tt> if the connection must be dropped, <tt>false</tt>
+     * @param b <code>true</code> if the connection must be closed, <code>false</code>
      * otherwise.
      */
-    protected void setForceCloseConnection(boolean b) {
-        this.forceCloseConnection = b;
+    protected void setConnectionCloseForced(boolean b) {
+        this.connectionCloseForced = b;
     }
-
 
     /**
      * Return true if we should close the connection now.  The connection will
@@ -881,7 +878,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected boolean shouldCloseConnection(HttpConnection conn) {
 
         // Connection must be closed due to an abnormal circumstance 
-        if (getForceCloseConnection()) {
+        if (isConnectionCloseForced()) {
             LOG.debug("Should forcefully close connection.");
             return true;
         }
@@ -1293,7 +1290,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         recoverableExceptionCount = 0;
         inExecute = false;
         doneWithConnection = false;
-        forceCloseConnection = false;
+        connectionCloseForced = false;
     }
 
     /**
@@ -2081,14 +2078,14 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
                 // The connection must be terminated by closing 
                 // the socket as per RFC 2616, 3.6
-                setForceCloseConnection(true);
+                setConnectionCloseForced(true);
                 result = is;  
             }
         } else {
             int expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
                 if (canResponseHaveBody(statusLine.getStatusCode())) {
-                    setForceCloseConnection(true);
+                    setConnectionCloseForced(true);
                     result = is;            
                 }
             } else {
