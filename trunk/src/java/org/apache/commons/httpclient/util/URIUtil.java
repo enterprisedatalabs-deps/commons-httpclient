@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.1 2002/09/22 05:19:50 jericho Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/22 05:19:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.2 2002/09/29 09:02:36 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/29 09:02:36 $
  *
  * ====================================================================
  *
@@ -72,7 +72,7 @@ import org.apache.commons.httpclient.URIException;
  * The URI escape and character encoding and decoding utility.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.1 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.2 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -92,8 +92,9 @@ public class URIUtil {
     public static String getPath(String uri) {
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", (at >= 0) ? at + 2 : 0);
-        // Ignore the authority part of URI
+        int from = uri.indexOf("/", at >= 0 ?
+                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        // the authority part of URI ignored 
         int to = uri.length();
         // check the query
         if (uri.lastIndexOf("?") > from)
@@ -116,8 +117,9 @@ public class URIUtil {
     public static String getPathQuery(String uri) {
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", (at >= 0) ? at + 2 : 0);
-        // Ignore the authority part of URI
+        int from = uri.indexOf("/", at >= 0 ?
+                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        // the authority part of URI ignored
         int to = uri.length();
         // Ignore the '?' mark so to ignore the query.
         // check the fragment
@@ -137,7 +139,8 @@ public class URIUtil {
     public static String getFromPath(String uri) {
         // consider of net_path
         int at = uri.indexOf("//");
-        int from = uri.indexOf("/", (at >= 0) ? at + 2 : 0);
+        int from = uri.indexOf("/", at >= 0 ?
+                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
         // get the path and its rest.
         return (from >= 0) ? uri.substring(from) : "/";
     }
