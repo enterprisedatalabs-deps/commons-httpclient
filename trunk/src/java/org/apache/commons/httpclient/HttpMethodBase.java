@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.17 2001/10/06 00:56:17 rwaldhoff Exp $
- * $Revision: 1.17 $
- * $Date: 2001/10/06 00:56:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.18 2001/10/12 17:55:35 rwaldhoff Exp $
+ * $Revision: 1.18 $
+ * $Date: 2001/10/12 17:55:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.17 $ $Date: 2001/10/06 00:56:17 $
+ * @version $Revision: 1.18 $ $Date: 2001/10/12 17:55:35 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -249,7 +249,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * HTTP redirects (status code 302, etc.)
      * @return <tt>true</tt> if I will automatically follow HTTP redirects
      */
-    public boolean followRedirects() {
+    public boolean getFollowRedirects() {
         return this.followRedirects;
     }
 
@@ -487,30 +487,18 @@ public abstract class HttpMethodBase implements HttpMethod {
             } else if(HttpStatus.SC_MOVED_TEMPORARILY == statusCode ||
                HttpStatus.SC_MOVED_PERMANENTLY == statusCode ||
                HttpStatus.SC_TEMPORARY_REDIRECT == statusCode) {
-                if(followRedirects()) {
-                    // Retrieve the location header
-                    // NOTE : Redirects across servers are not
-                    // supported yet (and perhaps will never be for
-                    // security reasons)
-
+                if(getFollowRedirects()) {
                     //
-                    // currently this doesn't support:
-                    //  * redirects to a new host or port
-                    //  * redirects from http to https or vice versa
-                    //    unless the host and port stay the same, which
-                    //    is unlikely
+                    // Note that we cannot current support
+                    // redirects that change the HttpConnection
+                    // parameters (host, port, protocol)
+                    // because we don't yet have a good way to
+                    // get the new connection.
                     //
-                    // I don't think it's too much of a security risk
-                    // to allow cross server redirects.
-                    // We may want to disable cross-domain redirects
-                    // but I think it's pretty common to bounce
-                    // a client from server to server
-                    // e.g, from "http://mydomain.com/" to
-                    // "http://www.mydomain.com/",
-                    // or from "http://www.mydomain.com/"
-                    // to "https://secure.mydomain.com/"
+                    // For the time being, we just return
+                    // the 302 response, and allow the user
+                    // agent to resubmit if desired.
                     //
-
                     Header location = getResponseHeader("location");
                     if(location != null) {
                         URL url = null;
@@ -522,33 +510,33 @@ public abstract class HttpMethodBase implements HttpMethod {
                         }
                         if("http".equalsIgnoreCase(url.getProtocol())) {
                             if(connection.isSecure()) {
-                                log.warn("Server is attempting to redirect an HTTPS request to an HTTP one.");
+                                log.info("Server is attempting to redirect an HTTPS request to an HTTP one.");
                                 throw new HttpException("Server is attempting to redirect an HTTPS request to an HTTP one.");
                             }
                         } else if("https".equalsIgnoreCase(url.getProtocol())) {
                             if(!connection.isSecure()) {
-                                log.warn("Server is attempting to convert an HTTP request to an HTTP one, which is currently not supported. Returning " + statusCode + ".");
+                                log.info("Server is attempting to convert an HTTP request to an HTTP one, which is currently not supported. Returning " + statusCode + ".");
                                 break;
                             }
                         }
                         if(!connection.getHost().equalsIgnoreCase(url.getHost())) {
-                            log.warn("Server is attempting to redirect a different host, which is currently not supported. Returning " + statusCode + ".");
+                            log.info("Server is attempting to redirect a different host, which is currently not supported. Returning " + statusCode + ".");
                             break;
                         }
                         if(url.getPort() == -1) {
                             if(connection.isSecure()) {
                                 if(connection.getPort() != 443) {
-                                    log.warn("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
+                                    log.info("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
                                     break;
                                 }
                             } else {
                                 if(connection.getPort() != 80) {
-                                    log.warn("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
+                                    log.info("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
                                     break;
                                 }
                             }
                         } else if(connection.getPort() != url.getPort()) {
-                            log.warn("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
+                            log.info("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
                             break;
                         }
                         String absolutePath = url.getPath();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.8 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.8 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.9 2001/10/12 17:55:35 rwaldhoff Exp $
+ * $Revision: 1.9 $
+ * $Date: 2001/10/12 17:55:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.8 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.9 $ $Date: 2001/10/12 17:55:35 $
  */
 public interface HttpMethod {
 
@@ -154,7 +154,7 @@ public interface HttpMethod {
      * HTTP redirects (status code 302, etc.)
      * @return <tt>true</tt> if I will automatically follow HTTP redirects
      */
-    public boolean followRedirects();
+    public boolean getFollowRedirects();
 
     /**
      * Set whether or not I should automatically follow

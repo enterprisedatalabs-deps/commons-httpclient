@@ -1,0 +1,16 @@
+Release 2.0 Beta 1
+------------------
+Changes since Release 2.0 Alpha 1:
+
+ * Removed previously deprecated Cookie.createCookieHeader(String,
+   String,boolean,Cookie[]) method (port number is required for
+   future compatibility).
+
+ * Also removed Cookie.createCookieHeader(String,String,Cookie[])
+   method, which should have been deprecated (port number is
+   required for future compatibility)
+
+ * Renamed HttpMethod.followRedirects to getFollowRedirects,
+   for consistency (and made the corresponding change to
+   HttpMethodBase)
+
