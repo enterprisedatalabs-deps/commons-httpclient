@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient preference architecture and configuration guide</title>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: preference-api.xml,v 1.4 2004/10/06 03:39:59 mbecke Exp $</revision>
+    <revision>$Id: preference-api.xml,v 1.5 2004/10/19 18:21:11 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -617,7 +617,7 @@ global--+                            | DefaultHttpParams
         </tr>
         <tr>
           <td><p>http.connection-manager.timeout</p></td>
-          <td><p>Integer</p></td>
+          <td><p>Long</p></td>
           <td>
            <p>
             The timeout in milliseconds used when retrieving an HTTP connection from the
