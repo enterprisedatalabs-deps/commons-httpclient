@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.7 2004/12/11 22:35:26 olegk Exp $
  * $Revision: 1.7 $
- * $Date: 2004/12/11 22:35:26 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -58,6 +58,7 @@ public class TransparentProxyRequestHandler implements HttpRequestHandler {
     {
 
         RequestLine line = request.getRequestLine();
+        HttpVersion ver = line.getHttpVersion();
         String method = line.getMethod();
         if (!"CONNECT".equalsIgnoreCase(method)) {
             return false;
@@ -67,7 +68,7 @@ public class TransparentProxyRequestHandler implements HttpRequestHandler {
             targetSocket = connect(line.getUri());
         } catch (IOException e) {
             SimpleResponse response = new SimpleResponse();
-            response.setStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_NOT_FOUND);
+            response.setStatusLine(ver, HttpStatus.SC_NOT_FOUND);
             response.setHeader(new Header("Server", "test proxy"));
             response.setBodyString("Cannot connect to " + line.getUri());
             conn.writeResponse(response);
@@ -75,7 +76,7 @@ public class TransparentProxyRequestHandler implements HttpRequestHandler {
         }
         SimpleResponse response = new SimpleResponse();
         response.setHeader(new Header("Server", "test proxy"));
-        response.setStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "Connection established");
+        response.setStatusLine(ver, HttpStatus.SC_OK, "Connection established");
         conn.writeResponse(response);
         
         SimpleHttpServerConnection target = new SimpleHttpServerConnection(targetSocket); 
