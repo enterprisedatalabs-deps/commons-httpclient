@@ -1,5 +1,9 @@
 Changes since Alpha 2:
 
+ * 31607 - Catch SocketTimeoutException not InterruptedIOException when running 
+           in JRE >=1.4
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 31471 - HostConfiguration refactored
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
