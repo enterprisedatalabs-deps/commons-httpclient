@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.33 2004/05/08 10:12:07 olegk Exp $
- * $Revision: 1.33 $
- * $Date: 2004/05/08 10:12:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.34 2004/05/12 03:07:03 mbecke Exp $
+ * $Revision: 1.34 $
+ * $Date: 2004/05/12 03:07:03 $
  *
  * ====================================================================
  *
@@ -34,12 +34,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 import org.apache.commons.httpclient.ChunkedOutputStream;
+import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.ProtocolException;
-import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -51,7 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.33 $
+ * @version $Revision: 1.34 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -60,12 +60,14 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     /**
      * The content length will be calculated automatically. This implies
      * buffering of the content.
+     * @deprecated Use {@link InputStreamRequestEntity#CONTENT_LENGTH_AUTO}.
      */
     public static final long CONTENT_LENGTH_AUTO = -2;
 
     /**
      * The request will use chunked transfer encoding. Content length is not
      * calculated and the content is not buffered.<br>
+     * @deprecated Use {@link #setContentChunked(boolean)}.
      */
     public static final long CONTENT_LENGTH_CHUNKED = -1;
 
@@ -167,19 +169,17 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         if (requestBody != null) {
             // use the request body, if it exists.
             // this is just for backwards compatability
-            ByteArrayRequestEntity entity = new ByteArrayRequestEntity();
-            entity.setContent(requestBody);
-            this.requestEntity = entity;
+            this.requestEntity = new ByteArrayRequestEntity(requestBody);
         } else if (this.requestStream != null) {
-            InputStreamRequestEntity entity = new InputStreamRequestEntity();
-            entity.setContent(requestStream);
-            entity.setContentLength(requestContentLength);
+            this.requestEntity = new InputStreamRequestEntity(
+                requestStream, 
+                requestContentLength);
             this.requestStream = null;
-            this.requestEntity = entity;
         } else if (this.requestString != null) {
-            ByteArrayRequestEntity entity = new ByteArrayRequestEntity();
-            entity.setContent(EncodingUtil.getBytes(this.requestString, getRequestCharSet()));
-            this.requestEntity = entity;
+            this.requestEntity = new StringRequestEntity(
+                requestString,
+                null,
+                getRequestCharSet());
         }
 
         return this.requestEntity;
@@ -236,6 +236,25 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     public void setRequestContentLength(int length) {
         LOG.trace("enter EntityEnclosingMethod.setRequestContentLength(int)");
         this.requestContentLength = length;
+    }
+
+    /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.HttpMethodBase#getRequestCharSet()
+     */
+    public String getRequestCharSet() {
+        if (getRequestHeader("Content-Type") == null) {
+            // check the content type from request entity
+            // We can't call getRequestEntity() since it will probably call
+            // this method.
+            if (this.requestEntity != null) {
+                return getContentCharSet(
+                    new Header("Content-Type", requestEntity.getContentType()));
+            } else {
+                return super.getRequestCharSet();
+            }
+        } else {
+            return super.getRequestCharSet();
+        }
     }
 
     /**
@@ -330,7 +349,17 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
         super.addRequestHeaders(state, conn);
         addContentLengthRequestHeader(state, conn);
+
+        // only use the content type of the request entity if it has not already been
+        // set manually
+        if (getRequestHeader("Content-Type") == null) {
+            RequestEntity requestEntity = getRequestEntity();
+            if (requestEntity != null && requestEntity.getContentType() != null) {
+                setRequestHeader("Content-Type", requestEntity.getContentType());
+            }
+        }
     }
+    
     /**
      * Generates <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
      * request header, as long as no <tt>Content-Length</tt> request header

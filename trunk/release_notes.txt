@@ -50,6 +50,9 @@ New features:
 Changes on the CVS trunk:
 -------------------------
 
+ * 28645 - Moved/added content type handling to the RequestEntity.
+           Contributed by Michael Becke <mbecke at apache.org>, Oleg Kalnichevski <olegk at apache.org>
+
  * 20288 - Added ability to abort execution of HTTP methods
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 

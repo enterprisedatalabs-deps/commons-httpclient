@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/RequestEntity.java,v 1.1 2004/04/28 02:23:17 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/28 02:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/RequestEntity.java,v 1.2 2004/05/12 03:07:03 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/05/12 03:07:03 $
  *
  * ====================================================================
  *
@@ -55,5 +55,13 @@ public interface RequestEntity {
      * {@link org.apache.commons.httpclient.methods.EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED}
      */
     long getContentLength();
+    
+    /**
+     * Gets the entity's content type.  This content type will be used as the value for the
+     * "Content-Type" header.
+     * @return
+     * @see org.apache.commons.httpclient.HttpMethod#setRequestHeader(String, String)
+     */
+    String getContentType();
     
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.1 2004/04/28 02:23:17 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/28 02:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.2 2004/05/12 03:07:03 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/05/12 03:07:03 $
  *
  * ====================================================================
  *
@@ -43,21 +43,83 @@ import org.apache.commons.logging.LogFactory;
  */
 public class InputStreamRequestEntity implements RequestEntity {
 
+    /**
+     * The content length will be calculated automatically. This implies
+     * buffering of the content.
+     */
+    public static final int CONTENT_LENGTH_AUTO = -2;
+    
     private static final Log LOG = LogFactory.getLog(InputStreamRequestEntity.class);
     
-    private long contentLength = EntityEnclosingMethod.CONTENT_LENGTH_AUTO;
+    private long contentLength;
     
-    private InputStream content = null;
+    private InputStream content;
 
     /** The buffered request body, if any. */
     private byte[] buffer = null;
+    
+    /** The content type */
+    private String contentType;
 
     /**
-     * Creates a new InputStreamRequestEntity with no content.
+     * Creates a new InputStreamRequestEntity with the given content and a content type of
+     * {@link RequestEntity#CONTENT_LENGTH_AUTO}.
+     * @param content The content to set.
      */
-    public InputStreamRequestEntity() {
+    public InputStreamRequestEntity(InputStream content) {
+        this(content, null);
+    }
+    
+    /**
+     * Creates a new InputStreamRequestEntity with the given content, content type, and a 
+     * content length of {@link RequestEntity#CONTENT_LENGTH_AUTO}.
+     * @param content The content to set.
+     * @param contentType The type of the content, or <code>null</code>.
+     */
+    public InputStreamRequestEntity(InputStream content, String contentType) {
+        this(content, CONTENT_LENGTH_AUTO, contentType);
     }
 
+    /**
+     * Creates a new InputStreamRequestEntity with the given content and content length.
+     * @param content The content to set.
+     * @param contentLength The content size in bytes or any of 
+     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_AUTO CONTENT_LENGTH_AUTO},
+     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED CONTENT_LENGTH_CHUNKED}. If the number 
+     *  of bytes or <code>CONTENT_LENGTH_CHUNKED</code> is specified the content will not be 
+     *  buffered when {@link #getContentLength()} is called.
+     */
+    public InputStreamRequestEntity(InputStream content, long contentLength) {
+        this(content, contentLength, null);
+    }
+    
+    /**
+     * Creates a new InputStreamRequestEntity with the given content, content length, and 
+     * content type.
+     * @param content The content to set.
+     * @param contentLength The content size in bytes or any of 
+     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_AUTO CONTENT_LENGTH_AUTO},
+     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED CONTENT_LENGTH_CHUNKED}. If the number 
+     *  of bytes or <code>CONTENT_LENGTH_CHUNKED</code> is specified the content will not be 
+     *  buffered when {@link #getContentLength()} is called.
+     * @param contentType The type of the content, or <code>null</code>.
+     */
+    public InputStreamRequestEntity(InputStream content, long contentLength, String contentType) {
+        if (content == null) {
+            throw new IllegalArgumentException("The content cannot be null");
+        }
+        this.content = content;
+        this.contentLength = contentLength;
+        this.contentType = contentType;
+    }
+
+    /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.methods.RequestEntity#getContentType()
+     */
+    public String getContentType() {
+        return contentType;
+    }
+    
     /**
      * Buffers request body input stream.
      */
@@ -125,23 +187,10 @@ public class InputStreamRequestEntity implements RequestEntity {
      * @see #setContentLength(long)
      */
     public long getContentLength() {
-        if (contentLength == EntityEnclosingMethod.CONTENT_LENGTH_AUTO && buffer == null) {
+        if (contentLength == CONTENT_LENGTH_AUTO && buffer == null) {
             bufferContent();
         }
         return contentLength;
-    }
-
-    /**
-     * Sets the content length.
-     * 
-     * @param contentLength The content size in bytes or any of 
-     * {@link EntityEnclosingMethod#CONTENT_LENGTH_AUTO CONTENT_LENGTH_AUTO},
-     * {@link EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED CONTENT_LENGTH_CHUNKED}. If the number 
-     * of bytes or <code>CONTENT_LENGTH_CHUNKED</code> is specified the content will not be 
-     * buffered when {@link #getContentLength()} is called.
-     */
-    public void setContentLength(long contentLength) {
-        this.contentLength = contentLength;
     }
 
     /**
@@ -149,13 +198,6 @@ public class InputStreamRequestEntity implements RequestEntity {
      */
     public InputStream getContent() {
         return content;
-    }
-
-    /**
-     * @param inputStream The content to set.
-     */
-    public void setContent(InputStream inputStream) {
-        this.content = inputStream;
     }
 
 }

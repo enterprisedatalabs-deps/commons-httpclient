@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ByteArrayRequestEntity.java,v 1.1 2004/04/28 02:23:17 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/28 02:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ByteArrayRequestEntity.java,v 1.2 2004/05/12 03:07:03 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/05/12 03:07:03 $
  *
  * ====================================================================
  *
@@ -41,12 +41,29 @@ public class ByteArrayRequestEntity implements RequestEntity {
     /** The content */
     private byte[] content;
     
+    /** The content type */
+    private String contentType;
+
     /**
-     * Creates a new entity with no content.  The content must be set before this entity can be 
-     * used. 
+     * Creates a new entity with the given content.
+     * @param content The content to set.
      */
-    public ByteArrayRequestEntity() {
+    public ByteArrayRequestEntity(byte[] content) {
+        this(content, null);
+    }
+    
+    /**
+     * Creates a new entity with the given content and content type.
+     * @param content The content to set.
+     * @param contentType The content type to set or <code>null</code>.
+     */
+    public ByteArrayRequestEntity(byte[] content, String contentType) {
         super();
+        if (content == null) {
+            throw new IllegalArgumentException("The content cannot be null");
+        }
+        this.content = content;
+        this.contentType = contentType;
     }
 
     /**
@@ -57,12 +74,16 @@ public class ByteArrayRequestEntity implements RequestEntity {
     }
 
     /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.methods.RequestEntity#getContentType()
+     */
+    public String getContentType() {
+        return contentType;
+    }
+    
+    /* (non-Javadoc)
      * @see org.apache.commons.httpclient.RequestEntity#writeRequest(java.io.OutputStream)
      */
     public void writeRequest(OutputStream out) throws IOException {
-        if (content == null) {
-            throw new IllegalStateException("Content must be set before entity is written");
-        }
         out.write(content);
     }
 
@@ -78,16 +99,6 @@ public class ByteArrayRequestEntity implements RequestEntity {
      */
     public byte[] getContent() {
         return content;
-    }
-
-    /**
-     * @param content The content to set.
-     */
-    public void setContent(byte[] content) {
-        if (content == null) {
-            throw new IllegalArgumentException("The content cannot be null");
-        }
-        this.content = content;
     }
 
 }

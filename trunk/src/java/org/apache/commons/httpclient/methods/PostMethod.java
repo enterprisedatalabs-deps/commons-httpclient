@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.54 2004/04/28 02:23:17 mbecke Exp $
- * $Revision: 1.54 $
- * $Date: 2004/04/28 02:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.55 2004/05/12 03:07:03 mbecke Exp $
+ * $Revision: 1.55 $
+ * $Date: 2004/05/12 03:07:03 $
  *
  * ====================================================================
  *
@@ -29,13 +29,9 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.io.IOException;
 import java.util.Iterator;
 import java.util.Vector;
 
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpException;
-import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
@@ -69,7 +65,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.54 $
+ * @version $Revision: 1.55 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -162,9 +158,16 @@ public class PostMethod extends EntityEnclosingMethod {
      */
     protected RequestEntity generateRequestEntity() {
         if (!this.params.isEmpty()) {
+            // Use a ByteArrayRequestEntity instead of a StringRequestEntity.
+            // This is to avoid potential encoding issues.  Form url encoded strings
+            // are ASCII by definition but the content type may not be.  Treating the content
+            // as bytes allows us to keep the current charset without worrying about how
+            // this charset will effect the encoding of the form url encoded string.
             String content = EncodingUtil.formUrlEncode(getParameters(), getRequestCharSet());
-            ByteArrayRequestEntity entity = new ByteArrayRequestEntity();
-            entity.setContent(EncodingUtil.getAsciiBytes(content));
+            ByteArrayRequestEntity entity = new ByteArrayRequestEntity(
+                EncodingUtil.getAsciiBytes(content),
+                FORM_URL_ENCODED_CONTENT_TYPE
+            );
             return entity;
         } else {
             return super.generateRequestEntity();
@@ -400,33 +403,5 @@ public class PostMethod extends EntityEnclosingMethod {
         }
         clearRequestBody();
         addParameters(parametersBody);
-    }
-
-    /**
-     * Adds <tt>Content Type: application/x-www-form-urlencoded</tt> header in
-     * addition to the "standard" set of headers, if no <tt>Content Type</tt>
-     * header has been set by the user 
-     * 
-     * @param state the {@link HttpState state} information associated with this method
-     * @param conn the {@link HttpConnection connection} used to execute
-     *        this HTTP method
-     *
-     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
-     *                     can be recovered from.
-     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
-     *                    cannot be recovered from.
-     *
-     * @since 2.0
-     */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        super.addRequestHeaders(state, conn);
-
-        if (!this.params.isEmpty()) {
-            //there are some parameters, so set the contentType header
-            if (getRequestHeader("Content-Type") == null) {
-                setRequestHeader("Content-Type", FORM_URL_ENCODED_CONTENT_TYPE);
-            }
-        }
     }
 }
