@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.6 2004/07/30 02:09:36 mbecke Exp $
- * $Revision: 1.45.2.6 $
- * $Date: 2004/07/30 02:09:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.7 2004/08/08 12:50:57 olegk Exp $
+ * $Revision: 1.45.2.7 $
+ * $Date: 2004/08/08 12:50:57 $
  *
  * ====================================================================
  *
@@ -46,8 +46,8 @@ import org.apache.commons.logging.LogFactory;
 /**
  * Implements the HTTP POST method.
  * <p>
- * The HTTP POST method is defined in section 8.3 of
- * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
+ * The HTTP POST method is defined in section 9.5 of 
+ * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
  * <blockquote>
  * The POST method is used to request that the origin server accept the entity
  * enclosed in the request as a new subordinate of the resource identified by
@@ -71,7 +71,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.45.2.6 $
+ * @version $Revision: 1.45.2.7 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
