@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.70 2003/07/31 02:47:30 mbecke Exp $
- * $Revision: 1.70 $
- * $Date: 2003/07/31 02:47:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.71 2003/07/31 21:21:06 olegk Exp $
+ * $Revision: 1.71 $
+ * $Date: 2003/07/31 21:21:06 $
  *
  * ====================================================================
  *
@@ -104,7 +104,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @author Ortwin Glück
+ * @author Ortwin GlÃ¼ck
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.70 $ $Date: 2003/07/31 02:47:30 $
+ * @version   $Revision: 1.71 $ $Date: 2003/07/31 21:21:06 $
  */
 public class HttpConnection {
 
@@ -414,7 +414,7 @@ public class HttpConnection {
     /**
      * Sets whether or not isStale() will be called when testing if this connection is open.
      * 
-     * @param staleCheckingEnabled <code>true</code> to enable isStale()
+     * @param staleCheckEnabled <code>true</code> to enable isStale()
      * 
      * @see #isStale()
      * @see #isOpen()

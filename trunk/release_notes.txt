@@ -1,3 +1,18 @@
+Changes on the CVS trunk:
+
+ * 10791 - Improved HTTP Version configuration and tracking.
+
+ * 21880 - Content-Length & Transfer-Encoding request headers formerly set by abstract 
+           HttpMethodBase class are handled by entity enclosing methods.
+
+ * 17947 - HttpMethod#setURI method added.
+
+ * 19618 - URI constructors refactored.
+
+ * 19868 - Exception handling framework reworked.
+
+ * 21210 - Header parser competely rewritten.
+
 Release 2.0 Release Candidate 2
 -------------------
 Changes since Release 2.0 Beta 2:
