@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/EasySSLProtocolSocketFactory.java,v 1.6 2004/06/10 18:25:24 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/06/10 18:25:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/EasySSLProtocolSocketFactory.java,v 1.7 2004/06/11 19:26:27 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/06/11 19:26:27 $
  * 
  * ====================================================================
  *
@@ -38,7 +38,6 @@ import org.apache.commons.httpclient.ConnectTimeoutException;
 import org.apache.commons.httpclient.HttpClientError;
 import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.ControllerThreadSocketFactory;
-import org.apache.commons.httpclient.protocol.ReflectionSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 import org.apache.commons.logging.Log; 
 import org.apache.commons.logging.LogFactory;
@@ -82,7 +81,7 @@ import com.sun.net.ssl.TrustManager;
  *     </pre>
  * </p>
  * 
- * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:oleg -at- ural.ru">Oleg Kalnichevski</a>
  * 
  * <p>
  * DISCLAIMER: HttpClient developers DO NOT actively support this component.
@@ -147,12 +146,10 @@ public class EasySSLProtocolSocketFactory implements SecureProtocolSocketFactory
     /**
      * Attempts to get a new socket connection to the given host within the given time limit.
      * <p>
-     * This method employs several techniques to circumvent the limitations of older JREs that 
-     * do not support connect timeout. When running in JRE 1.4 or above reflection is used to 
-     * call Socket#connect(SocketAddress endpoint, int timeout) method. When executing in older 
-     * JREs a controller thread is executed. The controller thread attempts to create a new socket
-     * within the given limit of time. If socket constructor does not return until the timeout 
-     * expires, the controller terminates and throws an {@link ConnectTimeoutException}
+     * To circumvent the limitations of older JREs that do not support connect timeout a 
+     * controller thread is executed. The controller thread attempts to create a new socket 
+     * within the given limit of time. If socket constructor does not return until the 
+     * timeout expires, the controller terminates and throws an {@link ConnectTimeoutException}
      * </p>
      *  
      * @param host the host name/IP
@@ -182,13 +179,8 @@ public class EasySSLProtocolSocketFactory implements SecureProtocolSocketFactory
             return createSocket(host, port, localAddress, localPort);
         } else {
             // To be eventually deprecated when migrated to Java 1.4 or above
-            Socket socket = ReflectionSocketFactory.createSocket(
-                "javax.net.ssl.SSLSocketFactory", host, port, localAddress, localPort, timeout);
-            if (socket == null) {
-                socket = ControllerThreadSocketFactory.createSocket(
+            return ControllerThreadSocketFactory.createSocket(
                     this, host, port, localAddress, localPort, timeout);
-            }
-            return socket;
         }
     }
 
