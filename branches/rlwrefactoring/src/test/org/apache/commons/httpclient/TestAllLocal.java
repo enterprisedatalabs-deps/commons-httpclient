@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllLocal.java,v 1.4 2001/08/07 17:42:21 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/08/07 17:42:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllLocal.java,v 1.4.2.1 2001/08/11 00:39:16 rwaldhoff Exp $
+ * $Revision: 1.4.2.1 $
+ * $Date: 2001/08/11 00:39:16 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -16,7 +16,7 @@ import junit.framework.*;
 
 /**
  * @author Rodney Waldhoff
- * @version $Id: TestAllLocal.java,v 1.4 2001/08/07 17:42:21 rwaldhoff Exp $
+ * @version $Id: TestAllLocal.java,v 1.4.2.1 2001/08/11 00:39:16 rwaldhoff Exp $
  */
 public class TestAllLocal extends TestCase {
 
@@ -33,6 +33,7 @@ public class TestAllLocal extends TestCase {
         suite.addTest(TestHeader.suite());
         suite.addTest(TestMD5Encoder.suite());
         suite.addTest(TestAuthenticator.suite());
+        suite.addTest(TestGetMethodLocal.suite());
         return suite;
     }
 
