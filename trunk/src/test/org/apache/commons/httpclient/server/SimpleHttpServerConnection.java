@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.11 2004/10/06 03:39:59 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2004/10/06 03:39:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.12 2004/10/10 15:16:44 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/10/10 15:16:44 $
  *
  * ====================================================================
  *
@@ -38,13 +38,13 @@ import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 
+import org.apache.commons.httpclient.ChunkedInputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.SimpleChunkedInputStream;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -206,7 +206,7 @@ public class SimpleHttpServerConnection implements Runnable {
         } else {
             Header transferEncoding = headerGroup.getFirstHeader("Transfer-Encoding");
             if (transferEncoding != null && transferEncoding.getValue().indexOf("chunked") != -1) {
-                contentStream = new SimpleChunkedInputStream(is, DEFAULT_CONTENT_CHARSET);
+                contentStream = new ChunkedInputStream(is);
             }
         }
         

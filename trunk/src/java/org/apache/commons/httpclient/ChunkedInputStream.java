@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.22 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.23 2004/10/10 15:16:44 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/10/10 15:16:44 $
  *
  * ====================================================================
  *
@@ -80,32 +80,46 @@ public class ChunkedInputStream extends InputStream {
     private boolean closed = false;
 
     /** The method that this stream came from */
-    private HttpMethod method;
+    private HttpMethod method = null;
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(ChunkedInputStream.class);
+
     /**
+     * ChunkedInputStream constructor that associates the chunked input stream with a 
+     * {@link HttpMethod HTTP method}. Usually it should be the same {@link HttpMethod 
+     * HTTP method} the chunked input stream originates from. If chunked input stream 
+     * contains any footers (trailing headers), they will be added to the associated 
+     * {@link HttpMethod HTTP method}.
      *
-     *
-     * @param in must be non-null
-     * @param method must be non-null
+     * @param in the raw input stream
+     * @param method the HTTP method to associate this input stream with. Can be <tt>null</tt>.  
+     *   Can be <tt>null</tt>.
      *
      * @throws IOException If an IO error occurs
      */
     public ChunkedInputStream(
         final InputStream in, final HttpMethod method) throws IOException {
             
-      if (in == null) {
-        throw new IllegalArgumentException("InputStream parameter may not be null");
-      }
-      if (method == null) {
-        throw new IllegalArgumentException("HttpMethod parameter may not be null");
-      }
+    	if (in == null) {
+    		throw new IllegalArgumentException("InputStream parameter may not be null");
+    	}
         this.in = in;
         this.method = method;
         this.pos = 0;
     }
 
+    /**
+     * ChunkedInputStream constructor
+     *
+     * @param in the raw input stream
+     *
+     * @throws IOException If an IO error occurs
+     */
+    public ChunkedInputStream(final InputStream in) throws IOException {
+    	this(in, null);
+    }
+    
     /**
      * <p> Returns all the data in a chunked stream in coalesced form. A chunk
      * is followed by a CRLF. The method returns -1 as soon as a chunksize of 0
@@ -301,17 +315,21 @@ public class ChunkedInputStream extends InputStream {
     private void parseTrailerHeaders() throws IOException {
         Header[] footers = null;
         try {
-            footers = HttpParser.parseHeaders(in, 
-                method.getParams().getHttpElementCharset());
+            String charset = "US-ASCII";
+            if (this.method != null) {
+                charset = this.method.getParams().getHttpElementCharset();
+            }
+            footers = HttpParser.parseHeaders(in, charset);
         } catch(HttpException e) {
             LOG.error("Error parsing trailer headers", e);
             IOException ioe = new IOException(e.getMessage());
             ExceptionUtil.initCause(ioe, e); 
             throw ioe;
         }
-        
-        for (int i = 0; i < footers.length; i++) {
-            method.addResponseFooter(footers[i]);
+        if (this.method != null) {
+            for (int i = 0; i < footers.length; i++) {
+                this.method.addResponseFooter(footers[i]);
+            }
         }
     }
 
