@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.5 2002/01/05 11:16:01 vmassol Exp $
- * $Revision: 1.5 $
- * $Date: 2002/01/05 11:16:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.6 2002/07/21 04:12:46 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/07/21 04:12:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,13 +62,14 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.io.*;
-import java.util.*;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpState;
+
+import java.util.Enumeration;
+import java.util.StringTokenizer;
+import java.util.Vector;
 
 
 /**

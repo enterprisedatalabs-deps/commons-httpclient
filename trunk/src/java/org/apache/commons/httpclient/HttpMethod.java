@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.12 2002/02/22 19:15:54 marcsaeg Exp $
- * $Revision: 1.12 $
- * $Date: 2002/02/22 19:15:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.13 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,10 +62,8 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.InputStream;
 import java.io.IOException;
-
-import org.apache.commons.httpclient.log.*;
+import java.io.InputStream;
 
 /**
  * <p>
@@ -74,7 +72,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.12 $ $Date: 2002/02/22 19:15:54 $
+ * @version $Revision: 1.13 $ $Date: 2002/07/21 04:12:45 $
  */
 public interface HttpMethod {
 

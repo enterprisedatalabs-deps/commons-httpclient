@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.8 2002/07/14 04:29:19 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/14 04:29:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.9 2002/07/21 04:12:44 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/21 04:12:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,12 +62,14 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.util.BitSet;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
+
 
 /**
  * <p>One element of an HTTP header's value.</p>
@@ -110,7 +112,7 @@ import org.apache.commons.httpclient.log.LogSource;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.8 $ $Date: 2002/07/14 04:29:19 $
+ * @version $Revision: 1.9 $ $Date: 2002/07/21 04:12:44 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -148,7 +150,7 @@ public class HeaderElement extends NameValuePair {
     // -------------------------------------------------------- Constants
 
     /** <tt>org.apache.commons.httpclient.HeaderElement</tt> log. */
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HeaderElement");
+    static private final Log log = LogFactory.getLog(HeaderElement.class.getName());
 
     /**
      * Map of numeric values to whether or not the

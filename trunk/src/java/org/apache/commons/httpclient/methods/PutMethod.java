@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.9 2002/04/25 20:09:45 jericho Exp $
- * $Revision: 1.9 $
- * $Date: 2002/04/25 20:09:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.10 2002/07/21 04:12:46 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/21 04:12:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,23 +62,23 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.io.IOException;
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.ByteArrayInputStream;
 import java.net.URL;
-import java.net.URLConnection;
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.HttpException;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
+
 
 /**
  * PUT Method.
@@ -272,5 +272,5 @@ public class PutMethod
     }
 
     /** <tt>org.apache.commons.httpclient.methods.PutMethod</tt> log. */
-    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.PutMethod");
+    private static final Log log = LogFactory.getLog(PutMethod.class.getName());
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.10 2002/07/14 05:16:06 dion Exp $
- * $Revision: 1.10 $
- * $Date: 2002/07/14 05:16:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.11 2002/07/21 04:12:44 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/07/21 04:12:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,16 +62,17 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.InputStream;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import javax.net.ssl.SSLSocketFactory;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.net.Socket;
 import java.net.SocketException;
-import javax.net.ssl.SSLSocketFactory;
 
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
 
 
 /**
@@ -81,7 +82,7 @@ import org.apache.commons.httpclient.log.LogSource;
  * </p>
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @version $Revision: 1.10 $ $Date: 2002/07/14 05:16:06 $
+ * @version $Revision: 1.11 $ $Date: 2002/07/21 04:12:44 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -623,9 +624,9 @@ public class HttpConnection {
     // ------------------------------------------------------------- Attributes
 
     /** <tt>org.apache.commons.httpclient.HttpConnection</tt> log. */
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpConnection");
+    static private final Log log = LogFactory.getLog(HttpConnection.class.getName());
     /** <tt>httpclient.wire</tt> log. */
-    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
+    static private final Log wireLog = LogFactory.getLog("httpclient.wire");
     /** My host. */
     private String _host = null;
     /** My port. */

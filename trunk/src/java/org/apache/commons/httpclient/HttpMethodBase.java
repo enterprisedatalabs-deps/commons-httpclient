@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.33 2002/07/19 20:50:36 jsdever Exp $
- * $Revision: 1.33 $
- * $Date: 2002/07/19 20:50:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.34 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.34 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,23 +62,22 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.util.StringTokenizer;
-import java.util.Iterator;
-import java.util.HashMap;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.Date;
-import java.net.URL;
 import java.net.MalformedURLException;
-
-import org.apache.commons.httpclient.log.*;
+import java.net.URL;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+import java.util.StringTokenizer;
 
 /**
  * <p>An abstract base implementation of {@link HttpMethod}.</p>
@@ -114,7 +113,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @version $Revision: 1.33 $ $Date: 2002/07/19 20:50:36 $
+ * @version $Revision: 1.34 $ $Date: 2002/07/21 04:12:45 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1480,10 +1479,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     // -------------------------------------------------------------- Constants
 
     /** <tt>org.apache.commons.httpclient.HttpMethod</tt> log. */
-    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
+    private static final Log log = LogFactory.getLog(HttpMethod.class.getName());
 
     /** <tt>httpclient.wire</tt> log. */
-    private static final Log wireLog = LogSource.getInstance("httpclient.wire");
+    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
 
     /** <tt>User-Agent: Jakarta HTTP Client/1.0</tt> header. */
     protected static final Header USER_AGENT = new Header("User-Agent", "Jakarta HTTP Client/2.0.0a1");

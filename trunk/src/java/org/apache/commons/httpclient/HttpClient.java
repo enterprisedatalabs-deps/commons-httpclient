@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.48 2002/07/14 04:40:00 dion Exp $
- * $Revision: 1.48 $
- * $Date: 2002/07/14 04:40:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.49 2002/07/21 04:12:44 jsdever Exp $
+ * $Revision: 1.49 $
+ * $Date: 2002/07/21 04:12:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,11 +62,12 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.io.IOException;
 import java.net.URL;
 
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * <p>
@@ -78,7 +79,7 @@ import org.apache.commons.httpclient.log.LogSource;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.48 $ $Date: 2002/07/14 04:40:00 $
+ * @version $Revision: 1.49 $ $Date: 2002/07/21 04:12:44 $
  */
 public class HttpClient {
 
@@ -86,7 +87,7 @@ public class HttpClient {
     // -------------------------------------------------------------- Constants
 
     /** <tt>org.apache.commons.httpclient.HttpClient</tt> log. */
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
+    static private final Log log = LogFactory.getLog(HttpClient.class.getName());
 
     // ----------------------------------------------------------- Constructors
 

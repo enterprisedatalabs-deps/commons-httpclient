@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.14 2002/02/18 06:30:40 dion Exp $
- * $Revision: 1.14 $
- * $Date: 2002/02/18 06:30:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.15 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,9 +62,8 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.InputStream;
 import java.io.IOException;
-import java.util.Hashtable;
+import java.io.InputStream;
 
 /**
  * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
@@ -72,7 +71,7 @@ import java.util.Hashtable;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.14 $ $Date: 2002/02/18 06:30:40 $
+ * @version $Revision: 1.15 $ $Date: 2002/07/21 04:12:45 $
  *
  * @see RequestOutputStream
  *

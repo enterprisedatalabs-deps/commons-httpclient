@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.11 2002/07/10 11:33:29 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/10 11:33:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.12 2002/07/21 04:12:46 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/21 04:12:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,20 +62,19 @@
 
 package org.apache.commons.httpclient.methods;
 
-import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.HttpException;
-import org.apache.commons.httpclient.URIUtil;
-import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.URIUtil;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
-import java.util.Vector;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Vector;
 
 /**
  * POST Method.
@@ -448,7 +447,7 @@ public class PostMethod extends GetMethod {
     // -------------------------------------------------------------- Constants
 
     /** <tt>org.apache.commons.httpclient.methods.PostMethod</tt> log. */
-    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.PostMethod");
+    private static final Log log = LogFactory.getLog(PostMethod.class.getName());
 
     /** The Content-Type header for www-form-urlcoded. */
     static final Header CONTENT_TYPE = new Header ("Content-Type","application/x-www-form-urlencoded");

@@ -1,4 +1,4 @@
-$Id: BUILDING.txt,v 1.2 2001/10/04 17:49:15 rwaldhoff Exp $
+$Id: BUILDING.txt,v 1.3 2002/07/21 04:12:44 jsdever Exp $
 ================================================================
 Building HTTP Client
 ================================================================
@@ -14,16 +14,16 @@ You'll also need:
    a standard Java extension available from:
      http://java.sun.com/products/jsse
 
- * the log4j logging component, available from:
-     http://jakarta.apache.org/log4j
+ * the Jakarta-Commons logging component, available from:
+     http://jakarta.apache.org/commons/logging/
 
 To help the build and test targets find these classes,
 you must make a copy of the build.properties.sample file,
 rename to build.properties, and modify it to reflect the
-location of jsse.jar, jnet.jar, jcert.jar and log4j.jar
+location of jsse.jar, jnet.jar, jcert.jar and commons-logging.jar
 on your computer.
 
-Once you have Ant, JSSE and log4j properly installed, and
+Once you have Ant, JSSE and Commons-Logging properly installed, and
 your build.properties file properly configured, you are ready
 to build the component:
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.9 2002/02/18 04:53:23 dion Exp $
- * $Revision: 1.9 $
- * $Date: 2002/02/18 04:53:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.10 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,10 +63,11 @@
 package org.apache.commons.httpclient;
 
 
-import java.io.OutputStream;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.io.IOException;
-import java.util.Hashtable;
-import org.apache.commons.httpclient.log.*;
+import java.io.OutputStream;
 
 
 /**
@@ -76,7 +77,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.9 $ $Date: 2002/02/18 04:53:23 $
+ * @version $Revision: 1.10 $ $Date: 2002/07/21 04:12:45 $
  *
  * @see ResponseInputStream
  *
@@ -113,7 +114,7 @@ public class RequestOutputStream
 
     // ------------------------------------------------------- Static Variables
 
-    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
+    static private final Log wireLog = LogFactory.getLog("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
 

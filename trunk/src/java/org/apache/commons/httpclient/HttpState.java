@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.7 2002/07/16 02:54:30 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/16 02:54:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.8 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,14 +62,9 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-import java.util.Vector;
-import java.util.Enumeration;
-import java.util.Date;
-
-import java.util.HashMap;
 import java.util.ArrayList;
-import java.util.ListIterator;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.Iterator;
 
 /**
@@ -81,7 +76,7 @@ import java.util.Iterator;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.7 $ $Date: 2002/07/16 02:54:30 $
+ * @version $Revision: 1.8 $ $Date: 2002/07/21 04:12:45 $
  */
 public class HttpState {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.5 2002/04/15 18:35:29 marcsaeg Exp $
- * $Revision: 1.5 $
- * $Date: 2002/04/15 18:35:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.6 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,13 +62,13 @@
 
 package org.apache.commons.httpclient;
 
-import java.net.URL;
-import java.net.MalformedURLException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.LinkedList;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
-import org.apache.commons.httpclient.log.*;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.LinkedList;
 
 /**
  * Manages a set of HttpConnections for various host:ports.  This class is
@@ -79,7 +79,7 @@ import org.apache.commons.httpclient.log.*;
 public class HttpConnectionManager
 {
     // -------------------------------------------------------- Class Variables
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpConnectionManager");
+    static private final Log log = LogFactory.getLog(HttpConnectionManager.class.getName());
 
     // ----------------------------------------------------- Instance Variables
     private HashMap mapHosts = new HashMap();

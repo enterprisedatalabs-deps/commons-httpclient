@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.6 2002/07/20 13:12:29 dion Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/20 13:12:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.7 2002/07/21 04:12:45 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/21 04:12:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,9 +64,8 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
-
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  *
@@ -80,10 +79,10 @@ import org.apache.commons.httpclient.log.LogSource;
  *
  */
 public class HttpMultiClient {
+
     // -------------------------------------------------------- Class Variables
 
-    private static final Log log = LogSource.getInstance(
-        "org.apache.commons.httpclient.HttpMultiClient");
+    private static final Log log = LogFactory.getLog(HttpMultiClient.class.getName());
 
     // ----------------------------------------------------- Instance Variables
     private HttpSharedState state = null;

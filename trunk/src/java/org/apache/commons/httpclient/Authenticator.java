@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.18 2002/07/18 17:05:51 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2002/07/18 17:05:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.19 2002/07/21 04:12:44 jsdever Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/07/21 04:12:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,11 +62,11 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
-import java.util.Hashtable;
 import java.security.MessageDigest;
+import java.util.Hashtable;
 
 /**
  * Utility methods for HTTP authorization and authentication.
@@ -92,12 +92,12 @@ import java.security.MessageDigest;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.18 $ $Date: 2002/07/18 17:05:51 $
+ * @version $Revision: 1.19 $ $Date: 2002/07/21 04:12:44 $
  */
 class Authenticator {
 
     /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
-    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
+    private static final Log log = LogFactory.getLog(Authenticator.class.getName());
 
     /** Base 64 encoder. */
     private static Base64 base64 = new Base64();

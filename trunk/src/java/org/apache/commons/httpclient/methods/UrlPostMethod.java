@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPostMethod.java,v 1.4 2002/04/22 03:13:58 marcsaeg Exp $
- * $Revision: 1.4 $
- * $Date: 2002/04/22 03:13:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPostMethod.java,v 1.5 2002/07/21 04:12:46 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/07/21 04:12:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,11 +62,10 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.net.URL;
-import java.net.MalformedURLException;
-
 import org.apache.commons.httpclient.HttpUrlMethod;
 import org.apache.commons.httpclient.URIUtil;
+
+import java.net.MalformedURLException;
 
 /**
  * HttpUrlMethod version of PostMethod.

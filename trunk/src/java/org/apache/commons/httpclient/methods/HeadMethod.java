@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.7 2002/01/05 11:16:01 vmassol Exp $
- * $Revision: 1.7 $
- * $Date: 2002/01/05 11:16:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.8 2002/07/21 04:12:46 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/21 04:12:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,16 +62,15 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.io.*;
-import java.util.*;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
+import java.io.IOException;
+
 
 /**
  * HEAD Method.
@@ -138,5 +137,5 @@ public class HeadMethod
     // -------------------------------------------------------------- Constants
 
     /** <tt>org.apache.commons.httpclient.methods.HeadMethod</tt> log. */
-    private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.methods.HeadMethod");
+    private static final Log log = LogFactory.getLog(HeadMethod.class.getName());
 }

@@ -4,12 +4,23 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.8 2002/03/21 22:57:45 jefft Exp $
+# $Id: build.properties.sample,v 1.9 2002/07/21 04:12:44 jsdever Exp $
 # ===================================================================
 
 # ===================================================================
 # Classpath Settings
 # ===================================================================
+
+# The base directory for libraries used by HttpClient
+lib.dir=./lib
+
+# Commons Logging (See http://jakarta.apache.org/commons/logging.html)
+# Required to compile and run.
+commons-logging.jar=${lib.dir}/commons-logging.jar
+
+# JUnit Version 3.7(+?) (See http://junit.org)
+# Required to compile and run the unit tests.
+junit.jar=${lib.dir}/junit.jar
 
 # A JSSE implementation (see http://java.sun.com/products/jsse):
 # Required to compile, only needed at runtime if you're using HTTPS.
@@ -20,21 +31,9 @@ jcert.jar=${jsse.lib}/jcert.jar
 jnet.jar=${jsse.lib}/jnet.jar
 jsse.jar=${jsse.lib}/jsse.jar
 
-# JUnit Version 3.7(+?) (See http://junit.org)
-# Required to compile and run the unit tests.
-junit.home=${base.path}/junit
-junit.jar=${junit.home}/junit.jar
-
 # The Servlet API (See http://java.sun.com/products/servlet)
 # Required to compile the test webapp.
-
 servlet.jar=${base.path}/jakarta-tomcat/lib/servlet.jar
-
-# Log4J (See http://jakarta.apache.org/log4j)
-# Required to compile, optional at runtime.
-
-log4j.home=${base.path}/log4j
-log4j.jar=${log4j.home}/log4j.jar
 
 # ===================================================================
 # Test Properties - used to configure the test cases
@@ -43,9 +42,9 @@ log4j.jar=${log4j.home}/log4j.jar
 # httpclient.log
 #  - indicates which log writer to use (optional)
 
-httpclient.log=org.apache.commons.httpclient.log.SimpleLog
-#httpclient.log=org.apache.commons.httpclient.log.Log4JCategoryLog
-#httpclient.log=org.apache.commons.httpclient.log.NoOpLog
+httpclient.test.log=org.apache.commons.logging.impl.SimpleLog
+#httpclient.test.log=org.apache.commons.logging.impl.Log4JCategoryLog
+#httpclient.test.log=org.apache.commons.logging.impl.NoOpLog
 
 # httpclient.test.*
 #  - various properties used to override defaults within

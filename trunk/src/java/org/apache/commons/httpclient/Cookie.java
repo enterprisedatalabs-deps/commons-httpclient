@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.19 2002/07/14 02:23:42 dion Exp $
- * $Revision: 1.19 $
- * $Date: 2002/07/14 02:23:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.20 2002/07/21 04:12:44 jsdever Exp $
+ * $Revision: 1.20 $
+ * $Date: 2002/07/21 04:12:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,9 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.io.Serializable;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -75,8 +78,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.StringTokenizer;
 
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
 
 
 /**
@@ -90,7 +91,7 @@ import org.apache.commons.httpclient.log.LogSource;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.19 $ $Date: 2002/07/14 02:23:42 $
+ * @version $Revision: 1.20 $ $Date: 2002/07/21 04:12:44 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -1090,7 +1091,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
    }
 
    /** <tt>org.apache.commons.httpclient.Cookie</tt> log. */
-   private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Cookie");
+   private static final Log log = LogFactory.getLog(Cookie.class.getName());
 
 }
 
