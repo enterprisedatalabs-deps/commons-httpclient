@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.32 2002/10/23 16:27:19 jericho Exp $
- * $Revision: 1.32 $
- * $Date: 2002/10/23 16:27:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.33 2002/10/24 08:27:08 jericho Exp $
+ * $Revision: 1.33 $
+ * $Date: 2002/10/24 08:27:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.32 $ $Date: 2002/10/23 16:27:19 $
+ * @version $Revision: 1.33 $ $Date: 2002/10/24 08:27:08 $
  */
 public class Authenticator {
 
@@ -388,7 +388,8 @@ public class Authenticator {
                 + "authentication.");
         } else {
             try {
-                String response = "NTLM " + NTLM.getResponseFor(challenge,
+                NTLM ntlm = new NTLM();
+                String response = "NTLM " + ntlm.getResponseFor(challenge,
                         credentials.getUserName(), credentials.getPassword(),
                         credentials.getHost(), credentials.getDomain());
                 if (log.isDebugEnabled()) {
@@ -474,17 +475,17 @@ public class Authenticator {
      * @return a string containing the authorization header for digest
      * @throws HttpException When a recoverable error occurs
      */
-    private static String digest(UsernamePasswordCredentials cred,
+    private static String digest(UsernamePasswordCredentials credentials,
             Map mapHeaders) throws HttpException {
 
         log.trace("enter Authenticator.digest(UsernamePasswordCredentials, "
                   + "Map)");
 
-        String digest = createDigest(cred.getUserName(), cred.getPassword(), 
-                                     mapHeaders);
+        String digest = createDigest(credentials.getUserName(),
+                credentials.getPassword(), mapHeaders);
 
-        return "Digest " + createDigestHeader(cred.getUserName(), mapHeaders,
-                digest);
+        return "Digest " + createDigestHeader(credentials.getUserName(),
+                mapHeaders, digest);
     }
 
 
