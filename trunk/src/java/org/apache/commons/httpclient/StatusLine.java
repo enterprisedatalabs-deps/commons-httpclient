@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.4 2002/10/18 13:43:45 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/10/18 13:43:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.5 2003/01/04 17:39:46 dion Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/04 17:39:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,9 +62,6 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.logging.LogFactory;
-import org.apache.commons.logging.Log;
-
 /**
  * Represents a Status-Line as returned from a HTTP server.
  *
@@ -85,7 +82,7 @@ import org.apache.commons.logging.Log;
  *
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: StatusLine.java,v 1.4 2002/10/18 13:43:45 jsdever Exp $
+ * @version $Id: StatusLine.java,v 1.5 2003/01/04 17:39:46 dion Exp $
  * @since 2.0
  */
 public class StatusLine {

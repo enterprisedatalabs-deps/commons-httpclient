@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.6 2002/12/03 15:20:32 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/12/03 15:20:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.7 2003/01/04 17:38:51 dion Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/04 17:38:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,16 +62,20 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.httpclient.util.Base64;
+import java.io.UnsupportedEncodingException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.security.Security;
 
+import javax.crypto.BadPaddingException;
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.spec.SecretKeySpec;
+
+import org.apache.commons.httpclient.util.Base64;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-
-import java.security.*;
-import java.util.*;
-import java.io.*;
-import javax.crypto.*;
-import javax.crypto.spec.*;
 
 /**
  * <p>Provides an implementation of the NTLM authentication
@@ -85,7 +89,7 @@ import javax.crypto.spec.*;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.6 $ $Date: 2002/12/03 15:20:32 $
+ * @version $Revision: 1.7 $ $Date: 2003/01/04 17:38:51 $
  * @since 2.0
  */
 public final class NTLM {
