@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.3 2002/08/06 19:47:29 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/08/06 19:47:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.4 2002/11/08 23:14:30 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/11/08 23:14:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.io.StringReader;
  *
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestResponseHeaders.java,v 1.3 2002/08/06 19:47:29 jsdever Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.4 2002/11/08 23:14:30 jsdever Exp $
  */
 public class TestResponseHeaders extends TestCase {
 
@@ -130,6 +130,24 @@ public class TestResponseHeaders extends TestCase {
         assertEquals("text/xml; charset=utf-8", method.getResponseHeader("Content-Type").getValue());
         assertEquals("Wed, 28 Mar 2001 05:05:04 GMT", method.getResponseHeader("Date").getValue());
         assertEquals("UserLand Frontier/7.0-WinNT", method.getResponseHeader("Server").getValue());
+    }
+
+    /**
+     * Tests that having a duplicate content length causes no problems.
+     */    
+    public void testDuplicateContentLength() throws Exception {
+        
+        String body = "XXX\r\nYYY\r\nZZZ";
+        String headers =
+                "HTTP/1.1 200 OK\r\n" +
+                "Content-Length: " + body.length() + "\r\n" +
+                "Content-Length: " + body.length() + "\r\n";
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod();
+        SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
+        method.execute(state, conn);
+        assertNotNull( "Response body is null.", method.getResponseBodyAsStream() );
+                
     }
 
     public void testNullHeaders() throws Exception {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.77 2002/11/08 22:25:07 jsdever Exp $
- * $Revision: 1.77 $
- * $Date: 2002/11/08 22:25:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.78 2002/11/08 23:14:30 jsdever Exp $
+ * $Revision: 1.78 $
+ * $Date: 2002/11/08 23:14:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -150,7 +150,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.77 $ $Date: 2002/11/08 22:25:07 $
+ * @version $Revision: 1.78 $ $Date: 2002/11/08 23:14:30 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1597,12 +1597,33 @@ public abstract class HttpMethodBase implements HttpMethod {
                 result = new ChunkedInputStream(is, this);
             }
         } else if (null != lengthHeader) {
+            
+            // we're using this just in case the content length is duplicated
+            // i.e. '57, 57'
+            HeaderElement[] lengthElements = lengthHeader.getValues();            
+            String lengthValue = null;
+            
+            if ( lengthElements.length > 1 ) {
+                // looks like the content length header was duplicated. if so
+                // they won't be key=value pairs so we just want to get
+                // the name not the value (which should be null)
+                // take the first value and ignore any others
+                lengthValue = lengthElements[0].getName();
+            } else {
+                lengthValue = lengthHeader.getValue();
+            }
+
             try {
-                int expectedLength = Integer.parseInt(lengthHeader.getValue());
+                int expectedLength = Integer.parseInt(lengthValue);
                 result = new ContentLengthInputStream(is, expectedLength);
             } catch(NumberFormatException e) {
-                // ignored
+                throw new HttpException( 
+                    "Unable to parse server response content length: '" 
+                    + lengthValue + "'"
+                );
+                
             }
+            
         } else if(canResponseHaveBody(statusLine.getStatusCode()) 
                 && !getName().equals(ConnectMethod.NAME)){
             result = is;
