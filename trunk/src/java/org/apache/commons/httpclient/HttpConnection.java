@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.45 2003/02/16 13:08:32 olegk Exp $
- * $Revision: 1.45 $
- * $Date: 2003/02/16 13:08:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.46 2003/02/26 15:08:27 olegk Exp $
+ * $Revision: 1.46 $
+ * $Date: 2003/02/26 15:08:27 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.45 $ $Date: 2003/02/16 13:08:32 $
+ * @version   $Revision: 1.46 $ $Date: 2003/02/26 15:08:27 $
  */
 public class HttpConnection {
 
@@ -664,9 +664,8 @@ public class HttpConnection {
      * @throws IOException If an IO problem occurs
      * @throws IllegalStateException If the connection isn't open.
      */
-    public boolean isResponseAvaliable() 
+    public boolean isResponseAvailable() 
         throws IOException {
-        LOG.trace("enter HttpConnection.responseAvaliable()");
         assertOpen();
         return this.inputStream.available() > 0;
     }
@@ -691,7 +690,7 @@ public class HttpConnection {
         }
         long overtime = System.currentTimeMillis() + timeout_ms;
         while (System.currentTimeMillis() < overtime) {
-            if (isResponseAvaliable()) {
+            if (isResponseAvailable()) {
                 return true;
             }
         }
