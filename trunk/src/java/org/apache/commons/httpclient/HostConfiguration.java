@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.2 2002/12/03 14:45:48 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/12/03 14:45:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.3 2002/12/16 03:51:03 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/12/16 03:51:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ public class HostConfiguration implements Cloneable{
 
     private String host;
     private int port;
-    private String protocol;
+    private Protocol protocol;
     private boolean hostSet;
     
     private String proxyHost;
@@ -141,7 +141,7 @@ public class HostConfiguration implements Cloneable{
             return ( 
                 host.equalsIgnoreCase(connection.getHost())
                 && port == connection.getPort()
-                && protocol.equalsIgnoreCase(connection.getProtocol())
+                && protocol.equals(connection.getProtocol())
             );
             
         } else {
@@ -177,10 +177,25 @@ public class HostConfiguration implements Cloneable{
         return hostSet;
     }
 
+    public synchronized void setHost(
+        String host,
+        int port,
+        String protocol
+    ) {
+        setHost( host, port, Protocol.getProtocol(protocol) );
+    }
+    
+    /**
+     * Sets this configuration's host infomation.
+     * 
+     * @param host the host, IP or DNS name
+     * @param port the host port or -1 to use protocol default
+     * @param protocol the protocol
+     */
     public synchronized void setHost( 
         String host, 
         int port, 
-        String protocol 
+        Protocol protocol 
     ) {
         if ( host == null ) {
             throw new IllegalArgumentException( "host must not be null" );   
@@ -205,9 +220,9 @@ public class HostConfiguration implements Cloneable{
             );   
         }
         
-        String url = protocol + "://" + host;
+        String url = protocol.getScheme() + "://" + host;
         
-        if ( port != -1 ) {
+        if ( port != -1 && port != protocol.getDefaultPort() ) {
             url += ":" + port;
         }
         
@@ -235,7 +250,7 @@ public class HostConfiguration implements Cloneable{
      * Returns the protocol.
      * @return String
      */
-    public synchronized String getProtocol() {
+    public synchronized Protocol getProtocol() {
         return protocol;
     }
     

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.88 2002/12/16 01:40:51 jsdever Exp $
- * $Revision: 1.88 $
- * $Date: 2002/12/16 01:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.89 2002/12/16 03:51:04 jsdever Exp $
+ * $Revision: 1.89 $
+ * $Date: 2002/12/16 03:51:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.88 $ $Date: 2002/12/16 01:40:51 $
+ * @version $Revision: 1.89 $ $Date: 2002/12/16 03:51:04 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -936,7 +936,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         URL currentUrl = null;
 
         try {
-            currentUrl = new URL(conn.getProtocol().toLowerCase(),
+            currentUrl = new URL(conn.getProtocol().getScheme(),
                 conn.getHost(), conn.getPort(), "");
             redirectUrl = new URL(location);
         } catch (MalformedURLException e) {
@@ -1268,11 +1268,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         //appends the port only if not using the default port for the protocol
-        if (conn.isSecure()) {
-            setRequestHeader("Host", (port == 443) ? host : host + ':' + port);
-        } else {
-            setRequestHeader("Host", (port == 80) ? host : host + ':' + port);
+        if ( conn.getProtocol().getDefaultPort() != port ) {
+            host += (":" + port);
         }
+            
+        setRequestHeader("Host", host);
     }
 
     /**

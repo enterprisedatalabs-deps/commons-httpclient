@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.2 2002/12/09 09:16:16 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2002/12/09 09:16:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.3 2002/12/16 03:51:04 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/12/16 03:51:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -102,10 +102,9 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
         throws MalformedURLException {
 
-        String protocol = hostConfiguration.getProtocol();
+        Protocol protocol = hostConfiguration.getProtocol();
         String host = hostConfiguration.getHost();
         int port = hostConfiguration.getPort();
-        boolean isSecure = protocol.equalsIgnoreCase("HTTPS");
 
         if ( httpConnection == null ) {
 
@@ -115,10 +114,10 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                     hostConfiguration.getProxyPort(),
                     host,
                     port,
-                    isSecure
+                    protocol
                 );
             } else {
-                httpConnection = new HttpConnection(host, port, isSecure);
+                httpConnection = new HttpConnection(host, port, protocol);
             }
 
         } else {
@@ -135,7 +134,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
                 httpConnection.setHost(host);
                 httpConnection.setPort(port);
-                httpConnection.setSecure(isSecure);
+                httpConnection.setProtocol(protocol);
 
                 httpConnection.setProxyHost(hostConfiguration.getProxyHost());
                 httpConnection.setProxyPort(hostConfiguration.getProxyPort());

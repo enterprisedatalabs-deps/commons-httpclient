@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.2 2002/12/09 09:16:16 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2002/12/09 09:16:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.3 2002/12/16 03:51:04 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/12/16 03:51:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,32 +148,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Return the port provided if not -1 (default), return 443 if the
-     * protocol is HTTPS, otherwise 80.
-     *
-     * This functionality is a URLUtil and may be better off in URIUtils
-     *
-     * @param protocol the protocol to use to get the port for, e.g. http or
-     *      https
-     * @param port the port provided with the url (could be -1)
-     * @return the port for the specified port and protocol.
-     */
-    private static int getPort(String protocol, int port) {
-        log.trace("HttpConnectionManager.getPort(String, port)");
-
-        // default to provided port
-        int portForProtocol = port;
-        if (portForProtocol == -1) {
-            if (protocol.equalsIgnoreCase("HTTPS")) {
-                portForProtocol = 443;
-            } else {
-                portForProtocol = 80;
-            }
-        }
-        return portForProtocol;
-    }
-
-    /**
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
     public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
@@ -185,12 +159,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         // Get the protocol and port (use default port if not specified)
-        String protocol = hostConfiguration.getProtocol();
+        Protocol protocol = hostConfiguration.getProtocol();
         String host = hostConfiguration.getHost();
-        int port = MultiThreadedHttpConnectionManager.getPort(
-            protocol,
-            hostConfiguration.getPort()
-        );
+        int port = protocol.resolvePort( hostConfiguration.getPort() );
+            
         String hostAndPort = host + ":" + port;
 
         if (log.isDebugEnabled()) {
@@ -205,7 +177,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             connectionPool,
             host,
             port,
-            protocol.equalsIgnoreCase("HTTPS"),
+            protocol,
             hostConfiguration.getProxyHost(),
             hostConfiguration.getProxyPort(),
             timeout
@@ -222,7 +194,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @param connectionPool
      * @param host
      * @param port
-     * @param useHttps
      * @param proxyHost
      * @param proxyPort
      * @param timeout the number of milliseconds to wait for a connection, 0 to
@@ -237,7 +208,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         HostConnectionPool connectionPool,
         String host,
         int port,
-        boolean useHttps,
+        Protocol protocol,
         String proxyHost,
         int proxyPort,
         long timeout
@@ -262,7 +233,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                             proxyPort,
                             host,
                             port,
-                            useHttps
+                            protocol
                         );
                         connection.setHttpConnectionManager( this );
                         connectionPool.numConnections++;

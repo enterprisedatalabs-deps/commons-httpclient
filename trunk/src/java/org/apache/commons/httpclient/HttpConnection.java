@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.27 2002/12/09 09:16:16 oglueck Exp $
- * $Revision: 1.27 $
- * $Date: 2002/12/09 09:16:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.28 2002/12/16 03:51:04 jsdever Exp $
+ * $Revision: 1.28 $
+ * $Date: 2002/12/16 03:51:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,6 +72,8 @@ import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.net.Socket;
 import java.net.SocketException;
+
+import javax.net.SocketFactory;
 import javax.net.ssl.SSLSocketFactory;
 
 
@@ -84,7 +86,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.27 $ $Date: 2002/12/09 09:16:16 $
+ * @version $Revision: 1.28 $ $Date: 2002/12/16 03:51:04 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -113,6 +115,17 @@ public class HttpConnection {
     /**
      * Constructor.
      *
+     * @param host the host I should connect to
+     * @param port the port I should connect to
+     * @param protocol the protocol to use
+     */
+    public HttpConnection(String host, int port, Protocol protocol) {
+        this(null, -1, host, port, protocol);
+    }
+
+    /**
+     * Constructor.
+     *
      * @param proxyHost the host I should proxy via
      * @param proxyPort the port I should proxy via
      * @param host the host I should connect to
@@ -133,35 +146,47 @@ public class HttpConnection {
      */
     public HttpConnection(String proxyHost, int proxyPort, String host,
     int port, boolean secure) {
-        if  (log.isDebugEnabled()){
-            log.debug("HttpConnectionManager.getConnection:  creating "
-                + " connection for " + host + ":" + port + " via " + proxyHost
-                + ":" + proxyPort);
-        }
+        this( 
+            proxyHost, 
+            proxyPort, 
+            host, 
+            port, 
+            Protocol.getProtocol( secure ? "https" : "http" )
+        );
+    }
 
-        if (host == null) {
-            throw new NullPointerException("host parameter is null");
+    public HttpConnection(
+        String proxyHost, 
+        int proxyPort, 
+        String host,
+        int port, 
+        Protocol protocol
+    ) {
+
+        if( log.isDebugEnabled() ){
+            log.debug(
+                "HttpConnectionManager.getConnection:  creating "
+                + " connection for " + host + ":" + port + " via " + proxyHost
+                + ":" + proxyPort + " using protocol: " + protocol
+            );
         }
+        
+        if ( host == null ) {
+            throw new IllegalArgumentException("host parameter is null");
+        }        
+        if ( protocol == null ) {
+            throw new IllegalArgumentException( "protocol is null" );
+        }
+        
         _proxyHost = proxyHost;
         _proxyPort = proxyPort;
         _host = host;
-        _port = port;
-        _ssl = secure;
+        _port = protocol.resolvePort( port );
+        _protocol = protocol;
+        
     }
 
     // ------------------------------------------ Attribute Setters and Getters
-
-    /**
-     * Specifies an alternative factory for SSL sockets. If <code>factory</code>
-     * is <code>null</code> the default implementation is used.
-     *
-     * @param factory An instance of a SSLSocketFactory or <code>null</code>.
-     * @throws IllegalStateException If called after the connection was opened
-     */
-    public void setSSLSocketFactory(SSLSocketFactory factory) {
-        assertNotOpen();
-        sslSocketFactory = factory;
-    }
 
     /**
      * Return my host.
@@ -261,28 +286,50 @@ public class HttpConnection {
      *         secure (HTTPS/SSL) protocol.
      */
     public boolean isSecure() {
-        return _ssl;
+        return _protocol.isSecure();
     }
 
     /**
      * Get the protocol.
      * @return HTTPS if secure, HTTP otherwise
      */
-    public String getProtocol() {
-        return (isSecure() ? "HTTPS" : "HTTP");
+    public Protocol getProtocol() {
+        return _protocol;
     }
-
-
 
     /**
      * Set whether or not I should connect over HTTPS (SSL).
      *
      * @param secure whether or not I should connect over HTTPS (SSL).
      * @throws IllegalStateException if I am already connected
+     * 
+     * @deprecated use setProtocol(Protocol)
+     * 
+     * @see #setProtocol(Protocol)
      */
     public void setSecure(boolean secure) throws IllegalStateException {
         assertNotOpen();
-        _ssl = secure;
+        _protocol = (
+            secure 
+            ? Protocol.getProtocol( "https" ) 
+            : Protocol.getProtocol( "http" )
+        );
+    }
+
+    /**
+     * Sets the protocol used by this connection.
+     * 
+     * @param protocol
+     */
+    public void setProtocol( Protocol protocol ) {
+        assertNotOpen();
+        
+        if ( protocol == null ) {
+            throw new IllegalArgumentException( "protocol is null" );
+        }
+        
+        _protocol = protocol;
+        
     }
 
     /**
@@ -382,40 +429,31 @@ public class HttpConnection {
         assertNotOpen(); // ??? is this worth doing?
         try {
             if (null == _socket) {
+                
                 final String host = (null == _proxyHost) ? _host : _proxyHost;
                 final int port = (null == _proxyHost) ? _port : _proxyPort;
-                if (isSecure() && !isProxied()) {
-                    if (sslSocketFactory == null) {
-                        sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
-                    }
-                    if (connect_timeout == 0) {
-                        _socket = (new SocketCreator()).createSocket(host,port);
-                    } else {
-                        SocketTask task = new SocketTask() {
-                            public void doit() throws IOException {
-                                s = (new SocketCreator()).createSocket(host,port);
-                            }
-                        };
-                        TimeoutController.execute(task, connect_timeout);
-                        _socket = task.s;
-                        if (task.exception != null) throw task.exception;
-                    }
-                    _usingSecureSocket = true;
+                
+                _usingSecureSocket = _protocol.isSecure();                
+                
+                final SocketFactory socketFactory = (
+                    isSecure() && !isProxied()
+                    ? _protocol.getSocketFactory()
+                    : SocketFactory.getDefault()
+                );
+                
+                if (connect_timeout == 0) {
+                    _socket = socketFactory.createSocket(host,port);
                 } else {
-                    if (connect_timeout == 0) {
-                        _socket = new Socket(host,port);
-                    } else {
-                        SocketTask task = new SocketTask() {
-                            public void doit() throws IOException {
-                                s = new Socket(host,port);
-                            }
-                        };
-                        TimeoutController.execute(task, connect_timeout);
-                        _socket = task.s;
-                        if (task.exception != null) throw task.exception;
-                    }
-                    _usingSecureSocket = false;
+                    SocketTask task = new SocketTask() {
+                        public void doit() throws IOException {
+                            s = socketFactory.createSocket(host,port);
+                        }
+                    };
+                    TimeoutController.execute(task, connect_timeout);
+                    _socket = task.s;
+                    if (task.exception != null) throw task.exception;
                 }
+                
             }
             _socket.setSoTimeout(_so_timeout);
             _input = _socket.getInputStream();
@@ -451,16 +489,16 @@ public class HttpConnection {
         log.trace("enter HttpConnection.tunnelCreated()");
 
         if (!isSecure() || !isProxied()) {
-        throw new IllegalStateException("Connection must be secure and proxied to use this feature");
-    }
-        if (_usingSecureSocket) {
-        throw new IllegalStateException("Already using a secure socket");
-    }
-
-        if (sslSocketFactory == null) {
-            sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
+            throw new IllegalStateException("Connection must be secure and proxied to use this feature");
         }
-        _socket = (new SocketCreator()).createSocket(_socket, _host, _port, true);
+        
+        if (_usingSecureSocket) {
+            throw new IllegalStateException("Already using a secure socket");
+        }
+
+        SSLSocketFactory socketFactory = (SSLSocketFactory)_protocol.getSocketFactory();
+
+        _socket = socketFactory.createSocket(_socket, _host, _port, true);
         _input = _socket.getInputStream();
         _output = _socket.getOutputStream();
         _usingSecureSocket = true;
@@ -892,18 +930,6 @@ public class HttpConnection {
             }
         }
     }
-
-    // -- javax.net binary isolation
-
-    private class SocketCreator {
-        public Socket createSocket(Socket socket, String host, int port, boolean auto) throws IOException {
-            return sslSocketFactory.createSocket(socket, host, port, auto);
-        }
-
-        public Socket createSocket(String host, int port) throws IOException {
-            return sslSocketFactory.createSocket(host, port);
-        }
-    }
     
     // ------------------------------------------------------------- Attributes
 
@@ -929,14 +955,12 @@ public class HttpConnection {
     private InputStream _lastResponseInput = null;
     /** Whether or not I am connected. */
     private boolean _open = false;
-    /** Whether or not I am/should connect via SSL. */
-    private boolean _ssl = false;
+    /** the protocol being used */
+    private Protocol _protocol;
     /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte[] CRLF = "\r\n".getBytes();
     /** SO_TIMEOUT value */
     private int _so_timeout = 0;
-    /** An alternative factory for SSL sockets to use */
-    private SSLSocketFactory sslSocketFactory = null;
     /** Whether or not the _socket is a secure one. Note the difference to _ssl */
     private boolean _usingSecureSocket = false;
     /** Whether I am tunneling a proxy or not */

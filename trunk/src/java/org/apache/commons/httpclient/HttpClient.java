@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.62 2002/12/03 15:28:18 oglueck Exp $
- * $Revision: 1.62 $
- * $Date: 2002/12/03 15:28:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.63 2002/12/16 03:51:03 jsdever Exp $
+ * $Revision: 1.63 $
+ * $Date: 2002/12/16 03:51:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,8 +65,6 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.net.URL;
 
-import javax.net.ssl.SSLSocketFactory;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -84,7 +82,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * 
- * @version $Revision: 1.62 $ $Date: 2002/12/03 15:28:18 $
+ * @version $Revision: 1.63 $ $Date: 2002/12/16 03:51:03 $
  */
 
 public class HttpClient {
@@ -130,8 +128,6 @@ public class HttpClient {
      * My {@link HttpState state}.
      */
     private HttpState state;
-
-    private SSLSocketFactory sslSocketFactory = null;
 
     /** the timout when waiting for a connection from the connectionManager */
     private long httpConnectionTimeout = 0;
@@ -186,15 +182,6 @@ public class HttpClient {
      */
     public synchronized boolean isStrictMode() {
         return strictMode;
-    }
-    
-    /**
-     * Specifies an alternative factory for SSL sockets.
-     * @see HttpConnection#setSSLSocketFactory(SSLSocketFactory) HttpConnection.setSSLSocketFactory
-     * @param sslSocketFactory a living instance of the alternative SSLSocketFactory
-     */
-    public synchronized void setSSLSocketFactory(SSLSocketFactory sslSocketFactory) {
-        this.sslSocketFactory = sslSocketFactory;
     }
 
     /**
@@ -352,12 +339,9 @@ public class HttpClient {
             log.error("no scheme to start a session");
             throw new IllegalStateException("no scheme to start a session");
         }
-        boolean secure = scheme.equalsIgnoreCase("https") ? true : false;
-        if (!(secure || scheme.equalsIgnoreCase("http"))) {
-            log.error("http and https scheme only supported");
-            throw new IllegalStateException
-                ("http and https scheme only supported");
-        }
+
+        Protocol protocol = Protocol.getProtocol( scheme );
+
         String userinfo = uri.getUserinfo();
         if (userinfo != null) {
             getState().setCredentials(null,
@@ -374,11 +358,7 @@ public class HttpClient {
             throw new IllegalStateException
                 ("HttpURL or HttpsURL instance required");
         }
-        this.hostConfiguration.setHost(
-            host,
-            port,
-            secure ? "https" : "http"
-        );
+        this.hostConfiguration.setHost( host, port, protocol );
     }
 
     /**
@@ -399,16 +379,15 @@ public class HttpClient {
     public void startSession(URL url) {
         log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
 
-        if ("https".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 443
-          : url.getPort(), true);
-        } else if ("http".equalsIgnoreCase(url.getProtocol())) {
-            startSession(url.getHost(), url.getPort() == -1 ? 80
-          : url.getPort(), false);
-        } else {
-            throw new IllegalArgumentException("Protocol " + url.getProtocol()
-          + " not supported in URL " + url);
-        }
+        int port = url.getPort();
+        Protocol protocol = Protocol.getProtocol( url.getProtocol() );
+
+        hostConfiguration.setHost( 
+            url.getHost(), 
+            port,
+            protocol
+        );
+
     }
 
     /**
@@ -515,7 +494,6 @@ public class HttpClient {
 
         int soTimeout = 0;
         boolean strictMode = false;
-        SSLSocketFactory socketFactory = null;
         int connectionTimeout = 0;
         long httpConnectionTimeout = 0;
         HttpState state = null;
@@ -528,7 +506,6 @@ public class HttpClient {
         synchronized ( this ) {
             soTimeout = this.timeoutInMilliseconds;
             strictMode = this.strictMode;
-            socketFactory = this.sslSocketFactory;
             connectionTimeout = this.connectionTimeout;
             httpConnectionTimeout = this.httpConnectionTimeout;
             state = getState();
@@ -562,7 +539,6 @@ public class HttpClient {
         method.setStrictMode(strictMode);
         
         if (!connection.isOpen()) {
-            connection.setSSLSocketFactory(socketFactory);
             connection.setSoTimeout(soTimeout);
             connection.setConnectionTimeout(connectionTimeout);
             connection.open();
