@@ -67,6 +67,20 @@ public class TestStreams extends TestCase {
         }
     }
 
+    public void testEmptyChunkedInputStream() throws IOException {
+        String input = "0\r\n";
+        HttpMethod method = new SimpleHttpMethod();
+
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(input.getBytes()), method);
+        byte[] buffer = new byte[300];
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        int len;
+        while ((len = in.read(buffer)) > 0) {
+            out.write(buffer, 0, len);
+        }
+        assertEquals(0, out.size());
+    }
+
     public void testContentLengthInputStream() throws IOException {
         String correct = "1234567890123456";
         InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(correct.getBytes()), 10);
