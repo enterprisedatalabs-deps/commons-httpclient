@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.57 2002/09/23 16:37:06 jericho Exp $
- * $Revision: 1.57 $
- * $Date: 2002/09/23 16:37:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.58 2002/10/20 14:14:04 jericho Exp $
+ * $Revision: 1.58 $
+ * $Date: 2002/10/20 14:14:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.57 $ $Date: 2002/09/23 16:37:06 $
+ * @version $Revision: 1.58 $ $Date: 2002/10/20 14:14:04 $
  */
 
 public class HttpClient {
@@ -266,8 +266,10 @@ public class HttpClient {
      * <p>
      * Note that the path component is not utilized.
      * <p>
-     * @param uri the {@link URI URI} from which the scheme, userinfo, host and
-     * port of the session are determined
+     * @param uri an <code>HttpURL</code> or <code>HttpsURL</code> instance; the
+     * {@link URI URI} from which the scheme, userinfo, host and port of the
+     * session are determined
+     * @exception IllegalStateException not enough information to process
      * @see #startSession
      * @see #endSession
      */
@@ -276,11 +278,13 @@ public class HttpClient {
 
         String scheme = uri.getScheme();
         if (scheme == null) {   // it may a URI instance or abs_path
-            throw new IllegalArgumentException("no scheme to start a session");
+            log.error("no scheme to start a session");
+            throw new IllegalStateException("no scheme to start a session");
         }
         boolean secure = scheme.equalsIgnoreCase("https") ? true : false;
         if (!(secure || scheme.equalsIgnoreCase("http"))) {
-            throw new IllegalArgumentException
+            log.error("http and https scheme only supported");
+            throw new IllegalStateException
                 ("http and https scheme only supported");
         }
         String userinfo = uri.getUserinfo();
@@ -290,11 +294,13 @@ public class HttpClient {
         }
         String host = uri.getHost();
         if (host == null || host.length() == 0) {
-            throw new IllegalArgumentException("no host to start a session");
+            log.error("no host to start a session");
+            throw new IllegalStateException("no host to start a session");
         }
         int port = uri.getPort();
         if (port == -1) {   // neither HttpURL or HttpsURL instance
-            throw new IllegalArgumentException
+            log.error("HttpURL or HttpsURL instance required");
+            throw new IllegalStateException
                 ("HttpURL or HttpsURL instance required");
         }
         connection = new HttpConnection(host, port, secure);
