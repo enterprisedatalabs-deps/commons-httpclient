@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22.2.1 2003/10/20 22:27:37 olegk Exp $
- * $Revision: 1.22.2.1 $
- * $Date: 2003/10/20 22:27:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22.2.2 2004/01/06 22:09:04 olegk Exp $
+ * $Revision: 1.22.2.2 $
+ * $Date: 2004/01/06 22:09:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.22.2.1 $
+ * @version $Revision: 1.22.2.2 $
  */
 public class TestCookie extends TestCase {
 
@@ -1001,6 +1001,28 @@ public class TestCookie extends TestCase {
         assertEquals("$Version=0; name=; $Domain=.whatever.com; $Path=/", s);
     }
     
+    /**
+     * Tests if that invalid second domain level cookie gets 
+     * rejected in the strict mode, but gets accepted in the
+     * browser compatibility mode.
+     */
+    public void testSecondDomainLevelCookie() throws Exception {
+        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
 
+        CookieSpec parser = null;
+
+        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.COMPATIBILITY);
+        parser.validate("sourceforge.net", 80, "/", false, cookie);
+
+        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        try {
+            parser.validate("sourceforge.net", 80, "/", false, cookie);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException e) {
+            // Expected
+        }
+    }
 }
 
