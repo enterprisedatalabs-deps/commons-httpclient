@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.83 2002/12/03 15:28:18 oglueck Exp $
- * $Revision: 1.83 $
- * $Date: 2002/12/03 15:28:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.84 2002/12/08 18:51:06 jsdever Exp $
+ * $Revision: 1.84 $
+ * $Date: 2002/12/08 18:51:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,6 +76,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 
+import org.apache.commons.httpclient.cookie.CookiePolicy;
+import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -148,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.83 $ $Date: 2002/12/03 15:28:18 $
+ * @version $Revision: 1.84 $ $Date: 2002/12/08 18:51:06 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1190,14 +1192,28 @@ public abstract class HttpMethodBase implements HttpMethod {
         log.trace("enter HttpMethodBase.addCookieRequestHeader(HttpState, "
                   + "HttpConnection)");
 
-        Header cookieHeader = Cookie.createCookieHeader(conn.getHost(),
-                                                        conn.getPort(),
-                                                        getPath(),
-                                                        conn.isSecure(),
-                                                        new Date(),
-                                                        state.getCookies());
-        if (null != cookieHeader) {
-            setRequestHeader(cookieHeader);
+        CookieSpec matcher = CookiePolicy.getDefaultSpec();
+        Cookie[] cookies = matcher.match(
+          conn.getHost(),
+          conn.getPort(),
+          getPath(),
+          conn.isSecure(),
+          state.getCookies());
+        if ((cookies != null) && (cookies.length > 0))
+        {
+            if (this.strictMode)
+            {
+                // If in strict mode put all cookie in one header
+                setRequestHeader(matcher.formatCookieHeader(cookies));
+            }
+            else
+            {
+                // If not in strict mode put each cookie in a separate header
+                for(int i = 0; i < cookies.length; i++)
+                {
+                    setRequestHeader(matcher.formatCookieHeader(cookies[i]));
+                }
+            }
         }
     }
 
@@ -1471,16 +1487,35 @@ public abstract class HttpMethodBase implements HttpMethod {
             setCookieHeader = getResponseHeader("set-cookie");
         }
 
-        if (setCookieHeader != null) {
-            try {
-                Cookie[] cookies = Cookie.parse(conn.getHost(), conn.getPort(),
-                                                getPath(), conn.isSecure(),
-                                                setCookieHeader);
-                state.addCookies(cookies);
-            } catch (HttpException e) {
-                if (log.isWarnEnabled()) {
-                    log.warn("Cookie rejected: \"" + setCookieHeader.getValue() + "\". " + e.getMessage());
+        if (setCookieHeader == null) return;
+        try {
+
+            CookieSpec parser = CookiePolicy.getDefaultSpec();
+            Cookie[] cookies = parser.parse(
+              conn.getHost(), 
+              conn.getPort(),
+              getPath(), 
+              conn.isSecure(),
+              setCookieHeader);
+            for (int i = 0; i < cookies.length; i++)
+            {
+                Cookie cookie = cookies[i];
+                CookieSpec validator = CookiePolicy.getSpecByVersion(cookie.getVersion());
+                validator.validate(
+                  conn.getHost(), 
+                  conn.getPort(),
+                  getPath(), 
+                  conn.isSecure(),
+                  cookie);
+                if (log.isDebugEnabled()) {
+                    log.debug("Cookie accepted: \"" + validator.formatCookie(cookie) + "\"");
                 }
+                state.addCookie(cookie);
+            }
+              
+        } catch (HttpException e) {
+            if (log.isWarnEnabled()) {
+                log.warn("Cookie rejected: \"" + setCookieHeader.getValue() + "\". " + e.getMessage());
             }
         }
     }
