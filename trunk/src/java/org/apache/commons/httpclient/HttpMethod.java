@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.3 2001/06/20 15:58:13 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/06/20 15:58:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.4 2001/07/25 06:14:34 remm Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/07/25 06:14:34 $
  *
  * ====================================================================
  *
@@ -325,6 +325,14 @@ public interface HttpMethod {
      * @return String request line
      */
     public String generateRequestLine();
+
+
+    /**
+     * Generate the HTTP request line, using a proxy server.
+     *
+     * @return String request line
+     */
+    public String generateRequestLine(String phost, int pport);
 
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.8 2001/07/19 00:44:53 morgand Exp $
- * $Revision: 1.8 $
- * $Date: 2001/07/19 00:44:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.9 2001/07/25 06:14:34 remm Exp $
+ * $Revision: 1.9 $
+ * $Date: 2001/07/25 06:14:34 $
  *
  * ====================================================================
  *
@@ -561,6 +561,42 @@ public abstract class HttpMethodBase
         }
 
         return (getName() + " " + requestString + " " + PROTOCOL + "\r\n");
+
+    }
+
+
+    /**
+     * Generate the HTTP request line, using proxy.
+     *
+     * @return String request line
+     */
+    public final String generateRequestLine(String phost, int pport) {
+
+        String requestString = state.URLEncode(path);
+        if (queryString != null) {
+            if (queryString.indexOf("?") < 0) {
+                requestString += "?";
+            }
+            requestString += queryString;
+        } else if (!parameters.isEmpty()) {
+            // Parsing parameters list
+            StringBuffer parametersString = new StringBuffer();
+            Enumeration paramNames = parameters.keys();
+            while (paramNames.hasMoreElements()) {
+                String paramName = (String) paramNames.nextElement();
+                String paramValue = (String) parameters.get(paramName);
+                parametersString.append(state.URLEncode(paramName));
+                parametersString.append("=");
+                parametersString.append(state.URLEncode(paramValue));
+                if (paramNames.hasMoreElements()) {
+                    parametersString.append("&");
+                }
+            }
+            requestString = requestString + "?" + parametersString.toString();
+        }
+
+        return (getName() + " http://" + phost + ":" + pport 
+                + requestString + " " + PROTOCOL + "\r\n");
 
     }
 

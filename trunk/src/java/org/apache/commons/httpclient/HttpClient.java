@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.18 2001/07/22 19:27:57 remm Exp $
- * $Revision: 1.18 $
- * $Date: 2001/07/22 19:27:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.19 2001/07/25 06:14:34 remm Exp $
+ * $Revision: 1.19 $
+ * $Date: 2001/07/25 06:14:34 $
  *
  * ====================================================================
  *
@@ -230,6 +230,18 @@ public class HttpClient {
      * called.
      */
     protected String sessionHost = "";
+
+
+    /**
+     * Proxy port number.
+     */
+    protected int proxyPort = -1;
+
+
+    /**
+     * Proxy hostname.
+     */
+    protected String proxyHost = null;
 
 
     /**
@@ -733,6 +745,17 @@ public class HttpClient {
 
 
     /**
+     * Start a session with a proxy server.
+     */
+    public void startSession(String host, int port, 
+                             String proxyhost, int proxyport) {
+        this.proxyHost = proxyhost;
+        this.proxyPort = proxyport;
+        startSession(host, port);
+    }
+
+
+    /**
      * End a session.
      */
     public void endSession()
@@ -758,14 +781,23 @@ public class HttpClient {
 
         try {
             if (socket == null) {
-                if (debug > 0)
-                    System.out.println("Reopen connection : Host:"
-                                       + sessionHost + " Port:" + sessionPort);
-                if(https) {
-                    socket = SSLSocketFactory.getDefault().createSocket
-                        (this.sessionHost, this.sessionPort);
+                if (proxyHost == null || proxyPort < 0) {
+                    if (debug > 0)
+                        System.out.println
+                            ("Reopen connection : Host:"
+                             + sessionHost + " Port:" + sessionPort);
+                    if(https) {
+                        socket = SSLSocketFactory.getDefault().createSocket
+                            (this.sessionHost, this.sessionPort);
+                    } else {
+                        socket = new Socket
+                            (this.sessionHost, this.sessionPort);
+                    }
                 } else {
-                    socket = new Socket(this.sessionHost, this.sessionPort);
+                    if (debug > 0)
+                        System.out.println("Reopen connection : Host:"
+                                           + proxyHost + " Port:" + proxyPort);
+                    socket = new Socket(this.proxyHost, this.proxyPort);
                 }
             }
             input = socket.getInputStream();
@@ -836,7 +868,11 @@ public class HttpClient {
 
         method.setState(state);
 
-        String requestLine = method.generateRequestLine();
+        String requestLine;
+        if (proxyHost == null || proxyPort < 0)
+            requestLine = method.generateRequestLine();
+        else
+            requestLine = method.generateRequestLine(getHost(), getPort());
 
         if (debug > 0) {
             System.out.println();
