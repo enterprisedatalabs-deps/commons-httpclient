@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.1 2001/08/13 23:59:41 rwaldhoff Exp $
- * $Revision: 1.3.2.1 $
- * $Date: 2001/08/13 23:59:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.2 2001/08/17 00:14:02 rwaldhoff Exp $
+ * $Revision: 1.3.2.2 $
+ * $Date: 2001/08/17 00:14:02 $
  *
  * ====================================================================
  *
@@ -80,12 +80,6 @@ public class State {
 
     protected HashMap credMap = new HashMap();
 
-    /**
-     * Authenticate token.
-     */
-    protected String authenticateToken = null;
-
-
      /**
       * Cookies.
       */
@@ -153,26 +147,6 @@ public class State {
     // FIXME: this breaks encapsulation on the cookie vector
     public Vector getCookies() {
         return cookies;
-    }
-
-
-    /**
-     * Authenticate token setter.
-     *
-     * @param authenticateToken Authenticate token
-     */
-    public void setAuthenticateToken(String authenticateToken) {
-        this.authenticateToken = authenticateToken;
-    }
-
-
-    /**
-     * Authenticate token accessor.
-     *
-     * @return String authenticate token
-     */
-    public String getAuthenticateToken() {
-        return authenticateToken;
     }
 
 
