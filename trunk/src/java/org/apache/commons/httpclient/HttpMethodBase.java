@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.166 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.166 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.167 2003/07/15 12:40:56 mbecke Exp $
+ * $Revision: 1.167 $
+ * $Date: 2003/07/15 12:40:56 $
  *
  * ====================================================================
  *
@@ -138,7 +138,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.166 $ $Date: 2003/07/15 02:19:58 $
+ * @version $Revision: 1.167 $ $Date: 2003/07/15 12:40:56 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -668,7 +668,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *          If <tt>Content-Length</tt> header is not present, the method 
      *          returns  <tt>-1</tt>.
      */
-    protected int getResponseContentLength() {
+    protected long getResponseContentLength() {
         Header[] headers = getResponseHeaderGroup().getHeaders("Content-Length");
         if (headers.length == 0) {
             return -1;
@@ -679,7 +679,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         for (int i = headers.length - 1; i >= 0; i++) {
             Header header = headers[i];
             try {
-                return Integer.parseInt(header.getValue());
+                return Long.parseLong(header.getValue());
             } catch (NumberFormatException e) {
                 if (LOG.isWarnEnabled()) {
                     LOG.warn("Invalid content-length value: " + e.getMessage());
@@ -1362,7 +1362,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @return <tt>0</tt>, indicating that the request has no body.
      */
-    protected int getRequestContentLength() {
+    protected long getRequestContentLength() {
         return 0;
     }
 
@@ -1424,7 +1424,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                   + "HttpState, HttpConnection)");
 
         // add content length or chunking
-        int len = getRequestContentLength();
+        long len = getRequestContentLength();
         if (getRequestHeader("content-length") == null) {
             if (0 < len) {
                 setRequestHeader("Content-Length", String.valueOf(len));
@@ -2081,7 +2081,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 result = is;  
             }
         } else {
-            int expectedLength = getResponseContentLength();
+            long expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
                 if (canResponseHaveBody(statusLine.getStatusCode())) {
                     setConnectionCloseForced(true);

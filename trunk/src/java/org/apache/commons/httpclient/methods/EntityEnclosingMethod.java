@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.21 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.22 2003/07/15 12:40:57 mbecke Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/07/15 12:40:57 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -128,7 +128,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     /** The content length of the <code>requestBodyStream</code> or one of
      *  <code>CONTENT_LENGTH_AUTO</code> and <code>CONTENT_LENGTH_CHUNKED</code>.
      */
-    private int requestContentLength = CONTENT_LENGTH_AUTO;
+    private long requestContentLength = CONTENT_LENGTH_AUTO;
 
     // ----------------------------------------------------------- Constructors
 
@@ -244,6 +244,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
+     * @deprecated use {@link #setRequestContentLength(long)} instead
+     * 
      * Sets length information about the request body.
      *
      * <p>
@@ -269,12 +271,37 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
+     * Sets length information about the request body.
+     *
+     * <p>
+     * Note: If you specify a content length the request is unbuffered. This
+     * prevents redirection and automatic retry if a request fails the first
+     * time. This means that the HttpClient can not perform authorization
+     * automatically but will throw an Exception. You will have to set the
+     * necessary 'Authorization' or 'Proxy-Authorization' headers manually.
+     * </p>
+     *
+     * @param length size in bytes or any of CONTENT_LENGTH_AUTO,
+     *        CONTENT_LENGTH_CHUNKED. If number of bytes or CONTENT_LENGTH_CHUNKED
+     *        is specified the content will not be buffered internally and the
+     *        Content-Length header of the request will be used. In this case
+     *        the user is responsible to supply the correct content length.
+     *        If CONTENT_LENGTH_AUTO is specified the request will be buffered
+     *        before it is sent over the network.
+     *
+     */
+    public void setRequestContentLength(long length) {
+        LOG.trace("enter EntityEnclosingMethod.setRequestContentLength(int)");
+        this.requestContentLength = length;
+    }
+
+    /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to return the length of the request body.
      *
      * @return number of bytes in the request body
      */
-    protected int getRequestContentLength() {
+    protected long getRequestContentLength() {
         LOG.trace("enter EntityEnclosingMethod.getRequestContentLength()");
 
         if (!hasRequestContent()) {
@@ -309,7 +336,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
         if ((getRequestHeader("content-length") == null) 
             && (getRequestHeader("Transfer-Encoding") == null)) {
-            int len = getRequestContentLength();
+            long len = getRequestContentLength();
             if (len >= 0) {
                 addRequestHeader("Content-Length", String.valueOf(len));
             } else if ((len == CONTENT_LENGTH_CHUNKED) && (isHttp11())) {
@@ -404,7 +431,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
             return true;
         }
 
-        int contentLength = getRequestContentLength();
+        long contentLength = getRequestContentLength();
 
         if ((contentLength == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
             throw new ProtocolException(

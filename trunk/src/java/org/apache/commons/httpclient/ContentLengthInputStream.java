@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.6 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.7 2003/07/15 12:40:56 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/07/15 12:40:56 $
  *
  * ====================================================================
  *
@@ -70,7 +70,7 @@ import java.io.InputStream;
 /**
  * Cuts the wrapped InputStream off after a specified number of bytes.
  *
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
@@ -82,13 +82,27 @@ public class ContentLengthInputStream extends FilterInputStream {
      * The maximum number of bytes that can be read from the stream. Subsequent
      * read operations will return -1.
      */
-    private int contentLength;
+    private long contentLength;
 
     /** The current position */
-    private int pos = 0;
+    private long pos = 0;
 
     /** True if the stream is closed. */
     private boolean closed = false;
+
+    /**
+     * @deprecated use {@link #ContentLengthInputStream(InputStream, long)}
+     * 
+     * Creates a new length limited stream
+     *
+     * @param in The stream to wrap
+     * @param contentLength The maximum number of bytes that can be read from
+     * the stream. Subsequent read operations will return -1.
+     */
+    public ContentLengthInputStream(InputStream in, int contentLength) {
+        super(in);
+        this.contentLength = contentLength;
+    }
 
     /**
      * Creates a new length limited stream
@@ -97,7 +111,7 @@ public class ContentLengthInputStream extends FilterInputStream {
      * @param contentLength The maximum number of bytes that can be read from
      * the stream. Subsequent read operations will return -1.
      */
-    public ContentLengthInputStream(InputStream in, int contentLength) {
+    public ContentLengthInputStream(InputStream in, long contentLength) {
         super(in);
         this.contentLength = contentLength;
     }
@@ -162,7 +176,7 @@ public class ContentLengthInputStream extends FilterInputStream {
         }
 
         if (pos + len > contentLength) {
-            len = contentLength - pos;
+            len = (int) (contentLength - pos);
         }
         int count = super.read(b, off, len);
         pos += count;

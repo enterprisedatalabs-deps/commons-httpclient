@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.18 2003/07/05 18:43:04 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/07/05 18:43:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.19 2003/07/15 12:40:57 mbecke Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/07/15 12:40:57 $
  *
  * ====================================================================
  *
@@ -250,16 +250,10 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * 
      * @return The request content length.
      */
-    protected int getRequestContentLength() {
+    protected long getRequestContentLength() {
         LOG.trace("enter MultipartPostMethod.getRequestContentLength()");
         try {
-            long len = Part.getLengthOfParts(getParts());
-            // Chop the length to the max int value.
-            if (len <= Integer.MAX_VALUE) {
-                return (int) len;
-            } else {
-                return (Integer.MAX_VALUE);
-            }
+            return Part.getLengthOfParts(getParts());
         } catch (IOException e) {
             // Can't throw an IOException and still override
             throw new RuntimeException(e.toString());
