@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/SimpleConnPool.java,v 1.2 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnList.java,v 1.1 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -29,25 +29,25 @@
 
 package org.apache.commons.httpclient.server;
 
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.Iterator;
-import java.util.Set;
+import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * A simple pool of connections.
+ * A simple list of connections.
  * 
  * @author Oleg Kalnichevski
  */
-public class SimpleConnPool {
+public class SimpleConnList {
     
-    private static final Log LOG = LogFactory.getLog(SimpleConnPool.class);
+    private static final Log LOG = LogFactory.getLog(SimpleConnList.class);
     
-    private Set connections = new HashSet();
+    private List connections = new ArrayList();
     
-    public SimpleConnPool() {
+    public SimpleConnList() {
         super();
     }
 
@@ -59,12 +59,30 @@ public class SimpleConnPool {
         this.connections.remove(conn);
     }
 
+    public synchronized SimpleHttpServerConnection removeLast() {
+        int s = this.connections.size(); 
+        if (s > 0) {
+            return (SimpleHttpServerConnection)this.connections.remove(s - 1);
+        } else {
+            return null;
+        }
+    }
+
+    public synchronized SimpleHttpServerConnection removeFirst() {
+        int s = this.connections.size(); 
+        if (s > 0) {
+            return (SimpleHttpServerConnection)this.connections.remove(0);
+        } else {
+            return null;
+        }
+    }
+
     public synchronized void shutdown() {
-        for (Iterator it = connections.iterator(); it.hasNext();) {
-            SimpleHttpServerConnection conn =
-                (SimpleHttpServerConnection) it.next();
+        for (Iterator i = this.connections.iterator(); i.hasNext();) {
+            SimpleHttpServerConnection conn = (SimpleHttpServerConnection) i.next();
             conn.close();
         }
+        this.connections.clear();
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.7 2004/11/09 04:25:05 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/09 04:25:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -30,10 +30,10 @@
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
+import java.io.InputStream;
 
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpVersion;
-import org.apache.commons.httpclient.methods.RequestEntity;
 
 /**
  * This request handler provides service interface similar to that of Servlet API.
@@ -65,33 +65,33 @@ public class HttpServiceHandler implements HttpRequestHandler {
         SimpleResponse response = new SimpleResponse();
         this.service.process(request, response);
         
+        // Nake sure the request if fully consumed
+        request.getBodyBytes();
+        
         // Ensure there's a content type header
         if (!response.containsHeader("Content-Type")) {
-            if (response.getEntity() != null) {
-                Header header = new Header("Content-Type", response.getEntity().getContentType()); 
-                response.addHeader(header);
-            }
+            response.addHeader(new Header("Content-Type", "text/plain"));
         }
         
         // Ensure there's a content length or transfer encoding header
         if (!response.containsHeader("Content-Length") && !response.containsHeader("Transfer-Encoding")) {
-            RequestEntity entity = response.getEntity();
-            if (entity != null) {
-                long len = entity.getContentLength();
+            InputStream content = response.getBody();
+            if (content != null) {
+                long len = response.getContentLength();
                 if (len < 0) {
                     if (response.getHttpVersion().lessEquals(HttpVersion.HTTP_1_0)) {
                         throw new IOException("Chunked encoding not supported for HTTP version " 
                                 + response.getHttpVersion());
                     }
                     Header header = new Header("Transfer-Encoding", "chunked"); 
-                    response.setHeader(header);                
+                    response.addHeader(header);                
                 } else {
                     Header header = new Header("Content-Length", Long.toString(len)); 
                     response.setHeader(header);
                 }
             } else {
                 Header header = new Header("Content-Length", "0"); 
-                response.setHeader(header);
+                response.addHeader(header);
             }
         }
 
@@ -120,9 +120,9 @@ public class HttpServiceHandler implements HttpRequestHandler {
         }
         if ("HEAD".equalsIgnoreCase(request.getRequestLine().getMethod())) {
             // this is a head request, we don't want to send the actualy content
-            response.setBodyEntity(null);
+            response.setBody(null);
         }
-         conn.writeResponse(response);
+        conn.writeResponse(response);
         return true;
     }
     

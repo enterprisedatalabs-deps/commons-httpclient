@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.10 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.11 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
@@ -35,6 +33,7 @@ import java.io.IOException;
 
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.auth.BasicScheme;
 
@@ -48,11 +47,6 @@ import org.apache.commons.httpclient.auth.BasicScheme;
  */
 public class ProxyAuthRequestHandler implements HttpRequestHandler {
     private Credentials credentials;
-
-    /**
-     * The proxy authenticate challange header.
-     */
-    public static final String PROXY_AUTH = "Proxy-Authenticate";
 
     /**
      * The proxy authenticate response header.
@@ -77,41 +71,25 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
     {
         Header clientAuth = request.getFirstHeader(PROXY_AUTH_RESP);
         if (clientAuth != null) {
-            boolean ok = checkAuthorization(clientAuth);
-            if (ok)
-                conn.connectionKeepAlive(true);
-            return !ok;
+            return !checkAuthorization(clientAuth);
         } else {
-            performHandshake(conn);
+            SimpleResponse response = performBasicHandshake(request);
+            // Make sure the request body is fully consumed
+            request.getBodyBytes();
+            conn.writeResponse(response);
+            return true;
         }
-        return true;
     }
 
-    /**
-     * @param conn
-     */
-    private void performHandshake(SimpleHttpServerConnection conn) throws IOException {
-        Header challenge = createChallenge();
-        ResponseWriter out = conn.getWriter();
-        out.println("HTTP/1.1 407 Proxy Authentication Required");
-        out.print(challenge.toExternalForm());
-        out.print(new Header("Proxy-Connection", "Keep-Alive").toExternalForm());
-        out.print(new Header("Content-Length", "0").toExternalForm());
-        out.println();
-        out.flush();
-        conn.connectionKeepAlive(true);
-    }
-
-    /**
-     * @return
-     */
-    private Header createChallenge() {
-        Header header = new Header();
-        header.setName(PROXY_AUTH);
-        //TODO add more auth schemes
-        String challenge = "basic realm=test";
-        header.setValue(challenge);
-        return header;
+    //TODO add more auth schemes
+    private SimpleResponse performBasicHandshake(final SimpleRequest request) { 
+        SimpleResponse response = new SimpleResponse();
+        response.setStatusLine(
+                request.getRequestLine().getHttpVersion(),
+                HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED);
+        response.addHeader(new Header("Proxy-Authenticate", "basic realm=test"));
+        //response.addHeader(new Header("Proxy-Connection", "Close"));
+        return response;
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.18 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.19 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -29,7 +29,6 @@
 
 package org.apache.commons.httpclient.server;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -37,13 +36,10 @@ import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 import java.util.Iterator;
 
-import org.apache.commons.httpclient.ChunkedInputStream;
 import org.apache.commons.httpclient.ChunkedOutputStream;
-import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpParser;
-import org.apache.commons.httpclient.methods.RequestEntity;
+import org.apache.commons.httpclient.StatusLine;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -58,7 +54,6 @@ public class SimpleHttpServerConnection {
     private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
     
     private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
-    public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
     private Socket socket = null;
     private InputStream in = null;
@@ -89,12 +84,24 @@ public class SimpleHttpServerConnection {
         }
     }
 
+    public synchronized boolean isOpen() {
+        return this.socket != null;
+    }
+    
     public void connectionKeepAlive(boolean b) {
         this.keepAlive = b;
     }
 
     public boolean isKeepAlive() {
         return this.keepAlive;
+    }
+
+    public InputStream getInputStream() {
+        return this.in;
+    }
+
+    public OutputStream getOutputStream() {
+        return this.out;
     }
 
     /**
@@ -117,20 +124,81 @@ public class SimpleHttpServerConnection {
                 connectionKeepAlive(false);
                 return null;
             }
-            RequestLine statusLine = RequestLine.parseLine(line);
-            Header[] headers = HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET);
-            return new SimpleRequest(statusLine, headers, getBody(statusLine, headers, in));
+            SimpleRequest request = new SimpleRequest( 
+                    RequestLine.parseLine(line),
+                    HttpParser.parseHeaders(this.in, HTTP_ELEMENT_CHARSET),
+                    this.in);
+            return request;
         } catch (IOException e) {
             close();
             throw e;
         }
     }
 
+    public SimpleResponse readResponse() throws IOException {
+        try {
+            String line = null;
+            do {
+                line = HttpParser.readLine(in, HTTP_ELEMENT_CHARSET);
+            } while (line != null && line.length() == 0);
+
+            if (line == null) {
+                connectionKeepAlive(false);
+                return null;
+            }
+            SimpleResponse response = new SimpleResponse(
+                    new StatusLine(line),
+                    HttpParser.parseHeaders(this.in, HTTP_ELEMENT_CHARSET),
+                    this.in);
+            return response;
+        } catch (IOException e) {
+            close();
+            throw e;
+        }
+    }
+
+    public void writeRequest(final SimpleRequest request) throws IOException {
+        if (request == null) {
+            return;
+        }
+        ResponseWriter writer = new ResponseWriter(this.out, HTTP_ELEMENT_CHARSET);
+        writer.println(request.getRequestLine().toString());
+        Iterator item = request.getHeaderIterator();
+        while (item.hasNext()) {
+            Header header = (Header) item.next();
+            writer.print(header.toExternalForm());
+        }
+        writer.println();
+        writer.flush();
+        
+        OutputStream outsream = this.out;
+        InputStream content = request.getBody(); 
+        if (content != null) {
+
+            Header transferenc = request.getFirstHeader("Transfer-Encoding");
+            if (transferenc != null) {
+                request.removeHeaders("Content-Length");
+                if (transferenc.getValue().indexOf("chunked") != -1) {
+                    outsream = new ChunkedOutputStream(outsream);
+                }
+            }
+            byte[] tmp = new byte[4096];
+            int i = 0;
+            while ((i = content.read(tmp)) >= 0) {
+                outsream.write(tmp, 0, i);
+            }        
+            if (outsream instanceof ChunkedOutputStream) {
+                ((ChunkedOutputStream)outsream).finish();
+            }
+        }
+        outsream.flush();
+    }
+    
     public void writeResponse(final SimpleResponse response) throws IOException {
         if (response == null) {
             return;
         }
-        ResponseWriter writer = new ResponseWriter(this.out, "US-ASCII");
+        ResponseWriter writer = new ResponseWriter(this.out, HTTP_ELEMENT_CHARSET);
         writer.println(response.getStatusLine());
         Iterator item = response.getHeaderIterator();
         while (item.hasNext()) {
@@ -141,73 +209,27 @@ public class SimpleHttpServerConnection {
         writer.flush();
         
         OutputStream outsream = this.out;
-        RequestEntity entity = response.getEntity(); 
-        if (entity != null) {
+        InputStream content = response.getBody(); 
+        if (content != null) {
 
             Header transferenc = response.getFirstHeader("Transfer-Encoding");
             if (transferenc != null) {
+                response.removeHeaders("Content-Length");
                 if (transferenc.getValue().indexOf("chunked") != -1) {
                     outsream = new ChunkedOutputStream(outsream);
                 }
             }
                         
-            entity.writeRequest(outsream); 
+            byte[] tmp = new byte[1024];
+            int i = 0;
+            while ((i = content.read(tmp)) >= 0) {
+                outsream.write(tmp, 0, i);
+            }        
             if (outsream instanceof ChunkedOutputStream) {
                 ((ChunkedOutputStream)outsream).finish();
             }
         }
         outsream.flush();
-    }
-    
-    /**
-     * Reads the request body into a byte[].
-     * @param statusLine The request status line.
-     * @param headers The request headers.
-     * @param is The request input stream.
-     * @return The content as an arra of bytes.
-     * @throws IOException
-     */
-    private byte[] getBody(RequestLine statusLine, Header[] headers, InputStream is) throws IOException {
-
-        // only PUT and POST have content
-        if (
-            !statusLine.getMethod().equalsIgnoreCase("POST")
-            && !statusLine.getMethod().equalsIgnoreCase("PUT")
-            ) {
-            return new byte[0];
-        }
-        
-        HeaderGroup headerGroup = new HeaderGroup();
-        headerGroup.setHeaders(headers);
-        Header contentLength = headerGroup.getFirstHeader("Content-Length");
-        InputStream contentStream = is;
-        int length = -1;
-        if (contentLength != null) {
-            length = Integer.parseInt(contentLength.getValue().trim());
-            contentStream = new ContentLengthInputStream(is, (long) length);
-        } else {
-            Header transferEncoding = headerGroup.getFirstHeader("Transfer-Encoding");
-            if (transferEncoding != null && transferEncoding.getValue().indexOf("chunked") != -1) {
-                contentStream = new ChunkedInputStream(is);
-            }
-        }
-        
-        byte[] buff = new byte[4096];
-        int bytesRead = 0;
-        ByteArrayOutputStream os = new ByteArrayOutputStream(Math.max(length, 4096));
-        while ((bytesRead = contentStream.read(buff)) != -1) {
-            os.write(buff, 0, bytesRead);
-        }
-        
-        return os.toByteArray();
-    }
-
-    public InputStream getInputStream() {
-        return in;
-    }
-
-    public OutputStream getOutputStream() {
-        return out;
     }
 
 }

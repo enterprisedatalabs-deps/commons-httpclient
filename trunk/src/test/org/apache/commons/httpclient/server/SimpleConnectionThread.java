@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnectionThread.java,v 1.1 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnectionThread.java,v 1.2 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -30,6 +30,7 @@
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -48,7 +49,7 @@ public class SimpleConnectionThread extends Thread {
     public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
     private SimpleHttpServerConnection conn = null;
-    private SimpleConnPool connpool = null;    
+    private SimpleConnSet connpool = null;    
     private HttpRequestHandler handler = null;
     transient boolean stopped; 
 
@@ -56,7 +57,7 @@ public class SimpleConnectionThread extends Thread {
             final ThreadGroup tg,
             final String name,
             final SimpleHttpServerConnection conn,
-            final SimpleConnPool connpool,
+            final SimpleConnSet connpool,
             final HttpRequestHandler handler) 
     throws IOException {
         super(tg, name);
@@ -96,6 +97,7 @@ public class SimpleConnectionThread extends Thread {
                     this.handler.processRequest(this.conn, request);
                 }
             } while (this.conn.isKeepAlive());
+        } catch (InterruptedIOException e) {
         } catch (IOException e) {
             if (!this.stopped && !isInterrupted() && LOG.isWarnEnabled()) {
                 LOG.warn("[" + getName() + "] I/O error: " + e.getMessage());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.13 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.14 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -53,7 +53,7 @@ public class SimpleHttpServer implements Runnable {
     private ThreadGroup tg;
     private boolean stopped = false;
 
-    private SimpleConnPool connections = new SimpleConnPool();
+    private SimpleConnSet connections = new SimpleConnSet();
 
     private HttpRequestHandler requestHandler = null;
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.6 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -43,6 +43,7 @@ import org.apache.commons.httpclient.Credentials;
  */
 public class SimpleProxy extends SimpleHttpServer {
     
+    private SimpleConnManager connmanager = null; 
     private HttpRequestHandlerChain chain = null;
 
     /**
@@ -50,9 +51,10 @@ public class SimpleProxy extends SimpleHttpServer {
      */
     public SimpleProxy() throws IOException {
         super();
+        this.connmanager = new SimpleConnManager(); 
         this.chain = new HttpRequestHandlerChain();
         this.chain.appendHandler(new TransparentProxyRequestHandler());
-        this.chain.appendHandler(new ProxyRequestHandler());
+        this.chain.appendHandler(new ProxyRequestHandler(this.connmanager));
         setRequestHandler(this.chain);
     }
 
@@ -70,6 +72,7 @@ public class SimpleProxy extends SimpleHttpServer {
     }
 
     public void destroy() {
+        this.connmanager.shutdown();
         super.destroy();
     }
     

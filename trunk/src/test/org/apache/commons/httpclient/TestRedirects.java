@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/13 12:21:28 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,7 +37,6 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpClientParams;
-import org.apache.commons.httpclient.protocol.DefaultProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.HttpService;
 import org.apache.commons.httpclient.server.RequestLine;
@@ -50,7 +49,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * @version $Id: TestRedirects.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
@@ -458,31 +457,6 @@ public class TestRedirects extends HttpClientTestBase {
         }
         thatserver.destroy();
     }
-
-    public void testCrossProtocolRedirect() throws IOException {
-    	
-        String host = this.server.getLocalAddress();
-        int port = this.server.getLocalPort();
-
-    	Protocol.registerProtocol("test", new Protocol("test", 
-    			new DefaultProtocolSocketFactory(), port));
-        
-        this.server.setHttpService(new BasicRedirectService(host, port));
-        GetMethod httpget = new GetMethod("test://" + host + "/oldlocation/");
-        httpget.setFollowRedirects(true);
-        try {
-            this.client.executeMethod(httpget);
-            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
-            assertEquals("/newlocation/", httpget.getPath());
-            assertEquals(host, httpget.getURI().getHost());
-            assertEquals(port, httpget.getURI().getPort());
-            assertEquals(new URI("http://" + host + ":" + port + "/newlocation/", false), httpget.getURI());
-        } finally {
-            httpget.releaseConnection();
-        }
-        
-        Protocol.unregisterProtocol("test");
-    }    
 
     public void testRedirectWithCookie() throws IOException {
     	

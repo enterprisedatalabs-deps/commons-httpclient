@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -29,17 +29,22 @@
 
 package org.apache.commons.httpclient.server;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.Iterator;
 
+import org.apache.commons.httpclient.ChunkedInputStream;
+import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderElement;
 import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.methods.RequestEntity;
-import org.apache.commons.httpclient.methods.StringRequestEntity;
+import org.apache.commons.httpclient.StatusLine;
 
 /**
  * A generic HTTP response.
@@ -49,15 +54,49 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  */
 public class SimpleResponse {
     
+    public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
+    
     private HttpVersion ver = HttpVersion.HTTP_1_1;
     private int statuscode = HttpStatus.SC_OK;
     private String phrase = HttpStatus.getStatusText(HttpStatus.SC_OK);
     private HeaderGroup headers = new HeaderGroup();
-    private RequestEntity entity = null;
+    private InputStream entity = null;
 
     public SimpleResponse() {
         super();
     }
+
+    public SimpleResponse(
+            final StatusLine statusline, 
+            final Header[] headers, 
+            final InputStream content) 
+            throws IOException {
+        super();
+        if (statusline == null) {
+            throw new IllegalArgumentException("Status line may not be null");
+        }
+        setStatusLine(HttpVersion.parse(statusline.getHttpVersion()),
+                statusline.getStatusCode(), statusline.getReasonPhrase());
+        setHeaders(headers);
+        if (content != null) {
+            InputStream in = content;
+            Header contentLength = this.headers.getFirstHeader("Content-Length");
+            Header transferEncoding = this.headers.getFirstHeader("Transfer-Encoding");
+
+            if (transferEncoding != null) {
+                if (transferEncoding.getValue().indexOf("chunked") != -1) {
+                    in = new ChunkedInputStream(in);
+                }
+            } else if (contentLength != null) {
+                long len = getContentLength();
+                if (len >= 0) {
+                    in = new ContentLengthInputStream(in, len);
+                }
+            }
+            this.entity = in;
+        }
+    }
+
 
     public void setStatusLine(final HttpVersion ver, int statuscode, final String phrase) {
         if (ver == null) {
@@ -115,15 +154,14 @@ public class SimpleResponse {
         return this.headers.getFirstHeader(name);
     }
 
-    public void setHeader(final Header header) {
-        if (header == null) {
+    public void removeHeaders(final String s) {
+        if (s == null) {
             return;
         }
-        Header[] headers = this.headers.getHeaders(header.getName());
+        Header[] headers = this.headers.getHeaders(s);
         for (int i = 0; i < headers.length; i++) {
             this.headers.removeHeader(headers[i]);
         }
-        this.headers.addHeader(header);
     }
 
     public void addHeader(final Header header) {
@@ -131,6 +169,14 @@ public class SimpleResponse {
             return;
         }
         this.headers.addHeader(header);
+    }
+
+    public void setHeader(final Header header) {
+        if (header == null) {
+            return;
+        }
+        removeHeaders(header.getName());
+        addHeader(header);
     }
 
     public void setHeaders(final Header[] headers) {
@@ -145,13 +191,10 @@ public class SimpleResponse {
     }
     
     public String getCharset() {
-        String charset = "ISO-8859-1";
-        Header content = this.headers.getFirstHeader("Content-Type");
-        if (content == null && this.entity != null) {
-            content = new Header("Content-Type", this.entity.getContentType());
-        }
-        if (content != null) {
-            HeaderElement values[] = content.getElements();
+        String charset = DEFAULT_CONTENT_CHARSET;
+        Header contenttype = this.headers.getFirstHeader("Content-Type");
+        if (contenttype != null) {
+            HeaderElement values[] = contenttype.getElements();
             if (values.length == 1) {
                 NameValuePair param = values[0].getParameterByName("charset");
                 if (param != null) {
@@ -162,20 +205,66 @@ public class SimpleResponse {
         return charset;
     }
 
-    public RequestEntity getEntity() {
-        return this.entity;
-    }
-
-    public void setBodyString(final String string) {
-        try {
-            this.entity = new StringRequestEntity(string, "text/plain", "ISO-8859-1");
-        } catch (UnsupportedEncodingException e) {
-            this.entity = new StringRequestEntity(string);
+    public long getContentLength() {
+        Header contentLength = this.headers.getFirstHeader("Content-Length");
+        if (contentLength != null) {
+            try {
+                return Long.parseLong(contentLength.getValue());
+            } catch (NumberFormatException e) {
+                return -1;
+            }
+        } else {
+            return -1;
         }
     }
     
-    public void setBodyEntity(final RequestEntity entity) {
-        this.entity = entity;
+    public void setBodyString(final String string) {
+        if (string != null) {
+            byte[] raw = null;
+            try {
+                raw = string.getBytes(DEFAULT_CONTENT_CHARSET);
+            } catch (UnsupportedEncodingException e) {
+                raw = string.getBytes();
+            }
+            this.entity = new ByteArrayInputStream(raw);
+            if (!containsHeader("Content-Type")) {
+                setHeader(new Header("Content-Type", "text/plain"));
+            }
+            setHeader(new Header("Content-Length", Long.toString(raw.length)));
+        } else {
+            this.entity = null;
+        }
     }
     
+    public void setBody(final InputStream instream) {
+        this.entity = instream;
+    }
+    
+    public InputStream getBody() {
+        return this.entity;
+    }
+    
+    public byte[] getBodyBytes() throws IOException {
+        InputStream in = getBody();
+        if (in != null) {
+            byte[] tmp = new byte[4096];
+            int bytesRead = 0;
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream(1024);
+            while ((bytesRead = in.read(tmp)) != -1) {
+                buffer.write(tmp, 0, bytesRead);
+            }
+            return buffer.toByteArray();
+        } else {
+            return null;
+        }
+    }
+    
+    public String getBodyString() throws IOException {
+        byte[] raw = getBodyBytes();
+        if (raw != null) {
+            return new String(raw, getCharset());
+        } else {
+            return null;
+        }
+    }
 }

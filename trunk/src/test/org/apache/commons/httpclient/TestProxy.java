@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.6 2004/06/13 12:13:08 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/06/13 12:13:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.7 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/13 12:21:28 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -24,13 +24,13 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 package org.apache.commons.httpclient;
 
 import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.SimpleProxy;
 
@@ -95,4 +95,38 @@ public class TestProxy extends TestCase {
         get.releaseConnection();
     }
 
+        public void testSimplePost() throws Exception {
+        SimpleProxy proxy = new SimpleProxy();
+
+        HttpClient client = new HttpClient();
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
+        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
+        client.setHostConfiguration(hc);
+
+        PostMethod post = new PostMethod("/httpclienttest/body");
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        client.executeMethod(post);
+        assertEquals(200, post.getStatusCode());
+        post.releaseConnection();
+    }
+
+    public void testAuthPost() throws Exception {
+        Credentials creds = new UsernamePasswordCredentials("user", "password");
+        SimpleProxy proxy = new SimpleProxy();
+        proxy.requireCredentials(creds);
+
+        HttpClient client = new HttpClient();
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
+        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
+        client.setHostConfiguration(hc);
+        client.getState().setProxyCredentials(AuthScope.ANY, creds);
+
+        PostMethod post = new PostMethod("/httpclienttest/body");
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        client.executeMethod(post);
+        assertEquals(200, post.getStatusCode());
+        post.releaseConnection();
+    }
 }

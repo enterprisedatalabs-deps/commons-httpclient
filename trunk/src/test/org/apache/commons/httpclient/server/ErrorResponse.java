@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ErrorResponse.java,v 1.5 2004/11/04 19:40:51 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/04 19:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ErrorResponse.java,v 1.6 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -43,26 +43,14 @@ import org.apache.commons.httpclient.HttpVersion;
  * @author Christian Kohlschuetter
  */
 public class ErrorResponse {
-    private static ErrorResponse instance = null;
-    public static synchronized ErrorResponse getInstance() {
-        if(instance == null) {
-            instance = new ErrorResponse();
-        }
-        return instance;
-    }
     
-    private final HashMap responses = new HashMap();
+    private static final HashMap responses = new HashMap();
     
     private ErrorResponse() {
         super();
     }
     
-    public void setResponse(int statusCode, SimpleResponse response) {
-        Integer code = new Integer(statusCode);
-        responses.put(code, response);
-    }
-    
-    public SimpleResponse getResponse(int statusCode) {
+    public static SimpleResponse getResponse(int statusCode) {
         Integer code = new Integer(statusCode);
         SimpleResponse response = (SimpleResponse)responses.get(code);
         if (response == null) {

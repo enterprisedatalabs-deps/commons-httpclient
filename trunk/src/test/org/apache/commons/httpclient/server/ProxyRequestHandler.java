@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.8 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.9 2004/11/13 12:21:28 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/11/13 12:21:28 $
  *
  * ====================================================================
  *
@@ -30,35 +30,31 @@
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
-import java.io.InputStream;
 
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.HttpMethod;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.HttpVersion;
-import org.apache.commons.httpclient.StatusLine;
 import org.apache.commons.httpclient.URI;
-import org.apache.commons.httpclient.methods.ByteArrayRequestEntity;
-import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.methods.HeadMethod;
-import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
-import org.apache.commons.httpclient.methods.PostMethod;
-import org.apache.commons.httpclient.methods.PutMethod;
-import org.apache.commons.httpclient.methods.RequestEntity;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
- * This request handler can handle GET, POST, PUT, and HEAD requests. It does
- * nothing for all other request
  * @author Ortwin Glueck
+ * @author Oleg Kalnichevski
  */
 public class ProxyRequestHandler implements HttpRequestHandler {
 
-    private HttpClient client = null;
+    private static final Log LOG = LogFactory.getLog(ProxyRequestHandler.class);
 
-    public ProxyRequestHandler() {
+    private SimpleConnManager connmanager = null;
+    
+    public ProxyRequestHandler(final SimpleConnManager connmanager) {
         super();
-        this.client = new HttpClient();
+        if (connmanager == null) {
+            throw new IllegalArgumentException("Connection manager may not be null");
+        }
+        this.connmanager = connmanager;
     }
     
 	/**
@@ -68,86 +64,85 @@ public class ProxyRequestHandler implements HttpRequestHandler {
         final SimpleHttpServerConnection conn,
         final SimpleRequest request) throws IOException
     {
-		RequestLine line = request.getRequestLine();
-        URI url = new URI(request.getRequestLine().getUri(), false);
-		String methodName = line.getMethod();
-        HttpMethod method = null;
-        if ("GET".equalsIgnoreCase(methodName)) {
-            method = new GetMethod(url.getEscapedURI());
-        } else if ("POST".equalsIgnoreCase(methodName)) {
-            method = new PostMethod(url.getEscapedURI());
-        } else if ("PUT".equalsIgnoreCase(methodName)) {
-            method = new PutMethod(url.getEscapedURI());
-        } else if ("HEAD".equalsIgnoreCase(methodName)) {
-            method = new HeadMethod(url.getEscapedURI());
-        } else {
-            return false;
-        }        
-        httpProxy(conn, request, method);
+        httpProxy(conn, request);
         return true;
 	}
 
-	/**
-	 * @param conn
-	 */
 	private void httpProxy(
         final SimpleHttpServerConnection conn,
-        final SimpleRequest request,
-        final HttpMethod method) throws IOException
-    {
-        method.setFollowRedirects(false);
-		Header[] headers = request.getHeaders();
-		for (int i = 0; i < headers.length; i++) {
-			method.addRequestHeader(headers[i]);
-		}
-		if (method instanceof EntityEnclosingMethod) {
-			EntityEnclosingMethod emethod = (EntityEnclosingMethod) method;
-			emethod.setRequestEntity(new ByteArrayRequestEntity(request.getBody()));
-		}
+        final SimpleRequest request) throws IOException {
+
+        RequestLine oldreqline = request.getRequestLine(); 
+        URI uri = new URI(oldreqline.getUri(), true);
+        SimpleHost host = new SimpleHost(uri.getHost(), uri.getPort());
+        SimpleHttpServerConnection proxyconn = this.connmanager.openConnection(host);
         try {
-            client.executeMethod(method);
+
             
-            StatusLine statusline = method.getStatusLine(); 
-            SimpleResponse response = new SimpleResponse();
-            response.setStatusLine(
-                    HttpVersion.parse(statusline.getHttpVersion()),
-                    statusline.getStatusCode(),
-                    statusline.getReasonPhrase());
-            response.setHeaders(method.getResponseHeaders());
-            
-            long len = InputStreamRequestEntity.CONTENT_LENGTH_AUTO;
-            Header header = response.getFirstHeader("Transfer-Encoding");
-            if (header != null) {
-                len = -1; // Use chunked encoding
-            } else {
-                header = response.getFirstHeader("Content-Length");
-                try {
-                    len = Long.parseLong(header.getValue());
-                } catch (NumberFormatException e) {
+            // Rewrite target url
+            RequestLine newreqline = new RequestLine(
+                    oldreqline.getMethod(), 
+                    uri.getEscapedPath(), 
+                    oldreqline.getHttpVersion()); 
+            request.setRequestLine(newreqline);
+            // Remove proxy-auth headers if present
+            request.removeHeaders("Proxy-Authorization");
+            // Manage connection persistence
+            Header connheader = request.getFirstHeader("Proxy-Connection");
+            if (connheader != null) {
+                if (connheader.getValue().equalsIgnoreCase("close")) {
+                    request.setHeader(new Header("Connection", "close"));
                 }
             }
-            String contentype = null;
-            header = method.getResponseHeader("Content-Type");
-            if (header != null) {
-                contentype = header.getValue();
+            request.removeHeaders("Proxy-Connection");
+            
+            proxyconn.writeRequest(request);
+            
+            SimpleResponse response = proxyconn.readResponse();
+            if (response == null) {
+                return;
             }
-            
-            InputStream instream = method.getResponseBodyAsStream();
-            if (instream != null) {
-                RequestEntity content = new InputStreamRequestEntity(
-                        instream, len, contentype);
-                response.setBodyEntity(content);
+            connheader = response.getFirstHeader("Connection");
+            if (connheader != null) {
+                String s = connheader.getValue(); 
+                if (s.equalsIgnoreCase("close")) {
+                    response.setHeader(new Header("Proxy-Connection", "close"));
+                    conn.connectionKeepAlive(false);
+                    proxyconn.connectionKeepAlive(false);
+                    response.removeHeaders("Connection");
+                }
+                if (s.equalsIgnoreCase("keep-alive")) {
+                    response.setHeader(new Header("Proxy-Connection", "keep-alive"));
+                    conn.connectionKeepAlive(true);
+                    proxyconn.connectionKeepAlive(true);
+                    response.removeHeaders("Connection");
+                }
+            } else {
+                // Use protocol default connection policy
+                if (response.getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1)) {
+                    conn.connectionKeepAlive(true);
+                    proxyconn.connectionKeepAlive(true);
+                } else {
+                    conn.connectionKeepAlive(false);
+                    proxyconn.connectionKeepAlive(false);
+                }
             }
-            
-            Header connheader = new Header("Proxy-Connection", "close"); 
-            response.setHeader(connheader);
-            conn.connectionKeepAlive(false);
-            
+            if ("HEAD".equalsIgnoreCase(request.getRequestLine().getMethod())) {
+                // this is a head request, we don't want to send the actualy content
+                response.setBody(null);
+            }
             conn.writeResponse(response);
-            
+
+        } catch (HttpException e) {
+            SimpleResponse response = ErrorResponse.getResponse(HttpStatus.SC_BAD_REQUEST);
+            conn.writeResponse(response);
+            proxyconn.connectionKeepAlive(false);
+        } catch (IOException e) {
+            LOG.warn(e.getMessage());
+            proxyconn.connectionKeepAlive(false);
         } finally {
-            method.releaseConnection();
+            this.connmanager.releaseConnection(host, proxyconn);
         }
 	}
-
+    
 }
