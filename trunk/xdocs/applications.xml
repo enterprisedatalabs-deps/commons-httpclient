@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.13 2003/05/26 15:13:43 mbecke Exp $</revision>
+    <revision>$Id: applications.xml,v 1.14 2003/06/01 18:22:49 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -118,6 +118,13 @@
 			authentification when required.
 		</dd>
 
+		<dt><a href="http://mule.sourceforge.net/">Mule - Universal Message Objects</a></dt>
+		<dd>
+			Mule is a robust and highly scalable broker and services ESB framework. It
+			is designed as a light-weight, event-driven component technology that
+			handles communication with disparate systems transparently providing a
+			simple component interface.
+		</dd>
 
       </dl>
 
