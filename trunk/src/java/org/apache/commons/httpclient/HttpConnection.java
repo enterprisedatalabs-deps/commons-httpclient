@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.50 2003/03/06 07:49:03 olegk Exp $
- * $Revision: 1.50 $
- * $Date: 2003/03/06 07:49:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.51 2003/03/13 01:33:07 mbecke Exp $
+ * $Revision: 1.51 $
+ * $Date: 2003/03/13 01:33:07 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.50 $ $Date: 2003/03/06 07:49:03 $
+ * @version   $Revision: 1.51 $ $Date: 2003/03/13 01:33:07 $
  */
 public class HttpConnection {
 
@@ -219,9 +219,10 @@ public class HttpConnection {
         Protocol protocol) {
 
         if (LOG.isDebugEnabled()) {
-            LOG.debug("HttpConnectionManager.getConnection:  creating  connection for "
-                    + host + ":" + port + " via " + proxyHost + ":" + proxyPort
-                    + " using protocol: " + protocol);
+            LOG.debug(
+                "creating  connection for " + host + ":" + port + " via "
+                 + proxyHost + ":" + proxyPort + " using protocol: " + protocol
+            );
         }
 
         if (host == null) {
@@ -916,6 +917,11 @@ public class HttpConnection {
      */
     public void releaseConnection() {
         LOG.trace("enter HttpConnection.releaseConnection()");
+        if (isProxied() && isSecure()) {
+            // we do not have a method for reliably reusing tunneled HTTPS
+            // connections so we want to close them after one use
+            close();
+        }
         if (httpConnectionManager != null) {
             httpConnectionManager.releaseConnection(this);
         }
