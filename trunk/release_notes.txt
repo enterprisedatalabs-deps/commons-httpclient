@@ -1,5 +1,9 @@
 Changes since Release Candidate 1:
 
+ * 33541 - Fixed the problem with host level parameters having no effect on HTTP CONNECT 
+           methods
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 33468 - HttpClient no longer flushes the request line and request headers prior to 
            writing the request body if the 'expect: continue' handshake is not used
            Contributed by Peter Tolmachov <peter.tolmachov at agfa.com>
