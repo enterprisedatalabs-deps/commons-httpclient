@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.8 2004/01/13 18:47:27 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/01/13 18:47:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.9 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -244,7 +244,7 @@ public class HttpMethodParams extends DefaultHttpParams {
      * </p>
      * <p>
      * Set this to 0 to disallow any garbage/empty lines before the status line.<br />
-     * To specify no limit, use {@link Integer.MAX_VALUE} (default in lenient mode).
+     * To specify no limit, use {@link java.lang.Integer#MAX_VALUE} (default in lenient mode).
      * </p>
      *  
      * This parameter expects a value of type {@link Integer}.

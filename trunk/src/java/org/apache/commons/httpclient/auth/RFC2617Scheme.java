@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.6 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.7 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -97,7 +97,7 @@ public abstract class RFC2617Scheme implements AuthScheme {
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
      * 
-     * @deprecated Use parameterless constructor and {@link AuthScheme#challenge(String)} 
+     * @deprecated Use parameterless constructor and {@link AuthScheme#processChallenge(String)} 
      *             method
      */
     public RFC2617Scheme(final String challenge) throws MalformedChallengeException {
@@ -110,7 +110,7 @@ public abstract class RFC2617Scheme implements AuthScheme {
      * may involve multiple challenge-response exchanges. Such schemes must be able 
      * to maintain the state information when dealing with sequential challenges 
      * 
-     * @param the challenge string
+     * @param challenge the challenge string
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.83 2004/01/13 18:47:25 olegk Exp $
- * $Revision: 1.83 $
- * $Date: 2004/01/13 18:47:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.84 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.84 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -122,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.83 $ $Date: 2004/01/13 18:47:25 $
+ * @version   $Revision: 1.84 $ $Date: 2004/01/14 20:48:43 $
  */
 public class HttpConnection {
 
@@ -1002,7 +1002,7 @@ public class HttpConnection {
      * Writes the specified String (as bytes) to the output stream.
      *
      * @param data the string to be written
-     * @params charset the charset to use for writing the data
+     * @param charset the charset to use for writing the data
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
@@ -1013,7 +1013,7 @@ public class HttpConnection {
     }
     
     /**
-     * @deprecated Use {@link #println(String, String)}
+     * @deprecated Use {@link #printLine(String, String)}
      * 
      * Writes the specified String (as bytes), followed by
      * <tt>"\r\n".getBytes()</tt> to the output stream.
@@ -1033,7 +1033,7 @@ public class HttpConnection {
      * <tt>"\r\n".getBytes()</tt> to the output stream.
      *
      * @param data the data to be written
-     * @params charset the charset to use for writing the data
+     * @param charset the charset to use for writing the data
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
@@ -1078,7 +1078,7 @@ public class HttpConnection {
      * If the stream ends before the line terminator is found,
      * the last part of the string will still be returned.
      * 
-     * @params charset the charset to use for reading the data
+     * @param charset the charset to use for reading the data
      *
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.196 2004/01/13 18:47:25 olegk Exp $
- * $Revision: 1.196 $
- * $Date: 2004/01/13 18:47:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.197 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.197 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -122,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.196 $ $Date: 2004/01/13 18:47:25 $
+ * @version $Revision: 1.197 $ $Date: 2004/01/14 20:48:43 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -807,8 +807,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * 
      * @param strictMode <tt>true</tt> for strict mode, <tt>false</tt> otherwise
      * 
-     * @deprecated Use {@link HttpParams#setParameter(String, Object)} to exercise 
-     * a more granular control over HTTP protocol strictness.
+     * @deprecated Use {@link org.apache.commons.httpclient.params.HttpParams#setParameter(String, Object)}
+     * to exercise a more granular control over HTTP protocol strictness.
      */
     public void setStrictMode(boolean strictMode) {
         if (strictMode) {
@@ -819,8 +819,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * @deprecated Use {@link HttpParams#setParameter(String, Object)} to exercise 
-     * a more granular control over HTTP protocol strictness.
+     * @deprecated Use {@link org.apache.commons.httpclient.params.HttpParams#setParameter(String, Object)}
+     * to exercise a more granular control over HTTP protocol strictness.
      *
      * @return <tt>false</tt>
      */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.15 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.16 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -123,7 +123,7 @@ public class NTLMScheme implements AuthScheme {
     /**
      * Processes the NTLM challenge.
      *  
-     * @param the challenge string
+     * @param challenge the challenge string
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed

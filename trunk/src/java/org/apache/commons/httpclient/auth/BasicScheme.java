@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.12 2004/01/13 18:47:26 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/01/13 18:47:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.13 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -111,7 +111,7 @@ public class BasicScheme extends RFC2617Scheme {
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
      * 
-     * @deprecated Use parameterless constructor and {@link AuthScheme#challenge(String)} 
+     * @deprecated Use parameterless constructor and {@link AuthScheme#processChallenge(String)} 
      *             method
      */
     public BasicScheme(final String challenge) throws MalformedChallengeException {
@@ -131,7 +131,7 @@ public class BasicScheme extends RFC2617Scheme {
     /**
      * Processes the Basic challenge.
      *  
-     * @param the challenge string
+     * @param challenge the challenge string
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed

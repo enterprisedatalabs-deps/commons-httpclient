@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.90 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.90 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.91 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.91 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.90 $ $Date: 2004/01/12 18:50:14 $
+ * @version $Revision: 1.91 $ $Date: 2004/01/14 20:48:43 $
  */
 public class HttpClient {
 
@@ -282,7 +282,8 @@ public class HttpClient {
      *
      * @see #setStrictMode(boolean)
      *
-     * @deprecated Use {@link HttpClientParams#getParameter(String)} 
+     * @deprecated Use 
+     * {@link org.apache.commons.httpclient.params.HttpClientParams#getParameter(String)} 
      * to exercise a more granular control over HTTP protocol strictness.
      */
     public synchronized boolean isStrictMode() {
@@ -296,7 +297,8 @@ public class HttpClient {
      *
      * @param newTimeoutInMilliseconds Timeout in milliseconds
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#setSoTimeout(int)},
+     * @deprecated Use 
+     * {@link org.apache.commons.httpclient.params.HttpConnectionManagerParams#setSoTimeout(int)},
      * {@link HttpConnectionManager#getParams()}.
      *
      */
@@ -313,7 +315,8 @@ public class HttpClient {
      * 
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      * 
-     * @deprecated Use {@link HttpClientParams#setConnectionManagerTimeout(long)},
+     * @deprecated Use 
+     * {@link org.apache.commons.httpclient.params.HttpClientParams#setConnectionManagerTimeout(long)},
      * {@link HttpClient#getParams()}
      */
     public synchronized void setHttpConnectionFactoryTimeout(long timeout) {
@@ -327,7 +330,8 @@ public class HttpClient {
      * @see HttpConnection#setConnectionTimeout(int)
      * @param newTimeoutInMilliseconds Timeout in milliseconds.
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#setConnectionTimeout(int)},
+     * @deprecated Use 
+     * {@link org.apache.commons.httpclient.params.HttpConnectionManagerParams#setConnectionTimeout(int)},
      * {@link HttpConnectionManager#getParams()}.
      */
     public synchronized void setConnectionTimeout(int newTimeoutInMilliseconds) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthSchemeBase.java,v 1.4 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthSchemeBase.java,v 1.5 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ public abstract class AuthSchemeBase implements AuthScheme {
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
      * 
-     * @deprecated Use parameterless constructor and {@link AuthScheme#challenge(String)} 
+     * @deprecated Use parameterless constructor and {@link AuthScheme#processChallenge(String)} 
      *             method
      */
     public AuthSchemeBase(final String challenge) 

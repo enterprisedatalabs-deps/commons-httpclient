@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.4 2004/01/13 18:47:27 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/01/13 18:47:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.5 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -99,8 +99,7 @@ public class EncodingUtil {
      * as in multi-line text field values, are represented as CR LF pairs, i.e. `%0D%0A'.
      * 
      * <p>
-     * if the given charset is not supported, {@link DEFAULT_CONTENT_CHARSET default HTTP
-     * content encoding} is used instead.
+     * if the given charset is not supported, ISO-8859-1 is used instead.
      * </p>
      * 
      * @param pairs the values to be encoded

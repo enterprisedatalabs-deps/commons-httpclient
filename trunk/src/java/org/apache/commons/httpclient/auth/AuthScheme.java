@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.8 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.9 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -108,7 +108,7 @@ public interface AuthScheme {
      * may involve multiple challenge-response exchanges. Such schemes must be able 
      * to maintain the state information when dealing with sequential challenges 
      * 
-     * @param the challenge string
+     * @param challenge the challenge string
      */
     void processChallenge(final String challenge) throws MalformedChallengeException;
     

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.11 2004/01/13 18:47:25 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/01/13 18:47:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.12 2004/01/14 20:48:43 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/01/14 20:48:43 $
  *
  * ====================================================================
  *
@@ -75,7 +75,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Oleg Kalnichevski
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @deprecated use {@link EncodingUtil}
+ * @deprecated use EncodingUtil class
  */
 public class HttpConstants {
 
