@@ -1,15 +1,64 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.33 2001/08/10 18:10:59 rwaldhoff Exp $
- * $Revision: 1.33 $
- * $Date: 2001/08/10 18:10:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.34 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.34 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
- * Copyright (C) The Apache Software Foundation. All rights reserved.
+ * The Apache Software License, Version 1.1
  *
- * This software is published under the terms of the Apache Software License
- * version 1.1, a copy of which has been included with this distribution in
- * the LICENSE file.
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.apache.org/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact apache@apache.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.apache.org/>.
+ *
+ * [Additional notices, if required by prior licensing conditions]
+ *
  */
 
 package org.apache.commons.httpclient;
@@ -27,7 +76,6 @@ import java.net.URL;
 import java.lang.reflect.Method;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
-import org.apache.commons.httpclient.log.*;
 
 /**
  * HTTP client main class.
@@ -43,7 +91,7 @@ import org.apache.commons.httpclient.log.*;
  * in your JRE's <tt>java.security</tt> file) and with the
  * VM that is running the HttpClient (e.g., set the
  * system property <tt>java.protocol.handler.pkgs</tt>
- * to include your provider, such as
+ * to include your provider, such as 
  * <tt>com.sun.net.ssl.internal.www.protocol</tt>
  * for the reference implementation of JSSE).
  *
@@ -55,8 +103,6 @@ public class HttpClient {
 
     // -------------------------------------------------------------- Constants
 
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
-    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     /**
      * HTTP Date format pattern (RFC 2068, 822, 1123).
@@ -107,10 +153,7 @@ public class HttpClient {
      *             instead
      */
     public HttpClient(String user, String password) {
-        if(null == state) {
-            state = new State();
-        }
-        state.setDefaultCredentials(new Credentials(user, password));
+        setCredentials(new Credentials(user, password));
     }
 
 
@@ -138,10 +181,12 @@ public class HttpClient {
      */
     public HttpClient(URL url, String user, String password) {
         this(url);
-        if(null == state) {
-            state = new State();
-        }
-        state.setDefaultCredentials(new Credentials(user, password));
+        /*
+         * when this constructor is finally removed,
+         * the endSession method should be altered
+         * to null out the credentials
+         */
+        setCredentials(new Credentials(user, password));
     }
 
 
@@ -227,7 +272,14 @@ public class HttpClient {
     protected ConnectionInterceptor connectionInterceptor = null;
 
 
+    /**
+     * Debug level.
+     */
+    protected int debug = 0;
+
+
     // ------------------------------------------------------------- Properties
+
 
     /**
      * Set the socket to use.
@@ -239,56 +291,33 @@ public class HttpClient {
 
     /**
      * Set the credentials to use.
-     * @deprecated
      */
     public void setCredentials(Credentials credentials) {
-        if(null == state) {
-            state = new State();
-        }
-        state.setDefaultCredentials(credentials);
+        this.credentials = credentials;
     }
 
-    public void setCredentials(String realm, Credentials credentials) {
-        if(null == state) {
-            state = new State();
-        }
-        state.setCredentials(realm,credentials);
-    }
 
     /**
      * Get the credentials used.
-     * @deprecated
      */
     public Credentials getCredentials() {
-        if(null == state) {
-            return null;
-        } else {
-            return state.getDefaultCredentials();
-        }
+        return credentials;
     }
 
-    public Credentials getCredentials(String realm) {
-        if(null == state) {
-            return null;
-        } else {
-            return state.getCredentials(realm);
-        }
-    }
 
     /**
      * Set debug level.
-    * @see org.apache.commons.httpclient.log
      */
     public void setDebug(int debug) {
-        log.setLevel(debug);
+        this.debug = debug;
     }
+
 
     /**
      * Get debug level.
-     * @see org.apache.commons.httpclient.log
      */
     public int getDebug() {
-        return log.getLevel();
+        return debug;
     }
 
 
@@ -326,47 +355,19 @@ public class HttpClient {
 
     /**
      * Get the username.
-     * @deprecated
      */
     public String getUserName() {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getDefaultCredentials();
-            return null == creds ? null : creds.getUserName();
-        }
+        return (credentials != null) ? credentials.getUserName() : null;
     }
 
-    public String getUserName(String realm) {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getCredentials(realm);
-            return null == creds ? null : creds.getUserName();
-        }
-    }
 
     /**
      * Get the password.
-     * @deprecated
      */
     public String getPassword() {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getDefaultCredentials();
-            return null == creds ? null : creds.getPassword();
-        }
+        return (credentials != null) ? credentials.getPassword() : null;
     }
 
-    public String getPassword(String realm) {
-        if(null == state) {
-            return null;
-        } else {
-            Credentials creds = state.getCredentials(realm);
-            return null == creds ? null : creds.getPassword();
-        }
-    }
 
     /**
      * Set stream interceptor.
@@ -412,7 +413,7 @@ public class HttpClient {
      */
     public synchronized void executeMethod(HttpMethod method)
         throws IOException, HttpException {
-        log.debug("HttpClient.executeMethod(HttpMethod)");
+
         int retries = 0;
 
         Hashtable responseHeaders = null;
@@ -420,12 +421,9 @@ public class HttpClient {
         boolean methodProcessed = false;
         boolean sentRequestBody = false;
 
-        String wwwAuthenticateValue = null;
-
         openConnection();
 
         while ((retries < 5) && (!methodProcessed)) {
-            log.debug("HttpClient.executeMethod(): trying " + retries + ".");
 
             try {
 
@@ -447,9 +445,6 @@ public class HttpClient {
                 boolean closeOutput = needToCloseOutput(method);
                 if (closeOutput) {
                     try {
-                        // Socket.shutdownOutput is a JDK 1.3
-                        // method. We'll use reflection in case
-                        // we're running in an older VM
                         Class[] paramsClasses = new Class[0];
                         Method shutdownOutput = socket.getClass().getMethod
                             ("shutdownOutput", paramsClasses);
@@ -508,11 +503,8 @@ public class HttpClient {
                 Header authenticateChallenge =
                     (Header) responseHeaders.get("www-authenticate");
                 if (authenticateChallenge != null) {
-                    wwwAuthenticateValue = authenticateChallenge.getValue();
-                    // XXX FIX ME XXX
-                    // need to refactor some other stuff before removing
-                    // this way of passing the wwwAuthenticateValue
-                    state.setAuthenticateToken(wwwAuthenticateValue);
+                    state.setAuthenticateToken
+                        (authenticateChallenge.getValue());
                     if (connectionInterceptor != null) {
                         connectionInterceptor.requiredAuthentication();
                     }
@@ -533,10 +525,7 @@ public class HttpClient {
                             String absolutePath = location.getValue();
                             if (absolutePath.startsWith("http://")) {
                                 absolutePath = absolutePath.substring(7);
-                            } else if (absolutePath.startsWith("https://")) {
-                                absolutePath = absolutePath.substring(8);
                             }
-
                             int slash = absolutePath.indexOf('/');
                             if (slash != -1) {
                                 absolutePath = absolutePath.substring(slash);
@@ -561,7 +550,7 @@ public class HttpClient {
                     methodProcessed = true;
                 } else {
                     if (!methodProcessed) {
-                        log.debug("HttpClient.exectuteMethod(): Method not processed. Received status code \"" + method.getStatusCode() + "\". May retry.");
+
                         if (connectionInterceptor != null) {
                             connectionInterceptor.retry
                                 (method.getStatusCode());
@@ -570,7 +559,7 @@ public class HttpClient {
                         // Consume bytes returned (if any)
                         method.processResponseHeaders(responseHeaders);
                         ResponseInputStream responseInputStream =
-                            new ResponseInputStream(input, method,
+                            new ResponseInputStream(input, method, 
                                                     responseHeaders);
                         // FIXME : Really set the interceptors here ?
                         // The content is meant to be discarded
@@ -590,7 +579,8 @@ public class HttpClient {
                 if (connectionInterceptor != null) {
                     connectionInterceptor.error(method.getStatusCode(), e);
                 }
-                log.debug("HttpClient.executeMethod(): IOException while executing method, will close and try again.",e);
+                if (debug > 1)
+                    e.printStackTrace();
                 // If something goes wrong, disconnect, then reconnect
                 try {
                     closeConnection();
@@ -599,14 +589,15 @@ public class HttpClient {
                 }
                 openConnection();
             } catch (HttpException e) {
-                log.warn("HttpClient.executeMethod(): caught HTTP Exception: " +
-                         e.getMessage() + ", Status Code: " + e.getStatusCode(),e);
                 if (connectionInterceptor != null) {
                     connectionInterceptor.error(e.getStatusCode(), e);
                 }
                 // During communication, save the status code.
                 if (e.getStatusCode() > 0)
                     method.setStatusCode(e.getStatusCode());
+                if (debug > 1)
+                    System.err.println("HTTP Exception: " + e.getMessage() +
+                                       ", Status Code: " + e.getStatusCode());
                 // If something goes wrong, disconnect, then reconnect
                 try {
                     closeConnection();
@@ -675,8 +666,10 @@ public class HttpClient {
      * Start a session.
      */
     public void startSession(String host, int port, boolean https) {
-        log.debug("HttpClient.startSession(String,int,boolean): Host:" +
-                  host + " Port:" + port + " HTTPS:" + https);
+        if (debug > 0)
+            System.out.println("Start session : Host:" + host
+                               + " Port:" + port
+                               + " HTTPS:" + https);
 
         if (state == null)
             state = new State();
@@ -698,11 +691,13 @@ public class HttpClient {
     /**
      * Start a session.
      */
-    public void startSession(String host, int port, Credentials creds,
+    public void startSession(String host, int port, Credentials creds, 
                              boolean https) {
-        log.debug("HttpClient.startSession(String,int,Credentials,boolean): Host:" +
-                  host + " Port:" + port + " Credentials:" + creds +
-                  " HTTPS:" + https);
+        if (debug > 0)
+            System.out.println("Start session : Host:" + host
+                                + " Port:" + port
+                                + " Credentials:" + creds
+                                + " HTTPS:" + https);
         setCredentials(creds);
         if (state == null)
             state = new State();
@@ -723,13 +718,13 @@ public class HttpClient {
      */
     public void startSession(URL url) {
       if("https".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 443
+        startSession(url.getHost(), url.getPort() == -1 ? 443 
                      : url.getPort(),true);
       } else if("http".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 80
+        startSession(url.getHost(), url.getPort() == -1 ? 80 
                      : url.getPort(),false);
       } else {
-          throw new IllegalArgumentException("Protocol " + url.getProtocol()
+          throw new IllegalArgumentException("Protocol " + url.getProtocol() 
                                              + " not supported in URL " + url);
       }
     }
@@ -745,14 +740,14 @@ public class HttpClient {
      */
     public void startSession(URL url, Credentials creds) {
       setCredentials(creds);
-      startSession(url);
+      startSession(url.getHost(), url.getPort() == -1 ? 80 : url.getPort());
     }
 
 
     /**
      * Start a session with a proxy server.
      */
-    public void startSession(String host, int port,
+    public void startSession(String host, int port, 
                              String proxyhost, int proxyport) {
         this.proxyHost = proxyhost;
         this.proxyPort = proxyport;
@@ -766,7 +761,8 @@ public class HttpClient {
     public void endSession()
         throws IOException {
 
-        log.debug("HttpClient.endSession()");
+        if (debug > 0)
+            System.out.println("End session");
 
         closeConnection();
 
@@ -782,12 +778,14 @@ public class HttpClient {
 
 
     protected void openConnection() throws IOException, UnknownHostException {
-        log.debug("HttpClient.openConnection()");
+
         try {
             if (socket == null) {
                 if (proxyHost == null || proxyPort < 0) {
-                    log.debug("HttpClient.openConnection(): Host:" +
-                              sessionHost + " Port:" + sessionPort);
+                    if (debug > 0)
+                        System.out.println
+                            ("Reopen connection : Host:"
+                             + sessionHost + " Port:" + sessionPort);
                     if(https) {
                         socket = SSLSocketFactory.getDefault().createSocket
                             (this.sessionHost, this.sessionPort);
@@ -796,11 +794,10 @@ public class HttpClient {
                             (this.sessionHost, this.sessionPort);
                     }
                 } else {
-                    log.debug("HttpClient.openConnection(): Proxied: Host:" +
-                              proxyHost + " Port:" + proxyPort);
+                    if (debug > 0)
+                        System.out.println("Reopen connection : Host:"
+                                           + proxyHost + " Port:" + proxyPort);
                     socket = new Socket(this.proxyHost, this.proxyPort);
-                    // XXX FIX ME XXX ?
-                    // Should allow for HTTPS via proxy ?!?
                 }
             }
             input = socket.getInputStream();
@@ -829,7 +826,8 @@ public class HttpClient {
 
     protected void closeConnection() throws IOException {
 
-        log.debug("HttpClient.closeConnection()");
+        if (debug > 0)
+            System.out.println("Closing connection");
 
         // Close socket
         if (input != null)
@@ -861,7 +859,7 @@ public class HttpClient {
      */
     protected byte[] sendRequestHeader(HttpMethod method)
         throws IOException, HttpException {
-        log.debug("HttpClient.sendRequestHeader(HttpMethod)");
+
         if (method.hasBeenUsed())
             throw new HttpException("Method has already been used");
 
@@ -876,6 +874,10 @@ public class HttpClient {
         else
             requestLine = method.generateRequestLine(getHost(), getPort());
 
+        if (debug > 0) {
+            System.out.println();
+        }
+
         String hostName = sessionHost;
         if (sessionPort != 80)
             hostName = hostName + ":" + sessionPort;
@@ -885,7 +887,8 @@ public class HttpClient {
         Enumeration headersList = method.getHeaders();
 
         // Sending request line
-        wireLog.info(">> \"" + requestLine + "\"");
+        if (debug > 1)
+            System.out.print(requestLine);
         output.write(requestLine.getBytes());
 
         // Sending headers
@@ -896,66 +899,65 @@ public class HttpClient {
                 queryStr = new String();
             query = queryStr.getBytes("UTF8");
             if (method.needContentLength()) {
-                String contentLengthHeader = "Content-Length: " + query.length + "\r\n";
-                wireLog.info(">> \"" + contentLengthHeader + "\"");
-                output.write(contentLengthHeader.getBytes());
+                if (debug > 1)
+                    System.out.print("Content-Length: "
+                                     + query.length + "\r\n");
+                output.write(("Content-Length: "
+                              + query.length + "\r\n").getBytes());
             }
         } else {
             // Chunking
             if ((http11) && (method.getHeader("Content-Length") == null)) {
-                String transferEncodingHeader = "Transfer-Encoding: chunked\r\n";
-                wireLog.info(">> \"" + transferEncodingHeader + "\"");
-                output.write(transferEncodingHeader.getBytes());
+                if (debug > 1)
+                    System.out.print("Transfer-Encoding: chunked\r\n");
+                output.write(("Transfer-Encoding: chunked\r\n").getBytes());
             }
         }
 
-        // XXX FIX ME XXX
-        // need to refactor some other stuff before removing
-        // this way of passing the wwwAuthenticateValue
-        // if (null != wwwAuthenticateValue) {
-        if (null != state.getAuthenticateToken()) {
-            // XXX FIX ME XXX
-            // need to refactor some other stuff before removing
-            // this way of passing the wwwAuthenticateValue
-            // if (null != wwwAuthenticateValue) {
-            // String challengeResponse = Authenticator.challengeResponse(wwwAuthenticateValue,state);
-            String challengeResponse = Authenticator.challengeResponse(state.getAuthenticateToken(),state);
+        if (state.getAuthenticateToken() != null) {
+
+            String challengeResponse = Authenticator.challengeResponse
+                (state, credentials);
             if (challengeResponse != null) {
-                String authorizationHeader = "Authorization: " +  challengeResponse + "\r\n";
-                wireLog.info(">> \"" + authorizationHeader + "\"");
-                output.write(authorizationHeader.getBytes());
+                if (debug > 1)
+                    System.out.print("Authorization: "
+                                     + challengeResponse + "\r\n");
+                output.write(("Authorization: "
+                              + challengeResponse + "\r\n").getBytes());
                 if (connectionInterceptor != null) {
                     connectionInterceptor.authenticate();
                 }
             }
+
         }
 
         // Send expectation header
         if (method.needExpectation()) {
-            String expectHeader = "Expect: 100-continue\r\n";
-            wireLog.info(">> \"" + expectHeader + "\"");
-            output.write(expectHeader.getBytes());
+            output.write(("Expect: 100-continue\r\n").getBytes());
         }
 
         // Writing HTTP headers
 
         while (headersList.hasMoreElements()) {
             Header header = (Header) headersList.nextElement();
-            wireLog.info(">> \"" + header.toString() + "\"");
+            if (debug > 1)
+                System.out.print(header.toString());
             output.write(header.toString().getBytes());
         }
 
-        wireLog.info(">> \\r\\n (closing head)");
+        if (debug > 1)
+            System.out.print("\r\n");
         output.write("\r\n".getBytes());
 
         return query;
+
     }
 
 
     /**
-     * Send a request.
+     * Send a WebDAV request.
      *
-     * @param method method to execute
+     * @param method WebDAV method to execute
      */
     protected void sendRequestBody(HttpMethod method, byte[] query)
         throws IOException, HttpException {
@@ -972,7 +974,10 @@ public class HttpClient {
             }
             method.streamQuery(requestOutputStream);
         } else {
-            wireLog.info(new String(query,"UTF8"));
+            if (debug > 10) {
+                System.out.println(new String(query, "UTF8"));
+                System.out.println();
+            }
             requestOutputStream.write(query);
         }
 
@@ -1011,7 +1016,6 @@ public class HttpClient {
             }
             sb.append((char) ch);
         }
-        wireLog.info("<< \"" + sb.toString() + "\"");
         return (sb.toString());
 
     }
@@ -1025,10 +1029,13 @@ public class HttpClient {
      */
     protected void parseStatusLine(String statusLine, HttpMethod method)
         throws IOException, HttpException {
-        log.debug("HttpClient.parseStatusLine(String,HttpMethod)");
 
         while (statusLine != null && !statusLine.startsWith("HTTP/")) {
             statusLine = readLine(input);
+        }
+        if (debug > 0) {
+            System.out.println();
+            System.out.println(statusLine);
         }
         if (statusLine == null)
             throw new HttpException
@@ -1081,7 +1088,7 @@ public class HttpClient {
      */
     protected Hashtable parseHeaders(InputStream input)
         throws IOException, HttpException {
-        log.debug("HttpClient.parseHeaders(InputStream)");
+
         Hashtable result = new Hashtable();
 
         while (true) {
@@ -1101,7 +1108,9 @@ public class HttpClient {
             Header header = new Header(name, value);
             result.put(match, header);
 
-            //log.debug("Header line: " + name + ": " + value);
+            if (debug > 0) {
+                System.out.println(name + ": " + value);
+            }
 
         }
 
@@ -1121,6 +1130,10 @@ public class HttpClient {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+        }
+
+        if (debug > 0) {
+            System.out.println();
         }
 
         return result;
@@ -1177,7 +1190,7 @@ public class HttpClient {
      */
     protected boolean needToCloseOutput(HttpMethod method) {
         if (!http11) {
-            if ((method.isStreamedQuery())
+            if ((method.isStreamedQuery()) 
                 && (method.getHeader("Content-Length") == null)
                 && (method.needContentLength())) {
                 return true;

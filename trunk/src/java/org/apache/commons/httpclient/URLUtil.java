@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URLUtil.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URLUtil.java,v 1.2 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -82,7 +82,7 @@ import java.util.BitSet;
  * @author Craig R. McClanahan
  * @author Tim Tye
  * @author Remy Maucherat
- * @version $Revision: 1.1 $ $Date: 2001/04/25 18:42:52 $
+ * @version $Revision: 1.2 $ $Date: 2001/09/01 21:40:45 $
  */
 
 public final class URLUtil {
@@ -165,18 +165,27 @@ public final class URLUtil {
      * @exception IllegalArgumentException if a '%' character is not followed
      * by a valid 2-digit hexadecimal number
      */
-    public static String URLDecode(String str, String enc) {
-        
-        if (str == null)
-            return (null);
-        
-        int len = str.length();
-        byte[] bytes = new byte[len];
-        str.getBytes(0, len, bytes, 0);
-        
-        return URLDecode(bytes, enc);
-        
-    }
+     public static String URLDecode(String str, String enc) {
+         
+         if (str == null)
+             return (null);
+         
+         // FIXME: replace all byte[] by char[]
+         byte[] bytes;
+         if (enc==null) {
+             bytes=str.getBytes();
+         }
+         else {
+             try {
+                 bytes=str.getBytes(enc);
+             }
+             catch (UnsupportedEncodingException ex) {
+                 bytes=str.getBytes();
+             }
+         }
+         
+         return URLDecode(bytes, enc);
+     }
 
 
     /**

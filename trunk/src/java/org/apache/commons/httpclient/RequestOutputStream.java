@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2 2001/06/20 16:00:33 remm Exp $
- * $Revision: 1.2 $
- * $Date: 2001/06/20 16:00:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.3 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket output stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2 $ $Date: 2001/06/20 16:00:33 $
+ * @version $Revision: 1.3 $ $Date: 2001/09/01 21:40:45 $
  */
 
 public class RequestOutputStream

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6 2001/07/27 22:53:53 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/07/27 22:53:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.7 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6 $ $Date: 2001/07/27 22:53:53 $
+ * @version $Revision: 1.7 $ $Date: 2001/09/01 21:40:45 $
  */
 
 public class ResponseInputStream
@@ -89,7 +89,7 @@ public class ResponseInputStream
      *
      * @param request The associated request
      */
-    public ResponseInputStream(InputStream stream, HttpMethod method,
+    public ResponseInputStream(InputStream stream, HttpMethod method, 
                                Hashtable responseHeaders) {
 
         super();
@@ -108,7 +108,7 @@ public class ResponseInputStream
             (Header) responseHeaders.get("content-length");
         if (contentLength != null) {
             try {
-                this.contentLength =
+                this.contentLength = 
                     Integer.parseInt(contentLength.getValue());
             } catch (NumberFormatException e) {
             }
@@ -267,7 +267,7 @@ public class ResponseInputStream
         avail = length - pos;
         if (avail == 0)
             return (-1);
-
+        
         int toCopy = avail;
 
         if (toCopy < 0) {
@@ -298,7 +298,7 @@ public class ResponseInputStream
         }
 
         return (buffer[pos++] & 0xff);
-
+        
     }
 
 
@@ -308,9 +308,9 @@ public class ResponseInputStream
     /**
      * Fill the chunk buffer.
      */
-    private boolean fillBuffer()
+    private boolean fillBuffer() 
         throws IOException {
-
+        
         // Has this stream been closed?
         if (closed)
             return false;
@@ -329,9 +329,9 @@ public class ResponseInputStream
         }
 
         pos = 0;
-
+        
         if (chunk) {
-
+            
             try {
                 String numberValue = readLineFromStream();
                 if (numberValue == null) {
@@ -347,31 +347,31 @@ public class ResponseInputStream
                 closed = true;
                 return false;
             }
-
+            
             if (length == 0) {
-
+                
                 // Skipping trailing headers, if any
                 String trailingLine = readLineFromStream();
                 while (!trailingLine.equals(""))
                     trailingLine = readLineFromStream();
                 endChunk = true;
                 return false;
-
+                
             } else {
-
+                
                 if ((buffer == null)
                     || (length > buffer.length))
                     buffer = new byte[length];
-
+                
                 // Now read the whole chunk into the buffer
-
+                
                 int nbRead = 0;
                 int currentRead = 0;
-
+                
                 while (nbRead < length) {
                     try {
-                        currentRead =
-                            stream.read(buffer, nbRead,
+                        currentRead = 
+                            stream.read(buffer, nbRead, 
                                         length - nbRead);
                     } catch (Throwable t) {
                         t.printStackTrace();
@@ -382,10 +382,10 @@ public class ResponseInputStream
                     }
                     nbRead += currentRead;
                 }
-
+                
                 // Skipping the CRLF
                 String blank = readLineFromStream();
-
+                
             }
 
         } else {
@@ -401,13 +401,13 @@ public class ResponseInputStream
             }
 
         }
-
+        
         if (interceptor != null) {
             interceptor.bytesRead(buffer, 0, length);
         }
 
         return true;
-
+        
     }
 
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4 2001/06/29 01:41:06 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/06/29 01:41:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.5 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.1 2001/04/30 18:25:50 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/30 18:25:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.2 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -82,7 +82,7 @@ import java.util.BitSet;
  * @author Tim Tye
  * @author Remy Maucherat
  * @author Park, Sung-Gu
- * @version $Revision: 1.1 $ $Date: 2001/04/30 18:25:50 $
+ * @version $Revision: 1.2 $ $Date: 2001/09/01 21:40:45 $
  * @see <a href=http://www.ietf.org/rfc/rfc2396.txt?number=2396>RFC 2396</a>
  */
 

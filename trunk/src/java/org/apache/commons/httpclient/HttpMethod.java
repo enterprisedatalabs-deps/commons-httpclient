@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.6 2001/08/10 17:17:39 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/08/10 17:17:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.7 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -235,7 +235,7 @@ public interface HttpMethod {
 
 
     /**
-     * Ensures the correctness of the request according to criteria which are
+     * Ensures the correctness of the request according to criterions which are
      * method dependent.
      *
      * @return boolean True if the method is valid
@@ -345,7 +345,7 @@ public interface HttpMethod {
 
     /**
      * Return true if the method's response is expected to have a body.
-     *
+     * 
      * @return true if a response body should be expected by the client
      */
     public boolean hasResponseBody();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3 2001/05/14 21:31:36 morgand Exp $
- * $Revision: 1.3 $
- * $Date: 2001/05/14 21:31:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.4 2001/09/01 21:40:46 remm Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/09/01 21:40:46 $
  *
  * ====================================================================
  *

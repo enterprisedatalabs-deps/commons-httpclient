@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.11 2001/08/10 17:17:39 rwaldhoff Exp $
- * $Revision: 1.11 $
- * $Date: 2001/08/10 17:17:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.12 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.12 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -88,6 +88,13 @@ public abstract class HttpMethodBase
      */
     private boolean used = false;
 
+
+    /**
+     * Debug.
+     */
+    protected int debug = 0;
+
+
     /**
      * Status code.
      */
@@ -172,10 +179,11 @@ public abstract class HttpMethodBase
 
     /**
      * Debug property setter.
-     * (The default impl is to do nothing.)
+     *
      * @param int Debug
      */
     public void setDebug(int debug) {
+        this.debug = debug;
     }
 
 
@@ -358,7 +366,7 @@ public abstract class HttpMethodBase
 
 
     /**
-     * Ensures the correctness of the request according to criteria which are
+     * Ensures the correctness of the request according to criterions which are
      * method dependent.
      *
      * @return boolean True if the method is valid
@@ -525,7 +533,7 @@ public abstract class HttpMethodBase
             }
             requestString += queryString;
         }
-
+        
         // append parameters, even if the query string
         // has been set
         if (!parameters.isEmpty()) {
@@ -587,7 +595,7 @@ public abstract class HttpMethodBase
             requestString = requestString + "?" + parametersString.toString();
         }
 
-        return (getName() + " http://" + phost + ":" + pport
+        return (getName() + " http://" + phost + ":" + pport 
                 + requestString + " " + PROTOCOL + "\r\n");
 
     }
@@ -605,7 +613,7 @@ public abstract class HttpMethodBase
 
     /**
      * Return true if the method's response is expected to have a body.
-     *
+     * 
      * @return true if a response body should be expected by the client
      */
     public boolean hasResponseBody() {

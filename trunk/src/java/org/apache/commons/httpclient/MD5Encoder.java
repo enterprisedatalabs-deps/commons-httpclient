@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/MD5Encoder.java,v 1.1 2001/04/25 18:42:51 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/MD5Encoder.java,v 1.2 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
@@ -73,7 +73,7 @@ package org.apache.commons.httpclient;
  * of the digest.
  *
  * @author Remy Maucherat
- * @version $Revision: 1.1 $ $Date: 2001/04/25 18:42:51 $
+ * @version $Revision: 1.2 $ $Date: 2001/09/01 21:40:45 $
  */
 
 public final class MD5Encoder {

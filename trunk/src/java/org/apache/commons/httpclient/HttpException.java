@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.2 2001/05/11 21:42:47 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/11 21:42:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.3 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *

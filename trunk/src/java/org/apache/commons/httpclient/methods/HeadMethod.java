@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3 2001/06/20 15:56:30 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/06/20 15:56:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.4 2001/09/01 21:40:46 remm Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/09/01 21:40:46 $
  *
  * ====================================================================
  *

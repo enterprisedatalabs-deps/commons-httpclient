@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.4 2001/08/10 16:35:52 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/08/10 16:35:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.5 2001/09/01 21:40:45 remm Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/09/01 21:40:45 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights 
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +15,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
+ *    notice, this list of conditions and the following disclaimer. 
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +23,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:
- *       "This product includes software developed by the
+ *    any, must include the following acknowlegement:  
+ *       "This product includes software developed by the 
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written
+ *    from this software without prior written permission. For written 
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,7 +59,7 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */
+ */ 
 
 package org.apache.commons.httpclient;
 
@@ -67,7 +67,7 @@ import java.util.Hashtable;
 
 /**
  * The connection interceptor.
- *
+ * 
  * @author Remy Maucherat
  */
 
@@ -91,17 +91,15 @@ public interface ConnectionInterceptor {
 
     /**
      * Retry.
-     *
+     * 
      * @return boolean true if a retry should be attempted
      */
     public boolean retry(int status);
 
 
     /**
-     * Received an informational status code.
-     *
-     * @param status the HTTP status code
-     * @param headers the headers mapped by name
+     * Recieved an informational status code.
+     * 
      * @return boolean true if a retry should be attempted
      */
     public boolean info(int status, Hashtable headers);
@@ -109,8 +107,8 @@ public interface ConnectionInterceptor {
 
     /**
      * Unexpected error.
-     *
-     * @param status Status code; can be equal to -1 if status code is not
+     * 
+     * @param status Status code; can be equal to -1 if status code is not 
      * known
      * @param e Underlying exception; can be null
      * @return boolean true if processing of the request should be stopped
@@ -120,27 +118,38 @@ public interface ConnectionInterceptor {
 
     /**
      * Sent request.
+     * 
+     * @param requestLine Request line sent
+     * @param headers Headers sent
      */
     public void sentRequest();
 
+
     /**
      * Received response.
+     * 
+     * @param responseLine Response line recieved
+     * @param headers Headers recieved
      */
     public void receivedResponse();
+
 
     /**
      * Received expectation.
      */
     public void receivedExpectation();
 
+
     /**
      * Required authentication.
      */
     public void requiredAuthentication();
 
+
     /**
      * Authenticate.
      */
     public void authenticate();
+
 
 }
