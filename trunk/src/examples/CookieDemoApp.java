@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.1 2002/08/07 04:44:52 sullis Exp $
- * $Revision: 1.1 $
- * $Date: 2002/08/07 04:44:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.2 2002/08/08 01:24:30 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/08/08 01:24:30 $
  * 
  * ====================================================================
  *
@@ -71,8 +71,9 @@ import java.net.URL;
  * This is a sample application that demonstrates
  * how to use the Jakarta HttpClient API. 
  * 
- * This application sends an XML document 
- * to a remote web server using HTTP POST
+ * This application sets an HTTP cookie and 
+ * updates the cookie's value across multiple
+ * HTTP GET requests.
  * 
  * @author Sean C. Sullivan
  *
