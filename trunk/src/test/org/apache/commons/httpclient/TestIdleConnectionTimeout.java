@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestIdleConnectionTimeout.java,v 1.1 2004/04/25 21:49:35 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/25 21:49:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestIdleConnectionTimeout.java,v 1.2 2004/05/04 21:24:51 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/05/04 21:24:51 $
  *
  * ====================================================================
  *
@@ -134,6 +134,9 @@ public class TestIdleConnectionTimeout extends TestNoHostBase {
             this.closed = true;
         }
 
+        /**
+         * @deprecated
+         */
         public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
             throws HttpException {
             return null;

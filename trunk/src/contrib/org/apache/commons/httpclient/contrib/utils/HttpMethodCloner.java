@@ -40,6 +40,8 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  *
  * @author <a href="mailto:mathis@vtg.at">Thomas Mathis</a>
  * 
+ * @deprecated
+ * 
  * DISCLAIMER: HttpClient developers DO NOT actively support this component.
  * The component is provided as a reference material, which may be inappropriate
  * to be used without additional customization.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.3 2004/04/25 21:49:34 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/25 21:49:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.4 2004/05/04 21:24:51 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/04 21:24:51 $
  *
  * ====================================================================
  *
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.params.HttpParams;
  * 
  * @since 3.0
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class ProxyClient {
 
@@ -287,6 +287,9 @@ public class ProxyClient {
             return httpConnection;
         }        
         
+        /**
+         * @deprecated
+         */
         public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
             throws HttpException {
             return getConnectionWithTimeout(hostConfiguration, timeout);
