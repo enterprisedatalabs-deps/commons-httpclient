@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.9 2003/02/20 00:43:52 jsdever Exp $</revision>
+    <revision>$Id: releases.xml,v 1.10 2003/02/26 19:42:39 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -60,12 +60,12 @@
 
         <li>Regenerate the binary distribution of the code by running
           <code>maven dist</code>.  Ensure that you use the lowest reasonable jdk
-          to do the build, 1.2.x.  Review the generated documentation
+          to do the build, 1.2.2.  Review the generated documentation
           to ensure that it correctly reflects the functionality (and the
           version number) of this code.<br/><br/></li>
 
-        <li>Create a news item.  This should be added to xdocs/news.xml and 
-          the jakarta-site2/xml/site/news.xml as well as a one liner in
+      <li>Create a news item.  This should be added to httpclient/xdocs/news.xml and 
+          the jakarta-site2/xdocs/site/news.xml as well as a one liner in
           jakarta-site2/xdocs/index.html<br/><br/></li>
 
         <li>Run <code>maven site:generate</code> to generate the website documentation.  Browse
