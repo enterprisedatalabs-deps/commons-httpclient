@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.6 2001/08/14 00:49:56 rwaldhoff Exp $
- * $Revision: 1.1.2.6 $
- * $Date: 2001/08/14 00:49:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.7 2001/08/23 21:45:33 rwaldhoff Exp $
+ * $Revision: 1.1.2.7 $
+ * $Date: 2001/08/23 21:45:33 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -22,13 +22,12 @@ import org.apache.commons.httpclient.log.*;
 import java.lang.reflect.Method;
 import java.util.Hashtable;
 
-
 /**
  * An abstraction of an HTTP {@link InputStream} and {@link OutputStream}
  * pair, together with the relevant attributes.
  *
  * @author Rod Waldhoff
- * @version $Id: HttpConnection.java,v 1.1.2.6 2001/08/14 00:49:56 rwaldhoff Exp $
+ * @version $Revision: 1.1.2.7 $
  */
 public class HttpConnection {
 
@@ -185,38 +184,6 @@ public class HttpConnection {
     }
 
     /**
-     * Return my {@link ConnectionInterceptor}, or <tt>null</tt>.
-     * @return my {@link ConnectionInterceptor}, or <tt>null</tt>.
-     */
-    public ConnectionInterceptor getConnectionInterceptor() {
-        return _connectionInterceptor;
-    }
-
-    /**
-     * Set my {@link ConnectionInterceptor}.
-     * @param intercept the interceptor
-     */
-    public void setConnectionInterceptor(ConnectionInterceptor intercept) {
-        _connectionInterceptor = intercept;
-    }
-
-    /**
-     * Return my {@link StreamInterceptor}, or <tt>null</tt>.
-     * @return my {@link StreamInterceptor}, or <tt>null</tt>.
-     */
-    public StreamInterceptor getStreamInterceptor() {
-        return _streamInterceptor;
-    }
-
-    /**
-     * Set my {@link StreamInterceptor}.
-     * @param intercept the interceptor
-     */
-    public void setStreamInterceptor(StreamInterceptor intercept) {
-        _streamInterceptor = intercept;
-    }
-
-    /**
      * Return <tt>true</tt> if I am (or I will be)
      * connected via a proxy, <tt>false</tt> otherwise.
      * @return <tt>true</tt> if I am (or I will be)
@@ -254,16 +221,10 @@ public class HttpConnection {
             _input = _socket.getInputStream();
             _output = _socket.getOutputStream();
             _open = true;
-            if(null != _connectionInterceptor) {
-                _connectionInterceptor.connect();
-            }
         } catch (IOException e) {
             // Connection wasn't opened properly
             // so close everything out
             closeSocketAndStreams();
-            if(null != _connectionInterceptor) {
-                _connectionInterceptor.error(-1,e);
-            }
             throw e;
         }
     }
@@ -278,7 +239,6 @@ public class HttpConnection {
     public RequestOutputStream getRequestOutputStream() {
         assertOpen();
         RequestOutputStream out = new RequestOutputStream(_output);
-        out.setInterceptor(_streamInterceptor);
         return out;
     }
 
@@ -317,9 +277,6 @@ public class HttpConnection {
             }
             throw e;
         }
-        if(null != _streamInterceptor) {
-            _streamInterceptor.bytesWrite(data,0,data.length);
-        }
     }
 
 
@@ -335,9 +292,6 @@ public class HttpConnection {
             wireLog.info(">> \"" + new String(data) + "\"");
         }
         _output.write(data);
-        if(null != _streamInterceptor) {
-            _streamInterceptor.bytesWrite(data,0,data.length);
-        }
         writeLine();
     }
 
@@ -349,9 +303,6 @@ public class HttpConnection {
         log.debug("HttpConnection.writeLine()");
         wireLog.info(">> \\r\\n");
         _output.write(CRLF);
-        if(null != _streamInterceptor) {
-            _streamInterceptor.bytesWrite(CRLF,0,CRLF.length);
-        }
     }
 
     /**
@@ -405,10 +356,6 @@ public class HttpConnection {
             }
             buf.append((char)ch);
         }
-        if(null != _streamInterceptor) {
-            byte[] readbytes = buf.toString().getBytes();
-            _streamInterceptor.bytesRead(readbytes,0,readbytes.length);
-        }
         if(wireLog.isInfoEnabled() && buf.length() > 0) {
             wireLog.info("<< \"" + buf.toString() + "\" [\\r\\n]");
         }
@@ -442,9 +389,6 @@ public class HttpConnection {
     public void close() throws IOException {
         log.debug("HttpConnection.close()");
         closeSocketAndStreams();
-        if(null != _connectionInterceptor) {
-            _connectionInterceptor.disconnect();
-        }
     }
 
     // ------------------------------------------------------ Protected Methods
@@ -521,10 +465,6 @@ public class HttpConnection {
     protected boolean _open = false;
     /** Whether or not I am/should connect via SSL. */
     protected boolean _ssl = false;
-    /** My ConnectionInterceptor. */
-    protected ConnectionInterceptor _connectionInterceptor = null;
-    /** My StreamInterceptor. */
-    protected StreamInterceptor _streamInterceptor = null;
     /** <tt>"\r\n"</tt>, as bytes. */
     protected static final byte[] CRLF = "\r\n".getBytes();
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.2 2001/08/17 19:16:02 rwaldhoff Exp $
- * $Revision: 1.2.2.2 $
- * $Date: 2001/08/17 19:16:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.3 2001/08/23 21:45:33 rwaldhoff Exp $
+ * $Revision: 1.2.2.3 $
+ * $Date: 2001/08/23 21:45:33 $
  *
  * ====================================================================
  *
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.log.*;
  * Socket output stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2.2.2 $ $Date: 2001/08/17 19:16:02 $
+ * @version $Revision: 1.2.2.3 $ $Date: 2001/08/23 21:45:33 $
  */
 
 public class RequestOutputStream
@@ -97,13 +97,6 @@ public class RequestOutputStream
     static private final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
-
-
-    /**
-     * Stream interceptors.
-     */
-    protected StreamInterceptor interceptor = null;
-
 
     /**
      * Has this stream been closed?
@@ -171,17 +164,7 @@ public class RequestOutputStream
         return useChunking;
     }
 
-
-    /**
-     * Get stream interceptor.
-     */
-    public void setInterceptor(StreamInterceptor interceptor) {
-        this.interceptor = interceptor;
-    }
-
-
     // --------------------------------------------------------- Public Methods
-
 
     /**
      * Writes a <code>String</code> to the client,
@@ -200,7 +183,6 @@ public class RequestOutputStream
         }
     }
 
-
     /**
      * Writes a carriage return-line feed (CRLF)
      * to the client.
@@ -210,8 +192,6 @@ public class RequestOutputStream
     public void println() throws IOException {
         print("\r\n");
     }
-
-
 
     /**
      * Writes a <code>String</code> to the client,
@@ -225,9 +205,7 @@ public class RequestOutputStream
         println();
     }
 
-
     // -------------------------------------------- ServletOutputStream Methods
-
 
     /**
      * Write the specified byte to our output stream.
@@ -236,14 +214,7 @@ public class RequestOutputStream
      *
      * @exception IOException if an input/output error occurs
      */
-    public void write(int b)
-        throws IOException {
-
-        // Invoke interceptor
-        if (interceptor != null) {
-            interceptor.bytesWrite(null, b, 1);
-        }
-
+    public void write(int b) throws IOException {
         if (useChunking) {
             stream.write(one, 0, one.length);
             stream.write(crlf, 0, crlf.length);
@@ -261,18 +232,10 @@ public class RequestOutputStream
         }
     }
 
-
     /**
      * Write the specified byte array.
      */
-    public void write(byte[] b, int off, int len)
-        throws IOException {
-
-        // Invoke interceptor
-        if (interceptor != null) {
-            interceptor.bytesWrite(b, off, len);
-        }
-
+    public void write(byte[] b, int off, int len) throws IOException {
         if (useChunking) {
             byte chunkHeader[] =
                 (Integer.toHexString(len) + "\r\n").getBytes();
@@ -290,7 +253,6 @@ public class RequestOutputStream
             }
         }
     }
-
 
     /**
      * Close this output stream, causing any buffered data to be flushed and

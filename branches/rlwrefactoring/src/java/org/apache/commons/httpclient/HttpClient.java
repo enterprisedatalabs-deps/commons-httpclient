@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.7 2001/08/20 17:21:19 rwaldhoff Exp $
- * $Revision: 1.31.2.7 $
- * $Date: 2001/08/20 17:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.8 2001/08/23 21:45:33 rwaldhoff Exp $
+ * $Revision: 1.31.2.8 $
+ * $Date: 2001/08/23 21:45:33 $
  *
  * ====================================================================
  *
@@ -27,6 +27,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
+ * @version $Revision: 1.31.2.8 $
  */
 public class HttpClient {
 
@@ -55,17 +56,6 @@ public class HttpClient {
      * Session state.
      */
     protected State state;
-
-    /**
-     * Stream interceptors.
-     */
-    protected StreamInterceptor streamInterceptor = null;
-
-
-    /**
-     * Connection interceptors.
-     */
-    protected ConnectionInterceptor connectionInterceptor = null;
 
     // ------------------------------------------------------------- Properties
 
@@ -102,35 +92,6 @@ public class HttpClient {
         this.state = state;
     }
 
-    /**
-     * Set my stream interceptor.
-     */
-    public void setStreamInterceptor(StreamInterceptor streamInterceptor) {
-        this.streamInterceptor = streamInterceptor;
-    }
-
-    /**
-     * Get my stream interceptor.
-     */
-    StreamInterceptor getStreamInterceptor() {
-        return streamInterceptor;
-    }
-
-    /**
-     * Set my connection interceptor.
-     */
-    public void setConnectionInterceptor(ConnectionInterceptor connectionInterceptor) {
-        this.connectionInterceptor = connectionInterceptor;
-    }
-
-    /**
-     * Get my connection interceptor.
-     */
-    ConnectionInterceptor getConnectionInterceptor() {
-        return connectionInterceptor;
-    }
-
-
     // --------------------------------------------------------- Public Methods
 
     /**
@@ -154,14 +115,12 @@ public class HttpClient {
         connection = new HttpConnection(host,port,https);
     }
 
-
     /**
      * Start a session.
      */
     public void startSession(String host, int port, Credentials creds) {
         startSession(host,port,creds,false);
     }
-
 
     /**
      * Start a session.

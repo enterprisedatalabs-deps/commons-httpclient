@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.21 2001/08/20 17:21:19 rwaldhoff Exp $
- * $Revision: 1.10.2.21 $
- * $Date: 2001/08/20 17:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.22 2001/08/23 21:45:33 rwaldhoff Exp $
+ * $Revision: 1.10.2.22 $
+ * $Date: 2001/08/23 21:45:33 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -22,7 +22,6 @@ import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
-import java.net.URLEncoder;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -62,7 +61,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.21 2001/08/20 17:21:19 rwaldhoff Exp $
+ * @version $Revision: 1.10.2.22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -204,11 +203,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                 needAmp = true;
             }
             if(null != params[i].getName()) {
-                buf.append(URLEncoder.encode(params[i].getName()));
+                buf.append(URIUtil.encode(params[i].getName()));
             }
             if(null != params[i].getValue()) {
                 buf.append("=");
-                buf.append(URLEncoder.encode(params[i].getValue()));
+                buf.append(URIUtil.encode(params[i].getValue()));
             }
         }
         queryString = buf.toString();
@@ -489,7 +488,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                                 log.debug("Changing path from \"" + getPath() + "\" to \"" + absolutePath + "\" in response to " + statusCode + " response.");
                                 log.debug("Changing query string from \"" + getQueryString() + "\" to \"" + qs + "\" in response to " + statusCode + " response.");
                             }
-                            setPath(absolutePath);
+                            setPath(URIUtil.decode(absolutePath));
                             setQueryString(qs);
                             continue;
                         }
@@ -1031,24 +1030,36 @@ public abstract class HttpMethodBase implements HttpMethod {
      * the specified attributes.
      */
     protected static String generateRequestLine(HttpConnection connection, String name, String path, String queryString, String protocol) {
-        boolean addedQmark = false;
         StringBuffer buf = new StringBuffer();
-        buf.append(path);
+        buf.append(null == path ? "/" : URIUtil.encode(path,URIUtil.pathSafe()));
         if(null != queryString) {
             if(queryString.indexOf("?") < 0) {
                 buf.append("?");
             }
             buf.append(queryString);
-            addedQmark = true;
         }
 
         if(!connection.isProxied()) {
             return (name + " " + buf.toString() + " " + protocol + "\r\n");
         } else {
             if(connection.isSecure()) {
-                return (name + " https://" + connection.getHost() + ":" + connection.getPort() + buf.toString() + " " + protocol + "\r\n");
+                return (name +
+                       " https://" +
+                       connection.getHost() +
+                       ((443 == connection.getPort() || -1 == connection.getPort()) ? "" : (":" + connection.getPort()) ) +
+                       buf.toString() +
+                       " " +
+                       protocol +
+                       "\r\n");
             } else {
-                return (name + " http://" + connection.getHost() + ":" + connection.getPort() + buf.toString() + " " + protocol + "\r\n");
+                return (name +
+                       " http://" +
+                       connection.getHost() +
+                       ((80 == connection.getPort() || -1 == connection.getPort()) ? "" : (":" + connection.getPort()) ) +
+                       buf.toString() +
+                       " " +
+                       protocol +
+                       "\r\n");
             }
         }
     }

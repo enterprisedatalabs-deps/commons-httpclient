@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.2 2001/08/13 17:38:56 rwaldhoff Exp $
- * $Revision: 1.6.2.2 $
- * $Date: 2001/08/13 17:38:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.3 2001/08/23 21:45:33 rwaldhoff Exp $
+ * $Revision: 1.6.2.3 $
+ * $Date: 2001/08/23 21:45:33 $
  *
  * ====================================================================
  *
@@ -61,34 +61,27 @@
  *
  */
 
-
 package org.apache.commons.httpclient;
-
 
 import java.io.InputStream;
 import java.io.IOException;
 import java.util.Hashtable;
 
-
 /**
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6.2.2 $ $Date: 2001/08/13 17:38:56 $
+ * @version $Revision: 1.6.2.3 $ $Date: 2001/08/23 21:45:33 $
  */
-
-public class ResponseInputStream
-    extends InputStream {
-
+public class ResponseInputStream extends InputStream {
 
     // ----------------------------------------------------------- Constructors
 
-    public ResponseInputStream(InputStream stream, boolean chunked, int contentLength, boolean expectBody) {
+    public ResponseInputStream(InputStream stream, boolean chunked, int contentLength) {
         closed = false;
         count = 0;
         this.chunk = chunked;
         this.contentLength = contentLength;
-        this.expectsBody = expectsBody;
     }
 
     /**
@@ -97,7 +90,6 @@ public class ResponseInputStream
      * @param request The associated request
      */
     public ResponseInputStream(InputStream stream, HttpMethod method) {
-
         super();
         closed = false;
         count = 0;
@@ -119,63 +111,45 @@ public class ResponseInputStream
         }
 
         this.stream = stream;
-        //this.method = method;
-        // this.expectsBody = method.hasResponseBody();
-        // FIX ME!?!
-
     }
 
 
     // ----------------------------------------------------- Instance Variables
-
-    protected boolean expectsBody = true;
-    /**
-     * Stream interceptor.
-     */
-    protected StreamInterceptor interceptor = null;
-
 
     /**
      * Has this stream been closed?
      */
     protected boolean closed = false;
 
-
     /**
      * Use chunking ?
      */
     protected boolean chunk = false;
-
 
     /**
      * True if the final chunk was found.
      */
     protected boolean endChunk = false;
 
-
     /**
      * Chunk buffer.
      */
     protected byte[] buffer = null;
-
 
     /**
      * Chunk length.
      */
     protected int length = 0;
 
-
     /**
      * Chunk buffer position.
      */
     protected int pos = 0;
 
-
     /**
      * The number of bytes which have already been returned by this stream.
      */
     protected int count = 0;
-
 
     /**
      * The content length past which we will not read, or -1 if there is
@@ -183,32 +157,12 @@ public class ResponseInputStream
      */
     protected int contentLength = -1;
 
-
     /**
      * The underlying input stream from which we should read data.
      */
     protected InputStream stream = null;
 
-
-    /**
-     * The associated method.
-     */
-    //protected HttpMethod method = null;
-
-
-    // ------------------------------------------------------------- Properties
-
-
-    /**
-     * Get stream interceptor.
-     */
-    public void setInterceptor(StreamInterceptor interceptor) {
-        this.interceptor = interceptor;
-    }
-
-
     // --------------------------------------------------------- Public Methods
-
 
     /**
      * Close this input stream.  No physical level I-O is performed, but
@@ -220,8 +174,9 @@ public class ResponseInputStream
         throws IOException {
 /*
         // Xerces appears to doubly-close the input stream...
-        if (closed)
+        if(closed) {
             throw new IOException("Stream is already closed");
+        }
 */
 
         if (!closed) {
@@ -288,7 +243,6 @@ public class ResponseInputStream
 
     }
 
-
     /**
      * Read and return a single byte from this input stream, or -1 if end of
      * file has been encountered.
@@ -306,7 +260,6 @@ public class ResponseInputStream
         return (buffer[pos++] & 0xff);
 
     }
-
 
     // -------------------------------------------------------- Private Methods
 
@@ -326,13 +279,8 @@ public class ResponseInputStream
             return false;
 
         // Have we read the specified content length already?
-        if ((contentLength >= 0) && (count >= contentLength))
+        if ((contentLength >= 0) && (count >= contentLength)) {
             return false;    // End of file indicator
-
-        // If method doesn't have a body
-        //if (!method.hasResponseBody()) {
-        if (!expectsBody) {
-            return false;
         }
 
         pos = 0;
@@ -409,14 +357,9 @@ public class ResponseInputStream
 
         }
 
-        if (interceptor != null) {
-            interceptor.bytesRead(buffer, 0, length);
-        }
-
         return true;
 
     }
-
 
     /**
      * Reads the input stream, one line at a time. Reads bytes into an array,
@@ -450,6 +393,5 @@ public class ResponseInputStream
         return (sb.toString());
 
     }
-
 
 }
