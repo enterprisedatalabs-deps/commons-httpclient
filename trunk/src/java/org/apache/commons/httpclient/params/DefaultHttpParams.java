@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParams.java,v 1.1 2003/09/11 20:08:33 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/09/11 20:08:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParams.java,v 1.2 2003/09/17 23:29:05 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/09/17 23:29:05 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  *   
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  *
  */
 
@@ -87,15 +87,32 @@ public class DefaultHttpParams implements HttpParams {
 
     private static HttpParamsFactory httpParamsFactory = new DefaultHttpParamsFactory();
 
+    /**
+     * Gets the default HttpParams to be used.
+     * 
+     * @return the value returned from <code>HttpParamsFactory#getDefaultParams()</code>
+     * 
+     * @see HttpParamsFactory#getDefaultParams()
+     */
     public static HttpParams getDefaultParams() {
         return httpParamsFactory.getDefaultParams();
     }
     
+    /**
+     * Sets the factory that will provide the default HttpParams.
+     * 
+     * @param httpParamsFactory an instance of HttpParamsFactory
+     * 
+     * @see #getDefaultParams()
+     */
     public static void setHttpParamsFactory(HttpParamsFactory httpParamsFactory) {
+        if (httpParamsFactory == null) {
+            throw new IllegalArgumentException("httpParamsFactory may not be null");
+        }
         DefaultHttpParams.httpParamsFactory = httpParamsFactory;
     }
 
-
+    /** The set of default values to defer to */
     private HttpParams defaults = null;
 
     /** Hash map of HTTP parameters that this object contains */
@@ -106,6 +123,12 @@ public class DefaultHttpParams implements HttpParams {
         this.defaults = defaults; 
     }
     
+    /**
+     * Initializes this class with defaults set to the value returned from 
+     * <code>DefaultHttpParams.getDefaultParams()</code>.
+     *
+     * @see #getDefaultParams()
+     */
     public DefaultHttpParams() {
         this(getDefaultParams());
     }
@@ -212,18 +235,10 @@ public class DefaultHttpParams implements HttpParams {
     }
 
     public boolean isParameterTrue(final String name) {
-        Object param = getParameter(name);
-        if (param == null) {
-            return false;         
-        }
-        return ((Boolean)param).booleanValue() == true;
+        return getBooleanParameter(name, false);
     }
         
     public boolean isParameterFalse(final String name) {
-        Object param = getParameter(name);
-        if (param == null) {
-            return false;         
-        }
-        return ((Boolean)param).booleanValue() == false;
+        return !getBooleanParameter(name, true);
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.82 2003/09/16 21:29:45 olegk Exp $
- * $Revision: 1.82 $
- * $Date: 2003/09/16 21:29:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.83 2003/09/17 23:29:05 mbecke Exp $
+ * $Revision: 1.83 $
+ * $Date: 2003/09/17 23:29:05 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.82 $ $Date: 2003/09/16 21:29:45 $
+ * @version $Revision: 1.83 $ $Date: 2003/09/17 23:29:05 $
  */
 public class HttpClient {
 
@@ -121,13 +121,22 @@ public class HttpClient {
     // ----------------------------------------------------------- Constructors
 
     /**
-     * Creates an instance of HttpClient using a
-     * {@link SimpleHttpConnectionManager simple HTTP connection manager}.
+     * Creates an instance of HttpClient using the default connection manager.
      * 
-     * @see SimpleHttpConnectionManager
+     * @see HttpClientParams#getConnectionManagerClass()
      */
     public HttpClient() {
-        this(new SimpleHttpConnectionManager());
+
+        super();
+        try {
+            this.httpConnectionManager = 
+                (HttpConnectionManager) params.getConnectionManagerClass().newInstance();
+        } catch (Exception e) {
+            LOG.warn("Error instantiating connection manager class, defaulting to"
+                + " SimpleHttpConnectionManager", 
+                e);
+            this.httpConnectionManager = new SimpleHttpConnectionManager();
+        }
     }
 
     /**
@@ -143,12 +152,7 @@ public class HttpClient {
             throw new IllegalArgumentException("httpConnectionManager cannot be null");  
         }
 
-        this.state = new HttpState();
         this.httpConnectionManager = httpConnectionManager;
-
-        this.hostConfiguration = new HostConfiguration();
-        this.params = new HttpClientParams(); 
-        
     }
     
     // ----------------------------------------------------- Instance Variables
@@ -162,15 +166,15 @@ public class HttpClient {
     /**
      * The {@link HttpState HTTP state} associated with this HttpClient.
      */
-    private HttpState state;
+    private HttpState state = new HttpState();
     
-    private HttpClientParams params; 
+    private HttpClientParams params = new HttpClientParams(); 
 
     /** 
      * The {@link HostConfiguration host configuration} associated with
      * the HttpClient
      */
-    private HostConfiguration hostConfiguration;
+    private HostConfiguration hostConfiguration = new HostConfiguration();
     
     // ------------------------------------------------------------- Properties
 

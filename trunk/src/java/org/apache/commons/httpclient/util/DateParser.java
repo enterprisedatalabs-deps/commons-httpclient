@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.6 2003/08/25 03:09:57 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2003/08/25 03:09:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.7 2003/09/17 23:29:05 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/09/17 23:29:05 $
  *
  * ====================================================================
  *
@@ -65,9 +65,16 @@ package org.apache.commons.httpclient.util;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.Locale;
 import java.util.TimeZone;
+
+import org.apache.commons.httpclient.params.DefaultHttpParams;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * A utility class for parsing HTTP dates as used in cookies and other headers.  
@@ -78,6 +85,17 @@ import java.util.TimeZone;
  * @author Michael Becke
  */
 public class DateParser {
+
+    /** Log object for this class. */
+    private static final Log LOG = LogFactory.getLog(DateParser.class);
+
+    /**
+     * The key used to look up the date patterns used for parsing.  The String patterns are stored
+     * in a {@link Collection} and must be compatible with {@link SimpleDateFormat}.
+     * 
+     * @see org.apache.commons.httpclient.params.DefaultHttpParams
+     */
+    public static final String KEY_DATE_PATTERNS = "http.dateParser.patterns";
 
     /**
      * Date format pattern used to parse HTTP date headers in RFC 1123 format.
@@ -95,26 +113,9 @@ public class DateParser {
      */
     public static final String PATTERN_ASCTIME = "EEE MMM d HH:mm:ss yyyy";
 
-    /** The patterns used for parsing dates */
-    private static final String[] DATE_PATTERNS = {
-        PATTERN_RFC1123,
-        PATTERN_RFC1036,
-        PATTERN_ASCTIME,
-        "EEE, dd-MMM-yyyy HH:mm:ss z",
-        "EEE, dd-MMM-yyyy HH-mm-ss z",
-        "EEE, dd MMM yy HH:mm:ss z",
-        "EEE dd-MMM-yyyy HH:mm:ss z",
-        "EEE dd MMM yyyy HH:mm:ss z",
-        "EEE dd-MMM-yyyy HH-mm-ss z",
-        "EEE dd-MMM-yy HH:mm:ss z",
-        "EEE dd MMM yy HH:mm:ss z",
-        "EEE,dd-MMM-yy HH:mm:ss z",
-        "EEE,dd-MMM-yyyy HH:mm:ss z",
-        "EEE, dd-MM-yyyy HH:mm:ss z",
-    };
-
     /**
-     * Parses a date value.
+     * Parses a date value.  The formats used for parsing the date value are retrieved from
+     * the default http params.
      *
      * @param dateValue the date value to parse
      * 
@@ -122,13 +123,25 @@ public class DateParser {
      *
      * @throws DateParseException if the value could not be parsed using any of the 
      * supported date formats
+     * 
+     * @see DefaultHttpParams#getDefaultParams()
      */
     public static Date parseDate(String dateValue) throws DateParseException {
-        return parseDate(dateValue, DATE_PATTERNS);
+        
+        Collection patterns = (Collection) DefaultHttpParams.getDefaultParams().getParameter(
+            KEY_DATE_PATTERNS
+        );
+        if (patterns == null) {
+            LOG.warn("DateParser patterns not included in the default params.");
+            patterns = Arrays.asList(
+                new String[] { PATTERN_ASCTIME, PATTERN_RFC1036, PATTERN_RFC1123 }
+            );
+        }
+        return parseDate(dateValue, patterns);
     }
     
     /**
-     * Parses the date value using the array of date formats.
+     * Parses the date value using the given date formats.
      * 
      * @param dateValue the date value to parse
      * @param dateFormats the date formats to use
@@ -139,7 +152,7 @@ public class DateParser {
      */
     private static Date parseDate(
         String dateValue, 
-        String[] dateFormats
+        Collection dateFormats
     ) throws DateParseException {
         
         if (dateValue == null) {
@@ -155,14 +168,16 @@ public class DateParser {
             dateValue = dateValue.substring (1, dateValue.length() - 1);
         }
         
-        SimpleDateFormat dateParser = null;
+        SimpleDateFormat dateParser = null;        
+        Iterator formatIter = dateFormats.iterator();
         
-        for (int i = 0; i < dateFormats.length; i++) {
+        while (formatIter.hasNext()) {
+            String format = (String) formatIter.next();            
             if (dateParser == null) {
-                dateParser = new SimpleDateFormat(dateFormats[i], Locale.US);
+                dateParser = new SimpleDateFormat(format, Locale.US);
                 dateParser.setTimeZone(TimeZone.getTimeZone("GMT"));
             } else {
-                dateParser.applyPattern(dateFormats[i]);                    
+                dateParser.applyPattern(format);                    
             }
             try {
                 return dateParser.parse(dateValue);
