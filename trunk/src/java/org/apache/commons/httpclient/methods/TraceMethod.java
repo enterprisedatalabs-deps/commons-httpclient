@@ -96,16 +96,15 @@ public class TraceMethod extends HttpMethodBase {
     //~ Constructors ···························································
 
     /**
-     * 
-     * Path-setting constructor.
-     * 
-     * @param path the path to request
+     * Constructor specifying a URI.
+     *
+     * @param uri either an absolute or relative URI
      * 
      * @since 2.0
      * 
      */
-    public TraceMethod(String path) {
-        super(path);
+    public TraceMethod(String uri) {
+        super(uri);
         setFollowRedirects(false);
     }
 

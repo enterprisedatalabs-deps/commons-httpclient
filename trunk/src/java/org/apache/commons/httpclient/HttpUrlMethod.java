@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.6 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.7 2002/12/19 10:23:36 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/12/19 10:23:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,6 +70,8 @@ import java.net.MalformedURLException;
  * used with HttpMultiClient.  HttpMultiClient  chooses the appropriate
  * HttpConnectoin (via MultiThreadedHttpConnectionManager) based on the host and port in
  * the URL.
+ * 
+ * @deprecated use HttpMethod
  * 
  * @author Marc A. Saegesser
  */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.8 2002/08/08 21:51:36 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2002/08/08 21:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.9 2002/12/19 10:23:37 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/12/19 10:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -103,12 +103,14 @@ public class OptionsMethod
 
 
     /**
-     * Method constructor.
+     * Constructor specifying a URI.
+     *
+     * @param uri either an absolute or relative URI
      *
      * @since 1.0
      */
-    public OptionsMethod(String path) {
-        super(path);
+    public OptionsMethod(String uri) {
+        super(uri);
     }
 
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.30 2002/12/16 15:19:37 oglueck Exp $
- * $Revision: 1.30 $
- * $Date: 2002/12/16 15:19:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.31 2002/12/19 10:23:37 oglueck Exp $
+ * $Revision: 1.31 $
+ * $Date: 2002/12/19 10:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -171,41 +171,41 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Path-setting constructor.
+     * Constructor specifying a URI.
      *
-     * @param path the path to request
+     * @param uri either an absolute or relative URI
      *
      * @since 1.0
      */
-    public PostMethod(String path) {
-        super(path);
+    public PostMethod(String uri) {
+        super(uri);
         setFollowRedirects(false);
     }
 
     /**
-     * Path and temp directory constructor.
+     * Constructor specifying a URI and a tempDir.
      *
-     * @param path the path to request
+     * @param uri either an absolute or relative URI
      * @param tempDir directory to store temp files in
      *
      * @since 1.0
      */
-    public PostMethod(String path, String tempDir) {
-        super(path, tempDir);
+    public PostMethod(String uti, String tempDir) {
+        super(uti, tempDir);
         setFollowRedirects(false);
     }
 
     /**
-     * Path, temp directory and temp file constructor.
+     * Constructor specifying a URI, tempDir and tempFile.
      *
-     * @param path the path to request
+     * @param uri either an absolute or relative URI
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
      *
      * @since 1.0
      */
-    public PostMethod(String path, String tempDir, String tempFile) {
-        super(path, tempDir, tempFile);
+    public PostMethod(String uri, String tempDir, String tempFile) {
+        super(uri, tempDir, tempFile);
         setFollowRedirects(false);
     }
 

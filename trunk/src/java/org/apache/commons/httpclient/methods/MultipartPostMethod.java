@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.4 2002/11/17 03:11:27 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/11/17 03:11:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.5 2002/12/19 10:23:37 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/19 10:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -99,30 +99,33 @@ public class MultipartPostMethod extends GetMethod {
     }
 
     /**
-     * Path-setting constructor.
-     * @param path the path to request
+     * Constructor specifying a URI.
+     *
+     * @param uri either an absolute or relative URI
      */
-    public MultipartPostMethod(String path) {
-        super(path);
+    public MultipartPostMethod(String uri) {
+        super(uri);
     }
 
     /**
-     * Constructor.
-     * @param path the path to request
+     * Constructor specifying a URI and tempDir.
+     *
+     * @param uri either an absolute or relative URI
      * @param tempDir directory to store temp files in
      */
-    public MultipartPostMethod(String path, String tempDir) {
-        super(path, tempDir);
+    public MultipartPostMethod(String uri, String tempDir) {
+        super(uri, tempDir);
     }
 
     /**
-     * Constructor.
-     * @param path the path to request
+     * Constructor specifying a URI, tempDir and tempFile.
+     *
+     * @param uri either an absolute or relative URI
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
      */
-    public MultipartPostMethod(String path, String tempDir, String tempFile) {
-        super(path, tempDir, tempFile);
+    public MultipartPostMethod(String uri, String tempDir, String tempFile) {
+        super(uri, tempDir, tempFile);
     }
 
 

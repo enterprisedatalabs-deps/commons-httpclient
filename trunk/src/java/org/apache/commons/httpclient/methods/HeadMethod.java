@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.12 2002/12/09 09:16:17 oglueck Exp $
- * $Revision: 1.12 $
- * $Date: 2002/12/09 09:16:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.13 2002/12/19 10:23:37 oglueck Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/12/19 10:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -94,14 +94,14 @@ public class HeadMethod extends HttpMethodBase {
     }
 
     /**
-     * Path-setting constructor.
-     * 
-     * @param path the path to request
+     * Constructor specifying a URI.
+     *
+     * @param uri either an absolute or relative URI
      * 
      * @since 1.0
      */
-    public HeadMethod(String path) {
-        super(path);
+    public HeadMethod(String uri) {
+        super(uri);
         setFollowRedirects(true);
     }
 

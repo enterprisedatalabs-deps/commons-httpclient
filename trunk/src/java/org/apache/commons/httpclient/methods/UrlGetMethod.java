@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.8 2002/10/20 13:38:34 jericho Exp $
- * $Revision: 1.8 $
- * $Date: 2002/10/20 13:38:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.9 2002/12/19 10:23:38 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/12/19 10:23:38 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,6 +72,8 @@ import java.net.MalformedURLException;
  * Implements the URL version of GetMethod.  It serves the
  * same purpose as GetMethod but it takes  URL instead of
  * a path.  
+ *
+ * @deprecated use GetMethod
  *
  * @author Marc A. Saegesser
  */

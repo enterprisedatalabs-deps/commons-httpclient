@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.16 2002/10/25 10:15:52 oglueck Exp $
- * $Revision: 1.16 $
- * $Date: 2002/10/25 10:15:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.17 2002/12/19 10:23:38 oglueck Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/12/19 10:23:38 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -104,13 +104,14 @@ public class PutMethod extends HttpMethodBase {
 
 
     /**
-     * Path-setting constructor.
-     * @param path the path to request
+     * Constructor specifying a URI.
+     *
+     * @param uri either an absolute or relative URI
      *
      * @since 1.0
      */
-    public PutMethod(String path) {
-        super(path);
+    public PutMethod(String uri) {
+        super(uri);
         setFollowRedirects(false);
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.7 2002/08/08 21:51:36 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/08/08 21:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.8 2002/12/19 10:23:37 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/12/19 10:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,13 +91,14 @@ public class DeleteMethod
 
 
     /**
-     * Path-setting constructor.
-     * @param path the path to request
+     * Constructor specifying a URI.
+     *
+     * @param uri either an absolute or relative URI
      *
      * @since 1.0
      */
-    public DeleteMethod(String path) {
-        super(path);
+    public DeleteMethod(String uri) {
+        super(uri);
     }
 
 

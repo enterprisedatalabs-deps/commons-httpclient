@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.20 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.20 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.21 2002/12/19 10:23:35 oglueck Exp $
+ * $Revision: 1.21 $
+ * $Date: 2002/12/19 10:23:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import java.io.InputStream;
  * @author Rod Waldhoff
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.20 $ $Date: 2002/12/03 05:46:15 $
+ * @version $Revision: 1.21 $ $Date: 2002/12/19 10:23:35 $
  * @since 1.0
  */
 public interface HttpMethod {
@@ -87,6 +87,13 @@ public interface HttpMethod {
      * @return the name of this method
      */
     public String getName();
+
+    /**
+     * Gets the host configuration for this method.
+     * 
+     * @return the HostConfiguration or <code>null</code> if none is set
+     */
+    public HostConfiguration getHostConfiguration();
 
     /**
      * Set the path part of my request.
@@ -105,6 +112,16 @@ public interface HttpMethod {
      * @return the path to request
      */
     public String getPath();
+
+    /**
+     * Gets the URI for this method.  The URI will be absolute if the host
+     * configuration has been set or relative otherwise.
+     * 
+     * @return URI 
+     * 
+     * @throws URIException if a URI cannot be constructed
+     */
+    public URI getURI() throws URIException;
 
     /**
      * Turns strict mode on or off.  In strict mode (the default)

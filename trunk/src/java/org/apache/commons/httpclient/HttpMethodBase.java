@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.90 2002/12/16 05:16:04 jsdever Exp $
- * $Revision: 1.90 $
- * $Date: 2002/12/16 05:16:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.91 2002/12/19 10:23:35 oglueck Exp $
+ * $Revision: 1.91 $
+ * $Date: 2002/12/19 10:23:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.90 $ $Date: 2002/12/16 05:16:04 $
+ * @version $Revision: 1.91 $ $Date: 2002/12/19 10:23:35 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -238,6 +238,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** How many times did this transparently handle a recoverable exception? */
     private int recoverableExceptionCount = 0;
 
+    /** the host configuration for this method, can be null */
+    private HostConfiguration hostConfiguration;
+
     /**
      * The maximum number of attempts to attempt recovery from an
      * HttpRecoverableException.
@@ -263,18 +266,47 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Path-specifying constructor.
+     * Constructor specifying a URI.
      *
-     * @param path my path which can include a query
+     * @param uri either an absolute or relative URI
      */
-    public HttpMethodBase(String path) {
-        int pa = path.indexOf("?");
-        if (pa < 0) { //its just a path
-            setPath(path);
-        } else { //its a path with a query
-            setPath(path.substring(0, pa));
-            setQueryString(path.substring(pa+1, path.length()));
+    public HttpMethodBase(String uri) {
+        
+        try {
+            // is this an absolute URI?
+            URL url = new URL( uri );
+            
+            // set the path, defaulting to root
+            setPath( 
+                url.getPath() == null
+                ? "/"
+                : url.getPath()
+            );
+            setQueryString( url.getQuery() );
+            hostConfiguration = new HostConfiguration();
+            hostConfiguration.setHost( 
+                url.getHost(), 
+                url.getPort(), 
+                url.getProtocol() 
+            );
+            
+        } catch ( MalformedURLException e ) {
+            // this is not a URL
+            int pa = uri.indexOf("?");
+            
+            if ( !uri.startsWith("/") ) {
+                // this path must be relative to root
+                uri = "/" + uri;
+            }
+            
+            if (pa < 0) { //its just a path
+                setPath(uri);
+            } else { //its a path with a query
+                setPath(path.substring(0, pa));
+                setQueryString(uri.substring(pa+1, uri.length()));
+            }
         }
+        
     }
 
     //~ Methods ································································
@@ -288,6 +320,34 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return the name of this method
      */
     public abstract String getName();
+
+    /**
+     * @see org.apache.commons.httpclient.HttpMethod#getURI()
+     */
+    public URI getURI() throws URIException {
+        
+        if ( hostConfiguration == null ) {
+            // just use a relative URI, the host hasn't been set
+            return new URI( null, null, path, queryString, null );
+        } else {
+            
+            // we only want to include the port if it's not the default
+            int port = hostConfiguration.getPort();
+            if ( port == hostConfiguration.getProtocol().getDefaultPort() ) {
+                port = -1;
+            }
+            
+            return new URI( 
+                hostConfiguration.getProtocol().getScheme(),
+                null,
+                hostConfiguration.getHost(),
+                port,
+                path,
+                queryString
+            );
+        }
+        
+    }
 
     /**
      * Set whether or not I should automatically follow HTTP redirects (status
@@ -2401,5 +2461,21 @@ public abstract class HttpMethodBase implements HttpMethod {
             responseBodyConsumed();
         }
     };
+
+    /**
+     * Returns the hostConfiguration.
+     * @return HostConfiguration
+     */
+    public HostConfiguration getHostConfiguration() {
+        return hostConfiguration;
+    }
+
+    /**
+     * Sets the hostConfiguration.
+     * @param hostConfiguration The hostConfiguration to set
+     */
+    public void setHostConfiguration(HostConfiguration hostConfiguration) {
+        this.hostConfiguration = hostConfiguration;
+    }
 
 }
