@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ChunkEncodedPost.java,v 1.5 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ChunkEncodedPost.java,v 1.6 2004/05/12 20:43:53 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/05/12 20:43:53 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -31,6 +31,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
 import org.apache.commons.httpclient.methods.PostMethod;
 
 /**
@@ -50,16 +51,21 @@ public class ChunkEncodedPost {
 
     PostMethod httppost = new PostMethod("http://localhost:8080/httpclienttest/body");
 
-    httppost.setRequestBody(new FileInputStream(new File(args[0])));
-    httppost.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);
+    File file = new File(args[0]);
 
-    client.executeMethod(httppost);
+    httppost.setRequestEntity(new InputStreamRequestEntity(new FileInputStream(file)));
+    httppost.setContentChunked(true);
 
-    if (httppost.getStatusCode() == HttpStatus.SC_OK) {
-        System.out.println(httppost.getResponseBodyAsString());
-    } else {
-      System.out.println("Unexpected failure: " + httppost.getStatusLine().toString());
-    }
-    httppost.releaseConnection();
+    try {
+        client.executeMethod(httppost);
+
+        if (httppost.getStatusCode() == HttpStatus.SC_OK) {
+            System.out.println(httppost.getResponseBodyAsString());
+        } else {
+          System.out.println("Unexpected failure: " + httppost.getStatusLine().toString());
+        }
+    } finally {
+        httppost.releaseConnection();
+    }   
   }
 }

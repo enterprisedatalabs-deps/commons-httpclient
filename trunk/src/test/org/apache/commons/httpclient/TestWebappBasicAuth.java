@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.15 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.16 2004/05/12 20:43:54 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/05/12 20:43:54 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -38,6 +38,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 
 /**
  * This suite of tests depends upon the httpclienttest webapp,
@@ -56,7 +57,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.15 2004/02/22 18:08:50 olegk Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.16 2004/05/12 20:43:54 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -144,7 +145,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
             new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("jakarta","commons"));
         PutMethod method = new PutMethod("/" + getWebappContext() + "/auth/basic");
-        method.setRequestBody("testing one two three");
+        method.setRequestEntity(new StringRequestEntity("testing one two three"));
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

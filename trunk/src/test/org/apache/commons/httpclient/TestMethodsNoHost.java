@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.22 2004/04/28 02:23:16 mbecke Exp $
- * $Revision: 1.22 $
- * $Date: 2004/04/28 02:23:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.23 2004/05/12 20:43:54 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/05/12 20:43:54 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -41,13 +41,14 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Gl?ck
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.22 $ $Date: 2004/04/28 02:23:16 $
+ * @version $Revision: 1.23 $ $Date: 2004/05/12 20:43:54 $
  */
 public class TestMethodsNoHost extends TestNoHostBase {
 
@@ -99,7 +100,7 @@ public class TestMethodsNoHost extends TestNoHostBase {
     public void testPostSetRequestBody() throws Exception {
         PostMethod post = new PostMethod("/foo");
         String body = "this+is+the+body";
-        post.setRequestBody(body);
+        post.setRequestEntity(new StringRequestEntity(body));
         assertEquals(body, getRequestAsString(post.getRequestEntity()));
     }
 

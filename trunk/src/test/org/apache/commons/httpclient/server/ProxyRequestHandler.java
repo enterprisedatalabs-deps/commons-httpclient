@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.4 2004/02/27 19:01:34 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/02/27 19:01:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.5 2004/05/12 20:43:54 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/05/12 20:43:54 $
  *
  * ====================================================================
  *
@@ -42,6 +42,7 @@ import org.apache.commons.httpclient.HttpURL;
 import org.apache.commons.httpclient.URI;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -91,7 +92,8 @@ public class ProxyRequestHandler implements HttpRequestHandler {
 		}
 		if (method instanceof EntityEnclosingMethod) {
 			EntityEnclosingMethod emethod = (EntityEnclosingMethod) method;
-			emethod.setRequestBody(conn.getInputStream());
+			emethod.setRequestEntity(
+                new InputStreamRequestEntity(conn.getInputStream()));
 		}
 		client.executeMethod(method);
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.6 2004/04/28 02:23:16 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/04/28 02:23:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.7 2004/05/12 20:43:54 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/05/12 20:43:54 $
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import java.io.*;
  * Webapp tests specific to the PostMethod.
  *
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestWebappPostMethod.java,v 1.6 2004/04/28 02:23:16 mbecke Exp $
+ * @version $Id: TestWebappPostMethod.java,v 1.7 2004/05/12 20:43:54 olegk Exp $
  */
 public class TestWebappPostMethod extends TestWebappBase {
 
@@ -119,8 +119,8 @@ public class TestWebappPostMethod extends TestWebappBase {
         PostMethod method = new PostMethod(paramsPath);
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
-        method.setRequestBody(stringBody);
-        method.setRequestHeader("Content-Type", PostMethod.FORM_URL_ENCODED_CONTENT_TYPE);
+        method.setRequestEntity(
+            new StringRequestEntity(stringBody, PostMethod.FORM_URL_ENCODED_CONTENT_TYPE, null));
         
         verifyParams(method);
     }
@@ -132,34 +132,7 @@ public class TestWebappPostMethod extends TestWebappBase {
         PostMethod method = new PostMethod(bodyPath);
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
-        method.setRequestBody(stringBody);
-        
-        verifyBody(method);
-    }
-
-    /**
-     * Test that the body can be set as a stream to the param servlet.
-     */
-    public void testStreamBodyToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
-        InputStream streamBody = 
-            new ByteArrayInputStream("pname1=pvalue1&pname2=pvalue2".getBytes());
-
-        method.setRequestBody(streamBody);
-        method.setRequestHeader("Content-Type", PostMethod.FORM_URL_ENCODED_CONTENT_TYPE);
-        
-        verifyParams(method);
-    }
-
-    /**
-     * Test that the body can be set as a stream to the body servlet.
-     */
-    public void testStreamBodyToBodyServlet() throws Exception {
-        PostMethod method = new PostMethod(bodyPath);
-        
-        InputStream streamBody = 
-            new ByteArrayInputStream("pname1=pvalue1&pname2=pvalue2".getBytes());
-        method.setRequestBody(streamBody);
+        method.setRequestEntity(new StringRequestEntity(stringBody));
         
         verifyBody(method);
     }

@@ -67,7 +67,7 @@ public class TestWebappNoncompliant extends TestWebappBase
         HttpClient client = createHttpClient();
         NoncompliantPostMethod method = new NoncompliantPostMethod("/" + getWebappContext() + "/body");
         method.getParams().setBooleanParameter(HttpMethodParams.USE_EXPECT_CONTINUE, true);
-        method.setRequestBody("This is data to be sent in the body of an HTTP POST.");
+        method.setRequestEntity(new StringRequestEntity("This is data to be sent in the body of an HTTP POST."));
         try {
             client.executeMethod(method);
         } catch (Exception e) {

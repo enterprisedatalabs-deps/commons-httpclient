@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.34 2004/05/12 03:07:03 mbecke Exp $
- * $Revision: 1.34 $
- * $Date: 2004/05/12 03:07:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.35 2004/05/12 20:43:53 olegk Exp $
+ * $Revision: 1.35 $
+ * $Date: 2004/05/12 20:43:53 $
  *
  * ====================================================================
  *
@@ -51,7 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.34 $
+ * @version $Revision: 1.35 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -414,6 +414,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * content encoding is used (ISO-8859-1).
      *
      * @param body Request body content as a string
+     * 
+     * @deprecated use {@link #setRequestEntity(RequestEntity)}
      */
     public void setRequestBody(String body) {
         LOG.trace("enter EntityEnclosingMethod.setRequestBody(String)");
@@ -461,7 +463,6 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         }
 
         if ((this.repeatCount > 0) && !requestEntity.isRepeatable()) {
-            // TODO: Is this the right exception to throw here?
             throw new ProtocolException(
                 "Unbuffered entity enclosing request can not be repeated.");
         }

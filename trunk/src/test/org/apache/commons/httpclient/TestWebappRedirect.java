@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.22 2004/04/12 10:30:46 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2004/04/12 10:30:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.23 2004/05/12 20:43:54 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/05/12 20:43:54 $
  *
  * ====================================================================
  *
@@ -35,9 +35,13 @@ import java.io.ByteArrayInputStream;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.ByteArrayRequestEntity;
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
@@ -60,7 +64,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.22 2004/04/12 10:30:46 olegk Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.23 2004/05/12 20:43:54 olegk Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
@@ -90,12 +94,7 @@ public class TestWebappRedirect extends TestWebappBase {
         HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString("to=" + paramsUrl + "&code=" + code);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        client.executeMethod(method);
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
     }
@@ -123,12 +122,7 @@ public class TestWebappRedirect extends TestWebappBase {
         HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString("to=params");
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        client.executeMethod(method);
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
     }
@@ -141,12 +135,7 @@ public class TestWebappRedirect extends TestWebappBase {
             new NameValuePair("to", paramsUrl + "?foo=bar&bar=foo")
             }
         );
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        client.executeMethod(method);
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
@@ -161,12 +150,7 @@ public class TestWebappRedirect extends TestWebappBase {
             qs = redirectUrl + "?to=" + URIUtil.encodeWithinQuery(qs);
         }
         method.setQueryString("to=" + URIUtil.encodeWithinQuery(qs));
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        client.executeMethod(method);
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
@@ -197,8 +181,7 @@ public class TestWebappRedirect extends TestWebappBase {
                     client.getHostConfiguration().getHostURL() + "/" 
                     + getWebappContext() + "/params?foo=bar&bar=foo"));
         byte[] body = EncodingUtil.getBytes(bodyStr, "ISO-8859-1");
-        method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength((long)body.length);  //unbuffered request
+        method.setRequestEntity(new ByteArrayRequestEntity(body));
         
         try {
             client.executeMethod(method);
@@ -211,8 +194,7 @@ public class TestWebappRedirect extends TestWebappBase {
 
         method = new PostMethod(redirectUrl);
         method.setQueryString("to=" + URIUtil.encodeWithinQuery(paramsUrl + "?foo=bar&bar=foo"));
-        method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO); //buffered request
+        method.setRequestEntity(new InputStreamRequestEntity(new ByteArrayInputStream(body)));
         
         try {
             client.executeMethod(method);
@@ -228,13 +210,8 @@ public class TestWebappRedirect extends TestWebappBase {
         HttpClient client = createHttpClient();
         PutMethod method = new PutMethod(redirectUrl);
         method.setQueryString("to=" + URIUtil.encodeWithinQuery(bodyUrl + "?foo=bar&bar=foo"));
-        method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new StringRequestEntity("This is data to be sent in the body of an HTTP PUT."));
+        client.executeMethod(method);
         assertEquals(HttpStatus.SC_MOVED_TEMPORARILY,method.getStatusCode());
     }
 }

@@ -42,6 +42,7 @@ import java.util.StringTokenizer;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.util.URIUtil;
 
 /**
@@ -184,32 +185,34 @@ public class TestMethodCharEncoding extends TestCase {
     }
     
     public void testLatinAccentInRequestBody() throws IOException {
-
         PostMethod httppost = new PostMethod("/");
-        httppost.setRequestBody(constructString(SWISS_GERMAN_STUFF_UNICODE));
+        String s = constructString(SWISS_GERMAN_STUFF_UNICODE);
         // Test default encoding ISO-8859-1
+        httppost.setRequestEntity(
+            new StringRequestEntity(s, "text/plain", CHARSET_DEFAULT));
         verifyEncoding(httppost.getRequestEntity(), SWISS_GERMAN_STUFF_ISO8859_1);
         // Test UTF-8 encoding
-        httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_UTF8);
+        httppost.setRequestEntity(
+            new StringRequestEntity(s, "text/plain", CHARSET_UTF8));
         verifyEncoding(httppost.getRequestEntity(), SWISS_GERMAN_STUFF_UTF8);
 
     }
     
     public void testRussianInRequestBody() throws IOException {
-
         PostMethod httppost = new PostMethod("/");
-        httppost.setRequestBody(constructString(RUSSIAN_STUFF_UNICODE));
-
+        String s = constructString(RUSSIAN_STUFF_UNICODE);
         // Test UTF-8 encoding
-        httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_UTF8);
+        httppost.setRequestEntity(
+            new StringRequestEntity(s, "text/plain", CHARSET_UTF8));
         verifyEncoding(httppost.getRequestEntity(), RUSSIAN_STUFF_UTF8);
         // Test KOI8-R
-        httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_KOI8_R);
+        httppost.setRequestEntity(
+            new StringRequestEntity(s, "text/plain", CHARSET_KOI8_R));
         verifyEncoding(httppost.getRequestEntity(), RUSSIAN_STUFF_KOI8R);
         // Test WIN1251
-        httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_WIN1251);
+        httppost.setRequestEntity(
+            new StringRequestEntity(s, "text/plain", CHARSET_WIN1251));
         verifyEncoding(httppost.getRequestEntity(), RUSSIAN_STUFF_WIN1251);
-
     }
 
     public void testQueryParams() throws Exception {

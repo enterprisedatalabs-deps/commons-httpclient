@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.21 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.22 2004/05/12 20:43:54 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/05/12 20:43:54 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -30,9 +30,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
 import org.apache.commons.httpclient.util.EncodingUtil;
@@ -55,7 +52,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.21 2004/02/22 18:08:50 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.22 2004/05/12 20:43:54 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -277,7 +274,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = createHttpClient();
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
-        method.setRequestBody("quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.");
+        method.setRequestEntity(new StringRequestEntity("quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times."));
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -296,14 +293,8 @@ public class TestWebappMethods extends TestWebappBase {
         String bodyStr = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
 		byte[] body = EncodingUtil.getBytes(bodyStr, "ISO-8859-1");
 
-        method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength((long)body.length);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new ByteArrayRequestEntity(body));
+        client.executeMethod(method);
         assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
@@ -314,14 +305,8 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
-        method.setRequestBody(body);
-        method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new StringRequestEntity(body));
+        client.executeMethod(method);
         assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
@@ -332,14 +317,9 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
-        method.setRequestBody(body);
-        method.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new StringRequestEntity(body));
+        method.setContentChunked(true);
+        client.executeMethod(method);
         assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
         assertEquals(200,method.getStatusLine().getStatusCode());
     }
@@ -348,13 +328,8 @@ public class TestWebappMethods extends TestWebappBase {
     public void testPutBody() throws Exception {
         HttpClient client = createHttpClient();
         PutMethod method = new PutMethod("/" + getWebappContext() + "/body");
-        method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new StringRequestEntity("This is data to be sent in the body of an HTTP PUT."));
+        client.executeMethod(method);
         assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
@@ -367,14 +342,8 @@ public class TestWebappMethods extends TestWebappBase {
         String bodyStr = "Like, hello, and stuff";
         byte [] body = EncodingUtil.getBytes(bodyStr, "ISO-8859-1");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength((long)body.length);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new ByteArrayRequestEntity(body));
+        client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         String response = method.getResponseBodyAsString();
 
@@ -382,14 +351,8 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength((long)body.length);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method.setRequestEntity(new ByteArrayRequestEntity(body));
+        client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
     }
@@ -408,7 +371,6 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestBody((String)null);
         client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
@@ -418,7 +380,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestBody((InputStream)null);
+        method.setRequestEntity(new StringRequestEntity(""));
         client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
@@ -428,7 +390,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestBody("");
+        method.setContentChunked(true);
         client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
@@ -438,40 +400,8 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
-        client.executeMethod(method);
-        assertEquals(200,method.getStatusLine().getStatusCode());
-        response = method.getResponseBodyAsString();
-        assertTrue(response.indexOf("No body submitted") >= 0);
-
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
-        method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
-        method.setRequestBody((String)null);
-        client.executeMethod(method);
-        assertEquals(200,method.getStatusLine().getStatusCode());
-        response = method.getResponseBodyAsString();
-        assertTrue(response.indexOf("No body submitted") >= 0);
-
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
-        method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
-        method.setRequestBody((InputStream)null);
-        client.executeMethod(method);
-        assertEquals(200,method.getStatusLine().getStatusCode());
-        response = method.getResponseBodyAsString();
-        assertTrue(response.indexOf("No body submitted") >= 0);
-
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
-        method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
-        method.setRequestBody("");
+        method.setRequestEntity(new StringRequestEntity(""));
+        method.setContentChunked(true);
         client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
