@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URLUtil.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URLUtil.java,v 1.1.1.1.2.1 2001/08/14 18:02:13 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.1 $
+ * $Date: 2001/08/14 18:02:13 $
  *
  * ====================================================================
  *
@@ -82,40 +82,40 @@ import java.util.BitSet;
  * @author Craig R. McClanahan
  * @author Tim Tye
  * @author Remy Maucherat
- * @version $Revision: 1.1 $ $Date: 2001/04/25 18:42:52 $
+ * @version $Revision: 1.1.1.1.2.1 $ $Date: 2001/08/14 18:02:13 $
  */
 
 public final class URLUtil {
 
 
     // -------------------------------------------------------------- Variables
-    
-    
+
+
     /**
      * The DateFormat to use for generating readable dates in cookies.
      */
     private static SimpleDateFormat format =
         new SimpleDateFormat(" EEEE, dd-MMM-yy kk:mm:ss zz");
-    
-    
+
+
     /**
      * Array containing the safe characters set.
      */
     protected static BitSet safeCharacters;
-    
-    
-    protected static final char[] hexadecimal = 
-    {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 
+
+
+    protected static final char[] hexadecimal =
+    {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
      'A', 'B', 'C', 'D', 'E', 'F'};
-    
-    
+
+
     // ----------------------------------------------------- Static Initializer
-    
-    
+
+
     static {
-        
+
         format.setTimeZone(TimeZone.getTimeZone("GMT"));
-        
+
         safeCharacters = new BitSet(256);
         int i;
         for (i = 'a'; i <= 'z'; i++) {
@@ -132,13 +132,13 @@ public final class URLUtil {
         safeCharacters.set('.');
         safeCharacters.set('*');
         safeCharacters.set('/');
-        
+
     }
-    
-    
+
+
     // --------------------------------------------------------- Public Methods
-    
-    
+
+
     /**
      * Decode and return the specified URL-encoded String.
      * When the byte array is converted to a string, the system default
@@ -151,9 +151,9 @@ public final class URLUtil {
      * by a valid 2-digit hexadecimal number
      */
     public static String URLDecode(String str) {
-        
+
         return URLDecode(str, null);
-        
+
     }
 
 
@@ -166,16 +166,16 @@ public final class URLUtil {
      * by a valid 2-digit hexadecimal number
      */
     public static String URLDecode(String str, String enc) {
-        
+
         if (str == null)
             return (null);
-        
+
         int len = str.length();
         byte[] bytes = new byte[len];
         str.getBytes(0, len, bytes, 0);
-        
+
         return URLDecode(bytes, enc);
-        
+
     }
 
 
@@ -200,10 +200,10 @@ public final class URLUtil {
      * by a valid 2-digit hexadecimal number
      */
     public static String URLDecode(byte[] bytes, String enc) {
-        
+
         if (bytes == null)
             return (null);
-        
+
         int len = bytes.length;
         int ix = 0;
         int ox = 0;
@@ -225,7 +225,7 @@ public final class URLUtil {
             }
         }
         return new String(bytes, 0, ox);
-        
+
     }
 
 
@@ -244,7 +244,7 @@ public final class URLUtil {
 
     /**
      * URL rewriter.
-     * 
+     *
      * @param path Path which has to be rewiten
      */
     public static String URLEncode(String path, String enc) {
@@ -299,8 +299,8 @@ public final class URLUtil {
         return rewrittenPath.toString();
 
     }
-    
-    
+
+
 }
 
 

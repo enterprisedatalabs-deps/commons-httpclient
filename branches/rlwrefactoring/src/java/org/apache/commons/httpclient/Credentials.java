@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.1 2001/04/25 18:42:50 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.1.1.1.2.1 2001/08/14 18:02:13 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.1 $
+ * $Date: 2001/08/14 18:02:13 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +15,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +23,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,95 +59,85 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
+ */
 
 package org.apache.commons.httpclient;
 
 /**
- * Credentials class.
- * 
+ * Authentication credentials, such as a
+ * name-and-password combination.
+ *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  */
 public class Credentials {
-    
-    
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
     /**
      * Default constructor.
      */
     public Credentials() {
     }
-    
-    
+
     /**
      * Constructor.
      */
     public Credentials(String userName, String password) {
-        
         this.userName = userName;
         this.password = password;
-        
     }
-    
-    
+
     // ----------------------------------------------------- Instance Variables
-    
-    
+
     /**
-     * UserName.
+     * User name.
      */
     protected String userName;
-    
-    
+
+
     /**
      * Password.
      */
     protected String password;
-    
-    
+
+
     // ------------------------------------------------------------- Properties
-    
-    
+
+
     /**
-     * UserName property setter.
-     * 
-     * @param userName 
+     * User name property setter.
+     *
+     * @param userName
      */
     public void setUserName(String userName) {
         this.userName = userName;
     }
-    
-    
+
     /**
-     * UserName property getter.
-     * 
+     * User name property getter.
+     *
      * @return String userName
      */
     public String getUserName() {
         return userName;
     }
-    
-    
+
     /**
      * Password property setter.
-     * 
-     * @param password 
+     *
+     * @param password
      */
     public void setPassword(String password) {
         this.password = password;
     }
-    
-    
+
     /**
      * Password property getter.
-     * 
+     *
      * @return String password
      */
     public String getPassword() {
         return password;
     }
-    
-    
+
 }
