@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.152 2003/06/13 21:32:17 olegk Exp $
- * $Revision: 1.152 $
- * $Date: 2003/06/13 21:32:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.153 2003/06/20 13:30:02 adrian Exp $
+ * $Revision: 1.153 $
+ * $Date: 2003/06/20 13:30:02 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.152 $ $Date: 2003/06/13 21:32:17 $
+ * @version $Revision: 1.153 $ $Date: 2003/06/20 13:30:02 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -879,6 +879,14 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return boolean true if we should close the connection.
      */
     protected boolean shouldCloseConnection(HttpConnection conn) {
+
+        // if we are not chunked and there is no content length the connection
+        // cannot be reused
+        if (responseHeaders.getFirstHeader("Transfer-Encoding") == null 
+            && getResponseContentLength() < 0) {
+            LOG.debug("Should close connection as content-length is missing.");
+            return true;
+        }
 
         Header connectionHeader = null;
         // In case being connected via a proxy server
