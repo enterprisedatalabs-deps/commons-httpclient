@@ -1,4 +1,4 @@
-$Id: USING_HTTPS.txt,v 1.2 2001/10/04 17:49:15 rwaldhoff Exp $
+$Id: USING_HTTPS.txt,v 1.3 2002/06/21 03:02:56 sullis Exp $
 ================================================================
 Using HTTPS with HTTP Client
 ================================================================
@@ -12,6 +12,9 @@ information of the Secure Socket Extension.
 Note that JSSE is only needed at runtime if you want
 to use the HTTPS protocol.  You will however need
 the JSSE classes to build httpclient from source.
+
+If you are using Sun JDK 1.4, the Java Secure Socket Extension
+classes are included with the JDK.
 
 CONFIGURATION
 
