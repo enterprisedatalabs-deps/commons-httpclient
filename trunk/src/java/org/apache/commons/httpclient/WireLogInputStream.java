@@ -7,10 +7,11 @@ import org.apache.commons.logging.*;
  * Logs all data read to the wire log.
  *
  * @author Ortwin Glück
+ * 
  * @since 2.0
  */
 
-public class WireLogInputStream extends FilterInputStream {
+class WireLogInputStream extends FilterInputStream {
     /** Log for any wire messages. */
     private static final Log wireLog = LogFactory.getLog("httpclient.wire");
 
