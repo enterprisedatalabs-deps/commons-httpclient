@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.8 2001/10/06 00:35:48 rwaldhoff Exp $
+        $Id: build.xml,v 1.9 2001/10/06 01:07:15 rwaldhoff Exp $
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -27,7 +27,7 @@
   <property name="component.title"         value="HTTP Client Library"/>
 
   <!-- The current version number of this component -->
-  <property name="component.version"       value="1.0-dev"/>
+  <property name="component.version"       value="2.0-alpha1-dev"/>
 
 <!-- ========== Properties: Source Directories ============================ -->
 
