@@ -333,6 +333,7 @@ public class NTLMScheme implements AuthScheme {
                     + credentials.getClass().getName());
         }
         NTLM ntlm = new NTLM();
+        ntlm.setCredentialCharset(method.getParams().getCredentialCharset());
         String response = null;
         if (this.state == INITIATED || this.state == FAILED) {
             response = ntlm.getType1Message(
