@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/BasicAuthServlet.java,v 1.2 2001/10/04 17:49:14 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/BasicAuthServlet.java,v 1.3 2002/12/18 19:58:55 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/12/18 19:58:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,7 +69,7 @@ import java.util.*;
 
 public class BasicAuthServlet extends MultiMethodServlet {
     // rather then make this servlet depend upon a base64 impl,
-    // we'll just hard code some base65 encodings
+    // we'll just hard code some base64 encodings
     private static final HashMap creds = new HashMap();
     static {
         creds.put("dW5hbWU6cGFzc3dk","uname:passwd");
@@ -80,44 +80,67 @@ public class BasicAuthServlet extends MultiMethodServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         String auth = request.getHeader("authorization");
         if(null == auth) {
-            response.setStatus(response.SC_UNAUTHORIZED);
-            response.addHeader("www-authenticate","Basic realm=\"BasicAuthServlet\"");
-            PrintWriter out = response.getWriter();
-            response.setContentType("text/html");
-            out.println("<html>");
-            out.println("<head><title>BasicAuth Servlet: " + request.getMethod() + "</title></head>");
-            out.println("<body>");
-            out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
-            out.println("<p>Not authorized.</p>");
-            out.println("</body>");
-            out.println("</html>");
+            sendUnauthenticated(request, response);
         } else {
             String role = (String)(creds.get(auth.substring("basic ".length(),auth.length())));
             if(null == role) {
-                response.setStatus(response.SC_UNAUTHORIZED);
-                response.addHeader("www-authenticate","Basic realm=\"BasicAuthServlet\"");
-                PrintWriter out = response.getWriter();
-                response.setContentType("text/html");
-                out.println("<html>");
-                out.println("<head><title>BasicAuth Servlet: " + request.getMethod() + "</title></head>");
-                out.println("<body>");
-                out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
-                out.println("<p>Not authorized. \"" + auth + "\" not recognized.</p>");
-                out.println("</body>");
-                out.println("</html>");
+                sendUnauthorized(request, response, auth);
             } else {
-                response.setContentType("text/html");
-                PrintWriter out = response.getWriter();
-                out.println("<html>");
-                out.println("<head><title>BasicAuth Servlet: " + request.getMethod() + "</title></head>");
-                out.println("<body>");
-                out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
-                out.println("<p>You have authenticated as \"" + role + "\"</p>");
-                out.println("</body>");
-                out.println("</html>");
+                sendAuthorized(request, response, role);
             }
         }
+    }
 
+    protected void doHead(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String auth = request.getHeader("authorization");
+        if(null == auth) {
+            sendUnauthenticated(request, response);
+        } else {
+            String role = (String)(creds.get(auth.substring("basic ".length(),auth.length())));
+            if(null == role) {
+                sendUnauthorized(request, response, auth);
+            }
+        }
+    }
+
+    private void sendUnauthenticated(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        response.setStatus(response.SC_UNAUTHORIZED);
+        response.addHeader("www-authenticate","Basic realm=\"BasicAuthServlet\"");
+        PrintWriter out = response.getWriter();
+        response.setContentType("text/html");
+        out.println("<html>");
+        out.println("<head><title>BasicAuth Servlet: " + request.getMethod() + "</title></head>");
+        out.println("<body>");
+        out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
+        out.println("<p>Not authorized.</p>");
+        out.println("</body>");
+        out.println("</html>");
+    }
+
+    private void sendUnauthorized(HttpServletRequest request, HttpServletResponse response, String auth) throws IOException {
+        response.setStatus(response.SC_UNAUTHORIZED);
+        response.addHeader("www-authenticate","Basic realm=\"BasicAuthServlet\"");
+        PrintWriter out = response.getWriter();
+        response.setContentType("text/html");
+        out.println("<html>");
+        out.println("<head><title>BasicAuth Servlet: " + request.getMethod() + "</title></head>");
+        out.println("<body>");
+        out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
+        out.println("<p>Not authorized. \"" + auth + "\" not recognized.</p>");
+        out.println("</body>");
+        out.println("</html>");
+    }
+
+    private void sendAuthorized(HttpServletRequest request, HttpServletResponse response, String role) throws IOException {
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+        out.println("<html>");
+        out.println("<head><title>BasicAuth Servlet: " + request.getMethod() + "</title></head>");
+        out.println("<body>");
+        out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
+        out.println("<p>You have authenticated as \"" + role + "\"</p>");
+        out.println("</body>");
+        out.println("</html>");
     }
 }
 
