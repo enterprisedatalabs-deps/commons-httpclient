@@ -8,10 +8,6 @@ Changes since Beta 1:
            are used in the redirect location.
            Contributed by Ilya Kharmatsky <ilyak at mainsoft.com>
 
- * 33021 - Fixed the bug causing the circular redirect if different query parameters
-           are used in the redirect location.
-           Contributed by Ilya Kharmatsky <ilyak at mainsoft.com>
-
  * 32955 - Fixed the bug effectively disabling the stale connection check
            Contributed by Oliver Koell <oko at newbase.de>
 
