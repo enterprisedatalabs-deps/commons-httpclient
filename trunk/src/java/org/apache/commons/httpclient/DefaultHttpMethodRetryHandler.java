@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultHttpMethodRetryHandler.java,v 1.2 2004/09/18 11:34:12 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/09/18 11:34:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultHttpMethodRetryHandler.java,v 1.3 2004/12/20 11:47:46 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/12/20 11:47:46 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
         if (exception == null) {
             throw new IllegalArgumentException("Exception parameter may not be null");
         }
-        if (executionCount >= this.retryCount) {
+        if (executionCount > this.retryCount) {
             // Do not retry if over max retry count
             return false;
         }
