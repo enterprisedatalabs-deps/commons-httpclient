@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.8 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.9 2002/09/07 16:45:48 sullis Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/09/07 16:45:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,8 +66,12 @@ import java.io.Serializable;
 
 /**
  * <p>A simple class encapsulating a name/value pair.</p>
+ * 
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
- * @version $Revision: 1.8 $ $Date: 2002/07/28 18:08:57 $
+ * @author Sean C. Sullivan
+ * 
+ * @version $Revision: 1.9 $ $Date: 2002/09/07 16:45:48 $
+ * 
  */
 public class NameValuePair implements Serializable {
 
@@ -75,6 +79,7 @@ public class NameValuePair implements Serializable {
 
     /**
      * Default constructor.
+     * 
      */
     public NameValuePair() {
         this(null,null);
@@ -108,6 +113,9 @@ public class NameValuePair implements Serializable {
      * Name property setter.
      *
      * @param name
+     * 
+     * @see #getName()
+     * 
      */
     public void setName(String name) {
         this.name = name;
@@ -118,6 +126,9 @@ public class NameValuePair implements Serializable {
      * Name property getter.
      *
      * @return String name
+     * 
+     * @see #setName(String)
+     * 
      */
     public String getName() {
         return name;
@@ -128,6 +139,9 @@ public class NameValuePair implements Serializable {
      * Value property setter.
      *
      * @param value
+     * 
+     * @see #getValue()
+     * 
      */
     public void setValue(String value) {
         this.value = value;
@@ -138,6 +152,9 @@ public class NameValuePair implements Serializable {
      * Value property getter.
      *
      * @return String value
+     * 
+     * @see #setValue(String)
+     * 
      */
     public String getValue() {
         return value;
