@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.200 2004/02/26 20:25:55 olegk Exp $
- * $Revision: 1.200 $
- * $Date: 2004/02/26 20:25:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.201 2004/03/09 14:01:02 olegk Exp $
+ * $Revision: 1.201 $
+ * $Date: 2004/03/09 14:01:02 $
  *
  * ====================================================================
  *
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.200 $ $Date: 2004/02/26 20:25:55 $
+ * @version $Revision: 1.201 $ $Date: 2004/03/09 14:01:02 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -612,7 +612,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *          If <tt>Content-Length</tt> header is not present, the method 
      *          returns  <tt>-1</tt>.
      */
-    protected long getResponseContentLength() {
+    public long getResponseContentLength() {
         Header[] headers = getResponseHeaderGroup().getHeaders("Content-Length");
         if (headers.length == 0) {
             return -1;
