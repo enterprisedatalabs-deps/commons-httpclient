@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.4 2003/04/22 17:00:25 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/04/22 17:00:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.4.2.1 2003/12/10 20:44:38 olegk Exp $
+ * $Revision: 1.4.2.1 $
+ * $Date: 2003/12/10 20:44:38 $
  *
  * ====================================================================
  *
@@ -83,7 +83,7 @@ import org.apache.commons.httpclient.Credentials;
  * </p>
  * <p>
  * Authentication schemes may ignore method name and URI parameters
- * if they are relevant for the given authentication mechanism
+ * if they are not relevant for the given authentication mechanism
  * </p>
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.18 2003/11/03 23:21:08 olegk Exp $
- * $Revision: 1.159.2.18 $
- * $Date: 2003/11/03 23:21:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.19 2003/12/10 20:44:37 olegk Exp $
+ * $Revision: 1.159.2.19 $
+ * $Date: 2003/12/10 20:44:37 $
  *
  * ====================================================================
  *
@@ -75,6 +75,7 @@ import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
+import org.apache.commons.httpclient.auth.NTLMScheme;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
@@ -137,7 +138,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.18 $ $Date: 2003/11/03 23:21:08 $
+ * @version $Revision: 1.159.2.19 $ $Date: 2003/12/10 20:44:37 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -178,11 +179,17 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Response trailer headers, if any. */
     private HeaderGroup responseTrailerHeaders = new HeaderGroup();
 
+    /** Authentication scheme used to authenticate againt the target server */
+    private AuthScheme authScheme = null;
+
     /** Realms this method tried to authenticate to */
     private Set realms = null;
 
     /** Actual authentication realm */
     private String realm = null;
+
+    /** Authentication scheme used to authenticate againt the proxy server */
+    private AuthScheme proxyAuthScheme = null;
 
     /** Proxy Realms this method tried to authenticate to */
     private Set proxyRealms = null;
@@ -1191,6 +1198,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         //invalidate the list of authentication attempts
         this.realms.clear();
         //remove exisitng authentication headers
+        if (this.proxyAuthScheme instanceof NTLMScheme) {
+            removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
+        }
         removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP); 
         //update the current location with the redirect location.
         //avoiding use of URL.getPath() and URL.getQuery() to keep
@@ -1300,7 +1310,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         path = null;
         followRedirects = false;
         doAuthentication = true;
+        authScheme = null;
         realm = null;
+        proxyAuthScheme = null;
         proxyRealm = null;
         queryString = null;
         getRequestHeaderGroup().clear();
@@ -1413,8 +1425,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                                                HttpAuthenticator.WWW_AUTH);
             if (challenges.length > 0) {
                 try {
-                    AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-                    HttpAuthenticator.authenticate(authscheme, this, conn, state);
+                    this.authScheme = HttpAuthenticator.selectAuthScheme(challenges);
+                    HttpAuthenticator.authenticate(this.authScheme, this, conn, state);
                 } catch (HttpException e) {
                     // log and move on
                     if (LOG.isErrorEnabled()) {
@@ -1581,8 +1593,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                                                HttpAuthenticator.PROXY_AUTH);
             if (challenges.length > 0) {
                 try {
-                    AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-                    HttpAuthenticator.authenticateProxy(authscheme, this, conn, state);
+                    this.proxyAuthScheme = HttpAuthenticator.selectAuthScheme(challenges);
+                    HttpAuthenticator.authenticateProxy(this.proxyAuthScheme, this, conn, state);
                 } catch (HttpException e) {
                     // log and move on
                     if (LOG.isErrorEnabled()) {
@@ -2475,6 +2487,12 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.processAuthenticationResponse("
             + "HttpState, HttpConnection)");
 
+        if (this.proxyAuthScheme instanceof NTLMScheme) {
+            removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
+        }
+        if (this.authScheme instanceof NTLMScheme) {
+            removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+        }
         int statusCode = statusLine.getStatusCode();
         // handle authentication required
         Header[] challenges = null;
@@ -2535,20 +2553,22 @@ public abstract class HttpMethodBase implements HttpMethod {
                 realmsUsed.add(realm);
             }
 
-            removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
-            removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
             try {
                 //remove preemptive header and reauthenticate
                 switch (statusCode) {
                     case HttpStatus.SC_UNAUTHORIZED:
+                        removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticate(
                             authscheme, this, conn, state);
                         this.realm = authscheme.getRealm();
+                        this.authScheme = authscheme;
                         break;
                     case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
+                        removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticateProxy(
                             authscheme, this, conn, state);
                         this.proxyRealm = authscheme.getRealm();
+                        this.proxyAuthScheme = authscheme;
                         break;
                 }
             } catch (AuthenticationException e) {
