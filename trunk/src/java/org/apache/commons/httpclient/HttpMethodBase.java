@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.59 2002/09/07 01:07:47 jsdever Exp $
- * $Revision: 1.59 $
- * $Date: 2002/09/07 01:07:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.60 2002/09/12 11:36:45 jsdever Exp $
+ * $Revision: 1.60 $
+ * $Date: 2002/09/12 11:36:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.59 $ $Date: 2002/09/07 01:07:47 $
+ * @version $Revision: 1.60 $ $Date: 2002/09/12 11:36:45 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1028,7 +1028,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void addContentLengthRequestHeader(HttpState state, 
                                                  HttpConnection conn)
     throws IOException, HttpException {
-        log.trace("enter HttpMethodBase.addProxyAuthorizationRequestHeader("
+        log.trace("enter HttpMethodBase.addContentLengthRequestHeader("
                   + "HttpState, HttpConnection)");
 
         // add content length or chunking

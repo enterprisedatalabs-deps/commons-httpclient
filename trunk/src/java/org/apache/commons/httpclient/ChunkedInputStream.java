@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.2 2002/09/02 22:04:13 sullis Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/02 22:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.3 2002/09/12 11:36:45 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/09/12 11:36:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -193,7 +193,9 @@ public class ChunkedInputStream extends InputStream {
         //parse data
         String dataString = new String(baos.toByteArray(), HTTP_ENC);
         int separator = dataString.indexOf(';');
-        if (separator > 0) dataString = dataString.substring(0, separator).trim();
+        dataString = (separator > 0) 
+            ? dataString.substring(0, separator).trim() 
+            : dataString.trim();
 
         int result;
         try {
