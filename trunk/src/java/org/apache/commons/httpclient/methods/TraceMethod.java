@@ -106,7 +106,7 @@ public class TraceMethod extends HttpMethodBase {
      */
     public TraceMethod(String path) {
         super(path);
-        setFollowRedirects(true);
+        setFollowRedirects(false);
     }
 
     //~ Methods ································································
@@ -132,7 +132,7 @@ public class TraceMethod extends HttpMethodBase {
      */
     public void recycle() {
         super.recycle();
-        setFollowRedirects(true);
+        setFollowRedirects(false);
     }
 
 }
