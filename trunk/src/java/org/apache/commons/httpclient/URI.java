@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.8 2002/10/26 15:34:32 jericho Exp $
- * $Revision: 1.8 $
- * $Date: 2002/10/26 15:34:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.9 2002/10/26 15:50:37 jericho Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/10/26 15:50:37 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.8 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.9 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -614,7 +614,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     protected static final BitSet digit = new BitSet(256);
     // Static initializer for digit
     static {
-        for(int i='0';i<='9';i++) {
+        for(int i = '0'; i <= '9'; i++) {
             digit.set(i);
         }
     }
@@ -629,10 +629,10 @@ public class URI implements Cloneable, Comparable, Serializable {
     protected static final BitSet alpha = new BitSet(256);
     // Static initializer for alpha
     static {
-        for (int i = 'a'; i <= 'z';i++) {
+        for (int i = 'a'; i <= 'z'; i++) {
             alpha.set(i);
         }
-        for (int i = 'A'; i <= 'Z';i++) {
+        for (int i = 'A'; i <= 'Z'; i++) {
             alpha.set(i);
         }
     }
@@ -663,10 +663,10 @@ public class URI implements Cloneable, Comparable, Serializable {
     // Static initializer for hex
     static {
         hex.or(digit);
-        for(int i='a';i<='f';i++) {
+        for(int i = 'a'; i <= 'f'; i++) {
             hex.set(i);
         }
-        for(int i='A';i<='F';i++) {
+        for(int i = 'A'; i <= 'F'; i++) {
             hex.set(i);
         }
     }
@@ -783,7 +783,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * BitSet for pchar.
      * <p><blockquote><pre>
      * pchar         = unreserved | escaped |
-     *                 ":" | "@" | "&" | "=" | "+" | "$" | ","
+     *                 ":" | "@" | "&amp;" | "=" | "+" | "$" | ","
      * </pre></blockquote><p>
      */
     protected static final BitSet pchar = new BitSet(256);
@@ -1118,7 +1118,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * BitSet for rel_segment.
      * <p><blockquote><pre>
      * rel_segment   = 1*( unreserved | escaped |
-     *                     ";" | "@" | "&" | "=" | "+" | "$" | "," )
+     *                     ";" | "@" | "&amp;" | "=" | "+" | "$" | "," )
      * </pre></blockquote><p>
      */
     protected static final BitSet rel_segment = new BitSet(256);
@@ -1355,7 +1355,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are for within the IPv6reference component.
+     * Those characters that are allowed for the IPv6reference component.
      * The characters '[', ']' in IPv6reference should be excluded.
      */
     public static final BitSet allowed_IPv6reference = new BitSet(256);
