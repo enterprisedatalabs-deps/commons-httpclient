@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.10 2002/09/03 01:36:26 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2002/09/03 01:36:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.11 2002/09/29 21:59:47 sullis Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/09/29 21:59:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,6 +68,7 @@ import org.apache.commons.logging.LogFactory;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.LinkedList;
 
 /**
@@ -83,8 +84,8 @@ public class HttpConnectionManager
     private static final Log log = LogFactory.getLog(HttpConnectionManager.class);
 
     // ----------------------------------------------------- Instance Variables
-    private HashMap mapHosts = new HashMap();
-    private HashMap mapNumConnections = new HashMap();
+    private Map mapHosts = new HashMap();
+    private Map mapNumConnections = new HashMap();
     private int maxConnections = 2;   // Per RFC 2616 sec 8.1.4
     private String proxyHost = null;
     private int proxyPort = -1;
