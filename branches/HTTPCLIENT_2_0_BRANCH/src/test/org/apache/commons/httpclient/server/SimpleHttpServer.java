@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.1.2.3 2003/11/24 20:41:11 oglueck Exp $
- * $Revision: 1.1.2.3 $
- * $Date: 2003/11/24 20:41:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.1.2.4 2003/11/24 23:14:33 oglueck Exp $
+ * $Revision: 1.1.2.4 $
+ * $Date: 2003/11/24 23:14:33 $
  *
  * ====================================================================
  *
@@ -119,12 +119,20 @@ public class SimpleHttpServer implements Runnable {
     }
 
     /**
-     * Returns the TCP port on which this HTTP server instance is bound to.
+     * Returns the TCP port that this HTTP server instance is bound to.
      *
      * @return  TCP port, or -1 if not running
      */
     public int getLocalPort() {
         return server.getLocalPort();
+    }
+    
+    /**
+     * Returns the IP address that this HTTP server instance is bound to.
+     * @return String representation of the IP address or <code>null</code> if not running
+     */
+    public String getLocalAddress() {
+    	return server.getInetAddress().getHostAddress();
     }
 
     /**
@@ -202,8 +210,6 @@ public class SimpleHttpServer implements Runnable {
             conn.connectionClose();
             ErrorResponse.getInstance().getResponse(HttpStatus.SC_SERVICE_UNAVAILABLE).processRequest(conn);
         }
-
-        conn.getWriter().flush();
     }
 
     public void run() {
