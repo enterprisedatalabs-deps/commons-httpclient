@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.8 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.9 2003/07/22 18:10:25 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/07/22 18:10:25 $
  *
  * ====================================================================
  *
@@ -63,7 +63,6 @@
 
 package org.apache.commons.httpclient.auth;
 
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.NTCredentials;
 import org.apache.commons.logging.Log;
@@ -189,14 +188,9 @@ public class NTLMScheme extends AuthSchemeBase {
         }
         
         NTLM ntlm = new NTLM();
-        String s = null;
-        try {
-            s = ntlm.getResponseFor(challenge,
-              credentials.getUserName(), credentials.getPassword(),
-              credentials.getHost(), credentials.getDomain());
-        } catch (HttpException e) {
-            throw new AuthenticationException(e.getMessage(), e);
-        }
+        String s = ntlm.getResponseFor(challenge,
+        credentials.getUserName(), credentials.getPassword(),
+        credentials.getHost(), credentials.getDomain());
         return "NTLM " + s;
     }
     
@@ -207,6 +201,8 @@ public class NTLMScheme extends AuthSchemeBase {
      * @param credentials The set of credentials to be used for athentication
      * @param method Method name is ignored by the NTLM authentication scheme
      * @param uri URI is ignored by the NTLM authentication scheme
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for this authentication scheme
      * @throws AuthenticationException if authorization string cannot 
      *   be generated due to an authentication failure
      * 
@@ -220,7 +216,7 @@ public class NTLMScheme extends AuthSchemeBase {
         try {
             ntcredentials = (NTCredentials) credentials;
         } catch (ClassCastException e) {
-            throw new AuthenticationException(
+            throw new InvalidCredentialsException(
              "Credentials cannot be used for NTLM authentication: " 
               + credentials.toString());
         }

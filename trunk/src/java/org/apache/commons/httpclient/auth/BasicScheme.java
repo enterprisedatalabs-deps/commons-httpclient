@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.4 2003/05/26 22:07:22 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2003/05/26 22:07:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.5 2003/07/22 18:10:24 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/07/22 18:10:24 $
  *
  * ====================================================================
  *
@@ -119,6 +119,8 @@ public class BasicScheme extends RFC2617Scheme {
      * @param credentials The set of credentials to be used for athentication
      * @param method Method name is ignored by the basic authentication scheme
      * @param uri URI is ignored by the basic authentication scheme
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for this authentication scheme
      * @throws AuthenticationException if authorization string cannot 
      *   be generated due to an authentication failure
      * 
@@ -133,7 +135,7 @@ public class BasicScheme extends RFC2617Scheme {
         try {
             usernamepassword = (UsernamePasswordCredentials) credentials;
         } catch (ClassCastException e) {
-            throw new AuthenticationException(
+            throw new InvalidCredentialsException(
              "Credentials cannot be used for basic authentication: " 
               + credentials.toString());
         }

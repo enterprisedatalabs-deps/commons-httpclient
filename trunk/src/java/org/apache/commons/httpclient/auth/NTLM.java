@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.2 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.3 2003/07/22 18:10:25 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/07/22 18:10:25 $
  *
  * ====================================================================
  *
@@ -75,7 +75,6 @@ import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.commons.httpclient.HttpConstants;
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.util.Base64;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -93,7 +92,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.2 $ $Date: 2003/07/15 02:19:58 $
+ * @version $Revision: 1.3 $ $Date: 2003/07/22 18:10:25 $
  * @since 2.0alpha2
  */
 final class NTLM {
@@ -148,7 +147,7 @@ final class NTLM {
      */
     public final String getResponseFor(String message,
             String username, String password, String host, String domain)
-            throws HttpException {
+            throws AuthenticationException {
                 
         final String response;
         if (message == null || message.trim().equals("")) {
@@ -164,9 +163,9 @@ final class NTLM {
      * Return the cipher for the specified key.
      * @param key The key.
      * @return Cipher The cipher.
-     * @throws HttpException If the cipher cannot be retrieved.
+     * @throws AuthenticationException If the cipher cannot be retrieved.
      */
-    private Cipher getCipher(byte[] key) throws HttpException {
+    private Cipher getCipher(byte[] key) throws AuthenticationException {
         try {
             final Cipher ecipher = Cipher.getInstance("DES/ECB/NoPadding");
             key = setupKey(key);
@@ -218,7 +217,7 @@ final class NTLM {
      * @throws HttpException If {@link Cipher.doFinal(byte[])} fails
      */
     private byte[] encrypt(byte[] key, byte[] bytes)
-        throws HttpException {
+        throws AuthenticationException {
         Cipher ecipher = getCipher(key);
         try {
             byte[] enc = ecipher.doFinal(bytes);
@@ -378,11 +377,11 @@ final class NTLM {
      * @param domain The domain.
      * @param nonce the 8 byte array the server sent.
      * @return The type 3 message.
-     * @throws HttpException If {@encrypt(byte[],byte[])} fails.
+     * @throws AuthenticationException If {@encrypt(byte[],byte[])} fails.
      */
     private String getType3Message(String user, String password,
             String host, String domain, byte[] nonce)
-    throws HttpException {
+    throws AuthenticationException {
 
         int ntRespLen = 0;
         int lmRespLen = 24;
@@ -480,7 +479,7 @@ final class NTLM {
      * @throws HttpException If {@link #encrypt(byte[],byte[])} fails.
      */
     private byte[] hashPassword(String password, byte[] nonce)
-        throws HttpException {
+        throws AuthenticationException {
         byte[] passw = getBytes(password.toUpperCase());
         byte[] lmPw1 = new byte[7];
         byte[] lmPw2 = new byte[7];
@@ -546,10 +545,10 @@ final class NTLM {
      * @param keys The keys.
      * @param plaintext The plain text to encrypt.
      * @param results Where the results are stored.
-     * @throws HttpException If {@link #encrypt(byte[],byte[])} fails.
+     * @throws AuthenticationException If {@link #encrypt(byte[],byte[])} fails.
      */
     private void calcResp(byte[] keys, byte[] plaintext, byte[] results)
-        throws HttpException {
+        throws AuthenticationException {
         byte[] keys1 = new byte[7];
         byte[] keys2 = new byte[7];
         byte[] keys3 = new byte[7];

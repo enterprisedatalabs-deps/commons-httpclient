@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.170 2003/07/19 09:41:37 olegk Exp $
- * $Revision: 1.170 $
- * $Date: 2003/07/19 09:41:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.171 2003/07/22 18:10:22 olegk Exp $
+ * $Revision: 1.171 $
+ * $Date: 2003/07/22 18:10:22 $
  *
  * ====================================================================
  *
@@ -73,6 +73,7 @@ import java.util.Set;
 
 import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthenticationException;
+import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
@@ -137,7 +138,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.170 $ $Date: 2003/07/19 09:41:37 $
+ * @version $Revision: 1.171 $ $Date: 2003/07/22 18:10:22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -857,7 +858,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         // Connection must be closed due to an abnormal circumstance 
         if (isConnectionCloseForced()) {
-            LOG.debug("Should forcefully close connection.");
+            LOG.debug("Should force-close connection.");
             return true;
         }
 
@@ -2438,8 +2439,15 @@ public abstract class HttpMethodBase implements HttpMethod {
                         this.proxyRealm = authscheme.getRealm();
                         break;
                 }
+            } catch (CredentialsNotAvailableException e) {
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn(e.getMessage());
+                }
+                return true; // finished request
             } catch (AuthenticationException e) {
-                LOG.warn(e.getMessage());
+                if (LOG.isErrorEnabled()) {
+                    LOG.error(e.getMessage(), e);
+                }
                 return true; // finished request
             }
             if (!authenticated) {

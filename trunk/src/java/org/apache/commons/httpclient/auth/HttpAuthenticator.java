@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.9 2003/07/15 23:35:06 adrian Exp $
- * $Revision: 1.9 $
- * $Date: 2003/07/15 23:35:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.10 2003/07/22 18:10:24 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/07/22 18:10:24 $
  *
  * ====================================================================
  *
@@ -201,7 +201,7 @@ public final class HttpAuthenticator {
             return false;
         }
         if (!(credentials instanceof UsernamePasswordCredentials)) {
-            throw new AuthenticationException(
+            throw new InvalidCredentialsException(
              "Credentials cannot be used for basic authentication: " 
               + credentials.toString());
         }
@@ -230,8 +230,10 @@ public final class HttpAuthenticator {
      * @return true if the <tt>Authenticate</tt> response header 
      *   was added
      * 
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for basic scheme
      * @throws AuthenticationException when a parsing or other error occurs
-
+     *
      * @see HttpState#setCredentials(String,String,Credentials)
      */
     public static boolean authenticateDefault(
@@ -259,6 +261,8 @@ public final class HttpAuthenticator {
      * @return true if the <tt>Proxy-Authenticate</tt> response header 
      *   was added
      * 
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for basic scheme
      * @throws AuthenticationException when a parsing or other error occurs
 
      * @see HttpState#setCredentials(String,String,Credentials)
@@ -312,7 +316,7 @@ public final class HttpAuthenticator {
             ? state.getProxyCredentials(realm, host) 
             : state.getCredentials(realm, host);
         if (credentials == null) {
-            throw new AuthenticationException(
+            throw new CredentialsNotAvailableException(
                 "No credentials available for the " + authscheme.getSchemeName() 
                 + " authentication realm '" + realm + "'");
         }
@@ -340,6 +344,8 @@ public final class HttpAuthenticator {
      * 
      * @return true if the <tt>Authenticate</tt> response header was added
      * 
+     * @throws CredentialsNotAvailableException if authentication credentials
+     *         required to respond to the authentication challenge are not available
      * @throws AuthenticationException when a parsing or other error occurs
 
      * @see HttpState#setCredentials(String,String,Credentials)
@@ -372,6 +378,8 @@ public final class HttpAuthenticator {
      * @return true if the <tt>Proxy-Authenticate</tt> response header 
      *  was added
      * 
+     * @throws CredentialsNotAvailableException if authentication credentials
+     *         required to respond to the authentication challenge are not available
      * @throws AuthenticationException when a parsing or other error occurs
 
      * @see HttpState#setCredentials(String,String,Credentials)
