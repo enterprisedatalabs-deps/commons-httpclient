@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7.2.3 2004/02/22 18:21:15 olegk Exp $
- * $Revision: 1.7.2.3 $
- * $Date: 2004/02/22 18:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7.2.4 2004/06/11 18:55:32 olegk Exp $
+ * $Revision: 1.7.2.4 $
+ * $Date: 2004/06/11 18:55:32 $
  *
  * ====================================================================
  *
@@ -166,6 +166,9 @@ public final class HttpAuthenticator {
         Credentials credentials = proxy 
             ? state.getProxyCredentials(null, host) : state.getCredentials(null, host);
         if (credentials == null) {
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Default credentials for " + host + " not available");
+            }
             return false;
         }
         if (!(credentials instanceof UsernamePasswordCredentials)) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.26 2004/04/13 18:24:03 olegk Exp $
- * $Revision: 1.159.2.26 $
- * $Date: 2004/04/13 18:24:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.27 2004/06/11 18:55:31 olegk Exp $
+ * $Revision: 1.159.2.27 $
+ * $Date: 2004/06/11 18:55:31 $
  *
  * ====================================================================
  *
@@ -99,14 +99,14 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @author Ortwin Glück
+ * @author Ortwin Glueck
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.26 $ $Date: 2004/04/13 18:24:03 $
+ * @version $Revision: 1.159.2.27 $ $Date: 2004/06/11 18:55:31 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1029,10 +1029,14 @@ public abstract class HttpMethodBase implements HttpMethod {
                 try {
                     if (HttpAuthenticator.authenticateDefault(this, conn, state)) {
                         LOG.debug("Default basic credentials applied");
+                    } else {
+                        LOG.warn("Preemptive authentication failed");
                     }
                     if (conn.isProxied()) {
                         if (HttpAuthenticator.authenticateProxyDefault(this, conn, state)) {
                             LOG.debug("Default basic proxy credentials applied");
+                        } else {
+                            LOG.warn("Preemptive proxy authentication failed");
                         }
                     }
                 } catch (AuthenticationException e) {
