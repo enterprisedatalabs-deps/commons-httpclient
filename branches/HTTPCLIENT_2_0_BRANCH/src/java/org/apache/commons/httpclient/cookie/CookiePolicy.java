@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.7 2003/02/01 23:35:43 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/01 23:35:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.7.2.1 2003/10/11 19:44:27 olegk Exp $
+ * $Revision: 1.7.2.1 $
+ * $Date: 2003/10/11 19:44:27 $
  *
  * ====================================================================
  *
@@ -112,8 +112,11 @@ public abstract class CookiePolicy {
     protected static final Log LOG = LogFactory.getLog(CookiePolicy.class);
 
     static {
-        String s = System.getProperty(SYSTEM_PROPERTY);
-
+        String s = null;
+        try {
+            s = System.getProperty(SYSTEM_PROPERTY);
+        } catch (SecurityException e) {
+        }
         if ("COMPATIBILITY".equalsIgnoreCase(s)) {
             setDefaultPolicy(COMPATIBILITY);
         } else if ("NETSCAPE_DRAFT".equalsIgnoreCase(s)) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.22.2.1 2003/09/16 21:30:35 olegk Exp $
- * $Revision: 1.22.2.1 $
- * $Date: 2003/09/16 21:30:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.22.2.2 2003/10/11 19:44:27 olegk Exp $
+ * $Revision: 1.22.2.2 $
+ * $Date: 2003/10/11 19:44:27 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.22.2.1 $ $Date: 2003/09/16 21:30:35 $
+ * @version $Revision: 1.22.2.2 $ $Date: 2003/10/11 19:44:27 $
  * 
  */
 public class HttpState {
@@ -164,10 +164,14 @@ public class HttpState {
         this.cookiePolicy = CookiePolicy.getDefaultPolicy();
 
         // check the preemptive policy
-        // TODO: this needs to be a service from some configuration class
-        String preemptiveDefault =
-            System.getProperties().getProperty(PREEMPTIVE_PROPERTY,
-                    PREEMPTIVE_DEFAULT);
+        String preemptiveDefault = null;
+        try {
+            preemptiveDefault = System.getProperty(PREEMPTIVE_PROPERTY); 
+        } catch (SecurityException ignore) {
+        }
+        if (preemptiveDefault == null) {
+            preemptiveDefault = PREEMPTIVE_DEFAULT; 
+        }
         preemptiveDefault = preemptiveDefault.trim().toLowerCase();
 
         if (!(preemptiveDefault.equals("true")

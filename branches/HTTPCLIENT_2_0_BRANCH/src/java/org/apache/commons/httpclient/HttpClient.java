@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.76.2.1 2003/09/16 21:30:35 olegk Exp $
- * $Revision: 1.76.2.1 $
- * $Date: 2003/09/16 21:30:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.76.2.2 2003/10/11 19:44:27 olegk Exp $
+ * $Revision: 1.76.2.2 $
+ * $Date: 2003/10/11 19:44:27 $
  *
  * ====================================================================
  *
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.76.2.1 $ $Date: 2003/09/16 21:30:35 $
+ * @version $Revision: 1.76.2.2 $ $Date: 2003/10/11 19:44:27 $
  */
 public class HttpClient {
 
@@ -102,20 +102,22 @@ public class HttpClient {
 
     static {
         if (LOG.isDebugEnabled()) {
-            LOG.debug("Java version: " + System.getProperty("java.version"));
-            LOG.debug("Java vendor: " + System.getProperty("java.vendor"));
-            LOG.debug("Java class path: " + System.getProperty("java.class.path"));
-            LOG.debug("Operating system name: " + System.getProperty("os.name"));
-            LOG.debug("Operating system architecture: " + System.getProperty("os.arch"));
-            LOG.debug("Operating system version: " + System.getProperty("os.version"));
+            try {
+                LOG.debug("Java version: " + System.getProperty("java.version"));
+                LOG.debug("Java vendor: " + System.getProperty("java.vendor"));
+                LOG.debug("Java class path: " + System.getProperty("java.class.path"));
+                LOG.debug("Operating system name: " + System.getProperty("os.name"));
+                LOG.debug("Operating system architecture: " + System.getProperty("os.arch"));
+                LOG.debug("Operating system version: " + System.getProperty("os.version"));
 
-            Provider[] providers = Security.getProviders();
-            for (int i = 0; i < providers.length; i++) {
-                Provider provider = providers[i];
-                LOG.debug(provider.getName() + " " + provider.getVersion()
-                   + ": " + provider.getInfo());   
+                Provider[] providers = Security.getProviders();
+                for (int i = 0; i < providers.length; i++) {
+                    Provider provider = providers[i];
+                    LOG.debug(provider.getName() + " " + provider.getVersion()
+                       + ": " + provider.getInfo());   
+                }
+            } catch(SecurityException ignore) {
             }
-
         }
     }
     // ----------------------------------------------------------- Constructors
