@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeader.java,v 1.4 2003/01/23 22:48:25 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeader.java,v 1.5 2003/09/08 09:31:43 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/09/08 09:31:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import junit.framework.*;
  * Simple tests for {@link NameValuePair}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHeader.java,v 1.4 2003/01/23 22:48:25 jsdever Exp $
+ * @version $Id: TestHeader.java,v 1.5 2003/09/08 09:31:43 oglueck Exp $
  */
 public class TestHeader extends TestNVP {
 
@@ -122,10 +122,10 @@ public class TestHeader extends TestNVP {
         assertEquals("a: b\r\n",header.toExternalForm());
     }
 
-    public void testNotEqualToNVP() {
+    public void testEqualToNVP() {
         NameValuePair header = makePair("a","b");
         NameValuePair pair = new NameValuePair("a","b");
-        assertTrue(!header.equals(pair));
-        assertTrue(!pair.equals(header));
+        assertTrue(header.equals(pair));
+        assertTrue(pair.equals(header));
     }
 }

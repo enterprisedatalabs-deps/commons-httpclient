@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.14 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.15 2003/09/08 09:31:43 oglueck Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/09/08 09:31:43 $
  *
  * ====================================================================
  *
@@ -72,7 +72,7 @@ import java.io.Serializable;
  * @author Sean C. Sullivan
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.14 $ $Date: 2003/01/31 00:33:36 $
+ * @version $Revision: 1.15 $ $Date: 2003/09/08 09:31:43 $
  * 
  */
 public class NameValuePair implements Serializable {
@@ -163,24 +163,21 @@ public class NameValuePair implements Serializable {
     }
 
     /**
-     * Test if the given <i>object</i> is equal to me. In this implementation,
-     * an <i>object</i> is equal to me iff it has the same runtime type and the
-     * <i>name</i> and <i>value</i> attributes are both <tt>equal</tt> (or
-     * <tt>==</tt>).
+     * Test if the given <i>object</i> is equal to me. <tt>NameValuePair</tt>s
+     * are equals if both their <tt>name</tt> and <tt>value</tt> fields are equal.
+     * If <tt>object</tt> is <tt>null</tt> this method returns <tt>false</tt>.
      *
-     * @param object the {@link Object} to compare to
+     * @param object the {@link Object} to compare to or <tt>null</tt>
      * @return true if the objects are equal.
      */
     public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (this.getClass().equals(object.getClass())) {
-            NameValuePair pair = (NameValuePair) object;
-            return ((null == name ? null == pair.name : name.equals(pair.name))
-                   && (null == value ? null == pair.value : value.equals(pair.value)));
-        } else {
-            return false;
-        }
+        if (object == null) return false;
+        if (this == object) return true;
+        if (!(object instanceof NameValuePair)) return false;
+        
+        NameValuePair pair = (NameValuePair) object;
+        return ((null == name ? null == pair.name : name.equals(pair.name))
+              && (null == value ? null == pair.value : value.equals(pair.value)));
     }
 
     /**
