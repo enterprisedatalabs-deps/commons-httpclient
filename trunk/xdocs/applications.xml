@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.16 2004/06/30 19:31:54 olegk Exp $</revision>
+    <revision>$Id: applications.xml,v 1.17 2004/07/13 20:48:22 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -155,6 +155,31 @@
           Study participants perform tasks using the Psytools smart client, which relies on
           the HttpClient library for HTTPS communication of research tasks and resultant data.       
        </dd>
+
+	<dt><a href="http://www.laszlosystems.com/lps/laszlo-in-ten-minutes/">Laszlo Presentation 
+	    Server</a></dt>
+        <dd>
+         The Laszlo Presentation Server is an XML-native platform for the
+         development and delivery of a new generation of Rich Internet
+         Applications.
+       </dd>
+
+	<dt><a href="http://www.celcorp.com/webrecorder.html">Celware WebRecorder</a></dt>
+        <dd>
+         Celware WebRecorder rapidly and easily exposes information on existing
+         Web sites to other IT systems via a programmatic service, using the same
+         interface as a standard Web browser. If you can see the information on
+         the Web, Celware WebRecorder can learn by example and create a service
+         to include that information in your IT environment-without making any
+         changes to the Web server!
+        </dd>
+
+	<dt><a href="http://www.WebStreamSystem.com">Thin Client GUI Builder</a></dt>
+        <dd>
+         TCBuilder is a GUI development framework based on Eclipse platform to design, develop 
+         and debug swing based rich and interactive web applications. Its presentation engine 
+         uses HttpClient APIs to exchange GUI data and events with server based logic.
+        </dd>
 
       </dl>
 
