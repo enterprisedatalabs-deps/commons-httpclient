@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project>
+  <extend>../project.xml</extend>
+  <name>HttpClient</name>
+  <id>commons-httpclient</id>
+  <currentVersion>2.0-alpha2</currentVersion>
+  <inceptionYear>2002</inceptionYear>
+  <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
+  <shortDescription>Commons HttpClient</shortDescription>
+
+  <description>
+    Embeddable Http Client
+  </description>
+
+  <developers>
+
+    <developer>
+      <name>Morgan Delagrange</name>
+      <id>morgand</id>
+      <email>morgand@apache.org</email>
+      <organization>Britannica</organization>
+    </developer>
+
+    <developer>
+      <name>Rodney Waldhoff</name>
+      <id>rwaldhof</id>
+      <email>rwaldhof@us.britannica.com</email>
+      <organization>Britannica</organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
+
+    <developer>
+      <name>dIon Gillard</name>
+      <id>dion</id>
+      <email>dion@apache.org</email>
+      <organization>Multitask Consulting</organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
+
+    <developer>
+      <name>Jeff Dever</name>
+      <id>jsdever</id>
+      <email>jsdever@apache.org</email>
+      <organization></organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
+
+
+  </developers>
+
+  <dependencies>
+
+    <dependency>
+      <id>junit</id>
+      <version>3.7</version>
+    </dependency>
+
+    <dependency>
+      <id>commons-logging</id>
+      <version>1.0</version>
+    </dependency>
+
+
+  </dependencies>
+
+  <build>
+
+    <unitTest>
+      <includes>
+        <include>**/TestNoHost.java</include>
+      </includes>
+    </unitTest>
+
+  </build>
+
+</project>
