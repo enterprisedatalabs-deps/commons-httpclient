@@ -5,7 +5,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="remy@apache.org">Remy Maucherat</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: status.xml,v 1.6 2002/02/04 15:29:29 dion Exp $</revision>
+      <revision>$Id: status.xml,v 1.7 2002/02/04 15:32:21 dion Exp $</revision>
    </properties>
 
    <body>
@@ -77,6 +77,7 @@
             <li>Juergen Pill</li>
             <li>Doug Sale</li>
             <li>Rodney Waldhoff</li>
+            <li>dIon Gillard</li>
          </ul>
       </section>
 
