@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.35 2003/06/19 23:28:19 mbecke Exp $
- * $Revision: 1.35 $
- * $Date: 2003/06/19 23:28:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36 2003/07/01 01:12:29 mbecke Exp $
+ * $Revision: 1.36 $
+ * $Date: 2003/07/01 01:12:29 $
  *
  * ====================================================================
  *
@@ -146,7 +146,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.35 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.36 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1982,16 +1982,16 @@ public class URI implements Cloneable, Comparable, Serializable {
                 next = tmp.length();
             }
             if (!_is_abs_path) {
-                if (!escaped && prevalidate(tmp.substring(from, next),
-                            disallowed_rel_path) || escaped &&
-                        validate(tmp.substring(from, next).toCharArray(),
-                            rel_path)) {
+                if (!escaped 
+                    && prevalidate(tmp.substring(from, next), disallowed_rel_path) 
+                    || escaped 
+                    && validate(tmp.substring(from, next).toCharArray(), rel_path)) {
                     // Set flag
                     _is_rel_path = true;
-                } else if (!escaped && prevalidate(tmp.substring(from, next),
-                            disallowed_opaque_part) || escaped &&
-                        validate(tmp.substring(from, next).toCharArray(),
-                            opaque_part)) {
+                } else if (!escaped 
+                    && prevalidate(tmp.substring(from, next), disallowed_opaque_part) 
+                    || escaped 
+                    && validate(tmp.substring(from, next).toCharArray(), opaque_part)) {
                     // Set flag
                     _is_opaque_part = true;
                 } else {
@@ -2492,7 +2492,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * And each application should remember its own charset to support.
      *
      * @param charset the default charset for each protocol
-     * @throws DefaultDefaultCharsetChanged default charset changed
+     * @throws DefaultCharsetChanged default charset changed
      */
     public static void setDefaultProtocolCharset(String charset) 
         throws DefaultCharsetChanged {
@@ -2531,8 +2531,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @see #getDefaultProtocolCharset
      */
     public String getProtocolCharset() {
-        return (protocolCharset != null) ? protocolCharset :
-            defaultProtocolCharset;
+        return (protocolCharset != null) 
+            ? protocolCharset 
+            : defaultProtocolCharset;
     }
 
 
@@ -3490,6 +3491,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      */
     public void normalize() throws URIException {
         _path = normalize(_path);
+        setURI();
     }
 
 
