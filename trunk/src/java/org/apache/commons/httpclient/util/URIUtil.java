@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.11 2002/11/25 04:51:05 jericho Exp $
- * $Revision: 1.11 $
- * $Date: 2002/11/25 04:51:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.12 2002/12/18 02:49:47 jericho Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/12/18 02:49:47 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.11 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.12 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -199,7 +199,6 @@ public class URIUtil {
      * empty, URI.getProtocolCharset())</code>.
      *
      * @param unescaped an unescaped string
-     * @param charset the charset
      * @return the escaped string
      * @exception URIException
      * @see URI#getProtocolCharset
@@ -235,7 +234,6 @@ public class URIUtil {
      * "/" are reserved.
      *
      * @param unescaped an unescaped string
-     * @param charset the charset
      * @return the escaped string
      * @exception URIException
      * @see URI#getProtocolCharset
@@ -272,7 +270,6 @@ public class URIUtil {
      * an URI with the default protocol charset.
      *
      * @param unescaped an unescaped string
-     * @param charset the charset
      * @return the escaped string
      * @exception URIException
      * @see URI#getProtocolCharset
@@ -315,7 +312,6 @@ public class URIUtil {
      * "/", ";", "=", and "?" are reserved.
      *
      * @param unescaped an unescaped string
-     * @param charset the charset
      * @return the escaped string
      * @exception URIException
      * @see URI#getProtocolCharset
@@ -353,7 +349,6 @@ public class URIUtil {
      * the default protocol charset.
      *
      * @param unescaped an unescaped string
-     * @param charset the charset
      * @return the escaped string
      * @exception URIException
      * @see URI#getProtocolCharset
@@ -643,8 +638,7 @@ public class URIUtil {
         /**
          * Unescape and decode a given string.
          *
-         * @param unescapedComponent an unescaped component
-         * @param allowed allowed characters not to be escaped
+         * @param escapedComponent an being-unescaped component
          * @param charset the charset to decode
          * @exception URIException
          * @return the escaped and encoded string
