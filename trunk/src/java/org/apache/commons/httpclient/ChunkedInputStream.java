@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.4 2002/09/23 14:01:40 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/23 14:01:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.5 2002/09/26 12:40:33 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/09/26 12:40:33 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,14 +68,15 @@ import java.util.*;
 /**
  * <p>Transparently coalesces chunks of a HTTP stream that uses Transfer-Encoding
  * chunked.</p>
- * 
+ *
  * @see ResponseInputStream
- * 
+ *
  * @author Ortwin Glück
  * @author Sean C. Sullivan
- * 
+ * @author Martin Elwin
+ *
  * @since 2.0
- * 
+ *
  */
 
 public class ChunkedInputStream extends InputStream {
@@ -86,22 +87,22 @@ public class ChunkedInputStream extends InputStream {
     private HttpMethod method;
 
     /**
-     *  
-     * 
+     *
+     *
      * @param in must be non-null
      * @param method must be non-null
-     * 
-     * @throws java.io.IOException 
-     * @throws java.lang.NullPointerException 
-     * 
+     *
+     * @throws java.io.IOException
+     * @throws java.lang.NullPointerException
+     *
      */
     public ChunkedInputStream(final InputStream in, final HttpMethod method) throws IOException {
-    	if (null == in) {
-    		throw new NullPointerException("InputStream parameter");
-    	}
-    	if (null == method) {
-    		throw new NullPointerException("HttpMethod parameter");
-    	}
+      if (null == in) {
+        throw new NullPointerException("InputStream parameter");
+      }
+      if (null == method) {
+        throw new NullPointerException("HttpMethod parameter");
+      }
         this.in = in;
         this.method = method;
         this.chunkSize = getChunkSizeFromInputStream(in);
@@ -164,7 +165,7 @@ public class ChunkedInputStream extends InputStream {
      * Positions the stream at the start of the next line.
      *
      * @return the chunk size as integer
-     * 
+     *
      * @throws IOException when the chunk size could not be parsed
      * @throws java.lang.RuntimeException
      *
@@ -172,34 +173,60 @@ public class ChunkedInputStream extends InputStream {
      */
     private static int getChunkSizeFromInputStream(final InputStream in) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        int state = 0; //0: normal, 1: \r was scanned, 2: inside quoted string, -1: end
+        while (state != -1) {
         int b = in.read();
-        int state = 0;
-        while (state != 2) {
             if (b == -1) throw new IOException("chunked stream ended unexpectedly");
             switch (state) {
                 case 0:
-                    if (b == '\r') state = 1;
+                    switch (b) {
+                        case '\r':
+                            state = 1;
                     break;
+                        case '\"':
+                            state = 2;
+                            /* fall through */
+                        default:
+                            baos.write(b);
+                    }
+                    break;
+
                 case 1:
-                    if (b == '\n') state = 2;
-                    else state = 0;
+                    if (b == '\n') {
+                        state = -1;
+                    } else {
+                        // this was not CRLF
+                        throw new IOException("Protocol violation: Unexpected single newline character in chunk size");
+                    }
+                    break;
+
+                case 2:
+                    switch (b) {
+                        case '\\':
+                            b = in.read();
+                            baos.write(b);
+                            break;
+                        case '\"':
+                            state = 0;
+                            /* fall through */
+                        default:
+                            baos.write(b);
+                    }
                     break;
                 default: throw new RuntimeException("assertion failed");
             }
-            if (state == 0) baos.write(b);
-            if (state != 2) b = in.read();
         }
 
         //parse data
         String dataString = new String(baos.toByteArray(), HTTP_ENC);
         int separator = dataString.indexOf(';');
-        dataString = (separator > 0) 
-            ? dataString.substring(0, separator).trim() 
+        dataString = (separator > 0)
+            ? dataString.substring(0, separator).trim()
             : dataString.trim();
 
         int result;
         try {
-            result = Integer.parseInt(dataString, 16);
+            result = Integer.parseInt(dataString.trim(), 16);
         } catch(NumberFormatException e) {
             throw new IOException("Bad chunk size: "+dataString);
         }

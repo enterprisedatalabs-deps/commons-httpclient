@@ -13,7 +13,7 @@ public class TestStreams extends TestCase {
     }
 
     public void testChunkedInputStream() throws IOException {
-        String correctInput = "10; this is comments\r\n1234567890123456\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
+        String correctInput = "10;key=\"value\r\nnewline\"\r\n1234567890123456\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
         String correctResult = "123456789012345612345";
         HttpMethod method = new SimpleHttpMethod();
 
@@ -46,6 +46,25 @@ public class TestStreams extends TestCase {
         assertEquals(footer.getValue(), "abcde");
         footer = method.getResponseFooter("footer2");
         assertEquals(footer.getValue(), "fghij");
+    }
+
+    public void testCorruptChunkedInputStream1() throws IOException {
+        //missing \r\n at the end of the first chunk
+        String corrupInput = "10;key=\"value\"\r\n123456789012345\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
+        HttpMethod method = new SimpleHttpMethod();
+
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(corrupInput.getBytes()), method);
+        byte[] buffer = new byte[300];
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        int len;
+        try {
+            while ((len = in.read(buffer)) > 0) {
+                out.write(buffer, 0, len);
+            }
+            fail("Should have thrown exception");
+        } catch(IOException e) {
+            /* expected exception */
+        }
     }
 
     public void testContentLengthInputStream() throws IOException {
