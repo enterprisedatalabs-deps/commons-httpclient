@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.37 2004/09/22 23:36:10 mbecke Exp $
- * $Revision: 1.37 $
- * $Date: 2004/09/22 23:36:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.38 2004/12/20 11:50:54 olegk Exp $
+ * $Revision: 1.38 $
+ * $Date: 2004/12/20 11:50:54 $
  *
  * ====================================================================
  *
@@ -57,7 +57,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.37 $ $Date: 2004/09/22 23:36:10 $
+ * @version $Revision: 1.38 $ $Date: 2004/12/20 11:50:54 $
  * 
  */
 public class HttpState {
@@ -591,5 +591,35 @@ public class HttpState {
             sbResult.append(ck.toExternalForm());
         }
         return sbResult.toString();
+    }
+    
+    /**
+     * Clears all credentials.
+     */
+    public void clearCredentials() {
+        this.credMap.clear();
+    }
+    
+    /**
+     * Clears all proxy credentials.
+     */
+    public void clearProxyCredentials() {
+        this.proxyCred.clear();
+    }
+    
+    /**
+     * Clears all cookies.
+     */
+    public void clearCookies() {
+        this.cookies.clear();
+    }
+    
+    /**
+     * Clears the state information (all cookies, credentials and proxy credentials).
+     */
+    public void clear() {
+        clearCookies();
+        clearCredentials();
+        clearProxyCredentials();
     }
 }
