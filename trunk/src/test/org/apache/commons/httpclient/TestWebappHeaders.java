@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.9 2003/03/05 04:02:57 mbecke Exp $
- * $Revision: 1.9 $
- * $Date: 2003/03/05 04:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.10 2003/03/13 01:23:37 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/03/13 01:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.9 2003/03/05 04:02:57 mbecke Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.10 2003/03/13 01:23:37 mbecke Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -196,7 +196,7 @@ public class TestWebappHeaders extends TestWebappBase {
         // Note: RFC 2616 is somewhat unclear on whether a host should
         // be sent in this context - however, both Mozilla and IE send
         // the header for an IP address, instead of sending blank.
-	    client.getHostConfiguration().setHost(ip, getPort(), "http");
+	    client.getHostConfiguration().setHost(ip, getPort(), getProtocol());
         try {
             client.executeMethod(get);
         } catch (Throwable t) {
@@ -215,7 +215,7 @@ public class TestWebappHeaders extends TestWebappBase {
         // is not available. Additionally, if the port is
         // something other that 80, then the port value
         // should also be present in the header.
-	    client.getHostConfiguration().setHost(hostname, getPort(), "http");
+	    client.getHostConfiguration().setHost(hostname, getPort(), getProtocol());
         try {
             client.executeMethod(get);
         } catch (Throwable t) {

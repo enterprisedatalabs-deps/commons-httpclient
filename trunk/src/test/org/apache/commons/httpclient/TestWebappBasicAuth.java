@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/03/05 04:02:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.11 2003/03/13 01:23:37 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/03/13 01:23:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,7 +87,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.11 2003/03/13 01:23:37 mbecke Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -258,7 +258,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         Credentials cred = new UsernamePasswordCredentials("jakarta", "commons");
         state.setCredentials(null, cred);
         HostConfiguration hc = new HostConfiguration();
-        hc.setHost(getHost(), getPort(), "http");
+        hc.setHost(getHost(), getPort(), getProtocol());
         client.setHostConfiguration(hc);
         client.setState(state);
         HeadMethod method = new HeadMethod("/"+ getWebappContext() +"/auth/basic");
