@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.13 2001/05/17 23:58:51 rwaldhoff Exp $
- * $Revision: 1.13 $
- * $Date: 2001/05/17 23:58:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.14 2001/05/19 22:37:04 remm Exp $
+ * $Revision: 1.14 $
+ * $Date: 2001/05/19 22:37:04 $
  *
  * ====================================================================
  *
@@ -91,7 +91,8 @@ import javax.net.ssl.SSLSocketFactory;
  * in your JRE's <tt>java.security</tt> file) and with the
  * VM that is running the HttpClient (e.g., set the
  * system property <tt>java.protocol.handler.pkgs</tt>
- * to include your provider, such as <tt>com.sun.net.ssl.internal.www.protocol</tt>
+ * to include your provider, such as 
+ * <tt>com.sun.net.ssl.internal.www.protocol</tt>
  * for the reference implementation of JSSE).
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
@@ -140,6 +141,7 @@ public class HttpClient {
         //startSession();
     }
 
+
     /**
      *
      * <b>Note:</b> The HttpClient constructors used to
@@ -153,6 +155,7 @@ public class HttpClient {
     public HttpClient(String user, String password) {
         setCredentials(new Credentials(user, password));
     }
+
 
     /**
      * <b>Note:</b> The HttpClient constructor used to
@@ -427,7 +430,7 @@ public class HttpClient {
                     connectionInterceptor.sentRequest();
                 }
 
-                boolean closeOutput = needToCloseOutput();
+                boolean closeOutput = needToCloseOutput(method);
                 if (closeOutput) {
                     try {
                         Class[] paramsClasses = new Class[0];
@@ -644,6 +647,10 @@ public class HttpClient {
         startSession(host,port,false);
     }
 
+
+    /**
+     * Start a session.
+     */
     public void startSession(String host, int port, boolean https) {
         if (debug > 0)
             System.out.println("Start session : Host:" + host
@@ -657,6 +664,7 @@ public class HttpClient {
 
     }
 
+
     /**
      * Start a session.
      */
@@ -664,10 +672,12 @@ public class HttpClient {
         startSession(host,port,creds,false);
     }
 
+
     /**
      * Start a session.
      */
-    public void startSession(String host, int port, Credentials creds, boolean https) {
+    public void startSession(String host, int port, Credentials creds, 
+                             boolean https) {
         if (debug > 0)
             System.out.println("Start session : Host:" + host
                                 + " Port:" + port
@@ -681,6 +691,7 @@ public class HttpClient {
 
     }
 
+
     /**
      * Start a session.  When starting a session, only the
      * protocol, hostname and port are considered.  The path must still
@@ -691,13 +702,17 @@ public class HttpClient {
      */
     public void startSession(URL url) {
       if("https".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 443 : url.getPort(),true);
+        startSession(url.getHost(), url.getPort() == -1 ? 443 
+                     : url.getPort(),true);
       } else if("http".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 80 : url.getPort(),false);
+        startSession(url.getHost(), url.getPort() == -1 ? 80 
+                     : url.getPort(),false);
       } else {
-          throw new IllegalArgumentException("Protocol " + url.getProtocol() + " not supported in URL " + url);
+          throw new IllegalArgumentException("Protocol " + url.getProtocol() 
+                                             + " not supported in URL " + url);
       }
     }
+
 
     /**
      * Start a session.  When starting a session, only the
@@ -711,6 +726,7 @@ public class HttpClient {
       setCredentials(creds);
       startSession(url.getHost(), url.getPort() == -1 ? 80 : url.getPort());
     }
+
 
     /**
      * End a session.
@@ -742,7 +758,8 @@ public class HttpClient {
                     System.out.println("Reopen connection : Host:"
                                        + sessionHost + " Port:" + sessionPort);
                 if(https) {
-                    socket = SSLSocketFactory.getDefault().createSocket(this.sessionHost, this.sessionPort);
+                    socket = SSLSocketFactory.getDefault().createSocket
+                        (this.sessionHost, this.sessionPort);
                 } else {
                     socket = new Socket(this.sessionHost, this.sessionPort);
                 }
@@ -761,12 +778,7 @@ public class HttpClient {
                 socket = null;
             }
 
-            if (debug > 0)
-                System.out.println("Reopen connection after IOException: Host:"
-                    + sessionHost + " Port:" + sessionPort);
-            socket = new Socket(this.sessionHost, this.sessionPort);
-            input = socket.getInputStream();
-            output = socket.getOutputStream();
+            throw e;
         }
 
         if (connectionInterceptor != null) {
@@ -1137,11 +1149,18 @@ public class HttpClient {
      * Return true if the connection should be closed after sending the
      * request.
      */
-    protected boolean needToCloseOutput() {
-        if (!http11)
-            return true;
-        else
+    protected boolean needToCloseOutput(HttpMethod method) {
+        if (!http11) {
+            if ((method.isStreamedQuery()) 
+                && (method.getHeader("Content-Length") == null)
+                && (method.needContentLength())) {
+                return true;
+            } else {
+                return false;
+            }
+        } else {
             return false;
+        }
     }
 
 
