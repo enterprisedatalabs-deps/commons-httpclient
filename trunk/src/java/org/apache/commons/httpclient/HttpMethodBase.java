@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.18 2001/10/12 17:55:35 rwaldhoff Exp $
- * $Revision: 1.18 $
- * $Date: 2001/10/12 17:55:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.19 2001/11/15 23:00:37 rwaldhoff Exp $
+ * $Revision: 1.19 $
+ * $Date: 2001/11/15 23:00:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.18 $ $Date: 2001/10/12 17:55:35 $
+ * @version $Revision: 1.19 $ $Date: 2001/11/15 23:00:37 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -453,14 +453,14 @@ public abstract class HttpMethodBase implements HttpMethod {
             if(HttpStatus.SC_UNAUTHORIZED == statusCode) {
                 Header wwwauth = getResponseHeader("WWW-Authenticate");
                 if(null != wwwauth) {
-                    String foo = getPath() + ":" + wwwauth.getValue();
-                    if(realms.contains(foo)) {
+                    String pathAndCreds = getPath() + ":" + wwwauth.getValue();
+                    if(realms.contains(pathAndCreds)) {
                         if(log.isInfoEnabled()) {
                             log.info("Already tried to authenticate to \"" + wwwauth.getValue() + "\" but still receiving " + HttpStatus.SC_UNAUTHORIZED + ".");
-                            break;
                         }
+                        break;
                     } else {
-                        realms.add(foo);
+                        realms.add(pathAndCreds);
                     }
 
                     boolean authenticated = false;
