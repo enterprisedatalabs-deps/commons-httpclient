@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.112 2003/02/16 13:08:32 olegk Exp $
- * $Revision: 1.112 $
- * $Date: 2003/02/16 13:08:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.113 2003/02/16 17:56:17 olegk Exp $
+ * $Revision: 1.113 $
+ * $Date: 2003/02/16 17:56:17 $
  *
  * ====================================================================
  *
@@ -73,6 +73,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.StringTokenizer;
 
+import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.util.URIUtil;
@@ -132,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.112 $ $Date: 2003/02/16 13:08:32 $
+ * @version $Revision: 1.113 $ $Date: 2003/02/16 17:56:17 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1586,45 +1587,54 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.processResponseHeaders(HttpState, "
             + "HttpConnection)");
 
-        // add cookies, if any
-        // should we set cookies?
-        Header setCookieHeader = getResponseHeader("set-cookie2");
-        if (null == setCookieHeader) { //ignore old-style if new is supported
-            setCookieHeader = getResponseHeader("set-cookie");
+        Header[] headers = getResponseHeaderGroup().getHeaders("set-cookie2");
+        //Only process old style set-cookie headers if new style headres
+        //are not present
+        if (headers.length == 0) { 
+            headers = getResponseHeaderGroup().getHeaders("set-cookie");
         }
-
-        if (setCookieHeader == null) { 
-            return;
-        }
-        try {
-
-            CookieSpec parser = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
-            Cookie[] cookies = parser.parse(
-              conn.getHost(),
-              conn.getPort(),
-              getPath(),
-              conn.isSecure(),
-              setCookieHeader);
-            for (int i = 0; i < cookies.length; i++) {
-                Cookie cookie = cookies[i];
-                parser.validate(
+        
+        CookieSpec parser = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
+        for (int i = 0; i < headers.length; i++) {
+            Header header = headers[i];
+            Cookie[] cookies = null;
+            try {
+                cookies = parser.parse(
                   conn.getHost(),
                   conn.getPort(),
                   getPath(),
                   conn.isSecure(),
-                  cookie);
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Cookie accepted: \"" 
-                        + parser.formatCookie(cookie) + "\"");
+                  header);
+            } catch (MalformedCookieException e) {
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Invalid cookie header: \"" 
+                        + header.getValue() 
+                        + "\". " + e.getMessage());
                 }
-                state.addCookie(cookie);
             }
-
-        } catch (HttpException e) {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("Cookie rejected: \"" 
-                    + setCookieHeader.getValue() 
-                    + "\". " + e.getMessage());
+            if (cookies != null) {
+                for (int j = 0; j < cookies.length; j++) {
+                    Cookie cookie = cookies[j];
+                    try {
+                        parser.validate(
+                          conn.getHost(),
+                          conn.getPort(),
+                          getPath(),
+                          conn.isSecure(),
+                          cookie);
+                        state.addCookie(cookie);
+                        if (LOG.isDebugEnabled()) {
+                            LOG.debug("Cookie accepted: \"" 
+                                + parser.formatCookie(cookie) + "\"");
+                        }
+                    } catch(MalformedCookieException e) {
+                        if (LOG.isWarnEnabled()) {
+                            LOG.warn("Cookie rejected: \"" 
+                                + parser.formatCookie(cookie) + 
+                                "\". " + e.getMessage());
+                        }
+                    }
+                }
             }
         }
     }
