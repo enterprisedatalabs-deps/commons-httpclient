@@ -14,8 +14,9 @@
        <menu name="Information">
            <item name="Overview"                      href="/overview.html"/>
            <item name="News"                          href="http://jakarta.apache.org/commons/httpclient/news.html"/>
-           <item name="Features"                      href="/features.html"/>
-           <item name="API&#xA0;Documentation"        href="/api/index.html"/>
+           <item name="Features"                      href="/features.html"/>           
+           <!-- <item name="API&#xA0;Documentation"        href="/api/index.html"/> -->
+           <item name="API&#xA0;Documentation"        href="http://nagoya.apache.org/gump/javadoc/jakarta-commons/httpclient/dist/docs/api/index.html"/>
            <item name="Applications"                  href="/applications.html"/>
        </menu>
        <menu name="Project Files">
