@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.14 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.15 2004/09/17 07:57:49 oglueck Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/09/17 07:57:49 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Id: TestMethodsExternalHost.java,v 1.14 2004/06/13 20:22:19 olegk Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.15 2004/09/17 07:57:49 oglueck Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -56,10 +56,10 @@ public class TestMethodsExternalHost extends TestCase {
 
     // -------------------------------------------------------------- Constants
 
-    private static final String externalHost = "java.sun.com";
+    private static final String externalHost = "jakarta.apache.org";
     private static final int externalPort = 80;
     private static final String externalPath = "/index.html";
-    private static final String externalUri = "http://java.sun.com/index.html";
+    private static final String externalUri = "http://"+ externalHost + externalPath;
     private final String PROXY_HOST = System.getProperty("httpclient.test.proxyHost");
     private final String PROXY_PORT = System.getProperty("httpclient.test.proxyPort");
     private final String PROXY_USER = System.getProperty("httpclient.test.proxyUser");
@@ -200,7 +200,7 @@ public class TestMethodsExternalHost extends TestCase {
 
         // this file should not exist
         method = new GetMethod("http://www.pc.ibm.com/us/accessories/monitors/p_allmodelos.html");
-        int statusCode = client.executeMethod(method);
+        client.executeMethod(method);
 
         assertEquals(404, method.getStatusCode());
 
