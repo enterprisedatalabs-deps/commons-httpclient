@@ -212,13 +212,4 @@
 	<jars></jars>
     </build>
 
-    <postGoal name="jelly:dist:prepare-src-filesystem">
-      <echo>Running HttpClient specific postGoal</echo>
-      <copy todir="${maven.dist.bin.assembly.dir}">
-        <fileset dir=".">
-          <include name="build.properties.sample"/>
-        </fileset>
-      </copy>
-    </postGoal>
-
 </project>
