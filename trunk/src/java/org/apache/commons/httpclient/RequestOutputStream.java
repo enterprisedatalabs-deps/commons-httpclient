@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.13 2002/08/05 13:14:22 dion Exp $
- * $Revision: 1.13 $
- * $Date: 2002/08/05 13:14:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.14 2002/08/05 14:46:05 dion Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/08/05 14:46:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.io.OutputStream;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.13 $ $Date: 2002/08/05 13:14:22 $
+ * @version $Revision: 1.14 $ $Date: 2002/08/05 14:46:05 $
  *
  * @see ResponseInputStream
  *
@@ -286,13 +286,16 @@ public class RequestOutputStream
                     stream.write(ENDCHUNK, 0, ENDCHUNK.length);
                     wireLog.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
                 }
-                super.close();
             } catch (IOException ioe) {
                 log.debug("Unexpected exception caught when closing output "
                     + " stream", ioe);
                 throw ioe;
             } finally {
-                this.closed = true;
+                // regardless of what happens, mark the stream as closed.
+                // if there are errors closing it, there's not much we can do
+                // about it
+                closed = true;
+                super.close();
             }
         }
 
