@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.31 2002/07/13 09:06:29 dion Exp $
- * $Revision: 1.31 $
- * $Date: 2002/07/13 09:06:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.32 2002/07/18 17:05:51 jsdever Exp $
+ * $Revision: 1.32 $
+ * $Date: 2002/07/18 17:05:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -112,8 +112,8 @@ import org.apache.commons.httpclient.log.*;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
- * @version $Revision: 1.31 $ $Date: 2002/07/13 09:06:29 $
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @version $Revision: 1.32 $ $Date: 2002/07/18 17:05:51 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -233,10 +233,14 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Add the specified request header, NOT overwriting any
-     * previous value.
+     * Add the specified request header.
+     *
+     * If a header of the same name already exists, the new value will be
+     * appended onto the the existing value list. 
+     * A <i>header</i> value of <code>null</code> will be ignored. 
      * Note that header-name matching is case insensitive.
-     * @param header the header
+     *
+     * @param header the header to add to the request
      */
     public void addRequestHeader(Header header) {
         // "It must be possible to combine the multiple header fields into
@@ -244,6 +248,13 @@ public abstract class HttpMethodBase implements HttpMethod {
         // semantics of the message, by appending each subsequent field-value
         // to the first, each separated by a comma."
         //   - HTTP/1.0 (4.3)
+        log.debug("HttpMethodBase.addRequestHeader(Header)");
+
+        if (header == null){
+	   log.debug("null header value ignored");
+	}
+
+	// Preserve the original header if it exists
         Header orig = (Header)(requestHeaders.get(header.getName().toLowerCase()));
         if (null == orig) {
             orig = header;
@@ -252,7 +263,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                            ", " +
                            (null == header.getValue() ? "" : header.getValue()));
         }
-        requestHeaders.put(orig.getName().toLowerCase(),orig);
+        requestHeaders.put(orig.getName().toLowerCase(), orig);
     }
 
     /**
@@ -431,7 +442,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException {
         if (log.isDebugEnabled()) {
-        	log.debug("HttpMethodBase.execute(HttpState,HttpConnection)");
+        	log.debug("enter HttpMethodBase.execute(HttpState, HttpConnection)");
         }
 
         if (null == state) {
@@ -450,6 +461,9 @@ public abstract class HttpMethodBase implements HttpMethod {
             throw new HttpException("Not valid");
         }
 
+        //pre-emptively add the authorization header, if required.
+        Authenticator.authenticate(this, state);
+
         Set visited = new HashSet();
         Set realms = new HashSet();
         int retryCount = 0;
@@ -459,6 +473,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (log.isDebugEnabled()) {
                 log.debug("HttpMethodBase.execute(): looping.");
             }
+
 
             try{
                 if (!connection.isOpen()) {
@@ -520,9 +535,10 @@ public abstract class HttpMethodBase implements HttpMethod {
                         realms.add(pathAndCreds);
                     }
 
+                    removeRequestHeader(Authenticator.WWW_AUTH_RESP); //remove preemptively header
                     boolean authenticated = false;
                     try {
-                        authenticated = Authenticator.authenticate(this,state);
+                        authenticated = Authenticator.authenticate(this, state);
                     } catch (HttpException httpe) {
                         log.warn(httpe.getMessage());
                     } catch (UnsupportedOperationException uoe) {

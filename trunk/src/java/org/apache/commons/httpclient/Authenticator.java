@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.17 2002/07/16 13:52:57 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2002/07/16 13:52:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.18 2002/07/18 17:05:51 jsdever Exp $
+ * $Revision: 1.18 $
+ * $Date: 2002/07/18 17:05:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,23 +69,48 @@ import java.util.Hashtable;
 import java.security.MessageDigest;
 
 /**
- * <p>Utility methods for HTTP authorization and authentication.</p>
- * <p>
+ * Utility methods for HTTP authorization and authentication.
+ * 
  * This class provides utility methods for generating
  * responses to HTTP www and proxy authentication challenges.
- * </p>
+ * <p>
+ * Preemptive authentication can be turned on by using the property value of 
+ * #PREEMPTIVE_PROPERTY.  If left unspecified, it has the default value of
+ * #PREEMPTIVE_DEFAULT.  This configurable behaviour conforms to rcf2617:
+ * <blockquote>
+ *  A client SHOULD assume that all paths at or deeper than the depth of
+ *  the last symbolic element in the path field of the Request-URI also
+ *      are within the protection space specified by the Basic realm value of
+ *      the current challenge. A client MAY preemptively send the
+ *      corresponding Authorization header with requests for resources in
+ *      that space without receipt of another challenge from the server.
+ *      Similarly, when a client sends a request to a proxy, it may reuse a
+ *      userid and password in the Proxy-Authorization header field without
+ *      receiving another challenge from the proxy server.
+ * </blockquote>
+ *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
- * @version $Revision: 1.17 $ $Date: 2002/07/16 13:52:57 $
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @version $Revision: 1.18 $ $Date: 2002/07/18 17:05:51 $
  */
 class Authenticator {
-    
+
     /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
     private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
 
     /** Base 64 encoder. */
     private static Base64 base64 = new Base64();
+
+    /** 
+     * The boolean property name to turn on preemptive authentication. 
+     */
+    static final String PREEMPTIVE_PROPERTY = "httpclient.authentication.preemptive";
+
+    /**
+     * The default property value for #PREEMPTIVE_PROPERTY.
+     */
+    static final String PREEMPTIVE_DEFAULT = "false";
 
     /**
      * The www authenticate challange header
@@ -107,138 +132,157 @@ class Authenticator {
      */
     public static final String PROXY_AUTH_RESP = "Proxy-Authorization";
 
+
     /**
-     * Add requisite authentication credentials to the given
-     * {@link HttpMethod}, if possible.
+     * Add requisite authentication credentials to the given <i>method</i>
+     * in the given <i>state</i> if possible.
      *
-     * @see HttpState#setCredentials(String, Credentials) HttpState.setCredentials
-     * @see #authenticate(HttpMethod,HttpState,Header,String)
-     *
-     * @param method a {@link HttpMethod} which requires authentication
-     * @param state a {@link HttpState} object providing {@link Credentials}
+     * @param method the HttpMethod which requires authentication
+     * @param state the HttpState object providing Credentials
      *
      * @throws HttpException when a parsing or other error occurs
-     * @throws UnsupportedOperationException when the given challenge type is not supported
-     * @return true if only if a response header was added
+     * @throws UnsupportedOperationException when the challenge type is not supported
+     * @return true if the Authenticate response header was added
+     *
+     * @see HttpState#setCredentials(String,Credentials)
+     * @see #authenticate(HttpMethod,HttpState,Header,String)
      */
     static boolean authenticate(HttpMethod method, HttpState state) 
         throws HttpException, UnsupportedOperationException {
 
-        log.debug("Authenticator.authenticate(HttpMethod, HttpState)");
+            log.debug("enter Authenticator.authenticate(HttpMethod, HttpState)");
+            Header challengeHeader = method.getResponseHeader(WWW_AUTH);
 
-        Header challengeHeader = method.getResponseHeader(WWW_AUTH);
-        if(null == challengeHeader) { return false; }
-
-        return authenticate(method, state, challengeHeader, WWW_AUTH_RESP);
-    }
+            return authenticate(method, state, challengeHeader, WWW_AUTH_RESP);
+        }
 
     /**
-     * Add requisite proxy authentication credentials to the given
-     * {@link HttpMethod}, if possible.
+     * Add requisite proxy authentication credentials to the given <i>method</i>
+     * in the given <i>state</i> if possible.
      *
-     * @see HttpState#setProxyCredentials(String, Credentials) HttpState.setProxyCredentials
-     * @see #authenticate(HttpMethod,HttpState,Header,String)
-     *
-     * @param method a {@link HttpMethod} which requires authentication
-     * @param state a {@link HttpState} object providing {@link Credentials}
+     * @param method the HttpMethod which requires authentication
+     * @param state the HttpState object providing Credentials
      *
      * @throws HttpException when a parsing or other error occurs
      * @throws UnsupportedOperationException when the given challenge type is not supported
-     * @return true if only if a response header was added
+     * @return true if the Authenticate response header was added
+     *
+     * @see HttpState#setProxyCredentials(String,Credentials)
+     * @see #authenticate(HttpMethod,HttpState,Header,String)
      */
     static boolean authenticateProxy(HttpMethod method, HttpState state) 
         throws HttpException, UnsupportedOperationException {
 
-        log.debug("Authenticator.authenticateProxy(HttpMethod, HttpState)");
+            log.debug("enter Authenticator.authenticateProxy(HttpMethod, HttpState)");
+            Header challengeHeader = method.getResponseHeader(PROXY_AUTH);
 
-        Header challengeHeader = method.getResponseHeader(PROXY_AUTH);
-        if (null == challengeHeader) { return false; }
-        return authenticate(method, state, challengeHeader, PROXY_AUTH_RESP);
-    }
+            return authenticate(method, state, challengeHeader, PROXY_AUTH_RESP);
+        }
+
 
     /**
      * Add requisite authentication credentials to the given
-     * {@link HttpMethod}, if possible, using the given response header
+     * <i>method</i> using the given the <i>challengeHeader</i>.
      *
-     * Currently only <b>Basic</b> authentication is supported.
+     * Currently <b>Basic</b> and <b>Digest</b> authentication are supported.
+     * If the challengeHeader is null, the default authentication credentials
+     * will be sent.
      *
-     * @param method the {@link HttpMethod http method} to add the authentication
-     *      details to
-     * @param challengeHeader the header the web server created to challenge the
-     *      credentials
-     * @param state a {@link HttpState} object providing {@link Credentials}
+     * @param method the http method to add the authentication header to
+     * @param challengeHeader the header the web server created to challenge the credentials
+     * @param state the http state object providing {@link Credentials}
      * @param respHeader the response header to add (e.g. proxy or standard)
      *
      * @throws HttpException when an error occurs parsing the challenge
      * @throws UnsupportedOperationException when the given challenge type is not supported
-     * @return true if only if a response header was added
+     * @return true if a response header was added
+     *
+     * @see #basic
+     * @see #digest
+     * @see HttpMethod#addRequestHeader
      */
-    private static boolean authenticate(HttpMethod method, HttpState state, Header challengeHeader, String respHeader)
-        throws HttpException, UnsupportedOperationException {
+    private static boolean authenticate(HttpMethod method, HttpState state, Header challengeHeader, String respHeader) throws HttpException, UnsupportedOperationException {
+        log.debug("enter Authenticator.authenticate(HttpMethod, HttpState, Header, String)");
 
+        //check the preemptive policy
+        //TODO: this needs to be a service from some configuration class
+        String preemptive_str = System.getProperties().getProperty(
+                PREEMPTIVE_PROPERTY, PREEMPTIVE_DEFAULT);
+        preemptive_str = preemptive_str.trim().toLowerCase();
+
+        if (! (preemptive_str.equals("true") || preemptive_str.equals("false")) ){ //property problem
+            log.warn("Configuration property " + PREEMPTIVE_PROPERTY + 
+                    " must be either true or false.  Using default: " + PREEMPTIVE_DEFAULT);
+            preemptive_str = PREEMPTIVE_DEFAULT;
+        }
+        boolean preemptive = ("true".equals(preemptive_str));
+        log.debug("Using preemptive authorization: " + preemptive);
+
+
+        //set the header preemptively if necessisary
+        if (challengeHeader == null){
+            if (preemptive){ 
+                Header requestHeader = Authenticator.basic(null, state, respHeader);
+                if(requestHeader != null) {  // default credentials exist, add the header
+                    log.debug("Preemptively sending default basic credentials");
+                    method.addRequestHeader(requestHeader);
+                    return true;
+                } else {  // no default credentials, don't add the header
+                    log.debug("No default credentials to preemptively send");
+                    return false;
+                } 
+            } else {
+                return false;
+            }
+        }
+        log.debug("challenge header is: " + challengeHeader);
+
+
+        // Get the challenge from the header
         String challenge = challengeHeader.getValue();
-        if(null == challenge) { return false; }
 
+
+        // Parse the authentication scheme from the challenge
+        // TODO: Use regular expression pattern matching to parse the challenge
         int space = challenge.indexOf(' ');
         if(space < 0) {
-            throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected space");
+            throw new HttpException("Authentication challenge \'" + challenge + "\'does not contain an authentication scheme");
         }
         String authScheme = challenge.substring(0, space);
 
-        if ("basic".equalsIgnoreCase(authScheme)) {
-            // FIXME: Note that this won't work if there
-            //        is more than one realm within
-            //        the challenge
-            // FIXME: We could probably make it a bit
-            //        more flexible in parsing as well.
+        // Parse the realm from the authentication challenge
+        // FIXME: Note that this won't work if there is more than one realm within the challenge
+        if (challenge.length() < space + 1) {
+            throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
+        }
+        String realmstr = challenge.substring(space+1, challenge.length());
+        realmstr.trim();
+        if (realmstr.length() < "realm=\"\"".length()) {
+            throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
+        }
+        String realm = realmstr.substring("realm=\"".length(), realmstr.length()-1);
+        log.debug("Parsed realm \"" + realm + "\" from challenge \"" + challenge + "\".");
 
-            // parse the realm from the authentication challenge
-            if(challenge.length() < space + 1) {
-                throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
-            }
-            String realmstr = challenge.substring(space+1,challenge.length());
-            realmstr.trim();
-            if(realmstr.length()<"realm=\"\"".length()) {
-                throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
-            }
-            String realm = realmstr.substring("realm=\"".length(),realmstr.length()-1);
-            log.debug("Parsed realm \"" + realm + "\" from challenge \"" + challenge + "\".");
-           Header header = Authenticator.basic(realm, state, respHeader);
-            if(null != header) {
-                method.addRequestHeader(header);
-                return true;
-            } else {
-                return false;
-            }
-        } else if ("digest".equalsIgnoreCase(authScheme)) {
-            // FIXME: Note that this won't work if there
-            //        is more than one realm within
-            //        the challenge
-            // FIXME: We could probably make it a bit
-            //        more flexible in parsing as well.
+        // Check for the authentication type, and add header if necessisary
+        Header requestHeader = null;
+        if ("basic".equalsIgnoreCase(authScheme)) {  // Basic authentication
+            requestHeader = Authenticator.basic(realm, state, respHeader);
 
-            // parse the realm from the authentication challenge
-            if(challenge.length() < space + 1) {
-                throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
-            }
-            String realmstr = challenge.substring(space+1,challenge.length());
-            realmstr.trim();
-            if(realmstr.length()<"realm=\"\"".length()) {
-                throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
-            }
-            String realm = realmstr.substring("realm=\"".length(),realmstr.length()-1);
-            log.debug("Parsed realm \"" + realm + "\" from challenge \"" + challenge + "\".");
-            Header header = Authenticator.digest(realm, method, state, respHeader);
-            if(null != header) {
-                method.addRequestHeader(header);
-                return true;
-            } else {
-                return false;
-            }
-        } else {
+        } else if ("digest".equalsIgnoreCase(authScheme)) {  // Digest authentication
+            requestHeader = Authenticator.digest(realm, method, state, respHeader);
+
+        } else {  // unrecognized authentication
             throw new UnsupportedOperationException("Authentication type \"" + authScheme + "\" is not recognized.");
         }
-    }
+
+        if(requestHeader != null) {  // add the header
+            method.addRequestHeader(requestHeader);
+            return true;
+        } else {  // don't add the header
+            return false;
+        } 
+    } 
+
 
     /**
      * Create a Basic <tt>Authorization</tt> header for the given
@@ -254,7 +298,8 @@ class Authenticator {
      * @throws HttpException when no matching credentials are available
      */
     static Header basic(String realm, HttpState state, String respHeader) throws HttpException {
-        log.debug("Authenticator.basic(String,HttpState)");
+
+        log.debug("enter Authenticator.basic(String, HttpState)");
         boolean proxy = PROXY_AUTH_RESP.equals(respHeader);
         UsernamePasswordCredentials cred = null;
         try {
@@ -264,20 +309,9 @@ class Authenticator {
         } catch(ClassCastException e) {
             throw new HttpException("UsernamePasswordCredentials required for Basic authentication.");
         }
+
         if(null == cred) {
-            if(log.isInfoEnabled()) {
-                log.info("No credentials found for realm \"" + realm + "\", attempting to use default credentials.");
-            }
-            try {
-                cred = (UsernamePasswordCredentials)( proxy ?
-                        state.getProxyCredentials(null) :
-                        state.getCredentials(null));
-            } catch(ClassCastException e) {
-                throw new HttpException("UsernamePasswordCredentials required for Basic authentication.");
-            }
-        }
-        if(null == cred) {
-            throw new HttpException("No credentials available for the Basic authentication realm \"" + realm + "\"/");
+            throw new HttpException("No credentials available for the Basic authentication realm \'" + realm + "\'");
         } else {
             return new Header(respHeader, Authenticator.basic(cred));
         }
@@ -374,9 +408,9 @@ class Authenticator {
 
         MessageDigest md5Helper;
         try {
-          md5Helper = MessageDigest.getInstance(digAlg);
+            md5Helper = MessageDigest.getInstance(digAlg);
         } catch (Exception e) {
-            System.out.println("ERROR! Unsupported algorithm in HTTP Digest authentication: "+digAlg);
+            log.error("ERROR! Unsupported algorithm in HTTP Digest authentication: "+digAlg);
             HttpException he = new HttpException("Unsupported algorithm in HTTP Digest authentication: "+digAlg);
             throw he;
         }
@@ -389,7 +423,7 @@ class Authenticator {
         String serverDigestValue;
         if (qop==null) serverDigestValue = md5a1 + ":" + nonce + ":" + md5a2;
         else serverDigestValue = md5a1 + ":" + nonce + ":" + nc + ":" +
-                                   cnonce + ":" + qop + ":" + md5a2;
+            cnonce + ":" + qop + ":" + md5a2;
         String serverDigest = encode(md5Helper.digest(serverDigestValue.getBytes()));
         return serverDigest;
     }
@@ -406,9 +440,9 @@ class Authenticator {
         String digAlg = "MD5";
         MessageDigest md5Helper;
         try {
-          md5Helper = MessageDigest.getInstance(digAlg);
+            md5Helper = MessageDigest.getInstance(digAlg);
         } catch (Exception e) {
-            System.out.println("ERROR! Unsupported algorithm in HTTP Digest authentication: "+digAlg);
+            log.error("ERROR! Unsupported algorithm in HTTP Digest authentication: "+digAlg);
             HttpException he = new HttpException("Unsupported algorithm in HTTP Digest authentication: "+digAlg);
             throw he;
         }
@@ -442,15 +476,15 @@ class Authenticator {
         String algorithm = "MD5";       //we only support MD5
 
         sb.append("username=\""+uname+"\"")
-        .append(", realm=\""+realm+"\"")
-        .append(", nonce=\""+nonce+"\"")
-        .append(", uri=\""+uri+"\"")
-        .append((qop==null?"":", qop=\""+qop+"\""))
-        .append(", algorithm=\""+algorithm+"\"")
-        .append((qop==null?"":", nc="+nc))
-        .append((qop==null?"":", cnonce=\""+cnonce+"\""))
-        .append(", response=\""+response+"\"")
-        .append(", opaque=\""+opaque+"\"");
+            .append(", realm=\""+realm+"\"")
+            .append(", nonce=\""+nonce+"\"")
+            .append(", uri=\""+uri+"\"")
+            .append((qop==null?"":", qop=\""+qop+"\""))
+            .append(", algorithm=\""+algorithm+"\"")
+            .append((qop==null?"":", nc="+nc))
+            .append((qop==null?"":", cnonce=\""+cnonce+"\""))
+            .append(", response=\""+response+"\"")
+            .append(", opaque=\""+opaque+"\"");
         return sb.toString();
     }
 
@@ -467,15 +501,15 @@ class Authenticator {
      * <CODE>str</CODE>
      */
     private static String removeQuotes(String str) {
-      if (str == null)
-        return null;
+        if (str == null)
+            return null;
 
-      int fqpos = str.indexOf("\"")+1;
-      int lqpos = str.lastIndexOf("\"");
-      if (fqpos > 0 && lqpos > fqpos)
-        return str.substring(fqpos,lqpos);
-      else
-        return str;
+        int fqpos = str.indexOf("\"")+1;
+        int lqpos = str.lastIndexOf("\"");
+        if (fqpos > 0 && lqpos > fqpos)
+            return str.substring(fqpos,lqpos);
+        else
+            return str;
     }
 
     /**
@@ -488,19 +522,19 @@ class Authenticator {
      */
     private static String encode( byte[] binaryData ) {
 
-      if (binaryData.length != 16)
-          return null;
+        if (binaryData.length != 16)
+            return null;
 
-      char[] buffer = new char[32];
+        char[] buffer = new char[32];
 
-      for (int i=0; i<16; i++) {
-          int low = (int) (binaryData[i] & 0x0f);
-          int high = (int) ((binaryData[i] & 0xf0) >> 4);
-          buffer[i*2] = hexadecimal[high];
-          buffer[i*2 + 1] = hexadecimal[low];
-      }
+        for (int i=0; i<16; i++) {
+            int low = (int) (binaryData[i] & 0x0f);
+            int high = (int) ((binaryData[i] & 0xf0) >> 4);
+            buffer[i*2] = hexadecimal[high];
+            buffer[i*2 + 1] = hexadecimal[low];
+        }
 
-      return new String(buffer);
+        return new String(buffer);
     }
 
     /**
@@ -509,9 +543,8 @@ class Authenticator {
      *
      * @see #encode(byte[])
      */
-    private static final char[] hexadecimal =
-            {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9',
-             'a', 'b', 'c', 'd', 'e', 'f'};
+    private static final char[] hexadecimal = 
+    { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f'};
 
     /**
      * Processes the www-authenticate HTTP header received from the server that
@@ -549,9 +582,12 @@ class Authenticator {
      *    entry is placed (only if it has <CODE>"xxx=yyy"</CODE> format).
      */
     private static void processDigestToken(String token, Hashtable ht) {
-      int eqpos = token.indexOf("=");
+        int eqpos = token.indexOf("=");
 
-      if (eqpos > 0 && eqpos < token.length()-1)
-        ht.put(token.substring(0,eqpos).trim(),token.substring(eqpos+1).trim());
+        if (eqpos > 0 && eqpos < token.length()-1)
+            ht.put(token.substring(0,eqpos).trim(),token.substring(eqpos+1).trim());
     }
+
+
+
 }
