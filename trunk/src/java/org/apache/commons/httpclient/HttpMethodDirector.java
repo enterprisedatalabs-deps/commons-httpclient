@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.5 2003/10/08 23:34:16 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2003/10/08 23:34:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.6 2003/10/15 02:12:18 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/10/15 02:12:18 $
  *
  * ====================================================================
  *
@@ -166,10 +166,11 @@ class HttpMethodDirector {
             // responseStream == null), as subclasses, might reset the stream,
             // for example, reading the entire response into a file and then
             // setting the file as the stream.
-            if (releaseConnection && connection != null) {
+            if (
+                (releaseConnection || method.getResponseBodyAsStream() == null) 
+                && connection != null
+            ) {
                 connection.releaseConnection();
-            } else if (method.getResponseBodyAsStream() == null) {
-                method.releaseConnection();
             }
         }
 
