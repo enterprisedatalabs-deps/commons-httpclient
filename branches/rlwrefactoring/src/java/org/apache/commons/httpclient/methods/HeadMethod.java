@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.3.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.2 2001/08/13 17:38:56 rwaldhoff Exp $
+ * $Revision: 1.3.2.2 $
+ * $Date: 2001/08/13 17:38:56 $
  *
  * ====================================================================
  *
@@ -69,6 +69,8 @@ import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpConnection;
 
 /**
  * HEAD Method.
@@ -124,6 +126,10 @@ public class HeadMethod
         return false;
     }
 
+    protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HeadMethod.readResponseBody(State,HttpConnection)");
+        return; // despite the possible presence of a content-length header, HEAD returns no response body
+    }
 
     /**
      * Return true if the method's response is expected to have a body.

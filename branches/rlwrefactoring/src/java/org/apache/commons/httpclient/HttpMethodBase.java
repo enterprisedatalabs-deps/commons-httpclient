@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.4 2001/08/13 16:01:05 rwaldhoff Exp $
- * $Revision: 1.10.2.4 $
- * $Date: 2001/08/13 16:01:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.5 2001/08/13 17:38:56 rwaldhoff Exp $
+ * $Revision: 1.10.2.5 $
+ * $Date: 2001/08/13 17:38:56 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -14,6 +14,7 @@ package org.apache.commons.httpclient;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.HashMap;
@@ -48,7 +49,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected int statusCode = -1;
     protected String statusText = "Not executed";
     protected boolean used = false;
-    protected boolean http11 = false;
+    protected boolean http11 = true;
     protected boolean bodySent = false;
 
     public HttpMethodBase() {
@@ -61,7 +62,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     public abstract String getName();
 
     protected int getRequestContentLength() {
-        return -1;
+        return 0;
     }
 
     protected boolean needExpectation() {
@@ -491,7 +492,50 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HttpMethodBase.readResponseBody(State,HttpConnection)");
-        return;
+
+        OutputStream out = new ByteArrayOutputStream();
+        int expectedLength = 0;
+        int foundLength = 0;
+        {
+            Header lengthHeader = getResponseHeader("Content-Length");
+            Header transferEncodingHeader = getResponseHeader("Transfer-Encoding");
+            if(null != lengthHeader) {
+                try {
+                    expectedLength = Integer.parseInt(lengthHeader.getValue());
+                } catch(NumberFormatException e) {
+                    // ignored
+                }
+            } else if(null != transferEncodingHeader) {
+                if("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
+                    expectedLength = -1;
+                }
+            }
+        }
+        InputStream is = conn.getResponseInputStream(this);
+        byte[] buffer = new byte[4096];
+        int nb = 0;
+        while(expectedLength == -1 || foundLength < expectedLength) {
+            nb = is.read(buffer);
+            if (nb == -1)
+                break;
+            if (out == null)
+                throw new IOException("Unable to buffer data");
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info("<< \"" + new String(buffer,0,nb) + "\"");
+            }
+            out.write(buffer, 0, nb);
+            foundLength += nb;
+            if(expectedLength > -1) {
+                if(foundLength == expectedLength) {
+                    break;
+                } else if(foundLength > expectedLength) {
+                    log.warn("HttpMethodBase.readResponseBody(): expected length (" + expectedLength + ") exceeded.  Found " + foundLength + " bytes.");
+                    break;
+                }
+            }
+        }
+        out.close();
+        //is.close();
     }
 
     protected void addRequestHeaders(HashMap headers) {
@@ -610,11 +654,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         if(!requestHeaders.containsKey("content-length")) {
             if(-1 < len) {
                 setRequestHeader("Content-Length",String.valueOf(len));
-            } else {
-                if(http11) {
-                    // XXX should this be an "add" rather than a "set"?
-                    setRequestHeader("Transfer-Encoding","chunked");
-                }
+            } else if(http11 && len < 0) {
+                // XXX should this be an "add" rather than a "set"?
+                setRequestHeader("Transfer-Encoding","chunked");
             }
         }
 

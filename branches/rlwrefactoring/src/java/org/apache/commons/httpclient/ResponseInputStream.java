@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.6.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.2 2001/08/13 17:38:56 rwaldhoff Exp $
+ * $Revision: 1.6.2.2 $
+ * $Date: 2001/08/13 17:38:56 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6.2.1 $ $Date: 2001/08/10 22:27:12 $
+ * @version $Revision: 1.6.2.2 $ $Date: 2001/08/13 17:38:56 $
  */
 
 public class ResponseInputStream
@@ -96,24 +96,21 @@ public class ResponseInputStream
      *
      * @param request The associated request
      */
-    public ResponseInputStream(InputStream stream, HttpMethod method,
-                               Hashtable responseHeaders) {
+    public ResponseInputStream(InputStream stream, HttpMethod method) {
 
         super();
         closed = false;
         count = 0;
 
         // Retrieving transfer encoding header
-        Header transferEncoding =
-            (Header) responseHeaders.get("transfer-encoding");
-        if ((transferEncoding != null)
+        Header transferEncoding = method.getResponseHeader("transfer-encoding");
+        if((transferEncoding != null)
             && (transferEncoding.getValue().indexOf("chunked") != -1))
             chunk = true;
 
         // Retrieving content length header
-        Header contentLength =
-            (Header) responseHeaders.get("content-length");
-        if (contentLength != null) {
+        Header contentLength = method.getResponseHeader("content-length");
+        if(contentLength != null) {
             try {
                 this.contentLength =
                     Integer.parseInt(contentLength.getValue());
@@ -131,7 +128,7 @@ public class ResponseInputStream
 
     // ----------------------------------------------------- Instance Variables
 
-    protected boolean expectsBody = false;
+    protected boolean expectsBody = true;
     /**
      * Stream interceptor.
      */

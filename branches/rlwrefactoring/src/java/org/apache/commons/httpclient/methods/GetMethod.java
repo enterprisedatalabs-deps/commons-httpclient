@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.3 2001/08/11 00:48:40 rwaldhoff Exp $
- * $Revision: 1.2.2.3 $
- * $Date: 2001/08/11 00:48:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.4 2001/08/13 17:38:56 rwaldhoff Exp $
+ * $Revision: 1.2.2.4 $
+ * $Date: 2001/08/13 17:38:56 $
  *
  * ====================================================================
  *
@@ -71,6 +71,7 @@ import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.ResponseInputStream;
 
 /**
  * GET Method.
@@ -387,7 +388,7 @@ public class GetMethod extends HttpMethodBase {
                 }
             }
         }
-        InputStream is = conn.getResponseInputStream();
+        InputStream is = conn.getResponseInputStream(this);
         byte[] buffer = new byte[4096];
         int nb = 0;
         while (true) {
@@ -416,7 +417,6 @@ public class GetMethod extends HttpMethodBase {
         }
 
         out.close();
-
     }
 
     /**

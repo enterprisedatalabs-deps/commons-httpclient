@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.3 2001/08/10 23:58:39 rwaldhoff Exp $
- * $Revision: 1.1.2.3 $
- * $Date: 2001/08/10 23:58:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.4 2001/08/13 17:38:56 rwaldhoff Exp $
+ * $Revision: 1.1.2.4 $
+ * $Date: 2001/08/13 17:38:56 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -25,7 +25,7 @@ import java.util.Hashtable;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: HttpConnection.java,v 1.1.2.3 2001/08/10 23:58:39 rwaldhoff Exp $
+ * @version $Id: HttpConnection.java,v 1.1.2.4 2001/08/13 17:38:56 rwaldhoff Exp $
  */
 public class HttpConnection {
 
@@ -167,12 +167,8 @@ public class HttpConnection {
         return out;
     }
 
-    public InputStream getResponseInputStream() {
-        return _input;
-    }
-
-    public ResponseInputStream getResponseInputStream(HttpMethod method, Hashtable responseHeaders) {
-        return new ResponseInputStream(_input,method,responseHeaders);
+    public ResponseInputStream getResponseInputStream(HttpMethod method) {
+        return new ResponseInputStream(_input,method);
     }
 
     public void write(byte[] data) throws IOException {
