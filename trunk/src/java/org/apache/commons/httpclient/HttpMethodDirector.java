@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.13 2004/01/12 23:03:12 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/01/12 23:03:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.14 2004/01/14 18:59:27 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/01/14 18:59:27 $
  *
  * ====================================================================
  *
@@ -195,8 +195,9 @@ class HttpMethodDirector {
                         this.params.getConnectionManagerTimeout() 
                     );
                     this.conn.setLocked(true);
-                    if (this.params.isAuthenticationPreemptive()) {
-
+                    if (this.params.isAuthenticationPreemptive()
+                     || this.state.isAuthenticationPreemptive()) 
+                    {
                         LOG.debug("Preemptively sending default basic credentials");
                         this.authState = AUTH_PREEMPTIVE;
                         this.authScheme = AuthPolicy.getAuthScheme("basic");
