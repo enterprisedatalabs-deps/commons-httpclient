@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.2 2003/08/09 19:36:39 olegk Exp $
- * $Revision: 1.45.2.2 $
- * $Date: 2003/08/09 19:36:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.3 2003/09/12 07:33:20 olegk Exp $
+ * $Revision: 1.45.2.3 $
+ * $Date: 2003/09/12 07:33:20 $
  *
  * ====================================================================
  *
@@ -103,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.45.2.2 $
+ * @version $Revision: 1.45.2.3 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -253,7 +253,7 @@ public class PostMethod extends EntityEnclosingMethod {
     public void setParameter(String parameterName, String parameterValue) {
         LOG.trace("enter PostMethod.setParameter(String, String)");
 
-        removeParameter(parameterName, parameterValue);
+        removeParameter(parameterName);
         addParameter(parameterName, parameterValue);
     }
 
@@ -398,7 +398,7 @@ public class PostMethod extends EntityEnclosingMethod {
             throw new IllegalArgumentException(
                 "Argument passed to removeParameter(String) cannot be null");
         }
-        boolean removed = true;
+        boolean removed = false;
         Iterator iter = this.params.iterator();
 
         while (iter.hasNext()) {
