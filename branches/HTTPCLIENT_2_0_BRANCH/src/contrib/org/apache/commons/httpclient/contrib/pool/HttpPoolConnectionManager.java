@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/pool/Attic/HttpPoolConnectionManager.java,v 1.1.2.1 2004/07/19 21:41:09 olegk Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2004/07/19 21:41:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/pool/Attic/HttpPoolConnectionManager.java,v 1.1.2.2 2004/07/20 18:04:27 olegk Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2004/07/20 18:04:27 $
  *
  * ====================================================================
  *
@@ -38,6 +38,13 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.commons.pool.impl.GenericObjectPool;
 
+/**
+ * <p>
+ * DISCLAIMER: HttpClient developers DO NOT actively support this component.
+ * The component is provided as a reference material, which may be inappropriate
+ * for use without additional customization.
+ * </p>
+ */
 public class HttpPoolConnectionManager implements HttpConnectionManager {
 
     private HashMap poolsMap = new HashMap();
