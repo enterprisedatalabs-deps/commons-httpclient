@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.20 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.21 2003/07/15 12:30:16 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/07/15 12:30:16 $
  *
  * ====================================================================
  *
@@ -94,18 +94,18 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
-    //~ Static variables/initializers ������������������������������������������
+    //~ Static variables/initializers
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HeadMethod.class);
 
     private int bodyCheckTimeout = -1; /* Disabled per default */
 
-    //~ Constructors �����������������������������������������������������������
+    //~ Constructors
 
     /**
      * No-arg constructor.
@@ -128,7 +128,7 @@ public class HeadMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
-    //~ Methods ����������������������������������������������������������������
+    //~ Methods
 
     /**
      * Returns <tt>"HEAD"</tt>.
