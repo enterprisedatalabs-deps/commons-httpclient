@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPostMethod.java,v 1.2 2002/03/28 03:53:13 marcsaeg Exp $
- * $Revision: 1.2 $
- * $Date: 2002/03/28 03:53:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPostMethod.java,v 1.3 2002/04/21 02:36:26 marcsaeg Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/04/21 02:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -130,7 +130,7 @@ public class UrlPostMethod extends PostMethod implements HttpUrlMethod
     {
         super.setPath(URIUtil.getPath(url));
         this.url = url;
-        String query = new URL(url).getQuery();
+        String query = URIUtil.getQueryString(url);
         if(query != null && query.length() > 0){
             super.setQueryString(query);
         }
