@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.23 2004/10/10 15:16:44 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2004/10/10 15:16:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.24 2004/10/10 15:18:55 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2004/10/10 15:18:55 $
  *
  * ====================================================================
  *
@@ -94,7 +94,6 @@ public class ChunkedInputStream extends InputStream {
      *
      * @param in the raw input stream
      * @param method the HTTP method to associate this input stream with. Can be <tt>null</tt>.  
-     *   Can be <tt>null</tt>.
      *
      * @throws IOException If an IO error occurs
      */
