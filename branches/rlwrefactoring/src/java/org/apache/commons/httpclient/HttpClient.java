@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.9 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.31.2.9 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.10 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.31.2.10 $
+ * $Date: 2001/08/27 19:26:38 $
  *
  * ====================================================================
  *
@@ -23,11 +23,13 @@ import java.net.URL;
 import org.apache.commons.httpclient.log.*;
 
 /**
- * HTTP client main class.
+ * An HTTP "user-agent", containing an {@link HttpState} and
+ * one or more {@link HttpConnection}s, to which
+ * {@link HttpMethod}s can be applied.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.31.2.9 $
+ * @version $Revision: 1.31.2.10 $
  */
 public class HttpClient {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.4 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.6.2.4 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.5 2001/08/27 19:26:37 rwaldhoff Exp $
+ * $Revision: 1.6.2.5 $
+ * $Date: 2001/08/27 19:26:37 $
  *
  * ====================================================================
  *
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.6.2.4 $ $Date: 2001/08/27 15:32:59 $
+ * @version $Revision: 1.6.2.5 $ $Date: 2001/08/27 19:26:37 $
  */
 public class Authenticator {
 
@@ -171,6 +171,10 @@ public class Authenticator {
         }
     }
 
+    /**
+     * Return a Basic <tt>Authorization</tt> header value for the
+     * given {@link UsernamePasswordCredentials}.
+     */
     public static String basic(UsernamePasswordCredentials cred) throws HttpException {
         String authString = cred.getUserName() + ":" + cred.getPassword();
         return "Basic " + new String(base64.encode(authString.getBytes()));

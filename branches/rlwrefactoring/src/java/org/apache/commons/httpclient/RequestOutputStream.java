@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.4 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.2.2.4 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.5 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.2.2.5 $
+ * $Date: 2001/08/27 19:26:38 $
  *
  * ====================================================================
  *
@@ -72,12 +72,11 @@ import org.apache.commons.httpclient.log.*;
 
 
 /**
- * Socket output stream wrapper.
+ * Socket output stream wrapper supporting the "chunked" transfer encoding.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2.2.4 $ $Date: 2001/08/27 15:32:59 $
+ * @version $Revision: 1.2.2.5 $ $Date: 2001/08/27 19:26:38 $
  */
-
 public class RequestOutputStream
     extends OutputStream {
 

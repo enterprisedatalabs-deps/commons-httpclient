@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.13 2001/08/27 15:33:01 rwaldhoff Exp $
- * $Revision: 1.3.2.13 $
- * $Date: 2001/08/27 15:33:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.14 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.3.2.14 $
+ * $Date: 2001/08/27 19:26:38 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -151,8 +151,8 @@ public class PutMethod
      * not already been set, in addition to the "standard"
      * set of headers.
      */
-    protected void generateRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
-        super.generateRequestHeaders(state,conn);
+    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        super.addRequestHeaders(state,conn);
         // Send expectation header
         if(isHttp11() && null == getRequestHeader("expect")) {
             setRequestHeader("Expect","100-continue");
@@ -212,6 +212,8 @@ public class PutMethod
         }
     }
 
+    /**
+     */
     public void recycle() {
         super.recycle();
         data = null;

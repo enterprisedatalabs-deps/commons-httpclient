@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.9 2001/08/27 15:33:01 rwaldhoff Exp $
- * $Revision: 1.3.2.9 $
- * $Date: 2001/08/27 15:33:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.10 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.3.2.10 $
+ * $Date: 2001/08/27 19:26:38 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -181,8 +181,8 @@ public class PostMethod extends GetMethod {
      * to also add <tt>Content-Type</tt> header
      * when appropriate.
      */
-    protected void generateRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
-        super.generateRequestHeaders(state,conn);
+    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        super.addRequestHeaders(state,conn);
         if(!parameters.isEmpty()) {
             setRequestHeader("Content-Type","application/x-www-form-urlencoded");
         }

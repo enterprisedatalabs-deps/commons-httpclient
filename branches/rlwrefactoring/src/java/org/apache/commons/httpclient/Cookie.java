@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.4 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.4.2.4 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.5 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.4.2.5 $
+ * $Date: 2001/08/27 19:26:38 $
  *
  * ====================================================================
  *
@@ -342,6 +342,15 @@ public class Cookie extends NameValuePair implements Serializable {
         return buf.toString();
     }
 
+    /**
+     * Return <tt>true</tt> if I should be submitted with a request with
+     * given attributes, <tt>false</tt> otherwise.
+     * @param domain the host to which the request is being submitted
+     * @param port the port to which the request is being submitted (currenlty ignored)
+     * @param path the path to which the request is being submitted
+     * @param secure <tt>true</tt> if the request is using the HTTPS protocol
+     * @param date the time at which the request is submitted
+     */
     public boolean matches(String domain, int port, String path, boolean secure, Date now) {
         // FIXME: RFC2109 doesn't consider ports when filtering/matching
         //        cookies. Quoting from Section 2 - Terminology:
@@ -372,6 +381,13 @@ public class Cookie extends NameValuePair implements Serializable {
                );
     }
 
+    /**
+     * Return <tt>true</tt> if I should be submitted with a request with
+     * given attributes, <tt>false</tt> otherwise.
+     * @param domain the host to which the request is being submitted
+     * @param port the port to which the request is being submitted (currenlty ignored)
+     * @param path the path to which the request is being submitted
+     */
     public boolean matches(String domain, int port, String path, boolean secure) {
         return matches(domain,port,path,secure,new Date());
     }
@@ -396,7 +412,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * <i>https</i> setting.
      * <p>
      * If no cookies match, returns null.
-     * @deprecated
+     * @deprecated use the version which includes port number and date
      */
     public static Header createCookieHeader(String domain, String path, boolean secure, Cookie[] cookies) {
         // parse port from domain, if any
@@ -412,10 +428,27 @@ public class Cookie extends NameValuePair implements Serializable {
         return Cookie.createCookieHeader(domain,port,path,secure,cookies);
     }
 
+    /**
+     * Create a <tt>Cookie</tt> header containing
+     * all non-expired cookies in <i>cookies</i>,
+     * associated with the given <i>domain</i>, <i>port</i>,
+     * <i>path</i> and <i>https</i> setting.
+     * <p>
+     * If no cookies match, returns null.
+     */
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Cookie[] cookies) {
         return Cookie.createCookieHeader(domain,port,path,secure,new Date(),cookies);
     }
 
+    /**
+     * Create a <tt>Cookie</tt> header containing
+     * all cookies in <i>cookies</i>,
+     * associated with the given <i>domain</i>, <i>port</i>,
+     * <i>path</i> and <i>https</i> setting, and which are
+     * not expired according to the given <i>date</i>.
+     * <p>
+     * If no cookies match, returns null.
+     */
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Date now, Cookie[] cookies) {
         boolean added = false;
         StringBuffer value = new StringBuffer("$Version=1");
@@ -454,8 +487,6 @@ public class Cookie extends NameValuePair implements Serializable {
      * @param setCookie the <tt>Set-Cookie</tt> {@link Header} received from the server
      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
      * @throws HttpException if an exception occurs during parsing
-     *
-     * @see #parse(java.lang.String,java.lang.String,boolean,org.apache.commons.httpclient.Header)
      */
     public static Cookie[] parse(String domain, int port, String path, Header setCookie) throws HttpException {
         return Cookie.parse(domain,port,path,false,setCookie);
@@ -471,13 +502,22 @@ public class Cookie extends NameValuePair implements Serializable {
      * @param setCookie the <tt>Set-Cookie</tt> {@link Header} received from the server
      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
      * @throws HttpException if an exception occurs during parsing
-     *
-     * @see #parse(java.lang.String,java.lang.String,boolean,org.apache.commons.httpclient.Header)
      */
     public static Cookie[] parse(String domain, String path, Header setCookie) throws HttpException {
         return Cookie.parse(domain,80,path,false,setCookie);
     }
 
+    /**
+     * Parses the Set-Cookie {@link Header} into an array of
+     * <tt>Cookie</tt>s.
+     *
+     * @param domain the domain from which the {@link Header} was received
+     * @param path the path from which the {@link Header} was received
+     * @param secure <tt>true</tt> when the header was recieved over a secure channel
+     * @param setCookie the <tt>Set-Cookie</tt> {@link Header} received from the server
+     * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
+     * @throws HttpException if an exception occurs during parsing
+     */
     public static Cookie[] parse(String domain, String path, boolean secure, Header setCookie) throws HttpException {
         return Cookie.parse(domain,(secure ? 443 : 80),path,secure,setCookie);
     }
@@ -509,7 +549,6 @@ public class Cookie extends NameValuePair implements Serializable {
       * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
       * @throws HttpException if an exception occurs during parsing
       */
-
     public static Cookie[] parse(String domain, int port, String path, boolean secure, Header setCookie) throws HttpException {
         HeaderElement[] headerElements =
             HeaderElement.parse(setCookie.getValue());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.24 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.10.2.24 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.25 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.10.2.25 $
+ * $Date: 2001/08/27 19:26:38 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -21,10 +21,9 @@ import java.util.Iterator;
 import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.Date;
 import java.net.URL;
 import java.net.MalformedURLException;
 
@@ -49,7 +48,7 @@ import org.apache.commons.httpclient.log.*;
  * When a method requires additional request headers,
  * subclasses will typically want to override:
  * <ul><dl>
- *  <dt>{@link #generateRequestHeaders}</dt>
+ *  <dt>{@link #addRequestHeaders}</dt>
  *  <dd>to write those headers</dd>
  * </dl></ul>
  * When a method expects specific response headers,
@@ -61,7 +60,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.10.2.24 $
+ * @version $Revision: 1.10.2.25 $ $Date: 2001/08/27 19:26:38 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -126,6 +125,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Set the specified request header, overwriting any
      * previous value.
+     * Note that header-name matching is case-insensitive.
      * @param headerName the header's name
      * @param headerValue the header's value
      */
@@ -137,6 +137,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Set the specified request header, overwriting any
      * previous value.
+     * Note that header-name matching is case insensitive.
      * @param header the header
      */
     public void setRequestHeader(Header header) {
@@ -356,7 +357,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Execute this method.
      *
-     * @param state state information to associate with this request
+     * @param state {@link HttpState} information to associate with this request
      * @param connection the {@link HttpConnection} to write to/read from
      *
      * @throws IOException if an I/O error occurs
@@ -476,9 +477,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                     // or from "http://www.mydomain.com/"
                     // to "https://secure.mydomain.com/"
                     //
-
-                    // XXX FIX ME XXX
-                    // Should handle query-string changes as well!
 
                     Header location = getResponseHeader("location");
                     if(location != null) {
@@ -609,13 +607,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Writes the request headers to the given {@link HttpConnection}.
      * <p>
-     * This implementation invokes {@link #generateRequestHeaders},
+     * This implementation invokes {@link #addRequestHeaders},
      * and then writes each header to the request stream.
      * <p>
      * Subclasses may want to override this method to
      * to customize the processing.
      *
-     * @see #generateRequestHeaders
+     * @see #addRequestHeaders
      * @see #getRequestHeaders
      *
      * @param state the client state
@@ -623,7 +621,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void writeRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HttpMethodBase.writeRequestHeaders(HttpState,HttpConnection)");
-        generateRequestHeaders(state,conn);
+        addRequestHeaders(state,conn);
         Iterator it = requestHeaders.values().iterator();
         while(it.hasNext()) {
             conn.print(((Header)it.next()).toExternalForm());
@@ -650,36 +648,57 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param state the client state
      * @param conn the {@link HttpConnection} the headers will eventually be written to
      */
-    protected void generateRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        addUserAgentRequestHeader(state,conn);
+        addHostRequestHeader(state,conn);
+        addCookieRequestHeader(state,conn);
+        addAuthorizationRequestHeader(state,conn);
+        addContentLengthRequestHeader(state,conn);
+    }
 
-        // add default user agent
+    /**
+     * Adds a default <tt>User-Agent</tt> request header,
+     * as long as no <tt>User-Agent</tt> request header
+     * already exists.
+     */
+    protected void addUserAgentRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
         if (!requestHeaders.containsKey("user-agent")) {
             setRequestHeader(HttpMethodBase.USER_AGENT);
         }
+    }
 
+    /**
+     * Adds a <tt>Host</tt> request header,
+     * as long as no <tt>Host</tt> request header
+     * already exists.
+     */
+    protected void addHostRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
         // add host (should do this conditionally?, i.e., don't send to http/1.0?)
         if (!requestHeaders.containsKey("host")) {
             setRequestHeader("Host",conn.getHost());
         }
+    }
 
-        // add cookies
+    /**
+     * Adds a <tt>Cookie</tt> request containing the matching {@link Cookie}s,
+     * if any, as long as no <tt>Cookie</tt> request header
+     * already exists.
+     */
+    protected void addCookieRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
         if (!requestHeaders.containsKey("cookie")) {
-            Header cookieHeader = Cookie.createCookieHeader(conn.getHost(), getPath(), conn.isSecure(), state.getCookies());
+            Header cookieHeader = Cookie.createCookieHeader(conn.getHost(), conn.getPort(), getPath(), conn.isSecure(), new Date(), state.getCookies());
             if(null != cookieHeader) {
                 setRequestHeader(cookieHeader);
             }
         }
+    }
 
-        // add content length or chunking
-        int len = getRequestContentLength();
-        if(!requestHeaders.containsKey("content-length")) {
-            if(-1 < len) {
-                setRequestHeader("Content-Length",String.valueOf(len));
-            } else if(http11 && len < 0) {
-                setRequestHeader("Transfer-Encoding","chunked");
-            }
-        }
-
+    /**
+     * Adds an <tt>Authorization</tt> request if needed,
+     * as long as no <tt>Authorization</tt> request header
+     * already exists.
+     */
+    protected void addAuthorizationRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
         // add authorization header, if needed
         if(!requestHeaders.containsKey("authorization")) {
             Header wwwAuthenticateHeader = (Header)(responseHeaders.get("www-authenticate"));
@@ -689,6 +708,24 @@ public abstract class HttpMethodBase implements HttpMethod {
                 } catch(HttpException e) {
                     // ignored
                 }
+            }
+        }
+    }
+
+    /**
+     * Adds a <tt>Content-Length</tt> or
+     * <tt>Transer-Encoding: Chunked</tt> request header,
+     * as long as no <tt>Content-Length</tt> request header
+     * already exists.
+     */
+    protected void addContentLengthRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        // add content length or chunking
+        int len = getRequestContentLength();
+        if(!requestHeaders.containsKey("content-length")) {
+            if(-1 < len) {
+                setRequestHeader("Content-Length",String.valueOf(len));
+            } else if(http11 && len < 0) {
+                setRequestHeader("Transfer-Encoding","chunked");
             }
         }
     }
@@ -1119,19 +1156,28 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     // ----------------------------------------------------- Instance Variables
-
+    /** My request path. */
     private String path = null;
+    /** Whether or not I should automatically follow redirects. */
     private boolean followRedirects = false;
+    /** My query string, if any. */
     private String queryString = null;
+    /** My request headers, if any. */
     private HashMap requestHeaders = new HashMap();
+    /** My response headers, if any. */
     private HashMap responseHeaders = new HashMap();
+    /** My response status code, if any. */
     private int statusCode = -1;
+    /** My response status text, if any. */
     private String statusText = null;
+    /** Whether or not I have been executed. */
     private boolean used = false;
+    /** Whether or not I should use the HTTP/1.1 protocol. */
     private boolean http11 = true;
+    /** Whether or not the request body has been sent. */
     private boolean bodySent = false;
+    /** The response body, assuming it has not be intercepted by a sub-class. */
     private byte[] responseBody = null;
-
 
     // -------------------------------------------------------------- Constants
 
@@ -1141,9 +1187,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** <tt>httpclient.wire</tt> log. */
     public static final Log wireLog = LogSource.getInstance("httpclient.wire");
 
-    /**
-     * User Agent header.
-     */
+    /** <tt>User-Agent: Jakarta HTTP Client/1.0</tt> header. */
     public static final Header USER_AGENT = new Header("User-Agent", "Jakarta HTTP Client/1.0");
 
 }

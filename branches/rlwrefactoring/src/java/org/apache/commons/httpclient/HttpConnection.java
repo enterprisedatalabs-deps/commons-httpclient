@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.8 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.1.2.8 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.9 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.1.2.9 $
+ * $Date: 2001/08/27 19:26:38 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -26,7 +26,7 @@ import java.lang.reflect.Method;
  * pair, together with the relevant attributes.
  *
  * @author Rod Waldhoff
- * @version $Revision: 1.1.2.8 $
+ * @version $Revision: 1.1.2.9 $
  */
 public interface HttpConnection {
 
@@ -43,7 +43,7 @@ public interface HttpConnection {
      * @param host the host I should connect to
      * @throws IllegalStateException if I am already connected
      */
-    public void setHost(String host);
+    public void setHost(String host) throws IllegalStateException;
 
     /**
      * Return my port.
@@ -56,7 +56,7 @@ public interface HttpConnection {
      * @param port the port I should connect to
      * @throws IllegalStateException if I am already connected
      */
-    public void setPort(int port);
+    public void setPort(int port) throws IllegalStateException;
 
     /**
      * Return my proxy host.
@@ -69,7 +69,7 @@ public interface HttpConnection {
      * @param host the host I should proxy through.
      * @throws IllegalStateException if I am already connected
      */
-    public void setProxyHost(String host);
+    public void setProxyHost(String host) throws IllegalStateException;
 
     /**
      * Return my proxy port.
@@ -82,7 +82,7 @@ public interface HttpConnection {
      * @param port the host I should proxy through.
      * @throws IllegalStateException if I am already connected
      */
-    public void setProxyPort(int port);
+    public void setProxyPort(int port) throws IllegalStateException;
 
     /**
      * Return <tt>true</tt> if I will (or I am) connected over a
@@ -97,7 +97,7 @@ public interface HttpConnection {
      * @param secure whether or not I should connect over HTTPS (SSL).
      * @throws IllegalStateException if I am already connected
      */
-    public void setSecure(boolean secure);
+    public void setSecure(boolean secure) throws IllegalStateException;
 
     /**
      * Return <tt>true</tt> if I am connected,
@@ -119,6 +119,7 @@ public interface HttpConnection {
     /**
      * Open this connection to the current host and port
      * (via a proxy if so configured).
+     * @throws IOException if an I/O problem occurs
      */
     public void open() throws IOException;
 
@@ -128,9 +129,21 @@ public interface HttpConnection {
      * {@link OutputStream}.
      *
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public OutputStream getRequestOutputStream();
-    public OutputStream getRequestOutputStream(boolean useChunking);
+    public OutputStream getRequestOutputStream() throws IOException, IllegalStateException;
+
+    /**
+     * Return a {@link RequestOutputStream}
+     * suitable for writing (possibly chunked) bytes to my
+     * {@link OutputStream}.
+     *
+     * @param useChunking when <tt>true</tt> the chunked transfer-encoding will be used
+     *
+     * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
+     */
+    public OutputStream getRequestOutputStream(boolean useChunking) throws IOException, IllegalStateException;
 
     /**
      * Return a {@link ResponseInputStream}
@@ -143,62 +156,72 @@ public interface HttpConnection {
      * to read chunked bytes.
      *
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public InputStream getResponseInputStream(HttpMethod method);
+    public InputStream getResponseInputStream(HttpMethod method) throws IOException, IllegalStateException;
 
 
     /**
      * Write the specified bytes to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void write(byte[] data) throws IOException;
+    public void write(byte[] data) throws IOException, IllegalStateException;
 
     /**
      * Write the specified bytes, followed by
      * <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void writeLine(byte[] data) throws IOException;
+    public void writeLine(byte[] data) throws IOException, IllegalStateException;;
 
     /**
      * Write <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void writeLine() throws IOException;
+    public void writeLine() throws IOException, IllegalStateException;
 
     /**
      * Write the specified String (as bytes) to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void print(String data) throws IOException;
+    public void print(String data) throws IOException, IllegalStateException;;
 
     /**
      * Write the specified String (as bytes), followed by
      * <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void printLine(String data) throws IOException;
+    public void printLine(String data) throws IOException, IllegalStateException;
 
     /**
      * Write <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void printLine() throws IOException;
+    public void printLine() throws IOException, IllegalStateException;
 
     /**
      * Read up to <tt>"\r\n"</tt> from my (unchunked) input stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public String readLine() throws IOException;
+    public String readLine() throws IOException, IllegalStateException;
 
     /**
      * Shutdown my {@link Socket}'s output, via
      * {@link Socket#shutdownOutput}.
+     * @throws IOException if an I/O problem occurs
      */
-    public void shutdownOutput();
+    public void shutdownOutput() throws IOException;
 
     /**
      * Close my socket and streams.
+     * @throws IOException if an I/O problem occurs
      */
     public void close() throws IOException;
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.11 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.5.2.11 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.12 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.5.2.12 $
+ * $Date: 2001/08/27 19:26:38 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ public interface HttpMethod {
 
     /**
      * Obtain the name of this method, suitable for use in the "request line",
-     * for example <tt>GET</tt> or <tt>POST</tt>.
+     * for example <tt>"GET"</tt> or <tt>"POST"</tt>.
      * @return the name of this method
      */
     public String getName();
@@ -52,6 +52,7 @@ public interface HttpMethod {
     /**
      * Set the specified request header, overwriting any
      * previous value.
+     * Note that header-name matching is case insensitive.
      * @param headerName the header's name
      * @param headerValue the header's value
      */
@@ -60,6 +61,7 @@ public interface HttpMethod {
     /**
      * Set the specified request header, overwriting any
      * previous value.
+     * Note that header-name matching is case insensitive.
      * @param header the header
      */
     public void setRequestHeader(Header header);
@@ -90,7 +92,7 @@ public interface HttpMethod {
     public Header getRequestHeader(String headerName);
 
     /**
-     * Remove the request header associated with the given name.
+     * Remove all request headers associated with the given name.
      * Note that header-name matching is case insensitive.
      * @param headerName the header name
      * @return the header
@@ -206,7 +208,7 @@ public interface HttpMethod {
 
     /**
      * Recycle this method so that it can be used again.
-     * All of my instances variables will be reset
+     * Note that all of my instance variables will be reset
      * once this method has been called.
      */
     public void recycle();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpConnectionImpl.java,v 1.1.2.1 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/27 15:32:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpConnectionImpl.java,v 1.1.2.2 2001/08/27 19:26:38 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/27 19:26:38 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -22,11 +22,10 @@ import org.apache.commons.httpclient.log.*;
 import java.lang.reflect.Method;
 
 /**
- * An abstraction of an HTTP {@link InputStream} and {@link OutputStream}
- * pair, together with the relevant attributes.
+ * A base implementation of {@link HttpConnection}.
  *
  * @author Rod Waldhoff
- * @version $Revision: 1.1.2.1 $
+ * @version $Revision: 1.1.2.2 $ $Date: 2001/08/27 19:26:38 $
  */
 public class HttpConnectionImpl implements HttpConnection {
 
@@ -94,7 +93,7 @@ public class HttpConnectionImpl implements HttpConnection {
      * @param host the host I should connect to
      * @throws IllegalStateException if I am already connected
      */
-    public void setHost(String host) {
+    public void setHost(String host) throws IllegalStateException {
         assertNotOpen();
         _host = host;
     }
@@ -112,7 +111,7 @@ public class HttpConnectionImpl implements HttpConnection {
      * @param port the port I should connect to
      * @throws IllegalStateException if I am already connected
      */
-    public void setPort(int port) {
+    public void setPort(int port) throws IllegalStateException {
         assertNotOpen();
         _port = port;
     }
@@ -130,7 +129,7 @@ public class HttpConnectionImpl implements HttpConnection {
      * @param host the host I should proxy through.
      * @throws IllegalStateException if I am already connected
      */
-    public void setProxyHost(String host) {
+    public void setProxyHost(String host) throws IllegalStateException {
        assertNotOpen();
        _proxyHost = host;
     }
@@ -148,7 +147,7 @@ public class HttpConnectionImpl implements HttpConnection {
      * @param port the host I should proxy through.
      * @throws IllegalStateException if I am already connected
      */
-    public void setProxyPort(int port) {
+    public void setProxyPort(int port) throws IllegalStateException {
        assertNotOpen();
        _proxyPort = port;
     }
@@ -168,7 +167,7 @@ public class HttpConnectionImpl implements HttpConnection {
      * @param secure whether or not I should connect over HTTPS (SSL).
      * @throws IllegalStateException if I am already connected
      */
-    public void setSecure(boolean secure) {
+    public void setSecure(boolean secure) throws IllegalStateException {
         assertNotOpen();
         _ssl = secure;
     }
@@ -234,14 +233,25 @@ public class HttpConnectionImpl implements HttpConnection {
      * bytes to my {@link OutputStream}.
      *
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public OutputStream getRequestOutputStream() {
+    public OutputStream getRequestOutputStream() throws IOException, IllegalStateException {
         assertOpen();
         RequestOutputStream out = new RequestOutputStream(_output);
         return out;
     }
 
-    public OutputStream getRequestOutputStream(boolean useChunking) {
+    /**
+     * Return a {@link RequestOutputStream}
+     * suitable for writing (possibly chunked) bytes to my
+     * {@link OutputStream}.
+     *
+     * @param useChunking when <tt>true</tt> the chunked transfer-encoding will be used
+     *
+     * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
+     */
+    public OutputStream getRequestOutputStream(boolean useChunking) throws IOException, IllegalStateException {
         assertOpen();
         RequestOutputStream out = new RequestOutputStream(_output,useChunking);
         return out;
@@ -258,8 +268,9 @@ public class HttpConnectionImpl implements HttpConnection {
      * to read chunked bytes.
      *
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public InputStream getResponseInputStream(HttpMethod method) {
+    public InputStream getResponseInputStream(HttpMethod method) throws IOException, IllegalStateException {
         assertOpen();
         return new ResponseInputStream(_input,method);
     }
@@ -267,8 +278,9 @@ public class HttpConnectionImpl implements HttpConnection {
     /**
      * Write the specified bytes to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void write(byte[] data) throws IOException {
+    public void write(byte[] data) throws IOException, IllegalStateException {
         log.debug("HttpConnectionImpl.write(byte[])");
         assertOpen();
         if(wireLog.isInfoEnabled() && data.length > 0) {
@@ -289,8 +301,9 @@ public class HttpConnectionImpl implements HttpConnection {
      * Write the specified bytes, followed by
      * <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void writeLine(byte[] data) throws IOException {
+    public void writeLine(byte[] data) throws IOException, IllegalStateException {
         log.debug("HttpConnectionImpl.writeLine(byte[])");
         assertOpen();
         if(wireLog.isInfoEnabled() && data.length > 0) {
@@ -303,8 +316,9 @@ public class HttpConnectionImpl implements HttpConnection {
     /**
      * Write <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void writeLine() throws IOException {
+    public void writeLine() throws IOException, IllegalStateException {
         log.debug("HttpConnectionImpl.writeLine()");
         wireLog.info(">> \\r\\n");
         _output.write(CRLF);
@@ -313,8 +327,9 @@ public class HttpConnectionImpl implements HttpConnection {
     /**
      * Write the specified String (as bytes) to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void print(String data) throws IOException {
+    public void print(String data) throws IOException, IllegalStateException {
         write(data.getBytes());
     }
 
@@ -322,24 +337,27 @@ public class HttpConnectionImpl implements HttpConnection {
      * Write the specified String (as bytes), followed by
      * <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void printLine(String data) throws IOException {
+    public void printLine(String data) throws IOException, IllegalStateException {
         writeLine(data.getBytes());
     }
 
     /**
      * Write <tt>"\r\n".getBytes()</tt> to my output stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public void printLine() throws IOException {
+    public void printLine() throws IOException, IllegalStateException {
         writeLine();
     }
 
     /**
      * Read up to <tt>"\r\n"</tt> from my (unchunked) input stream.
      * @throws IllegalStateException if I am not connected
+     * @throws IOException if an I/O problem occurs
      */
-    public String readLine() throws IOException {
+    public String readLine() throws IOException, IllegalStateException {
         log.debug("HttpConnectionImpl.readLine()");
         assertOpen();
         StringBuffer buf = new StringBuffer();
@@ -370,8 +388,9 @@ public class HttpConnectionImpl implements HttpConnection {
     /**
      * Shutdown my {@link Socket}'s output, via
      * {@link Socket#shutdownOutput}.
+     * @throws IOException if an I/O problem occurs
      */
-    public void shutdownOutput() {
+    public void shutdownOutput() throws IOException {
         log.debug("HttpConnectionImpl.shutdownOutput()");
         try {
             // Socket.shutdownOutput is a JDK 1.3
@@ -390,6 +409,7 @@ public class HttpConnectionImpl implements HttpConnection {
 
     /**
      * Close my socket and streams.
+     * @throws IOException if an I/O problem occurs
      */
     public void close() throws IOException {
         log.debug("HttpConnectionImpl.close()");
