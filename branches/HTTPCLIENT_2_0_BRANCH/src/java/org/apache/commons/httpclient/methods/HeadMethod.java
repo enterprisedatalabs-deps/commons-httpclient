@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.19.2.3 2004/02/22 18:21:15 olegk Exp $
- * $Revision: 1.19.2.3 $
- * $Date: 2004/02/22 18:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.19.2.4 2004/06/13 20:24:49 olegk Exp $
+ * $Revision: 1.19.2.4 $
+ * $Date: 2004/06/13 20:24:49 $
  *
  * ====================================================================
  *
@@ -62,7 +62,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.19.2.3 $
+ * @version $Revision: 1.19.2.4 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -118,6 +118,9 @@ public class HeadMethod extends HttpMethodBase {
      * @see #releaseConnection()
      * 
      * @since 1.0
+     * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     public void recycle() {
         super.recycle();

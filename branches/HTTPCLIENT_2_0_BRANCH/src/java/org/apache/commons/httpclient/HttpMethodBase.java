@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.27 2004/06/11 18:55:31 olegk Exp $
- * $Revision: 1.159.2.27 $
- * $Date: 2004/06/11 18:55:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.28 2004/06/13 20:24:48 olegk Exp $
+ * $Revision: 1.159.2.28 $
+ * $Date: 2004/06/13 20:24:48 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.27 $ $Date: 2004/06/11 18:55:31 $
+ * @version $Revision: 1.159.2.28 $ $Date: 2004/06/13 20:24:48 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1273,6 +1273,9 @@ public abstract class HttpMethodBase implements HttpMethod {
      * release the connection being used by this HTTP method.
      * 
      * @see #releaseConnection()
+     * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     public void recycle() {
         LOG.trace("enter HttpMethodBase.recycle()");

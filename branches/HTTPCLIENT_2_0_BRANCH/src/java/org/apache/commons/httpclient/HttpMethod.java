@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.23.2.4 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.23.2.4 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.23.2.5 2004/06/13 20:24:48 olegk Exp $
+ * $Revision: 1.23.2.5 $
+ * $Date: 2004/06/13 20:24:48 $
  *
  * ====================================================================
  *
@@ -45,7 +45,7 @@ import java.io.InputStream;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.23.2.4 $ $Date: 2004/02/22 18:21:13 $
+ * @version $Revision: 1.23.2.5 $ $Date: 2004/06/13 20:24:48 $
  * 
  * @since 1.0
  */
@@ -402,6 +402,9 @@ public interface HttpMethod {
      * release the connection being used by this HTTP method.
      * 
      * @see #releaseConnection()
+     * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     void recycle();
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.24.2.2 2004/02/22 18:21:15 olegk Exp $
- * $Revision: 1.24.2.2 $
- * $Date: 2004/02/22 18:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.24.2.3 2004/06/13 20:24:49 olegk Exp $
+ * $Revision: 1.24.2.3 $
+ * $Date: 2004/06/13 20:24:49 $
  *
  * ====================================================================
  *
@@ -85,7 +85,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * 
- * @version $Revision: 1.24.2.2 $
+ * @version $Revision: 1.24.2.3 $
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
@@ -334,6 +334,9 @@ public class GetMethod extends HttpMethodBase {
      * @see #releaseConnection()
      * 
      * @since 1.0
+     * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     public void recycle() {
         LOG.trace("enter GetMethod.recycle()");
