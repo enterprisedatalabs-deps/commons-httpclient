@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.12 2001/08/27 19:26:38 rwaldhoff Exp $
- * $Revision: 1.5.2.12 $
- * $Date: 2001/08/27 19:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.13 2001/08/27 22:27:14 rwaldhoff Exp $
+ * $Revision: 1.5.2.13 $
+ * $Date: 2001/08/27 22:27:14 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -14,8 +14,6 @@ package org.apache.commons.httpclient;
 
 import java.io.InputStream;
 import java.io.IOException;
-import java.util.Iterator;
-import java.util.Collection;
 
 import org.apache.commons.httpclient.log.*;
 
