@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.4 2001/05/17 23:51:04 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/05/17 23:51:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.5 2001/05/19 22:38:29 remm Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/05/19 22:38:29 $
  *
  * ====================================================================
  *
@@ -71,7 +71,7 @@ import org.apache.commons.httpclient.methods.*;
  * configuration of Tomcat 4 is used as the server.
  *
  * @author Remy Maucherat
- * @version $Id: TestMethods.java,v 1.4 2001/05/17 23:51:04 rwaldhoff Exp $
+ * @version $Id: TestMethods.java,v 1.5 2001/05/19 22:38:29 remm Exp $
  */
 public class TestMethods extends TestCase {
 
@@ -86,8 +86,8 @@ public class TestMethods extends TestCase {
     // java.sun.com fails for some reason. We should figure out why,
     // but in the interest of having a working test suite,
     // I changed externalHost to jakarta instead.
-//    private static final String externalHost = "java.sun.com";
-    private static final String externalHost = "jakarta.apache.org";
+    private static final String externalHost = "java.sun.com";
+    //private static final String externalHost = "jakarta.apache.org";
     private static final int externalPort = 80;
     private static final String externalPath = "/index.html";
 
@@ -109,7 +109,7 @@ public class TestMethods extends TestCase {
 
     // ----------------------------------------------------------- OPTIONS Test
 
-    /**
+    
     public void testMethodsOptions() {
 
         HttpClient client = new HttpClient();
@@ -129,7 +129,29 @@ public class TestMethods extends TestCase {
                methodsAllowed.hasMoreElements());
 
     }
-    */
+
+
+    public void testMethodsOptionsExternal() {
+
+        HttpClient client = new HttpClient();
+        client.startSession(externalHost, externalPort);
+        OptionsMethod method = new OptionsMethod(externalPath);
+
+        try {
+            client.startSession(host, port);
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+
+        Enumeration methodsAllowed = method.getAllowedMethods();
+        // This enumeration musn't be empty
+        assert("No HTTP method allowed : result of OPTIONS is incorrect.",
+               methodsAllowed.hasMoreElements());
+
+    }
+
 
     // --------------------------------------------------------------- GET Test
 
@@ -269,9 +291,9 @@ public class TestMethods extends TestCase {
         try {
             client.executeMethod(method);
         } catch (IOException e) {
-          return; // good
+            return; // good
         } catch (HttpException e) {
-          return; // also good
+            return; // also good
         }
 
         fail("Should have thrown an exception");
