@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.56 2004/05/13 02:26:08 mbecke Exp $
- * $Revision: 1.56 $
- * $Date: 2004/05/13 02:26:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.57 2004/07/30 02:08:51 mbecke Exp $
+ * $Revision: 1.57 $
+ * $Date: 2004/07/30 02:08:51 $
  *
  * ====================================================================
  *
@@ -40,7 +40,7 @@ import org.apache.commons.logging.LogFactory;
 /**
  * Implements the HTTP POST method.
  * <p>
- * The HTTP POST method is defined in section 9.5 of
+ * The HTTP POST method is defined in section 8.3 of
  * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
  * <blockquote>
  * The POST method is used to request that the origin server accept the entity
@@ -65,7 +65,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.56 $
+ * @version $Revision: 1.57 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
