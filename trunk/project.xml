@@ -75,7 +75,7 @@
       <email>jsdever@apache.org</email>
       <organization>Independent consultant</organization>
       <roles>
-        <role>Release Prime</role>
+        <role>2.0 Release Prime</role>
         <role>Java Developer</role>
       </roles>
     </developer>
@@ -145,6 +145,10 @@
     </contributor>
     <contributor>
       <name>Ola Berg</name>
+      <email></email>
+    </contributor>
+    <contributor>
+      <name>Mike Bowler</name>
       <email></email>
     </contributor>
     <contributor>

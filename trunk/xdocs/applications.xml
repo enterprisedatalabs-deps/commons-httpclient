@@ -1,38 +1,58 @@
-<?xml version="1.0"?>
-<document>
-   <properties>
-      <title>HttpClient Applications</title>
-      <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
-      <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: applications.xml,v 1.5 2003/01/26 07:01:01 jsdever Exp $</revision>
-   </properties>
+<?xml version="1.0" encoding="ISO-8859-1"?>
 
-   <body>
-      <section name="HttpClient Powered">
-         <p>
-            The following projects and applications use the <em>HttpClient</em>
-            component.
-         </p>
-         <dl>
-            <dt><a href="http://jakarta.apache.org/slide">Jakarta Slide</a></dt>
-            <dd>
-               An open source Web-DAV client.  <em>HttpClient</em> was originally
-               created by the Slide team.
-            </dd>
-            <dt><a href="http://jakarta.apache.org/commons/latka">Jakarta Commons: Latka</a></dt>
-            <dd>
-               An open source functional testing tool.
-            </dd>
-            <dt>Operator Simulation Tool</dt>
-            <dd>
-                An internal client operator simulation tool by <a href="http://www.nortelnetworks.com">Nortel Networks</a>.
-            </dd>
-         </dl>
-         <p>
-            To have your application listed, write to
-            <a href="mailto:commons-httpclient-dev@jakarta.apache.org?subject=[httpclient]%20HTTP%20Client%20Powered">jakarta-commons@jakarta.apache.org</a>.
-         </p>
-      </section>
-   </body>
+<document>
+
+  <properties>
+    <title>HttpClient Applications</title>
+    <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
+    <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
+    <author email="jsdever@apache.org">Jeff Dever</author>
+    <revision>$Id: applications.xml,v 1.6 2003/01/26 16:36:24 jsdever Exp $</revision>
+  </properties>
+
+  <body>
+
+    <section name="HttpClient Powered">
+      <p>
+        The following projects and applications use <em>HttpClient</em>.
+      </p>
+
+      <dl>
+
+        <dt><a href="http://jakarta.apache.org/slide">Jakarta Slide</a></dt>
+        <dd>
+          An open source Web-DAV client.
+        </dd>
+
+        <dt><a href="http://jakarta.apache.org/commons/latka">Jakarta Commons Latka</a></dt>
+        <dd>
+          An open source functional testing tool.
+        </dd>
+
+        <dt>Operator Simulation Tool</dt>
+        <dd>
+          A testing tool for server side performance and scalability used internally by 
+          <a href="http://www.nortelnetworks.com">Nortel Networks</a> inc.
+        </dd>
+
+        <dt><a href="http://htmlunit.sourceforge.net/">HtmlUnit</a></dt>
+        <dd>
+          A testing tool for web based applications. 
+        </dd>
+
+        <dt><a href="http://jakarta.apache.org/cactus/">Jakarta Cactus</a></dt>
+        <dd>
+          A framework for unit testing server-side java code.
+        </dd>
+
+      </dl>
+
+      <p>
+        To have your application listed, write to
+        <a href="mailto:commons-httpclient-dev@jakarta.apache.org?subject=[httpclient]%20HTTP%20Client%20Powered">commons-httpclient-dev@jakarta.apache.org</a>.
+      </p>
+    </section>
+
+  </body>
+
 </document>

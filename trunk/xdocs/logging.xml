@@ -1,12 +1,15 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="ISO-8859-1"?>
+
 <document>
+
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.8 2002/12/17 01:07:59 jsdever Exp $</revision>
+      <revision>$Id: logging.xml,v 1.9 2003/01/26 16:36:24 jsdever Exp $</revision>
    </properties>
 
    <body>
+
       <section name="Logging Practices">
          <p>
             <em>HttpClient</em> utilizes the logging interface provided by the
@@ -57,7 +60,8 @@
              System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient", "trace");<br />
             </blockquote>
          </p>
- 
       </section>
+
    </body>
+
 </document>

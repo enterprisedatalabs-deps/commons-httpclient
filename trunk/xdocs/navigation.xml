@@ -1,7 +1,12 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
+
 <project name="HttpClient">
 
-  <title>HttpClient</title>
+  <properties>
+    <title>HttpClient</title>
+    <author email="jsdever@apache.org">Jeff Dever</author>
+    <revision>$Id: navigation.xml,v 1.2 2003/01/26 16:36:24 jsdever Exp $</revision>
+  </properties>
 
   <body>
     <menu name="Overview">
@@ -14,4 +19,5 @@
       <item name="Release Process" href="/releases.html"/>
     </menu>
   </body>
+
 </project>
