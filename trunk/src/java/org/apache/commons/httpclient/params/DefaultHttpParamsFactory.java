@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.13 2004/09/19 19:37:07 mbecke Exp $
- * $Revision: 1.13 $
- * $Date: 2004/09/19 19:37:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.14 2004/10/13 00:56:56 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/10/13 00:56:56 $
  *
  * ====================================================================
  *
@@ -57,7 +57,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
     /* (non-Javadoc)
      * @see org.apache.commons.httpclient.params.HttpParamsFactory#getDefaultParams()
      */
-    public HttpParams getDefaultParams() {
+    public synchronized HttpParams getDefaultParams() {
         if (httpParams == null) {
             httpParams = createParams();
         }
