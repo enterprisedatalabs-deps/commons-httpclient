@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31 2001/08/08 21:23:40 rwaldhoff Exp $
- * $Revision: 1.31 $
- * $Date: 2001/08/08 21:23:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.32 2001/08/10 17:17:39 rwaldhoff Exp $
+ * $Revision: 1.32 $
+ * $Date: 2001/08/10 17:17:39 $
  *
  * ====================================================================
  *
@@ -227,15 +227,7 @@ public class HttpClient {
     protected ConnectionInterceptor connectionInterceptor = null;
 
 
-    /**
-     * Debug level.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
-     */
-    protected int debug = 0;
-
-
     // ------------------------------------------------------------- Properties
-
 
     /**
      * Set the socket to use.
@@ -285,19 +277,18 @@ public class HttpClient {
 
     /**
      * Set debug level.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
+    * @see org.apache.commons.httpclient.log
      */
     public void setDebug(int debug) {
-        this.debug = debug;
+        log.setLevel(debug);
     }
-
 
     /**
      * Get debug level.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
+     * @see org.apache.commons.httpclient.log
      */
     public int getDebug() {
-        return debug;
+        return log.getLevel();
     }
 
 

@@ -13,7 +13,7 @@ import org.apache.log4j.Priority;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: Log4JCategoryLog.java,v 1.4 2001/08/08 21:51:29 rwaldhoff Exp $
+ * @version $Id: Log4JCategoryLog.java,v 1.5 2001/08/10 17:17:39 rwaldhoff Exp $
  */
 public class Log4JCategoryLog  implements Log {
     Category _category = null;
@@ -95,4 +95,9 @@ public class Log4JCategoryLog  implements Log {
                 break;
         }
     }
+
+    public final int getLevel() {
+        return _category.getPriority().toInt();
+    }
+
 }

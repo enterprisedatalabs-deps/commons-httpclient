@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10 2001/08/08 19:11:24 rwaldhoff Exp $
- * $Revision: 1.10 $
- * $Date: 2001/08/08 19:11:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.11 2001/08/10 17:17:39 rwaldhoff Exp $
+ * $Revision: 1.11 $
+ * $Date: 2001/08/10 17:17:39 $
  *
  * ====================================================================
  *
@@ -88,14 +88,6 @@ public abstract class HttpMethodBase
      */
     private boolean used = false;
 
-
-    /**
-     * Debug.
-     * @deprecated See {@link org.apache.commons.httpclient.log}
-     */
-    protected int debug = 0;
-
-
     /**
      * Status code.
      */
@@ -180,12 +172,10 @@ public abstract class HttpMethodBase
 
     /**
      * Debug property setter.
-     *
+     * (The default impl is to do nothing.)
      * @param int Debug
-     * @deprecated See {@link org.apache.commons.httpclient.log}
      */
     public void setDebug(int debug) {
-        this.debug = debug;
     }
 
 

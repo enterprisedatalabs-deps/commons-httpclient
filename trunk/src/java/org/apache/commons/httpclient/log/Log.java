@@ -11,7 +11,7 @@ package org.apache.commons.httpclient.log;
 /**
  * A simple logging interface abstracting log4j.
  * @author Rod Waldhoff
- * @version $Id: Log.java,v 1.4 2001/08/08 21:51:29 rwaldhoff Exp $
+ * @version $Id: Log.java,v 1.5 2001/08/10 17:17:39 rwaldhoff Exp $
  */
 public interface Log {
     public void debug(Object message);
@@ -27,6 +27,7 @@ public interface Log {
     public boolean isDebugEnabled();
     public boolean isInfoEnabled();
     public void setLevel(int level);
+    public int getLevel();
 
     /** All logging level. */
     public static final int ALL  = Integer.MIN_VALUE;

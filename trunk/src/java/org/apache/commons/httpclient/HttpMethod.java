@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5 2001/08/08 19:11:24 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/08/08 19:11:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.6 2001/08/10 17:17:39 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/08/10 17:17:39 $
  *
  * ====================================================================
  *
@@ -93,7 +93,6 @@ public interface HttpMethod {
      * Debug property setter.
      *
      * @param int Debug
-     * @deprecated See {@link org.apache.commons.httpclient.log}
      */
     public void setDebug(int debug);
 

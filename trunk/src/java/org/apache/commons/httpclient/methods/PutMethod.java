@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3 2001/08/02 22:21:43 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/02 22:21:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.4 2001/08/10 17:17:39 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/08/10 17:17:39 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -81,6 +81,11 @@ public class PutMethod
 
     // --------------------------------------------------------- Public Methods
 
+
+    public void setDebug(int debug) {
+        // log.setLevel(debug);
+        // if I had a basic log
+    }
 
     /**
      * Send the contents of a file.

@@ -10,10 +10,11 @@ package org.apache.commons.httpclient.log;
 
 import java.util.HashMap;
 import java.lang.reflect.Constructor;
+import java.util.Iterator;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: LogSource.java,v 1.1 2001/08/02 16:27:06 rwaldhoff Exp $
+ * @version $Id: LogSource.java,v 1.2 2001/08/10 17:17:39 rwaldhoff Exp $
  */
 public class LogSource {
     static protected HashMap _logs = new HashMap();
@@ -91,5 +92,25 @@ public class LogSource {
             }
         }
         return log;
+    }
+
+    /**
+     * Sets the log level for all {@link Log}s known
+     * to me.
+     */
+    static public void setLevel(int level) {
+        Iterator it = _logs.entrySet().iterator();
+        while(it.hasNext()) {
+            Log log = (Log)(it.next());
+            log.setLevel(level);
+        }
+    }
+
+    /**
+     * Returns an iterator over the names of
+     * all logs known to me.
+     */
+    static public Iterator getLogNames() {
+        return _logs.keySet().iterator();
     }
 }

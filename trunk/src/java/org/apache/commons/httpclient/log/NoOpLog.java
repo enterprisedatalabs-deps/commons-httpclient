@@ -10,7 +10,7 @@ package org.apache.commons.httpclient.log;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: NoOpLog.java,v 1.4 2001/08/08 21:51:29 rwaldhoff Exp $
+ * @version $Id: NoOpLog.java,v 1.5 2001/08/10 17:17:39 rwaldhoff Exp $
  */
 public final class NoOpLog implements Log {
     public NoOpLog() { }
@@ -28,4 +28,5 @@ public final class NoOpLog implements Log {
     public final boolean isDebugEnabled() { return false; }
     public final boolean isInfoEnabled() { return false; }
     public final void setLevel(int level) { }
+    public final int getLevel() { return Log.OFF; }
 }

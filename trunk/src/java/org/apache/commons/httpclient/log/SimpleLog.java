@@ -17,7 +17,7 @@ import java.util.Date;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: SimpleLog.java,v 1.4 2001/08/08 21:51:29 rwaldhoff Exp $
+ * @version $Id: SimpleLog.java,v 1.5 2001/08/10 17:17:39 rwaldhoff Exp $
  */
 public class SimpleLog implements Log {
     static protected final Properties _simplelogProps = new Properties();
@@ -165,4 +165,9 @@ public class SimpleLog implements Log {
     public final void setLevel(int level) {
         _logLevel = level;
     }
+
+    public final int getLevel() {
+        return _logLevel;
+    }
+
 }
