@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.19 2004/01/13 18:47:27 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2004/01/13 18:47:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.20 2004/02/15 13:30:55 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/02/15 13:30:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,7 +87,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.19 2004/01/13 18:47:27 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.20 2004/02/15 13:30:55 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -359,7 +359,7 @@ public class TestWebappMethods extends TestWebappBase {
     }
 
 
-    public void testPostBodyChunked() {
+    public void testPostBodyChunked() throws Exception  {
         HttpClient client = createHttpClient();
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
@@ -392,7 +392,7 @@ public class TestWebappMethods extends TestWebappBase {
     }
 
 
-    public void testPostMethodRecycle() {
+    public void testPostMethodRecycle() throws Exception {
         HttpClient client = createHttpClient();
         PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         

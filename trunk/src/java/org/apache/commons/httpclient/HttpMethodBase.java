@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.197 2004/01/14 20:48:43 olegk Exp $
- * $Revision: 1.197 $
- * $Date: 2004/01/14 20:48:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.198 2004/02/15 13:30:55 olegk Exp $
+ * $Revision: 1.198 $
+ * $Date: 2004/02/15 13:30:55 $
  *
  * ====================================================================
  *
@@ -122,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.197 $ $Date: 2004/01/14 20:48:43 $
+ * @version $Revision: 1.198 $ $Date: 2004/02/15 13:30:55 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -672,26 +672,24 @@ public abstract class HttpMethodBase implements HttpMethod {
      * If response body is not available or cannot be read, returns <tt>null</tt>
      * 
      * @return The response body.
+     * 
+     * @throws IOException If an I/O (transport) problem occurs while obtaining the 
+     * response body.
      */
-    public byte[] getResponseBody() {
+    public byte[] getResponseBody() throws IOException {
         if (this.responseBody == null) {
-            try {
-                InputStream instream = getResponseBodyAsStream();
-                if (instream != null) {
-                    LOG.debug("Buffering response body");
-                    ByteArrayOutputStream outstream = new ByteArrayOutputStream();
-                    byte[] buffer = new byte[4096];
-                    int len;
-                    while ((len = instream.read(buffer)) > 0) {
-                        outstream.write(buffer, 0, len);
-                    }
-                    outstream.close();
-                    setResponseStream(null);
-                    this.responseBody = outstream.toByteArray();
+            InputStream instream = getResponseBodyAsStream();
+            if (instream != null) {
+                LOG.debug("Buffering response body");
+                ByteArrayOutputStream outstream = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int len;
+                while ((len = instream.read(buffer)) > 0) {
+                    outstream.write(buffer, 0, len);
                 }
-            } catch (IOException e) {
-                LOG.error("I/O failure reading response body", e);
-                this.responseBody = null;
+                outstream.close();
+                setResponseStream(null);
+                this.responseBody = outstream.toByteArray();
             }
         }
         return this.responseBody;
@@ -725,8 +723,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      * in <tt>Content-Type</tt> header.
      *
      * @return The response body.
+     * 
+     * @throws IOException If an I/O (transport) problem occurs while obtaining the 
+     * response body.
      */
-    public String getResponseBodyAsString() {
+    public String getResponseBodyAsString() throws IOException {
         byte[] rawdata = null;
         if (responseAvailable()) {
             rawdata = getResponseBody();

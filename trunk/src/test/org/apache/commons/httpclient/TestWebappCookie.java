@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.13 2003/10/20 22:17:12 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/10/20 22:17:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.14 2004/02/15 13:30:55 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/02/15 13:30:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,7 +87,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  * @author Rodney Waldhoff
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Id: TestWebappCookie.java,v 1.13 2003/10/20 22:17:12 olegk Exp $
+ * @version $Id: TestWebappCookie.java,v 1.14 2004/02/15 13:30:55 olegk Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -711,7 +711,7 @@ public class TestWebappCookie extends TestWebappBase {
     }
     
     
-    public void testCookiePolicies() {
+    public void testCookiePolicies() throws Exception  {
         HttpClient client = createHttpClient();
 
 

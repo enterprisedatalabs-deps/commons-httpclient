@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.32 2003/11/19 21:11:16 olegk Exp $
- * $Revision: 1.32 $
- * $Date: 2003/11/19 21:11:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.33 2004/02/15 13:30:55 olegk Exp $
+ * $Revision: 1.33 $
+ * $Date: 2004/02/15 13:30:55 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.32 $ $Date: 2003/11/19 21:11:16 $
+ * @version $Revision: 1.33 $ $Date: 2004/02/15 13:30:55 $
  * 
  * @since 1.0
  */
@@ -398,8 +398,10 @@ public interface HttpMethod {
      * 
      * @return The response body, or <code>null</code> if the
      *         body is not available.
+     * 
+     * @throws IOException if an I/O (transport) problem occurs
      */
-    byte[] getResponseBody();
+    byte[] getResponseBody() throws IOException;
 
     /**
      * Returns the response body of the HTTP method, if any, as a {@link String}. 
@@ -413,8 +415,10 @@ public interface HttpMethod {
      *
      * @return The response body converted to a <code>String</code>, or <code>null</code>
      *         if the body is not available.
+     * 
+     * @throws IOException if an I/O (transport) problem occurs
      */
-    String getResponseBodyAsString();
+    String getResponseBodyAsString() throws IOException;
 
     /**
      * Returns the response body of the HTTP method, if any, as an InputStream.
