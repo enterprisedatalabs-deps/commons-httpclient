@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.47 2002/07/14 04:31:27 dion Exp $
- * $Revision: 1.47 $
- * $Date: 2002/07/14 04:31:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.48 2002/07/14 04:40:00 dion Exp $
+ * $Revision: 1.48 $
+ * $Date: 2002/07/14 04:40:00 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.log.LogSource;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.47 $ $Date: 2002/07/14 04:31:27 $
+ * @version $Revision: 1.48 $ $Date: 2002/07/14 04:40:00 $
  */
 public class HttpClient {
 
@@ -114,7 +114,7 @@ public class HttpClient {
      * Get my {@link HttpState state}.
      *
      * @see #setState(HttpState)
-     *
+     * @return the shared client state
      */
     public HttpState getState() {
         if (null == state) {
@@ -127,7 +127,7 @@ public class HttpClient {
      * Set my {@link HttpState state}.
      *
      * @see #getState()
-     *
+     * @param state the new state for the client
      */
     public void setState(HttpState state) {
         this.state = state;
@@ -142,7 +142,6 @@ public class HttpClient {
      * @param port the port to connect to
      *
      * @see #endSession()
-     *
      */
     public void startSession(String host, int port) {
         startSession(host,port,false);
@@ -170,12 +169,11 @@ public class HttpClient {
      * Start an HTTP session with the server at the given
      * <i>host</i> and <i>port</i> using the given default
      * default credentials.
+     *
      * @param host the host to connect to
      * @param port the port to connect to
      * @param creds the default credentials to use
-     *
      * @see #endSession()
-     *
      */
     public void startSession(String host, int port, Credentials creds) {
         startSession(host,port,creds,false);
@@ -186,13 +184,12 @@ public class HttpClient {
      * Start an HTTP or HTTPS session with the server at the given
      * <i>host</i> and <i>port</i> using the given default
      * default credentials.
+     *
      * @param host the host to connect to
      * @param port the port to connect to
      * @param creds the default credentials to use
      * @param https when <code>true</code>, create an HTTPS session
-     *
      * @see #endSession()
-     *
      */
     public void startSession(String host, int port, Credentials creds,
                              boolean https) {
@@ -301,7 +298,8 @@ public class HttpClient {
      * @throws HttpException if a protocol exception occurs
      * @throws IllegalStateException if the session has not been started
      */
-    public synchronized int executeMethod(HttpMethod method) throws IOException, HttpException  {
+    public synchronized int executeMethod(HttpMethod method) throws IOException,
+    HttpException, IllegalStateException  {
 
         if (null == method) {
             throw new NullPointerException("HttpMethod parameter");
@@ -322,7 +320,6 @@ public class HttpClient {
      * End the current session, closing my the associated
      * {@link HttpConnection connection} if any.
      *
-     *
      * @see #startSession(String, int)
      * @see #startSession(String, int, boolean)
      * @see #startSession(String, int, Credentials)
@@ -330,7 +327,7 @@ public class HttpClient {
      * @see #startSession(java.net.URL)
      * @see #startSession(java.net.URL, Credentials)
      * @see #startSession(String, int, String, int)
-     *
+     * @throws IOException when i/o errors occur closing the connection
      */
     public void endSession() throws IOException {
         if (log.isDebugEnabled()) {
