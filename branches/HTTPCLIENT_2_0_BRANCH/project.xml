@@ -99,6 +99,7 @@
       <email>mbecke@apache.org</email>
       <organization></organization>
       <roles>
+        <role>Release Prime</role>
         <role>Java Developer</role>
       </roles>
     </developer>
@@ -106,10 +107,9 @@
       <name>Jeff Dever</name>
       <id>jsdever</id>
       <email>jsdever@apache.org</email>
-      <organization>Independent consultant</organization>
+      <organization>Vault Technologies</organization>
       <roles>
-        <role>2.0 Release Prime</role>
-        <role>Java Developer</role>
+        <role>List Moderator</role>
       </roles>
     </developer>
     <developer>
