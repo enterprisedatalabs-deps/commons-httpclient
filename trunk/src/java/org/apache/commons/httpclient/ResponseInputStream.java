@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.12 2002/02/15 06:27:11 dion Exp $
- * $Revision: 1.12 $
- * $Date: 2002/02/15 06:27:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.13 2002/02/17 12:20:06 dion Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/02/17 12:20:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,9 +70,9 @@ import java.util.Hashtable;
  * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author <a href="mailto:sean@seansullivan.com">Sean C. Sullivan</a>
+ * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.12 $ $Date: 2002/02/15 06:27:11 $
+ * @version $Revision: 1.13 $ $Date: 2002/02/17 12:20:06 $
  */
 public class ResponseInputStream extends InputStream {
 
@@ -416,5 +416,4 @@ public class ResponseInputStream extends InputStream {
         return (sb.toString());
 
     }
-
 }
