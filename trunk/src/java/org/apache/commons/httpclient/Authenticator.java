@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.24 2002/08/07 19:24:16 jsdever Exp $
- * $Revision: 1.24 $
- * $Date: 2002/08/07 19:24:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.25 2002/08/25 16:28:44 dion Exp $
+ * $Revision: 1.25 $
+ * $Date: 2002/08/25 16:28:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -94,7 +94,7 @@ import java.util.StringTokenizer;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.24 $ $Date: 2002/08/07 19:24:16 $
+ * @version $Revision: 1.25 $ $Date: 2002/08/25 16:28:44 $
  */
 class Authenticator {
 
@@ -107,7 +107,8 @@ class Authenticator {
     /** 
      * The boolean property name to turn on preemptive authentication. 
      */
-    static final String PREEMPTIVE_PROPERTY = "httpclient.authentication.preemptive";
+    static final String PREEMPTIVE_PROPERTY = 
+        "httpclient.authentication.preemptive";
 
     /**
      * The default property value for #PREEMPTIVE_PROPERTY.
