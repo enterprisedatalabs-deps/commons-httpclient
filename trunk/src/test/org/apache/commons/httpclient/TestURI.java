@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.2 2003/01/30 03:39:15 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2003/01/30 03:39:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.3 2003/01/30 21:44:56 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/01/30 21:44:56 $
  *
  * ====================================================================
  *
@@ -106,7 +106,6 @@ public class TestURI extends TestNoHost {
         //
         // these examples were taken from rfc 2396
         String[][] testRelativeURIs = {
-            { "#s", "http", "a", "/b/c/d;p", "q", "s", "http://a/b/c/d;p?q#s" },
             { "g:h", "g", null, "h", null, null, "g:h" },
             { "g", "http", "a", "/b/c/g", null, null, "http://a/b/c/g" },
             { "./g", "http", "a", "/b/c/g", null, null, "http://a/b/c/g" },
@@ -116,6 +115,8 @@ public class TestURI extends TestNoHost {
             { "?y", "http", "a", "/b/c/", "y", null, "http://a/b/c/?y" },
             { "g?y", "http", "a", "/b/c/g", "y", null, "http://a/b/c/g?y" },
             { "#s", "http", "a", "/b/c/d;p", "q", "s", "http://a/b/c/d;p?q#s" },
+            { "#", "http", "a", "/b/c/d;p", "q", "", "http://a/b/c/d;p?q#" },
+            { "", "http", "a", "/b/c/d;p", "q", null, "http://a/b/c/d;p?q" },
             { "g#s", "http", "a", "/b/c/g", null, "s", "http://a/b/c/g#s" },
             { "g?y#s","http", "a", "/b/c/g", "y", "s", "http://a/b/c/g?y#s" },
             { ";x", "http", "a", "/b/c/;x", null, null, "http://a/b/c/;x" },
