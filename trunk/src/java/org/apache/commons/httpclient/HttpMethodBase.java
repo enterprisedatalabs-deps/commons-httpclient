@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.191 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.191 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.192 2003/12/10 21:37:41 olegk Exp $
+ * $Revision: 1.192 $
+ * $Date: 2003/12/10 21:37:41 $
  *
  * ====================================================================
  *
@@ -121,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.191 $ $Date: 2003/12/10 21:04:13 $
+ * @version $Revision: 1.192 $ $Date: 2003/12/10 21:37:41 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2061,6 +2061,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
+     * @deprecated no longer used
+     * 
      * Returns proxy authentication realm, if it has been used during authentication process. 
      * Otherwise returns <tt>null</tt>.
      * 
