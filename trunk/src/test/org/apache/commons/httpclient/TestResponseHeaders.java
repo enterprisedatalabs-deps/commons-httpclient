@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.6 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.7 2003/06/10 22:42:52 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/06/10 22:42:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,8 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.methods.GetMethod;
+
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
@@ -71,7 +73,7 @@ import junit.framework.TestSuite;
  *
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestResponseHeaders.java,v 1.6 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.7 2003/06/10 22:42:52 mbecke Exp $
  */
 public class TestResponseHeaders extends TestCase {
 
@@ -142,6 +144,72 @@ public class TestResponseHeaders extends TestCase {
         method.execute(state, conn);
         assertNotNull( "Response body is null.", method.getResponseBodyAsStream() );
                 
+    }
+
+    public void testDuplicateProxyConnection() throws Exception {
+        
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = 
+            "HTTP/1.1 200 OK\r\n"
+            + "proxy-connection: close\r\n"
+            + "proxy-connection: close\r\n"
+            + "\r\n";
+
+        conn.addResponse(headers, "");
+        conn.setProxyHost("proxy");
+        conn.setProxyPort(1);
+        GetMethod method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertFalse(conn.isOpen());
+        
+        conn = new SimpleHttpConnection();
+        headers = 
+            "HTTP/1.0 200 OK\r\n"
+            + "proxy-connection: keep-alive\r\n"
+            + "proxy-connection: keep-alive\r\n"
+            + "\r\n";
+
+        conn.addResponse(headers, "");
+        conn.setProxyHost("proxy");
+        conn.setProxyPort(1);
+        method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertTrue(conn.isOpen());        
+    }
+
+    public void testDuplicateConnection() throws Exception {
+        
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = 
+            "HTTP/1.1 200 OK\r\n"
+            + "Connection: close\r\n"
+            + "Connection: close\r\n"
+            + "\r\n";
+
+        conn.addResponse(headers, "");
+        GetMethod method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertFalse(conn.isOpen());
+
+        conn = new SimpleHttpConnection();
+        headers = 
+            "HTTP/1.0 200 OK\r\n"
+            +"Connection: keep-alive\r\n"
+            +"Connection: keep-alive\r\n"
+            +"\r\n";
+
+        conn.addResponse(headers, "");
+        method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertTrue(conn.isOpen());
     }
 
     public void testNullHeaders() throws Exception {
