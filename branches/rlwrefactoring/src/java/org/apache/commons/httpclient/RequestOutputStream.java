@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.2.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.2 2001/08/17 19:16:02 rwaldhoff Exp $
+ * $Revision: 1.2.2.2 $
+ * $Date: 2001/08/17 19:16:02 $
  *
  * ====================================================================
  *
@@ -75,28 +75,13 @@ import org.apache.commons.httpclient.log.*;
  * Socket output stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2.2.1 $ $Date: 2001/08/10 22:27:12 $
+ * @version $Revision: 1.2.2.2 $ $Date: 2001/08/17 19:16:02 $
  */
 
 public class RequestOutputStream
     extends OutputStream {
 
-    // removed HttpMethod reference, as it was never used. - rlw
-
-
     // ----------------------------------------------------------- Constructors
-
-
-    /**
-     * Construct an output stream wrapping the given stream.
-     *
-     * @param stream Wrapped input stream
-     * @param method ignored
-     * @deprecated Use {@link #RequestOutputStream(java.io.OutputStream)} instead.
-     */
-    public RequestOutputStream(OutputStream stream, HttpMethod method) {
-        this(stream);
-    }
 
     /**
      * Construct an output stream wrapping the given stream.
