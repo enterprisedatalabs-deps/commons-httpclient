@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.10 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.11 2003/04/07 19:23:36 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/04/07 19:23:36 $
  *
  * ====================================================================
  *
@@ -113,7 +113,7 @@ public class TrivialApp
 
         //set username / password
         if (creds != null) {
-            client.getState().setCredentials(null, creds);
+            client.getState().setCredentials(null, null, creds);
         }
 
         String url = args[0];

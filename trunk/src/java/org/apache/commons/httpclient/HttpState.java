@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.19 2003/04/01 19:04:19 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/04/01 19:04:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.20 2003/04/07 19:23:36 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/04/07 19:23:36 $
  *
  * ====================================================================
  *
@@ -69,9 +69,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
 import java.util.Iterator;
-
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
+import org.apache.commons.httpclient.auth.HttpAuthRealm; 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -94,8 +94,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.19 $ $Date: 2003/04/01 19:04:19 $
+ * @version $Revision: 1.20 $ $Date: 2003/04/07 19:23:36 $
  * 
  */
 public class HttpState {
@@ -127,6 +128,11 @@ public class HttpState {
      * My proxy {@link Credentials Credentials}, by realm.
      */
     private HashMap proxyCred = new HashMap();
+
+    /**
+     * The default authentication realm.
+     */
+    public static final HttpAuthRealm DEFAULT_AUTH_REALM = new HttpAuthRealm(null, null); 
 
     /**
      * My {@link Cookie Cookie}s.
@@ -377,7 +383,6 @@ public class HttpState {
         this.cookiePolicy = policy;
     }
 
-
     /**
      * Set the Credentials for the given authentication realm.
      *
@@ -389,46 +394,166 @@ public class HttpState {
      * <p>
      * Any previous credentials for this realm will be overwritten.
      *
+     * @deprecated This method does not distinguish between realms with the
+     * same name on different hosts.  Use
+     * {@link HttpState#setCredentials(String, Credentials)} instead.
+     * 
      * @param realm the authentication realm
      * @param credentials the authentication credentials for the given realm
      * 
-     * @see #getCredentials(String)
-     * @see #setProxyCredentials(String, Credentials)
+     * @see #getCredentials(String, String)
+     * @see #setProxyCredentials(String, String, Credentials)
      * 
      */
+    
     public synchronized void setCredentials(String realm, Credentials credentials) {
         LOG.trace("enter HttpState.setCredentials(String, Credentials)");
-        credMap.put(realm, credentials);
+        setCredentials(realm, null, credentials);
+    }
+    
+    /** Sets the credentials for <tt>realm</tt> on <tt>host</tt>.
+     * with no host.
+     * 
+     * When <i>realm</i> is <code>null</code>, I'll use the given
+     * <i>credentials</i> when no other {@link Credentials} have
+     * been supplied for the given challenging realm.
+     * (I.e., use a <code>null</code> realm to set the "default"
+     * credentials.)
+     * <p>
+     * Any previous credentials for this realm will be overwritten.
+     * 
+     * @param realm the authentication realm
+     * @param host the host the realm belongs to
+     * @param credentials the authentication credentials for the given realm.
+     * 
+     * @see #getCredentials(String, String)
+     * @see #setProxyCredentials(String, String, Credentials) 
+     */
+    
+    public synchronized void setCredentials(String realm, String host, Credentials credentials) {
+    	LOG.trace(
+            "enter HttpState.setCredentials(String realm, String host, Credentials credentials)");
+        credMap.put(new HttpAuthRealm(host, realm), credentials);
     }
 
 
     /**
+     * Find matching credentials for the given authentication realm and host.
+     *
+     * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
+     * If the <i>host</i> exists with a <tt>null</tt> <i>realm</i>, return the corresponding
+     * credentials.
+     * If the <i>realm</i> exists with a <tt>null</tt> <i>host</i>, return the
+     * corresponding credentials.  If the <i>realm</i> does not exist, return
+     * the default Credentials.  If there are no default credentials, return
+     * <code>null</code>.
+     *
+     * @param map the credentials hash map
+     * @param realm the authentication realm
+     * @param host the host the realm is on
+     * @return the credentials 
+     * 
+     */
+    private static Credentials matchCredentials(HashMap map, String realm, String host) {
+        HttpAuthRealm entry = new HttpAuthRealm(host, realm);
+        Credentials creds = (Credentials) map.get(entry);
+        if (creds == null && host != null && realm != null) {
+            entry = new HttpAuthRealm(host, null);
+            creds = (Credentials) map.get(entry);
+            if (creds == null) {
+                entry = new HttpAuthRealm(null, realm);
+                creds = (Credentials) map.get(entry);
+            }
+        }
+        if (creds == null) {
+            creds = (Credentials) map.get(DEFAULT_AUTH_REALM);
+        }
+        return creds;
+    }
+    
+    /**
      * Get the Credentials for the given authentication realm.
      *
-     * If the <i>realm</i> exists, return the coresponding credentials.  If the 
-     * <i>realm</i> does not exist, return the default Credentials.  If there is 
-     * no default credentials, return <code>null</code>.
+     * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
+     * If the <i>host</i> exists with a <tt>null</tt> <i>realm</i>, return the corresponding
+     * credentials.
+     * If the <i>realm</i> exists with a <tt>null</tt> <i>host</i>, return the
+     * corresponding credentials.  If the <i>realm</i> does not exist, return
+     * the default Credentials.  If there are no default credentials, return
+     * <code>null</code>.
      *
+     * @param realm the authentication realm
+     * @param host the host the realm is on
+     * @return the credentials 
+     * 
+     * @see #setCredentials(String, String, Credentials)
+     * 
+     */
+    
+    public synchronized Credentials getCredentials(String realm, String host) {
+    	LOG.trace("enter HttpState.getCredentials(String, String");
+    	return matchCredentials(this.credMap, realm, host);
+    }
+
+    /**
+     * Get the Credentials for the given authentication realm.
+     *
+     * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
+     * If the <i>realm</i> exists with a <tt>null</tt> <i>host</i>, return the
+     * corresponding credentials.  If the <i>realm</i> does not exist, return
+     * the default Credentials.  If there is no default credentials, return
+     * <code>null</code>.
+     *
+     * @deprecated This method does not distinguish between realms on different
+     * servers with the same name.  Use {@link #getCredentials(String, String)}
+     * instead.
+     * 
      * @param realm the authentication realm
      * @return the credentials 
      * 
-     * @see #setCredentials(String, Credentials)
+     * @see #setCredentials(String, String, Credentials)
      * 
      */
+    
     public synchronized Credentials getCredentials(String realm) {
         LOG.trace("enter HttpState.getCredentials(String)");
 
-        Credentials creds = (Credentials) credMap.get(realm);
-        if (creds == null) {
-            creds = (Credentials) credMap.get(null);
-        }
-        return creds;
+        return getCredentials(realm, null);
     }
 
     /**
      * Set the for the proxy with the given authentication realm.
      *
      * When <i>realm</i> is <code>null</code>, I'll use the given
+     * <i>credentials</i> when no other {@link Credentials} have
+     * been supplied for the given challenging realm.
+     * (I.e., use a <code>null</code> realm to set the "default"
+     * credentials.) Realms rarely make much sense with proxies, so
+     * <code>null</code> is normally a good choice here.
+     * <p>
+     * Any previous credentials for this realm will be overwritten.
+     *
+     * @depreciated This method does not differentiate between realms with
+     * the same name on different servers.  Use
+     * {@link #setProxyCredentials(String, String, Credentials)} instead.
+     * 
+     * @param realm the authentication realm
+     * @param credentials the authentication credentials for the given realm
+     * 
+     * @see #getProxyCredentials(String)
+     * @see #setCredentials(String, Credentials)
+     * 
+     */
+    
+    public synchronized void setProxyCredentials(String realm, Credentials credentials) {
+        LOG.trace("enter HttpState.setProxyCredentials(String, credentials)");
+        setProxyCredentials(realm, null, credentials);
+    }
+    
+    /**
+     * Set the for the proxy with the given authentication realm.
+     *
+     * When <i>realm</i> and <i>host</i> are <code>null</code>, I'll use the given
      * <i>credentials</i> when no other {@link Credentials} have
      * been supplied for the given challenging realm.
      * (I.e., use a <code>null</code> realm to set the "default"
@@ -444,11 +569,11 @@ public class HttpState {
      * @see #setCredentials(String, Credentials)
      * 
      */
-    public synchronized void setProxyCredentials(String realm, Credentials credentials) {
-        LOG.trace("enter HttpState.setProxyCredentials(String, credentials)");
-        proxyCred.put(realm, credentials);
+    
+    public synchronized void setProxyCredentials(String realm, String proxyHost, Credentials credentials) {
+    	LOG.trace("enter HttpState.setProxyCredentials(String, String, Credentials");
+        proxyCred.put(new HttpAuthRealm(proxyHost, realm), credentials);
     }
-
 
     /**
      * Get the Credentials for the proxy with the given authentication realm.
@@ -456,19 +581,42 @@ public class HttpState {
      * If the <i>realm</i> exists, return the coresponding credentials.  If the 
      * <i>realm</i> does not exist, return the default Credentials.  If there is 
      * no default credentials, return <code>null</code>.
+     * 
+     * @deprecated This method does not distinguish between realms on different hosts.
+     * Use {@link #getProxyCredentials(String, String)} instead.
      *
      * @param realm the authentication realm
      * @return the credentials 
-     * @see #setProxyCredentials
+     * @see #setProxyCredentials(String, String, Credentials)
      */
+    
     public synchronized Credentials getProxyCredentials(String realm) {
         LOG.trace("enter HttpState.getProxyCredentials(String)");
-        Credentials creds = (Credentials) proxyCred.get(realm);
-        if (creds == null) {
-            creds = (Credentials) proxyCred.get(null);
-        }
-        return creds;
+        return getProxyCredentials(realm, null);
     }
+    
+    /**
+     * Get the Credentials for the proxy with the given authentication realm on the given
+     * <i>host</i>.
+     *
+     * If the <i>realm</i> exists on <i>host</i>, return the coresponding credentials.
+     * If the <i>host</i> exists with a <tt>null</tt> <i>realm</i>, return the corresponding
+     * credentials.
+     * If the <i>realm</i> exists with a <tt>null</tt> <i>host</i>, return the
+     * corresponding credentials.  If the <i>realm</i> does not exist, return
+     * the default Credentials.  If there are no default credentials, return
+     * <code>null</code>.
+     * 
+     * @param realm the authentication realm
+     * @param host the host the realm is on
+     * @return the credentials 
+     * @see #setProxyCredentials(String, String, Credentials)
+     */
+    
+	public synchronized Credentials getProxyCredentials(String realm, String proxyHost) {
+		LOG.trace("enter HttpState.getCredentials(String, String");
+        return matchCredentials(this.proxyCred, realm, proxyHost);
+	}
     
     /**
      * Return a string representation of this object.
@@ -500,7 +648,7 @@ public class HttpState {
         StringBuffer sbResult = new StringBuffer();
         Iterator iter = proxyCredMap.keySet().iterator();
         while (iter.hasNext()) {
-            String key = (String) iter.next();
+            Object key = iter.next();
             Credentials cred = (Credentials) proxyCredMap.get(key);
             if (sbResult.length() > 0) {
                 sbResult.append(", ");
@@ -521,7 +669,7 @@ public class HttpState {
         StringBuffer sbResult = new StringBuffer();
         Iterator iter = credMap.keySet().iterator();
         while (iter.hasNext()) {
-            String key = (String) iter.next();
+            Object key = iter.next();
             Credentials cred = (Credentials) credMap.get(key);
             if (sbResult.length() > 0) {
                 sbResult.append(", ");

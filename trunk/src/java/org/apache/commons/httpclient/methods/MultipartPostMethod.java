@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.16 2003/04/04 02:37:03 mbecke Exp $
- * $Revision: 1.16 $
- * $Date: 2003/04/04 02:37:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.17 2003/04/07 19:23:36 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/04/07 19:23:36 $
  *
  * ====================================================================
  *
@@ -81,8 +81,6 @@ import org.apache.commons.logging.LogFactory;
 
 /**
  * POST Method for Multipart encoded forms.
- *
- * TODO: Privide decent class documentation
  *
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>

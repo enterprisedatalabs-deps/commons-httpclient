@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.3 2003/04/06 22:31:53 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/04/06 22:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.4 2003/04/07 19:23:36 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/04/07 19:23:36 $
  *
  * ====================================================================
  *
@@ -66,6 +66,7 @@ package org.apache.commons.httpclient.auth;
 import java.util.Map;
 import java.util.HashMap;
 import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.HttpState;
@@ -178,7 +179,11 @@ public final class HttpAuthenticator {
     }
     
 
-    private static boolean doAuthenticateDefault(HttpMethod method, HttpState state, boolean proxy)
+    private static boolean doAuthenticateDefault(
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state, 
+        boolean proxy)
       throws AuthenticationException {
         if (method == null) {
             throw new IllegalArgumentException("HTTP method may not be null");
@@ -186,8 +191,12 @@ public final class HttpAuthenticator {
         if (state == null) {
             throw new IllegalArgumentException("HTTP state may not be null");
         }
+        String host = null;
+        if (conn != null) {
+            host = proxy ? conn.getProxyHost() : conn.getHost();
+        }
         Credentials credentials = proxy 
-            ? state.getProxyCredentials(null) : state.getCredentials(null);
+            ? state.getProxyCredentials(null, host) : state.getCredentials(null, host);
         if (credentials == null) {
             return false;
         }
@@ -209,10 +218,13 @@ public final class HttpAuthenticator {
     
     /**
      * Attempt to provide default authentication credentials 
-     * to the given <i>method</i> in the given <i>state</i> using 
-     * basic authentication scheme.
+     * to the given method in the given context using basic 
+     * authentication scheme.
      * 
      * @param method the HttpMethod which requires authentication
+     * @param conn the connection to a specific host. This parameter 
+     *   may be <tt>null</tt> if default credentials (not specific 
+     *   to any particular host) are to be used
      * @param state the HttpState object providing Credentials
      * 
      * @return true if the <tt>Authenticate</tt> response header 
@@ -220,21 +232,27 @@ public final class HttpAuthenticator {
      * 
      * @throws AuthenticationException when a parsing or other error occurs
 
-     * @see HttpState#setCredentials(String,Credentials)
+     * @see HttpState#setCredentials(String,String,Credentials)
      */
-    public static boolean authenticateDefault(HttpMethod method, HttpState state)
+    public static boolean authenticateDefault(
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state)
       throws AuthenticationException {
-        LOG.trace("enter HttpAuthenticator.authenticateDefault(HttpMethod, HttpState)");
-        return doAuthenticateDefault(method, state, false);
+        LOG.trace("enter HttpAuthenticator.authenticateDefault(HttpMethod, HttpConnection, HttpState)");
+        return doAuthenticateDefault(method, conn, state, false);
     }
 
 
     /**
      * Attempt to provide default proxy authentication credentials 
-     * to the given <i>method</i> in the given <i>state</i> using 
-     * basic authentication scheme.
+     * to the given method in the given context using basic 
+     * authentication scheme.
      * 
      * @param method the HttpMethod which requires authentication
+     * @param conn the connection to a specific host. This parameter 
+     *   may be <tt>null</tt> if default credentials (not specific 
+     *   to any particular host) are to be used
      * @param state the HttpState object providing Credentials
      * 
      * @return true if the <tt>Proxy-Authenticate</tt> response header 
@@ -244,19 +262,23 @@ public final class HttpAuthenticator {
 
      * @see HttpState#setCredentials(String,Credentials)
      */
-    public static boolean authenticateProxyDefault(HttpMethod method, HttpState state)
+    public static boolean authenticateProxyDefault(
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state)
       throws AuthenticationException {
         LOG.trace("enter HttpAuthenticator.authenticateProxyDefault(HttpMethod, HttpState)");
-        return doAuthenticateDefault(method, state, true);
+        return doAuthenticateDefault(method, conn, state, true);
     }
 
 
     private static boolean doAuthenticate(
         AuthScheme authscheme, 
         HttpMethod method, 
+        HttpConnection conn,
         HttpState state, 
-        boolean proxy
-    ) throws AuthenticationException {
+        boolean proxy)
+       throws AuthenticationException {
         if (authscheme == null) {
             throw new IllegalArgumentException("Authentication scheme may not be null");
         }
@@ -266,7 +288,12 @@ public final class HttpAuthenticator {
         if (state == null) {
             throw new IllegalArgumentException("HTTP state may not be null");
         }
+        String host = null;
+        if (conn != null) {
+            host = proxy ? conn.getProxyHost() : conn.getHost();
+        }
         String realm = authscheme.getRealm();
+        // TODO: To be removed in the future. Required for backward compatibility
         if (realm == null) {
             Header hostheader = method.getRequestHeader("host");
             if (hostheader != null) {
@@ -280,8 +307,8 @@ public final class HttpAuthenticator {
                 LOG.debug("Using '" + realm + "' authentication realm");
             }
         }
-        Credentials credentials = proxy 
-            ? state.getProxyCredentials(realm) : state.getCredentials(realm);
+        Credentials credentials = proxy ? 
+            state.getProxyCredentials(realm, host) : state.getCredentials(realm, host);
         if (credentials == null) {
             throw new AuthenticationException(
                 "No credentials available for the " + authscheme.getSchemeName() 
@@ -297,14 +324,16 @@ public final class HttpAuthenticator {
         }
     }
 
-
     /**
      * Attempt to provide requisite authentication credentials to the 
-     * given <i>method</i> in the given <i>state</i> using the given 
+     * given method in the given context using the given 
      * authentication scheme.
      * 
      * @param authscheme The authentication scheme to be used
      * @param method The HttpMethod which requires authentication
+     * @param conn the connection to a specific host. This parameter 
+     *   may be <tt>null</tt> if default credentials (not specific 
+     *   to any particular host) are to be used
      * @param state The HttpState object providing Credentials
      * 
      * @return true if the <tt>Authenticate</tt> response header was added
@@ -313,20 +342,27 @@ public final class HttpAuthenticator {
 
      * @see HttpState#setCredentials(String,Credentials)
      */
-    public static boolean authenticate(AuthScheme authscheme, HttpMethod method, HttpState state)
-      throws AuthenticationException {
-       LOG.trace("enter HttpAuthenticator.authenticate(AuthScheme, HttpMethod, HttpState)");
-        return doAuthenticate(authscheme, method, state, false);
+    public static boolean authenticate(
+        AuthScheme authscheme, 
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state) 
+        throws AuthenticationException {
+       LOG.trace("enter HttpAuthenticator.authenticate(AuthScheme, HttpMethod, HttpConnection, HttpState)");
+        return doAuthenticate(authscheme, method, conn, state, false);
     }
 
 
     /**
      * Attempt to provide requisite proxy authentication credentials 
-     * to the given <i>method</i> in the given <i>state</i> using 
+     * to the given method in the given context using 
      * the given authentication scheme.
      * 
      * @param authscheme The authentication scheme to be used
      * @param method the HttpMethod which requires authentication
+     * @param conn the connection to a specific host. This parameter 
+     *   may be <tt>null</tt> if default credentials (not specific 
+     *   to any particular host) are to be used
      * @param state the HttpState object providing Credentials
      * 
      * @return true if the <tt>Proxy-Authenticate</tt> response header 
@@ -339,9 +375,10 @@ public final class HttpAuthenticator {
     public static boolean authenticateProxy(
         AuthScheme authscheme, 
         HttpMethod method, 
+        HttpConnection conn,
         HttpState state
     ) throws AuthenticationException {
        LOG.trace("enter HttpAuthenticator.authenticateProxy(AuthScheme, HttpMethod, HttpState)");
-       return doAuthenticate(authscheme, method, state, true);
+       return doAuthenticate(authscheme, method, conn, state, true);
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.43 2003/04/06 22:31:52 jsdever Exp $
- * $Revision: 1.43 $
- * $Date: 2003/04/06 22:31:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.44 2003/04/07 19:23:36 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2003/04/07 19:23:36 $
  *
  * ====================================================================
  *
@@ -199,12 +199,17 @@ public class Authenticator {
      * @see HttpMethod#addRequestHeader
      */
     private static boolean authenticate(HttpMethod method, HttpState state, 
-            boolean proxy)
+        boolean proxy)
         throws HttpException, UnsupportedOperationException {
 
         LOG.trace("enter Authenticator.authenticate(HttpMethod, HttpState, "
                   + "Header, String)");
+        return authenticate(method, null, state, proxy);
+   }
 
+    private static boolean authenticate(HttpMethod method, HttpConnection conn,
+            HttpState state, boolean proxy)
+            throws HttpException, UnsupportedOperationException {
         String challengeheader = proxy ? PROXY_AUTH : WWW_AUTH;
 
         // I REALLY hate doing this, but I need to avoid multiple autorization
@@ -226,9 +231,9 @@ public class Authenticator {
             if (state.isAuthenticationPreemptive()) {
                 LOG.debug("Preemptively sending default basic credentials");
                 if (proxy) {
-                    return HttpAuthenticator.authenticateProxyDefault(method, state);
+                    return HttpAuthenticator.authenticateProxyDefault(method, conn, state);
                 } else {
-                    return HttpAuthenticator.authenticateDefault(method, state);
+                    return HttpAuthenticator.authenticateDefault(method, conn, state);
                 }
             }
             return false;
@@ -240,9 +245,9 @@ public class Authenticator {
             LOG.debug("Using " + authscheme.getSchemeName() + " authentication scheme");
         }
         if (proxy) {
-            return HttpAuthenticator.authenticateProxy(authscheme, method, state);
+            return HttpAuthenticator.authenticateProxy(authscheme, method, conn, state);
         } else {
-            return HttpAuthenticator.authenticate(authscheme, method, state);
+            return HttpAuthenticator.authenticate(authscheme, method, conn, state);
         }
 
     }

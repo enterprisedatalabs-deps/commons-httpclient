@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.130 2003/04/06 22:31:52 jsdever Exp $
- * $Revision: 1.130 $
- * $Date: 2003/04/06 22:31:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.131 2003/04/07 19:23:36 olegk Exp $
+ * $Revision: 1.131 $
+ * $Date: 2003/04/07 19:23:36 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.130 $ $Date: 2003/04/06 22:31:52 $
+ * @version $Revision: 1.131 $ $Date: 2003/04/07 19:23:36 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -992,11 +992,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                 LOG.debug("Preemptively sending default basic credentials");
 
                 try {
-                    if (HttpAuthenticator.authenticateDefault(this, state)) {
+                    if (HttpAuthenticator.authenticateDefault(this, conn, state)) {
                         LOG.debug("Default basic credentials applied");
                     }
                     if (conn.isProxied()) {
-                        if (HttpAuthenticator.authenticateProxyDefault(this, state)) {
+                        if (HttpAuthenticator.authenticateProxyDefault(this, conn, state)) {
                             LOG.debug("Default basic proxy credentials applied");
                         }
                     }
@@ -1337,7 +1337,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (challenges.length > 0) {
                 try {
                     AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-                    HttpAuthenticator.authenticate(authscheme, this, state);
+                    HttpAuthenticator.authenticate(authscheme, this, conn, state);
                 } catch (HttpException e) {
                     // log and move on
                     if (LOG.isErrorEnabled()) {
@@ -1484,7 +1484,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (challenges.length > 0) {
                 try {
                     AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-                    HttpAuthenticator.authenticateProxy(authscheme, this, state);
+                    HttpAuthenticator.authenticateProxy(authscheme, this, conn, state);
                 } catch (HttpException e) {
                     // log and move on
                     if (LOG.isErrorEnabled()) {
@@ -2342,15 +2342,13 @@ public abstract class HttpMethodBase implements HttpMethod {
                 switch (statusCode) {
                     case HttpStatus.SC_UNAUTHORIZED:
                         removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
-                        authenticated = HttpAuthenticator.authenticate(authscheme, this, state);
+                        authenticated = HttpAuthenticator.authenticate(
+                            authscheme, this, conn, state);
                         break;
                     case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
                         removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticateProxy(
-                            authscheme, 
-                            this, 
-                            state
-                        );
+                            authscheme, this, conn, state);
                         break;
                 }
             } catch (AuthenticationException e) {
