@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.9 2002/07/21 05:12:38 dion Exp $
- * $Revision: 1.9 $
- * $Date: 2002/07/21 05:12:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.10 2002/07/22 15:36:18 dion Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/22 15:36:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -88,6 +88,7 @@ public class HttpMultiClient {
     // ----------------------------------------------------- Instance Variables
     /** cookies and other shared state */
     private HttpSharedState state = null;
+    /** manager of http connections on a host:port basis */
     private HttpConnectionManager mgr = new HttpConnectionManager();
     private boolean strictMode = true;
     private int timeoutConnection = 0;
@@ -272,7 +273,8 @@ public class HttpMultiClient {
             throw new NullPointerException("method parameter");
         }
 
-        HttpConnection connection = mgr.getConnection(method.getUrl(), timeoutConnection);
+        HttpConnection connection = mgr.getConnection(method.getUrl(), 
+            timeoutConnection);
         connection.setSoTimeout(timeoutRequest);
         
         int status = 0;
