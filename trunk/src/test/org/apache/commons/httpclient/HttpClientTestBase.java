@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.4 2004/10/31 18:02:02 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/10/31 18:02:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.5 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/01 02:21:15 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -38,6 +38,7 @@ import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.SimpleHttpServer;
+import org.apache.commons.httpclient.server.SimpleProxy;
 
 /**
  * Base class for test cases using 
@@ -46,13 +47,16 @@ import org.apache.commons.httpclient.server.SimpleHttpServer;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: HttpClientTestBase.java,v 1.4 2004/10/31 18:02:02 olegk Exp $
+ * @version $Id: HttpClientTestBase.java,v 1.5 2004/11/01 02:21:15 mbecke Exp $
  */
 public class HttpClientTestBase extends TestCase {
 
     protected HttpClient client = null;
     protected SimpleHttpServer server = null;
 
+    protected SimpleProxy proxy = null;
+    private boolean useProxy = true;
+    
     // ------------------------------------------------------------ Constructor
     public HttpClientTestBase(final String testName) throws IOException {
         super(testName);
@@ -70,6 +74,10 @@ public class HttpClientTestBase extends TestCase {
         return new TestSuite(HttpClientTestBase.class);
     }
 
+    public void setUseProxy(boolean useProxy) {
+        this.useProxy = useProxy;
+    }
+    
     // ------------------------------------------------- TestCase setup/shutdown
 
     public void setUp() throws IOException {
@@ -80,12 +88,21 @@ public class HttpClientTestBase extends TestCase {
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             Protocol.getProtocol("http"));
-    
+        if (useProxy) {
+            this.proxy = new SimpleProxy();
+            client.getHostConfiguration().setProxy(
+                proxy.getLocalAddress(), 
+                proxy.getLocalPort());                
+        }
     }
 
     public void tearDown() throws IOException {
         this.client = null;
         this.server.destroy();
         this.server = null;
-    }
+        if (proxy != null) {
+            proxy.destroy();
+            proxy = null;
+        }
+    }    
 }

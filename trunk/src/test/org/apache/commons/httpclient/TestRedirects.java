@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/01 02:21:15 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
+ * @version $Id: TestRedirects.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
@@ -70,7 +70,9 @@ public class TestRedirects extends HttpClientTestBase {
     // ------------------------------------------------------- TestCase Methods
 
     public static Test suite() {
-        return new TestSuite(TestRedirects.class);
+        TestSuite suite = new TestSuite(TestRedirects.class);
+        ProxyTestDecorator.addTests(suite);
+        return suite;
     }
 
     private class BasicRedirectService implements HttpService {
@@ -480,8 +482,7 @@ public class TestRedirects extends HttpClientTestBase {
         }
         
         Protocol.unregisterProtocol("test");
-    }
-    
+    }    
 
     public void testRedirectWithCookie() throws IOException {
     	

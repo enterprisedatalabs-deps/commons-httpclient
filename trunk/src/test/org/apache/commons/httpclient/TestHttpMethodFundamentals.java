@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.4 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/11/01 02:21:15 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import junit.framework.TestSuite;
  * @author Rodney Waldhoff
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestHttpMethodFundamentals.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
+ * @version $Id: TestHttpMethodFundamentals.java,v 1.4 2004/11/01 02:21:15 mbecke Exp $
  */
 public class TestHttpMethodFundamentals extends HttpClientTestBase {
 
@@ -56,7 +56,9 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
     }
 
     public static Test suite() {
-        return new TestSuite(TestHttpMethodFundamentals.class);
+        TestSuite suite = new TestSuite(TestHttpMethodFundamentals.class);
+        ProxyTestDecorator.addTests(suite);
+        return suite;
     }
 
     public static void main(String args[]) {

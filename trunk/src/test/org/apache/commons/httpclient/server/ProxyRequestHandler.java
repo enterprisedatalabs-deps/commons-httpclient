@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.5 2004/05/12 20:43:54 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/12 20:43:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/01 02:21:15 $
  *
  * ====================================================================
  *
@@ -33,21 +33,22 @@ package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 
+import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HostConfiguration;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.HttpURL;
 import org.apache.commons.httpclient.URI;
+import org.apache.commons.httpclient.methods.ByteArrayRequestEntity;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
 import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.commons.httpclient.methods.HeadMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.PutMethod;
 
 /**
- * This request handler can handle GET and POST requests. It does
+ * This request handler can handle GET, POST, PUT, and HEAD requests. It does
  * nothing for all other request
  * @author Ortwin Glueck
  */
@@ -61,11 +62,22 @@ public class ProxyRequestHandler implements HttpRequestHandler {
         final SimpleRequest request) throws IOException
     {
 		RequestLine line = request.getRequestLine();
-		String method = line.getMethod();
-		//TODO add POST method handling
-		if (!"GET".equalsIgnoreCase(method)) return false;
-		httpProxy(conn, request);
-		return true;
+        URI url = new URI(request.getRequestLine().getUri(), false);
+		String methodName = line.getMethod();
+        HttpMethod method = null;
+        if ("GET".equalsIgnoreCase(methodName)) {
+            method = new GetMethod(url.getEscapedURI());
+        } else if ("POST".equalsIgnoreCase(methodName)) {
+            method = new PostMethod(url.getEscapedURI());
+        } else if ("PUT".equalsIgnoreCase(methodName)) {
+            method = new PutMethod(url.getEscapedURI());
+        } else if ("HEAD".equalsIgnoreCase(methodName)) {
+            method = new HeadMethod(url.getEscapedURI());
+        } else {
+            return false;
+        }        
+        httpProxy(conn, request, method);
+        return true;
 	}
 
 	/**
@@ -73,30 +85,22 @@ public class ProxyRequestHandler implements HttpRequestHandler {
 	 */
 	private void httpProxy(
         final SimpleHttpServerConnection conn,
-        final SimpleRequest request) throws IOException
+        final SimpleRequest request,
+        final HttpMethod method) throws IOException
     {
-		Log wireLog = LogFactory.getLog("httpclient.wire");
-		
-        URI url = new HttpURL(request.getRequestLine().getUri());
-
+        // TODO add support for Proxy-Connection headers
+        
 		HttpClient client = new HttpClient();
-		HostConfiguration hc = new HostConfiguration();
-		hc.setHost(url);
-		client.setHostConfiguration(hc);
-		
-		//TODO support other methods
-		HttpMethod method = new GetMethod(url.getPathQuery());
+        method.setFollowRedirects(false);
 		Header[] headers = request.getHeaders();
 		for (int i=0; i<headers.length; i++) {
 			method.addRequestHeader(headers[i]);
 		}
 		if (method instanceof EntityEnclosingMethod) {
 			EntityEnclosingMethod emethod = (EntityEnclosingMethod) method;
-			emethod.setRequestEntity(
-                new InputStreamRequestEntity(conn.getInputStream()));
+			emethod.setRequestEntity(new ByteArrayRequestEntity(request.getBody()));
 		}
 		client.executeMethod(method);
-
 		
 		Header[] rheaders = method.getResponseHeaders();
 		InputStream targetIn = method.getResponseBodyAsStream();
@@ -108,13 +112,27 @@ public class ProxyRequestHandler implements HttpRequestHandler {
 		if (rheaders.length > 0) out.println();
 		out.flush();
 		out = null;
-		StreamProxy sp = new StreamProxy(targetIn, conn.getOutputStream());
-		sp.start();
-		try {
-			sp.block();
-		} catch (InterruptedException e) {
-			throw new IOException(e.toString());
-		}
+
+        // handle content, if present
+        if (targetIn != null) {
+            // if the server used chunking, so will we
+            Header teHeader = method.getResponseHeader("Transfer-Encoding");
+            ChunkedOutputStream cos = null;
+            OutputStream os = conn.getOutputStream();
+            if (teHeader != null && teHeader.getValue().toLowerCase().indexOf("chunked") >= 0) {
+                cos = new ChunkedOutputStream(os);
+                os = cos;
+            }
+            byte[] buffer = new byte[4096];
+            int length = 0;
+            while ((length = targetIn.read(buffer)) > 0) {
+                os.write(buffer, 0, length);
+            }
+            if (cos != null) {
+                cos.finish();
+                cos.flush();
+            }
+        }
 	}
 
 }

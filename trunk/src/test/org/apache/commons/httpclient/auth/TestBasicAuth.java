@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/01 02:21:15 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -41,6 +41,7 @@ import org.apache.commons.httpclient.HttpClientTestBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.ProxyTestDecorator;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.server.HttpService;
@@ -54,7 +55,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
+ * @version $Id: TestBasicAuth.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -72,7 +73,9 @@ public class TestBasicAuth extends HttpClientTestBase {
     // ------------------------------------------------------- TestCase Methods
 
     public static Test suite() {
-        return new TestSuite(TestBasicAuth.class);
+        TestSuite suite = new TestSuite(TestBasicAuth.class);
+        ProxyTestDecorator.addTests(suite);
+        return suite;
     }
 
     private class BasicAuthService implements HttpService {

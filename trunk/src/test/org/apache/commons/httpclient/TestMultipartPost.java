@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMultipartPost.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMultipartPost.java,v 1.3 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/11/01 02:21:15 $
  *
  * ====================================================================
  *
@@ -56,6 +56,7 @@ public class TestMultipartPost extends HttpClientTestBase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite(TestMultipartPost.class);
+        ProxyTestDecorator.addTests(suite);
         return suite;
     }
 

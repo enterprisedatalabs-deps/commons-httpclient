@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.3 2004/11/01 02:21:15 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/11/01 02:21:15 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -33,12 +33,12 @@ package org.apache.commons.httpclient;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
+import junit.framework.Test;
+import junit.framework.TestSuite;
+
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
-
-import junit.framework.Test;
-import junit.framework.TestSuite;
 
 /**
  * Tests basic method functionality.
@@ -46,7 +46,7 @@ import junit.framework.TestSuite;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * 
- * @version $Id: TestPostMethod.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
+ * @version $Id: TestPostMethod.java,v 1.3 2004/11/01 02:21:15 mbecke Exp $
  */
 public class TestPostMethod extends HttpClientTestBase {
 
@@ -65,7 +65,9 @@ public class TestPostMethod extends HttpClientTestBase {
     }
 
     public static Test suite() {
-        return new TestSuite(TestPostMethod.class);
+        TestSuite suite = new TestSuite(TestPostMethod.class);
+        ProxyTestDecorator.addTests(suite);
+        return suite;
     }
 
     public static void main(String args[]) {
