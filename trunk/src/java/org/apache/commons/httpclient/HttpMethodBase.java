@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.184 2003/10/20 22:17:12 olegk Exp $
- * $Revision: 1.184 $
- * $Date: 2003/10/20 22:17:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.185 2003/10/21 20:13:28 olegk Exp $
+ * $Revision: 1.185 $
+ * $Date: 2003/10/21 20:13:28 $
  *
  * ====================================================================
  *
@@ -124,7 +124,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.184 $ $Date: 2003/10/20 22:17:12 $
+ * @version $Revision: 1.185 $ $Date: 2003/10/21 20:13:28 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2230,12 +2230,13 @@ public abstract class HttpMethodBase implements HttpMethod {
         // make sure this is the initial invocation of the notification,
         // ignore subsequent ones.
         responseStream = null;
-        responseConnection.setLastResponseInputStream(null);
+        if (responseConnection != null) {
+            responseConnection.setLastResponseInputStream(null);
 
-        if (shouldCloseConnection(responseConnection)) {
-            responseConnection.close();
+            if (shouldCloseConnection(responseConnection)) {
+                responseConnection.close();
+            }
         }
-
         ensureConnectionRelease();
     }
 
