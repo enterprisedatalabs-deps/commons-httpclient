@@ -1,11 +1,11 @@
-$Id: RELEASE_PLAN_2_1.txt,v 1.1 2003/07/04 22:50:43 olegk Exp $
+$Id: RELEASE_PLAN_3_0.txt,v 1.1 2004/05/05 19:13:38 olegk Exp $
 
-Release Plan for HttpClient 2.1
+Release Plan for HttpClient 3.0
 -----------------------------------------
 
 Administrivia:
 
-This document describes a plan for a 2.1 release of the
+This document describes a plan for a 3.0 release of the
 Jakarta-Commons HttpClient component (for the remainder
 of this document, simply "HttpClient").  Per the
 Jakarta/ASF guidelines
@@ -22,12 +22,12 @@ are significant for decision making purposes.
 
 Objective:
 
-The objective of the 2.1 release of HttpClient is to build upon 
+The objective of the 3.0 release of HttpClient is to build upon 
 the foundation laid with the previous release while addressing 
 those  architectural shortcomings and flaws identified during 2.0 
 development process. Several well known and much complained about 
 problems could not be resolved without sacrificing API stability. 
-The primary motivation behind the 2.1 is to fix those design 
+The primary motivation behind the 3.0 is to fix those design 
 limitations, breaking 2.0 API compatibility where absolutely 
 unavoidable, while preserving overall compatibility with 2.0
 use patterns.  
@@ -61,7 +61,7 @@ Planned fixes and modifications:
 
 Release Manager:
 
-  Jeff "Jandalf" Dever (Starting July 31, 2002)
+  Michael Becke (Starting 15 October, 2003)
 
 
 Voting:
@@ -98,8 +98,8 @@ attached to the relevant BugZilla bug.
 
 Milestone Development Phases:
 
-2.1 Alpha development
-Designations: 2.1A1, 2.1A2
+3.0 Alpha development
+Designations: 3.0A1, 3.0A2
 During the previous period of development, many new features
 were added, dependencies were changes, interfaces were impacted.
 During Milestone development, the nature of the changes will
@@ -108,8 +108,8 @@ a) interface changes
 b) functionality additions
 c) fault fixing
 
-2.1 Beta development
-Designations: 2.1B1, 2.1B2
+3.0 Beta development
+Designations: 3.0B1, 3.0B2
 Development will be focused on quality and stability.  No new
 major features will be added, with the following change types
 being the most prelevent:
@@ -117,18 +117,18 @@ a) fix faults with accompanying test cases
 b) additional test cases to improve functionality
 c) improve documentation
 
-2.1 Release development
-Designations: 2.1RC1, 2.1RC2, 2.1
+3.0 Release development
+Designations: 3.0RC1, 3.0RC2, 3.0
 When all features are complete and all reported bugs have been fixed,
 a release candidate (RC) build will be released.  Any reported bugs
-that are targeted for the 2.1 release will be fixed and a new RC
+that are targeted for the 3.0 release will be fixed and a new RC
 build will be released.  After a week of no changes, the last RC
-build will become the 2.1 release with the following changes only:
+build will become the 3.0 release with the following changes only:
 release version, aside from:
 a) change the release tag in the build.xml/project.xml
 b) update the site documentation to indicate that there is a release
 
-Post 2.1 Release development
+Post 3.0 Release development
 Designations: 3.0.x
 Following the release, only Bugzilla tracked bugs with attached
 patches will be committed to the repository.  These patches must
