@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.3 2004/06/12 22:47:23 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/06/12 22:47:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.4 2004/09/28 21:08:48 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/09/28 21:08:48 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -40,6 +40,7 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClientTestBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.server.HttpService;
@@ -53,7 +54,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.3 2004/06/12 22:47:23 olegk Exp $
+ * @version $Id: TestBasicAuth.java,v 1.4 2004/09/28 21:08:48 olegk Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -85,9 +86,10 @@ public class TestBasicAuth extends HttpClientTestBase {
         {
             Header challenge = new Header("WWW-Authenticate", "Basic realm=\"test\"");
             RequestLine requestLine = request.getRequestLine();
+        	HttpVersion ver = requestLine.getHttpVersion();
             Header auth = request.getFirstHeader("Authorization");
             if (auth == null) { 
-                response.setStatusLine("HTTP/1.1 401 Unauthorized");
+                response.setStatusLine(ver, HttpStatus.SC_UNAUTHORIZED);
                 response.addHeader(challenge);
                 response.setBodyString("Authorization required");
                 return true;
@@ -108,12 +110,12 @@ public class TestBasicAuth extends HttpClientTestBase {
                 }
             }
             if (!pass) {
-                response.setStatusLine("HTTP/1.1 403 Forbidden");
+                response.setStatusLine(ver, HttpStatus.SC_FORBIDDEN);
                 response.addHeader(challenge);
                 response.setBodyString("Access forbidden");
                 return true;
             }
-            response.setStatusLine("HTTP/1.1 200 OK");
+            response.setStatusLine(ver, HttpStatus.SC_OK);
             response.setBodyString("Authorization successful");
             return true;
         }
@@ -130,9 +132,10 @@ public class TestBasicAuth extends HttpClientTestBase {
         {
             Header challenge = new Header("WWW-Authenticate", "Basic realm=\"test2\"");
             RequestLine requestLine = request.getRequestLine();
+        	HttpVersion ver = requestLine.getHttpVersion();
             Header auth = request.getFirstHeader("Authorization");
             if (auth == null) { 
-                response.setStatusLine("HTTP/1.1 401 Unauthorized");
+                response.setStatusLine(ver, HttpStatus.SC_UNAUTHORIZED);
                 response.addHeader(challenge);
                 response.setBodyString("Authorization required");
                 return true;
@@ -153,12 +156,12 @@ public class TestBasicAuth extends HttpClientTestBase {
                 }
             }
             if (!pass) {
-                response.setStatusLine("HTTP/1.1 403 Forbidden");
+                response.setStatusLine(ver, HttpStatus.SC_FORBIDDEN);
                 response.addHeader(challenge);
                 response.setBodyString("Access forbidden");
                 return true;
             }
-            response.setStatusLine("HTTP/1.1 200 OK");
+            response.setStatusLine(ver, HttpStatus.SC_OK);
             response.setBodyString("Authorization successful");
             return true;
         }
@@ -175,9 +178,10 @@ public class TestBasicAuth extends HttpClientTestBase {
         {
             Header challenge = new Header("WwW-AuThEnTiCaTe", "bAsIc ReAlM=\"test\"");
             RequestLine requestLine = request.getRequestLine();
+        	HttpVersion ver = requestLine.getHttpVersion();
             Header auth = request.getFirstHeader("Authorization");
             if (auth == null) { 
-                response.setStatusLine("HTTP/1.1 401 Unauthorized");
+                response.setStatusLine(ver, HttpStatus.SC_UNAUTHORIZED);
                 response.addHeader(challenge);
                 response.setBodyString("Authorization required");
                 return true;
@@ -198,12 +202,12 @@ public class TestBasicAuth extends HttpClientTestBase {
                 }
             }
             if (!pass) {
-                response.setStatusLine("HTTP/1.1 403 Forbidden");
+                response.setStatusLine(ver, HttpStatus.SC_FORBIDDEN);
                 response.addHeader(challenge);
                 response.setBodyString("Access forbidden");
                 return true;
             }
-            response.setStatusLine("HTTP/1.1 200 OK");
+            response.setStatusLine(ver, HttpStatus.SC_OK);
             response.setBodyString("Authorization successful");
             return true;
         }

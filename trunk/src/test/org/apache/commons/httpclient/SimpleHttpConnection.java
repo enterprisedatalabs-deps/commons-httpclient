@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.18 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.19 2004/09/28 21:08:48 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/09/28 21:08:48 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -50,6 +50,8 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Michael Becke
+ * 
+ * @deprecated 
  */
 class SimpleHttpConnection extends HttpConnection {
 

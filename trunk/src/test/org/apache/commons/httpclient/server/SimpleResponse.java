@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.2 2004/09/14 15:50:41 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/09/14 15:50:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.3 2004/09/28 21:08:48 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/09/28 21:08:48 $
  *
  * ====================================================================
  *
@@ -80,11 +80,7 @@ public class SimpleResponse {
         return this.statusLine;
     }
 
-    public void setStatusLine(final String string) {
-        this.statusLine = string;
-    }
-
-    public void setStatusLine(final HttpVersion version, int statuscode) {
+    public void setStatusLine(final HttpVersion version, int statuscode, String statustext) {
     	if (version == null) {
     		throw new IllegalArgumentException("HTTP version may not be null");
     	}
@@ -92,12 +88,18 @@ public class SimpleResponse {
     	buffer.append(version);
     	buffer.append(' ');
     	buffer.append(statuscode);
-    	String statustext = HttpStatus.getStatusText(statuscode);
+    	if (statustext == null) {
+        	statustext = HttpStatus.getStatusText(statuscode);
+    	}
     	if (statustext != null) {
         	buffer.append(' ');
         	buffer.append(statustext);
     	}
     	this.statusLine = buffer.toString();
+    }
+
+    public void setStatusLine(final HttpVersion version, int statuscode) {
+    	setStatusLine(version, statuscode, null);
     }
 
     public boolean containsHeader(final String name) {

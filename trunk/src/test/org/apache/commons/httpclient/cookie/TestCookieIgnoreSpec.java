@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.3 2004/04/27 22:35:21 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/27 22:35:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.4 2004/09/28 21:08:48 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/09/28 21:08:48 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -36,6 +36,8 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClientTestBase;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.server.HttpService;
 import org.apache.commons.httpclient.server.SimpleRequest;
@@ -47,7 +49,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Michael Becke
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class TestCookieIgnoreSpec extends HttpClientTestBase {
 
@@ -72,7 +74,8 @@ public class TestCookieIgnoreSpec extends HttpClientTestBase {
         public boolean process(final SimpleRequest request, final SimpleResponse response)
             throws IOException
         {
-            response.setStatusLine("HTTP/1.1 200 OK");
+        	HttpVersion ver = request.getRequestLine().getHttpVersion();
+            response.setStatusLine(ver, HttpStatus.SC_OK);
             response.addHeader(new Header("Connection", "close"));
             response.addHeader(new Header("Set-Cookie", 
                 "custno = 12345; comment=test; version=1," +

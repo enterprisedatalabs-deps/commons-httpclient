@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.2 2004/04/12 11:16:25 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/04/12 11:16:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.3 2004/09/28 21:08:48 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/09/28 21:08:48 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -36,9 +36,14 @@ import junit.framework.Test;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.params.HttpClientParams;
+import org.apache.commons.httpclient.protocol.DefaultProtocolSocketFactory;
+import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.HttpService;
 import org.apache.commons.httpclient.server.RequestLine;
+import org.apache.commons.httpclient.server.SimpleHttpServer;
 import org.apache.commons.httpclient.server.SimpleRequest;
 import org.apache.commons.httpclient.server.SimpleResponse;
 
@@ -47,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.2 2004/04/12 11:16:25 olegk Exp $
+ * @version $Id: TestRedirects.java,v 1.3 2004/09/28 21:08:48 olegk Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
@@ -68,9 +73,39 @@ public class TestRedirects extends HttpClientTestBase {
         return new TestSuite(TestRedirects.class);
     }
 
-    private class RedirectService implements HttpService {
+    private class BasicRedirectService implements HttpService {
+        
+            private String host = null;
+            private int port;
 
-        public RedirectService() {
+            public BasicRedirectService(final String host, int port) {
+                super();
+                this.host = host;
+                this.port = port;
+            }
+
+            public boolean process(final SimpleRequest request, final SimpleResponse response)
+                throws IOException
+            {
+                RequestLine reqline = request.getRequestLine();
+                HttpVersion ver = reqline.getHttpVersion();
+                if (reqline.getUri().equals("/oldlocation/")) {
+                    response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
+                    response.addHeader(new Header("Location", 
+                    		"http://" + this.host + ":" + this.port + "/newlocation/"));
+                } else if (reqline.getUri().equals("/newlocation/")) {
+                    response.setStatusLine(ver, HttpStatus.SC_OK);
+                    response.setBodyString("Successful redirect");
+                } else {
+                    response.setStatusLine(ver, HttpStatus.SC_NOT_FOUND);
+                }
+                return true;
+            }
+        }
+
+    private class CircularRedirectService implements HttpService {
+
+        public CircularRedirectService() {
             super();
         }
 
@@ -78,22 +113,71 @@ public class TestRedirects extends HttpClientTestBase {
             throws IOException
         {
             RequestLine reqline = request.getRequestLine();
-            if (reqline.getUri().equals("/circular-location1/")) {
-                response.setStatusLine("HTTP/1.1 302 Object moved");
+            HttpVersion ver = reqline.getHttpVersion();
+            if (reqline.getUri().equals("/circular-oldlocation/")) {
+                response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
                 response.addHeader(new Header("Location", "/circular-location2/"));
             } else if (reqline.getUri().equals("/circular-location2/")) {
-                response.setStatusLine("HTTP/1.1 302 Object moved");
-                response.addHeader(new Header("Location", "/circular-location1/"));
+                response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
+                response.addHeader(new Header("Location", "/circular-oldlocation/"));
             } else {
-                response.setStatusLine("HTTP/1.1 404 Not Found");
+                response.setStatusLine(ver, HttpStatus.SC_NOT_FOUND);
             }
             return true;
         }
     }
 
+    private class RelativeRedirectService implements HttpService {
+        
+            public RelativeRedirectService() {
+                super();
+            }
+
+            public boolean process(final SimpleRequest request, final SimpleResponse response)
+                throws IOException
+            {
+                RequestLine reqline = request.getRequestLine();
+                HttpVersion ver = reqline.getHttpVersion();
+                if (reqline.getUri().equals("/oldlocation/")) {
+                    response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
+                    response.addHeader(new Header("Location", "/relativelocation/"));
+                } else if (reqline.getUri().equals("/relativelocation/")) {
+                    response.setStatusLine(ver, HttpStatus.SC_OK);
+                    response.setBodyString("Successful redirect");
+                } else {
+                    response.setStatusLine(ver, HttpStatus.SC_NOT_FOUND);
+                }
+                return true;
+            }
+        }
+
+    private class BogusRedirectService implements HttpService {
+        
+            public BogusRedirectService() {
+                super();
+            }
+
+            public boolean process(final SimpleRequest request, final SimpleResponse response)
+                throws IOException
+            {
+                RequestLine reqline = request.getRequestLine();
+                HttpVersion ver = reqline.getHttpVersion();
+                if (reqline.getUri().equals("/oldlocation/")) {
+                    response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
+                    response.addHeader(new Header("Location", "xxx://bogus"));
+                } else if (reqline.getUri().equals("/relativelocation/")) {
+                    response.setStatusLine(ver, HttpStatus.SC_OK);
+                    response.setBodyString("Successful redirect");
+                } else {
+                    response.setStatusLine(ver, HttpStatus.SC_NOT_FOUND);
+                }
+                return true;
+            }
+        }
+    
     public void testMaxRedirectCheck() throws IOException {
-        this.server.setHttpService(new RedirectService());
-        GetMethod httpget = new GetMethod("/circular-location1/");
+        this.server.setHttpService(new CircularRedirectService());
+        GetMethod httpget = new GetMethod("/circular-oldlocation/");
         try {
             this.client.getParams().setBooleanParameter(HttpClientParams.ALLOW_CIRCULAR_REDIRECTS, true);
             this.client.getParams().setIntParameter(HttpClientParams.MAX_REDIRECTS, 5);
@@ -108,8 +192,8 @@ public class TestRedirects extends HttpClientTestBase {
     }
 
     public void testCircularRedirect() throws IOException {
-        this.server.setHttpService(new RedirectService());
-        GetMethod httpget = new GetMethod("/circular-location1/");
+        this.server.setHttpService(new CircularRedirectService());
+        GetMethod httpget = new GetMethod("/circular-oldlocation/");
         try {
             this.client.getParams().setBooleanParameter(HttpClientParams.ALLOW_CIRCULAR_REDIRECTS, false);
             this.client.executeMethod(httpget);
@@ -122,47 +206,191 @@ public class TestRedirects extends HttpClientTestBase {
         }
     }
 
-    private class RedirectService2 implements HttpService {
-    
-        private String host = null;
-        private int port;
-
-        public RedirectService2(final String host, int port) {
-            super();
-            this.host = host;
-            this.port = port;
-        }
-
-        public boolean process(final SimpleRequest request, final SimpleResponse response)
-            throws IOException
-        {
-            RequestLine reqline = request.getRequestLine();
-            if (reqline.getUri().equals("/location1/")) {
-                response.setStatusLine("HTTP/1.1 302 Object moved");
-                response.addHeader(new Header("Location", "http://" + this.host + ":" + this.port + "/location2/"));
-            } else if (reqline.getUri().equals("/location2/")) {
-                response.setStatusLine("HTTP/1.1 200 OK");
-                response.setBodyString("Successful redirect");
-            } else {
-                response.setStatusLine("HTTP/1.1 404 Not Found");
-            }
-            return true;
-        }
-    }
-
-    public void testRedirectLocation() throws IOException {
+    public void testBasicRedirect() throws IOException {
         String host = this.server.getLocalAddress();
         int port = this.server.getLocalPort();
-        this.server.setHttpService(new RedirectService2(host, port));
-        GetMethod httpget = new GetMethod("/location1/");
+        this.server.setHttpService(new BasicRedirectService(host, port));
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
         try {
             this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            assertEquals("/newlocation/", httpget.getPath());
             assertEquals(host, httpget.getURI().getHost());
             assertEquals(port, httpget.getURI().getPort());
-            assertEquals(new URI("http://" + host + ":" + port + "/location2/", false), httpget.getURI());
+            assertEquals(new URI("http://" + host + ":" + port + "/newlocation/", false), httpget.getURI());
         } finally {
             httpget.releaseConnection();
         }
     }
 
+    public void testNoRedirect() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new BasicRedirectService(host, port));
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(false);
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, httpget.getStatusCode());
+            assertEquals("/oldlocation/", httpget.getPath());
+            assertEquals(new URI("/oldlocation/", false), httpget.getURI());
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+
+    public void testPostRedirect() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new BasicRedirectService(host, port));
+        PostMethod httppost = new PostMethod("/oldlocation/");
+        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        try {
+            this.client.executeMethod(httppost);
+            assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, httppost.getStatusCode());
+            assertEquals("/oldlocation/", httppost.getPath());
+            assertEquals(new URI("/oldlocation/", false), httppost.getURI());
+        } finally {
+        	httppost.releaseConnection();
+        }
+    }
+
+    public void testRelativeRedirect() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new RelativeRedirectService());
+        this.client.getParams().setBooleanParameter(
+                HttpClientParams.REJECT_RELATIVE_REDIRECT, false);
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals("/relativelocation/", httpget.getPath());
+            assertEquals(host, httpget.getURI().getHost());
+            assertEquals(port, httpget.getURI().getPort());
+            assertEquals(new URI("http://" + host + ":" + port + "/relativelocation/", false), 
+            		httpget.getURI());
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+
+    public void testRejectRelativeRedirect() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new RelativeRedirectService());
+        this.client.getParams().setBooleanParameter(
+                HttpClientParams.REJECT_RELATIVE_REDIRECT, true);
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, httpget.getStatusCode());
+            assertEquals("/oldlocation/", httpget.getPath());
+            assertEquals(new URI("/oldlocation/", false), httpget.getURI());
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+
+    public void testRejectBogusRedirectLocation() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new BogusRedirectService());
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(httpget);
+            fail("BogusRedirectService should have been thrown");
+        } catch (IllegalStateException e) {
+        	//expected
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+
+    public void testCrossSiteRedirect() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        
+        SimpleHttpServer thatserver = new SimpleHttpServer();
+        this.server.setHttpService(new BasicRedirectService(host, port));
+        thatserver.setHttpService(new BasicRedirectService(host, port));
+        
+        HostConfiguration hostconfig = new HostConfiguration();
+        hostconfig.setHost(
+                thatserver.getLocalAddress(), 
+                thatserver.getLocalPort(),
+                Protocol.getProtocol("http"));
+
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(hostconfig, httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            assertEquals("/newlocation/", httpget.getPath());
+            assertEquals(host, httpget.getURI().getHost());
+            assertEquals(port, httpget.getURI().getPort());
+            assertEquals(new URI("http://" + host + ":" + port + "/newlocation/", false), 
+            		httpget.getURI());
+        } finally {
+            httpget.releaseConnection();
+        }
+        thatserver.destroy();
+    }
+
+    public void testCrossProtocolRedirect() throws IOException {
+    	
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+
+    	Protocol.registerProtocol("test", new Protocol("test", 
+    			new DefaultProtocolSocketFactory(), port));
+        
+        this.server.setHttpService(new BasicRedirectService(host, port));
+        GetMethod httpget = new GetMethod("test://" + host + "/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            assertEquals("/newlocation/", httpget.getPath());
+            assertEquals(host, httpget.getURI().getHost());
+            assertEquals(port, httpget.getURI().getPort());
+            assertEquals(new URI("http://" + host + ":" + port + "/newlocation/", false), httpget.getURI());
+        } finally {
+            httpget.releaseConnection();
+        }
+        
+        Protocol.unregisterProtocol("test");
+    }
+    
+
+    public void testRedirectWithCookie() throws IOException {
+    	
+        client.getState().addCookie(new Cookie("localhost", "name", "value", "/", -1, false)); 
+
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+
+        this.server.setHttpService(new BasicRedirectService(host, port));
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            assertEquals("/newlocation/", httpget.getPath());
+
+            Header[] headers = httpget.getRequestHeaders();
+            int cookiecount = 0;
+            for (int i = 0; i < headers.length; i++) {
+                if ("cookie".equalsIgnoreCase(headers[i].getName())) {
+                    ++cookiecount;
+                }
+            }
+            assertEquals("There can only be one (cookie)", 1, cookiecount);            
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
 }
