@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnectionThread.java,v 1.2 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnectionThread.java,v 1.3 2004/11/13 22:38:27 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/11/13 22:38:27 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ public class SimpleConnectionThread extends Thread {
     public void run() {
         try {
             do {
-                this.conn.connectionKeepAlive(false);
+                this.conn.setKeepAlive(false);
                 SimpleRequest request = this.conn.readRequest();
                 if (request != null) {
                     this.handler.processRequest(this.conn, request);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.9 2004/11/13 22:38:27 mbecke Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/11/13 22:38:27 $
  *
  * ====================================================================
  *
@@ -102,19 +102,19 @@ public class HttpServiceHandler implements HttpRequestHandler {
                 if (connheader.getValue().equalsIgnoreCase("keep-alive")) {
                     Header header = new Header("Connection", "keep-alive"); 
                     response.addHeader(header);
-                    conn.connectionKeepAlive(true);
+                    conn.setKeepAlive(true);
                 }
                 if (connheader.getValue().equalsIgnoreCase("close")) {
                     Header header = new Header("Connection", "close"); 
                     response.addHeader(header);
-                    conn.connectionKeepAlive(false);
+                    conn.setKeepAlive(false);
                 }
             } else {
                 // Use protocol default connection policy
                 if (response.getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1)) {
-                    conn.connectionKeepAlive(true);
+                    conn.setKeepAlive(true);
                 } else {
-                    conn.connectionKeepAlive(false);
+                    conn.setKeepAlive(false);
                 }
             }
         }

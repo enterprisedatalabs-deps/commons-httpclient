@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.9 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.10 2004/11/13 22:38:27 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/11/13 22:38:27 $
  *
  * ====================================================================
  *
@@ -107,24 +107,24 @@ public class ProxyRequestHandler implements HttpRequestHandler {
                 String s = connheader.getValue(); 
                 if (s.equalsIgnoreCase("close")) {
                     response.setHeader(new Header("Proxy-Connection", "close"));
-                    conn.connectionKeepAlive(false);
-                    proxyconn.connectionKeepAlive(false);
+                    conn.setKeepAlive(false);
+                    proxyconn.setKeepAlive(false);
                     response.removeHeaders("Connection");
                 }
                 if (s.equalsIgnoreCase("keep-alive")) {
                     response.setHeader(new Header("Proxy-Connection", "keep-alive"));
-                    conn.connectionKeepAlive(true);
-                    proxyconn.connectionKeepAlive(true);
+                    conn.setKeepAlive(true);
+                    proxyconn.setKeepAlive(true);
                     response.removeHeaders("Connection");
                 }
             } else {
                 // Use protocol default connection policy
                 if (response.getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1)) {
-                    conn.connectionKeepAlive(true);
-                    proxyconn.connectionKeepAlive(true);
+                    conn.setKeepAlive(true);
+                    proxyconn.setKeepAlive(true);
                 } else {
-                    conn.connectionKeepAlive(false);
-                    proxyconn.connectionKeepAlive(false);
+                    conn.setKeepAlive(false);
+                    proxyconn.setKeepAlive(false);
                 }
             }
             if ("HEAD".equalsIgnoreCase(request.getRequestLine().getMethod())) {
@@ -136,10 +136,10 @@ public class ProxyRequestHandler implements HttpRequestHandler {
         } catch (HttpException e) {
             SimpleResponse response = ErrorResponse.getResponse(HttpStatus.SC_BAD_REQUEST);
             conn.writeResponse(response);
-            proxyconn.connectionKeepAlive(false);
+            proxyconn.setKeepAlive(false);
         } catch (IOException e) {
             LOG.warn(e.getMessage());
-            proxyconn.connectionKeepAlive(false);
+            proxyconn.setKeepAlive(false);
         } finally {
             this.connmanager.releaseConnection(host, proxyconn);
         }

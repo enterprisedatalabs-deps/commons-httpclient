@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.19 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.20 2004/11/13 22:38:27 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/11/13 22:38:27 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ public class SimpleHttpServerConnection {
         return this.socket != null;
     }
     
-    public void connectionKeepAlive(boolean b) {
+    public void setKeepAlive(boolean b) {
         this.keepAlive = b;
     }
 
@@ -121,7 +121,7 @@ public class SimpleHttpServerConnection {
             } while (line != null && line.length() == 0);
 
             if (line == null) {
-                connectionKeepAlive(false);
+                setKeepAlive(false);
                 return null;
             }
             SimpleRequest request = new SimpleRequest( 
@@ -143,7 +143,7 @@ public class SimpleHttpServerConnection {
             } while (line != null && line.length() == 0);
 
             if (line == null) {
-                connectionKeepAlive(false);
+                setKeepAlive(false);
                 return null;
             }
             SimpleResponse response = new SimpleResponse(
