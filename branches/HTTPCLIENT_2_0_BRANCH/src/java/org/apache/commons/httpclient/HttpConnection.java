@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.7 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.67.2.7 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.8 2004/03/09 13:58:23 olegk Exp $
+ * $Revision: 1.67.2.8 $
+ * $Date: 2004/03/09 13:58:23 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67.2.7 $ $Date: 2004/02/22 18:21:13 $
+ * @version   $Revision: 1.67.2.8 $ $Date: 2004/03/09 13:58:23 $
  */
 public class HttpConnection {
 
@@ -1223,7 +1223,7 @@ public class HttpConnection {
     /**
      * Signals that a timeout occured while opening the socket.
      */
-    public class ConnectionTimeoutException extends IOException {
+    public static class ConnectionTimeoutException extends IOException {
         /** Create an instance */
         public ConnectionTimeoutException() {
         }
