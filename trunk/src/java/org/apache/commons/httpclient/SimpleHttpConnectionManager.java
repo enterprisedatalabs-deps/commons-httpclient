@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.3 2002/12/16 03:51:04 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/12/16 03:51:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.4 2002/12/17 01:36:41 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/12/17 01:36:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -172,7 +172,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 lastResponse.close();
             }
             catch (IOException ioe) {
-                // badness - close to force reconnect.
+                //FIXME: badness - close to force reconnect.
                 conn.close();
             }
         }

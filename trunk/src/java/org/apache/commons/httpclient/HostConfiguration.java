@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.3 2002/12/16 03:51:03 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/12/16 03:51:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.4 2002/12/17 01:36:41 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/12/17 01:36:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -205,11 +205,23 @@ public class HostConfiguration implements Cloneable{
         }
         
         this.host = host;
-        this.port = port;
+        this.port = port == -1 ? protocol.getDefaultPort() : port;
         this.protocol = protocol;
         
         this.hostSet = true;
         
+    }
+
+    /**
+     * Sets the protocol, host and port from the given URI.
+     * @param uri the URI.
+     */
+    public synchronized void setHost(URI uri) {
+        try {
+            setHost(uri.getHost(), uri.getPort(), uri.getScheme());
+        } catch(URIException e) {
+            throw new IllegalArgumentException(e.toString());
+        }
     }
 
     public synchronized String getHostURL() {

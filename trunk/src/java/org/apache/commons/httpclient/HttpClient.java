@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.63 2002/12/16 03:51:03 jsdever Exp $
- * $Revision: 1.63 $
- * $Date: 2002/12/16 03:51:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.64 2002/12/17 01:36:41 jsdever Exp $
+ * $Revision: 1.64 $
+ * $Date: 2002/12/17 01:36:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * 
- * @version $Revision: 1.63 $ $Date: 2002/12/16 03:51:03 $
+ * @version $Revision: 1.64 $ $Date: 2002/12/17 01:36:41 $
  */
 
 public class HttpClient {
@@ -515,7 +515,7 @@ public class HttpClient {
         HostConfiguration methodConfiguration = new HostConfiguration(hostConfiguration);
         
         if ( hostConfiguration != defaultHostConfiguration ) {
-            // we may need to appy some defaults
+            // we may need to apply some defaults
             if ( !methodConfiguration.isHostSet() ) {
                 methodConfiguration.setHost(
                     defaultHostConfiguration.getHost(),
