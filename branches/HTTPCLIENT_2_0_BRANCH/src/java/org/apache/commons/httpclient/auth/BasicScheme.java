@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.4.2.1 2003/08/13 19:58:14 olegk Exp $
- * $Revision: 1.4.2.1 $
- * $Date: 2003/08/13 19:58:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.4.2.2 2003/11/14 02:26:16 mbecke Exp $
+ * $Revision: 1.4.2.2 $
+ * $Date: 2003/11/14 02:26:16 $
  *
  * ====================================================================
  *
@@ -161,6 +161,6 @@ public class BasicScheme extends RFC2617Scheme {
         buffer.append(credentials.getPassword());
         
         return "Basic " + HttpConstants.getAsciiString(
-            Base64.encode(HttpConstants.getBytes(buffer.toString())));
+            Base64.encode(HttpConstants.getContentBytes(buffer.toString())));
     }
 }
