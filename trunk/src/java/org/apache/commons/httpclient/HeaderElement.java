@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.7 2002/07/14 02:57:48 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/14 02:57:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.8 2002/07/14 04:29:19 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/14 04:29:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -110,7 +110,7 @@ import org.apache.commons.httpclient.log.LogSource;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.7 $ $Date: 2002/07/14 02:57:48 $
+ * @version $Revision: 1.8 $ $Date: 2002/07/14 04:29:19 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -249,7 +249,7 @@ public class HeaderElement extends NameValuePair {
      * @param headerValue  the string representation of the header value
      *                     (as received from the web server).
      * @return the header elements containing <code>Header</code> elements.
-     * @exception HttpException if the above syntax rules are violated.
+     * @throws HttpException if the above syntax rules are violated.
      */
     public final static HeaderElement[] parse(String headerValue)
             throws HttpException
@@ -265,6 +265,7 @@ public class HeaderElement extends NameValuePair {
         while (tokenizer.countTokens() > 0) {
             String nextToken = tokenizer.nextToken();
 
+            // FIXME: refactor into private method named ?
             // careful... there may have been a comma in a quoted string
             try {
                 while (HeaderElement.hasOddNumberOfQuotationMarks(
@@ -276,6 +277,7 @@ public class HeaderElement extends NameValuePair {
                     "Bad header format: wrong number of quotation marks");
             }
 
+            // FIXME: Refactor out into a private method named ?
             try {
                 /**
                  * Following to RFC 2109 and 2965, in order not to conflict
@@ -314,6 +316,7 @@ public class HeaderElement extends NameValuePair {
             }
             char[] header = tmp.toCharArray();
 
+            // FIXME: refactor into a private method named? parseElement?
             boolean inAString = false;
             int startPos = 0;
             HeaderElement element = new HeaderElement();
