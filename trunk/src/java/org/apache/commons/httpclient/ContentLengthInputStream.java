@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.1 2002/09/02 14:52:47 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/02 14:52:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.2 2002/09/19 10:15:08 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/19 10:15:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -88,14 +88,14 @@ public class ContentLengthInputStream extends FilterInputStream {
     }
 
     public int read() throws java.io.IOException {
-        if (pos > contentLength) return -1;
+        if (pos >= contentLength) return -1;
         pos++;
         return super.read();
     }
 
 
     public int read(byte[] b, int off, int len) throws java.io.IOException {
-        if (pos > contentLength) return -1;
+        if (pos >= contentLength) return -1;
         if (pos + len > contentLength) {
             len = contentLength - pos;
         }
