@@ -1,8 +1,12 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.4 2003/01/23 22:09:33 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/23 22:09:33 $
  *
+ * ====================================================================
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -74,7 +78,7 @@ import java.io.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.3 $ $Date: 2003/01/16 10:53:08 $
+ * @version $Revision: 1.4 $ $Date: 2003/01/23 22:09:33 $
  *
  * @see ChunkedInputStream
  * @since 2.0
