@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.36 2002/07/24 02:51:42 jsdever Exp $
- * $Revision: 1.36 $
- * $Date: 2002/07/24 02:51:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.37 2002/07/28 06:24:51 dion Exp $
+ * $Revision: 1.37 $
+ * $Date: 2002/07/28 06:24:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.36 $ $Date: 2002/07/24 02:51:42 $
+ * @version $Revision: 1.37 $ $Date: 2002/07/28 06:24:51 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -260,9 +260,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (null == orig) {
             orig = header;
         } else {
-            orig.setValue( (null == orig.getValue() ? "" : orig.getValue()) +
-                           ", " +
-                           (null == header.getValue() ? "" : header.getValue()));
+            orig.setValue((null == orig.getValue() ? "" : orig.getValue())
+                + ", " + (null == header.getValue() ? "" : header.getValue()));
         }
         requestHeaders.put(orig.getName().toLowerCase(), orig);
     }
