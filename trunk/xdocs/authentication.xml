@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.12 2004/06/29 20:16:15 olegk Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.13 2004/09/06 20:10:02 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -15,6 +15,30 @@
       <p>HttpClient supports three different types of http authentication schemes:
       Basic, Digest and NTLM.  These can be used to authenticate with http servers
       or proxies.</p>
+      <subsection name="Contents">
+        <ul>
+            <li>
+                <a href="#Server Authentication">Server Authentication</a>
+                <ul>
+                    <li><a href="#Preemptive Authentication">Preemptive Authentication</a></li>
+                    <li><a href="#Security aspects of server authentication">Security aspects of server authentication</a></li>
+                </ul>
+            </li>
+            <li><a href="#Proxy Authentication">Proxy Authentication</a></li>
+            <li>
+                <a href="#Authentication Schemes">Authentication Schemes</a>
+                <ul>
+                    <li><a href="#Basic">Basic</a></li>
+                    <li><a href="#Digest">Digest</a></li>
+                    <li><a href="#NTLM">NTLM</a></li>
+                    <li><a href="#Alternate authentication">Alternate authentication</a></li>
+                    <li><a href="#Custom authentication scheme">Custom authentication scheme</a></li>
+                </ul>
+            </li>
+            <li><a href="#Examples">Examples</a></li>
+            <li><a href="#Troubleshooting">Troubleshooting</a></li>
+        </ul>
+      </subsection>
     </section>
 
 	<section name="Server Authentication">
@@ -190,14 +214,30 @@ authPrefs.add(AuthPolicy.BASIC);
 // This will exclude the NTLM authentication scheme
 client.getParams().setParameter(AuthPolicy.AUTH_SCHEME_PRIORITY, authPrefs);</source>
     </subsection>
+	<subsection name="Custom authentication scheme">
+	   <p>HttpClient natively supports basic, digest, and NTLM authentication. It also contains
+        a mechanism to plugin additional custom authentication schemes via the 
+        <a href="apidocs/org/apache/commons/httpclient/auth/AuthScheme.html">AuthScheme</a> interface.
+        The following steps are required to make use of a custom authentication scheme.
+        <ol>
+            <li>Implement the <code>AuthScheme</code> interface.</li>
+            <li>Register the custom <code>AuthScheme</code> with <a href="apidocs/org/apache/commons/httpclient/auth/AuthPolicy.html#registerAuthScheme(java.lang.String,%20java.lang.Class)">
+            AuthPolicy.registerAuthScheme()</a>.</li>
+            <li>Include the custom <code>AuthScheme</code> in the AuthPolicy.AUTH_SCHEME_PRIORITY preference
+              (see the <a href="#Alternate authentication">Alternate authentication</a> section).</li>
+        </ol>
+	   </p>
+	</subsection>
 	</section>
-
-  <section name="Examples">
-      <p>There is an <a href="http://cvs.apache.org/viewcvs.cgi/*checkout*/jakarta-commons/httpclient/src/examples/BasicAuthenticatonExample.java?rev=HEAD&amp;content-type=text/plain">example</a> 
-      of basic authentication available in the       
-      <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/">example directory</a> in CVS.
-      </p>
-  </section>
+    <section name="Examples">
+        <p>There are a number of authentication examples in the <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/">example directory</a>, including:
+            <ul>
+                <li><a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/BasicAuthenticationExample.java?view=auto">Basic authentication</a></li>
+                <li><a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/CustomAuthenticationExample.java?view=auto">Custom authentication</a></li>
+                <li><a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/InteractiveAuthenticationExample.java?view=auto">Interactive authentication</a></li>
+            </ul>
+        </p>
+    </section>
     
   <section name="Troubleshooting">
       <p>Some authentication schemes may use cryptographic algorithms. It is recommended to include the
