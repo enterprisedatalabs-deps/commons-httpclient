@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultHttpMethodRetryHandler.java,v 1.1 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultHttpMethodRetryHandler.java,v 1.2 2004/09/18 11:34:12 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/09/18 11:34:12 $
  *
  * ====================================================================
  *
@@ -30,6 +30,7 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.io.InterruptedIOException;
 
 /**
  * The default {@link HttpMethodRetryHandler} used by {@link HttpMethod}s.
@@ -39,7 +40,16 @@ import java.io.IOException;
  */
 public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
 
-    /** the number of times a method will be retried */
+
+	private static Class SSL_HANDSHAKE_EXCEPTION = null;
+	
+	static {
+		try {
+			SSL_HANDSHAKE_EXCEPTION = Class.forName("javax.net.ssl.SSLHandshakeException");
+		} catch (ClassNotFoundException ignore) {			
+		}
+	}
+	/** the number of times a method will be retried */
     private int retryCount;
     
     /** Whether or not methods that have successfully sent their request will be retried */
@@ -83,6 +93,14 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
         if (exception instanceof NoHttpResponseException) {
             // Retry if the server dropped connection on us
             return true;
+        }
+        if (exception instanceof InterruptedIOException) {
+            // Timeout
+            return false;
+        }
+        if (SSL_HANDSHAKE_EXCEPTION != null && SSL_HANDSHAKE_EXCEPTION.isInstance(exception)) {
+            // SSL handshake exception
+            return false;
         }
         if (!method.isRequestSent() || this.requestSentRetryEnabled) {
             // Retry if the request has not been sent fully or
