@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.4 2002/09/23 14:01:40 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/23 14:01:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.5 2002/11/26 10:16:03 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/11/26 10:16:03 $
  * 
  * ====================================================================
  *
@@ -79,16 +79,18 @@ public class TrivialApp
 
     private static final void printUsage()
     {
-        System.out.println("Usage: java -classpath <classpath> [-Dorg.apache.commons.logging.simplelog.defaultlog=<loglevel>] TrivialApp <url>");
+        System.out.println("Usage: java -classpath <classpath> [-Dorg.apache.commons.logging.simplelog.defaultlog=<loglevel>] TrivialApp <url> [<username> <password>]");
         System.out.println("<classpath> - must contain the commons-httpclient.jar and commons-logging.jar");
         System.out.println("<loglevel> - one of error, warn, info, debug, trace");
         System.out.println("<url> - some valid URL");
+        System.out.println("<username> - username for protected page");
+        System.out.println("<password> - password for protected page");
         System.out.println();
     }
 
-	public static void main(String[] args)
-	{
-        if (args.length < 1){
+    public static void main(String[] args)
+    {
+        if ((args.length != 1) && (args.length != 3)) {
             printUsage();
             System.exit(-1);
         }
@@ -102,14 +104,24 @@ public class TrivialApp
             System.exit(-2);
         }
 
+        Credentials creds = null;
+        if (args.length >= 3) {
+            creds = new UsernamePasswordCredentials(args[1], args[2]);
+        }
+
         //create a singular HttpClient object
         HttpClient client = new HttpClient();
 
+        //establish a connection within 5 seconds
+        client.setConnectionTimeout(5000);
+
+        //set username / password
+        if (creds != null) {
+            client.getState().setCredentials(null, creds);
+        }
+
         //start a session with the webserver
         client.startSession(url);
-        
-        //can set the timeout for any connections
-        client.setTimeout(30000 /* milliseconds */);
 
         //create a method object
         HttpMethod method = new GetMethod(url.getPath());
@@ -119,7 +131,7 @@ public class TrivialApp
 
         //turn strict mode on
         method.setStrictMode(false);
- 
+
         //execute the method
         try{
             client.executeMethod(method);
@@ -152,7 +164,7 @@ public class TrivialApp
         for (int i=0; i<responseHeaders.length; i++){
             System.out.print(responseHeaders[i]);
         }
-        
+
         System.exit(0);
     }
 }
