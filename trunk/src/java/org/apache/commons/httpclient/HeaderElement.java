@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.17 2003/03/08 21:30:02 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/03/08 21:30:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.18 2003/04/14 04:06:55 mbecke Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/04/14 04:06:55 $
  *
  * ====================================================================
  *
@@ -116,7 +116,7 @@ import java.util.Vector;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 1.0
- * @version $Revision: 1.17 $ $Date: 2003/03/08 21:30:02 $
+ * @version $Revision: 1.18 $ $Date: 2003/04/14 04:06:55 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -303,7 +303,7 @@ public class HeaderElement extends NameValuePair {
                  */
                 if (tokenizer.hasMoreTokens()) {
                     String s = nextToken.toLowerCase();
-                    if (nextToken.endsWith("mon") 
+                    if (s.endsWith("mon") 
                         || s.endsWith("tue")
                         || s.endsWith("wed") 
                         || s.endsWith("thu")
