@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.2 2003/07/31 17:59:17 olegk Exp $
- * $Revision: 1.67.2.2 $
- * $Date: 2003/07/31 17:59:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.3 2003/09/08 00:33:31 mbecke Exp $
+ * $Revision: 1.67.2.3 $
+ * $Date: 2003/09/08 00:33:31 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67.2.2 $ $Date: 2003/07/31 17:59:17 $
+ * @version   $Revision: 1.67.2.3 $ $Date: 2003/09/08 00:33:31 $
  */
 public class HttpConnection {
 
@@ -1133,17 +1133,6 @@ public class HttpConnection {
         // no longer care about previous responses...
         lastResponseInputStream = null;
 
-        if (null != inputStream) {
-            InputStream temp = inputStream;
-            inputStream = null;
-            try {
-                temp.close();
-            } catch (Exception ex) {
-                LOG.debug("Exception caught when closing input", ex);
-                // ignored
-            }
-        }
-
         if (null != outputStream) {
             OutputStream temp = outputStream;
             outputStream = null;
@@ -1151,6 +1140,17 @@ public class HttpConnection {
                 temp.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing output", ex);
+                // ignored
+            }
+        }
+
+        if (null != inputStream) {
+            InputStream temp = inputStream;
+            inputStream = null;
+            try {
+                temp.close();
+            } catch (Exception ex) {
+                LOG.debug("Exception caught when closing input", ex);
                 // ignored
             }
         }
