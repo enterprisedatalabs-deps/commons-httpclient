@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/Attic/BasicAuthenticatonExample.java,v 1.1 2003/01/16 13:31:26 oglueck Exp $
- * $Revision: 1.1 $
- * $Date: 2003/01/16 13:31:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/Attic/BasicAuthenticatonExample.java,v 1.2 2003/01/16 14:37:06 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/16 14:37:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,12 +67,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * A simple example that uses HttpClient to perform a GET using Basic
  * Authentication. Can be run standalone without parameters.
  *
- * You need to have JSSE on your classpath and set the System property
- * java.protocol.handler.pkgs=com.sun.net.ssl.internal.www.protocol
- *
- * So a typical call would look like:
- * javaw -classpath "commons-httpclient.jar;jsse.jar;jcert.jar;jce.jar;jnet.jar;log4j-1.2.4.jar;commons-logging.jar"
- *  -Djava.protocol.handler.pkgs=com.sun.net.ssl.internal.www.protocol BasicAuthenticatonExample
+ * You need to have JSSE on your classpath for JDK prior to 1.4
  *
  * @author Michael Becke
  */
