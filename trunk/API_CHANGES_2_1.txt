@@ -1,0 +1,14 @@
+This document outlines API incompatibilities between 2.0 and 2.1 releases
+
+* UrlDeleteMethod, UrlHeadMethod, UrlOptionsMethod, UrlPostMethod, 
+  UrlPutMethod classes removed. Use their non-Url counterparts instead.
+
+* Disk buffering code in GetMethod removed. Use custom buffering logic when
+  appropriate.
+
+* ExpectContinueMethod class (and its sub-classes: EntityEnclosingMethod, 
+  PostMethod, PutMethod, MultipartPostMethod) no longer extends GetMethod class.
+  It is now directly derived from HttpMethodBase class. 
+
+* Http connection manager can no longer be set via HttpState methods. Http 
+  connection manager can now only be set via HttpClient methods.
