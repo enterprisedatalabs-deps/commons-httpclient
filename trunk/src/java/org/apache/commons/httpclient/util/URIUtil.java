@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.26 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.26 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.27 2004/05/05 20:34:01 olegk Exp $
+ * $Revision: 1.27 $
+ * $Date: 2004/05/05 20:34:01 $
  *
  * ====================================================================
  *
@@ -42,7 +42,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.26 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.27 $ $Date: 2002/03/14 15:14:01 
  */
 public class URIUtil {
 
@@ -479,8 +479,6 @@ public class URIUtil {
      * @throws URIException if the default protocol charset is not supported
      * 
      * @see URI#getDefaultProtocolCharset
-     * 
-     * @deprecated use org.apache.commons.codec.net.URLCodec
      */
     public static String encode(String unescaped, BitSet allowed)
         throws URIException {
