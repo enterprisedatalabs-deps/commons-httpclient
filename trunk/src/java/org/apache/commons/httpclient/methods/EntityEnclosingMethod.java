@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.38 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.38 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.39 2004/07/03 14:27:03 olegk Exp $
+ * $Revision: 1.39 $
+ * $Date: 2004/07/03 14:27:03 $
  *
  * ====================================================================
  *
@@ -32,6 +32,7 @@ package org.apache.commons.httpclient.methods;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.Header;
@@ -51,7 +52,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.38 $
+ * @version $Revision: 1.39 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -176,10 +177,17 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
                 requestContentLength);
             this.requestStream = null;
         } else if (this.requestString != null) {
-            this.requestEntity = new StringRequestEntity(
-                requestString,
-                null,
-                getRequestCharSet());
+            String charset = getRequestCharSet(); 
+            try {
+                this.requestEntity = new StringRequestEntity(
+                        requestString, null, charset);
+            } catch (UnsupportedEncodingException e) {
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn(charset + " not supported");
+                }
+                this.requestEntity = new StringRequestEntity(
+                        requestString);
+            }
         }
 
         return this.requestEntity;

@@ -277,4 +277,13 @@ public class TestMethodCharEncoding extends TestCase {
         assertEquals(ch_msg, params.get("ch"));
     }
     
+    public void testRequestEntityLength() throws IOException {
+        String s = constructString(SWISS_GERMAN_STUFF_UNICODE);
+        RequestEntity requestentity =
+            new StringRequestEntity(s, "text/plain", CHARSET_UTF8);
+        assertEquals(
+                s.getBytes(CHARSET_UTF8).length, 
+                requestentity.getContentLength()); 
+    }
+    
 }

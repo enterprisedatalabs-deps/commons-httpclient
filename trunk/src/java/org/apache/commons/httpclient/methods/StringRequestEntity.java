@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/StringRequestEntity.java,v 1.2 2004/05/13 02:26:08 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2004/05/13 02:26:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/StringRequestEntity.java,v 1.3 2004/07/03 14:27:03 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/07/03 14:27:03 $
  *
  * ====================================================================
  *
@@ -32,8 +32,7 @@ package org.apache.commons.httpclient.methods;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
+import java.io.UnsupportedEncodingException;
 
 import org.apache.commons.httpclient.HeaderElement;
 import org.apache.commons.httpclient.NameValuePair;
@@ -46,7 +45,7 @@ import org.apache.commons.httpclient.NameValuePair;
 public class StringRequestEntity implements RequestEntity {
 
     /** The content */
-    private String content;
+    private byte[] content;
     
     /** The charset */
     private String charset;
@@ -61,7 +60,13 @@ public class StringRequestEntity implements RequestEntity {
      * @param content The content to set.
      */
     public StringRequestEntity(String content) {
-        this(content, null, null);
+        super();
+        if (content == null) {
+            throw new IllegalArgumentException("The content cannot be null");
+        }
+        this.contentType = null;
+        this.charset = null;
+        this.content = content.getBytes();
     }
 
     /**
@@ -75,13 +80,13 @@ public class StringRequestEntity implements RequestEntity {
      *   content to bytes.  If the content type does not contain a charset and charset is not null,
      *   then the charset will be appended to the content type.
      */
-    public StringRequestEntity(String content, String contentType, String charset) {
+    public StringRequestEntity(String content, String contentType, String charset) 
+        throws UnsupportedEncodingException {
         super();
         if (content == null) {
             throw new IllegalArgumentException("The content cannot be null");
         }
         
-        this.content = content;
         this.contentType = contentType;
         this.charset = charset;
         
@@ -103,6 +108,11 @@ public class StringRequestEntity implements RequestEntity {
                 this.contentType = contentType + "; charset=" + charset; 
             }
         }
+        if (this.charset != null) {
+            this.content = content.getBytes(this.charset);
+        } else {
+            this.content = content.getBytes();
+        }
     }
 
     /* (non-Javadoc)
@@ -123,28 +133,33 @@ public class StringRequestEntity implements RequestEntity {
      * @see org.apache.commons.httpclient.RequestEntity#writeRequest(java.io.OutputStream)
      */
     public void writeRequest(OutputStream out) throws IOException {
-        Writer writer = null;
-        if (this.charset != null) {
-            writer = new OutputStreamWriter(out, this.charset); 
-        } else {
-            writer = new OutputStreamWriter(out); 
+        if (out == null) {
+            throw new IllegalArgumentException("Output stream may not be null");
         }
-        writer.write(content);
-        writer.flush();
+        out.write(this.content);
+        out.flush();
     }
 
     /**
      * @return The length of the content.
      */
     public long getContentLength() {
-        return content.length();
+        return this.content.length;
     }
 
     /**
      * @return Returns the content.
      */
     public String getContent() {
-        return this.content;
+        if (this.charset != null) {
+            try {
+                return new String(this.content, this.charset);
+            } catch (UnsupportedEncodingException e) {
+                return new String(this.content);
+            }
+        } else {
+            return new String(this.content);
+        }
     }
 
     /**
