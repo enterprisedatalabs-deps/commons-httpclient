@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URLUtil.java,v 1.1.1.1.2.1 2001/08/14 18:02:13 rwaldhoff Exp $
- * $Revision: 1.1.1.1.2.1 $
- * $Date: 2001/08/14 18:02:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URLUtil.java,v 1.1.1.1.2.2 2001/08/23 21:36:17 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.2 $
+ * $Date: 2001/08/23 21:36:17 $
  *
  * ====================================================================
  *
@@ -82,21 +82,14 @@ import java.util.BitSet;
  * @author Craig R. McClanahan
  * @author Tim Tye
  * @author Remy Maucherat
- * @version $Revision: 1.1.1.1.2.1 $ $Date: 2001/08/14 18:02:13 $
+ * @author Rodney Waldhoff
+ * @version $Revision: 1.1.1.1.2.2 $ $Date: 2001/08/23 21:36:17 $
  */
 
 public final class URLUtil {
 
 
     // -------------------------------------------------------------- Variables
-
-
-    /**
-     * The DateFormat to use for generating readable dates in cookies.
-     */
-    private static SimpleDateFormat format =
-        new SimpleDateFormat(" EEEE, dd-MMM-yy kk:mm:ss zz");
-
 
     /**
      * Array containing the safe characters set.
@@ -113,8 +106,6 @@ public final class URLUtil {
 
 
     static {
-
-        format.setTimeZone(TimeZone.getTimeZone("GMT"));
 
         safeCharacters = new BitSet(256);
         int i;
@@ -256,10 +247,10 @@ public final class URLUtil {
          * and '/' shouldn't be encoded.
          */
 
-	int maxBytesPerChar = 10;
+        int maxBytesPerChar = 10;
         int caseDiff = ('a' - 'A');
         StringBuffer rewrittenPath = new StringBuffer(path.length());
-	ByteArrayOutputStream buf = new ByteArrayOutputStream(maxBytesPerChar);
+        ByteArrayOutputStream buf = new ByteArrayOutputStream(maxBytesPerChar);
         OutputStreamWriter writer = null;
         try {
             // FIXME: Use the same encoding as the one specified above
