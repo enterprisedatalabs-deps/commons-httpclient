@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/24 19:39:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.2 2004/04/25 11:57:39 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/25 11:57:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -33,6 +33,7 @@ import java.io.IOException;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
+import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClientTestBase;
 import org.apache.commons.httpclient.methods.GetMethod;
@@ -46,7 +47,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Michael Becke
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestCookieIgnoreSpec extends HttpClientTestBase {
 
@@ -80,7 +81,7 @@ public class TestCookieIgnoreSpec extends HttpClientTestBase {
         }
     }
 
-    public void testCustomAuthorizationHeader() throws Exception {
+    public void testIgnoreCookies() throws Exception {
         this.server.setHttpService(new BasicAuthService());
 
         GetMethod httpget = new GetMethod("/");
@@ -95,5 +96,18 @@ public class TestCookieIgnoreSpec extends HttpClientTestBase {
                 0, this.client.getState().getCookies().length);
     }
 
+    public void testKeepCloverHappy() throws Exception {
+        CookieSpec cookiespec = new IgnoreCookiesSpec();
+        cookiespec.parseAttribute(null, null);
+        cookiespec.parse("host", 80, "/", false, (String)null);
+        cookiespec.parse("host", 80, "/", false, (Header)null);
+        cookiespec.validate("host", 80, "/", false, (Cookie)null);
+        cookiespec.match("host", 80, "/", false, (Cookie)null);
+        cookiespec.match("host", 80, "/", false, (Cookie [])null);
+        cookiespec.formatCookie(null);
+        cookiespec.formatCookies(null);
+        cookiespec.formatCookieHeader((Cookie)null);
+        cookiespec.formatCookieHeader((Cookie [])null);
+    }
 }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieRFC2109Spec.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/24 19:39:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieRFC2109Spec.java,v 1.2 2004/04/25 11:57:39 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/25 11:57:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -33,13 +33,14 @@ import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.NameValuePair;
 
 /**
  * Test cases for RFC2109 cookie spec
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestCookieRFC2109Spec extends TestCookieBase {
 
@@ -56,6 +57,64 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
         return new TestSuite(TestCookieRFC2109Spec.class);
     }
 
+    public void testParseAttributeInvalidAttrib() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            cookiespec.parseAttribute(null, null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testParseAttributeInvalidCookie() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("name", "value"), null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testParseAttributeNullPath() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            Cookie cookie = new Cookie();
+            cookiespec.parseAttribute(new NameValuePair("path", null), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeBlankPath() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            Cookie cookie = new Cookie();
+            cookiespec.parseAttribute(new NameValuePair("path", "   "), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeNullVersion() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            Cookie cookie = new Cookie();
+            cookiespec.parseAttribute(new NameValuePair("version", null), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeInvalidVersion() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            Cookie cookie = new Cookie();
+            cookiespec.parseAttribute(new NameValuePair("version", "nonsense"), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
     public void testParseVersion() throws Exception {
         Header header = new Header("Set-Cookie","cookie-name=cookie-value; version=1");
 
@@ -67,39 +126,55 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
         assertEquals("Version",1,parsed[0].getVersion());
     }
 
-    public void testParseWithWrongDomain2() throws Exception {
+    /**
+     * Test domain equals host 
+     */
+    public void testParseDomainEqualsHost() throws Exception {
         Header header = new Header("Set-Cookie",
-            "cookie-name=cookie-value; domain=.c.com; version=1");
+            "cookie-name=cookie-value; domain=www.b.com; version=1");
+
+        CookieSpec cookiespec = new RFC2109Spec();
+        Cookie[] parsed = cookieParse(cookiespec, "www.b.com", 80, "/", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        assertEquals("www.b.com", parsed[0].getDomain());
+    }
+
+    /**
+     * Domain does not start with a dot
+     */
+    public void testParseWithIllegalDomain1() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=a.b.com; version=1");
 
         CookieSpec cookiespec = new RFC2109Spec();
         try {
-            Cookie[] parsed = cookieParse(cookiespec, "a.b.c.com", 80, "/", false, header);
-            fail("HttpException exception should have been thrown");
+            Cookie[] parsed = cookieParse(cookiespec, "www.a.b.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
         } catch (MalformedCookieException e) {
             // expected
         }
     }
 
     /**
-     * Domain has no embedded dots
+     * Domain must have alt least one embedded dot
      */
-    public void testParseWithIllegalDomain() throws Exception {
+    public void testParseWithIllegalDomain2() throws Exception {
         Header header = new Header("Set-Cookie",
             "cookie-name=cookie-value; domain=.com; version=1");
 
         CookieSpec cookiespec = new RFC2109Spec();
         try {
             Cookie[] parsed = cookieParse(cookiespec, "b.com", 80, "/", false, header);
-            fail("HttpException exception should have been thrown");
+            fail("MalformedCookieException should have been thrown");
         } catch (MalformedCookieException e) {
             // expected
         }
     }
-
     /**
-     * Domain has no embedded dots again
+     * Domain must have alt least one embedded dot
      */
-    public void testParseWithIllegalDomain2() throws Exception {
+    public void testParseWithIllegalDomain3() throws Exception {
         Header header = new Header("Set-Cookie",
             "cookie-name=cookie-value; domain=.com.; version=1");
 
@@ -111,6 +186,41 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
             // expected
         }
     }
+
+    /**
+     * Host minus domain may not contain any dots
+     */
+    public void testParseWithIllegalDomain4() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=.c.com; version=1");
+
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "a.b.c.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException e) {
+            // expected
+        }
+    }
+
+    /**
+     * Tests if that invalid second domain level cookie gets 
+     * rejected in the strict mode, but gets accepted in the
+     * browser compatibility mode.
+     */
+    public void testSecondDomainLevelCookie() throws Exception {
+        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            cookiespec.validate("sourceforge.net", 80, "/", false, cookie);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException e) {
+            // Expected
+        }
+    }    
 
     public void testParseWithWrongPath() throws Exception {
         Header header = new Header("Set-Cookie",
@@ -129,7 +239,6 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
      * Tests if default cookie validator rejects cookies originating from a host without domain
      * where domain attribute does not match the host of origin 
      */
-    
     public void testInvalidDomainWithSimpleHostName() throws Exception {    
         CookieSpec cookiespec = new RFC2109Spec();
         Header header = new Header("Set-Cookie", 
@@ -153,9 +262,32 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
     }
 
     /**
+     * Tests if cookie values with embedded comma are handled correctly.
+     */
+    public void testCookieWithComma() throws Exception {
+        Header header = new Header("Set-Cookie", "a=b,c");
+
+        CookieSpec cookiespec = new RFC2109Spec();
+        Cookie[] cookies = cookiespec.parse("localhost", 80, "/", false, header);
+        assertEquals("number of cookies", 2, cookies.length);
+        assertEquals("a", cookies[0].getName());
+        assertEquals("b", cookies[0].getValue());
+        assertEquals("c", cookies[1].getName());
+        assertEquals(null, cookies[1].getValue());
+    }
+
+    public void testFormatInvalidCookies() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        try {
+            String s = cookiespec.formatCookie(null);
+            fail("IllegalArgumentException nust have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }    
+
+    /**
      * Tests RFC 2109 compiant cookie formatting.
      */
-    
     public void testRFC2109CookieFormatting() throws Exception {
         CookieSpec cookiespec = new RFC2109Spec();
         Header header = new Header("Set-Cookie", 
@@ -173,6 +305,31 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
         assertEquals(s2, "$Version=0; name=value; $Domain=.mydomain.com; $Path=/");
     }
 
+    public void testRFC2109CookiesFormatting() throws Exception {
+        CookieSpec cookiespec = new RFC2109Spec();
+        Header header = new Header("Set-Cookie", 
+            "name1=value1; path=/; domain=.mydomain.com, " + 
+            "name2=\"value2\"; version=\"1\"; path=\"/\"; domain=\".mydomain.com\"");
+        Cookie[] cookies = cookieParse(cookiespec, "myhost.mydomain.com", 80, "/", false, header);
+        assertNotNull(cookies);
+        assertEquals(2, cookies.length);
+        String s1 = cookiespec.formatCookies(cookies);
+        assertEquals(s1, 
+            "$Version=0; name1=value1; $Domain=.mydomain.com; $Path=/; " + 
+            "name2=value2; $Domain=.mydomain.com; $Path=/");
+
+        header = new Header("Set-Cookie", 
+            "name1=value1; version=1; path=/; domain=.mydomain.com, " + 
+            "name2=\"value2\"; version=\"1\"; path=\"/\"; domain=\".mydomain.com\"");
+        cookies = cookieParse(cookiespec, "myhost.mydomain.com", 80, "/", false, header);
+        assertNotNull(cookies);
+        assertEquals(2, cookies.length);
+        String s2 = cookiespec.formatCookies(cookies);
+        assertEquals(s2, 
+            "$Version=\"1\"; name1=\"value1\"; $Domain=\".mydomain.com\"; $Path=\"/\"; " + 
+            "name2=\"value2\"; $Domain=\".mydomain.com\"; $Path=\"/\"");
+    }
+    
     /**
      * Tests if null cookie values are handled correctly.
      */
@@ -184,40 +341,26 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
         CookieSpec cookiespec = new RFC2109Spec();
         String s = cookiespec.formatCookie(cookie);
         assertEquals("$Version=0; name=; $Domain=.whatever.com; $Path=/", s);
+
+        cookie.setVersion(1);
+        s = cookiespec.formatCookie(cookie);
+        assertEquals("$Version=\"1\"; name=\"\"; $Domain=\".whatever.com\"; $Path=\"/\"", s);
     }
 
-    /**
-     * Tests if cookie values with embedded comma are handled correctly.
-     */
-    public void testCookieWithComma() throws Exception {
-        Header header = new Header("Set-Cookie", "a=b,c");
-
-        CookieSpec cookiespec = new RFC2109Spec();
-        Cookie[] cookies = cookiespec.parse("localhost", 80, "/", false, header);
-        assertEquals("number of cookies", 2, cookies.length);
-        assertEquals("a", cookies[0].getName());
-        assertEquals("b", cookies[0].getValue());
-        assertEquals("c", cookies[1].getName());
-        assertEquals(null, cookies[1].getValue());
-    }
-
-    /**
-     * Tests if that invalid second domain level cookie gets 
-     * rejected in the strict mode, but gets accepted in the
-     * browser compatibility mode.
-     */
-    public void testSecondDomainLevelCookie() throws Exception {
-        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+    public void testCookieNullDomainNullPathFormatting() {
+        Cookie cookie = new Cookie(null, "name", null, "/", null, false); 
         cookie.setDomainAttributeSpecified(true);
         cookie.setPathAttributeSpecified(true);
 
         CookieSpec cookiespec = new RFC2109Spec();
-        try {
-            cookiespec.validate("sourceforge.net", 80, "/", false, cookie);
-            fail("MalformedCookieException should have been thrown");
-        } catch (MalformedCookieException e) {
-            // Expected
-        }
-    }    
+        String s = cookiespec.formatCookie(cookie);
+        assertEquals("$Version=0; name=; $Path=/", s);
+
+        cookie.setDomainAttributeSpecified(false);
+        cookie.setPathAttributeSpecified(false);
+        s = cookiespec.formatCookie(cookie);
+        assertEquals("$Version=0; name=", s);
+    }
+
 }
 

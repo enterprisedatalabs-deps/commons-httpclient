@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.3 2004/04/24 23:51:57 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/24 23:51:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.4 2004/04/25 11:57:39 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/04/25 11:57:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.NameValuePair;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 
@@ -1031,6 +1031,12 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         Header cookieheader = cookiespec.formatCookieHeader(cookies);
         assertEquals("name1=value1; name2=value2", cookieheader.getValue());
     }    
+
+    public void testKeepCloverHappy() throws Exception {
+        MalformedCookieException ex1 = new MalformedCookieException(); 
+        MalformedCookieException ex2 = new MalformedCookieException("whatever"); 
+        MalformedCookieException ex3 = new MalformedCookieException("whatever", null); 
+    }
 
 }
 
