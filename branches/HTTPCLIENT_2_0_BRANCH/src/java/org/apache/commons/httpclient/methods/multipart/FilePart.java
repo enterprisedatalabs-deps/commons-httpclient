@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.14.2.1 2003/10/10 04:16:03 mbecke Exp $
- * $Revision: 1.14.2.1 $
- * $Date: 2003/10/10 04:16:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.14.2.2 2004/01/27 20:56:05 olegk Exp $
+ * $Revision: 1.14.2.2 $
+ * $Date: 2004/01/27 20:56:05 $
  *
  * ====================================================================
  *
@@ -262,6 +262,16 @@ public class FilePart extends PartBase {
             // we're done with the stream, close it
             instream.close();
         }
+    }
+
+    /** 
+     * Returns the source of the file part.
+     *  
+     * @return The source.
+     */
+    protected PartSource getSource() {
+        LOG.trace("enter getSource()");
+        return this.source;
     }
 
     /**
