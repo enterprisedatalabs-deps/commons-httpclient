@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.5 2003/11/19 00:10:45 mbecke Exp $
- * $Revision: 1.17.2.5 $
- * $Date: 2003/11/19 00:10:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.6 2004/01/17 05:43:14 mbecke Exp $
+ * $Revision: 1.17.2.6 $
+ * $Date: 2004/01/17 05:43:14 $
  *
  * ====================================================================
  *
@@ -107,23 +107,20 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * A mapping from Reference to ConnectionSource.  Used to reclaim resources when connections
      * are lost to the garbage collector.
      */
-    public static final Map REFERENCE_TO_CONNECTION_SOURCE;
+    public static final Map REFERENCE_TO_CONNECTION_SOURCE = Collections.synchronizedMap(new HashMap());
     
     /**
      * The reference queue used to track when HttpConnections are lost to the
      * garbage collector
      */
-    private static final ReferenceQueue REFERENCE_QUEUE;    
+    private static final ReferenceQueue REFERENCE_QUEUE = new ReferenceQueue();
 
     /**
      * The thread responsible for handling lost connections.
      */
     private static ReferenceQueueThread REFERENCE_QUEUE_THREAD;
     
-
     static {
-        REFERENCE_TO_CONNECTION_SOURCE = Collections.synchronizedMap(new HashMap());
-        REFERENCE_QUEUE = new ReferenceQueue();
         REFERENCE_QUEUE_THREAD = new ReferenceQueueThread();
         REFERENCE_QUEUE_THREAD.start();
     }
