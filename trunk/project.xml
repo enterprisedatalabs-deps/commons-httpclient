@@ -84,6 +84,13 @@
     	<roles><role>Java Developer</role></roles>
     </contributor>
 
+    <contributor>
+    	<name>Oleg Kalnichevski</name>
+    	<email>oleg.kalnichevski@bearingpoint.com</email>
+    	<organization></organization>
+    	<roles><role>Java Developer</role></roles>
+    </contributor>
+    
   </contributors>
 
   
