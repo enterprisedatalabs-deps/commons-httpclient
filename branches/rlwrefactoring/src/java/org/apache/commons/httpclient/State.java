@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.2 2001/08/17 00:14:02 rwaldhoff Exp $
- * $Revision: 1.3.2.2 $
- * $Date: 2001/08/17 00:14:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.3 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.3.2.3 $
+ * $Date: 2001/08/20 17:21:19 $
  *
  * ====================================================================
  *
@@ -67,6 +67,7 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.Vector;
 import java.util.Enumeration;
+import java.util.Date;
 
 /**
  * Session state.
@@ -108,25 +109,24 @@ public class State {
 
 
     /**
-     * Add a cookie
+     * Add a cookie.
+     * If the cookie has already expired, deletes the
+     * corresponding existing cookie, if any.
      */
     public void addCookie(Cookie cookie) {
-
         if (cookie != null) {
-
-            boolean found = false;
-
             // let's remove the cookie if it's already saved
-            for (Enumeration e = cookies.elements();
-                 !found && e.hasMoreElements(); ) {
+            for (Enumeration e = cookies.elements();e.hasMoreElements(); ) {
                 Cookie tmp = (Cookie) e.nextElement();
                 if (cookie.getDomain().equals(tmp.getDomain()) &&
                     cookie.getName().equals(tmp.getName())) {
-                    found = true;
                     cookies.removeElement(tmp);
+                    break;
                 }
             }
-            cookies.addElement(cookie);
+            if(!cookie.isExpired()) {
+                cookies.addElement(cookie);
+            }
         }
 
     }
@@ -134,6 +134,8 @@ public class State {
 
     /**
      * Add a number of cookies
+     * If the cookie has already expired, deletes the
+     * corresponding existing cookie, if any.
      */
     public void addCookies(Cookie[] cookies) {
         if (cookies != null) {

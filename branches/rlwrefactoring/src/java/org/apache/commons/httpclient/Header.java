@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.2.2.3 2001/08/17 02:09:24 rwaldhoff Exp $
- * $Revision: 1.2.2.3 $
- * $Date: 2001/08/17 02:09:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.2.2.4 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.2.2.4 $
+ * $Date: 2001/08/20 17:21:19 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -21,15 +21,13 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 
 /**
- * Header class.
+ * An HTTP header.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  */
 public class Header extends NameValuePair {
 
-
     // ----------------------------------------------------------- Constructors
-
 
     /**
      * Default constructor.
@@ -38,9 +36,10 @@ public class Header extends NameValuePair {
         this(null,null);
     }
 
-
     /**
      * Constructor.
+     * @param name the header name
+     * @param name the header value
      */
     public Header(String name, String value) {
         super(name, value);
@@ -49,7 +48,7 @@ public class Header extends NameValuePair {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * Get a String representation of the header, suitable
+     * Get a {@link String} representation of me, suitable
      * for use in an HTTP head.
      */
     public String toExternalForm() {
@@ -60,10 +59,11 @@ public class Header extends NameValuePair {
     }
 
     /**
-     * Returns a String representation of me.
+     * Returns a {@link String} representation of me.
      * @see #toExternalForm
      */
     public String toString() {
         return toExternalForm();
     }
+
 }

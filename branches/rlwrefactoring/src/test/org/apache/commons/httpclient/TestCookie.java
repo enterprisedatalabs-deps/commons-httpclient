@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.1 2001/08/17 19:28:05 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/17 19:28:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.2 2001/08/20 17:21:20 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/20 17:21:20 $
  *
  * ====================================================================
  *
@@ -65,6 +65,7 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
+import java.util.Date;
 
 
 /**
@@ -72,7 +73,7 @@ import junit.framework.TestSuite;
  *
  * @author BC Holmes
  * @author Rod Waldhoff
- * @version $Revision: 1.1.2.1 $
+ * @version $Revision: 1.1.2.2 $
  */
 public class TestCookie extends TestCase {
 
@@ -305,6 +306,32 @@ public class TestCookie extends TestCase {
         assertEquals("Path","/",parsed[0].getPath());
         assert("Secure",!parsed[0].getSecure());
         assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertEquals("Comment","This is a comment.",parsed[0].getComment());
+    }
+
+    public void testParseWithExpires() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",true,setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assertEquals(new Date(10000L),parsed[0].getExpiryDate());
+        assert("Comment",null == parsed[0].getComment());
+    }
+
+    public void testParseWithAll() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons;Domain=.apache.org;Comment=This is a comment.;secure;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        Cookie[] parsed = Cookie.parse(".apache.org","/commons/httpclient",true,setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain",".apache.org",parsed[0].getDomain());
+        assertEquals("Path","/commons",parsed[0].getPath());
+        assert("Secure",parsed[0].getSecure());
+        assertEquals(new Date(10000L),parsed[0].getExpiryDate());
         assertEquals("Comment","This is a comment.",parsed[0].getComment());
     }
 

@@ -1,0 +1,601 @@
+/*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.1.2.1 2001/08/20 17:21:20 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/20 17:21:20 $
+ * ====================================================================
+ * Copyright (C) The Apache Software Foundation. All rights reserved.
+ *
+ * This software is published under the terms of the Apache Software License
+ * version 1.1, a copy of which has been included with this distribution in
+ * the LICENSE file.
+ */
+
+package org.apache.commons.httpclient;
+
+import junit.framework.*;
+import org.apache.commons.httpclient.methods.*;
+
+/**
+ * This suite of tests depends upon the httpclienttest webapp,
+ * which is available in the httpclient/src/test-webapp
+ * directory in the CVS tree.
+ * <p>
+ * The webapp should be deployed in the context "httpclienttest"
+ * on a servlet engine running on port 8080 on the localhost
+ * (IP 127.0.0.1).
+ * <p>
+ * You can change the assumed port by setting the
+ * "httpclient.test.localPort" property.
+ * You can change the assumed host by setting the
+ * "httpclient.test.localHost" property.
+ * You can change the assumed context by setting the
+ * "httpclient.test.webappContext" property.
+ *
+ * @author Rodney Waldhoff
+ * @version $Id: TestWebappCookie.java,v 1.1.2.1 2001/08/20 17:21:20 rwaldhoff Exp $
+ */
+public class TestWebappCookie extends TestWebappBase {
+
+    public TestWebappCookie(String testName) {
+        super(testName);
+    }
+
+    public static Test suite() {
+        TestSuite suite = new TestSuite(TestWebappCookie.class);
+        return suite;
+    }
+
+    public static void main(String args[]) {
+        String[] testCaseName = { TestWebappCookie.class.getName() };
+        junit.textui.TestRunner.main(testCaseName);
+    }
+
+
+    // ------------------------------------------------------------------ Tests
+
+    public void testSetCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertEquals(1,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+    }
+
+    public void testSetCookiePost() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PostMethod method = new PostMethod("/" + context + "/cookie/write");
+        method.addParameter("simple","set");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: POST</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertEquals(1,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+    }
+
+    public void testSetCookiePut() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PutMethod method = new PutMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set");
+        method.setRequestBody("data to be sent via http post");
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertEquals(1,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+    }
+
+    public void testSetExpiredCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=unset");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+        assertEquals(0,client.getState().getCookies().size());
+    }
+
+    public void testSetExpiredCookiePut() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PutMethod method = new PutMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=unset");
+        method.setRequestBody("data to be sent via http post");
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+        assertEquals(0,client.getState().getCookies().size());
+    }
+
+    public void testSetUnsetCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertEquals(1,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+
+        method.recycle();
+        method.setUseDisk(false);
+        method.setPath("/" + context + "/cookie/write");
+        method.setQueryString("simple=unset");
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+        assertEquals(0,client.getState().getCookies().size());
+    }
+
+    public void testSetMultiCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set&domain=set");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertEquals(2,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+        assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(1))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(1))).getValue());
+    }
+
+    public void testSetMultiCookiePut() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PutMethod method = new PutMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set&domain=set");
+        method.setRequestBody("data to be sent via http post");
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertEquals(2,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+        assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(1))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(1))).getValue());
+    }
+
+    public void testSendCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertEquals(1,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+
+        GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
+        method2.setUseDisk(false);
+        try {
+            client.executeMethod(method2);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method2.getStatusCode());
+        assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+        assert(method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+        assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+    }
+
+    public void testMultiSendCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set&domain=set");
+        method.setUseDisk(false);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertEquals(2,client.getState().getCookies().size());
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+        assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(1))).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(1))).getValue());
+
+        GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
+        method2.setUseDisk(false);
+        try {
+            client.executeMethod(method2);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method2.getStatusCode());
+        assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+        assert(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+        assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+        assert(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+    }
+
+    public void testDeleteCookieGet() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/write");
+            method.setQueryString("simple=set&domain=set");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+            assertEquals(2,client.getState().getCookies().size());
+            assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+            assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+            assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(1))).getName());
+            assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(1))).getValue());
+        }
+
+        {
+            GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
+            method2.setUseDisk(false);
+            try {
+                client.executeMethod(method2);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method2.getStatusCode());
+            assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assert(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+            assert(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+        }
+
+        {
+            GetMethod method3 = new GetMethod("/" + context + "/cookie/write");
+            method3.setUseDisk(false);
+            method3.setQueryString("simple=unset");
+            try {
+                client.executeMethod(method3);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method3.getStatusCode());
+            assert(method3.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assert(method3.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+            assertEquals(1,client.getState().getCookies().size());
+            assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+            assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+        }
+
+        {
+            GetMethod method4 = new GetMethod("/" + context + "/cookie/read");
+            method4.setUseDisk(false);
+            try {
+                client.executeMethod(method4);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method4.getStatusCode());
+            assert(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assert(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assert(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+        }
+    }
+
+    public void testDeleteCookiePut() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        {
+            PutMethod method = new PutMethod("/" + context + "/cookie/write");
+            method.setQueryString("simple=set&domain=set");
+            method.setRequestBody("data to be sent via http post");
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+            assertEquals(2,client.getState().getCookies().size());
+            assertEquals("simplecookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+            assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+            assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(1))).getName());
+            assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(1))).getValue());
+        }
+
+        {
+            PutMethod method2 = new PutMethod("/" + context + "/cookie/read");
+            method2.setRequestBody("data to be sent via http post");
+            try {
+                client.executeMethod(method2);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method2.getStatusCode());
+            assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
+            assert(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+            assert(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+        }
+
+        {
+            PutMethod method3 = new PutMethod("/" + context + "/cookie/write");
+            method3.setRequestBody("data to be sent via http post");
+            method3.setQueryString("simple=unset");
+            try {
+                client.executeMethod(method3);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method3.getStatusCode());
+            assert(method3.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+            assert(method3.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+            assertEquals(1,client.getState().getCookies().size());
+            assertEquals("domaincookie", ((Cookie)(client.getState().getCookies().elementAt(0))).getName());
+            assertEquals("value",((Cookie)(client.getState().getCookies().elementAt(0))).getValue());
+        }
+
+        {
+            PutMethod method4 = new PutMethod("/" + context + "/cookie/read");
+            method4.setRequestBody("data to be sent via http post");
+            try {
+                client.executeMethod(method4);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method4.getStatusCode());
+            assert(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
+            assert(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assert(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+        }
+    }
+
+    public void testPathCookie1() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/write");
+            method.setQueryString("path=/");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertEquals(1,client.getState().getCookies().size());
+            assertEquals("/",((Cookie)(client.getState().getCookies().elementAt(0))).getPath());
+        }
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/read");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/;$Domain=" + host + "</tt></p>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
+        }
+    }
+
+    public void testPathCookie2() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/write");
+            method.setQueryString("path=/" + context);
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertEquals(1,client.getState().getCookies().size());
+            assertEquals("/" + context,((Cookie)(client.getState().getCookies().elementAt(0))).getPath());
+        }
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/read");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + ";$Domain=" + host + "</tt></p>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
+        }
+    }
+
+    public void testPathCookie3() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/write");
+            method.setQueryString("path=/" + context + "/cookie");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertEquals(1,client.getState().getCookies().size());
+            assertEquals("/" + context + "/cookie",((Cookie)(client.getState().getCookies().elementAt(0))).getPath());
+        }
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/read");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
+        }
+    }
+
+    public void testPathCookie4() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/write");
+            method.setQueryString("path=/" + context + "/cookie/write");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertEquals(1,client.getState().getCookies().size());
+            assertEquals("/" + context + "/cookie/write",((Cookie)(client.getState().getCookies().elementAt(0))).getPath());
+        }
+
+        {
+            GetMethod method = new GetMethod("/" + context + "/cookie/read");
+            method.setUseDisk(false);
+            try {
+                client.executeMethod(method);
+            } catch (Throwable t) {
+                t.printStackTrace();
+                fail("Unable to execute method : " + t.toString());
+            }
+            assertEquals(200,method.getStatusCode());
+            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<p><tt>Cookie: null</tt></p>") >= 0);
+            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") == -1);
+        }
+    }
+}
+

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.8 2001/08/16 15:04:49 rwaldhoff Exp $
- * $Revision: 1.5.2.8 $
- * $Date: 2001/08/16 15:04:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.9 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.5.2.9 $
+ * $Date: 2001/08/20 17:21:19 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -29,9 +29,6 @@ import org.apache.commons.httpclient.log.*;
 public interface HttpMethod {
 
     // -------------------------------------------------------------- Constants
-
-    /** <tt>HTTP/1.1</tt> */
-    public static final String PROTOCOL = "HTTP/1.1";
 
     /** <tt>org.apache.commons.httpclient.HttpMethod</tt> log. */
     public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
@@ -118,13 +115,6 @@ public interface HttpMethod {
     public void setQueryString(NameValuePair[] params);
 
     /**
-     * Set my query string.
-     * @param params a {@link Collection} of {@link NameValuePair}s
-     *               to add as query string parameterss
-     */
-    public void setQueryString(Collection params);
-
-    /**
      * Get my query string.
      * @return my query string
      */
@@ -159,6 +149,7 @@ public interface HttpMethod {
 
     /**
      * Return the specified response header.
+     * Note that header-name matching is case insensitive.
      */
     public Header getResponseHeader(String headerName);
 
@@ -196,14 +187,13 @@ public interface HttpMethod {
      *
      * @param state state information to associate with this request
      * @param connection the {@link HttpConnection} to write to/read from
-     * @param baseHeaders an intitial set of headers to use
      *
-     * @throws IOException if an IO error occurs
-     * @throws HttpException
+     * @throws IOException if an I/O error occurs
+     * @throws HttpException  if an protocol exception occurs
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
-    public int execute(State state, HttpConnection connection, Collection baseHeaders) throws HttpException, IOException;
+    public int execute(State state, HttpConnection connection) throws HttpException, IOException;
 
     /**
      * Recycle this method so that it can be used again.

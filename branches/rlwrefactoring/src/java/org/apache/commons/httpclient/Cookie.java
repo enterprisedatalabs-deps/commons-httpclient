@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.2 2001/08/17 19:28:05 rwaldhoff Exp $
- * $Revision: 1.4.2.2 $
- * $Date: 2001/08/17 19:28:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.3 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.4.2.3 $
+ * $Date: 2001/08/20 17:21:19 $
  *
  * ====================================================================
  *
@@ -71,6 +71,7 @@ import java.util.Locale;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
+import org.apache.commons.httpclient.log.*;
 
 /**
  * An HTTP "magic-cookie", as specified in RFC 2109.
@@ -82,18 +83,8 @@ import java.text.ParseException;
  */
 
 public class Cookie extends NameValuePair implements Serializable {
-    //
-    // member variables
-    //
-    protected String  m_comment;
-    protected String  m_domain;
-    protected Date    m_expiryDate;
-    protected String  m_path;
-    protected boolean m_secure;
 
-    // FIXME: JServ doesn't appear to explicitly set the version
-    protected int     m_version = 1;
-
+    // ----------------------------------------------------------- Constructors
 
     /**
      * Create a cookie.
@@ -101,8 +92,6 @@ public class Cookie extends NameValuePair implements Serializable {
      * @param name    the cookie name
      * @param value   the cookie value
      * @param domain  the host this cookie will be sent to
-     * @exception NullPointerException if <var>name</var>, <var>value</var> or
-     *                                 <var>domain</var> is null
      * @since V0.3-1
      */
     public Cookie(String domain, String name, String value) {
@@ -120,8 +109,6 @@ public class Cookie extends NameValuePair implements Serializable {
      *                or <tt>null</tt> if the cookie expires at the end
      *                of the session
      * @param secure  if true this cookie will only be sent over secure connections
-     * @exception NullPointerException if <var>name</var>, <var>value</var> or
-     *                                 <var>domain</var> is <tt>null</tt>
      */
     public Cookie(String domain, String name, String value, String path, Date expires, boolean secure) {
         super(name, value);
@@ -138,10 +125,8 @@ public class Cookie extends NameValuePair implements Serializable {
      * @param value   the cookie value
      * @param domain  the host this cookie will be sent to
      * @param path    the path prefix for which this cookie will be sent
-     * @param maxAge  the number of seconds after which this cookie expires
-     * @param secure  if true this cookie will only be sent over secure connections
-     * @exception NullPointerException if <var>name</var>, <var>value</var> or
-     *                                 <var>domain</var> is <tt>null</tt>
+     * @param maxAge  the number of seconds for which this cookie is valid
+     * @param secure  if <tt>true</tt> this cookie will only be sent over secure connections
      */
     public Cookie(String domain, String name, String value, String path, int maxAge, boolean secure) {
         this(domain,name,value,path,new Date(System.currentTimeMillis() + maxAge*1000L),secure);
@@ -149,7 +134,7 @@ public class Cookie extends NameValuePair implements Serializable {
 
     /**
      * Returns the comment describing the purpose of this cookie, or
-     * null if no such comment has been defined.
+     * <tt>null</tt> if no such comment has been defined.
      *
      * @see #setComment(String)
      */
@@ -176,9 +161,9 @@ public class Cookie extends NameValuePair implements Serializable {
     }
 
     /**
-     * Expires and Max-Age
-     *
-     * <p>Netscape's original proposal defined an Expires header that took
+     * Expiration setter.
+     * <p>
+     * Netscape's original proposal defined an Expires header that took
      * a date value in a fixed-length variant format in place of Max-Age:
      * <br>
      * <tt>Wdy, DD-Mon-YY HH:MM:SS GMT</tt>
@@ -187,8 +172,8 @@ public class Cookie extends NameValuePair implements Serializable {
      * "old" cookies did not have quotes around values.  Clients that
      * implement to this specification should be aware of "old" cookies and
      * Expires.
-     *
-     * @param expiryDate the expires date.
+     * </p>
+     * @param expiryDate the {@link Date} after which this cookie is no longer valid.
      */
     public void setExpiryDate (Date expiryDate) {
         m_expiryDate = expiryDate;
@@ -197,10 +182,10 @@ public class Cookie extends NameValuePair implements Serializable {
 
     /**
      * Returns <tt>true</tt> if I should be discarded at the end
-     * of the "session"; false otherwise.
+     * of the "session"; <tt>false</tt> otherwise.
      *
-     * @return true if I should be discarded at the end of the
-     *         "session"; false otherwise
+     * @return <tt>true</tt> if I should be discarded at the end
+     *         of the "session"; <tt>false</tt> otherwise
      */
     public boolean isToBeDiscarded() {
         return (null == m_expiryDate);
@@ -208,15 +193,17 @@ public class Cookie extends NameValuePair implements Serializable {
 
 
     /**
-     * Returns the domain of this cookie.
+     * Returns my domain.
      *
-     * @see #setDomain(String)
+     * @see #setDomain(java.lang.String)
      */
     public String getDomain() {
         return m_domain;
     }
 
     /**
+     * Sets my domain.
+     * <p>
      * I should be presented only to hosts satisfying this domain
      * name pattern.  Read RFC 2109 for specific details of the syntax.
      * Briefly, a domain name name begins with a dot (".foo.com") and means
@@ -224,7 +211,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * should see the cookie.  By default, cookies are only returned to
      * the host which saved them.
      *
-     * @see #getDomain()
+     * @see #getDomain
      */
     public void setDomain(String domain) {
         int ndx = domain.indexOf(":");
@@ -236,15 +223,18 @@ public class Cookie extends NameValuePair implements Serializable {
 
 
     /**
-     * Return the path this cookie is associated with.
+     * Return my path.
+     * @see #setPath(java.lang.String)
      */
     public String getPath() {
         return m_path;
     }
 
     /**
-     * I should be presented only with requests beginning with this URL.
-     * Read RFC 2109 for a specification of the default behaviour. Basically, URLs
+     * Sets my path.
+     * <p>
+     * I should be presented only with requests beginning with this path.
+     * See RFC 2109 for a specification of the default behaviour. Basically, URLs
      * in the same "directory" as the one which set the cookie, and in subdirectories,
      * can all see the cookie unless a different path is set.
      */
@@ -254,13 +244,16 @@ public class Cookie extends NameValuePair implements Serializable {
 
     /**
      * Return whether this cookie should only be sent over secure connections.
+     * @see #setSecure(boolean)
      */
     public boolean getSecure() {
         return m_secure;
     }
 
     /**
-     * Indicates to the user agent that the cookie should only be sent
+     * Set my secure flag.
+     * <p>
+     * When <tt>true</tt> the cookie should only be sent
      * using a secure protocol (https).  This should only be set when
      * the cookie's originating server used a secure protocol to set the
      * cookie's value.
@@ -279,7 +272,9 @@ public class Cookie extends NameValuePair implements Serializable {
     }
 
     /**
-     * Return the version of the HTTP cookie specification I use.
+     * Set the version of the HTTP cookie specification I report.
+     * <p>
+     * The current implementation only sends version 1 cookies.
      * (See RFC 2109 for details.)
      */
     public void setVersion(int version) {
@@ -287,8 +282,8 @@ public class Cookie extends NameValuePair implements Serializable {
     }
 
     /**
-     * Return <tt>true</tt> if I have expired
-     * @return <tt>true</tt> if I have expired
+     * Return <tt>true</tt> if I have expired.
+     * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired() {
         return (m_expiryDate != null  &&
@@ -300,7 +295,9 @@ public class Cookie extends NameValuePair implements Serializable {
      * Hash up name, path and domain into new hash.
      */
     public int hashCode() {
-        return (super.hashCode() + m_path.hashCode() + m_domain.hashCode());
+        return super.hashCode() ^
+               (null == m_path ? 0 : m_path.hashCode()) ^
+               (null == m_domain ? 0 : m_domain.hashCode());
     }
 
 
@@ -309,12 +306,13 @@ public class Cookie extends NameValuePair implements Serializable {
      */
     public boolean equals(Object obj) {
         if ((obj != null) && (obj instanceof Cookie)) {
-            Cookie other = (Cookie) obj;
-            return  (this.getName().equals(other.getName())  &&
-                     this.m_path.equals(other.m_path)  &&
-                     this.m_domain.equals(other.m_domain));
+            Cookie that = (Cookie) obj;
+            return (null == this.getName() ? null == that.getName() : this.getName().equals(that.getName())) &&
+                   (null == this.getPath() ? null == that.getPath() : this.getPath().equals(that.getPath())) &&
+                   (null == this.getDomain() ? null == that.getDomain() : this.getDomain().equals(that.getDomain()));
+        } else {
+            return false;
         }
-        return false;
     }
 
 
@@ -323,57 +321,16 @@ public class Cookie extends NameValuePair implements Serializable {
      * @return a string suitable for sending in a Cookie header.
      */
     public String toExternalForm() {
-        String string = getName() + "=" + getValue();
-        if (m_path != null) {
-            string += "; $Path=" + m_path;
-        }
-        string += "; $Domain=" + m_domain;
-        /*
-        if (m_secure) {
-            string += "; secure";
-        }
-        */
-        return string;
-    }
-
-    public String toCookieHeaderValue() {
         StringBuffer buf = new StringBuffer();
         buf.append(getName()).append("=").append(getValue());
         if (m_path != null) {
-            buf.append("; $Path=");
+            buf.append(";$Path=");
             buf.append(m_path);
         }
         if (m_domain != null) {
-            buf.append("; Domain=");
+            buf.append(";$Domain=");
             buf.append(m_domain);
         }
-        return buf.toString();
-    }
-
-    public String toSetCookieHeaderValue() {
-        StringBuffer buf = new StringBuffer();
-        buf.append(getName()).append("=").append(getValue());
-        if (m_comment != null) {
-            buf.append(";Comment=");
-            buf.append(m_comment);
-        }
-        if (m_domain != null) {
-            buf.append(";Domain=");
-            buf.append(m_domain);
-        }
-        if (m_expiryDate != null) {
-            buf.append(";Max-Age=");
-            buf.append((m_expiryDate.getTime()/1000L)-System.currentTimeMillis());
-        }
-        if (m_path != null) {
-            buf.append(";Path=");
-            buf.append(m_path);
-        }
-        if (m_secure) {
-            buf.append(";Secure");
-        }
-        buf.append(";Version=");
-        buf.append(m_version);
         return buf.toString();
     }
 
@@ -383,6 +340,8 @@ public class Cookie extends NameValuePair implements Serializable {
      * associated with the given <i>domain</i> and
      * <i>path</i>, assuming the connection is not
      * secure.
+     * <p>
+     * If no cookies match, returns null.
      */
     public static Header createCookieHeader(String domain, String path, Vector cookies) {
         return Cookie.createCookieHeader(domain,path,false,cookies);
@@ -393,35 +352,43 @@ public class Cookie extends NameValuePair implements Serializable {
      * all non-expired cookies in <i>cookies</i>,
      * associated with the given <i>domain</i>, <i>path</i> and
      * <i>https</i> setting.
+     * <p>
+     * If no cookies match, returns null.
      */
     public static Header createCookieHeader(String domain, String path, boolean secure, Vector cookies) {
-        // This code was allowing port values in the domain.  This is not part
-        // of RFC2109.
+        // FIXME: RFC2109 doesn't consider ports when filtering/matching
+        //        cookies. Quoting from Section 2 - Terminology:
+        //          The terms request-host and request-URI refer to
+        //          the values the client would send to the server
+        //          as, respectively, the host (but not port) and
+        //          abs_path portions of the absoluteURI (http_URL)
+        //          of the HTTP request line.
         //
-        // As per RFC2109 (from Section 2 - Terminology):
+        //        RFC2965 includes ports in cookie-sending
+        //        determination, but only when the cookie is received
+        //        via a 'Set-Cookie2' header.
         //
-        //    The terms request-host and request-URI refer to the values the client
-        //    would send to the server as, respectively, the host (but not port)
-        //    and abs_path portions of the absoluteURI (http_URL) of the HTTP
-        //    request line.
-        //
-        // RFC2965 includes ports in cookie-sending determination, but only
-        // when the cookie is received via a 'Set-Cookie2' header.
-        //
-        // Since this code doesn't support RFC2965, ports have been removed
-        // from domains before checking mathces.
-        //
-        // removing port from domain
+        //        The current implementation doesn't support RFC2965,
+        //        and ignores ports when matching cookies.
+
+        // removing port from domain, if any
         int ndx = domain.indexOf(":");
         if (ndx != -1) {
             domain = domain.substring(0, ndx);
         }
         domain = domain.toLowerCase();
 
+        boolean added = false;
         StringBuffer value = new StringBuffer("$Version=1");
 
         // FIXME: cookies are supposed to be ordered with "better"
-        //        matches first
+        //        matches (more specific path) first
+
+        // FIXME: Is path.startsWith(cookie.getPath()) enough?
+        //        Or do we need to check that we are comparing
+        //        at a path-element break?
+        //        E.g.., if "/foo" is the cookie's path,
+        //        should /foobar see the cookie?
         Date now = new Date();
         for (Enumeration e = cookies.elements(); e.hasMoreElements(); ) {
             Cookie cookie = (Cookie) e.nextElement();
@@ -431,23 +398,46 @@ public class Cookie extends NameValuePair implements Serializable {
                 ((cookie.getPath() == null) || (path.startsWith(cookie.getPath()))) &&   // and the path is null or matching
                 (cookie.getSecure() ? secure : true)                                     // and if the secure flag is set, only if the request is actually secure
                ) {
+                added = true;
                 value.append(";");
                 value.append(cookie.toExternalForm());
             }
         }
-        return new Header("Cookie", value.toString());
+        if(added) {
+            return new Header("Cookie", value.toString());
+        } else {
+            return null;
+        }
     }
 
+    /**
+     * Return a {@link String} representation of me.
+     * @see #toExternalForm
+     */
     public String toString() {
         return toExternalForm();
     }
 
+    /**
+      * Parses the Set-Cookie {@link Header} into an array of
+      * <tt>Cookie</tt>s, assuming that the cookies were recieved
+      * on an insecure channel.
+      *
+      * @param domain the domain from which the {@link Header} was received
+      * @param path the path from which the {@link Header} was received
+      * @param setCookie the <tt>Set-Cookie</tt> {@link Header} received from the server
+      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
+      * @throws HttpException if an exception occurs during parsing
+      *
+      * @see #parse(java.lang.String,java.lang.String,boolean,org.apache.commons.httpclient.Header)
+      */
     public static Cookie[] parse(String domain, String path, Header setCookie) throws HttpException {
         return Cookie.parse(domain,path,false,setCookie);
     }
 
     /**
-      * Parses the Set-Cookie header into an array of Cookies.
+      * Parses the Set-Cookie {@link Header} into an array of
+      * <tt>Cookie</tt>s.
       *
       * <P>The syntax for the Set-Cookie response header is:
       *
@@ -465,10 +455,12 @@ public class Cookie extends NameValuePair implements Serializable {
       *                 |    "Version" "=" 1*DIGIT
       * </PRE>
       *
-      * @param domain the domain
-      * @param setCookie the Set-Cookie header received from the server
-      * @return an array of Cookies as parsed from the Set-Cookie header
-      * @exception HttpException if an error occurs during parsing
+      * @param domain the domain from which the {@link Header} was received
+      * @param path the path from which the {@link Header} was received
+      * @param secure <tt>true</tt> when the {@link Header} was received over HTTPS
+      * @param setCookie the <tt>Set-Cookie</tt> {@link Header} received from the server
+      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
+      * @throws HttpException if an exception occurs during parsing
       */
    public static Cookie[] parse(String domain, String path, boolean secure, Header setCookie)
             throws HttpException {
@@ -497,6 +489,9 @@ public class Cookie extends NameValuePair implements Serializable {
                           name.equals("domain") || name.equals("path") ||
                           name.equals("comment") || name.equals("expires")) &&
                           parameters[j].getValue() == null) {
+                        if(log.isDebugEnabled()) {
+                            log.debug("Cookie.parse(): Unable to parse set-cookie header \"" + setCookie.getValue() + "\" because \"" + parameters[j].getName() + "\" requires a value in cookie \"" + headerElements[i].getName() + "\".");
+                        }
                         throw new HttpException(
                             "Bad Set-Cookie header: " + setCookie.getValue() +
                             "\nMissing value for " +
@@ -510,6 +505,9 @@ public class Cookie extends NameValuePair implements Serializable {
                            cookie.setVersion(
                                Integer.parseInt(parameters[j].getValue()));
                         } catch (NumberFormatException nfe) {
+                            if(log.isDebugEnabled()) {
+                                log.debug("Cookie.parse(): Exception attempting to parse set-cookie header \"" + setCookie.getValue() + "\" because version attribute value \"" + parameters[j].getValue() + "\" is not a number in cookie \"" + headerElements[i].getName() + "\".",nfe);
+                            }
                             throw new HttpException(
                                     "Bad Set-Cookie header: " +
                                     setCookie.getValue() + "\nVersion '" +
@@ -521,9 +519,15 @@ public class Cookie extends NameValuePair implements Serializable {
                         String d = parameters[j].getValue().toLowerCase();
                         // add leading dot if not present and if domain is
                         // not the full host name
-                        // XXX is this the right thing to do?
-                        //  some (most?) browsers don't see to handle
-                        //  cookies this way XXX
+
+                        // FIXME: Is this the right thing to do?
+                        //        According to 4.3.2 of RFC 2109,
+                        //        we should reject these.
+                        //        I'm not sure this rejection logic
+                        //        is RFC 2109 compliant otherwise either
+                        //        (probably MSIE and Netscape aren't
+                        //        either)
+
                         if (d.charAt(0) != '.' && !d.equals(domain))
                             cookie.setDomain("." + d);
                         else
@@ -533,6 +537,9 @@ public class Cookie extends NameValuePair implements Serializable {
                         try {
                             age = Integer.parseInt(parameters[j].getValue());
                         } catch (NumberFormatException e) {
+                            if(log.isDebugEnabled()) {
+                                log.debug("Cookie.parse(): Exception attempting to parse set-cookie header \"" + setCookie.getValue() + "\" because max-age attribute value \"" + parameters[j].getValue() + "\" is not a number in cookie \"" + headerElements[i].getName() + "\".",e);
+                            }
                             throw new HttpException(
                                     "Bad Set-Cookie header: " +
                                     setCookie.getValue() + " Max-Age '" +
@@ -545,19 +552,25 @@ public class Cookie extends NameValuePair implements Serializable {
                     } else if (name.equals("comment")) {
                         cookie.setComment(parameters[j].getValue());
                     } else if (name.equals("expires")) {
-                        /*
-                         * In the RFC 2109 for the cookies,
-                         * the Expires date format is "Wdy, DD-Mon-YY HH:MM:SS GMT".
-                         * There might be one more?  Wdy, DD-Mon-YYYY HH:MM:SS GMT
-                         */
-                        try {
-                            // RFC 1123, 822, Date and time specification is English.
-                            DateFormat formatter = new SimpleDateFormat
-                                ("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
-                            String expiryDate = parameters[j].getValue();
-                            Date date = formatter.parse(expiryDate);
-                            cookie.setExpiryDate(date);
-                        } catch (ParseException e) {
+                        boolean set = false;
+                        String expiryDate = parameters[j].getValue();
+                        for(int k=0;k<expiryFormats.length;k++) {
+                            try {
+                                Date date = expiryFormats[k].parse(expiryDate);
+                                cookie.setExpiryDate(date);
+                                set = true;
+                                break;
+                            } catch (ParseException e) {
+                                if(log.isDebugEnabled()) {
+                                    log.debug("Cookie.parse(): Exception attempting to parse set-cookie header \"" + setCookie.getValue() + "\" because expires attribute value \"" + parameters[j].getValue() + "\" cannot be parsed by date format \"" + k + "\" in cookie " + headerElements[i].getName() + "\". Will try another.");
+                                }
+                            }
+                        }
+                        if(!set) {
+                            if(log.isInfoEnabled()) {
+                                log.info("Cookie.parse(): Unable to parse expiration date parameter: \"" + expiryDate + "\"");
+                            }
+                            throw new HttpException("Unable to parse expiration date parameter: \"" + expiryDate + "\"");
                         }
                     }
                 }
@@ -565,6 +578,9 @@ public class Cookie extends NameValuePair implements Serializable {
 
             // check version
             if (cookie.getVersion() != 1) {
+                if(log.isInfoEnabled()) {
+                    log.info("Cookie.parse(): Rejecting set cookie header \"" + setCookie.getValue() + "\" because it has an unrecognized version attribute (" + cookie.getVersion() + ").");
+                }
                 throw new HttpException(
                         "Bad Set-Cookie header: " + setCookie.getValue() +
                         " Illegal Version attribute");
@@ -581,6 +597,9 @@ public class Cookie extends NameValuePair implements Serializable {
 
                 // domain must domain match host
                 if (!domain.endsWith(cookie.getDomain())){
+                    if(log.isInfoEnabled()) {
+                        log.info("Cookie.parse(): Rejecting set cookie header \"" + setCookie.getValue() + "\" because \"" + cookie.getName() + "\" has an illegal domain attribute (\"" + cookie.getDomain() + "\") for the domain \"" + domain + "\".");
+                    }
                     throw new HttpException(
                         "Bad Set-Cookie header: " + setCookie.getValue() +
                         " Illegal domain attribute" + cookie.getDomain());
@@ -590,6 +609,9 @@ public class Cookie extends NameValuePair implements Serializable {
                 if (domain.substring(0,
                         domain.length() -
                         cookie.getDomain().length()).indexOf('.') != -1) {
+                    if(log.isInfoEnabled()) {
+                        log.info("Cookie.parse(): Rejecting set cookie header \"" + setCookie.getValue() + "\" because \"" + cookie.getName() + "\" has an illegal domain attribute (\"" + cookie.getDomain() + "\") for the given domain \"" + domain + "\".");
+                    }
                     throw new HttpException(
                         "Bad Set-Cookie header: " + setCookie.getValue() +
                         " Illegal domain attribute " + cookie.getDomain());
@@ -600,6 +622,9 @@ public class Cookie extends NameValuePair implements Serializable {
             // secure cookie over an insecure channel
 
             if(cookie.getSecure() && !secure) {
+                if(log.isInfoEnabled()) {
+                    log.info("Cookie.parse(): Rejecting set cookie header \"" + setCookie.getValue() + "\" because \"" + cookie.getName() + "\" has an illegal secure attribute (\"" + cookie.getSecure() + "\") for the given security  \"" + secure + "\".");
+                }
                 throw new HttpException(
                     "Bad Set-Cookie header: " + setCookie.getValue() +
                     " Secure cookie sent over a non-secure channel.");
@@ -609,22 +634,73 @@ public class Cookie extends NameValuePair implements Serializable {
             // cookie that doesn't match this path
 
             if(cookie.getPath() != null && (!path.startsWith(cookie.getPath()))) {
+                if(log.isInfoEnabled()) {
+                    log.info("Cookie.parse(): Rejecting set cookie header \"" + setCookie.getValue() + "\" because \"" + cookie.getName() + "\" has an illegal path attribute (\"" + cookie.getPath() + "\") for the given path \"" + path + "\".");
+                }
                 throw new HttpException(
                     "Bad Set-Cookie header: " + setCookie.getValue() +
                     " Header targets a different path, found \"" +
                     cookie.getPath() + "\" for \"" + path + "\"");
             }
 
-            // looks ok
-
+            // set path if not otherwise specified
             if(null == cookie.getPath()) {
-                // fix me, should be directory of the request, not root dir
-                cookie.setPath("/");
+                if(null != path) {
+                    if(!path.endsWith("/")) {
+                        int x = path.lastIndexOf("/");
+                        if(0 < x) {
+                            cookie.setPath(path.substring(0,x));
+                        } else {
+                            cookie.setPath("/");
+                        }
+                    } else {
+                        cookie.setPath(path);
+                    }
+                }
             }
             cookies[index++] = cookie;
         }
 
         return cookies;
     }
+
+   // ----------------------------------------------------- Instance Variables
+
+   /** My comment. */
+   protected String  m_comment;
+
+   /** My domain. */
+   protected String  m_domain;
+
+   /** My expiration {@link Date}. */
+   protected Date    m_expiryDate;
+
+   /** My path. */
+   protected String  m_path;
+
+   /** My secure flag. */
+   protected boolean m_secure;
+
+   // FIXME: JServ doesn't appear to explicitly set the version
+   /** The version of the cookie specification I was created from. */
+   protected int     m_version = 1;
+
+   // -------------------------------------------------------------- Constants
+
+   /** List of valid date formats for the "expires" cookie attribute. */
+   protected static final DateFormat[] expiryFormats = new DateFormat[4];
+
+   /** Static initializer for {@link #expiryFormats} constant. */
+   static {
+       // RFC 1123, 822, Date and time specification is English.
+       expiryFormats[0] = new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z", Locale.US);
+       expiryFormats[1] = new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
+       expiryFormats[2] = new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z", Locale.US);
+       expiryFormats[3] = new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z", Locale.US);
+   }
+
+   /** <tt>org.apache.commons.httpclient.Cookie</tt> log. */
+   public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Cookie");
+
 }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.10 2001/08/17 19:19:11 rwaldhoff Exp $
- * $Revision: 1.3.2.10 $
- * $Date: 2001/08/17 19:19:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.11 2001/08/20 17:21:20 rwaldhoff Exp $
+ * $Revision: 1.3.2.11 $
+ * $Date: 2001/08/20 17:21:20 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -92,7 +92,7 @@ public class PutMethod
 
     /**
      * Send the contents of a file.
-     * @deprecated use {@link #setData} instead
+     * @deprecated use {@link #setRequestBody(java.io.File)} instead
      */
     public void sendData(File file) throws IOException {
         setRequestBody(file);
@@ -108,7 +108,7 @@ public class PutMethod
 
     /**
      * Send the contents of the resource at the specified URL.
-     * @deprecated use {@link #setData} instead
+     * @deprecated use {@link #setRequestBody(java.net.URL)} instead
      */
     public void sendData(URL url) throws IOException {
         setRequestBody(url);
@@ -125,7 +125,7 @@ public class PutMethod
 
     /**
      * Send the contents of a byte array.
-     * @deprecated use {@link #setData} instead
+     * @deprecated use {@link #setRequestBody(byte[])} instead
      */
     public void sendData(byte[] data) {
         setRequestBody(data);
@@ -141,7 +141,7 @@ public class PutMethod
 
     /**
      * Send the contents of a string.
-     * @deprecated use {@link #setData} instead
+     * @deprecated use {@link #setRequestBody(java.lang.String)} instead
      */
     public void sendData(String data) {
         setRequestBody(data);
@@ -159,7 +159,7 @@ public class PutMethod
      * Send the contents of an input stream. The contents will be buffered into
      * memory. To upload large entities, it is recommended to first buffer the
      * data into a temporary file, and then send that file.
-     * @deprecated use {@link #setData} instead
+     * @deprecated use {@link #setRequestBody(java.io.InputStream)} instead
      */
     public void sendData(InputStream is) throws IOException {
         setRequestBody(is);

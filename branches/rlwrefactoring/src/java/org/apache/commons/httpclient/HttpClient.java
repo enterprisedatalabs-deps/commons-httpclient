@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.6 2001/08/17 19:19:10 rwaldhoff Exp $
- * $Revision: 1.31.2.6 $
- * $Date: 2001/08/17 19:19:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.7 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.31.2.7 $
+ * $Date: 2001/08/20 17:21:19 $
  *
  * ====================================================================
  *
@@ -24,21 +24,6 @@ import org.apache.commons.httpclient.log.*;
 
 /**
  * HTTP client main class.
- * <p>
- * HTTPS URLs are now supported.  To use HTTPS, you'll
- * need an implementation of the
- * <a href="http://java.sun.com/products/jsse/">Java Secure Sockets Extension</a>
- * installed and configured.  Make sure that you've enabled
- * the appropriate provider with your JRE (e.g., set
- * <br>
- * <tt>security.provider.<i>&lt;n&gt;</i>=com.sun.net.ssl.internal.ssl.Provider</tt>
- * <br>
- * in your JRE's <tt>java.security</tt> file) and with the
- * VM that is running the HttpClient (e.g., set the
- * system property <tt>java.protocol.handler.pkgs</tt>
- * to include your provider, such as
- * <tt>com.sun.net.ssl.internal.www.protocol</tt>
- * for the reference implementation of JSSE).
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
@@ -101,7 +86,7 @@ public class HttpClient {
     }
 
     /**
-     * Get the state.
+     * Get my state.
      */
     public State getState() {
         if(null == state) {
@@ -111,37 +96,35 @@ public class HttpClient {
     }
 
     /**
-     * Set the client state.
+     * Set my state.
      */
     public void setState(State state) {
         this.state = state;
     }
 
     /**
-     * Set stream interceptor.
+     * Set my stream interceptor.
      */
-    public void setStreamInterceptor
-        (StreamInterceptor streamInterceptor) {
+    public void setStreamInterceptor(StreamInterceptor streamInterceptor) {
         this.streamInterceptor = streamInterceptor;
     }
 
     /**
-     * Get stream interceptor.
+     * Get my stream interceptor.
      */
     StreamInterceptor getStreamInterceptor() {
         return streamInterceptor;
     }
 
     /**
-     * Set connection interceptor.
+     * Set my connection interceptor.
      */
-    public void setConnectionInterceptor
-        (ConnectionInterceptor connectionInterceptor) {
+    public void setConnectionInterceptor(ConnectionInterceptor connectionInterceptor) {
         this.connectionInterceptor = connectionInterceptor;
     }
 
     /**
-     * Get connection interceptor.
+     * Get my connection interceptor.
      */
     ConnectionInterceptor getConnectionInterceptor() {
         return connectionInterceptor;
@@ -162,8 +145,9 @@ public class HttpClient {
      * Start a session.
      */
     public void startSession(String host, int port, boolean https) {
-        log.debug("HttpClient.startSession(String,int,boolean): Host:" +
-                  host + " Port:" + port + " HTTPS:" + https);
+        if(log.isDebugEnabled()) {
+            log.debug("HttpClient.startSession(String,int,boolean): Host:" + host + " Port:" + port + " HTTPS:" + https);
+        }
         if(null == state) {
             state = new State();
         }
@@ -245,11 +229,19 @@ public class HttpClient {
         connection = new HttpConnection(proxyhost,proxyport,host,port,false);
     }
 
+    /**
+     * Execute the given {@link HttpMethod}.
+     *
+     * @param method the {@link HttpMethod} to execute
+     *
+     * @throws IOException if an I/O error occurs
+     * @throws HttpException  if an protocol exception occurs
+     */
     public synchronized void executeMethod(HttpMethod method) throws IOException, HttpException  {
         if(!connection.isOpen()) {
             connection.open();
         }
-        method.execute(state,connection,null);
+        method.execute(state,connection);
         connection.close();
     }
 

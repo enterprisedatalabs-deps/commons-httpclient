@@ -30,6 +30,16 @@
         <servlet-class>org.apache.commons.httpclient.BasicAuthServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>writecookie</servlet-name>
+        <servlet-class>org.apache.commons.httpclient.WriteCookieServlet</servlet-class>
+    </servlet>
+
+    <servlet>
+        <servlet-name>readcookie</servlet-name>
+        <servlet-class>org.apache.commons.httpclient.ReadCookieServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>params</servlet-name>
         <url-pattern>/params</url-pattern>
@@ -55,4 +65,13 @@
         <url-pattern>/auth/basic</url-pattern>
     </servlet-mapping>
 
+    <servlet-mapping>
+        <servlet-name>writecookie</servlet-name>
+        <url-pattern>/cookie/write</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>readcookie</servlet-name>
+        <url-pattern>/cookie/read</url-pattern>
+    </servlet-mapping>
 </web-app>

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.3 2001/08/03 16:55:31 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/03 16:55:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.3.2.1 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/20 17:21:19 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -133,4 +133,18 @@ public class NameValuePair implements Serializable {
                (null == name ? 0 : name.hashCode()) ^
                (null == value ? 0 : value.hashCode()));
     }
+
+    /*
+    public Object clone() {
+        try {
+            NameValuePair that = (NameValuePair)(super.clone());
+            that.setName(this.getName());
+            that.setValue(this.getValue());
+            return that;
+        } catch(CloneNotSupportedException e) {
+            // this should never happen
+            throw new RuntimeException("Panic. super.clone not supported in NameValuePair.");
+        }
+    }
+    */
 }

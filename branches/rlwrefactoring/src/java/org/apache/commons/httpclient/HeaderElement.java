@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.3 2001/08/17 19:28:05 rwaldhoff Exp $
- * $Revision: 1.3.2.3 $
- * $Date: 2001/08/17 19:28:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.4 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.3.2.4 $
+ * $Date: 2001/08/20 17:21:19 $
  *
  * ====================================================================
  *
@@ -70,10 +70,11 @@ import java.util.Vector;
 import org.apache.commons.httpclient.log.*;
 
 /**
+ * One element of an HTTP header's value.
+ * <p>
  * Some HTTP headers (such as the set-cookie header) have values that
  * can be decomposed into multiple elements.  Such headers must be in the
  * following form:
- *
  * <PRE>
  * header  = [ element ] *( "," [ element ] )
  * element = name [ "=" [ value ] ] *( ";" [ param ] )
@@ -88,21 +89,28 @@ import org.apache.commons.httpclient.log.*;
  * text          = any char except &lt;"&gt;
  * quoted-char   = "\" char
  * </PRE>
- *
- * <P>   Any amount of white space is allowed between any part of the
+ * <p>
+ * Any amount of white space is allowed between any part of the
  * header, element or param and is ignored. A missing value in any
- * element or param will be stored as the empty string; if the "="
- * is also missing <var>null</var> will be stored instead.
+ * element or param will be stored as the empty {@link String};
+ * if the "=" is also missing <var>null</var> will be stored instead.
+ * </p>
+ * <p>
+ * This class represents an individual header element, containing
+ * both a name/value pair (value may be <tt>null</tt>) and optionally
+ * a set of additional parameters.
+ * </p>
+ * <p>
+ * This class also exposes a {@link #parse} method for parsing a
+ * {@link Header} value into an array of elements.
+ * </p>
  *
- * <P>   This class represents an individual header element.  This
- * class also has a <CODE>parse()</CODE> method for parsing a header
- * value into an array of elements.
+ * @see Header
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  */
 public class HeaderElement extends NameValuePair {
-
 
     // ----------------------------------------------------------- Constructors
 
@@ -110,19 +118,23 @@ public class HeaderElement extends NameValuePair {
      * Default constructor.
      */
     public HeaderElement() {
-        super();
+        this(null,null,null);
     }
-
 
     /**
       * Constructor.
+      * @param name my name
+      * @param value my (possibly <tt>null</tt>) value
       */
     public HeaderElement(String name, String value) {
-        super(name, value);
+        this(name,value,null);
     }
 
     /**
       * Constructor.
+      * @param name my name
+      * @param value my (possibly <tt>null</tt>) value
+      * @param parameter my (possibly <tt>null</tt>) parameters
       */
     public HeaderElement(String name, String value,
             NameValuePair[] parameters) {
@@ -130,13 +142,36 @@ public class HeaderElement extends NameValuePair {
         this.parameters = parameters;
     }
 
-    // -------------------------------------------------------- Class Variables
+    // -------------------------------------------------------- Constants
+
+    /** <tt>org.apache.commons.httpclient.HeaderElement</tt> log. */
     static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HeaderElement");
 
+    /**
+     * Map of numeric values to whether or not the
+     * corresponding character is a "separator
+     * character" (tspecial).
+     */
     private static final BitSet SEPARATORS = new BitSet(128);
+
+    /**
+     * Map of numeric values to whether or not the
+     * corresponding character is a "token
+     * character".
+     */
     private static final BitSet TOKEN_CHAR = new BitSet(128);
+
+    /**
+     * Map of numeric values to whether or not the
+     * corresponding character is an "unsafe
+     * character".
+     */
     private static final BitSet UNSAFE_CHAR = new BitSet(128);
 
+    /**
+     * Static initializer for {@link #SEPARATORS},
+     * {@link #TOKEN_CHAR}, and {@link #UNSAFE_CHAR}.
+     */
     static {
         // rfc-2068 tspecial
         SEPARATORS.set('(');
@@ -188,11 +223,12 @@ public class HeaderElement extends NameValuePair {
 
     // ----------------------------------------------------- Instance Variables
 
-
+    /** My parameters, if any. */
     protected NameValuePair[] parameters = null;
 
     // ------------------------------------------------------------- Properties
 
+    /** Get parameters, if any. */
     public NameValuePair[] getParameters() {
         return this.parameters;
     }
@@ -313,6 +349,10 @@ public class HeaderElement extends NameValuePair {
         return headerElements;
     }
 
+    /**
+     * Return <tt>true</tt> if <i>string</i> has
+     * an odd number of <tt>"</tt> characters.
+     */
     private final static boolean hasOddNumberOfQuotationMarks(String string) {
         boolean odd = false;
         int start = -1;

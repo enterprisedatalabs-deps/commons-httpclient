@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.20 2001/08/17 19:19:10 rwaldhoff Exp $
- * $Revision: 1.10.2.20 $
- * $Date: 2001/08/17 19:19:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.21 2001/08/20 17:21:19 rwaldhoff Exp $
+ * $Revision: 1.10.2.21 $
+ * $Date: 2001/08/20 17:21:19 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -62,7 +62,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.20 2001/08/17 19:19:10 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.21 2001/08/20 17:21:19 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -215,35 +215,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Set my query string.
-     * @param params a {@link Collection} of {@link NameValuePair}s
-     *               to add as query string parameterss
-     */
-    public void setQueryString(Collection params) {
-        StringBuffer buf = new StringBuffer();
-        Iterator it = params.iterator();
-        boolean needAmp = false;
-        while(it.hasNext()) {
-            NameValuePair pair = (NameValuePair)it.next();
-            if(null != pair) {
-                if(needAmp) {
-                    buf.append("&");
-                } else {
-                    needAmp = true;
-                }
-                if(null != pair.getName()) {
-                    buf.append(URLEncoder.encode(pair.getName()));
-                }
-                if(null != pair.getValue()) {
-                    buf.append("=");
-                    buf.append(URLEncoder.encode(pair.getValue()));
-                }
-            }
-        }
-        queryString = buf.toString();
-    }
-
-    /**
      * Get my query string.
      */
     public String getQueryString() {
@@ -341,22 +312,17 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @param state state information to associate with this request
      * @param connection the {@link HttpConnection} to write to/read from
-     * @param baseHeaders an intitial set of headers to use
      *
-     * @throws IOException if an IO error occurs
-     * @throws HttpException
+     * @throws IOException if an I/O error occurs
+     * @throws HttpException  if an protocol exception occurs
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
-    public int execute(State state, HttpConnection connection, Collection baseHeaders) throws HttpException, IOException {
+    public int execute(State state, HttpConnection connection) throws HttpException, IOException {
         log.debug("HttpMethodBase.execute(State,HttpConnection,HashMap)");
 
         if(hasBeenUsed()) {
             throw new HttpException("Already used, but not recycled.");
-        }
-        // add baseHeaders, in case they're needed to make me valid
-        if(null != baseHeaders) {
-            addRequestHeaders(baseHeaders);
         }
 
         if(!validate()) {
@@ -653,9 +619,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         // add cookies
         if (!requestHeaders.containsKey("cookie")) {
-            Vector cookies = state.getCookies();
-            if (cookies != null && cookies.size() > 0) {
-                setRequestHeader(Cookie.createCookieHeader(conn.getHost(), getPath(), cookies));
+            Header cookieHeader = Cookie.createCookieHeader(conn.getHost(), getPath(), conn.isSecure(), state.getCookies());
+            if(null != cookieHeader) {
+                setRequestHeader(cookieHeader);
             }
         }
 
@@ -665,7 +631,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             if(-1 < len) {
                 setRequestHeader("Content-Length",String.valueOf(len));
             } else if(http11 && len < 0) {
-                // XXX should this be an "add" rather than a "set"?
                 setRequestHeader("Transfer-Encoding","chunked");
             }
         }
@@ -871,7 +836,17 @@ public abstract class HttpMethodBase implements HttpMethod {
             String name = line.substring(0, colon).trim();
             String match = name.toLowerCase();
             String value = line.substring(colon + 1).trim();
-            Header header = new Header(name, value);
+            Header header = (Header)(responseHeaders.get(match));
+            if(null == header) {
+                header = new Header(name, value);
+            } else {
+                String oldvalue =  header.getValue();
+                if(null != oldvalue) {
+                    header = new Header(name,oldvalue + ", " + value);
+                } else {
+                    header = new Header(name,value);
+                }
+            }
             responseHeaders.put(match, header);
         }
     }
@@ -1046,17 +1021,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void checkUsed() {
         if(!used) {
             throw new IllegalStateException("Not Used.");
-        }
-    }
-
-    /**
-     * Add the specified {@link Collection} of
-     * {@link Header}s to my set of request headers.
-     */
-    protected void addRequestHeaders(Collection headers) {
-        Iterator iter = headers.iterator();
-        while(iter.hasNext()) {
-            setRequestHeader((Header)(iter.next()));
         }
     }
 
