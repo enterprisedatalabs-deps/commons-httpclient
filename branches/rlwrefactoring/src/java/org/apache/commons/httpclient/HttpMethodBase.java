@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.11 2001/08/14 00:25:16 rwaldhoff Exp $
- * $Revision: 1.10.2.11 $
- * $Date: 2001/08/14 00:25:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.12 2001/08/14 18:01:48 rwaldhoff Exp $
+ * $Revision: 1.10.2.12 $
+ * $Date: 2001/08/14 18:01:48 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -65,7 +65,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.11 2001/08/14 00:25:16 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.12 2001/08/14 18:01:48 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -579,7 +579,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         generateRequestHeaders(state,conn);
         Iterator it = getRequestHeaders();
         while(it.hasNext()) {
-            conn.print(it.next().toString());
+            conn.print(((Header)it.next()).toExternalForm());
         }
     }
 
