@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.8 2002/02/17 12:15:56 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2002/02/17 12:15:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.9 2002/02/18 04:53:23 dion Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/02/18 04:53:23 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,10 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.8 $ $Date: 2002/02/17 12:15:56 $
+ * @version $Revision: 1.9 $ $Date: 2002/02/18 04:53:23 $
+ *
+ * @see ResponseInputStream
+ *
  */
 public class RequestOutputStream
     extends OutputStream {
@@ -87,7 +90,7 @@ public class RequestOutputStream
      * Construct an output stream wrapping the given stream.
      * The stream will not use chunking.
      *
-     * @param stream Wrapped input stream
+     * @param stream wrapped output stream. Must be non-null.
      */
     public RequestOutputStream(OutputStream stream) {
         this(stream, false);
@@ -96,7 +99,9 @@ public class RequestOutputStream
     /**
      * Construct an output stream wrapping the given stream.
      *
-     * @param stream Wrapped input stream
+     * @param stream wrapped output stream. Must be non-null.
+     * @param useChunking when <code>true</code>, the chunked transfer encoding
+     *                    will be used
      */
     public RequestOutputStream(OutputStream stream, boolean useChunking) {
         if (stream == null) {
@@ -185,12 +190,13 @@ public class RequestOutputStream
      * without a carriage return-line feed (CRLF)
      * character at the end.
      *
-     * @param s         the <code>String</code to send to the client
+     * @param s         the <code>String</code> to send to the client. Must be non-null.
      * @exception IOException   if an input or output exception occurred
      */
     public void print(String s) throws IOException {
-        if (s == null)
-                s = "null";
+        if (s == null) {
+            s = "null";
+        }
         int len = s.length();
         for (int i = 0; i < len; i++) {
             write(s.charAt(i));
