@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.4 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.5 2003/02/20 01:03:57 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/02/20 01:03:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * do not require any network connection or web app.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.4 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.5 2003/02/20 01:03:57 jsdever Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
     // ----------------------------------------------------- Instance Variables
@@ -296,34 +296,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         } catch (IOException e) {
             fail("error reading from server; " + e);
         }
-
-    }
-    
-    public void testGetMultipleConnections() {
-        HttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
-
-        HostConfiguration hostConfig1 = new HostConfiguration();
-        hostConfig1.setHost("www.nosuchserver.com", 80, "http");
-        
-        HostConfiguration hostConfig2 = new HostConfiguration();
-        hostConfig2.setHost("www.nosuchserver.com", -1, "http");
-
-        HostConfiguration hostConfig3 = new HostConfiguration();
-        hostConfig3.setHost("www.nosuchserver.com", -1, "http");
-
-        // Create a new connection
-        HttpConnection conn1 = mgr.getConnection(hostConfig1);
-        // Release the connection
-        mgr.releaseConnection(conn1);
-
-        // Get the same connection again
-        HttpConnection conn2 = mgr.getConnection(hostConfig2);
-        assertEquals("Same connection", conn1, conn2);
-        // don't release yet
-
-        // Get another new connection
-        HttpConnection conn3 = mgr.getConnection(hostConfig3);
-        assertTrue(conn2 != conn3);
 
     }
 
