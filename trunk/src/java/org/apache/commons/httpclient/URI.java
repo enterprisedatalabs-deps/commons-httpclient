@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.29 2003/01/30 03:20:04 jericho Exp $
- * $Revision: 1.29 $
- * $Date: 2003/01/30 03:20:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.30 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.30 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.29 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.30 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1824,18 +1824,18 @@ public class URI implements Cloneable, Comparable, Serializable {
             throw new URIException("URI-Reference required");
         }
 
-        /** @
+        /* @
          *  ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
          */
         String tmp = original.trim();
         
-        /**
+        /*
          * The length of the string sequence of characters.
          * It may not be equal to the length of the byte array.
          */
         int length = tmp.length();
 
-        /**
+        /*
          * Remove the delimiters like angle brackets around an URI.
          */
         if (length > 0) {
@@ -1851,12 +1851,12 @@ public class URI implements Cloneable, Comparable, Serializable {
             }
         }
 
-        /**
+        /*
          * The starting index
          */
         int from = 0;
 
-        /**
+        /*
          * The test flag whether the URI is started from the path component.
          */
         boolean isStartedFromPath = false;
@@ -1866,7 +1866,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             isStartedFromPath = true;
         }
 
-        /**
+        /*
          * <p><blockquote><pre>
          *     @@@@@@@@
          *  ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
@@ -1875,7 +1875,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         int at = indexFirstOf(tmp, isStartedFromPath ? "/?#" : ":/?#", from);
         if (at == -1) at = 0;
 
-        /**
+        /*
          * Parse the scheme.
          * <p><blockquote><pre>
          *  scheme    =  $2 = http
@@ -1893,7 +1893,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             from = ++at;
         }
 
-        /**
+        /*
          * Parse the authority component.
          * <p><blockquote><pre>
          *  authority =  $4 = jakarta.apache.org
@@ -1924,7 +1924,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             }
         }
 
-        /**
+        /*
          * Parse the path component.
          * <p><blockquote><pre>
          *  path      =  $5 = /ietf/uri/
@@ -1964,7 +1964,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             at = next;
         }
 
-        /**
+        /*
          * Parse the query component.
          * <p><blockquote><pre>
          *  query     =  $7 = <undefined>
@@ -1982,7 +1982,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             at = next;
         }
 
-        /**
+        /*
          * Parse the fragment component.
          * <p><blockquote><pre>
          *  fragment  =  $9 = Related
@@ -3676,29 +3676,29 @@ public class URI implements Cloneable, Comparable, Serializable {
 
         // ---------------------------------------------------------- constants
 
-        /**
+        /*
          * No specified reason code.
          */
         public static final int UNKNOWN = 0;
 
-        /**
+        /*
          * Protocol charset changed.
          */
         public static final int PROTOCOL_CHARSET = 1;
 
-        /**
+        /*
          * Document charset changed.
          */
         public static final int DOCUMENT_CHARSET = 2;
 
         // ------------------------------------------------- instance variables
 
-        /**
+        /*
          * The reason code.
          */
         private int reasonCode;
 
-        /**
+        /*
          * The reason message.
          */
         private String reason;

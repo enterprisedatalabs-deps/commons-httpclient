@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPostMethod.java,v 1.10 2003/01/28 22:25:29 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 22:25:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPostMethod.java,v 1.11 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/30 05:01:56 $
  *
  * ====================================================================
  *
@@ -74,27 +74,26 @@ import java.net.MalformedURLException;
  * @deprecated use PostMethod
  *
  * @author Marc A. Saegesser
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  */
-public class UrlPostMethod extends PostMethod implements HttpUrlMethod
-{
+public class UrlPostMethod extends PostMethod implements HttpUrlMethod {
     // ----------------------------------------------------- Instance Variables
+    /** The URL */
     private String url;
 
     /**
      * No-arg constructor.
      */
-    public UrlPostMethod()
-    {
+    public UrlPostMethod() {
         super();
     }
 
     /**
      * Path-setting constructor.
      * @param url the URL to request
-     * @exception java.net.MalformedURLException
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public UrlPostMethod(String url) throws MalformedURLException
-    {
+    public UrlPostMethod(String url) throws MalformedURLException {
         super(URIUtil.getPath(url));
         setUrl(url);
     }
@@ -103,10 +102,9 @@ public class UrlPostMethod extends PostMethod implements HttpUrlMethod
      * Constructor.
      * @param url the URL to request
      * @param tempDir directory to store temp files in
-     * @exception java.net.MalformedURLException
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public UrlPostMethod(String url, String tempDir) throws MalformedURLException
-    {
+    public UrlPostMethod(String url, String tempDir) throws MalformedURLException {
         super(URIUtil.getPath(url), tempDir);
         setUrl(url);
     }
@@ -116,10 +114,10 @@ public class UrlPostMethod extends PostMethod implements HttpUrlMethod
      * @param url the URL to request
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
-     * @exception java.net.MalformedURLException
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public UrlPostMethod(String url, String tempDir, String tempFile) throws MalformedURLException
-    {
+    public UrlPostMethod(String url, String tempDir, String tempFile) 
+        throws MalformedURLException {
         super(URIUtil.getPath(url), tempDir, tempFile);
         setUrl(url);
     }
@@ -130,13 +128,13 @@ public class UrlPostMethod extends PostMethod implements HttpUrlMethod
      * the underlying HttpMethod.setQueryString() is called.
      *
      * @param url - the URL for this request.
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public void setUrl(String url) throws MalformedURLException
-    {
+    public void setUrl(String url) throws MalformedURLException {
         super.setPath(URIUtil.getPath(url));
         this.url = url;
         String query = URIUtil.getQuery(url);
-        if(query != null && query.length() > 0){
+        if (query != null && query.length() > 0) {
             super.setQueryString(query);
         }
     }
@@ -146,8 +144,7 @@ public class UrlPostMethod extends PostMethod implements HttpUrlMethod
      * 
      * @return the request's URL.
      */
-    public String getUrl()
-    {
+    public String getUrl() {
         return url;
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.11 2003/01/28 22:25:29 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/28 22:25:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.12 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/01/30 05:01:56 $
  *
  * ====================================================================
  *
@@ -77,31 +77,37 @@ import java.net.MalformedURLException;
  * @deprecated use GetMethod
  *
  * @author Marc A. Saegesser
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  */
-public class UrlGetMethod extends GetMethod implements HttpUrlMethod
-{
+public class UrlGetMethod extends GetMethod implements HttpUrlMethod {
     // ----------------------------------------------------- Instance Variables
+    /** The URL */
     private String url;
 
     /**
      * No-arg constructor.
      */
-    public UrlGetMethod()
-    {
+    public UrlGetMethod() {
         super();
     }
 
     /**
-     *
+     * Create an instance with the specified URL
+     * @param url The URL
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public UrlGetMethod(String url) throws MalformedURLException
-    {
+    public UrlGetMethod(String url) throws MalformedURLException {
         super(URIUtil.getPath(url));
         setUrl(url);
     }
 
-    public UrlGetMethod(String url, String tempDir) throws MalformedURLException
-    {
+    /**
+     * Create an instance with the specified URL and temporary directory.
+     * @param url The URL
+     * @param tempDir The temporary directory
+     * @throws MalformedURLException If the url isn't valid.
+     */
+    public UrlGetMethod(String url, String tempDir) throws MalformedURLException {
         super(URIUtil.getPath(url), tempDir);
         setUrl(url);
     }
@@ -111,10 +117,10 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
      * @param url the path of the request
      * @param tempDir the directory in which to store temporary files
      * @param tempFile the file (under tempDir) to buffer contents to
-     * @exception java.net.MalformedURLException
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public UrlGetMethod(String url, String tempDir, String tempFile) throws MalformedURLException
-    {
+    public UrlGetMethod(String url, String tempDir, String tempFile) 
+        throws MalformedURLException {
         super(URIUtil.getPath(url), tempDir, tempFile);
         setUrl(url);
     }
@@ -123,10 +129,10 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
      * Constructor.
      * @param url the path of the request
      * @param fileData the file to buffer contents to
-     * @exception java.net.MalformedURLException
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public UrlGetMethod(String url, File fileData) throws MalformedURLException
-    {
+    public UrlGetMethod(String url, File fileData) 
+        throws MalformedURLException {
         super(URIUtil.getPath(url), fileData);
         setUrl(url);
     }
@@ -137,13 +143,13 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
      * the underlying HttpMethod.setQueryString() is called.
      *
      * @param url - the URL for this request.
+     * @throws MalformedURLException If the url isn't valid.
      */
-    public void setUrl(String url) throws MalformedURLException
-    {
+    public void setUrl(String url) throws MalformedURLException {
         super.setPath(URIUtil.getPath(url));
         this.url = url;
         String query = URIUtil.getQuery(url);
-        if(query != null && query.length() > 0){
+        if (query != null && query.length() > 0) {
             super.setQueryString(query);
         }
     }
@@ -153,8 +159,7 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
      * 
      * @return the request's URL.
      */
-    public String getUrl()
-    {
+    public String getUrl() {
         return url;
     }
 }

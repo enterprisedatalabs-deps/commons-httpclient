@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.7 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.8 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -83,7 +83,8 @@ package org.apache.commons.httpclient;
  *
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: StatusLine.java,v 1.7 2003/01/28 04:40:21 jsdever Exp $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Id: StatusLine.java,v 1.8 2003/01/30 05:01:54 jsdever Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -120,9 +121,9 @@ public class StatusLine {
 
 
         //check validity of the Status-Line
-        if (! statusLine.startsWith("HTTP/")) {
-            throw new HttpException("Status-Line '" + statusLine + 
-                    "' does not start with HTTP/");
+        if (!statusLine.startsWith("HTTP/")) {
+            throw new HttpException("Status-Line '" + statusLine 
+                + "' does not start with HTTP/");
         }
 
         //handle the HTTP-Version
@@ -190,6 +191,10 @@ public class StatusLine {
         return reasonPhrase;
     }
 
+    /**
+     * Return a string representation of this object.
+     * @return a string represenation of this object.
+     */
     public final String toString() {
         return statusLine;
     }

@@ -79,6 +79,7 @@ import org.apache.commons.logging.LogFactory;
  * @see PutMethod
  * 
  * @author Sean C. Sullivan
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 2.0
  * 
@@ -87,7 +88,7 @@ public class TraceMethod extends HttpMethodBase {
     //~ Static variables/initializers ··········································
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(TraceMethod.class);
+    private static final Log LOG = LogFactory.getLog(TraceMethod.class);
 
     //~ Constructors ···························································
 

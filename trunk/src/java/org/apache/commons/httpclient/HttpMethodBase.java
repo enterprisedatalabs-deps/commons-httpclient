@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.103 2003/01/28 22:25:15 jsdever Exp $
- * $Revision: 1.103 $
- * $Date: 2003/01/28 22:25:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.104 2003/01/30 05:01:53 jsdever Exp $
+ * $Revision: 1.104 $
+ * $Date: 2003/01/30 05:01:53 $
  *
  * ====================================================================
  *
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.103 $ $Date: 2003/01/28 22:25:15 $
+ * @version $Revision: 1.104 $ $Date: 2003/01/30 05:01:53 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -183,7 +183,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     static {
         String agent = System.getProperties()
                              .getProperty("httpclient.useragent",
-                                          "Jakarta Commons-HttpClient/2.0M1");
+                                          "Jakarta Commons-HttpClient/2.0alpha2");
         USER_AGENT = new Header("User-Agent", agent);
     }
 

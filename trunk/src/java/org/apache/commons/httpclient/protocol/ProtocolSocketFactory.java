@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.3 2003/01/23 22:48:21 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.4 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/30 05:01:56 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,6 +74,7 @@ import java.net.UnknownHostException;
  * @see Protocol
  * 
  * @author Michael Becke
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 2.0
  */
@@ -92,7 +94,7 @@ public interface ProtocolSocketFactory {
      * @throws UnknownHostException if the IP address of the host cannot be
      * determined
      */
-    public Socket createSocket(
+    Socket createSocket(
         String host, 
         int port, 
         InetAddress clientHost, 
@@ -111,7 +113,7 @@ public interface ProtocolSocketFactory {
      * @throws UnknownHostException if the IP address of the host cannot be
      * determined
      */
-    public Socket createSocket(
+    Socket createSocket(
         String host, 
         int port
     ) throws IOException, UnknownHostException;

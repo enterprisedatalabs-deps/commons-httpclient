@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.3 2003/01/23 22:48:21 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.4 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/30 05:01:56 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,12 +81,14 @@ import java.util.Map;
  *
  * @author Michael Becke 
  * @author Jeff Dever
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *  
  * @since 2.0 
  */
 public class Protocol {
 
-    private static Map protocols = Collections.synchronizedMap( new HashMap() );
+    /** The available protocols */
+    private static final Map PROTOCOLS = Collections.synchronizedMap(new HashMap());
 
     /**
      * Registers a new protocol with the given identifier.  If a protocol with
@@ -97,17 +100,16 @@ public class Protocol {
      * 
      * @see #getProtocol(String)
      */
-    public static void registerProtocol( String id, Protocol protocol ) {
+    public static void registerProtocol(String id, Protocol protocol) {
 
-        if ( id == null ) {
-            throw new IllegalArgumentException( "id is null" );
+        if (id == null) {
+            throw new IllegalArgumentException("id is null");
         }
-        if ( protocol == null ) {
-            throw new IllegalArgumentException( "protocol is null" );
+        if (protocol == null) {
+            throw new IllegalArgumentException("protocol is null");
         }
 
-        protocols.put( id, protocol );
-
+        PROTOCOLS.put(id, protocol);
     }
 
     /**
@@ -115,14 +117,13 @@ public class Protocol {
      * 
      * @param id the ID of the protocol to remove
      */
-    public static void unregisterProtocol( String id ) {
+    public static void unregisterProtocol(String id) {
 
-        if ( id == null ) {
-            throw new IllegalArgumentException( "id is null" );
+        if (id == null) {
+            throw new IllegalArgumentException("id is null");
         }
 
-        protocols.remove( id );
-
+        PROTOCOLS.remove(id);
     }
 
     /**
@@ -134,20 +135,20 @@ public class Protocol {
      * 
      * @throws IllegalStateException if a protocol with the ID cannot be found
      */
-    public static Protocol getProtocol( String id ) {
+    public static Protocol getProtocol(String id) 
+        throws IllegalStateException {
 
-        if ( id == null ) {
-            throw new IllegalArgumentException( "id is null" );
+        if (id == null) {
+            throw new IllegalArgumentException("id is null");
         }
 
-        Protocol protocol = (Protocol)protocols.get( id );
+        Protocol protocol = (Protocol) PROTOCOLS.get(id);
 
-        if ( protocol == null ) {
+        if (protocol == null) {
             protocol = lazyRegisterProtocol(id);
         }
 
         return protocol;
-
     } 
 
     /**
@@ -159,40 +160,37 @@ public class Protocol {
      * 
      * @throws IllegalStateException if the protocol with id is not recognized
      */
-    private static Protocol lazyRegisterProtocol(String id) {
+    private static Protocol lazyRegisterProtocol(String id) 
+        throws IllegalStateException {
 
         if ("http".equals(id)) {
-            Protocol HTTP = new Protocol(
-                    "http",
-                    new DefaultProtocolSocketFactory(),
-                    80
-                    );
-            Protocol.registerProtocol( "http", HTTP );
-            return HTTP;
+            final Protocol http 
+                = new Protocol("http", new DefaultProtocolSocketFactory(), 80);
+            Protocol.registerProtocol("http", http);
+            return http;
         }
 
         if ("https".equals(id)) {
-            Protocol HTTPS = new Protocol(
-                    "https",
-                    new SSLProtocolSocketFactory(),
-                    443
-                    );
-            Protocol.registerProtocol( "https", HTTPS );
-            return HTTPS;
+            final Protocol https 
+                = new Protocol("https", new SSLProtocolSocketFactory(), 443);
+            Protocol.registerProtocol("https", https);
+            return https;
         }
 
-        throw new IllegalStateException( "unsupported protocol: '" + id + "'");
-
+        throw new IllegalStateException("unsupported protocol: '" + id + "'");
     }
     
 
     /** the scheme of this protocol (e.g. http, https) */
     private String scheme;
     
+    /** The socket factory for this protocol */
     private ProtocolSocketFactory socketFactory;
     
+    /** The default port for this protocol */
     private int defaultPort;
     
+    /** True if this protocol is secure */
     private boolean secure;
   
     /**
@@ -203,23 +201,22 @@ public class Protocol {
      * this protocol
      * @param defaultPort the port this protocol defaults to
      */
-    public Protocol( String scheme, ProtocolSocketFactory factory, int defaultPort ) {
+    public Protocol(String scheme, ProtocolSocketFactory factory, int defaultPort) {
         
-        if ( scheme == null ) {
-            throw new IllegalArgumentException( "scheme is null" );
+        if (scheme == null) {
+            throw new IllegalArgumentException("scheme is null");
         }
-        if ( factory == null ) {
-            throw new IllegalArgumentException( "socketFactory is null" );
+        if (factory == null) {
+            throw new IllegalArgumentException("socketFactory is null");
         }
-        if ( defaultPort <= 0 ) {
-            throw new IllegalArgumentException( "port is invalid: " + defaultPort );
+        if (defaultPort <= 0) {
+            throw new IllegalArgumentException("port is invalid: " + defaultPort);
         }
         
         this.scheme = scheme;
         this.socketFactory = factory;
         this.defaultPort = defaultPort;
         this.secure = false;
-        
     }
     
     /**
@@ -230,23 +227,23 @@ public class Protocol {
      * this protocol
      * @param defaultPort the port this protocol defaults to
      */
-    public Protocol( String scheme, SecureProtocolSocketFactory factory, int defaultPort ) {
+    public Protocol(String scheme, 
+        SecureProtocolSocketFactory factory, int defaultPort) {
         
-        if ( scheme == null ) {
-            throw new IllegalArgumentException( "scheme is null" );
+        if (scheme == null) {
+            throw new IllegalArgumentException("scheme is null");
         }
-        if ( factory == null ) {
-            throw new IllegalArgumentException( "socketFactory is null" );
+        if (factory == null) {
+            throw new IllegalArgumentException("socketFactory is null");
         }
-        if ( defaultPort <= 0 ) {
-            throw new IllegalArgumentException( "port is invalid: " + defaultPort );
+        if (defaultPort <= 0) {
+            throw new IllegalArgumentException("port is invalid: " + defaultPort);
         }
 
         this.scheme = scheme;
         this.socketFactory = factory;
         this.defaultPort = defaultPort;
         this.secure = true;        
-        
     }
 
     /**
@@ -268,15 +265,15 @@ public class Protocol {
 
     /**
      * Returns the scheme.
-     * @return String
+     * @return The scheme
      */
     public String getScheme() {
         return scheme;
     }
 
     /**
-     * Returns the secure.
-     * @return boolean
+     * Returns true if this protocol is secure
+     * @return true if this protocol is secure
      */
     public boolean isSecure() {
         return secure;
@@ -290,32 +287,34 @@ public class Protocol {
      * 
      * @return the given port or the defaultPort
      */
-    public int resolvePort( int port ) {
+    public int resolvePort(int port) {
         return port <= 0 ? getDefaultPort() : port;
     }
 
     /**
-     * @see java.lang.Object#toString()
+     * Return a string representation of this object.
+     * @return a string representation of this object.
      */
     public String toString() {
         return scheme + ":" + defaultPort;
     }
     
     /**
-     * @see java.lang.Object#equals(java.lang.Object)
+     * Return true if the specified object equals this object.
+     * @param obj The object to compare against.
+     * @return true if the objects are equal.
      */
     public boolean equals(Object obj) {
         
-        if ( obj instanceof Protocol ) {
+        if (obj instanceof Protocol) {
             
-            Protocol p = (Protocol)obj;
+            Protocol p = (Protocol) obj;
             
             return (
                 defaultPort == p.getDefaultPort()
-                && scheme.equalsIgnoreCase( p.getScheme() )
+                && scheme.equalsIgnoreCase(p.getScheme())
                 && secure == p.isSecure()
-                && socketFactory.equals( p.getSocketFactory() )
-            );
+                && socketFactory.equals(p.getSocketFactory()));
             
         } else {
             return false;
@@ -324,10 +323,10 @@ public class Protocol {
     }
 
     /**
-     * @see java.lang.Object#hashCode()
+     * Return a hash code for this object
+     * @return The hash code.
      */
     public int hashCode() {
         return scheme.hashCode();
     }
-
 }

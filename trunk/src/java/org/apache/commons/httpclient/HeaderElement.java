@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.14 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.15 2003/01/30 05:01:53 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/01/30 05:01:53 $
  *
  * ====================================================================
  *
@@ -116,7 +116,7 @@ import java.util.Vector;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 1.0
- * @version $Revision: 1.14 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.15 $ $Date: 2003/01/30 05:01:53 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -294,7 +294,7 @@ public class HeaderElement extends NameValuePair {
 
             // FIXME: Refactor out into a private method named ?
             try {
-                /**
+                /*
                  * Following to RFC 2109 and 2965, in order not to conflict
                  * with the next header element, make it sure to parse tokens.
                  * the expires date format is "Wdy, DD-Mon-YY HH:MM:SS GMT".

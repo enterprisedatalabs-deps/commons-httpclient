@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.9 2003/01/23 22:48:21 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/01/23 22:48:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.10 2003/01/30 05:01:57 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/01/30 05:01:57 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -93,7 +94,7 @@ import java.security.Permission;
  *
  * @since 2.0
  *
- * @version $Id: HttpURLConnection.java,v 1.9 2003/01/23 22:48:21 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.10 2003/01/30 05:01:57 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 

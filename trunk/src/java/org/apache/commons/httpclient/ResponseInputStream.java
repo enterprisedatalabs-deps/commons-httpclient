@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.21 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.21 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.22 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -75,7 +75,8 @@ import org.apache.commons.logging.Log;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.21 $ $Date: 2003/01/28 04:40:21 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.22 $ $Date: 2003/01/30 05:01:54 $
  *
  * @see RequestOutputStream
  *
@@ -85,10 +86,10 @@ public class ResponseInputStream extends InputStream {
     // -------------------------------------------------------- Class Variables
     
     /** Log object for this class. */
-    public static final Log log = LogFactory.getLog(ResponseInputStream.class);
+    public static final Log LOG = LogFactory.getLog(ResponseInputStream.class);
 
     /** Log for wire messages. */
-    public static final Log wireLog = LogFactory.getLog("httpclient.wire");
+    public static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
 
     // ----------------------------------------------------------- Constructors
@@ -101,7 +102,7 @@ public class ResponseInputStream extends InputStream {
      *
      */
     public ResponseInputStream(InputStream stream, boolean chunked, int contentLength) {
-        log.trace("enter ResponseInputStream(InputStream, boolean, int)");
+        LOG.trace("enter ResponseInputStream(InputStream, boolean, int)");
 
         if (null == stream) {
             throw new NullPointerException("InputStream parameter is null");
@@ -122,17 +123,16 @@ public class ResponseInputStream extends InputStream {
      */
     public ResponseInputStream(InputStream stream, HttpMethod method) {
         super();
-        log.trace("enter ResponseInputStream(InputStream, HttpMethod)");
+        LOG.trace("enter ResponseInputStream(InputStream, HttpMethod)");
 
         if (null == stream) {
             throw new NullPointerException("InputStream parameter is null");
         }
 
-	
         if (null == method) {
             throw new NullPointerException("HttpMethod parameter is null");
         }
-	
+
         closed = false;
         count = 0;
 
@@ -213,31 +213,35 @@ public class ResponseInputStream extends InputStream {
      * any further attempt to read from this stream will throw an IOException.
      * If a content length has been set but not all of the bytes have yet been
      * consumed, the remaining bytes will be swallowed.
+     * 
+     * @throws IOException If an IO problem occurs.
      */
     public void close() throws IOException {
-        log.trace("enter ResponseInputStream.close()");
-	/*
+        LOG.trace("enter ResponseInputStream.close()");
+    /*
         // Xerces appears to doubly-close the input stream...
         if(closed) {
             throw new IOException("Stream is already closed");
         }
-	*/
+    */
 
-	//TODO: This close code is not very robust
+        //TODO: This close code is not very robust
         if (!closed) {
             try {
                 if (chunk) {
                     while (!endChunk) {
                         int b = read();
-                        if (b < 0)
+                        if (b < 0) {
                             break;
+                        }
                     }
                 } else {
                     if (length > 0) {
                         while (count < length) {
                             int b = read();
-                            if (b < 0)
+                            if (b < 0) {
                                 break;
+                            }
                         }
                     }
                 }
@@ -262,20 +266,23 @@ public class ResponseInputStream extends InputStream {
      * @param off The start offset into array <code>b</code> at which
      *  the data is written
      * @param len The maximum number of bytes to read
+     * @return The number of bytes that were read.
      *
      * @exception IOException if an input/output error occurs
      */
     public int read(byte b[], int off, int len)
     throws IOException {
-        log.trace("enter ResponseInputStream.read(byte, int, int)");
+        LOG.trace("enter ResponseInputStream.read(byte, int, int)");
 
         int avail = length - pos;
-        if ((avail == 0) && (!fillBuffer()))
+        if ((avail == 0) && (!fillBuffer())) {
             return (-1);
+        }
 
         avail = length - pos;
-        if (avail == 0)
+        if (avail == 0) {
             return (-1);
+        }
 
         int toCopy = avail;
 
@@ -283,8 +290,9 @@ public class ResponseInputStream extends InputStream {
           return (-1);
         }
 
-        if (avail > len)
+        if (avail > len) {
             toCopy = len;
+        }
         System.arraycopy(buffer, pos, b, off, toCopy);
         pos += toCopy;
         return toCopy;
@@ -294,15 +302,16 @@ public class ResponseInputStream extends InputStream {
      * Read and return a single byte from this input stream, or -1 if end of
      * file has been encountered.
      *
+     * @return The next byte in the stream or -1.
      * @exception IOException if an input/output error occurs
      */
-    public int read()
-    throws IOException {
-        log.trace("enter ResponseInputStream.read()");
+    public int read() throws IOException {
+        LOG.trace("enter ResponseInputStream.read()");
 
         if (pos == length) {
-            if (!fillBuffer())
+            if (!fillBuffer()) {
                 return (-1);
+            }
         }
 
         return (buffer[pos++] & 0xff);
@@ -314,17 +323,21 @@ public class ResponseInputStream extends InputStream {
 
     /**
      * Fill the chunk buffer.
+     * @return true If successful
+     * @throws IOException If an IO problem occurs.
      */
     private boolean fillBuffer() throws IOException {
-        log.trace("enter ResponseInputStream.fillBuffer()");
+        LOG.trace("enter ResponseInputStream.fillBuffer()");
 
         // Has this stream been closed?
-        if (closed)
+        if (closed) {
             return false;
+        }
             //throw new IOException("Stream is closed");
 
-        if (endChunk)
+        if (endChunk) {
             return false;
+        }
 
         // Have we read the specified content length already?
         if ((contentLength >= 0) && (count >= contentLength)) {
@@ -355,16 +368,17 @@ public class ResponseInputStream extends InputStream {
 
                 // Skipping trailing headers, if any
                 String trailingLine = readLineFromStream();
-                while (!trailingLine.equals(""))
+                while (!trailingLine.equals("")) {
                     trailingLine = readLineFromStream();
+                }
                 endChunk = true;
                 return false;
 
             } else {
 
-                if ((buffer == null)
-                    || (length > buffer.length))
+                if ((buffer == null) || (length > buffer.length)) {
                     buffer = new byte[length];
+                }
 
                 // Now read the whole chunk into the buffer
 
@@ -376,7 +390,7 @@ public class ResponseInputStream extends InputStream {
                         currentRead = stream.read(buffer, nbRead,
                                         length - nbRead);
                     } catch (Throwable t) {
-                        log.debug("Exception thrown reading chunk from response", t);
+                        LOG.debug("Exception thrown reading chunk from response", t);
                         throw new IOException();
                     }
                     if (currentRead < 0) {
@@ -386,19 +400,20 @@ public class ResponseInputStream extends InputStream {
                 }
 
                 // Skipping the CRLF
-                String blank = readLineFromStream();
+                readLineFromStream();
 
             }
 
         } else { //not using chunking
 
             try {
-                if (buffer == null)
+                if (buffer == null) {
                     buffer = new byte[4096];
+                }
                 length = stream.read(buffer);
                 count += length;
             } catch (Throwable t) {
-                log.debug("Exception thrown reading from response", t);
+                LOG.debug("Exception thrown reading from response", t);
                 throw new IOException(t.getMessage());
             }
 
@@ -419,7 +434,7 @@ public class ResponseInputStream extends InputStream {
      */
     private String readLineFromStream()
     throws IOException {
-        log.trace("enter ResponseInputStream.ReadLineFromStream()");
+        LOG.trace("enter ResponseInputStream.ReadLineFromStream()");
 
         StringBuffer sb = new StringBuffer();
         while (true) {

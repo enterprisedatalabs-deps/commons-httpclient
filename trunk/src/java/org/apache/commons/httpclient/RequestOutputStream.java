@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.17 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.18 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -77,7 +77,8 @@ import java.io.OutputStream;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.17 $ $Date: 2003/01/28 04:40:21 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.18 $ $Date: 2003/01/30 05:01:54 $
  *
  * @see ResponseInputStream
  *
@@ -115,10 +116,10 @@ public class RequestOutputStream
     // ------------------------------------------------------- Static Variables
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(RequestOutputStream.class);
+    private static final Log LOG = LogFactory.getLog(RequestOutputStream.class);
 
     /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
+    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
 
@@ -178,7 +179,7 @@ public class RequestOutputStream
      * @throws IOException if an input or output exception occurred
      */
     public void print(String s) throws IOException {
-        log.trace("enter RequestOutputStream.print(String)");
+        LOG.trace("enter RequestOutputStream.print(String)");
 
         if (s == null) {
             s = "null";
@@ -226,14 +227,14 @@ public class RequestOutputStream
             stream.write(CRLF, 0, CRLF.length);
             stream.write(b);
             stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-            if (wireLog.isDebugEnabled()) {
-                wireLog.debug(">> byte 1 \\r\\n (chunk length \"header\")");
-                wireLog.debug(">> byte " + b + "\\r\\n (chunked byte)");
+            if (WIRE_LOG.isDebugEnabled()) {
+                WIRE_LOG.debug(">> byte 1 \\r\\n (chunk length \"header\")");
+                WIRE_LOG.debug(">> byte " + b + "\\r\\n (chunked byte)");
             }
         } else {
             stream.write(b);
-            if (wireLog.isDebugEnabled()) {
-                wireLog.debug(">> byte " + b);
+            if (WIRE_LOG.isDebugEnabled()) {
+                WIRE_LOG.debug(">> byte " + b);
             }
         }
     }
@@ -247,23 +248,23 @@ public class RequestOutputStream
      * @throws IOException when errors occur writing output
      */
     public void write(byte[] b, int off, int len) throws IOException {
-        log.trace("enter RequestOutputStream.write(byte[], int, int)");
+        LOG.trace("enter RequestOutputStream.write(byte[], int, int)");
 
         if (useChunking) {
             byte chunkHeader[] = HttpConstants.getBytes(Integer.toHexString(len) + "\r\n");
             stream.write(chunkHeader, 0, chunkHeader.length);
             stream.write(b, off, len);
             stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-            if (wireLog.isDebugEnabled()) {
-                wireLog.debug(">> byte(s)" + len + " \\r\\n (chunk length "
+            if (WIRE_LOG.isDebugEnabled()) {
+                WIRE_LOG.debug(">> byte(s)" + len + " \\r\\n (chunk length "
                     + "\"header\")");
-                wireLog.debug(">> \"" + new String(b, off, len) 
+                WIRE_LOG.debug(">> \"" + new String(b, off, len) 
                     + "\"\\r\\n (chunked bytes)");
             }
         } else {
             stream.write(b, off, len);
-            if (wireLog.isDebugEnabled() && len > 0) {
-                wireLog.debug(">> \"" + new String(b, off, len) + "\"");
+            if (WIRE_LOG.isDebugEnabled() && len > 0) {
+                WIRE_LOG.debug(">> \"" + new String(b, off, len) + "\"");
             }
         }
     }
@@ -275,7 +276,7 @@ public class RequestOutputStream
      * @throws IOException if an error occurs closing the stream
      */
     public void close() throws IOException {
-        log.trace("enter RequestOutputStream.close()");
+        LOG.trace("enter RequestOutputStream.close()");
 
         if (!closed) {
             try {
@@ -284,10 +285,10 @@ public class RequestOutputStream
                     stream.write(ZERO, 0, ZERO.length);
                     stream.write(CRLF, 0, CRLF.length);
                     stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-                    wireLog.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
+                    WIRE_LOG.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
                 }
             } catch (IOException ioe) {
-                log.debug("Unexpected exception caught when closing output "
+                LOG.debug("Unexpected exception caught when closing output "
                     + " stream", ioe);
                 throw ioe;
             } finally {

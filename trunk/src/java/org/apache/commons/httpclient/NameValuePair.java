@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.12 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.13 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -70,8 +70,9 @@ import java.io.Serializable;
  * 
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author Sean C. Sullivan
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.12 $ $Date: 2003/01/28 04:40:21 $
+ * @version $Revision: 1.13 $ $Date: 2003/01/30 05:01:54 $
  * 
  */
 public class NameValuePair implements Serializable {
@@ -83,17 +84,17 @@ public class NameValuePair implements Serializable {
      * 
      */
     public NameValuePair() {
-        this(null,null);
+        this (null,null);
     }
 
     /**
      * Constructor.
+     * @param name The name.
+     * @param value The value.
      */
     public NameValuePair(String name, String value) {
-
         this.name = name;
         this.value = value;
-
     }
 
     // ----------------------------------------------------- Instance Variables
@@ -111,12 +112,10 @@ public class NameValuePair implements Serializable {
     // ------------------------------------------------------------- Properties
 
     /**
-     * Name property setter.
+     * Set the name.
      *
-     * @param name
-     * 
+     * @param name The new name
      * @see #getName()
-     * 
      */
     public void setName(String name) {
         this.name = name;
@@ -124,12 +123,10 @@ public class NameValuePair implements Serializable {
 
 
     /**
-     * Name property getter.
+     * Return the name.
      *
-     * @return String name
-     * 
+     * @return String name The name
      * @see #setName(String)
-     * 
      */
     public String getName() {
         return name;
@@ -137,12 +134,9 @@ public class NameValuePair implements Serializable {
 
 
     /**
-     * Value property setter.
+     * Set the value.
      *
-     * @param value
-     * 
-     * @see #getValue()
-     * 
+     * @param value The new value.
      */
     public void setValue(String value) {
         this.value = value;
@@ -150,12 +144,9 @@ public class NameValuePair implements Serializable {
 
 
     /**
-     * Value property getter.
+     * Return the current value.
      *
-     * @return String value
-     * 
-     * @see #setValue(String)
-     * 
+     * @return String value The current value.
      */
     public String getValue() {
         return value;
@@ -165,19 +156,20 @@ public class NameValuePair implements Serializable {
 
     /**
      * Get a String representation of this pair.
+     * @return A string representation.
      */
     public String toString() {
         return ("name=" + name + ", " + "value=" + value);
     }
 
     /**
-     * Test if the given <i>object</i> is equal to me.
-     * In this implementation, an <i>object</i> is
-     * equal to me iff it has the same runtime
-     * type and the <i>name</i> and <i>value</i> attributes
-     * are both <tt>equal</tt> (or <tt>==</tt>).
+     * Test if the given <i>object</i> is equal to me. In this implementation,
+     * an <i>object</i> is equal to me iff it has the same runtime type and the
+     * <i>name</i> and <i>value</i> attributes are both <tt>equal</tt> (or
+     * <tt>==</tt>).
      *
      * @param object the {@link Object} to compare to
+     * @return true if the objects are equal.
      */
     public boolean equals(Object object) {
         if (this == object) {
@@ -192,14 +184,14 @@ public class NameValuePair implements Serializable {
     }
 
     /**
-     * hashCode. Returns a hash code for this object such 
-     * that if <tt>a.{@link #equals equals}(b)</tt> then
-     * <tt>a.hashCode() == b.hashCode()</tt>.
+     * hashCode. Returns a hash code for this object such that if <tt>a.{@link
+     * #equals equals}(b)</tt> then <tt>a.hashCode() == b.hashCode()</tt>.
+     * @return The hash code.
      */
     public int hashCode() {
-        return (this.getClass().hashCode() ^
-               (null == name ? 0 : name.hashCode()) ^
-               (null == value ? 0 : value.hashCode()));
+        return (this.getClass().hashCode() 
+            ^ (null == name ? 0 : name.hashCode()) 
+            ^ (null == value ? 0 : value.hashCode()));
     }
 
     /*

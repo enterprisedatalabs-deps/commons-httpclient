@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.6 2003/01/28 22:25:31 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/28 22:25:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.7 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/30 05:01:56 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -152,6 +153,7 @@ public class FilePartSource implements PartSource {
     /**
      * Return a new {@link FileInputStream} for the current filename.
      * @return the new input stream.
+     * @throws IOException If an IO problem occurs.
      * @see PartSource#createInputStream()
      */
     public InputStream createInputStream() throws IOException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.7 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.8 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -79,6 +79,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author Eric Johnson
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 2.0
  */
@@ -86,24 +87,33 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
     // -------------------------------------------------------- Class Variables
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(MultiThreadedHttpConnectionManager.class);
+    private static final Log LOG = LogFactory.getLog(MultiThreadedHttpConnectionManager.class);
 
     // ----------------------------------------------------- Instance Variables
-    private Map mapHosts = new HashMap();
+    /**
+     * Map where keys are {@link HostConfiguration}s and values are {@link
+     * HostConnectionPool}s
+     */
+    private final Map mapHosts = new HashMap();
+    
+    /** Maximum number of connections allowed */
     private int maxConnections = 2;   // Per RFC 2616 sec 8.1.4
 
-    // mapping from reference to hostConfiguration
-    private Map referenceToHostConfig;
-    // the reference queue used to track when HttpConnections are lost to the
-    // garbage collector
-    private ReferenceQueue referenceQueue;
+    /** mapping from reference to hostConfiguration */
+    private final Map referenceToHostConfig;
+    
+    /**
+     * the reference queue used to track when HttpConnections are lost to the
+     * garbage collector
+     */
+    private final ReferenceQueue referenceQueue;
 
     /**
      * No-args constructor
      */
     public MultiThreadedHttpConnectionManager() {
 
-        this.referenceToHostConfig = Collections.synchronizedMap( new HashMap() );
+        this.referenceToHostConfig = Collections.synchronizedMap(new HashMap());
         this.referenceQueue = new ReferenceQueue();
 
         new ReferenceQueueThread().start();
@@ -137,11 +147,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     public HttpConnection getConnection(HostConfiguration hostConfiguration) {
 
-        while( true ) {
+        while (true) {
             try {
                 return getConnection(hostConfiguration, 0);
-            } catch ( HttpException e ) {
-                log.debug(
+            } catch (HttpException e) {
+                LOG.debug(
                     "Unexpected exception while waiting for connection",
                     e
                 );
@@ -153,25 +163,25 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     /**
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
-    throws HttpException {
-        log.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
+    public HttpConnection getConnection(HostConfiguration hostConfiguration, 
+        long timeout) throws HttpException {
+            
+        LOG.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
 
         if (hostConfiguration == null) {
             throw new IllegalArgumentException("hostConfiguration is null");
         }
 
-        if (log.isDebugEnabled()) {
-            log.debug("HttpConnectionManager.getConnection:  config = "
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("HttpConnectionManager.getConnection:  config = "
                 + hostConfiguration + ", timeout = " + timeout);
         }
 
         // we get the connection pool with a clone of the hostConfiguration
         // so that it cannot be changed once the connecton has been retrieved
-        HttpConnection conn = getConnection(
-            getConnectionPool( new HostConfiguration( hostConfiguration ) ),
-            hostConfiguration,
-            timeout
+        final HttpConnection conn 
+            = getConnection(getConnectionPool(new HostConfiguration(hostConfiguration)),
+            hostConfiguration, timeout
         );
 
         return conn;
@@ -182,45 +192,41 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * available if one exists that is not being used or if fewer than
      * maxConnections have been created in the connectionPool.
      *
-     * @param connectionPool
-     * @param hostConfiguration
+     * @param connectionPool The connection pool to use.
+     * @param hostConfiguration The host configuration.
      * @param timeout the number of milliseconds to wait for a connection, 0 to
      * wait indefinitely
      *
      * @return HttpConnection an available connection
      *
-     * @throws HttpException if a connection does not available in 'timeout'
-     * milliseconds
+     * @throws HttpException if a connection does not become available in
+     * 'timeout' milliseconds
      */
-    private HttpConnection getConnection(
-        HostConnectionPool connectionPool,
-        HostConfiguration hostConfiguration,
-        long timeout
-    ) throws HttpException {
+    private HttpConnection getConnection(HostConnectionPool connectionPool,
+        HostConfiguration hostConfiguration, long timeout) throws HttpException {
 
         HttpConnection connection = null;
 
-        synchronized( connectionPool ) {
+        synchronized (connectionPool) {
 
             // keep trying until a connection is available, should happen at
             // most twice
-            while ( connection == null ) {
+            while (connection == null) {
 
                 if (connectionPool.freeConnections.size() > 0) {
-                    connection = (HttpConnection)connectionPool.freeConnections.removeFirst();
+                    connection = (HttpConnection) connectionPool
+                        .freeConnections.removeFirst();
                 } else {
                     // get number of connections hostConfig
                     if (connectionPool.numConnections < maxConnections) {
                         // Create a new connection
-                        connection = new HttpConnection( hostConfiguration );
-                        connection.setHttpConnectionManager( this );
+                        connection = new HttpConnection(hostConfiguration);
+                        connection.setHttpConnectionManager(this);
                         connectionPool.numConnections++;
 
                         // add a weak reference to this connection
-                        referenceToHostConfig.put(
-                            new WeakReference( connection, referenceQueue ),
-                            hostConfiguration
-                        );
+                        referenceToHostConfig.put(new WeakReference(connection, referenceQueue),
+                            hostConfiguration);
 
                     } else {
 
@@ -230,7 +236,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                         threadTimeout.start();
 
                         try {
-                            log.debug(
+                            LOG.debug(
                                 "HttpConnectionManager.getConnection:  waiting for "
                                 + "connection from " + connectionPool
                             );
@@ -258,7 +264,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @return a pool (list) of connections available for the given config
      */
     private HostConnectionPool getConnectionPool(HostConfiguration hostConfiguration) {
-        log.trace("enter HttpConnectionManager.getConnections(String)");
+        LOG.trace("enter HttpConnectionManager.getConnections(String)");
 
         // Look for a list of connections for the given config
         HostConnectionPool listConnections = null;
@@ -280,10 +286,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @return the number of connections in use
      */
     public int getConnectionsInUse(HostConfiguration hostConfiguration) {
-        log.trace("enter HttpConnectionManager.getConnectionsInUse(String)");
+        LOG.trace("enter HttpConnectionManager.getConnectionsInUse(String)");
 
         HostConnectionPool connectionPool = getConnectionPool(hostConfiguration);
-        synchronized( connectionPool ) {
+        synchronized (connectionPool) {
             return connectionPool.numConnections;
         }
 
@@ -297,42 +303,32 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @param conn the HttpConnection to make available.
      */
     public void releaseConnection(HttpConnection conn) {
-        log.trace("enter HttpConnectionManager.releaseConnection(HttpConnection)");
+        LOG.trace("enter HttpConnectionManager.releaseConnection(HttpConnection)");
 
         // make sure that the response has been read.
         SimpleHttpConnectionManager.finishLastResponse(conn);
         
         HostConfiguration connectionConfiguration = new HostConfiguration();
-        connectionConfiguration.setHost(
-            conn.getHost(), 
-            conn.getPort(), 
-            conn.getProtocol()
-        );
-        if ( conn.getProxyHost() != null ) {
-            connectionConfiguration.setProxy(
-                conn.getProxyHost(), 
-                conn.getProxyPort()
-            );
+        connectionConfiguration.setHost(conn.getHost(), 
+            conn.getPort(), conn.getProtocol());
+        if (conn.getProxyHost() != null) {
+            connectionConfiguration.setProxy(conn.getProxyHost(), conn.getProxyPort());
         }
 
-        if(log.isDebugEnabled()){
-            log.debug(
-                "HttpConnectionManager.releaseConnection:  Release connection for " 
-                + connectionConfiguration
-            );
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("HttpConnectionManager.releaseConnection:  Release connection for " 
+                + connectionConfiguration);
         }
 
-        HostConnectionPool listConnections = getConnectionPool(
-            connectionConfiguration
-        );
-        synchronized(listConnections){
+        final HostConnectionPool listConnections 
+            = getConnectionPool(connectionConfiguration);
+        synchronized (listConnections) {
             // Put the connect back in the available list and notify a waiter
             listConnections.freeConnections.addFirst(conn);
-            if ( listConnections.numConnections == 0 ) {
+            if (listConnections.numConnections == 0) {
                 // for some reason this connection pool didn't already exist
-                log.error(
-                    "connection pool not found for: " + connectionConfiguration
-                );
+                LOG.error("connection pool not found for: " 
+                    + connectionConfiguration);
                 listConnections.numConnections = 1;
             }
             listConnections.notify();
@@ -344,10 +340,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * of created connections.
      */
     private class HostConnectionPool {
-
-        public LinkedList freeConnections = new LinkedList();
-        public int numConnections = 0;
-
+        /** The list of free connections */
+        private LinkedList freeConnections = new LinkedList();
+        
+        /** The number of created connections */
+        private int numConnections = 0;
     }
 
     /**
@@ -356,32 +353,35 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     private class ReferenceQueueThread extends Thread {
 
+        /**
+         * Create an instance and make this a daemon thread.
+         */
         public ReferenceQueueThread() {
             setDaemon(true);
         }
 
         /**
-         * @see java.lang.Runnable#run()
+         * Start execution.
          */
         public void run() {
 
-            while(true) {
+            while (true) {
 
                 try {
                     Reference ref = referenceQueue.remove();
 
-                    if ( ref != null ) {
+                    if (ref != null) {
                         HostConfiguration config = (HostConfiguration)
                             referenceToHostConfig.get(ref);
                         referenceToHostConfig.remove(ref);
                         HostConnectionPool connectionPool = getConnectionPool(config);
-                        synchronized( connectionPool ) {
+                        synchronized (connectionPool) {
                             connectionPool.numConnections--;
                             connectionPool.notify();
                         }
                     }
                 } catch (InterruptedException e) {
-                    log.debug("ReferenceQueueThread interrupted", e);
+                    LOG.debug("ReferenceQueueThread interrupted", e);
                 }
 
             }
@@ -391,52 +391,70 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * In getConnection, if the maximum number of connections has already
-     * been reached the call will block.  This class is used to help provide
-     * a timeout facility for this wait.  Because Java does not provide a way to
-     * determine if wait() returned due to a notify() or a timeout, we need
-     * an outside mechanism to interrupt the waiting thread after the specified
+     * In getConnection, if the maximum number of connections has already been
+     * reached the call will block.  This class is used to help provide a
+     * timeout facility for this wait.  Because Java does not provide a way to
+     * determine if wait() returned due to a notify() or a timeout, we need an
+     * outside mechanism to interrupt the waiting thread after the specified
      * timeout interval.
      */
     private static class TimeoutThread extends Thread {
 
+        /** The timeout in milliseconds. */
         private long timeout = 0;
-        private Thread thrdWakeup = null;
 
-        public void setTimeout(long timeout)
-        {
+        /** The thread that will be woken up after the specified timeout. */
+        private Thread wakeupThread = null;
+
+        /**
+         * Set the timeout
+         * @param timeout The timeout in milliseconds.
+         */
+        public void setTimeout(long timeout) {
             this.timeout = timeout;
         }
 
-        public long getTimeout()
-        {
+        /**
+         * Return the timeout value in milliseconds.
+         * @return long The timeout.
+         */
+        public long getTimeout() {
             return timeout;
         }
 
-        public void setWakeupThread(Thread thrdWakeup)
-        {
-            this.thrdWakeup = thrdWakeup;
+        /**
+         * Set the thread that will be woken up after the specified timeout.
+         * @param newWakeupThread The thread to be woken.
+         */
+        public void setWakeupThread(Thread newWakeupThread) {
+            this.wakeupThread = newWakeupThread;
         }
 
-        public Thread getWakeupThread()
-        {
-            return thrdWakeup;
+        /**
+         * Return the thread that will be woken up after the specified timeout.
+         * @return Thread The thread to be woken.
+         */
+        public Thread getWakeupThread() {
+            return wakeupThread;
         }
 
+        /**
+         * Start execution.
+         */
         public void run() {
-        log.trace("TimeoutThread.run()");
-            if(timeout == 0){
+            LOG.trace("TimeoutThread.run()");
+            if (timeout == 0) {
                 return;
             }
-            if(thrdWakeup == null){
+            if (wakeupThread == null) {
                 return;
             }
 
-            try{
+            try {
                 sleep(timeout);
-                thrdWakeup.interrupt();
-            }catch(InterruptedException e){
-            log.debug("InterruptedException caught as expected");
+                wakeupThread.interrupt();
+            } catch (InterruptedException e) {
+            LOG.debug("InterruptedException caught as expected");
                 // This is expected
             }
         }

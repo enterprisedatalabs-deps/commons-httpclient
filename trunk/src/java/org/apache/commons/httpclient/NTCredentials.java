@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.5 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.6 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -67,8 +67,9 @@ package org.apache.commons.httpclient;
  * <p>Username and password {@link Credentials}.</p>
  *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.5 $ $Date: 2003/01/28 04:40:21 $
+ * @version $Revision: 1.6 $ $Date: 2003/01/30 05:01:54 $
  * 
  * @since 2.0
  */
@@ -94,6 +95,10 @@ public class NTCredentials extends UsernamePasswordCredentials {
 
     /**
      * Constructor.
+     * @param userName The user name.
+     * @param password The password.
+     * @param host The host.
+     * @param domain The domain.
      */
     public NTCredentials(String userName, String password, String host,
             String domain) {
@@ -146,8 +151,12 @@ public class NTCredentials extends UsernamePasswordCredentials {
         return this.host;
     }
     
+    /**
+     * Return a string representation of this object.
+     * @return A string represenation of this object.
+     */
     public String toString() {
-        StringBuffer sbResult = new StringBuffer(super.toString());
+        final StringBuffer sbResult = new StringBuffer(super.toString());
         
         sbResult.append(":");
         sbResult.append(this.host == null ? "null" : this.host);

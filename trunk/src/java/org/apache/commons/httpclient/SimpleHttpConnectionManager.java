@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.8 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.9 2003/01/30 05:01:54 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/30 05:01:54 $
  *
  * ====================================================================
  *
@@ -76,11 +76,13 @@ import org.apache.commons.httpclient.protocol.Protocol;
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author Eric Johnson
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 2.0
  */
 public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
+    /** The http connection */
     private HttpConnection httpConnection;
 
     /**
@@ -100,15 +102,16 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     /**
      * @see org.apache.commons.httpclient.HttpConnectionManager#getConnection(HostConfiguration, long)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout) {
+    public HttpConnection getConnection(
+        HostConfiguration hostConfiguration, long timeout) {
 
         Protocol protocol = hostConfiguration.getProtocol();
         String host = hostConfiguration.getHost();
         int port = hostConfiguration.getPort();
 
-        if ( httpConnection == null ) {
+        if (httpConnection == null) {
 
-            if ( hostConfiguration.isProxySet() ) {
+            if (hostConfiguration.isProxySet()) {
                 httpConnection = new HttpConnection(
                     hostConfiguration.getProxyHost(),
                     hostConfiguration.getProxyPort(),
@@ -124,11 +127,10 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
             // make sure the host and proxy are correct for this connection
             // close it and set the values if they are not
-            if (
-                !hostConfiguration.hostEquals(httpConnection)
-                || !hostConfiguration.proxyEquals(httpConnection)
-            ) {
-                if ( httpConnection.isOpen() ) {
+            if (!hostConfiguration.hostEquals(httpConnection)
+                || !hostConfiguration.proxyEquals(httpConnection)) {
+                    
+                if (httpConnection.isOpen()) {
                     httpConnection.close();
                 }
 
@@ -138,9 +140,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
                 httpConnection.setProxyHost(hostConfiguration.getProxyHost());
                 httpConnection.setProxyPort(hostConfiguration.getProxyPort());
-
-            }
-            else {
+            } else {
                 finishLastResponse(httpConnection);
             }
         }
@@ -153,8 +153,9 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      * @see org.apache.commons.httpclient.HttpConnectionManager#releaseConnection(org.apache.commons.httpclient.HttpConnection)
      */
     public void releaseConnection(HttpConnection conn) {
-        if (conn != httpConnection)
+        if (conn != httpConnection) {
             throw new IllegalStateException("Unexpected close on a different connection.");
+        }
 
         finishLastResponse(httpConnection);
     }
@@ -163,15 +164,15 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      * Since the same connection is about to be reused, make sure the
      * previous request was completely processed, and if not
      * consume it now.
+     * @param conn The connection
      */
     static void finishLastResponse(HttpConnection conn) {
         InputStream lastResponse = conn.getLastResponseInputStream();
-        if ( lastResponse != null) {
+        if (lastResponse != null) {
             conn.setLastResponseInputStream(null);
             try {
                 lastResponse.close();
-            }
-            catch (IOException ioe) {
+            } catch (IOException ioe) {
                 //FIXME: badness - close to force reconnect.
                 conn.close();
             }

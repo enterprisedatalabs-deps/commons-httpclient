@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.10 2003/01/28 22:31:38 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 22:31:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.11 2003/01/30 05:01:55 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/30 05:01:55 $
  * 
  * ====================================================================
  *
@@ -63,7 +63,6 @@
 
 package org.apache.commons.httpclient.cookie;
 
-import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Cookie;
 
@@ -177,7 +176,8 @@ public class RFC2109Spec extends CookieSpecBase {
                         + "\". Domain of origin: \"" + host + "\"");
                 }
                 // host minus domain may not contain any dots
-                String hostWithoutDomain = host.substring(0, host.length() - cookie.getDomain().length());
+                String hostWithoutDomain = host.substring(0, host.length() 
+                	- cookie.getDomain().length());
                 if (hostWithoutDomain.indexOf('.') != -1) {
                     throw new MalformedCookieException("Domain attribute \"" 
                         + cookie.getDomain() 

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/SSLProtocolSocketFactory.java,v 1.3 2003/01/23 22:48:21 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/SSLProtocolSocketFactory.java,v 1.4 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/30 05:01:56 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,6 +74,7 @@ import javax.net.ssl.SSLSocketFactory;
  * A SecureProtocolSocketFactory that uses JSSE to create sockets.
  * 
  * @author Michael Becke
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 2.0
  */
@@ -122,7 +124,7 @@ public class SSLProtocolSocketFactory implements SecureProtocolSocketFactory {
         int port,
         boolean autoClose)
         throws IOException, UnknownHostException {
-        return ((SSLSocketFactory)SSLSocketFactory.getDefault()).createSocket(
+        return ((SSLSocketFactory) SSLSocketFactory.getDefault()).createSocket(
             socket,
             host,
             port,

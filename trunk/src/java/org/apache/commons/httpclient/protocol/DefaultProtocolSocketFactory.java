@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/DefaultProtocolSocketFactory.java,v 1.3 2003/01/23 22:48:21 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/DefaultProtocolSocketFactory.java,v 1.4 2003/01/30 05:01:56 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/30 05:01:56 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
