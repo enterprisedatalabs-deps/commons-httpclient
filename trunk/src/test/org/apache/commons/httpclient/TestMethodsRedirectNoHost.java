@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.5 2003/01/31 23:23:17 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 23:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.6 2003/04/20 23:26:23 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/04/20 23:26:23 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import org.apache.commons.httpclient.methods.*;
 
 /**
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class TestMethodsRedirectNoHost extends TestCase {
 
@@ -126,6 +126,8 @@ public class TestMethodsRedirectNoHost extends TestCase {
         assertEquals("/newfile", method.getPath());
         
     }
+
+
     public void testRedirectIgnoreCase() throws Exception {
         addRedirectResponse("HtTP://localhost/newfile");
         addOkResponse();
@@ -259,5 +261,29 @@ public class TestMethodsRedirectNoHost extends TestCase {
     }
 
 
+    public void testRedirectWithCookie() throws Exception {
+        addRedirectResponse("http://localhost/newfile");
+        addOkResponse();
+        conn.open();
+
+        HttpState state = new HttpState();
+        state.addCookie(
+            new Cookie("localhost", "name", "value", "/", -1, false)); 
+
+        HttpMethod method = new SimpleHttpMethod("/oldfile");
+        method.setFollowRedirects(true);
+        method.execute(state, conn);
+        Header locationHeader = method.getResponseHeader("Location");
+        assertEquals(200, method.getStatusCode());
+
+        Header[] headers = method.getRequestHeaders();
+        int cookiecount = 0;
+        for (int i = 0; i < headers.length; i++) {
+            if ("cookie".equalsIgnoreCase(headers[i].getName())) {
+                ++cookiecount;
+            }
+        }
+        assertTrue("There can only be one (cookie)", cookiecount == 1);            
+    }
 
 }

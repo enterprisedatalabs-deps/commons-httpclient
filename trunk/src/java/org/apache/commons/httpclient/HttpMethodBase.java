@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.133 2003/04/18 12:53:26 mbecke Exp $
- * $Revision: 1.133 $
- * $Date: 2003/04/18 12:53:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.134 2003/04/20 23:26:22 olegk Exp $
+ * $Revision: 1.134 $
+ * $Date: 2003/04/20 23:26:22 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.133 $ $Date: 2003/04/18 12:53:26 $
+ * @version $Revision: 1.134 $ $Date: 2003/04/20 23:26:22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1391,6 +1391,12 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         LOG.trace("enter HttpMethodBase.addCookieRequestHeader(HttpState, "
                   + "HttpConnection)");
+
+        // Clean up the cookie headers
+        Header[] headers = getRequestHeaderGroup().getHeaders("cookie");
+        for (int i = 0; i < headers.length; i++) {
+            getRequestHeaderGroup().removeHeader(headers[i]);
+        }
 
         CookieSpec matcher = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
         Cookie[] cookies = matcher.match(conn.getHost(), conn.getPort(),
