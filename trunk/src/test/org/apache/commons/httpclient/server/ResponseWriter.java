@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ResponseWriter.java,v 1.4 2004/11/04 19:40:51 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/11/04 19:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ResponseWriter.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -71,9 +71,9 @@ public class ResponseWriter extends FilterWriter {
     }
     
     public void close() throws IOException {
-        if(out != null) {
+        if(outStream != null) {
             super.close();
-            out = null;
+            outStream = null;
         }
     }
 
@@ -81,7 +81,7 @@ public class ResponseWriter extends FilterWriter {
      * @see java.io.Writer#flush()
      */
     public void flush() throws IOException {
-        if(out != null) {
+        if(outStream != null) {
             super.flush();
             outStream.flush();
         }

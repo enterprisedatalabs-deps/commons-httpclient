@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.17 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.18 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/11/07 12:31:42 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.17 2004/10/31 14:42:59 olegk Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.18 2004/11/07 12:31:42 olegk Exp $
  */
 public class TestResponseHeaders extends HttpClientTestBase {
 
@@ -122,43 +122,6 @@ public class TestResponseHeaders extends HttpClientTestBase {
         HttpMethod method = new GetMethod();
         client.executeMethod(method);
         assertNotNull( "Response body is null.", method.getResponseBodyAsStream() );
-    }
-
-    public void testDuplicateProxyConnection() throws Exception {
-        
-        client.getHostConfiguration().setProxy(server.getLocalAddress(), server.getLocalPort());
-        this.server.setHttpService(new HttpService() {
-            public boolean process(SimpleRequest request,
-                    SimpleResponse response) throws IOException {
-                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
-                response.addHeader(new Header("proxy-connection", "close"));
-                response.addHeader(new Header("proxy-connection", "close"));
-                return true;
-            }
-        });
-
-        GetMethod method = new GetMethod("/");
-        client.executeMethod(method);
-        method.getResponseBodyAsString();
-        
-        assertFalse(connectionManager.getConection().isOpen());
-        
-        this.server.setHttpService(new HttpService() {
-            public boolean process(SimpleRequest request,
-                    SimpleResponse response) throws IOException {
-                response.setStatusLine(HttpVersion.HTTP_1_0, 200);
-                response.addHeader(new Header("proxy-connection", "keep-alive"));
-                response.addHeader(new Header("proxy-connection", "keep-alive"));
-                response.setBodyString("aa");
-                return true;
-            }
-        });
-
-        method = new GetMethod("/");
-        client.executeMethod(method);
-        method.getResponseBodyAsString();
-        
-        assertTrue(connectionManager.getConection().isOpen());
     }
 
     public void testDuplicateConnection() throws Exception {

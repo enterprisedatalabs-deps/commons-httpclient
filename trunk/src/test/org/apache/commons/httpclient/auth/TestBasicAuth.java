@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/01 02:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/07 12:31:42 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -55,7 +55,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
+ * @version $Id: TestBasicAuth.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -330,7 +330,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertEquals("test", authstate.getRealm());
     }
 
-    public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
+    public void testBasicAuthenticationWithMutlipleRealms1() throws Exception {
         HttpState state = new HttpState();
         AuthScope realm1 = new AuthScope(
             this.server.getLocalAddress(), 
@@ -343,46 +343,59 @@ public class TestBasicAuth extends HttpClientTestBase {
         state.setCredentials(realm1, new UsernamePasswordCredentials("test","test"));
         state.setCredentials(realm2, new UsernamePasswordCredentials("test2","test2"));
         this.client.setState(state);
-        {
-            this.server.setHttpService(new BasicAuthService());
-            GetMethod httpget = new GetMethod("/test/");
-            try {
-                this.client.executeMethod(httpget);
-            } finally {
-                httpget.releaseConnection();
-            }
-            assertNotNull(httpget.getStatusLine());
-            assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
-            Header auth = httpget.getRequestHeader("Authorization");
-            assertNotNull(auth);
-            String expected = "Basic " + EncodingUtil.getAsciiString(
-                Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
-            assertEquals(expected, auth.getValue());
-            AuthState authstate = httpget.getHostAuthState();
-            assertNotNull(authstate.getAuthScheme());
-            assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
-            assertEquals("test", authstate.getRealm());
+
+        this.server.setHttpService(new BasicAuthService());
+        GetMethod httpget = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+            httpget.releaseConnection();
         }
-        {
-            this.server.setHttpService(new BasicAuthService2());
-            GetMethod httpget = new GetMethod("/test2/");
-            try {
-                this.client.executeMethod(httpget);
-            } finally {
-                httpget.releaseConnection();
-            }
-            assertNotNull(httpget.getStatusLine());
-            assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
-            Header auth = httpget.getRequestHeader("Authorization");
-            assertNotNull(auth);
-            String expected = "Basic " + EncodingUtil.getAsciiString(
-                Base64.encodeBase64(EncodingUtil.getAsciiBytes("test2:test2")));
-            assertEquals(expected, auth.getValue());
-            AuthState authstate = httpget.getHostAuthState();
-            assertNotNull(authstate.getAuthScheme());
-            assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
-            assertEquals("test2", authstate.getRealm());
+        assertNotNull(httpget.getStatusLine());
+        assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
+        Header auth = httpget.getRequestHeader("Authorization");
+        assertNotNull(auth);
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+        assertEquals(expected, auth.getValue());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
+    }
+
+    public void testBasicAuthenticationWithMutlipleRealms2() throws Exception {
+        HttpState state = new HttpState();
+        AuthScope realm1 = new AuthScope(
+            this.server.getLocalAddress(), 
+            this.server.getLocalPort(),
+            "test");
+        AuthScope realm2 = new AuthScope(
+            this.server.getLocalAddress(), 
+            this.server.getLocalPort(),
+            "test2");
+        state.setCredentials(realm1, new UsernamePasswordCredentials("test","test"));
+        state.setCredentials(realm2, new UsernamePasswordCredentials("test2","test2"));
+        this.client.setState(state);
+
+        this.server.setHttpService(new BasicAuthService2());
+        GetMethod httpget = new GetMethod("/test2/");
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+            httpget.releaseConnection();
         }
+        assertNotNull(httpget.getStatusLine());
+        assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
+        Header auth = httpget.getRequestHeader("Authorization");
+        assertNotNull(auth);
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test2:test2")));
+        assertEquals(expected, auth.getValue());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test2", authstate.getRealm());
     }
 
     public void testPreemptiveAuthorizationTrueWithCreds() throws Exception {

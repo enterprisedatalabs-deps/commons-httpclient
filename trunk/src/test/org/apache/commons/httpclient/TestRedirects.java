@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/01 02:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/07 12:31:42 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -23,8 +23,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
  *
  */
 
@@ -52,7 +50,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
+ * @version $Id: TestRedirects.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
@@ -103,6 +101,7 @@ public class TestRedirects extends HttpClientTestBase {
                     response.setStatusLine(ver, this.statuscode);
                     response.addHeader(new Header("Location", 
                     		"http://" + this.host + ":" + this.port + "/newlocation/"));
+                    response.addHeader(new Header("Connection", "close"));
                 } else if (reqline.getUri().equals("/newlocation/")) {
                     response.setStatusLine(ver, HttpStatus.SC_OK);
                     response.setBodyString("Successful redirect");
@@ -436,6 +435,7 @@ public class TestRedirects extends HttpClientTestBase {
         SimpleHttpServer thatserver = new SimpleHttpServer();
         this.server.setHttpService(new BasicRedirectService(host, port));
         thatserver.setHttpService(new BasicRedirectService(host, port));
+        thatserver.setTestname(getName());
         
         HostConfiguration hostconfig = new HostConfiguration();
         hostconfig.setHost(

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.7 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.8 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/07 12:31:42 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.7 2004/06/13 20:22:19 olegk Exp $
+ * @version $Id: TestBadContentLength.java,v 1.8 2004/11/07 12:31:42 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;
@@ -80,6 +80,7 @@ public class TestBadContentLength extends TestNoHost {
     public void setUp() throws IOException {
         client = new HttpClient();
         server = new SimpleHttpServer(); // use arbitrary port
+        server.setTestname(getName());
         server.setRequestHandler(new MyHttpRequestHandler());
     }
 

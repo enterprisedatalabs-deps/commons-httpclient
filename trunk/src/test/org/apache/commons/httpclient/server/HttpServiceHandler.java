@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.4 2004/11/06 23:47:58 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/11/06 23:47:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -89,20 +89,35 @@ public class HttpServiceHandler implements HttpRequestHandler {
                     Header header = new Header("Content-Length", Long.toString(len)); 
                     response.setHeader(header);
                 }
-                
             } else {
                 Header header = new Header("Content-Length", "0"); 
-                response.setHeader(header);                
+                response.setHeader(header);
             }
         }
 
-        Header connheader = response.getFirstHeader("Connection");
-        if (connheader == null) {
-            Header header = new Header("Connection", "close"); 
-            response.setHeader(header);
-            conn.connectionClose();
+        if (!response.containsHeader("Connection")) {
+            // See if the the client explicitly handles connection persistence
+            Header connheader = request.getFirstHeader("Connection");
+            if (connheader != null) {
+                if (connheader.getValue().equalsIgnoreCase("keep-alive")) {
+                    Header header = new Header("Connection", "keep-alive"); 
+                    response.addHeader(header);
+                    conn.connectionKeepAlive();
+                }
+                if (connheader.getValue().equalsIgnoreCase("close")) {
+                    Header header = new Header("Connection", "close"); 
+                    response.addHeader(header);
+                    conn.connectionClose();
+                }
+            } else {
+                // Use protocol default connection policy
+                if (response.getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1)) {
+                    conn.connectionKeepAlive();
+                } else {
+                    conn.connectionClose();
+                }
+            }
         }
-        
         conn.writeResponse(response);
         return true;
     }

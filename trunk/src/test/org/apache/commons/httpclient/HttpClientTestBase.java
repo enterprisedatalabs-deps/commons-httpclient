@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.6 2004/11/04 12:08:53 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/04 12:08:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/07 12:31:42 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,6 +37,8 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.SimpleHttpServer;
 import org.apache.commons.httpclient.server.SimpleProxy;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * Base class for test cases using 
@@ -45,10 +47,12 @@ import org.apache.commons.httpclient.server.SimpleProxy;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: HttpClientTestBase.java,v 1.6 2004/11/04 12:08:53 olegk Exp $
+ * @version $Id: HttpClientTestBase.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
  */
 public class HttpClientTestBase extends TestCase {
 
+    private static final Log LOG = LogFactory.getLog(HttpClientTestBase.class);
+    
     protected HttpClient client = null;
     protected SimpleHttpServer server = null;
 
@@ -80,6 +84,7 @@ public class HttpClientTestBase extends TestCase {
 
     public void setUp() throws IOException {
         this.server = new SimpleHttpServer(); // use arbitrary port
+        this.server.setTestname(getName());
 
         this.client = new HttpClient();
         this.client.getHostConfiguration().setHost(

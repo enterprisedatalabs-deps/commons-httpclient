@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestDigestAuth.java,v 1.1 2004/10/31 13:46:54 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/31 13:46:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestDigestAuth.java,v 1.2 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/11/07 12:31:42 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -300,6 +300,7 @@ public class TestDigestAuth extends TestCase {
     public void testDigestAuthenticationWithStaleNonce() throws Exception {
         // configure the server
         SimpleHttpServer server = new SimpleHttpServer(); // use arbitrary port
+        server.setTestname(getName());
         server.setHttpService(new StaleNonceService());
 
         // configure the client
@@ -326,6 +327,7 @@ public class TestDigestAuth extends TestCase {
         assertEquals("/", table.get("uri"));
         assertEquals("321CBA", table.get("nonce"));
         assertEquals("7f5948eefa115296e9279225041527b3", table.get("response"));
+        server.destroy();
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.4 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -39,15 +39,21 @@ import org.apache.commons.httpclient.Credentials;
  * Simple server that registers default request handlers to act as a proxy.
  * 
  * @author Ortwin Glueck
+ * @author Oleg Kalnichevski
  */
 public class SimpleProxy extends SimpleHttpServer {
-    private HttpRequestHandlerChain chain = new SimpleChain();
+    
+    private HttpRequestHandlerChain chain = null;
 
     /**
      * @throws IOException
      */
     public SimpleProxy() throws IOException {
-        setRequestHandler(chain);
+        super();
+        this.chain = new HttpRequestHandlerChain();
+        this.chain.appendHandler(new TransparentProxyRequestHandler());
+        this.chain.appendHandler(new ProxyRequestHandler());
+        setRequestHandler(this.chain);
     }
 
     /**
@@ -60,14 +66,11 @@ public class SimpleProxy extends SimpleHttpServer {
     }
 
     public void requireCredentials(Credentials creds) {
-        chain.prependHandler(new ProxyAuthRequestHandler(creds));
+        this.chain.prependHandler(new ProxyAuthRequestHandler(creds));
     }
 
-    private class SimpleChain extends HttpRequestHandlerChain {
-        public SimpleChain() {
-            appendHandler(new TransparentProxyRequestHandler());
-            appendHandler(new ProxyRequestHandler());
-        }
+    public void destroy() {
+        super.destroy();
     }
-
+    
 }

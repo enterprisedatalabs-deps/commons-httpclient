@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.6 2004/11/06 23:47:58 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/06 23:47:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -91,14 +91,6 @@ public class SimpleResponse {
         return this.ver;
     }
 
-    public void setBodyString(final String string) {
-        try {
-            this.entity = new StringRequestEntity(string, "text/plain", "ISO-8859-1");
-        } catch (UnsupportedEncodingException e) {
-            this.entity = new StringRequestEntity(string);
-        }
-    }
-    
     public String getStatusLine() {
         StringBuffer buffer = new StringBuffer();
         buffer.append(this.ver);
@@ -172,6 +164,18 @@ public class SimpleResponse {
 
     public RequestEntity getEntity() {
         return this.entity;
+    }
+
+    public void setBodyString(final String string) {
+        try {
+            this.entity = new StringRequestEntity(string, "text/plain", "ISO-8859-1");
+        } catch (UnsupportedEncodingException e) {
+            this.entity = new StringRequestEntity(string);
+        }
+    }
+    
+    public void setBodyEntity(final RequestEntity entity) {
+        this.entity = entity;
     }
     
 }

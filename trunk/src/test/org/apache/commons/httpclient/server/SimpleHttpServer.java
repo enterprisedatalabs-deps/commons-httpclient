@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.11 2004/11/06 15:50:33 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/11/06 15:50:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.12 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -33,9 +33,6 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -49,12 +46,14 @@ import org.apache.commons.logging.LogFactory;
 public class SimpleHttpServer implements Runnable {
     private static final Log LOG = LogFactory.getLog(SimpleHttpServer.class);
     
+    private String testname = "Simple test";
+    private long count = 0;
     private ServerSocket listener = null;
     private Thread t;
     private ThreadGroup tg;
     private boolean stopped = false;
 
-    private Set connections = new HashSet();
+    private SimpleConnPool connections = new SimpleConnPool();
 
     private HttpRequestHandler requestHandler = null;
 
@@ -78,12 +77,20 @@ public class SimpleHttpServer implements Runnable {
         if(LOG.isDebugEnabled()) {
             LOG.debug("Starting test HTTP server on port " + getLocalPort());
         }
-        tg = new ThreadGroup("SimpleHttpServer group");
-        t = new Thread(tg, this, "SimpleHttpServer connection handler");
+        tg = new ThreadGroup("SimpleHttpServer thread group");
+        t = new Thread(tg, this, "SimpleHttpServer listener");
         t.setDaemon(true);
         t.start();
     }
 
+    public String getTestname() {
+        return this.testname;
+    }
+
+    public void setTestname(final String testname) {
+        this.testname = testname;
+    }
+    
     /**
      * Returns the TCP port that this HTTP server instance is bound to.
      *
@@ -137,7 +144,7 @@ public class SimpleHttpServer implements Runnable {
         }
 
         tg.interrupt();
-
+        
         if (listener != null) {
             try {
                 listener.close();
@@ -145,12 +152,7 @@ public class SimpleHttpServer implements Runnable {
                 
             }
         }
-
-        for (Iterator it = connections.iterator(); it.hasNext();) {
-            SimpleHttpServerConnection conn =
-                (SimpleHttpServerConnection) it.next();
-            conn.destroy();
-        }
+        this.connections.shutdown();
     }
 
     /**
@@ -175,10 +177,6 @@ public class SimpleHttpServer implements Runnable {
         setRequestHandler(new HttpServiceHandler(service));
     }
 
-    public void removeConnection(SimpleHttpServerConnection conn) {
-        connections.remove(conn);
-    }
-
     public void run() {
         try {
             while (!Thread.interrupted()) {
@@ -188,16 +186,20 @@ public class SimpleHttpServer implements Runnable {
                         socket.close();
                         break;
                     }
-                    SimpleHttpServerConnection conn = 
-                        new SimpleHttpServerConnection(socket, this.requestHandler);
-                    connections.add(conn);
+                    SimpleHttpServerConnection conn = new SimpleHttpServerConnection(
+                                this.testname + " connection " + this.count,
+                                socket, 
+                                this.connections, 
+                                this.requestHandler);
+                    connections.addConnection(conn);
 
-                    Thread t = new Thread(tg, conn, "SimpleHttpServer connection");
+                    Thread t = new Thread(tg, conn, this.testname + " thread " + this.count);
                     t.setDaemon(true);
                     t.start();
                 } catch (IOException e) {
                     LOG.error("I/O error: " + e.getMessage());
                 }
+                this.count++;
                 Thread.sleep(100);
             }
         } catch (InterruptedException accept) {

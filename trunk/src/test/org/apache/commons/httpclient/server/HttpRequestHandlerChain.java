@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.4 2004/02/27 19:01:34 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/02/27 19:01:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -50,6 +50,7 @@ public class HttpRequestHandlerChain implements HttpRequestHandler {
     private List subhandlers = new ArrayList();
     
     public HttpRequestHandlerChain() {
+        super();
     }
     
     public synchronized void clear() {

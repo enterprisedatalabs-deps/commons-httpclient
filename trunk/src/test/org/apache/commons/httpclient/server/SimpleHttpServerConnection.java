@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.16 2004/11/06 23:47:58 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/11/06 23:47:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.17 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -59,29 +59,50 @@ import org.apache.commons.logging.LogFactory;
 public class SimpleHttpServerConnection implements Runnable {
 
     private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
+    
     private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
     public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
-    private Socket socket;
-    private InputStream in;
-    private OutputStream out;
+    private String name = null;
+    private Socket socket = null;
+    private SimpleConnPool connpool = null;    
+    private InputStream in = null;
+    private OutputStream out = null;
     private boolean keepAlive = false;
     private SimpleRequest request = null;
     private HttpRequestHandler handler = null;
     transient boolean destroyed; 
 
-    public SimpleHttpServerConnection(final Socket socket, final HttpRequestHandler handler) 
+    public SimpleHttpServerConnection(
+            final String name,
+            final Socket socket,
+            final SimpleConnPool connpool,
+            final HttpRequestHandler handler) 
     throws IOException {
         super();
+        if (socket == null) {
+            throw new IllegalArgumentException("Socket may not be null");
+        }
+        if (connpool == null) {
+            throw new IllegalArgumentException("Connection pool not be null");
+        }
+        if (handler == null) {
+            throw new IllegalArgumentException("Request handler may not be null");
+        }
+        this.name = name;
         this.socket = socket;
-        this.socket.setSoTimeout(2000);
+        this.socket.setSoTimeout(500);
         this.in = socket.getInputStream();
         this.out = socket.getOutputStream();
+        this.connpool = connpool;
         this.handler = handler;
         this.destroyed = false; 
     }
 
     public synchronized void destroy() {
+        if (this.destroyed) {
+            return;
+        }
         this.destroyed = true; 
         try {
             if (socket != null) {
@@ -102,15 +123,16 @@ public class SimpleHttpServerConnection implements Runnable {
                 readRequest();
                 if (this.request != null) {
                     this.handler.processRequest(this, this.request);
+                    this.out.flush();
                 }
-                this.out.flush();
             } while (this.keepAlive);
         } catch (IOException e) {
-            if (!this.destroyed) {
-                LOG.error("I/O error: " + e.getMessage());
+            if (!this.destroyed && LOG.isWarnEnabled()) {
+                LOG.warn("[" + this.name + "] I/O error: " + e.getMessage());
             }
         } finally {
             destroy();
+            this.connpool.removeConnection(this);
         }
     }
 

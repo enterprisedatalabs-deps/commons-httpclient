@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestIdleConnectionTimeout.java,v 1.4 2004/10/31 13:46:54 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/10/31 13:46:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestIdleConnectionTimeout.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -28,7 +28,9 @@
  */
 package org.apache.commons.httpclient;
 
+import junit.framework.Test;
 import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.util.IdleConnectionHandler;
@@ -50,6 +52,12 @@ public class TestIdleConnectionTimeout extends TestCase {
         super(arg0);
     }
     
+    // ------------------------------------------------------- TestCase Methods
+
+    public static Test suite() {
+        return new TestSuite(TestIdleConnectionTimeout.class);
+    }
+
     /**
      * Tests that the IdleConnectionHandler correctly closes connections.
      */

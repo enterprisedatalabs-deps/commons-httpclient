@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.6 2004/11/01 02:21:15 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/01 02:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/07 12:31:42 $
  *
  * ====================================================================
  *
@@ -25,27 +25,27 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 
-import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpMethod;
+import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.StatusLine;
 import org.apache.commons.httpclient.URI;
 import org.apache.commons.httpclient.methods.ByteArrayRequestEntity;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
+import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
+import org.apache.commons.httpclient.methods.RequestEntity;
 
 /**
  * This request handler can handle GET, POST, PUT, and HEAD requests. It does
@@ -54,6 +54,13 @@ import org.apache.commons.httpclient.methods.PutMethod;
  */
 public class ProxyRequestHandler implements HttpRequestHandler {
 
+    private HttpClient client = null;
+
+    public ProxyRequestHandler() {
+        super();
+        this.client = new HttpClient();
+    }
+    
 	/**
 	 * @see org.apache.commons.httpclient.server.HttpRequestHandler#processRequest(org.apache.commons.httpclient.server.SimpleHttpServerConnection)
 	 */
@@ -88,50 +95,58 @@ public class ProxyRequestHandler implements HttpRequestHandler {
         final SimpleRequest request,
         final HttpMethod method) throws IOException
     {
-        // TODO add support for Proxy-Connection headers
-        
-		HttpClient client = new HttpClient();
         method.setFollowRedirects(false);
 		Header[] headers = request.getHeaders();
-		for (int i=0; i<headers.length; i++) {
+		for (int i = 0; i < headers.length; i++) {
 			method.addRequestHeader(headers[i]);
 		}
 		if (method instanceof EntityEnclosingMethod) {
 			EntityEnclosingMethod emethod = (EntityEnclosingMethod) method;
 			emethod.setRequestEntity(new ByteArrayRequestEntity(request.getBody()));
 		}
-		client.executeMethod(method);
-		
-		Header[] rheaders = method.getResponseHeaders();
-		InputStream targetIn = method.getResponseBodyAsStream();
-		ResponseWriter out = conn.getWriter();
-		out.println(method.getStatusLine().toString());
-		for (int i=0; i<rheaders.length; i++) {
-			out.print(rheaders[i].toExternalForm());
-		}
-		if (rheaders.length > 0) out.println();
-		out.flush();
-		out = null;
-
-        // handle content, if present
-        if (targetIn != null) {
-            // if the server used chunking, so will we
-            Header teHeader = method.getResponseHeader("Transfer-Encoding");
-            ChunkedOutputStream cos = null;
-            OutputStream os = conn.getOutputStream();
-            if (teHeader != null && teHeader.getValue().toLowerCase().indexOf("chunked") >= 0) {
-                cos = new ChunkedOutputStream(os);
-                os = cos;
+        try {
+            client.executeMethod(method);
+            
+            StatusLine statusline = method.getStatusLine(); 
+            SimpleResponse response = new SimpleResponse();
+            response.setStatusLine(
+                    HttpVersion.parse(statusline.getHttpVersion()),
+                    statusline.getStatusCode(),
+                    statusline.getReasonPhrase());
+            response.setHeaders(method.getResponseHeaders());
+            
+            long len = InputStreamRequestEntity.CONTENT_LENGTH_AUTO;
+            Header header = response.getFirstHeader("Transfer-Encoding");
+            if (header != null) {
+                len = -1; // Use chunked encoding
+            } else {
+                header = response.getFirstHeader("Content-Length");
+                try {
+                    len = Long.parseLong(header.getValue());
+                } catch (NumberFormatException e) {
+                }
             }
-            byte[] buffer = new byte[4096];
-            int length = 0;
-            while ((length = targetIn.read(buffer)) > 0) {
-                os.write(buffer, 0, length);
+            String contentype = null;
+            header = method.getResponseHeader("Content-Type");
+            if (header != null) {
+                contentype = header.getValue();
             }
-            if (cos != null) {
-                cos.finish();
-                cos.flush();
+            
+            InputStream instream = method.getResponseBodyAsStream();
+            if (instream != null) {
+                RequestEntity content = new InputStreamRequestEntity(
+                        instream, len, contentype);
+                response.setBodyEntity(content);
             }
+            
+            Header connheader = new Header("Proxy-Connection", "close"); 
+            response.setHeader(connheader);
+            conn.connectionClose();
+            
+            conn.writeResponse(response);
+            
+        } finally {
+            method.releaseConnection();
         }
 	}
 
