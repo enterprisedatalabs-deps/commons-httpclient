@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.8 2003/07/13 13:54:51 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/07/13 13:54:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.9 2003/07/15 23:35:06 adrian Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/07/15 23:35:06 $
  *
  * ====================================================================
  *
@@ -314,7 +314,7 @@ public final class HttpAuthenticator {
         if (credentials == null) {
             throw new AuthenticationException(
                 "No credentials available for the " + authscheme.getSchemeName() 
-                + "authentication realm '" + realm + "'");
+                + " authentication realm '" + realm + "'");
         }
         String auth = authscheme.authenticate(credentials, method.getName(), method.getPath());
         if (auth != null) {
