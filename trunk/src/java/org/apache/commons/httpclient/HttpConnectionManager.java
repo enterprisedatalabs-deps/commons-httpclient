@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.2 2002/03/28 03:45:48 marcsaeg Exp $
- * $Revision: 1.2 $
- * $Date: 2002/03/28 03:45:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.3 2002/04/01 02:27:17 marcsaeg Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/04/01 02:27:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -196,6 +196,10 @@ public class HttpConnectionManager
         }
         String key = host + ":" + port;
 
+        if(log.isDebugEnabled()){
+            log.debug("HttpConnectionManager.getConnection:  key = " + key);
+        }
+
         // Look for a list of connections for the given host:port
         LinkedList listConnections = null;
         synchronized(mapHosts){
@@ -204,7 +208,7 @@ public class HttpConnectionManager
                 // First time for this host:port
                 listConnections = new LinkedList();
                 mapHosts.put(key, listConnections);
-                mapNumConnections.put(key, new Integer(1));
+                mapNumConnections.put(key, new Integer(0));
             }
         }
 
