@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.4 2003/01/23 22:48:06 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.5 2003/01/26 06:59:20 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/26 06:59:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,7 +67,8 @@ import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Cookie;
 
 /**
- * <P>Cookie management specification must define
+ * Defines the cookie management specification.
+ * <p>Cookie management specification must define
  * <ul>
  *   <li> rules of parsing "Set-Cookie" header
  *   <li> rules of validation of parsed cookies
@@ -76,135 +77,145 @@ import org.apache.commons.httpclient.Cookie;
  * for a given host, port and path of origin
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0
  */
+public interface CookieSpec {    
 
-public interface CookieSpec
-{    
     /** Path delimiter */
-    public static final String PATH_DELIM = "/";
+    static final String PATH_DELIM = "/";
+
     /** Path delimiting charachter */
-    public static final char   PATH_DELIM_CHAR = PATH_DELIM.charAt(0);
+    static final char PATH_DELIM_CHAR = PATH_DELIM.charAt(0);
 
     /**
-      * Parse the <tt>"Set-Cookie"</tt> header value into an array of {@link Cookie}s.
+      * Parse the <tt>"Set-Cookie"</tt> header value into Cookie array.
       *
-      * @param host the host from which the <tt>Set-Cookie</tt> value was received
-      * @param port the port from which the <tt>Set-Cookie</tt> value was received
-      * @param path the path from which the <tt>Set-Cookie</tt> value was received
-      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> value was received over secure conection
+      * @param host the host which sent the <tt>Set-Cookie</tt> header
+      * @param port the port which sent the <tt>Set-Cookie</tt> header
+      * @param path the path which sent the <tt>Set-Cookie</tt> header
+      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> header 
+      *  was received over secure conection
       * @param header the <tt>Set-Cookie</tt> received from the server
       * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie value
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      * @throws IllegalArgumentException if an input parameter is illegal
       */
-
-    public Cookie[] parse(String host, int port, String path, boolean secure, final String header)
-      throws MalformedCookieException;
+    Cookie[] parse(String host, int port, String path, boolean secure,
+      final String header)
+      throws MalformedCookieException, IllegalArgumentException;
 
     /**
-      * Parse the <tt>"Set-Cookie"</tt> {@link Header} into an array of {@link Cookie}s.
+      * Parse the <tt>"Set-Cookie"</tt> Header into an array of Cookies.
       *
-      * @param host the host from which the <tt>Set-Cookie</tt> header was received
-      * @param port the port from which the <tt>Set-Cookie</tt> header was received
-      * @param path the path from which the <tt>Set-Cookie</tt> header was received
-      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> header was received over secure conection
+      * @param host the host which sent the <tt>Set-Cookie</tt> header
+      * @param port the port which sent the <tt>Set-Cookie</tt> header
+      * @param path the path which sent the <tt>Set-Cookie</tt> header
+      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> header 
+      *  was received over secure conection
       * @param header the <tt>Set-Cookie</tt> received from the server
-      * @return an array of <tt>Cookie</tt>s parsed from the <tt>"Set-Cookie"</tt> header
+      * @return an array of <tt>Cookie</tt>s parsed from the header
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      * @throws IllegalArgumentException if an input parameter is illegal
       */
-
-    public Cookie[] parse(String host, int port, String path, boolean secure, final Header header)
-      throws MalformedCookieException;
+    Cookie[] parse(String host, int port, String path, boolean secure, 
+      final Header header)
+      throws MalformedCookieException, IllegalArgumentException;
 
     /**
-      * Parse the cookie attribute and update the corresponsing {@link Cookie} properties.
+      * Parse the cookie attribute and update the corresponsing Cookie 
+      *  properties.
       *
-      * @param attribute {@link NameValuePair} cookie attribute from the <tt>Set-Cookie</tt>
-      * @param cookie {@link Cookie} to be updated
+      * @param attribute cookie attribute from the <tt>Set-Cookie</tt>
+      * @param cookie the to be updated
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      * @throws IllegalArgumentException if an input parameter is illegal
       */
-
-    public void parseAttribute(final NameValuePair attribute, final Cookie cookie)
-      throws MalformedCookieException;
+    void parseAttribute(final NameValuePair attribute, final Cookie cookie)
+      throws MalformedCookieException, IllegalArgumentException;
 
     /**
-      * Perform {@link Cookie} validation accoding to validation rules defined by the cookie specification
+      * Validate the cookie according to validation rules defined by the 
+      *  cookie specification.
       *
       * @param host the host from which the {@link Cookie} was received
       * @param port the port from which the {@link Cookie} was received
       * @param path the path from which the {@link Cookie} was received
-      * @param secure <tt>true</tt> when the {@link Cookie} was received using a secure connection
-      * @throws MalformedCookieException if an exception occurs during validation
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      * @param secure <tt>true</tt> when the {@link Cookie} was received 
+      *  using a secure connection
+      * @param cookie the Cookie to validate
+      * @throws MalformedCookieException if the cookie is invalid
+      * @throws IllegalArgumentException if an input parameter is illegal
       */
-
-    public void validate(String host, int port, String path, boolean secure, final Cookie cookie) 
-      throws MalformedCookieException;
+    void validate(String host, int port, String path, boolean secure, 
+      final Cookie cookie) 
+      throws MalformedCookieException, IllegalArgumentException;
     
     /**
-     * Return <tt>true</tt> if the cookie should be submitted with a request with
-     * given attributes, <tt>false</tt> otherwise.
+     * Determines if a Cookie matches a location.
+     *
      * @param host the host to which the request is being submitted
      * @param port the port to which the request is being submitted
      * @param path the path to which the request is being submitted
      * @param secure <tt>true</tt> if the request is using a secure connection
-     * @param {@link Cookie} to be matched
-     * @return true if the cookie matches the criterium
+     * @param cookie the Cookie to be matched
+     *
+     * @return <tt>true</tt> if the cookie should be submitted with a request 
+     *  with given attributes, <tt>false</tt> otherwise.
      */
-
-    public boolean match(String host, int port, String path, boolean secure, final Cookie cookie);
+    boolean match(String host, int port, String path, boolean secure,
+        final Cookie cookie);
 
     /**
-     * Return an array of {@link Cookie}s that should be submitted with a request with
-     * given attributes, <tt>false</tt> otherwise.
+     * Determines which of an array of Cookies matches a location.
+     *
      * @param host the host to which the request is being submitted
-     * @param port the port to which the request is being submitted (currenlty ignored)
+     * @param port the port to which the request is being submitted 
+     *  (currenlty ignored)
      * @param path the path to which the request is being submitted
      * @param secure <tt>true</tt> if the request is using a secure protocol
-     * @param an array of <tt>Cookie</tt>s to be matched
-     * @return an array of <tt>Cookie</tt>s matching the criterium
+     * @param cookies an array of <tt>Cookie</tt>s to be matched
+     *
+     * @return <tt>true</tt> if the cookie should be submitted with a request 
+     *  with given attributes, <tt>false</tt> otherwise.
      */
-
-    public Cookie[] match(String host, int port, String path, boolean secure, final Cookie cookies[]);
+    Cookie[] match(String host, int port, String path, boolean secure, 
+        final Cookie cookies[]);
 
     /**
-     * Return a string suitable for sending in a <tt>"Cookie"</tt> header
-     * @param a {@link Cookie} to be formatted as string
+     * Create a <tt>"Cookie"</tt> header value for an array of cookies.
+     *
+     * @param cookie the cookie to be formatted as string
      * @return a string suitable for sending in a <tt>"Cookie"</tt> header.
      */
-
-    public String formatCookie(Cookie cookie);
+    String formatCookie(Cookie cookie);
 
     /**
-     * Create a <tt>"Cookie"</tt> header value containing all {@link Cookie}s in <i>cookies</i>
-     * suitable for sending in a <tt>"Cookie"</tt> header
-     * @param an array of {@link Cookie}s to be formatted
+     * Create a <tt>"Cookie"</tt> header value for an array of cookies.
+     *
+     * @param cookies the Cookies to be formatted
      * @return a string suitable for sending in a Cookie header.
-     * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+     * @throws IllegalArgumentException if an input parameter is illegal
      */
-
-    public String formatCookies(Cookie[] cookies);
+    String formatCookies(Cookie[] cookies) throws IllegalArgumentException;
     
     /**
-     * Create a <tt>"Cookie"</tt> {@link Header} containing all {@link Cookie}s in <i>cookies</i>.
-     * @param an array of {@link Cookie}s to be formatted as a <tt>"Cookie"</tt> header
-     * @return a <tt>"Cookie"</tt> {@link Header}.
-     * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+     * Create a <tt>"Cookie"</tt> Header for an array of Cookies.
+     *
+     * @param cookies the Cookies format into a Cookie header
+     * @return a Header for the given Cookies.
+     * @throws IllegalArgumentException if an input parameter is illegal
      */
-
-    public Header formatCookieHeader(Cookie[] cookies);
+    Header formatCookieHeader(Cookie[] cookies) throws IllegalArgumentException;
 
     /**
-     * Create a <tt>"Cookie"</tt> {@link Header} containing the {@link Cookie}.
-     * @param <tt>Cookie</tt>s to be formatted as a <tt>Cookie</tt> header
+     * Create a <tt>"Cookie"</tt> Header for single Cookie.
+     *
+     * @param cookie the Cookie format as a <tt>Cookie</tt> header
      * @return a Cookie header.
-     * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+     * @throws IllegalArgumentException if an input parameter is illegal
      */
-
-    public Header formatCookieHeader(Cookie cookie);
+    Header formatCookieHeader(Cookie cookie) throws IllegalArgumentException;
 
 }
