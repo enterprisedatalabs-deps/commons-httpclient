@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.2 2003/02/01 06:46:10 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2003/02/01 06:46:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.3 2003/02/01 14:11:24 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/02/01 14:11:24 $
  *
  * ====================================================================
  *
@@ -359,7 +359,8 @@ public abstract class EntityEnclosingMethod extends GetMethod {
 
         super.addRequestHeaders(state, conn);
         // Send expectation header, provided there's something to be sent
-        if (isHttp11() && getUseExpectHeader() && (this.requestBodyStream != null)) {
+        if (isHttp11() && getUseExpectHeader() && 
+          ((this.requestBodyStream != null) || this.buffer != null)) {
             if (getRequestHeader("Expect") == null) {
                 setRequestHeader("Expect", "100-continue");
             }
