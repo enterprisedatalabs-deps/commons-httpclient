@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2 2001/05/21 19:59:58 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/21 19:59:58 $
  *
  * ====================================================================
  *
@@ -60,7 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.*;
@@ -79,8 +79,8 @@ import org.apache.commons.httpclient.HttpMethodBase;
  */
 public class GetMethod
     extends HttpMethodBase {
-    
-    
+
+
     // -------------------------------------------------------------- Constants
 
 
@@ -88,28 +88,29 @@ public class GetMethod
      * Temporary directory.
      */
     public static final String TEMP_DIR = "temp/";
-    
-    
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
+
     /**
      * Method constructor.
      */
     public GetMethod() {
         name = "GET";
+        setFollowRedirects(true);
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
     public GetMethod(String path) {
         super(path);
         name = "GET";
+        setFollowRedirects(true);
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
@@ -117,9 +118,10 @@ public class GetMethod
         this(path);
         useDisk = true;
         setTempDir(tempDir);
+        setFollowRedirects(true);
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
@@ -128,9 +130,10 @@ public class GetMethod
         setUseDisk(useDisk);
         if (useDisk)
             setTempDir(tempDir);
+        setFollowRedirects(true);
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
@@ -139,6 +142,7 @@ public class GetMethod
         useDisk = true;
         setTempDir(tempDir);
         setTempFile(tempFile);
+        setFollowRedirects(true);
     }
 
     /**
@@ -152,9 +156,10 @@ public class GetMethod
             setTempDir(tempDir);
             setTempFile(tempFile);
         }
+        setFollowRedirects(true);
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
@@ -162,45 +167,46 @@ public class GetMethod
         this(path);
         useDisk = true;
         this.fileData = fileData;
+        setFollowRedirects(true);
     }
-    
-    
+
+
     // ----------------------------------------------------- Instance Variables
-    
-    
+
+
     /**
      * By default, the get method will buffer read data to the disk.
      */
     protected boolean useDisk = true;
-    
-    
+
+
     /**
      * If we're not using the HD, we're using a memory byte buffer.
      */
     protected byte[] memoryData;
-    
-    
+
+
     /**
      * File which contains the buffered data.
      */
     protected File fileData;
-    
-    
+
+
     /**
      * Temporary directory to use.
      */
     protected String tempDir = TEMP_DIR;
-    
-    
+
+
     /**
      * Temporary file to use.
      */
     protected String tempFile = null;
-    
-    
+
+
     // ------------------------------------------------------------- Properties
-    
-    
+
+
     /**
      * Use disk setter.
      *
@@ -210,8 +216,8 @@ public class GetMethod
         checkNotUsed();
         this.useDisk = useDisk;
     }
-    
-    
+
+
     /**
      * Use disk getter.
      *
@@ -220,18 +226,7 @@ public class GetMethod
     public boolean getUseDisk() {
         return useDisk;
     }
-    
-    
-    /**
-     * True if this methods should automatically follow redirects.
-     *
-     * @return boolean True if auto redirect should be used for this method
-     */
-    public boolean followRedirects() {
-        return (true);
-    }
-    
-    
+
     /**
      * Temporary directory setter.
      *
@@ -241,16 +236,16 @@ public class GetMethod
         checkNotUsed();
         this.tempDir = tempDir;
     }
-    
-    
+
+
     /**
      * Temporary directory getter.
      */
     public String getTempDir() {
         return tempDir;
     }
-    
-    
+
+
     /**
      * Temporary file setter.
      *
@@ -260,24 +255,24 @@ public class GetMethod
         checkNotUsed();
         this.tempFile = tempFile;
     }
-    
-    
+
+
     /**
      * Temporary file getter.
      */
     public String getTempFile() {
         return tempFile;
     }
-    
-    
+
+
     /**
      * File data getter.
      */
     public File getFileData() {
         return fileData;
     }
-    
-    
+
+
     /**
      * File data setter.
      */
@@ -285,19 +280,25 @@ public class GetMethod
         checkNotUsed();
         this.fileData = fileData;
     }
-    
-    
+
+
     // --------------------------------------------------------- Public Methods
-    
-    
+
+   // override recycle to reset redirects default
+   public void recycle() {
+        super.recycle();
+        setFollowRedirects(true);
+    }
+
+
     /**
      * Get read data.
      */
     public InputStream getData()
         throws IOException {
-        
+
         checkUsed();
-        
+
         if (useDisk) {
             return new FileInputStream(fileData);
         } else {
@@ -305,18 +306,18 @@ public class GetMethod
                 throw new IOException("Data not found");
             return new ByteArrayInputStream(memoryData);
         }
-        
+
     }
-    
-    
+
+
     /**
      * Get read data as a String.
      */
     public String getDataAsString()
         throws IOException {
-        
+
         checkUsed();
-        
+
         if (useDisk) {
             InputStream is = new FileInputStream(fileData);
             byte[] buffer = new byte[4096];
@@ -336,13 +337,13 @@ public class GetMethod
             else
                 return "";
         }
-        
+
     }
-    
-    
+
+
     // ----------------------------------------------------- HttpMethod Methods
-    
-    
+
+
     /**
      * Generate the query body.
      *
@@ -351,8 +352,8 @@ public class GetMethod
     public String generateQuery() {
         return null;
     }
-    
-    
+
+
     /**
      * Parse response.
      *
@@ -360,17 +361,17 @@ public class GetMethod
      */
     public void parseResponse(InputStream is)
         throws IOException {
-        
+
         OutputStream out = null;
-        
+
         if (useDisk) {
-            
+
             if (fileData == null) {
-                
+
                 // Create a temporary file on the HD
                 File dir = new File(tempDir);
                 dir.mkdirs();
-                
+
                 String tempFileName = null;
                 if (tempFile == null) {
                     String encodedPath = URLEncoder.encode(getPath());
@@ -384,17 +385,17 @@ public class GetMethod
                 } else {
                     tempFileName = tempFile;
                 }
-                
+
                 fileData = new File(tempDir, tempFileName);
-                
+
             }
-            
+
             out = new FileOutputStream(fileData);
-            
+
         } else {
             out = new ByteArrayOutputStream();
         }
-        
+
         byte[] buffer = new byte[4096];
         int nb = 0;
         while (true) {
@@ -405,15 +406,15 @@ public class GetMethod
                 throw new IOException("Unable to buffer data");
             out.write(buffer, 0, nb);
         }
-        
+
         if (!useDisk)
             memoryData = ((ByteArrayOutputStream) out).toByteArray();
-        
+
         out.close();
-        
+
     }
-    
-    
+
+
     /**
      * Return true if the method needs a content-length header in the request.
      *

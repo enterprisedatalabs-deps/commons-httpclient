@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.1 2001/04/25 18:42:51 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.2 2001/05/21 19:59:50 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/21 19:59:50 $
  *
  * ====================================================================
  *
@@ -201,6 +201,12 @@ public interface HttpMethod {
      */
     public boolean followRedirects();
 
+    /**
+     * Set whether or not I should automatically follow redirects.
+     *
+     * @param followRedirects <tt>true</tt> if auto redirect should be used for this method
+     */
+    public void setFollowRedirects(boolean followRedirects);
 
     /**
      * Set the state token.
@@ -210,7 +216,7 @@ public interface HttpMethod {
 
     /**
      * Set URL parameter.
-     * 
+     *
      * @param parameterName Parameter name
      * @param parameterValue Parameter value
      */
@@ -219,7 +225,7 @@ public interface HttpMethod {
 
     /**
      * Set query string.
-     * 
+     *
      * @param queryString Query string
      */
     public void setQueryString(String queryString);
@@ -323,7 +329,7 @@ public interface HttpMethod {
 
     /**
      * Return true if the method needs a content-length header in the request.
-     * 
+     *
      * @return true if a content-length header will be expected by the server
      */
     public boolean needContentLength();
@@ -331,7 +337,7 @@ public interface HttpMethod {
 
     /**
      * Return true if the method should ask for an expectation.
-     * 
+     *
      * @return true if an expectation will be sent
      */
     public boolean needExpectation();

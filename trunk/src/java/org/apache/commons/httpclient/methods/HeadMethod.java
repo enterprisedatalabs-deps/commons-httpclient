@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.2 2001/05/21 19:59:55 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/21 19:59:55 $
  *
  * ====================================================================
  *
@@ -60,7 +60,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.*;
@@ -77,44 +77,40 @@ import org.apache.commons.httpclient.HttpMethodBase;
  */
 public class HeadMethod
     extends HttpMethodBase {
-    
-    
+
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
+
     /**
      * Method constructor.
      */
     public HeadMethod() {
         name = "HEAD";
+        setFollowRedirects(true);
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
     public HeadMethod(String path) {
         super(path);
         name = "HEAD";
+        setFollowRedirects(true);
     }
-    
-    
-    // ------------------------------------------------------------- Properties
-    
-    
-    /**
-     * True if this methods should automatically follow redirects.
-     *
-     * @return boolean True if auto redirect should be used for this method
-     */
-    public boolean followRedirects() {
-        return (true);
-    }
-    
-    
+
+    // ---------------------------------------------------------------- Methods
+
+    // override recycle to reset redirects default
+    public void recycle() {
+         super.recycle();
+         setFollowRedirects(true);
+     }
+
     // --------------------------------------------------- WebdavMethod Methods
-    
-    
+
+
     /**
      * Generate the query body.
      *
@@ -123,8 +119,8 @@ public class HeadMethod
     public String generateQuery() {
         return null;
     }
-    
-    
+
+
     /**
      * Parse response.
      *
@@ -133,8 +129,8 @@ public class HeadMethod
     public void parseResponse(InputStream is)
         throws IOException {
     }
-    
-    
+
+
     /**
      * Return true if the method needs a content-length header in the request.
      *

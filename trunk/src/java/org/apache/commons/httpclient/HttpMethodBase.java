@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.3 2001/05/11 21:42:46 jericho Exp $
- * $Revision: 1.3 $
- * $Date: 2001/05/11 21:42:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.4 2001/05/21 19:59:48 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/05/21 19:59:48 $
  *
  * ====================================================================
  *
@@ -154,9 +154,10 @@ public abstract class HttpMethodBase
      */
     protected String queryString = null;
 
+    protected boolean followRedirects = false;
 
     // ----------------------------------------------------------- Constructors
-    
+
 
     /**
      * Method constructor.
@@ -312,9 +313,17 @@ public abstract class HttpMethodBase
      * @return boolean True if auto redirect should be used for this method
      */
     public boolean followRedirects() {
-        return (false);
+        return (this.followRedirects);
     }
 
+    /**
+     * Set whether or not I should automatically follow redirects.
+     *
+     * @param followRedirects <tt>true</tt> if auto redirect should be used for this method
+     */
+    public void setFollowRedirects(boolean followRedirects) {
+       this.followRedirects = followRedirects;
+    }
 
     /**
      * Set the state token.
@@ -383,6 +392,7 @@ public abstract class HttpMethodBase
         used = false;
         query = null;
         queryString = null;
+        followRedirects = false;
     }
 
 
@@ -556,7 +566,7 @@ public abstract class HttpMethodBase
 
     /**
      * Return true if the method should ask for an expectation.
-     * 
+     *
      * @return true if an expectation will be sent
      */
     public boolean needExpectation() {
