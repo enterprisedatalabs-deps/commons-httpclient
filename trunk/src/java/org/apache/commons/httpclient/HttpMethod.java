@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.11 2002/01/18 20:17:40 morgand Exp $
- * $Revision: 1.11 $
- * $Date: 2002/01/18 20:17:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.12 2002/02/22 19:15:54 marcsaeg Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/02/22 19:15:54 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.11 $ $Date: 2002/01/18 20:17:40 $
+ * @version $Revision: 1.12 $ $Date: 2002/02/22 19:15:54 $
  */
 public interface HttpMethod {
 
@@ -105,6 +105,26 @@ public interface HttpMethod {
      */
     public String getPath();
 
+    /**
+     * Turns strict mode on or off.  In strict mode (the default)
+     * we following the letter of RFC 2616, the Http 1.1 specification.
+     * If strict mode is turned off we attempt to violate the specification
+     * in the same way that most Http user agent's do (and many HTTP servers
+     * expect.
+     *
+     * NOTE:  StrictMode is currently experimental and its functionlaity may change in the future.
+     */
+    public void setStrictMode(boolean strictMode);
+
+    /**
+     * Returns the value of strictMode.
+     *
+     * NOTE:  StrictMode is currently experimental and its functionlaity may change in the future.
+     *
+     * @return true if strict mode is enabled.
+     */
+    public boolean isStrictMode();
+     
     /**
      * Set the specified request header, overwriting any
      * previous value.
