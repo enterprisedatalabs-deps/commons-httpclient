@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.15 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.15 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.16 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -100,6 +100,8 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * 
+ * @deprecated no longer used
  */
 public final class HttpAuthenticator {
 
@@ -238,6 +240,8 @@ public final class HttpAuthenticator {
      * @throws AuthenticationException when a parsing or other error occurs
      *
      * @see HttpState#setCredentials(String,String,Credentials)
+     * 
+     * @deprecated use AuthScheme
      */
     public static boolean authenticateDefault(
         HttpMethod method, 
@@ -269,6 +273,8 @@ public final class HttpAuthenticator {
      * @throws AuthenticationException when a parsing or other error occurs
 
      * @see HttpState#setCredentials(String,String,Credentials)
+     * 
+     * @deprecated use AuthScheme
      */
     public static boolean authenticateProxyDefault(
         HttpMethod method, 
@@ -310,7 +316,7 @@ public final class HttpAuthenticator {
         String realm = authscheme.getRealm();
         if (LOG.isDebugEnabled()) {
             StringBuffer buffer = new StringBuffer();
-            buffer.append("Authenticating with the "); 
+            buffer.append("Using credentials for ");
             if (realm == null) {
                 buffer.append("default");
             } else {
@@ -326,9 +332,18 @@ public final class HttpAuthenticator {
             ? state.getProxyCredentials(realm, host) 
             : state.getCredentials(realm, host);
         if (credentials == null) {
-            throw new CredentialsNotAvailableException(
-                "No credentials available for the '" + realm 
-                + "' authentication realm at " + host);
+            StringBuffer buffer = new StringBuffer();
+            buffer.append("No credentials available for the "); 
+            if (realm == null) {
+                buffer.append("default");
+            } else {
+                buffer.append('\'');
+                buffer.append(realm);
+                buffer.append('\'');
+            }
+            buffer.append(" authentication realm at "); 
+            buffer.append(host); 
+            throw new CredentialsNotAvailableException(buffer.toString());
         }
         String auth = authscheme.authenticate(credentials, method);
         if (auth != null) {
@@ -360,6 +375,8 @@ public final class HttpAuthenticator {
      * @throws AuthenticationException when a parsing or other error occurs
 
      * @see HttpState#setCredentials(String,String,Credentials)
+     * 
+     * @deprecated use AuthScheme
      */
     public static boolean authenticate(
         AuthScheme authscheme, 
@@ -394,6 +411,8 @@ public final class HttpAuthenticator {
      * @throws AuthenticationException when a parsing or other error occurs
 
      * @see HttpState#setCredentials(String,String,Credentials)
+     * 
+     * @deprecated use AuthScheme
      */
     public static boolean authenticateProxy(
         AuthScheme authscheme, 

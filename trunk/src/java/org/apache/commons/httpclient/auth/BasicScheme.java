@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.10 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.11 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -92,12 +92,16 @@ public class BasicScheme extends RFC2617Scheme {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(BasicScheme.class);
     
+    /** Whether the basic authentication process is complete */
+    private boolean complete;
+    
     /**
      * Default constructor for the basic authetication scheme.
      * 
      */
     public BasicScheme() {
         super();
+        this.complete = false;
     }
 
     /**
@@ -113,8 +117,8 @@ public class BasicScheme extends RFC2617Scheme {
      */
     public BasicScheme(final String challenge) throws MalformedChallengeException {
         super(challenge);
+        this.complete = true;
     }
-
 
     /**
      * Returns textual designation of the basic authentication scheme.
@@ -123,6 +127,31 @@ public class BasicScheme extends RFC2617Scheme {
      */
     public String getSchemeName() {
         return "basic";
+    }
+
+    /**
+     * Processes the Basic challenge.
+     *  
+     * @param the challenge string
+     * 
+     * @throws MalformedChallengeException is thrown if the authentication challenge
+     * is malformed
+     */
+    public void processChallenge(String challenge) 
+        throws MalformedChallengeException 
+    {
+        super.processChallenge(challenge);
+        this.complete = true;
+    }
+
+    /**
+     * Tests if the Basic authentication process has been completed.
+     * 
+     * @return <tt>true</tt> if Basic authorization has been processed,
+     *   <tt>false</tt> otherwise.
+     */
+    public boolean isComplete() {
+        return this.complete;
     }
 
     /**

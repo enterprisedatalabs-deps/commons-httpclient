@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.24 2003/12/11 01:19:32 mbecke Exp $
- * $Revision: 1.24 $
- * $Date: 2003/12/11 01:19:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.25 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.25 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.24 $ $Date: 2003/12/11 01:19:32 $
+ * @version $Revision: 1.25 $ $Date: 2004/01/12 18:50:14 $
  */
 public class ConnectMethod extends HttpMethodBase {
     
@@ -109,24 +109,6 @@ public class ConnectMethod extends HttpMethodBase {
      */
     public String getName() {
         return NAME;
-    }
-
-    /**
-     * This method does nothing. <tt>CONNECT</tt> request is not supposed 
-     * to contain <tt>Authorization</tt> request header.
-     *
-     * @param state current state of http requests
-     * @param conn the connection to use for I/O
-     *
-     * @throws IOException when errors occur reading or writing to/from the
-     *         connection
-     * @throws HttpException when a recoverable error occurs
-     *  
-     * @see HttpMethodBase#addAuthorizationRequestHeader(HttpState, HttpConnection)
-     */
-    protected void addAuthorizationRequestHeader(HttpState state, HttpConnection conn)
-        throws IOException, HttpException {
-        // Do nothing. Not applicable to CONNECT method
     }
 
     /**

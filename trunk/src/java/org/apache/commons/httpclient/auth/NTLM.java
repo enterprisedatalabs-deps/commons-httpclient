@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.6 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.7 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -95,7 +95,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.6 $ $Date: 2004/01/06 20:08:56 $
+ * @version $Revision: 1.7 $ $Date: 2004/01/12 18:50:14 $
  * @since 2.0alpha2
  */
 final class NTLM {
@@ -263,7 +263,7 @@ final class NTLM {
      * @param domain The domain to authenticate with.
      * @return String the message to add to the HTTP request header.
      */
-    private String getType1Message(String host, String domain) {
+    public String getType1Message(String host, String domain) {
         host = host.toUpperCase();
         domain = domain.toUpperCase();
         byte[] hostBytes = EncodingUtil.getBytes(host, DEFAULT_CHARSET);
@@ -338,7 +338,7 @@ final class NTLM {
      * @return an array of 8 bytes that the server sent to be used when
      * hashing the password.
      */
-    private byte[] parseType2Message(String message) {
+    public byte[] parseType2Message(String message) {
         // Decode the message first.
         byte[] msg = Base64.decodeBase64(EncodingUtil.getBytes(message, DEFAULT_CHARSET));
         byte[] nonce = new byte[8];
@@ -362,7 +362,7 @@ final class NTLM {
      * @return The type 3 message.
      * @throws AuthenticationException If {@encrypt(byte[],byte[])} fails.
      */
-    private String getType3Message(String user, String password,
+    public String getType3Message(String user, String password,
             String host, String domain, byte[] nonce)
     throws AuthenticationException {
 

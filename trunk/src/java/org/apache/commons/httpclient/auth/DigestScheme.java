@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.14 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.15 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -120,6 +120,9 @@ public class DigestScheme extends RFC2617Scheme {
         'e', 'f'
     };
     
+    /** Whether the digest authentication process is complete */
+    private boolean complete;
+    
     //TODO: supply a real nonce-count, currently a server will interprete a repeated request as a replay  
     private static final String NC = "00000001"; //nonce-count is always 1
     private static final int QOP_MISSING = 0;
@@ -135,12 +138,15 @@ public class DigestScheme extends RFC2617Scheme {
      */
     public DigestScheme() {
         super();
+        this.complete = false;
     }
 
     /**
      * Gets an ID based upon the realm and the nonce value.  This ensures that requests
      * to the same realm with different nonce values will succeed.  This differentiation
      * allows servers to request re-authentication using a fresh nonce value.
+     * 
+     * @deprecated no longer used
      */
     public String getID() {
         
@@ -167,35 +173,7 @@ public class DigestScheme extends RFC2617Scheme {
     public DigestScheme(final String challenge) 
       throws MalformedChallengeException {
         super(challenge);
-        
-        if (getParameter("nonce") == null) {
-            throw new MalformedChallengeException("missing nonce in challange");   
-        }
-        
-        boolean unsupportedQop = false;
-        // qop parsing
-        String qop = getParameter("qop");
-        if (qop != null) {
-            StringTokenizer tok = new StringTokenizer(qop,",");
-            while (tok.hasMoreTokens()) {
-                String variant = tok.nextToken().trim();
-                if (variant.equals("auth")) {
-                    qopVariant = QOP_AUTH;
-                    break; //that's our favourite, because auth-int is unsupported
-                } else if (variant.equals("auth-int")) {
-                    qopVariant = QOP_AUTH_INT;               
-                } else {
-                    unsupportedQop = true;
-                    LOG.warn("Unsupported qop detected: "+ variant);   
-                }     
-            }
-        }        
-        
-        if (unsupportedQop && (qopVariant == QOP_MISSING)) {
-            throw new MalformedChallengeException("None of the qop methods is supported");   
-        }
-        
-        cnonce = createCnonce();   
+        this.complete = true;
     }
 
     /**
@@ -238,8 +216,23 @@ public class DigestScheme extends RFC2617Scheme {
         }
         
         cnonce = createCnonce();   
+        this.complete = true;
     }
 
+    /**
+     * Tests if the Digest authentication process has been completed.
+     * 
+     * @return <tt>true</tt> if Digest authorization has been processed,
+     *   <tt>false</tt> otherwise.
+     */
+    public boolean isComplete() {
+        String s = getParameter("stale");
+        if ("true".equalsIgnoreCase(s)) {
+            return false;
+        } else {
+            return this.complete;
+        }
+    }
 
     /**
      * Returns textual designation of the digest authentication scheme.

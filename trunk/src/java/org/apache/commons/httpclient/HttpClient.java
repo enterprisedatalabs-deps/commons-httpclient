@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.89 2003/11/10 23:19:49 olegk Exp $
- * $Revision: 1.89 $
- * $Date: 2003/11/10 23:19:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.90 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.90 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -64,10 +64,10 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.security.Security; 
-import java.security.Provider;  
+import java.security.Provider;
+import java.security.Security;
 
-import org.apache.commons.httpclient.params.*;
+import org.apache.commons.httpclient.params.HttpClientParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.89 $ $Date: 2003/11/10 23:19:49 $
+ * @version $Revision: 1.90 $ $Date: 2004/01/12 18:50:14 $
  */
 public class HttpClient {
 

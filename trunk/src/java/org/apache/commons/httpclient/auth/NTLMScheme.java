@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.14 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.15 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -90,12 +90,21 @@ public class NTLMScheme implements AuthScheme {
     /** NTLM challenge string. */
     private String ntlmchallenge = null;
 
+    private static final int UNINITIATED         = 0;
+    private static final int INITIATED           = 1;
+    private static final int TYPE1_MSG_GENERATED = 2;
+    private static final int TYPE2_MSG_RECEIVED  = 3;
+    private static final int TYPE3_MSG_GENERATED = 4;
+
+    /** Authentication process state */
+    private int state;
     /**
      * Default constructor for the NTLM authentication scheme.
      * 
      */
     public NTLMScheme() {
         super();
+        this.state = UNINITIATED;
     }
 
     /**
@@ -128,9 +137,21 @@ public class NTLMScheme implements AuthScheme {
         if (i != -1) {
             s = challenge.substring(i, challenge.length());
             this.ntlmchallenge = s.trim();
+            this.state = TYPE2_MSG_RECEIVED;
         } else {
             this.ntlmchallenge = "";
+            this.state = INITIATED;
         }
+    }
+
+    /**
+     * Tests if the NTLM authentication process has been completed.
+     * 
+     * @return <tt>true</tt> if Basic authorization has been processed,
+     *   <tt>false</tt> otherwise.
+     */
+    public boolean isComplete() {
+        return this.state == TYPE3_MSG_GENERATED;
     }
 
     /**
@@ -167,12 +188,13 @@ public class NTLMScheme implements AuthScheme {
      * 
      * @return String a String identifying the authentication challenge.  The
      * returned value may be null.
+     * 
+     * @deprecated no longer used
      */
     public String getID() {
         return ntlmchallenge;
     }
     
-
     /**
      * Returns the authentication parameter with the given name, if available.
      * 
@@ -208,6 +230,8 @@ public class NTLMScheme implements AuthScheme {
      *
      * @return a ntlm authorization string
      * @throws AuthenticationException is thrown if authentication fails
+     * 
+     * @deprecated Use non-static {@link #authenticate(Credentials, HttpMethod)}
      */
     public static String authenticate(
      final NTCredentials credentials, final String challenge) 
@@ -236,6 +260,8 @@ public class NTLMScheme implements AuthScheme {
      *
      * @return a ntlm authorization string
      * @throws AuthenticationException is thrown if authentication fails
+     * 
+     * @deprecated Use non-static {@link #authenticate(Credentials, HttpMethod)}
      */
     public static String authenticate(
         final NTCredentials credentials, 
@@ -311,6 +337,10 @@ public class NTLMScheme implements AuthScheme {
     ) throws AuthenticationException {
         LOG.trace("enter NTLMScheme.authenticate(Credentials, HttpMethod)");
 
+        if (this.state == UNINITIATED) {
+            throw new IllegalStateException("NTLM authentication process has not been initiated");
+        }
+
         NTCredentials ntcredentials = null;
         try {
             ntcredentials = (NTCredentials) credentials;
@@ -319,9 +349,22 @@ public class NTLMScheme implements AuthScheme {
                     "Credentials cannot be used for NTLM authentication: " 
                     + credentials.getClass().getName());
         }
-        return NTLMScheme.authenticate(
-            ntcredentials, 
-            this.ntlmchallenge, 
-			method.getParams().getCredentialCharset());
+        NTLM ntlm = new NTLM();
+        String response = null;
+        if (this.state == INITIATED) {
+            response = ntlm.getType1Message(
+                ntcredentials.getHost(), 
+                ntcredentials.getDomain());
+            this.state = TYPE1_MSG_GENERATED;
+        } else {
+            response = ntlm.getType3Message(
+                ntcredentials.getUserName(), 
+                ntcredentials.getPassword(),
+                ntcredentials.getHost(), 
+                ntcredentials.getDomain(),
+                ntlm.parseType2Message(this.ntlmchallenge));
+            this.state = TYPE3_MSG_GENERATED;
+        }
+        return "NTLM " + response;
     }    
 }

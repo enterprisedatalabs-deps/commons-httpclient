@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.36 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.36 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.37 2004/01/12 18:50:15 olegk Exp $
+ * $Revision: 1.37 $
+ * $Date: 2004/01/12 18:50:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,9 +70,10 @@ import junit.framework.TestSuite;
 import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.httpclient.auth.AuthChallengeParser;
 import org.apache.commons.httpclient.auth.AuthScheme;
+import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.BasicScheme;
+import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.DigestScheme;
-import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.auth.NTLMScheme;
 
@@ -81,7 +82,7 @@ import org.apache.commons.httpclient.auth.NTLMScheme;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.36 2004/01/06 20:08:56 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.37 2004/01/12 18:50:15 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -103,6 +104,71 @@ public class TestAuthenticator extends TestNoHostBase {
     }
 
 
+    // ---------------------------------- Helper functions
+
+    protected static boolean doAuthenticate(
+        AuthScheme authscheme, 
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state, 
+        boolean proxy)
+       throws AuthenticationException {
+
+        if (authscheme == null) {
+            throw new IllegalArgumentException("Authentication scheme may not be null");
+        }
+        if (method == null) {
+            throw new IllegalArgumentException("HTTP method may not be null");
+        }
+        if (state == null) {
+            throw new IllegalArgumentException("HTTP state may not be null");
+        }
+        String host = null;
+        if (conn != null) {
+            if (proxy) {
+                host = conn.getProxyHost();
+            } else {
+                host = conn.getVirtualHost();
+                if (host == null) {
+                    host = conn.getHost();
+                }
+            }
+        }
+        String realm = authscheme.getRealm();
+        Credentials credentials = proxy 
+            ? state.getProxyCredentials(realm, host) 
+            : state.getCredentials(realm, host);
+        if (credentials == null) {
+            throw new CredentialsNotAvailableException("No credentials available");
+        }
+        String auth = authscheme.authenticate(credentials, method);
+        if (auth != null) {
+            String s = proxy ? "Proxy-Authorization" : "Authorization";
+            Header header = new Header(s, auth, true);
+            method.addRequestHeader(header);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static boolean authenticate(
+        AuthScheme authscheme, 
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state) 
+        throws AuthenticationException {
+        return doAuthenticate(authscheme, method, conn, state, false);
+    }
+
+    public static boolean authenticateProxy(
+        AuthScheme authscheme, 
+        HttpMethod method, 
+        HttpConnection conn,
+        HttpState state
+    ) throws AuthenticationException {
+       return doAuthenticate(authscheme, method, conn, state, true);
+    }
     // ---------------------------------- Test Methods for BasicScheme Authentication
 
     public void testCredentialConstructors() {
@@ -139,7 +205,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new BasicScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -153,7 +219,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new BasicScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -167,7 +233,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new BasicScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -180,7 +246,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new BasicScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, null);
+            authenticate(authscheme, method, null, null);
             fail("Should have thrown IllegalArgumentException");
         } catch(IllegalArgumentException e) {
             // expected
@@ -194,7 +260,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe", challenge));
         AuthScheme authscheme = new BasicScheme();
         authscheme.processChallenge(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + HttpConstants.getString(
             Base64.encodeBase64(HttpConstants.getBytes("username:password")));
@@ -206,7 +272,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         state.setCredentials(null, null, new UsernamePasswordCredentials("username","password"));
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
-        assertTrue(HttpAuthenticator.authenticateDefault(method, null, state));
+        assertTrue(authenticate(new BasicScheme(), method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + HttpConstants.getString(
             Base64.encodeBase64(HttpConstants.getBytes("username:password")));
@@ -220,7 +286,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new BasicScheme();
         authscheme.processChallenge(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + HttpConstants.getString(
             Base64.encodeBase64(HttpConstants.getBytes("username:password")));
@@ -251,7 +317,7 @@ public class TestAuthenticator extends TestNoHostBase {
         authscheme2.processChallenge(challenge2);
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge1));
-            assertTrue(HttpAuthenticator.authenticate(authscheme1, method, null, state));
+            assertTrue(authenticate(authscheme1, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
             String expected = "Basic " + HttpConstants.getString(
                 Base64.encodeBase64(HttpConstants.getBytes("username:password")));
@@ -259,7 +325,7 @@ public class TestAuthenticator extends TestNoHostBase {
         }
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge2));
-            assertTrue(HttpAuthenticator.authenticate(authscheme2, method, null, state));
+            assertTrue(authenticate(authscheme2, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
             String expected = "Basic " + HttpConstants.getString(
                 Base64.encodeBase64(HttpConstants.getBytes("uname2:password2")));
@@ -267,20 +333,12 @@ public class TestAuthenticator extends TestNoHostBase {
         }
     }
 
-    public void testPreemptiveAuthorizationTrueNoCreds() throws Exception {
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod();
-
-        assertTrue(!HttpAuthenticator.authenticateDefault(method, null, state));
-        assertTrue(null == method.getRequestHeader("Authorization"));
-    }
-
     public void testPreemptiveAuthorizationTrueWithCreds() throws Exception {
         HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
         state.setCredentials(null, null, new UsernamePasswordCredentials("username","password"));
 
-        assertTrue(HttpAuthenticator.authenticateDefault(method, null, state));
+        assertTrue(authenticate(new BasicScheme(), method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         String expected = "Basic " + HttpConstants.getString(
             Base64.encodeBase64(HttpConstants.getBytes("username:password")));
@@ -296,7 +354,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -310,7 +368,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -324,7 +382,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -337,7 +395,7 @@ public class TestAuthenticator extends TestNoHostBase {
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, null);
+            authenticate(authscheme, method, null, null);
             fail("Should have thrown IllegalArgumentException");
         } catch(IllegalArgumentException e) {
             // expected
@@ -352,7 +410,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe", challenge));
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
     }
 
@@ -365,7 +423,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
         assertEquals("username", table.get("username"));
@@ -383,7 +441,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
         assertEquals("username", table.get("username"));
@@ -446,7 +504,7 @@ public class TestAuthenticator extends TestNoHostBase {
         authscheme2.processChallenge(challenge2);
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge1));
-            assertTrue(HttpAuthenticator.authenticate(authscheme1, method, null, state));
+            assertTrue(authenticate(authscheme1, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
             Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
             assertEquals("username", table.get("username"));
@@ -457,7 +515,7 @@ public class TestAuthenticator extends TestNoHostBase {
         }
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge2));
-            assertTrue(HttpAuthenticator.authenticate(authscheme2, method, null, state));
+            assertTrue(authenticate(authscheme2, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
             Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
             assertEquals("uname2", table.get("username"));
@@ -494,7 +552,7 @@ public class TestAuthenticator extends TestNoHostBase {
         authscheme.processChallenge(challenge);
         HttpMethod method =
             new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        assertTrue(HttpAuthenticator.authenticate(
+        assertTrue(authenticate(
             authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
@@ -536,7 +594,7 @@ public class TestAuthenticator extends TestNoHostBase {
         authscheme.processChallenge(challenge);
         HttpMethod method =
             new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        assertTrue(HttpAuthenticator.authenticate(
+        assertTrue(authenticate(
             authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
@@ -594,7 +652,7 @@ public class TestAuthenticator extends TestNoHostBase {
         method.addRequestHeader("Host", "host");
         try {
             AuthScheme authscheme = new NTLMScheme(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, state);
+            authenticate(authscheme, method, null, state);
             fail("Should have thrown HttpException");
         } catch(HttpException e) {
             // expected
@@ -607,7 +665,7 @@ public class TestAuthenticator extends TestNoHostBase {
         method.addRequestHeader("Host", "host");
         try {
             AuthScheme authscheme = new NTLMScheme(challenge);
-            HttpAuthenticator.authenticate(authscheme, method, null, null);
+            authenticate(authscheme, method, null, null);
             fail("Should have thrown IllegalArgumentException");
         } catch(IllegalArgumentException e) {
             // expected
@@ -622,7 +680,7 @@ public class TestAuthenticator extends TestNoHostBase {
         state.setCredentials(null, null, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe", challenge));
         AuthScheme authscheme = new NTLMScheme(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
     }
 
@@ -636,7 +694,7 @@ public class TestAuthenticator extends TestNoHostBase {
         state.setCredentials(null, null, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new NTLMScheme(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         assertEquals(expected,
                 method.getRequestHeader("Authorization").getValue());
@@ -659,7 +717,7 @@ public class TestAuthenticator extends TestNoHostBase {
         state.setCredentials(null, null, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new NTLMScheme(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         assertEquals(expected,
                 method.getRequestHeader("Authorization").getValue());
@@ -682,7 +740,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         method.addRequestHeader("Host", "host");
         AuthScheme authscheme = new NTLMScheme(challenge);
-        assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
+        assertTrue(authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
         assertEquals(expected,
                 method.getRequestHeader("Authorization").getValue());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.7 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.8 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -152,6 +152,8 @@ public interface AuthScheme {
      * 
      * @return String a String identifying the authentication challenge.  The
      * returned value may be null.
+     * 
+     * @deprecated no longer used
      */
     String getID();
 
@@ -164,6 +166,16 @@ public interface AuthScheme {
      */
     boolean isConnectionBased();    
     
+    /**
+     * Authentication process may involve a series of challenge-response exchanges.
+     * This method tests if the authorization process has been completed, either
+     * successfully or unsuccessfully, that is, all the required authorization 
+     * challenges have been processed in their entirety.
+     * 
+     * @return <tt>true</tt> if the authentication process has been completed, 
+     * <tt>false</tt> otherwise.
+     */
+    boolean isComplete();    
     /**
      * @deprecated Use {@link #authenticate(Credentials, HttpMethod)}
      * 

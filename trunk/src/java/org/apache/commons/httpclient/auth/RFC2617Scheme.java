@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.5 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.6 2004/01/12 18:50:14 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/01/12 18:50:14 $
  *
  * ====================================================================
  *
@@ -144,6 +144,9 @@ public abstract class RFC2617Scheme implements AuthScheme {
         if (name == null) {
             throw new IllegalArgumentException("Parameter name may not be null"); 
         }
+        if (this.params == null) {
+            return null;
+        }
         return (String) this.params.get(name.toLowerCase());
     }
 
@@ -173,6 +176,8 @@ public abstract class RFC2617Scheme implements AuthScheme {
      * 
      * @return String a String identifying the authentication challenge.  The
      * returned value may be null.
+     * 
+     * @deprecated no longer used
      */
     public String getID() {
         return getRealm();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.5 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.6 2004/01/12 18:50:15 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/01/12 18:50:15 $
  *
  * ====================================================================
  *
@@ -69,7 +69,6 @@ import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.BasicScheme;
-import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 
 /**
@@ -81,6 +80,16 @@ import org.apache.commons.httpclient.auth.MalformedChallengeException;
  */
 public class ProxyAuthRequestHandler implements HttpRequestHandler {
     private Credentials credentials;
+
+    /**
+     * The proxy authenticate challange header.
+     */
+    public static final String PROXY_AUTH = "Proxy-Authenticate";
+
+    /**
+     * The proxy authenticate response header.
+     */
+    public static final String PROXY_AUTH_RESP = "Proxy-Authorization";
 
     /**
      * TODO replace creds parameter with a class specific to an auth scheme
@@ -96,7 +105,7 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
 
     public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
         Header[] headers = conn.getHeaders();
-        Header clientAuth = findHeader(headers, HttpAuthenticator.PROXY_AUTH_RESP);
+        Header clientAuth = findHeader(headers, PROXY_AUTH_RESP);
         if (clientAuth != null) {
             boolean ok = checkAuthorization(clientAuth);
             if (ok)
@@ -128,7 +137,7 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
      */
     private Header createChallenge() {
         Header header = new Header();
-        header.setName(HttpAuthenticator.PROXY_AUTH);
+        header.setName(PROXY_AUTH);
         //TODO add more auth schemes
         String challenge = "basic realm=test";
         header.setValue(challenge);
