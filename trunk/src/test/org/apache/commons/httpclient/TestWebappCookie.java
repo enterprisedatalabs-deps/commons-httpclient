@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappCookie.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestWebappCookie.java,v 1.3 2002/02/04 15:26:43 dion Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -116,8 +116,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
         assertEquals(1,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -136,8 +136,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: POST</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: POST</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
         assertEquals(1,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -156,8 +156,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
         assertEquals(1,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -176,8 +176,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
         assertEquals(0,client.getState().getCookies().length);
     }
 
@@ -194,8 +194,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
         assertEquals(0,client.getState().getCookies().length);
     }
 
@@ -212,8 +212,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
         assertEquals(1,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -229,8 +229,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
         assertEquals(0,client.getState().getCookies().length);
     }
 
@@ -247,9 +247,9 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
         assertEquals(2,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -270,9 +270,9 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
         assertEquals(2,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -293,8 +293,8 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
         assertEquals(1,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -308,9 +308,9 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method2.getStatusCode());
-        assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-        assert(method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-        assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
     }
 
     public void testMultiSendCookieGet() throws Exception {
@@ -326,9 +326,9 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
         assertEquals(2,client.getState().getCookies().length);
         assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -344,10 +344,10 @@ public class TestWebappCookie extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method2.getStatusCode());
-        assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-        assert(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-        assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
-        assert(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+        assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
     }
 
     public void testDeleteCookieGet() throws Exception {
@@ -365,9 +365,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
             assertEquals(2,client.getState().getCookies().length);
             assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
             assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -385,10 +385,10 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method2.getStatusCode());
-            assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assert(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-            assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
-            assert(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+            assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+            assertTrue(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
 
         {
@@ -402,8 +402,8 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method3.getStatusCode());
-            assert(method3.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-            assert(method3.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+            assertTrue(method3.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assertTrue(method3.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
             assertEquals(1,client.getState().getCookies().length);
             assertEquals("domaincookie", ((Cookie)(client.getState().getCookies()[0])).getName());
             assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -419,9 +419,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method4.getStatusCode());
-            assert(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assert(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-            assert(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
     }
 
@@ -440,9 +440,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
             assertEquals(2,client.getState().getCookies().length);
             assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
             assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -460,10 +460,10 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method2.getStatusCode());
-            assert(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
-            assert(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-            assert(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
-            assert(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+            assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
+            assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
+            assertTrue(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
 
         {
@@ -477,8 +477,8 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method3.getStatusCode());
-            assert(method3.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
-            assert(method3.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
+            assertTrue(method3.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: PUT</title>") >= 0);
+            assertTrue(method3.getResponseBodyAsString().indexOf("Deleted simplecookie.<br>") >= 0);
             assertEquals(1,client.getState().getCookies().length);
             assertEquals("domaincookie", ((Cookie)(client.getState().getCookies()[0])).getName());
             assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
@@ -494,9 +494,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method4.getStatusCode());
-            assert(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
-            assert(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-            assert(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
     }
 
@@ -515,8 +515,8 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
             assertEquals(1,client.getState().getCookies().length);
             assertEquals("/",((Cookie)(client.getState().getCookies()[0])).getPath());
         }
@@ -531,9 +531,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/;$Domain=" + host + "</tt></p>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
         }
     }
 
@@ -552,8 +552,8 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
             assertEquals(1,client.getState().getCookies().length);
             assertEquals("/" + context,((Cookie)(client.getState().getCookies()[0])).getPath());
         }
@@ -568,9 +568,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + ";$Domain=" + host + "</tt></p>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + ";$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
         }
     }
 
@@ -589,8 +589,8 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
             assertEquals(1,client.getState().getCookies().length);
             assertEquals("/" + context + "/cookie",((Cookie)(client.getState().getCookies()[0])).getPath());
         }
@@ -605,9 +605,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
         }
     }
 
@@ -626,8 +626,8 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("Wrote pathcookie.<br>") >= 0);
             assertEquals(1,client.getState().getCookies().length);
             assertEquals("/" + context + "/cookie/write",((Cookie)(client.getState().getCookies()[0])).getPath());
         }
@@ -642,9 +642,9 @@ public class TestWebappCookie extends TestWebappBase {
                 fail("Unable to execute method : " + t.toString());
             }
             assertEquals(200,method.getStatusCode());
-            assert(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<p><tt>Cookie: null</tt></p>") >= 0);
-            assert(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") == -1);
+            assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+            assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<p><tt>Cookie: null</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") == -1);
         }
     }
 }

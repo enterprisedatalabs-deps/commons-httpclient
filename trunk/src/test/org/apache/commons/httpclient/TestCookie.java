@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import java.util.Date;
  *
  * @author BC Holmes
  * @author Rod Waldhoff
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestCookie extends TestCase {
 
@@ -121,20 +121,20 @@ public class TestCookie extends TestCase {
     protected void checkResultsOfParse(
         Cookie[] cookies, int length, int offset) throws Exception {
 
-        assert("number of cookies should be " + length + ", but is " +
+        assertTrue("number of cookies should be " + length + ", but is " +
                cookies.length + " instead.", cookies.length == length);
 
         for (int i = 0; i < cookies.length; i++) {
 
-            assert("Name of cookie " + i + " should be \"" +
+            assertTrue("Name of cookie " + i + " should be \"" +
                    testName[i+offset] + "\", but is " + cookies[i].getName() +
                    " instead.",
                    testName[i+offset].equals(cookies[i].getName()));
-            assert("Value of cookie " + i + " should be \"" +
+            assertTrue("Value of cookie " + i + " should be \"" +
                    testValue[i+offset] + "\", but is " +
                    cookies[i].getValue() + " instead.",
                    testValue[i+offset].equals(cookies[i].getValue()));
-            assert("Domain of cookie " + i + " should be \"" +
+            assertTrue("Domain of cookie " + i + " should be \"" +
                    testDomain[i+offset] + "\", but is " +
                    cookies[i].getDomain() + " instead.",
                    testDomain[i+offset].equalsIgnoreCase(
@@ -192,13 +192,13 @@ public class TestCookie extends TestCase {
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","cookie-name",parsed[0].getName());
         assertEquals("Value","cookie-value",parsed[0].getValue());
-        assert("Comment",null == parsed[0].getComment());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        //assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
-        assert("isPersistent",!parsed[0].isPersistent());
+        assertTrue("Comment",null == parsed[0].getComment());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertTrue("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
+        assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",1,parsed[0].getVersion());
     }
 
@@ -208,13 +208,13 @@ public class TestCookie extends TestCase {
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","",parsed[0].getName());
         assertEquals("Value","cookie-value",parsed[0].getValue());
-        assert("Comment",null == parsed[0].getComment());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        //assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
-        assert("isPersistent",!parsed[0].isPersistent());
+        assertTrue("Comment",null == parsed[0].getComment());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertTrue("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
+        assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",1,parsed[0].getVersion());
     }
 
@@ -223,14 +223,14 @@ public class TestCookie extends TestCase {
         Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","cookie-name",parsed[0].getName());
-        assert("Value",null == parsed[0].getValue());
-        assert("Comment",null == parsed[0].getComment());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        //assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
-        assert("isPersistent",!parsed[0].isPersistent());
+        assertTrue("Value",null == parsed[0].getValue());
+        assertTrue("Comment",null == parsed[0].getComment());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertTrue("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
+        assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",1,parsed[0].getVersion());
     }
 
@@ -242,9 +242,9 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("Comment",null == parsed[0].getComment());
+        assertTrue("Secure",!parsed[0].getSecure());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertTrue("Comment",null == parsed[0].getComment());
     }
 
     public void testParseWithQuotes() throws Exception {
@@ -255,9 +255,9 @@ public class TestCookie extends TestCase {
         assertEquals("Value"," cookie-value ",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("Comment",null == parsed[0].getComment());
+        assertTrue("Secure",!parsed[0].getSecure());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertTrue("Comment",null == parsed[0].getComment());
     }
 
     public void testParseWithPath() throws Exception {
@@ -268,9 +268,9 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/path/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("Comment",null == parsed[0].getComment());
+        assertTrue("Secure",!parsed[0].getSecure());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertTrue("Comment",null == parsed[0].getComment());
     }
 
     public void testParseWithDomain() throws Exception {
@@ -281,9 +281,9 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("Comment",null == parsed[0].getComment());
+        assertTrue("Secure",!parsed[0].getSecure());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertTrue("Comment",null == parsed[0].getComment());
     }
 
     public void testParseWithSecure() throws Exception {
@@ -294,9 +294,9 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",parsed[0].getSecure());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
-        assert("Comment",null == parsed[0].getComment());
+        assertTrue("Secure",parsed[0].getSecure());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertTrue("Comment",null == parsed[0].getComment());
     }
 
     public void testParseWithComment() throws Exception {
@@ -307,8 +307,8 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
-        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertTrue("Secure",!parsed[0].getSecure());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
         assertEquals("Comment","This is a comment.",parsed[0].getComment());
     }
 
@@ -320,9 +320,9 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
-        assert("Secure",!parsed[0].getSecure());
+        assertTrue("Secure",!parsed[0].getSecure());
         assertEquals(new Date(10000L),parsed[0].getExpiryDate());
-        assert("Comment",null == parsed[0].getComment());
+        assertTrue("Comment",null == parsed[0].getComment());
     }
 
     public void testParseWithAll() throws Exception {
@@ -333,7 +333,7 @@ public class TestCookie extends TestCase {
         assertEquals("Value","cookie-value",parsed[0].getValue());
         assertEquals("Domain",".apache.org",parsed[0].getDomain());
         assertEquals("Path","/commons",parsed[0].getPath());
-        assert("Secure",parsed[0].getSecure());
+        assertTrue("Secure",parsed[0].getSecure());
         assertEquals(new Date(10000L),parsed[0].getExpiryDate());
         assertEquals("Comment","This is a comment.",parsed[0].getComment());
     }

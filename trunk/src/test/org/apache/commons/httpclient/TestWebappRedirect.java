@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.3 2002/01/15 20:53:47 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2002/01/15 20:53:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.3 2002/01/15 20:53:47 rwaldhoff Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.4 2002/02/04 15:26:43 dion Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
 
@@ -116,7 +116,7 @@ public class TestWebappRedirect extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
     }
 
     // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5870
@@ -133,7 +133,7 @@ public class TestWebappRedirect extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
     }
 
     public void testRedirectWithQueryString() throws Exception {
@@ -149,8 +149,8 @@ public class TestWebappRedirect extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
     }
 
     public void testRecursiveRedirect() throws Exception {
@@ -171,8 +171,8 @@ public class TestWebappRedirect extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
     }
 
     public void testDetectRedirectLoop() throws Exception {
@@ -187,8 +187,8 @@ public class TestWebappRedirect extends TestWebappBase {
             // expected
         }
         assertEquals(302,method.getStatusCode());
-        assert(null != method.getResponseHeader("location"));
-        assert(null != (method.getResponseHeader("location")).getValue());
+        assertTrue(null != method.getResponseHeader("location"));
+        assertTrue(null != (method.getResponseHeader("location")).getValue());
         assertEquals("http://" + host + (port == 80 ? "" : ":" + port) + "/" + context + "/redirect?loop=true",(method.getResponseHeader("location")).getValue());
     }
 
@@ -207,10 +207,10 @@ public class TestWebappRedirect extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
     }
 
     public void testPutRedirect() throws Exception {
@@ -226,7 +226,7 @@ public class TestWebappRedirect extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
+        assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
 }

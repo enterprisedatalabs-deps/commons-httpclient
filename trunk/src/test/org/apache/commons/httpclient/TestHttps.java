@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.3 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.methods.*;
  *    (see build.xml)
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttps.java,v 1.3 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestHttps.java,v 1.4 2002/02/04 15:26:43 dion Exp $
  */
 public class TestHttps extends TestCase {
 
@@ -122,7 +122,7 @@ public class TestHttps extends TestCase {
         try {
             String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
-            assert("No data returned.", (data.length() > 0));
+            assertTrue("No data returned.", (data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Exception thrown while retrieving data : " + t.toString());
@@ -144,7 +144,7 @@ public class TestHttps extends TestCase {
         try {
             String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
-            assert("No data returned.", (data.length() > 0));
+            assertTrue("No data returned.", (data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Exception thrown while retrieving data : " + t.toString());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsExternalHost.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.3 2002/02/04 15:26:43 dion Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -121,7 +121,7 @@ public class TestMethodsExternalHost extends TestCase {
 
         Enumeration methodsAllowed = method.getAllowedMethods();
         // This enumeration musn't be empty
-        assert("No HTTP method allowed : result of OPTIONS is incorrect.",
+        assertTrue("No HTTP method allowed : result of OPTIONS is incorrect.",
                methodsAllowed.hasMoreElements());
 
     }
@@ -148,7 +148,7 @@ public class TestMethodsExternalHost extends TestCase {
         try {
             String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
-            assert("No data returned.",
+            assertTrue("No data returned.",
                    (data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
@@ -169,7 +169,7 @@ public class TestMethodsExternalHost extends TestCase {
         try {
             String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
-            assert("No data returned.",
+            assertTrue("No data returned.",
                    (data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
@@ -195,7 +195,7 @@ public class TestMethodsExternalHost extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
 
-        assert("Method failed : " + method.getStatusCode(),
+        assertTrue("Method failed : " + method.getStatusCode(),
                (method.getStatusCode() == 200));
 
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNVP.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNVP.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import junit.framework.*;
  * Simple tests for {@link NameValuePair}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestNVP.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestNVP.java,v 1.3 2002/02/04 15:26:43 dion Exp $
  */
 public class TestNVP extends TestCase {
 
@@ -110,8 +110,8 @@ public class TestNVP extends TestCase {
 
     public void testSet() {
         NameValuePair pair = makePair();
-        assert(null == pair.getName());
-        assert(null == pair.getValue());
+        assertTrue(null == pair.getName());
+        assertTrue(null == pair.getValue());
         pair.setName("name");
         assertEquals("name",pair.getName());
         pair.setValue("value");
@@ -135,8 +135,8 @@ public class TestNVP extends TestCase {
 
         assertEquals(pair1,pair1);
         assertEquals(pair1.hashCode(),pair1.hashCode());
-        assert(!pair1.equals(pair2));
-        assert(!pair2.equals(pair1));
+        assertTrue(!pair1.equals(pair2));
+        assertTrue(!pair2.equals(pair1));
 
         pair2.setName("name");
 
@@ -144,8 +144,8 @@ public class TestNVP extends TestCase {
         assertEquals(pair1.hashCode(),pair1.hashCode());
         assertEquals(pair2,pair2);
         assertEquals(pair2.hashCode(),pair2.hashCode());
-        assert(!pair1.equals(pair2));
-        assert(!pair2.equals(pair1));
+        assertTrue(!pair1.equals(pair2));
+        assertTrue(!pair2.equals(pair1));
 
 
         pair2.setValue("value");

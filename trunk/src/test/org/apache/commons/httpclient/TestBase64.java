@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.3 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,7 +69,7 @@ import java.util.Random;
  * Simple tests of {@link Base64}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestBase64.java,v 1.3 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestBase64.java,v 1.4 2002/02/04 15:26:43 dion Exp $
  */
 public class TestBase64 extends TestCase {
 
@@ -100,9 +100,9 @@ public class TestBase64 extends TestCase {
             byte[] data = new byte[i];
             _rand.nextBytes(data);
             byte[] enc =  Base64.encode(data);
-            assert("\"" + (new String(enc)) + "\" is Base64 data.",Base64.isBase64((new String(enc))));
+            assertTrue("\"" + (new String(enc)) + "\" is Base64 data.",Base64.isBase64((new String(enc))));
             byte[] data2 = Base64.decode(enc);
-            assert(toString(data) + " equals " + toString(data2),isEqual(data,data2));
+            assertTrue(toString(data) + " equals " + toString(data2),isEqual(data,data2));
         }
     }
 
@@ -112,9 +112,9 @@ public class TestBase64 extends TestCase {
             byte[] data = new byte[_rand.nextInt(10000)+1];
             _rand.nextBytes(data);
             byte[] enc =  Base64.encode(data);
-            assert(Base64.isBase64(new String(enc)));
+            assertTrue(Base64.isBase64(new String(enc)));
             byte[] data2 = Base64.decode(enc);
-            assert(isEqual(data,data2));
+            assertTrue(isEqual(data,data2));
         }
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/02/04 15:26:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestWebappParameters.java,v 1.3 2002/02/04 15:26:43 dion Exp $
  */
 public class TestWebappParameters extends TestWebappBase {
 
@@ -118,9 +118,9 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"hadQuestionMark=true\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"hadQuestionMark=true\"</p>") >= 0);
     }
 
     /**
@@ -139,9 +139,9 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"hadQuestionMark=false\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"hadQuestionMark=false\"</p>") >= 0);
     }
 
     /**
@@ -160,9 +160,9 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"param-one=param-value\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"param-one=param-value\"</p>") >= 0);
     }
 
     /**
@@ -185,11 +185,11 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("name=\"special-chars\";value=\":/?~.\"") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"param-one\";value=\"param-value\"") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"param-two\";value=\"param-value2\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"special-chars\";value=\":/?~.\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"param-one\";value=\"param-value\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"param-two\";value=\"param-value2\"") >= 0);
     }
 
     /**
@@ -208,9 +208,9 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"param-without-value\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"param-without-value\"</p>") >= 0);
     }
 
     /**
@@ -232,10 +232,10 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("name=\"foo\";value=\"one\"") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"foo\";value=\"two\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"foo\";value=\"one\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"foo\";value=\"two\"") >= 0);
     }
 
     public void testGetMethodOverwriteQueryString() throws Exception {
@@ -254,11 +254,11 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("name=\"query\";value=\"string\"") == -1);
-        assert(method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"query\";value=\"string\"") == -1);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
     }
 
     /**
@@ -280,11 +280,11 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"query=string\"</p>") >= 0);
-        assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
-        assert(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"query=string\"</p>") >= 0);
+        assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
     }
 }
 
