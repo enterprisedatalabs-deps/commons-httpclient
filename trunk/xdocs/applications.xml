@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.10 2003/02/28 01:33:42 jsdever Exp $</revision>
+    <revision>$Id: applications.xml,v 1.11 2003/03/05 15:51:41 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -51,10 +51,12 @@
            The intent of Cactus is to lower the cost of writing tests for server-side code.
         </dd>
 
-        <dt><a href="http://www.jcp.org/en/jsr/detail?id=147">JSR147</a></dt>
+        <dt><a href="http://www.jcp.org/en/jsr/detail?id=147">JSR 147</a></dt>
         <dd>
           Workspace Versioning and Configuration Management.
-          (implementation not finalized but considering Slide and HttpClient)
+          Software AG is going to implement the current draft of JSR 147 API.
+          The implementation will be based on the Jakarta Commons HttpClient
+          and located in the Jakarta Slide project.
         </dd>
 
         <dt><a href="http://www.nose.ch/">NOSE Applied Intelligence ag</a></dt>
