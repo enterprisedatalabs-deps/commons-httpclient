@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-
+<!DOCTYPE org.apache.commons.menus SYSTEM '../../commons-build/menus/menus.dtd'>
 <project name="HttpClient">
 
   <properties>
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.9 2003/08/21 16:08:54 oglueck Exp $</revision>
+    <revision>$Id: navigation.xml,v 1.10 2004/03/02 03:27:48 mdiggory Exp $</revision>
   </properties>
 
   <body>
@@ -34,5 +34,8 @@
         <item name="Webapp Test Guide" href="/testwebapp.html"/>
       </item>
     </menu>
+    
+    &common-menus;
+    
   </body>
 </project>
