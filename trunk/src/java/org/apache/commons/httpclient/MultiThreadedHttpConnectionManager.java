@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.22 2003/07/31 02:47:30 mbecke Exp $
- * $Revision: 1.22 $
- * $Date: 2003/07/31 02:47:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.23 2003/08/30 20:15:17 mbecke Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/08/30 20:15:17 $
  *
  * ====================================================================
  *
@@ -724,7 +724,12 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 if (referenceToHostConfig.containsKey(ref)) {
                     HostConfiguration config = (HostConfiguration) referenceToHostConfig.get(ref);
                     referenceToHostConfig.remove(ref);
-
+                    
+                    if (LOG.isDebugEnabled()) {
+                        LOG.debug(
+                            "Connection recalimed by garbage collector, hostConfig=" + config);
+                    }
+                    
                     HostConnectionPool hostPool = connectionPool.getHostPool(config);
                     hostPool.numConnections--;
 
