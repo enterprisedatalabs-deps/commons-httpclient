@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.8 2003/02/02 11:05:19 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/02 11:05:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.9 2003/02/07 04:50:03 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/07 04:50:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,16 +76,20 @@ import org.apache.commons.httpclient.methods.*;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestMethodsExternalHost.java,v 1.8 2003/02/02 11:05:19 olegk Exp $
+ * @author Jeff Dever
+ * @version $Id: TestMethodsExternalHost.java,v 1.9 2003/02/07 04:50:03 jsdever Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
+    private HttpClient client;
+    private HttpMethod method;
 
     // -------------------------------------------------------------- Constants
 
     private static final String externalHost = "java.sun.com";
     private static final int externalPort = 80;
     private static final String externalPath = "/index.html";
+    private static final String externalUri = "http://java.sun.com/index.html";
     private final String PROXY_HOST = System.getProperty("httpclient.test.proxyHost");
     private final String PROXY_PORT = System.getProperty("httpclient.test.proxyPort");
     private final String PROXY_USER = System.getProperty("httpclient.test.proxyUser");
@@ -106,45 +110,10 @@ public class TestMethodsExternalHost extends TestCase {
         return new TestSuite(TestMethodsExternalHost.class);
     }
 
-
-    // ----------------------------------------------------------- OPTIONS Test
-
-
-    public void testMethodsOptionsExternal() {
-
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(externalHost, externalPort, "http");
-        OptionsMethod method = new OptionsMethod(externalPath);
-
-        try {
-            if (PROXY_HOST != null) {
-                if (PROXY_USER != null) {
-                    HttpState state = client.getState();
-                    state.setProxyCredentials(null, new UsernamePasswordCredentials(
-                        PROXY_USER, PROXY_PASS));
-                }
-                client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
-            }
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        Enumeration methodsAllowed = method.getAllowedMethods();
-        // This enumeration musn't be empty
-        assertTrue("No HTTP method allowed : result of OPTIONS is incorrect.",
-               methodsAllowed.hasMoreElements());
-
-    }
-
-
-    // --------------------------------------------------------------- GET Test
-
-
-    public void testMethodsGetExternal() {
-
-        HttpClient client = new HttpClient();
+    // ------------------------------------------------------- Helper Methods
+    
+    public void setUp() {
+        client = new HttpClient();
 
 	    client.getHostConfiguration().setHost(externalHost, externalPort, "http");
 
@@ -156,16 +125,44 @@ public class TestMethodsExternalHost extends TestCase {
             }
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
         }
+    }
 
-        GetMethod method = new GetMethod("/");
-        
+    public void tearDown() {
+        method.releaseConnection();
+        method = null;
+        client = null;
+    }
 
+    public void executeMethod() {
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
+    }
+
+    // ----------------------------------------------------------- OPTIONS Test
+
+
+    public void testMethodsOptionsExternal() {
+
+        method = new OptionsMethod(externalPath);
+        executeMethod();
+
+        Enumeration methodsAllowed = ((OptionsMethod)method).getAllowedMethods();
+        // This enumeration musn't be empty
+        assertTrue("No HTTP method allowed : result of OPTIONS is incorrect.",
+               methodsAllowed.hasMoreElements());
+
+    }
+    // --------------------------------------------------------------- GET Test
+
+
+    public void testMethodsGetExternal() {
+
+        method = new GetMethod(externalUri);
+        executeMethod();
 
         try {
             String data = method.getResponseBodyAsString();
@@ -179,13 +176,7 @@ public class TestMethodsExternalHost extends TestCase {
 
         method.recycle();
         method.setPath(externalPath);
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        executeMethod();
 
         try {
             String data = method.getResponseBodyAsString();
@@ -204,25 +195,8 @@ public class TestMethodsExternalHost extends TestCase {
 
     public void testMethodsHeadExternal() {
 
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(externalHost, externalPort, "http");
-
-        if (PROXY_HOST != null) {
-            if (PROXY_USER != null) {
-                HttpState state = client.getState();
-                state.setProxyCredentials(null, new UsernamePasswordCredentials(
-                    PROXY_USER, PROXY_PASS));
-            }
-            client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
-        }
-        HeadMethod method = new HeadMethod(externalPath);
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
+        method = new HeadMethod(externalPath);
+        executeMethod();
 
         assertTrue("Method failed : " + method.getStatusCode(),
                (method.getStatusCode() == 200));
@@ -232,25 +206,12 @@ public class TestMethodsExternalHost extends TestCase {
     /**
      * This test proves that bad urls throw an IOException,
      * and not some other throwable like a NullPointerException.
+     *
+     * FIXME: Bad urls don't throw an IOException.
      */
     public void testIOException() {
 
-        HttpClient client = new HttpClient();
-        String host = "whaturl.com.org";
-        int port = 80;
-
-	    client.getHostConfiguration().setHost(host, port, "http");
-
-        if (PROXY_HOST != null) {
-            if (PROXY_USER != null) {
-                HttpState state = client.getState();
-                state.setProxyCredentials(null, new UsernamePasswordCredentials(
-                    PROXY_USER, PROXY_PASS));
-            }
-            client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
-        }
-
-        GetMethod method = new GetMethod("");
+        method = new GetMethod("http://www.bogusurl.xyz");
 
         try {
             client.executeMethod(method);
@@ -262,5 +223,20 @@ public class TestMethodsExternalHost extends TestCase {
         fail("Should have thrown an exception");
 
     }
+
+
+    /**
+     * http://nagoya.apache.org/bugzilla/show_bug.cgi?id=16864
+     */
+    public void testDomino_Go_Webserver404() throws Exception {
+
+        // this file should not exist
+        method = new GetMethod("http://www.pc.ibm.com/us/accessories/monitors/p_allmodelos.html");
+        int statusCode = client.executeMethod(method);
+
+        assertEquals(404, method.getStatusCode());
+
+    }
+
 
 }

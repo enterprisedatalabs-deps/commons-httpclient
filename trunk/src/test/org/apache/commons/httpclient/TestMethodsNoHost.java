@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.15 2003/02/03 21:21:19 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/02/03 21:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.16 2003/02/07 04:50:03 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/02/07 04:50:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.15 $ $Date: 2003/02/03 21:21:19 $
+ * @version $Revision: 1.16 $ $Date: 2003/02/07 04:50:03 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -251,6 +251,15 @@ public class TestMethodsNoHost extends TestCase {
         method.setQueryString(q1);
         String qs1 = "name1=value1&name2=value2";
         assertEquals(qs1, method.getQueryString());
+    }
+
+    /**
+     * Make sure that its OK to call releaseConnection if the connection has not been.
+     */
+    public void testReleaseConnection() {
+        HttpClient client = new HttpClient();
+        HttpMethod method = new GetMethod("http://bogus.url/path/");
+        method.releaseConnection();
     }
 
 }

@@ -59,12 +59,14 @@
 package org.apache.commons.httpclient;
 
 import junit.framework.*;
+import org.apache.commons.httpclient.methods.*;
 
 /**
  * Tests cases intended to test if entity enclosing methods
  * can deal with non-compliant HTTP servers or proxies
  * 
  * @author Oleg Kalnichevski
+ * @author Jeff Dever
  */
 
 public class TestWebappNoncompliant extends TestWebappBase
@@ -105,4 +107,27 @@ public class TestWebappNoncompliant extends TestWebappBase
         }
         assertEquals(200,method.getStatusCode());
     }
+
+    /**
+     */
+    public void testNoncompliantStatusLine()
+    {
+        HttpClient client = new HttpClient();
+        client.getHostConfiguration().setHost(host, port, "http");
+        GetMethod method = new GetMethod("/" + context + "/statusline");
+        method.setRequestHeader("Set-StatusCode", 444+"");
+        method.setRequestHeader("Set-StatusMessage", "This status message contains\n"
+                + " a newline and a\r"
+                + " carrage return but that should be OK.");
+        try {
+            client.executeMethod(method);
+        } catch (Exception e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
+        assertEquals(444, method.getStatusCode());
+    }
+
+
+    
 }

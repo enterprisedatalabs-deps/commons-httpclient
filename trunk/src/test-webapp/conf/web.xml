@@ -40,6 +40,11 @@
         <servlet-class>org.apache.commons.httpclient.ReadCookieServlet</servlet-class>
     </servlet>
 
+    <servlet>
+        <servlet-name>statusline</servlet-name>
+        <servlet-class>org.apache.commons.httpclient.StatusLineServlet</servlet-class>
+    </servlet>
+
     <servlet-mapping>
         <servlet-name>params</servlet-name>
         <url-pattern>/params</url-pattern>
@@ -73,5 +78,10 @@
     <servlet-mapping>
         <servlet-name>readcookie</servlet-name>
         <url-pattern>/cookie/read</url-pattern>
+    </servlet-mapping>
+
+    <servlet-mapping>
+        <servlet-name>statusline</servlet-name>
+        <url-pattern>/statusline</url-pattern>
     </servlet-mapping>
 </web-app>
