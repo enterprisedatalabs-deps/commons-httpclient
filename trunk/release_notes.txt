@@ -1,4 +1,52 @@
+New features:
+-------------
+
+(1) Architecture
+
+ * New preference architecture
+
+ * Improved exception handling framework
+
+ * Granular non-standards configuration and tracking
+ 
+ * Improved HTTP Version configuration and tracking
+ 
+ * Support for streaming entities
+
+ * Support for tunneled HTTP proxies via the ProxyClient
+
+(2) Connection management
+
+ * Support for closing idle connections
+
+ * Support for JDK1.4 connect timeout through reflection
+
+ * Support for connection manager shutdown
+ 
+(3) Authentication
+
+ * Improved authentication framework
+
+ * Plug-in mechanism for authentication modules
+ 
+ * Interactive authentication support
+ 
+ * Alternate authentication support
+
+(4) Cookie management
+
+ * Cookie specification plug-in mechanism
+
+ * 'Ignore cookies' cookie policy
+
+ * Improved Netscape cookie support
+
+(5) Redirects
+
+ * Cross-site redirect support
+
 Changes on the CVS trunk:
+-------------------------
 
  * 28728 - HttpUrl now accepts unescaped passwords
            Contributed by Michael Becke <mbecke at apache.org>
