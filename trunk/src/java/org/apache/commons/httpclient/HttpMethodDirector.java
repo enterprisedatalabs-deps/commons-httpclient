@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.15 2004/01/28 21:39:16 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/01/28 21:39:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.16 2004/02/04 20:52:33 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/02/04 20:52:33 $
  *
  * ====================================================================
  *
@@ -72,6 +72,9 @@ import org.apache.commons.httpclient.auth.AuthChallengeParser;
 import org.apache.commons.httpclient.auth.AuthPolicy;
 import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthenticationException;
+import org.apache.commons.httpclient.auth.CredentialsProvider;
+import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
+import org.apache.commons.httpclient.auth.HttpAuthRealm;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.params.HttpClientParams;
 import org.apache.commons.httpclient.params.HttpParams;
@@ -278,22 +281,15 @@ class HttpMethodDirector {
             if (host == null) {
                 host = conn.getHost();
             }
-            String realm = this.authScheme.getRealm(); 
+            int port = conn.getPort();
+            HttpAuthRealm realm = new HttpAuthRealm(
+                host, port, 
+                this.authScheme.getRealm(), 
+                this.authScheme.getSchemeName());  
             if (LOG.isDebugEnabled()) {
-                StringBuffer buffer = new StringBuffer(); 
-                buffer.append("Authenticating with ");
-                if (realm == null) {
-                    buffer.append("default");
-                } else {
-                    buffer.append('\'');
-                    buffer.append(realm);
-                    buffer.append('\'');
-                }
-                buffer.append(" authentication realm at ");
-                buffer.append(host);
-                LOG.info(buffer.toString());
+                LOG.debug("Authenticating with " + realm);
             }
-            Credentials credentials = this.state.getCredentials(realm, host);
+            Credentials credentials = this.state.getCredentials(realm);
             if (credentials != null) {
                 String authstring = this.authScheme.authenticate(credentials, method);
                 if (authstring != null) {
@@ -313,23 +309,14 @@ class HttpMethodDirector {
          && ((this.authState == AUTH_PROXY_REQUIRED) 
           || (!this.proxyAuthScheme.isConnectionBased())))
         {
-            String host = conn.getProxyHost();
-            String realm = this.proxyAuthScheme.getRealm(); 
+            HttpAuthRealm realm = new HttpAuthRealm(
+                conn.getProxyHost(), conn.getProxyPort(), 
+                this.proxyAuthScheme.getRealm(), 
+                this.proxyAuthScheme.getSchemeName());  
             if (LOG.isDebugEnabled()) {
-                StringBuffer buffer = new StringBuffer(); 
-                buffer.append("Authenticating with ");
-                if (realm == null) {
-                    buffer.append("default");
-                } else {
-                    buffer.append('\'');
-                    buffer.append(realm);
-                    buffer.append('\'');
-                }
-                buffer.append(" proxy authentication realm at ");
-                buffer.append(host);
-                LOG.info(buffer.toString());
+                LOG.debug("Authenticating with " + realm);
             }
-            Credentials credentials = this.state.getProxyCredentials(realm, host);
+            Credentials credentials = this.state.getProxyCredentials(realm);
             if (credentials != null) {
                 String authstring = this.proxyAuthScheme.authenticate(credentials, method);
                 if (authstring != null) {
@@ -633,45 +620,38 @@ class HttpMethodDirector {
         if (this.authScheme == null) {
             return false;
         }
+        String host = conn.getVirtualHost();
+        if (host == null) {
+            host = conn.getHost();
+        }
+        int port = conn.getPort();
+        HttpAuthRealm realm = new HttpAuthRealm(
+            host, port, 
+            this.authScheme.getRealm(), 
+            this.authScheme.getSchemeName());  
+
         if ((this.authState == AUTH_WWW_REQUIRED) 
          && (this.authScheme.isComplete())) {
             // Already tried and failed
-            if (LOG.isInfoEnabled()) {
-                StringBuffer buffer = new StringBuffer();
-                buffer.append("Attempt to authenticate with '");
-                buffer.append(this.authScheme.getRealm());
-                buffer.append("' authentication realm at ");
-                String host = this.conn.getVirtualHost();
-                if (host == null) {
-                    host = this.conn.getHost();
+            Credentials credentials = promptForCredentials(method.getParams(), realm);
+            if (credentials == null) {
+                if (LOG.isInfoEnabled()) {
+                    LOG.info("Failure authenticating with " + realm);
                 }
-                buffer.append(host);
-                buffer.append(" failed");
-                LOG.info(buffer.toString());
+                return false;
+            } else {
+                return true;
             }
-            return false;
         } else {
             this.authState = AUTH_WWW_REQUIRED;
                         
-            String host = conn.getVirtualHost();
-            if (host == null) {
-                host = conn.getHost();
+            Credentials credentials = this.state.getCredentials(realm);
+            if (credentials == null) {
+                credentials = promptForCredentials(method.getParams(), realm);
             }
-            String realm = this.authScheme.getRealm(); 
-            Credentials credentials = this.state.getCredentials(realm, host);
             if (credentials == null) {
                 if (LOG.isInfoEnabled()) {
-                    StringBuffer buffer = new StringBuffer();
-                    buffer.append("No credentials available for the "); 
-                    if (realm == null) {
-                        buffer.append("default");
-                    } else {
-                        buffer.append('\'');
-                        buffer.append(realm);
-                        buffer.append('\'');
-                    }
-                    buffer.append(" authentication realm at "); 
-                    buffer.append(host); 
+                    LOG.info("No credentials available for the " + realm); 
                 }
                 return false;
             } else {
@@ -700,38 +680,33 @@ class HttpMethodDirector {
         if (this.proxyAuthScheme == null) {
             return false;
         }
+        HttpAuthRealm realm = new HttpAuthRealm(
+            conn.getProxyHost(), conn.getProxyPort(), 
+            this.proxyAuthScheme.getRealm(), 
+            this.proxyAuthScheme.getSchemeName());  
+
         if ((this.authState == AUTH_PROXY_REQUIRED) 
          && (this.proxyAuthScheme.isComplete())) {
             // Already tried and failed
-            if (LOG.isInfoEnabled()) {
-                StringBuffer buffer = new StringBuffer();
-                buffer.append("Attempt to authenticate with '");
-                buffer.append(this.authScheme.getRealm());
-                buffer.append("' proxy authentication realm at ");
-                buffer.append(this.conn.getProxyHost());
-                buffer.append(" failed");
-                LOG.info(buffer.toString());
+            Credentials credentials = promptForProxyCredentials(method.getParams(), realm);
+            if (credentials == null) {
+                if (LOG.isInfoEnabled()) {
+                    LOG.info("Failure authenticating with " + realm);
+                }
+                return false;
+            } else {
+                return true;
             }
-            return false;
         } else {
             this.authState = AUTH_PROXY_REQUIRED;
 
-            String host = conn.getProxyHost();
-            String realm = this.proxyAuthScheme.getRealm(); 
-            Credentials credentials = this.state.getProxyCredentials(realm, host);
+            Credentials credentials = this.state.getProxyCredentials(realm);
+            if (credentials == null) {
+                credentials = promptForProxyCredentials(method.getParams(), realm);
+            }
             if (credentials == null) {
                 if (LOG.isInfoEnabled()) {
-                    StringBuffer buffer = new StringBuffer();
-                    buffer.append("No credentials available for the "); 
-                    if (realm == null) {
-                        buffer.append("default");
-                    } else {
-                        buffer.append('\'');
-                        buffer.append(realm);
-                        buffer.append('\'');
-                    }
-                    buffer.append(" proxy authentication realm at "); 
-                    buffer.append(host); 
+                    LOG.info("No proxy credentials available for the " + realm); 
                 }
                 return false;
             } else {
@@ -853,6 +828,54 @@ class HttpMethodDirector {
             default:
                 return false;
         } //end of switch
+    }
+
+    private Credentials promptForCredentials(
+        final HttpParams params, 
+        final HttpAuthRealm realm)
+    {
+        Credentials creds = null;
+        CredentialsProvider credProvider = 
+            (CredentialsProvider)params.getParameter(CredentialsProvider.PROVIDER);
+        if (credProvider != null) {
+            try {
+                creds = credProvider.getCredentials(
+                    this.authScheme, realm.getHost(), realm.getPort(), false);
+            } catch (CredentialsNotAvailableException e) {
+                LOG.warn(e.getMessage());
+            }
+            if (creds != null) {
+                this.state.setCredentials(realm, creds);
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("New credentials for " + realm);
+                }
+            }
+        }
+        return creds;
+    }
+
+    private Credentials promptForProxyCredentials(
+        final HttpParams params,
+        final HttpAuthRealm realm) 
+    {
+        Credentials creds = null;
+        CredentialsProvider credProvider = 
+            (CredentialsProvider)params.getParameter(CredentialsProvider.PROVIDER);
+        if (credProvider != null) {
+            try {
+                creds = credProvider.getCredentials(
+                    this.proxyAuthScheme, realm.getHost(), realm.getPort(), true);
+            } catch (CredentialsNotAvailableException e) {
+                LOG.warn(e.getMessage());
+            }
+            if (creds != null) {
+                this.state.setProxyCredentials(realm, creds);
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("New proxy credentials for " + realm);
+                }
+            }
+        }
+        return creds;
     }
 
     /**

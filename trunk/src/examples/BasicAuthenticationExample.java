@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.1 2003/08/13 20:30:40 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/08/13 20:30:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.2 2004/02/04 20:52:33 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/02/04 20:52:33 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,7 +59,8 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- import org.apache.commons.httpclient.HttpClient;
+
+import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.methods.GetMethod;
 
@@ -77,6 +78,7 @@ public class BasicAuthenticationExample {
      * Constructor for BasicAuthenticatonExample.
      */
     public BasicAuthenticationExample() {
+        super();
     }
 
     public static void main(String[] args) throws Exception {
@@ -103,13 +105,16 @@ public class BasicAuthenticationExample {
         // It will then be up to the client to handle the authentication.
         get.setDoAuthentication( true );
 
-        // execute the GET
-        int status = client.executeMethod( get );
+        try {
+            // execute the GET
+            int status = client.executeMethod( get );
 
-        // print the status and response
-        System.out.println(status + "\n" + get.getResponseBodyAsString());
+            // print the status and response
+            System.out.println(status + "\n" + get.getResponseBodyAsString());
 
-        // release any connection resources used by the method
-        get.releaseConnection();
+        } finally {
+            // release any connection resources used by the method
+            get.releaseConnection();
+        }
     }
 }

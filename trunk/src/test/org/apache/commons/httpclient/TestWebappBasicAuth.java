@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.13 2003/07/05 22:31:21 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/07/05 22:31:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.14 2004/02/04 20:52:33 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/02/04 20:52:33 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,6 +65,7 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
+import org.apache.commons.httpclient.auth.HttpAuthRealm;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
@@ -87,7 +88,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.13 2003/07/05 22:31:21 olegk Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.14 2004/02/04 20:52:33 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -109,7 +110,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
 
     public void testSimpleAuthGet() throws Exception {
         HttpClient client = createHttpClient();
-        client.getState().setCredentials("BasicAuthServlet", null, new UsernamePasswordCredentials("jakarta","commons"));
+        client.getState().setCredentials(
+            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new UsernamePasswordCredentials("jakarta","commons"));
         GetMethod method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         
         try {
@@ -137,7 +140,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
 
     public void testSimpleAuthPost() throws Exception {
         HttpClient client = createHttpClient();
-        client.getState().setCredentials("BasicAuthServlet", null, new UsernamePasswordCredentials("jakarta","commons"));
+        client.getState().setCredentials(
+            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new UsernamePasswordCredentials("jakarta","commons"));
         PostMethod method = new PostMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
         
@@ -167,7 +172,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
 
     public void testSimpleAuthPut() throws Exception {
         HttpClient client = createHttpClient();
-        client.getState().setCredentials("BasicAuthServlet", null, new UsernamePasswordCredentials("jakarta","commons"));
+        client.getState().setCredentials(
+            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new UsernamePasswordCredentials("jakarta","commons"));
         PutMethod method = new PutMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody("testing one two three");
         try {
@@ -207,7 +214,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>BasicAuth Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>Not authorized.</p>") >= 0);
 
-        client.getState().setCredentials("BasicAuthServlet", null, new UsernamePasswordCredentials("jakarta","commons"));
+        client.getState().setCredentials(
+            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new UsernamePasswordCredentials("jakarta","commons"));
 
         method.recycle();
         method.setPath("/" + getWebappContext() + "/auth/basic");
@@ -236,7 +245,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>BasicAuth Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>Not authorized.</p>") >= 0);
 
-        client.getState().setCredentials("BasicAuthServlet", null, new UsernamePasswordCredentials("bad","creds"));
+        client.getState().setCredentials(
+            new HttpAuthRealm(getHost(), getPort(), "BasicAuthServlet"),
+            new UsernamePasswordCredentials("bad","creds"));
 
         method.recycle();
         method.setPath("/" + getWebappContext() + "/auth/basic");

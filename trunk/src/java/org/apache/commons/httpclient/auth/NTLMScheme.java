@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.17 2004/01/21 21:10:44 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2004/01/21 21:10:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.18 2004/02/04 20:52:33 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/02/04 20:52:33 $
  *
  * ====================================================================
  *
@@ -356,7 +356,7 @@ public class NTLMScheme implements AuthScheme {
         }
         NTLM ntlm = new NTLM();
         String response = null;
-        if (this.state == INITIATED) {
+        if (this.state == INITIATED || this.state == FAILED) {
             response = ntlm.getType1Message(
                 ntcredentials.getHost(), 
                 ntcredentials.getDomain());
