@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.2 2001/05/11 21:42:47 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/11 21:42:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.2.2.1 2001/08/23 21:42:41 rwaldhoff Exp $
+ * $Revision: 1.2.2.1 $
+ * $Date: 2001/08/23 21:42:41 $
  *
  * ====================================================================
  *
@@ -64,7 +64,7 @@
 package org.apache.commons.httpclient;
 
 /**
- * Http exception class.
+ * Signals that an HTTP or HTTP Client exception has occurred.
  */
 public class HttpException
     extends Exception {
