@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.8 2003/01/23 22:48:10 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/23 22:48:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.9 2003/01/25 00:59:11 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/25 00:59:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -92,13 +92,16 @@ public class FilePart extends Part {
     //TODO: make this configurable
     static int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
     
+    /** Name of the file part. */
     private String name;
+
+    /** Source of the file part. */
     private PartSource source;
         
     /**
      * FilePart Constructor.
      *
-     * @param name
+     * @param name the name of the file part
      * @param file the file to post
      *
      * @throws FileNotFoundException if the <i>file</i> is not a normal
@@ -106,14 +109,14 @@ public class FilePart extends Part {
      */
     public FilePart(String name, File file) 
     throws FileNotFoundException {
-        this( name, new FilePartSource( file ) );
+        this(name, new FilePartSource(file));
     }
 
      /**
      * FilePart Constructor.
      *
-     * @param name
-     * @param fileName
+     * @param name the name of the file part
+     * @param fileName the file name 
      * @param file the file to post
      *
      * @throws FileNotFoundException if the <i>file</i> is not a normal
@@ -121,7 +124,7 @@ public class FilePart extends Part {
      */
     public FilePart(String name, String fileName, File file) 
     throws FileNotFoundException {
-        this( name, new FilePartSource( fileName, file ) );
+        this(name, new FilePartSource(fileName, file));
     }
     
     /**
@@ -130,13 +133,10 @@ public class FilePart extends Part {
      * @param name the name for this part
      * @param partSource the source for this part
      */
-    public FilePart(
-        String name, 
-        PartSource partSource
-    ) {
+    public FilePart(String name, PartSource partSource) {
 
-        if ( partSource.getLength() < 0 ) {
-            throw new IllegalArgumentException( "fileLength must be >= 0." );   
+        if (partSource.getLength() < 0) {
+            throw new IllegalArgumentException("fileLength must be >= 0");
         }
 
         this.name = name;

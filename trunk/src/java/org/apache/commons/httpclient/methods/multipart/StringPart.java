@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.3 2003/01/23 22:48:11 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.4 2003/01/25 00:59:11 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/25 00:59:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,12 +74,17 @@ import org.apache.commons.httpclient.HttpConstants;
  *
  * @since 2.0
  */
-public class StringPart extends Part
-{
+public class StringPart extends Part {
+
+    /** Name of this StringPart. */
     private String name;
+
+    /** Contents of this StringPart. */
     private String value;
     
     /**
+     * Constructor.
+     *
      * @param name
      * @param value the string to post
      */
@@ -88,6 +93,9 @@ public class StringPart extends Part
         this.value = value;
     }
 
+    /**
+     * @return the name of this StringPart.
+     */
     public String getName() {
         return name; 
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.4 2003/01/23 22:48:11 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.5 2003/01/25 00:59:11 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/25 00:59:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,17 +78,21 @@ import java.io.InputStream;
  */
 public class FilePartSource implements PartSource {
 
+    /** File part file. */
     private File file;
 
+    /** File part file name. */
     private String fileName = null;
     
     /**
      * Constructor for FilePartSource.
      * 
-     * @exception FileNotFoundException if the file does not exist or 
+     * @param file the FilePart source File. 
+     *
+     * @throws FileNotFoundException if the file does not exist or 
      * cannot be read
      */
-    public FilePartSource( File file ) throws FileNotFoundException {
+    public FilePartSource(File file) throws FileNotFoundException {
         
         if (! file.isFile()) {
             throw new FileNotFoundException("File is not a normal file.");
@@ -105,10 +109,14 @@ public class FilePartSource implements PartSource {
     /**
      * Constructor for FilePartSource.
      * 
-     * @exception FileNotFoundException if the file does not exist or 
+     * @param fileName the file name of the FilePart
+     * @param file the source File for the FilePart
+     *
+     * @throws FileNotFoundException if the file does not exist or 
      * cannot be read
      */
-    public FilePartSource( String fileName, File file ) throws FileNotFoundException {
+    public FilePartSource(String fileName, File file) 
+    throws FileNotFoundException {
         
         if (! file.isFile()) {
             throw new FileNotFoundException("File is not a normal file.");
@@ -123,27 +131,24 @@ public class FilePartSource implements PartSource {
     }
     
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getLength()
+     * @see PartSource#getLength()
      */
     public long getLength() {
         return file.length();
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getFileName()
+     * @see PartSource#getFileName()
      */
     public String getFileName() {
-        if(fileName == null)
-            return file.getName();
-        else
-            return fileName;
+        return (fileName == null) ? file.getName() : fileName;
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#createInputStream()
+     * @see PartSource#createInputStream()
      */
     public InputStream createInputStream() throws IOException {
-        return new FileInputStream( file );
+        return new FileInputStream(file);
     }
 
 }

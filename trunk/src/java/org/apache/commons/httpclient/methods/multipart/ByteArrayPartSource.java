@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/ByteArrayPartSource.java,v 1.3 2003/01/23 22:48:10 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:48:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/ByteArrayPartSource.java,v 1.4 2003/01/25 00:59:11 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/25 00:59:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,10 @@ import java.io.InputStream;
  */
 public class ByteArrayPartSource implements PartSource {
 
+    /** Name of the source file. */
     private String fileName;
+
+    /** Byte array of the source file. */
     private byte[] bytes;
 
     /**
@@ -85,7 +88,7 @@ public class ByteArrayPartSource implements PartSource {
      * @param fileName the name of the file these bytes represent
      * @param bytes the content of this part
      */
-    public ByteArrayPartSource( String fileName, byte[] bytes ) {
+    public ByteArrayPartSource(String fileName, byte[] bytes) {
 
         this.fileName = fileName;
         this.bytes = bytes;
@@ -93,24 +96,24 @@ public class ByteArrayPartSource implements PartSource {
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getLength()
+     * @see PartSource#getLength()
      */
     public long getLength() {
         return bytes.length;
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getFileName()
+     * @see PartSource#getFileName()
      */
     public String getFileName() {
         return fileName;
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#createInputStream()
+     * @see PartSource#createInputStream()
      */
     public InputStream createInputStream() throws IOException {
-        return new ByteArrayInputStream( bytes );
+        return new ByteArrayInputStream(bytes);
     }
 
 }

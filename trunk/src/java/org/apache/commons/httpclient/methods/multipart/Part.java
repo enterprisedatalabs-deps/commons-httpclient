@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.5 2003/01/23 22:48:11 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:48:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.6 2003/01/25 00:59:11 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/25 00:59:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,6 +83,7 @@ public abstract class Part {
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(Part.class);
 
+    //TODO: Make this configurable
     static String boundary = "----------------314159265358979323846";
     static byte[] boundary_bytes = HttpConstants.getBytes(boundary);
     static String CRLF = "\r\n";
@@ -110,7 +111,7 @@ public abstract class Part {
         
         sendLastBoundary(out);
         
-        return(out.size());
+        return out.size();
     }
     
     public abstract String getName();
@@ -128,7 +129,7 @@ public abstract class Part {
         log.trace("enter lengthOfStart()");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         sendStart(out);
-        return(out.size());
+        return out.size();
     }
     
     protected void sendHeader(OutputStream out) 
@@ -188,7 +189,7 @@ public abstract class Part {
      * is to make sure they AREN'T overridden. 
      */
 
-    final public void send(OutputStream out) throws IOException {
+    public final void send(OutputStream out) throws IOException {
         log.trace("enter send(OutputStream out)");
         sendStart(out);
         sendHeader(out);
@@ -197,17 +198,16 @@ public abstract class Part {
         sendEnd(out);
     }
     
-    final public long length() throws IOException {
+    public final long length() throws IOException {
         log.trace("enter length()");
-        return lengthOfStart() + 
-               lengthOfHeader() + 
-               lengthOfEndOfHeader() +
-               lengthOfData() + 
-               lengthOfEnd();
+        return lengthOfStart()
+               + lengthOfHeader()
+               + lengthOfEndOfHeader()
+               + lengthOfData()
+               + lengthOfEnd();
     }
     
-    public String toString()
-    {
-    	return this.getName();
+    public String toString() {
+        return this.getName();
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/PartSource.java,v 1.2 2003/01/23 22:48:11 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2003/01/23 22:48:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/PartSource.java,v 1.3 2003/01/25 00:59:11 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/01/25 00:59:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,12 +64,12 @@ package org.apache.commons.httpclient.methods.multipart;
 
 import java.io.IOException;
 import java.io.InputStream;
+import org.apache.commons.httpclient.methods.MultipartPostMethod;
 
 /**
  * An interface for providing access to data when posting MultiPart messages.
  * 
- * @see org.apache.commons.httpclient.methods.multipart.FilePart
- * @see org.apache.commons.httpclient.methods.MultipartPostMethod#addPart(Part)
+ * @see FilePart
  * 
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  *   
@@ -82,23 +82,24 @@ public interface PartSource {
      * 
      * @return a value >= 0
      */
-    public long getLength();
+    long getLength();
     
     /**
      * Gets the name of the file this source represents.
      * 
      * @return the fileName used for posting a MultiPart file part
      */
-    public String getFileName();
+    String getFileName();
     
     /**
-     * Gets a new InputStream for reading this source.  This method can be called
-     * more than once and should therefore return a new stream every time.
+     * Gets a new InputStream for reading this source.  This method can be 
+     * called more than once and should therefore return a new stream every
+     * time.
      * 
      * @return a new InputStream
      * 
-     * @exception IOException if an error occurs when creating the InputStream
+     * @throws IOException if an error occurs when creating the InputStream
      */
-    public InputStream createInputStream() throws IOException;
+    InputStream createInputStream() throws IOException;
 
 }
