@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.62 2003/05/01 23:12:34 mbecke Exp $
- * $Revision: 1.62 $
- * $Date: 2003/05/01 23:12:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.63 2003/05/01 23:21:27 mbecke Exp $
+ * $Revision: 1.63 $
+ * $Date: 2003/05/01 23:21:27 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.62 $ $Date: 2003/05/01 23:12:34 $
+ * @version   $Revision: 1.63 $ $Date: 2003/05/01 23:21:27 $
  */
 public class HttpConnection {
 
@@ -1045,11 +1045,7 @@ public class HttpConnection {
      */
     public void releaseConnection() {
         LOG.trace("enter HttpConnection.releaseConnection()");
-        if (isProxied() && isSecure()) {
-            // we do not have a method for reliably reusing tunneled HTTPS
-            // connections so we want to close them after one use
-            close();
-        }
+
         // we are assuming that the connection will only be released once used
         used = true;
         if (httpConnectionManager != null) {
@@ -1101,6 +1097,7 @@ public class HttpConnection {
             }
         }
         isOpen = false;
+        used = false;
         tunnelEstablished = false;
         usingSecureSocket = false;
     }
