@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.4 2003/01/23 22:48:49 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.5 2003/02/01 18:50:42 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/02/01 18:50:42 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1

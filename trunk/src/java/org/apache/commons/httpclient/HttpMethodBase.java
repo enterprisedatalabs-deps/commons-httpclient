@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.105 2003/01/31 23:23:14 olegk Exp $
- * $Revision: 1.105 $
- * $Date: 2003/01/31 23:23:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.106 2003/02/01 18:50:42 jsdever Exp $
+ * $Revision: 1.106 $
+ * $Date: 2003/02/01 18:50:42 $
  *
  * ====================================================================
  *
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.105 $ $Date: 2003/01/31 23:23:14 $
+ * @version $Revision: 1.106 $ $Date: 2003/02/01 18:50:42 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1045,7 +1045,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         try {
             currentUrl = new URL(conn.getProtocol().getScheme(),
-                conn.getHost(), conn.getPort(), "");
+                conn.getHost(), conn.getPort(), this.getPath());
             redirectUrl = new URL(location);
         } catch (MalformedURLException e) {
             if (isStrictMode()) {
