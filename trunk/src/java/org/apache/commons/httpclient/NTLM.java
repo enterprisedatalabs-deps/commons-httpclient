@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.1 2002/09/26 11:40:16 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/26 11:40:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.2 2002/09/28 03:02:46 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/28 03:02:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,9 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.security.*;
 import java.util.*;
 import java.io.*;
@@ -78,8 +81,9 @@ import javax.crypto.spec.*;
  * efforts of a wide range of people.</p>
  *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.1 $ $Date: 2002/09/26 11:40:16 $
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
+ * @version $Revision: 1.2 $ $Date: 2002/09/28 03:02:46 $
  * @since 2.0
  */
 public final class NTLM {
@@ -87,9 +91,33 @@ public final class NTLM {
 	private static byte[] currResponse;
 	private static int pos = 0;
 
-	static {
-		Security.addProvider(new com.sun.crypto.provider.SunJCE());
-	}
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(NTLM.class);
+
+    //Initialize the security provider
+    static {
+        //TODO: do not use System properties
+        String secProviderName = System.getProperty(
+                "httpclient.security.provider",
+                "com.sun.crypto.provider.SunJCE");
+        try {
+            java.security.Provider secProvider = (java.security.Provider)
+                Class.forName(secProviderName).newInstance();
+            Security.addProvider(secProvider);
+        } catch (ClassNotFoundException e) {
+            log.error("Specified security provider " + secProviderName +
+                    " could not be found by the class loader", e);
+        } catch (ClassCastException e) {
+            log.error("Specified security provider " + secProviderName +
+                    " is not of type java.security.Provider", e);
+        } catch (InstantiationException e) {
+            log.error("Specified security provider " + secProviderName +
+                    " could not be instantiated", e);
+        } catch (IllegalAccessException e) {
+            log.error("Specified security provider " + secProviderName +
+                    " does not allow access to the constructor", e);
+        }
+    }
 
 	/**
 	 * <p>Returns the response for the given message.</p>
