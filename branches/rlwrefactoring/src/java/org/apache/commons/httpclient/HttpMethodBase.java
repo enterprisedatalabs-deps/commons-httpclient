@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.5 2001/08/13 17:38:56 rwaldhoff Exp $
- * $Revision: 1.10.2.5 $
- * $Date: 2001/08/13 17:38:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.6 2001/08/13 17:54:27 rwaldhoff Exp $
+ * $Revision: 1.10.2.6 $
+ * $Date: 2001/08/13 17:54:27 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -63,10 +63,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     protected int getRequestContentLength() {
         return 0;
-    }
-
-    protected boolean needExpectation() {
-        return false;
     }
 
     protected void writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
@@ -382,9 +378,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         writeRequestLine(state,conn);
         writeRequestHeaders(state,conn);
         conn.writeLine(); // close head
-        if(!needExpectation()) {
-            writeRequestBody(state,conn);
-        }
+        writeRequestBody(state,conn);
     }
 
     protected void readResponse(State state, HttpConnection conn) throws IOException, HttpException {
@@ -668,13 +662,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if (challengeResponse != null) {
                     setRequestHeader("Authorization",challengeResponse);
                 }
-            }
-        }
-
-        // Send expectation header
-        if(!requestHeaders.containsKey("expect")) {
-            if(needExpectation()) {
-                setRequestHeader("Expect","100-continue");
             }
         }
     }
