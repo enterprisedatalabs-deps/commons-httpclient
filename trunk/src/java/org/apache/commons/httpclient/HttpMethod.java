@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.10 2002/01/05 11:16:00 vmassol Exp $
- * $Revision: 1.10 $
- * $Date: 2002/01/05 11:16:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.11 2002/01/18 20:17:40 morgand Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/01/18 20:17:40 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.10 $ $Date: 2002/01/05 11:16:00 $
+ * @version $Revision: 1.11 $ $Date: 2002/01/18 20:17:40 $
  */
 public interface HttpMethod {
 
@@ -94,7 +94,13 @@ public interface HttpMethod {
     public void setPath(String path);
 
     /**
-     * Get the path part of my request.
+     * Get the path part of my request.  
+     *
+     * Calling this method AFTER the request
+     * has been executed will return the ACTUAL path, following any 301 or 302 
+     * redirects (except for redirects off the initial server, which are not 
+     * supported, or when HttpClient is set to not follow redirects; in either
+     * case, HttpClient returns the 301 or 302 status code).
      * @return the path to request
      */
     public String getPath();
