@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/ssl/SimpleSSLTestProtocolSocketFactory.java,v 1.1 2004/12/11 22:35:26 olegk Exp $
  * $Revision: 1.1 $
- * $Date: 2004/12/11 22:35:26 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -41,6 +41,8 @@ import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.ControllerThreadSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 import org.apache.commons.httpclient.server.SimpleSocketFactory;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import com.sun.net.ssl.SSLContext;
 import com.sun.net.ssl.TrustManager;
@@ -48,12 +50,17 @@ import com.sun.net.ssl.TrustManagerFactory;
 
 public class SimpleSSLTestProtocolSocketFactory implements SecureProtocolSocketFactory {
 
+    private static final Log LOG = LogFactory.getLog(SimpleSSLTestProtocolSocketFactory.class);
+
     private static SSLContext SSLCONTEXT = null;
     
     private static SSLContext createSSLContext() {
         try {
             ClassLoader cl = SimpleSocketFactory.class.getClassLoader();
             URL url = cl.getResource("org/apache/commons/httpclient/ssl/simpleserver.keystore");
+            if (url == null) {
+                url = new URL("file:src/test/org/apache/commons/httpclient/ssl/simpleserver.keystore");
+            }
             KeyStore keystore  = KeyStore.getInstance("jks");
             keystore.load(url.openStream(), "nopassword".toCharArray());
             TrustManagerFactory tmfactory = TrustManagerFactory.getInstance(
@@ -66,6 +73,7 @@ public class SimpleSSLTestProtocolSocketFactory implements SecureProtocolSocketF
         } catch (Exception ex) {
             // this is not the way a sane exception handling should be done
             // but for our simple HTTP testing framework this will suffice
+            LOG.error(ex.getMessage(), ex);
             throw new IllegalStateException(ex.getMessage());
         }
     

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/ssl/SimpleSSLSocketFactory.java,v 1.1 2004/12/11 22:35:26 olegk Exp $
  * $Revision: 1.1 $
- * $Date: 2004/12/11 22:35:26 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -37,6 +37,8 @@ import java.security.KeyStore;
 import javax.net.ServerSocketFactory;
 
 import org.apache.commons.httpclient.server.SimpleSocketFactory;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 import com.sun.net.ssl.KeyManager;
 import com.sun.net.ssl.KeyManagerFactory;
@@ -49,12 +51,17 @@ import com.sun.net.ssl.SSLContext;
  */
 public class SimpleSSLSocketFactory implements SimpleSocketFactory {
     
+    private static final Log LOG = LogFactory.getLog(SimpleSocketFactory.class);
+
     private static SSLContext SSLCONTEXT = null;
     
     private static SSLContext createSSLContext() {
         try {
             ClassLoader cl = SimpleSocketFactory.class.getClassLoader();
             URL url = cl.getResource("org/apache/commons/httpclient/ssl/simpleserver.keystore");
+            if (url == null) {
+                url = new URL("file:src/test/org/apache/commons/httpclient/ssl/simpleserver.keystore");
+            }
             KeyStore keystore  = KeyStore.getInstance("jks");
             keystore.load(url.openStream(), "nopassword".toCharArray());
             KeyManagerFactory kmfactory = KeyManagerFactory.getInstance(
@@ -67,6 +74,7 @@ public class SimpleSSLSocketFactory implements SimpleSocketFactory {
         } catch (Exception ex) {
         	// this is not the way a sane exception handling should be done
             // but for our simple HTTP testing framework this will suffice
+            LOG.error(ex.getMessage(), ex);
             throw new IllegalStateException(ex.getMessage());
         }
     
