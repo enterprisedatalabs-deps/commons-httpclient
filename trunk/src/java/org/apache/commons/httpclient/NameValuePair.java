@@ -3,7 +3,7 @@
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -11,7 +11,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -19,15 +19,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -55,7 +55,7 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
+ */
 
 package org.apache.commons.httpclient;
 
@@ -63,15 +63,15 @@ import java.io.Serializable;
 
 /**
  * Simple Name Value Pair class.
- * 
+ *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  */
 public class NameValuePair implements Serializable {
-    
-    
+
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
+
     /**
      * Default constructor.
      */
@@ -82,69 +82,69 @@ public class NameValuePair implements Serializable {
      * Constructor.
      */
     public NameValuePair(String name, String value) {
-        
+
         this.name = name;
         this.value = value;
-        
+
     }
-    
+
     // ----------------------------------------------------- Instance Variables
 
     /**
      * Name.
      */
     protected String name = null;
-    
+
     /**
      * Value.
      */
     protected String value = null;
-    
-    
+
+
     // ------------------------------------------------------------- Properties
-    
+
     /**
      * Name property setter.
-     * 
-     * @param name 
+     *
+     * @param name
      */
     public void setName(String name) {
         this.name = name;
     }
-    
-    
+
+
     /**
      * Name property getter.
-     * 
+     *
      * @return String name
      */
     public String getName() {
         return name;
     }
-    
-    
+
+
     /**
      * Value property setter.
-     * 
-     * @param value 
+     *
+     * @param value
      */
     public void setValue(String value) {
         this.value = value;
     }
-    
-    
+
+
     /**
      * Value property getter.
-     * 
+     *
      * @return String value
      */
     public String getValue() {
         return value;
     }
-    
-    
+
+
     // --------------------------------------------------------- Public Methods
-    
+
     /**
      * Get a String representation of the header.
      */
@@ -157,7 +157,7 @@ public class NameValuePair implements Serializable {
             return true;
         } else if (this.getClass().equals(object.getClass())) {
             NameValuePair pair = (NameValuePair) object;
-            return (this.name.equals(pair.name) && 
+            return (this.name.equals(pair.name) &&
                     this.value.equals(pair.value));
         } else {
             return false;

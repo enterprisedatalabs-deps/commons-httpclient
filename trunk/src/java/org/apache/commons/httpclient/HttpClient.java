@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.20 2001/07/26 15:51:53 morgand Exp $
- * $Revision: 1.20 $
- * $Date: 2001/07/26 15:51:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.21 2001/07/27 22:53:53 rwaldhoff Exp $
+ * $Revision: 1.21 $
+ * $Date: 2001/07/27 22:53:53 $
  *
  * ====================================================================
  *
@@ -76,6 +76,7 @@ import java.net.URL;
 import java.lang.reflect.Method;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
+import org.apache.log4j.Category;
 
 /**
  * HTTP client main class.
@@ -91,7 +92,7 @@ import javax.net.ssl.SSLSocketFactory;
  * in your JRE's <tt>java.security</tt> file) and with the
  * VM that is running the HttpClient (e.g., set the
  * system property <tt>java.protocol.handler.pkgs</tt>
- * to include your provider, such as 
+ * to include your provider, such as
  * <tt>com.sun.net.ssl.internal.www.protocol</tt>
  * for the reference implementation of JSSE).
  *
@@ -103,6 +104,7 @@ public class HttpClient {
 
     // -------------------------------------------------------------- Constants
 
+    static private final Category log = Category.getInstance("org.apache.commons.httpclient.HttpClient");
 
     /**
      * HTTP Date format pattern (RFC 2068, 822, 1123).
@@ -559,7 +561,7 @@ public class HttpClient {
                         // Consume bytes returned (if any)
                         method.processResponseHeaders(responseHeaders);
                         ResponseInputStream responseInputStream =
-                            new ResponseInputStream(input, method, 
+                            new ResponseInputStream(input, method,
                                                     responseHeaders);
                         // FIXME : Really set the interceptors here ?
                         // The content is meant to be discarded
@@ -595,9 +597,8 @@ public class HttpClient {
                 // During communication, save the status code.
                 if (e.getStatusCode() > 0)
                     method.setStatusCode(e.getStatusCode());
-                if (debug > 1)
-                    System.err.println("HTTP Exception: " + e.getMessage() +
-                                       ", Status Code: " + e.getStatusCode());
+                log.warn("HTTP Exception: " + e.getMessage() +
+                         ", Status Code: " + e.getStatusCode(),e);
                 // If something goes wrong, disconnect, then reconnect
                 try {
                     closeConnection();
@@ -666,10 +667,9 @@ public class HttpClient {
      * Start a session.
      */
     public void startSession(String host, int port, boolean https) {
-        if (debug > 0)
-            System.out.println("Start session : Host:" + host
-                               + " Port:" + port
-                               + " HTTPS:" + https);
+        log.debug("Start session : Host:" + host
+                  + " Port:" + port
+                  + " HTTPS:" + https);
 
         if (state == null)
             state = new State();
@@ -691,13 +691,12 @@ public class HttpClient {
     /**
      * Start a session.
      */
-    public void startSession(String host, int port, Credentials creds, 
+    public void startSession(String host, int port, Credentials creds,
                              boolean https) {
-        if (debug > 0)
-            System.out.println("Start session : Host:" + host
-                                + " Port:" + port
-                                + " Credentials:" + creds
-                                + " HTTPS:" + https);
+        log.debug("Start session : Host:" + host
+                   + " Port:" + port
+                   + " Credentials:" + creds
+                    + " HTTPS:" + https);
         setCredentials(creds);
         if (state == null)
             state = new State();
@@ -718,13 +717,13 @@ public class HttpClient {
      */
     public void startSession(URL url) {
       if("https".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 443 
+        startSession(url.getHost(), url.getPort() == -1 ? 443
                      : url.getPort(),true);
       } else if("http".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 80 
+        startSession(url.getHost(), url.getPort() == -1 ? 80
                      : url.getPort(),false);
       } else {
-          throw new IllegalArgumentException("Protocol " + url.getProtocol() 
+          throw new IllegalArgumentException("Protocol " + url.getProtocol()
                                              + " not supported in URL " + url);
       }
     }
@@ -747,7 +746,7 @@ public class HttpClient {
     /**
      * Start a session with a proxy server.
      */
-    public void startSession(String host, int port, 
+    public void startSession(String host, int port,
                              String proxyhost, int proxyport) {
         this.proxyHost = proxyhost;
         this.proxyPort = proxyport;
@@ -761,8 +760,7 @@ public class HttpClient {
     public void endSession()
         throws IOException {
 
-        if (debug > 0)
-            System.out.println("End session");
+        log.debug("End session");
 
         closeConnection();
 
@@ -782,10 +780,8 @@ public class HttpClient {
         try {
             if (socket == null) {
                 if (proxyHost == null || proxyPort < 0) {
-                    if (debug > 0)
-                        System.out.println
-                            ("Reopen connection : Host:"
-                             + sessionHost + " Port:" + sessionPort);
+                    log.debug("Reopen connection : Host:"
+                               + sessionHost + " Port:" + sessionPort);
                     if(https) {
                         socket = SSLSocketFactory.getDefault().createSocket
                             (this.sessionHost, this.sessionPort);
@@ -794,9 +790,8 @@ public class HttpClient {
                             (this.sessionHost, this.sessionPort);
                     }
                 } else {
-                    if (debug > 0)
-                        System.out.println("Reopen connection : Host:"
-                                           + proxyHost + " Port:" + proxyPort);
+                    log.debug("Reopen connection : Host:"
+                              + proxyHost + " Port:" + proxyPort);
                     socket = new Socket(this.proxyHost, this.proxyPort);
                 }
             }
@@ -826,8 +821,7 @@ public class HttpClient {
 
     protected void closeConnection() throws IOException {
 
-        if (debug > 0)
-            System.out.println("Closing connection");
+        log.debug("Closing connection");
 
         // Close socket
         if (input != null)
@@ -874,10 +868,6 @@ public class HttpClient {
         else
             requestLine = method.generateRequestLine(getHost(), getPort());
 
-        if (debug > 0) {
-            System.out.println();
-        }
-
         String hostName = sessionHost;
         if (sessionPort != 80)
             hostName = hostName + ":" + sessionPort;
@@ -887,8 +877,7 @@ public class HttpClient {
         Enumeration headersList = method.getHeaders();
 
         // Sending request line
-        if (debug > 1)
-            System.out.print(requestLine);
+        log.debug(requestLine);
         output.write(requestLine.getBytes());
 
         // Sending headers
@@ -899,17 +888,15 @@ public class HttpClient {
                 queryStr = new String();
             query = queryStr.getBytes("UTF8");
             if (method.needContentLength()) {
-                if (debug > 1)
-                    System.out.print("Content-Length: "
-                                     + query.length + "\r\n");
+                log.debug("Content-Length: "
+                          + query.length + "\r\n");
                 output.write(("Content-Length: "
                               + query.length + "\r\n").getBytes());
             }
         } else {
             // Chunking
             if ((http11) && (method.getHeader("Content-Length") == null)) {
-                if (debug > 1)
-                    System.out.print("Transfer-Encoding: chunked\r\n");
+                log.debug("Transfer-Encoding: chunked\r\n");
                 output.write(("Transfer-Encoding: chunked\r\n").getBytes());
             }
         }
@@ -919,9 +906,8 @@ public class HttpClient {
             String challengeResponse = Authenticator.challengeResponse
                 (state, credentials);
             if (challengeResponse != null) {
-                if (debug > 1)
-                    System.out.print("Authorization: "
-                                     + challengeResponse + "\r\n");
+                log.debug("Authorization: "
+                          + challengeResponse + "\r\n");
                 output.write(("Authorization: "
                               + challengeResponse + "\r\n").getBytes());
                 if (connectionInterceptor != null) {
@@ -940,13 +926,10 @@ public class HttpClient {
 
         while (headersList.hasMoreElements()) {
             Header header = (Header) headersList.nextElement();
-            if (debug > 1)
-                System.out.print(header.toString());
+            log.debug(header.toString());
             output.write(header.toString().getBytes());
         }
 
-        if (debug > 1)
-            System.out.print("\r\n");
         output.write("\r\n".getBytes());
 
         return query;
@@ -974,10 +957,7 @@ public class HttpClient {
             }
             method.streamQuery(requestOutputStream);
         } else {
-            if (debug > 10) {
-                System.out.println(new String(query, "UTF8"));
-                System.out.println();
-            }
+            log.debug(new String(query,"UTF8"));
             requestOutputStream.write(query);
         }
 
@@ -1033,10 +1013,7 @@ public class HttpClient {
         while (statusLine != null && !statusLine.startsWith("HTTP/")) {
             statusLine = readLine(input);
         }
-        if (debug > 0) {
-            System.out.println();
-            System.out.println(statusLine);
-        }
+        log.debug(statusLine);
         if (statusLine == null)
             throw new HttpException
                 ("Error in parsing the response: " + statusLine);
@@ -1108,9 +1085,7 @@ public class HttpClient {
             Header header = new Header(name, value);
             result.put(match, header);
 
-            if (debug > 0) {
-                System.out.println(name + ": " + value);
-            }
+            log.debug(name + ": " + value);
 
         }
 
@@ -1130,10 +1105,6 @@ public class HttpClient {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        }
-
-        if (debug > 0) {
-            System.out.println();
         }
 
         return result;
@@ -1190,7 +1161,7 @@ public class HttpClient {
      */
     protected boolean needToCloseOutput(HttpMethod method) {
         if (!http11) {
-            if ((method.isStreamedQuery()) 
+            if ((method.isStreamedQuery())
                 && (method.getHeader("Content-Length") == null)
                 && (method.needContentLength())) {
                 return true;

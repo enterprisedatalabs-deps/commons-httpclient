@@ -3,7 +3,7 @@
 
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.4 2001/06/20 04:26:07 remm Exp $
+        $Id: build.xml,v 1.5 2001/07/27 22:54:08 rwaldhoff Exp $
 -->
 
 
@@ -74,6 +74,7 @@
     <pathelement location="${junit.jar}"/>
     <pathelement location="${jsse.jar}"/>
     <pathelement location="${jnet.jar}"/>
+    <pathelement location="${log4j.jar}"/>
   </path>
 
 
@@ -88,6 +89,8 @@
     <pathelement location="${jsse.jar}"/>
     <pathelement location="${jcert.jar}"/>
     <pathelement location="${jnet.jar}"/>
+    <pathelement location="${log4j.jar}"/>
+    <pathelement location="${conf.home}"/>
   </path>
 
   <!-- Should all tests fail if one does? -->
@@ -96,6 +99,8 @@
   <!-- The test runner to execute -->
   <property name="test.runner"             value="junit.textui.TestRunner"/>
   <property name="test.entry" value="org.apache.commons.httpclient.TestAll"/>
+  <property name="test-local.entry" value="org.apache.commons.httpclient.TestAllLocal"/>
+  <property name="test-external.entry" value="org.apache.commons.httpclient.TestAllExternal"/>
 
   <!-- HTTPS protocol handler, needed for HTTPS unit tests -->
   <property name="java.protocol.handler.pkgs" value="-Djava.protocol.handler.pkgs=com.sun.net.ssl.internal.www.protocol"/>
@@ -229,5 +234,40 @@
       </java>
   </target>
 
+  <target name="test-local"  depends="compile.tests" if="test-local.entry"
+   description="Run all local unit test cases">
+      <!--
+      <junit printsummary="yes" fork="on" haltonfailure="yes">
+      	<formatter type="plain" usefile="false"/>
+      	<test name="${test-local.entry}"/>
+        <classpath refid="test.classpath"/>
+      </junit>
+      -->
+
+      <java classname="${test.runner}" fork="yes"
+       failonerror="${test.failonerror}">
+        <jvmarg value="${java.protocol.handler.pkgs}"/>
+        <arg value="${test-local.entry}"/>
+        <classpath refid="test.classpath"/>
+      </java>
+  </target>
+
+  <target name="test-external"  depends="compile.tests" if="test-external.entry"
+   description="Run all external unit test cases">
+      <!--
+      <junit printsummary="yes" fork="on" haltonfailure="yes">
+      	<formatter type="plain" usefile="false"/>
+      	<test name="${test-external.entry}"/>
+        <classpath refid="test.classpath"/>
+      </junit>
+      -->
+
+      <java classname="${test.runner}" fork="yes"
+       failonerror="${test.failonerror}">
+        <jvmarg value="${java.protocol.handler.pkgs}"/>
+        <arg value="${test-external.entry}"/>
+        <classpath refid="test.classpath"/>
+      </java>
+  </target>
 
 </project>
