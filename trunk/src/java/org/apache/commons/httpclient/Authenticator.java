@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.28 2002/09/14 21:47:08 sullis Exp $
- * $Revision: 1.28 $
- * $Date: 2002/09/14 21:47:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.29 2002/09/26 11:40:16 jsdever Exp $
+ * $Revision: 1.29 $
+ * $Date: 2002/09/26 11:40:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,12 +90,13 @@ import org.apache.commons.logging.LogFactory;
  * </blockquote>
  * </p>
  * 
- * @version $Revision: 1.28 $ $Date: 2002/09/14 21:47:08 $
+ * @version $Revision: 1.29 $ $Date: 2002/09/26 11:40:16 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  * @author Sean C. Sullivan
+ * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * 
  */
 class Authenticator {
@@ -305,6 +306,62 @@ class Authenticator {
                                     + "authentication realm \'" + realm + "\'");
         } else {
             return new Header(respHeader, Authenticator.basic(cred));
+        }
+    }
+
+    /**
+	 * Create a NTLM <tt>Authorization</tt> header for the given
+	 * <i>Challenge</i> and <i>state</i> to the given <i>method</i>.
+	 *
+	 * @param method the {@link HttpMethod request} requiring the ntlm
+	 * @param state a {@link HttpState} object providing
+	 * {@link Credentials}
+	 * @param respHeader the header's name to store the authentication
+	 * response in.  PROXY_AUTH_RESP will force the proxy credentials to
+	 * be used.
+	 *
+	 * @return a ntlm <tt>Authorization</tt> header
+	 *
+	 * @throws HttpException when no matching credentials are available
+	 */
+	static Header ntlm(String challenge, HttpMethod method, HttpState state,
+                         String respHeader) throws HttpException {
+        log.trace("enter Authenticator.ntlm(String, HttpMethod, HttpState, "
+                  + "String)");
+
+        boolean proxy = PROXY_AUTH_RESP.equals(respHeader);
+        NTCredentials cred = null;
+
+        try {
+            cred = (NTCredentials) (proxy
+                ? state.getProxyCredentials(null)
+                : state.getCredentials(null));
+        } catch (ClassCastException e) {
+            throw new HttpException("NTCredentials required "
+                                    + "for NTLM authentication.");
+        }
+
+		try {
+			challenge = challenge.substring(challenge.toLowerCase().indexOf("ntlm") + "ntlm".length()).trim();
+		} catch (IndexOutOfBoundsException e) {
+			throw new HttpException("Invalid NTLM challenge.");
+		}
+
+        if (null == cred) {
+            throw new HttpException("No credentials available for NTLM"
+                + "authentication.");
+        } else {
+			try {
+				String resp = "NTLM " + NTLM.getResponseFor(challenge,
+						cred.getUserName(), cred.getPassword(), cred.getHost(),
+						cred.getDomain());
+				if (log.isDebugEnabled()) {
+					log.debug("Replying to challenge with: " + resp);
+				}
+				return new Header(respHeader, resp);
+			} catch (java.io.UnsupportedEncodingException e) {
+				throw new HttpException("NTLM requires ASCII support.");
+			}
         }
     }
 
@@ -549,6 +606,9 @@ class Authenticator {
             String realm = parseRealmFromChallenge(challenge);
             requestHeader = Authenticator.digest(realm, method, state, 
                                                  respHeader);
+        } else if (challengeMap.containsKey("ntlm")) {
+            String challenge = (String) challengeMap.get("ntlm");
+			requestHeader = Authenticator.ntlm(challenge, method, state, respHeader);
         } else if (challengeMap.containsKey("basic")) {
             String challenge = (String) challengeMap.get("basic");
             String realm = parseRealmFromChallenge(challenge);

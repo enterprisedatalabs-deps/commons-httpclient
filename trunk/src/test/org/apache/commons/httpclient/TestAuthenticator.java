@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.15 2002/09/07 01:07:47 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/09/07 01:07:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.16 2002/09/26 11:40:16 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/09/26 11:40:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import java.util.StringTokenizer;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.15 2002/09/07 01:07:47 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.16 2002/09/26 11:40:16 jsdever Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -369,6 +369,68 @@ public class TestAuthenticator extends TestCase {
             checkAuthorization(cred2, method.getName(), method.getRequestHeader("Authorization").getValue());
         }
     }
+    
+    // --------------------------------- Test Methods for NTLM Authentication
+
+    public void testNTLMAuthenticationWithNoCreds() {
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","NTLM"));
+        try {
+            Authenticator.authenticate(method,state);
+            fail("Should have thrown HttpException");
+        } catch(HttpException e) {
+            // expected
+        }
+    }
+
+    public void testNTLMAuthenticationWithNullHttpState() throws Exception {
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","NTLM"));
+        try {
+            Authenticator.authenticate(method,(HttpState)null);
+            fail("Should have thrown NullPointerException");
+        } catch(NullPointerException e) {
+            // expected
+        }
+    }
+
+    public void testNTLMAuthenticationCaseInsensitivity() throws Exception {
+        HttpState state = new HttpState();
+        NTCredentials cred = new NTCredentials("username","password", "host", "domain");
+        state.setCredentials(null, cred);
+        HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe","nTlM"));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+    }
+
+    public void testNTLMAuthenticationResponse1() throws Exception {
+        String expected = "NTLM TlRMTVNTUAABAAAABlIAAAYABgAkAAAABAAEACAAAABIT" +
+            "1NURE9NQUlO";
+        HttpState state = new HttpState();
+        NTCredentials cred = new NTCredentials("username","password", "host", "domain");
+        state.setCredentials(null, cred);
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","NTLM"));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        assertEquals(expected, method.getRequestHeader("Authorization").getValue());
+    }
+    
+    public void testNTLMAuthenticationResponse2() throws Exception {
+        String expected = "NTLM TlRMTVNTUAADAAAAGAAYAFIAAAAAAAAAagAAAAYABgB" +
+            "AAAAACAAIAEYAAAAEAAQATgAAAAAAAABqAAAABlIAAERPTUFJTlVTRVJOQU1FSE" +
+            "9TVAaC+vLxUEHnUtpItj9Dp4kzwQfd61Lztg==";
+        HttpState state = new HttpState();
+        NTCredentials cred = new NTCredentials("username","password", "host", "domain");
+        state.setCredentials(null, cred);
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",
+            "NTLM TlRMTVNTUAACAAAACgAKADAAAAAGgoEAPc4kP4LtCV8AAAAAAAAAAJ4AngA" +
+            "6AAAASU5UUkFFUEhPWAIAFABJAE4AVABSAEEARQBQAEgATwBYAAEAEgBCAE8AQQB" +
+            "SAEQAUgBPAE8ATQAEACgAaQBuAHQAcgBhAGUAcABoAG8AeAAuAGUAcABoAG8AeAA" +
+            "uAGMAbwBtAAMAPABCAG8AYQByAGQAcgBvAG8AbQAuAGkAbgB0AHIAYQBlAHAAaAB" +
+            "vAHgALgBlAHAAaABvAHgALgBjAG8AbQAAAAAA"));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        assertEquals(expected, method.getRequestHeader("Authorization").getValue());
+    }
 
     /** 
      * Test that the Unauthorized response is returned when doAuthentication is false.
@@ -398,6 +460,25 @@ public class TestAuthenticator extends TestCase {
     }
 
 
+    /** 
+     */
+    public void testInvalidCredentials() throws Exception {
+        HttpState state = new HttpState();
+        state.setCredentials("Protected", new UsernamePasswordCredentials("name", "pass"));
+        HttpMethod method = new SimpleHttpMethod();
+        method.setDoAuthentication(false);
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        conn.addResponse(
+            "HTTP/1.1 401 Unauthorized\r\n" + 
+            "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n"
+                );
+        method.execute(state, conn);
+        assertEquals(401, method.getStatusCode());
+    }
+
+
     // --------------------------------- Test Methods for Multiple Authentication
 
     public void testMultipleChallengeBasic() throws Exception {
@@ -407,7 +488,7 @@ public class TestAuthenticator extends TestCase {
         SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
-            "WWW-Authenticate: NTLM\r\n" +
+            "WWW-Authenticate: Unsupported\r\n" +
             "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
@@ -461,7 +542,7 @@ public class TestAuthenticator extends TestCase {
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
             "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
-            "Proxy-Authenticate: NTLM\r\n" +
+            "Proxy-Authenticate: Unsupported\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
                 );
