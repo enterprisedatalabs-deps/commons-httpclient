@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.6 2003/02/06 15:51:57 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2003/02/06 15:51:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.7 2003/02/06 16:08:05 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/02/06 16:08:05 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -372,8 +372,6 @@ public abstract class EntityEnclosingMethod extends GetMethod {
         else {
             if (headerPresent) {
                 removeRequestHeader("Expect");
-            } else {
-                LOG.warn("100-continue not allowed for HTTP/1.0");
             }
         }
     }
