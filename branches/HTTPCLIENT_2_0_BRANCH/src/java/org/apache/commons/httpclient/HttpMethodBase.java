@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.10 2003/10/04 02:31:26 mbecke Exp $
- * $Revision: 1.159.2.10 $
- * $Date: 2003/10/04 02:31:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.11 2003/10/08 23:29:55 mbecke Exp $
+ * $Revision: 1.159.2.11 $
+ * $Date: 2003/10/08 23:29:55 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.10 $ $Date: 2003/10/04 02:31:26 $
+ * @version $Revision: 1.159.2.11 $ $Date: 2003/10/08 23:29:55 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2644,6 +2644,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                         "Recoverable exception caught but MethodRetryHandler.retryMethod() "
                         + "returned false, rethrowing exception"
                     );
+                    // this connection can no longer be used, it has been closed
+                    doneWithConnection = true;
                     throw httpre;
                 }
             }
