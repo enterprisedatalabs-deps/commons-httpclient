@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.4 2003/09/17 03:53:25 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2003/09/17 03:53:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.5 2003/10/08 23:34:16 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/10/08 23:34:16 $
  *
  * ====================================================================
  *
@@ -329,6 +329,8 @@ class HttpMethodDirector {
                         "Recoverable exception caught but MethodRetryHandler.retryMethod() "
                         + "returned false, rethrowing exception"
                     );
+                    // this connection can no longer be used, it has been closed
+                    releaseConnection = true;
                     throw httpre;
                 }
             }
