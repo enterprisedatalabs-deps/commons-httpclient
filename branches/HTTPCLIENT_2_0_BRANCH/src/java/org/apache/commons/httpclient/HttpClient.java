@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.76.2.5 2004/03/08 16:33:38 olegk Exp $
- * $Revision: 1.76.2.5 $
- * $Date: 2004/03/08 16:33:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.76.2.6 2004/04/09 12:04:12 olegk Exp $
+ * $Revision: 1.76.2.6 $
+ * $Date: 2004/04/09 12:04:12 $
  *
  * ====================================================================
  *
@@ -58,7 +58,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.76.2.5 $ $Date: 2004/03/08 16:33:38 $
+ * @version $Revision: 1.76.2.6 $ $Date: 2004/04/09 12:04:12 $
  */
 public class HttpClient {
 
@@ -653,20 +653,22 @@ public class HttpClient {
     }
 
     /**
-      * Returns the host that the client is accessing.
+      * Returns the default host. 
       *
-      * @return The host that the client is accessing, or <code>null</code> if
-      * the session has not been started via startSession.
+      * @return The default host.
+      * 
+      * @deprecated use #getHostConfiguration()
       */
      public String getHost() {
          return hostConfiguration.getHost();
      }
 
      /**
-      * Returns the port that the client is accessing.
+      * Returns the default port.
       *
-      * @return The port that the client is accessing, or -1 if the session
-      * has not been started via startSession().
+      * @return The default port.
+      * 
+      * @deprecated use #getHostConfiguration()
       */
      public int getPort() {
          return hostConfiguration.getPort();
