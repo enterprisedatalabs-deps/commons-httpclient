@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.4 2002/02/14 00:02:34 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/02/14 00:02:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,6 +66,10 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 import java.util.Date;
+import java.util.Vector;
+import java.util.SortedSet;
+import java.util.TreeSet;
+import java.util.Iterator;
 
 
 /**
@@ -73,7 +77,9 @@ import java.util.Date;
  *
  * @author BC Holmes
  * @author Rod Waldhoff
- * @version $Revision: 1.3 $
+ * @author dIon Gillard
+ * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
+ * @version $Revision: 1.4 $
  */
 public class TestCookie extends TestCase {
 
@@ -374,6 +380,68 @@ public class TestCookie extends TestCase {
             Cookie[] parsed = Cookie.parse("127.0.0.1","/",false,setCookie);
             fail("HttpException exception should have been thrown");
         } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testComparator() throws Exception {
+        Header setCookie = null;
+        Cookie[] parsed = null;
+        Vector cookies = new Vector();
+        // Cookie 0
+        setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons;Domain=.apache.org;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        parsed = Cookie.parse(".apache.org", "/commons/httpclient", true,
+                              setCookie);
+        cookies.add(parsed[0]);
+        // Cookie 1
+        setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons/bif;Domain=.apache.org;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        parsed = Cookie.parse(".apache.org","/commons/bif/httpclient",true,setCookie);
+        cookies.add(parsed[0]);
+        // Cookie 2
+        setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons;Domain=.baz.org;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        parsed = Cookie.parse(".baz.org","/commons/httpclient",true,setCookie);
+        cookies.add(parsed[0]);
+        // Cookie 3
+        setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons/bif;Domain=.baz.org;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        parsed = Cookie.parse(".baz.org","/commons/bif/httpclient",true,setCookie);
+        cookies.add(parsed[0]);
+        // Cookie 4
+        setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons;Domain=.baz.com;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        parsed = Cookie.parse(".baz.com","/commons/httpclient",true,setCookie);
+        cookies.add(parsed[0]);
+        // The order should be:
+        // 1, 0, 3, 2, 4
+        parsed = (Cookie[])cookies.toArray(new Cookie[0]);
+        SortedSet set = new TreeSet(parsed[0]);
+        int pass = 0;
+        for (Iterator itr = set.iterator(); itr.hasNext();) {
+            Cookie cookie = (Cookie)itr.next();
+            switch (pass) {
+                case 0:
+                    assertTrue("0th cookie should be cookie[1]", cookie == parsed[1]);
+                    break;
+                case 1:
+                    assertTrue("1st cookie should be cookie[0]", cookie == parsed[0]);
+                    break;
+                case 2:
+                    assertTrue("2nd cookie should be cookie[3]", cookie == parsed[3]);
+                    break;
+                case 3:
+                    assertTrue("3rd cookie should be cookie[2]", cookie == parsed[2]);
+                    break;
+                case 4:
+                    assertTrue("4th cookie should be cookie[4]", cookie == parsed[4]);
+                    break;
+                default:
+                    fail("This should never happen.");
+            }
+            pass++;
+        }
+        try {
+            parsed[0].compare("foo", "bar");
+            fail("Should have thrown an exception trying to compare non-cookies");
+        }
+        catch (ClassCastException ex) {
             // expected
         }
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.11 2002/02/07 14:03:51 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/02/07 14:03:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.12 2002/02/14 00:02:34 dion Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/02/14 00:02:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,6 +68,11 @@ import java.util.Date;
 import java.util.Enumeration;
 import java.util.Vector;
 import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.Comparator;
+import java.util.Iterator;
+import java.text.RuleBasedCollator;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.text.ParseException;
@@ -81,10 +86,11 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
  * @author dIon Gillard
- * @version $Revision: 1.11 $ $Date: 2002/02/07 14:03:51 $
+ * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
+ * @version $Revision: 1.12 $ $Date: 2002/02/14 00:02:34 $
  */
 
-public class Cookie extends NameValuePair implements Serializable {
+public class Cookie extends NameValuePair implements Serializable, Comparator {
 
     // ----------------------------------------------------------- Constructors
 
@@ -462,20 +468,62 @@ public class Cookie extends NameValuePair implements Serializable {
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Date now, Cookie[] cookies) {
         boolean added = false;
         StringBuffer value = new StringBuffer("$Version=1");
-        // FIXME: cookies are supposed to be ordered with "better"
-        //        matches (more specific path) first
+        if (cookies.length <= 0) {
+            return null;
+        }
+        Set addedCookies = new TreeSet(cookies[0]);
         for(int i=0;i<cookies.length;i++) {
             if(cookies[i].matches(domain,port,path,secure,now)) {
+                addedCookies.add(cookies[i]);
                 added = true;
-                value.append(";");
-                value.append(cookies[i].toExternalForm());
             }
         }
-        if(added) {
+        if (added) {
+            for (Iterator itr = addedCookies.iterator(); itr.hasNext(); ) {
+                Cookie cookie = (Cookie)itr.next();
+                if (cookie.matches(domain,port,path,secure,now)) {
+                    value.append(";");
+                    value.append(cookie.toExternalForm());
+                }
+            }
+
             return new Header("Cookie", value.toString());
         } else {
             return null;
         }
+    }
+
+    /**
+     * <p>Compares two cookies to determine order for cookie header.</p>
+     * <p>Most specific should be first. </p>
+     * <p>This method is implemented so a cookie can be used as a comparator for
+     * a SortedSet of cookies. Specifically it's used above in the 
+     * createCookieHeader method.</p>
+     */
+    public int compare(Object o1, Object o2) {
+        if (!(o1 instanceof Cookie)) {
+            throw new ClassCastException(o1.getClass().getName());
+        }
+        if (!(o2 instanceof Cookie)) {
+            throw new ClassCastException(o2.getClass().getName());
+        }
+        Cookie c1 = (Cookie)o1;
+        Cookie c2 = (Cookie)o2;
+        if (c1.getDomain().equals(c2.getDomain())) {
+            if (c1.getPath().equals(c2.getPath())) {
+                return 0; // same domain, same path
+            }
+            // same domain, different path	
+            if (c1.getPath().length() == c2.getPath().length()) {
+                // same length path
+                return stringCollator.compare(c1.getPath(), c2.getPath());
+            } else {
+                // different length paths
+                return c1.getPath().length() < c2.getPath().length() ? -1 : 1;
+            }
+        }
+        // different domain
+        return stringCollator.compare(c1.getDomain(), c2.getDomain());
     }
 
     /**
@@ -784,13 +832,22 @@ public class Cookie extends NameValuePair implements Serializable {
    /** List of valid date formats for the "expires" cookie attribute. */
    private static final DateFormat[] expiryFormats = new DateFormat[4];
 
+   /** Collator for Cookie comparisons.  Could be replaced with references to specific Locales. */
+   private static final RuleBasedCollator stringCollator =
+        (RuleBasedCollator)RuleBasedCollator.getInstance(
+                                                new Locale("en", "US", ""));
+
    /** Static initializer for {@link #expiryFormats} constant. */
    static {
        // RFC 1123, 822, Date and time specification is English.
-       expiryFormats[0] = new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z", Locale.US);
-       expiryFormats[1] = new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
-       expiryFormats[2] = new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z", Locale.US);
-       expiryFormats[3] = new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z", Locale.US);
+       expiryFormats[0] = new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z",
+                                               Locale.US);
+       expiryFormats[1] = new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z",
+                                               Locale.US);
+       expiryFormats[2] = new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z",
+                                               Locale.US);
+       expiryFormats[3] = new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z",
+                                               Locale.US);
    }
 
    /** <tt>org.apache.commons.httpclient.Cookie</tt> log. */
