@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.11 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.12 2004/09/30 18:53:20 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/09/30 18:53:20 $
  *
  * ====================================================================
  *
@@ -34,7 +34,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.11 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.12 $ $Date: 2002/03/14 15:14:01 
  */
 public class URIException extends HttpException {
 
@@ -53,7 +53,7 @@ public class URIException extends HttpException {
      * @param reasonCode the reason code
      */
     public URIException(int reasonCode) {
-        setReasonCode(reasonCode);
+        this.reasonCode = reasonCode;
     }
 
 
@@ -66,7 +66,7 @@ public class URIException extends HttpException {
     public URIException(int reasonCode, String reason) {
         super(reason); // for backward compatibility of Throwable
         this.reason = reason;
-        setReasonCode(reasonCode);
+        this.reasonCode = reasonCode;
     }
 
 
@@ -78,7 +78,7 @@ public class URIException extends HttpException {
     public URIException(String reason) {
         super(reason); // for backward compatibility of Throwable
         this.reason = reason;
-        setReasonCode(UNKNOWN);
+        this.reasonCode = UNKNOWN;
     }
 
     // -------------------------------------------------------------- constants
@@ -136,11 +136,13 @@ public class URIException extends HttpException {
         return reasonCode;
     }
 
-
     /**
      * Set the reason code.
      *
      * @param reasonCode the reason code
+     *
+     * @deprecated Callers should set the reason code as a parameter to the
+     *  constructor.
      */
     public void setReasonCode(int reasonCode) {
         this.reasonCode = reasonCode;
@@ -151,6 +153,8 @@ public class URIException extends HttpException {
      * Get the reason message.
      *
      * @return the reason message
+     *
+     * @deprecated You should instead call {@link #getMessage()}.
      */
     public String getReason() {
         return reason;
@@ -161,6 +165,8 @@ public class URIException extends HttpException {
      * Set the reason message.
      *
      * @param reason the reason message
+     *
+     * @deprecated Callers should instead set this via a parameter to the constructor.
      */
     public void setReason(String reason) {
         this.reason = reason;

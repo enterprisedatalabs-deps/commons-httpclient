@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.18 2004/05/13 04:03:24 mbecke Exp $
- * $Revision: 1.18 $
- * $Date: 2004/05/13 04:03:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.19 2004/09/30 18:53:20 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/09/30 18:53:20 $
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import java.lang.reflect.Method;
  * 
  * @author Laura Werner
  * 
- * @version $Revision: 1.18 $ $Date: 2004/05/13 04:03:24 $
+ * @version $Revision: 1.19 $ $Date: 2004/09/30 18:53:20 $
  */
 public class HttpException extends IOException {
 
@@ -163,6 +163,71 @@ public class HttpException extends IOException {
             }
         }
     }
+
+    /**
+     * Sets the text description of the reason for an exception.
+     *
+     * @param reason The reason for the exception.
+     *
+     * @deprecated HttpClient no longer uses this for itself.  It is only
+     * provided for compatibility with existing clients, and will be removed
+     * in a future release.
+     */
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
+    /**
+     * Get the text description of the reason for an exception.
+     *
+     * @deprecated HttpClient no longer uses this for itself.  It is only
+     * provided for compatibility with existing clients, and will be removed
+     * in a future release.
+     */
+    public String getReason() {
+        return reason;
+    }
+
+    /**
+     * Sets the status code description of the reason for an exception.
+     *
+     * @param code The reason for the exception.  This is intended to be an
+     *  HTTP status code.
+     *
+     * @deprecated HttpClient no longer uses this for itself.  It is only
+     * provided for compatibility with existing clients, and will be removed
+     * in a future release.
+     */
+    public void setReasonCode(int code) {
+        reasonCode = code;
+    }
+
+    /**
+     * Get the status code description of the reason for an exception.
+     *
+     * @deprecated HttpClient no longer uses this for itself.  It is only
+     * provided for compatibility with existing clients, and will be removed
+     * in a future release.
+     */
+    public int getReasonCode() {
+        return this.reasonCode;
+    }
+
+    /**
+     * A "reason" string provided for compatibility with older clients.
+     *
+     * @deprecated HttpClient no longer uses this field for itself.  It
+     * is only provided for compatibility with existing clients.
+     */
+    private String reason;
+
+    /**
+     * Reason code for compatibility with older clients.
+     *
+     * @deprecated  HttpClient no longer uses this field for itself.
+     *  It is only provided for compatibility with existing clients.
+     */
+    private int reasonCode = HttpStatus.SC_OK;
 
     /** The original Throwable representing the cause of this error */
     private final Throwable cause;
