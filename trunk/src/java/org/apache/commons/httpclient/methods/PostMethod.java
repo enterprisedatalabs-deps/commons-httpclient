@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.18 2002/10/11 13:21:07 oglueck Exp $
- * $Revision: 1.18 $
- * $Date: 2002/10/11 13:21:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.19 2002/10/20 13:36:43 jericho Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/10/20 13:36:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,8 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.URIUtil;
+import org.apache.commons.httpclient.URIException;
+import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -745,12 +746,11 @@ public class PostMethod extends GetMethod {
     // ------------------------------------------------------------Class Methods
 
     /**
-     * Encode the list of parameters into a urlencoded string.
-     * TODO: consider moving this out into URIUtil.
+     * Encode the list of parameters into a query stream.
      * 
-     * @param params DOCUMENT ME!
+     * @param params the list of query name and value
      * 
-     * @return urlencoded string
+     * @return the query stream
      * 
      * @since 1.0
      */
@@ -758,25 +758,32 @@ public class PostMethod extends GetMethod {
         log.trace("enter PostMethod.generateRequestBody(List)");
 
         Iterator it = params.iterator();
-        StringBuffer sb = new StringBuffer();
+        StringBuffer buff = new StringBuffer();
 
         while (it.hasNext()) {
             NameValuePair parameter = (NameValuePair) it.next();
 
-
-            //TODO: make sure these encodings conform to the RFC
-            sb.append(URIUtil.encode(parameter.getName(), 
-                                     URIUtil.queryStringValueSafe(), false));
-            sb.append("=");
-            sb.append(URIUtil.encode(parameter.getValue(), 
-                                     URIUtil.queryStringValueSafe(), true));
-
+            String queryName = null;
+            try {
+                queryName = URIUtil.encodeQuery(parameter.getName());
+            } catch (URIException urie) {
+                log.error("URI query name encoding error", urie);
+                queryName = parameter.getName();
+            }
+            buff.append(queryName).append("=");
+            String queryValue = null;
+            try {
+                queryValue = URIUtil.encodeQuery(parameter.getValue());
+            } catch (URIException urie) {
+                log.error("URI query value encoding error", urie);
+                queryValue = parameter.getValue();
+            }
             if (it.hasNext()) {
-                sb.append("&");
+                buff.append("&");
             }
         }
 
-        return new ByteArrayInputStream(sb.toString().getBytes());
+        return new ByteArrayInputStream(buff.toString().getBytes());
     }
 
     /**
