@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.33 2003/01/21 09:47:26 oglueck Exp $
- * $Revision: 1.33 $
- * $Date: 2003/01/21 09:47:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.34 2003/01/21 22:09:31 jsdever Exp $
+ * $Revision: 1.34 $
+ * $Date: 2003/01/21 22:09:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,14 +80,30 @@ import org.apache.commons.logging.LogFactory;
 
 
 /**
- * <p>
  * An abstraction of an HTTP {@link InputStream} and {@link OutputStream}
  * pair, together with the relevant attributes.
- * </p>
+ * <p>
+ * The following options are set on the socket before getting the input/output 
+ * streams in the {@link #open()} method:
+ * <table border=1><tr>
+ *    <th>Socket Method
+ *    <th>Sockets Option
+ *    <th>Configuration
+ * </tr><tr>
+ *    <td>{@link java.net.Socket#setTcpNoDelay(boolean)}
+ *    <td>SO_NODELAY
+ *    <td>None
+ * </tr><tr>
+ *    <td>{@link java.net.Socket#setSoTimeout(int)}
+ *    <td>SO_TIMEOUT
+ *    <td>{@link #setConnectionTimeout(int)}
+ * </tr></table>
+ *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.33 $ $Date: 2003/01/21 09:47:26 $
+ * @author Jeff Dever
+ * @version $Revision: 1.34 $ $Date: 2003/01/21 22:09:31 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -436,6 +452,7 @@ public class HttpConnection {
     /**
      * Open this connection to the current host and port
      * (via a proxy if so configured).
+     * The underlying socket is created from the {@link ProtocolSocketFactory}.
      *
      * @throws IOException when there are errors opening the connection
      */
@@ -480,7 +497,7 @@ public class HttpConnection {
             situations. In such cases, nagling may be turned off through 
             use of the TCP_NODELAY sockets option." */
             
-            _socket.setTcpNoDelay(true);
+            _socket.setTcpNoDelay(_so_nodelay);
             _socket.setSoTimeout(_so_timeout);
             _input = _socket.getInputStream();
             _output = _socket.getOutputStream();
@@ -987,8 +1004,10 @@ public class HttpConnection {
     private Protocol _protocol;
     /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte[] CRLF = HttpConstants.getBytes("\r\n");
-    /** SO_TIMEOUT value */
+    /** SO_TIMEOUT socket value */
     private int _so_timeout = 0;
+    /** TCP_NODELAY socket value */
+    private boolean _so_nodelay = true;
     /** Whether or not the _socket is a secure one. Note the difference to _ssl */
     private boolean _usingSecureSocket = false;
     /** Whether I am tunneling a proxy or not */

@@ -82,7 +82,7 @@ public class DefaultProtocolSocketFactory implements ProtocolSocketFactory {
     }
 
     /**
-     * @see org.apache.commons.httpclient.ProtocolSocketFactory#createSocket(java.lang.String, int, java.net.InetAddress, int)
+     * @see #createSocket(java.lang.String,int,java.net.InetAddress,int)
      */
     public Socket createSocket(
         String host,
@@ -94,7 +94,7 @@ public class DefaultProtocolSocketFactory implements ProtocolSocketFactory {
     }
 
     /**
-     * @see org.apache.commons.httpclient.ProtocolSocketFactory#createSocket(java.lang.String, int)
+     * @see ProtocolSocketFactory#createSocket(java.lang.String,int)
      */
     public Socket createSocket(String host, int port)
         throws IOException, UnknownHostException {

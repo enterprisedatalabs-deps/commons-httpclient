@@ -67,7 +67,7 @@ import java.net.UnknownHostException;
 /**
  * A factory for creating Sockets.
  * 
- * @see org.apache.commons.httpclient.Protocol
+ * @see Protocol
  * 
  * @author Michael Becke
  * 

@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.23 2002/12/16 19:25:55 rwaldhoff Exp $
+        $Id: build.xml,v 1.24 2003/01/21 22:09:31 jsdever Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -21,6 +21,11 @@
   <property name="lib.dir" value="./lib"/>
 
   <property name="commons-logging.jar" value="${lib.dir}/commons-logging.jar"/>
+
+<!-- ========== Properties: Javadoc Properties    ========================= -->
+
+  <property name="javadoc.j2sdk.link" value="http://java.sun.com/j2se/1.4.1/docs/api"/>
+  <property name="javadoc.logging.link" value="http://jakarta.apache.org/commons/logging/apidocs/"/>
 
 <!-- ========== Properties: Component Declarations ======================== -->
 
@@ -364,8 +369,11 @@
              version      ="true"
              doctitle     ="&lt;h1&gt;${component.title}&lt;/h1&gt;"
              windowtitle  ="${component.title} (Version ${component.version})"
-             bottom       ="Copyright (c) 2001-2002 - Apache Software Foundation">
+             bottom       ="Copyright (c) 1999-2002 - Apache Software Foundation"
+    >
       <classpath refid="test.classpath"/>
+      <link href="${javadoc.j2sdk.link}"/>
+      <link href="${javadoc.logging.link}"/>
     </javadoc>
   </target>
 

@@ -83,7 +83,7 @@ public class SSLProtocolSocketFactory implements SecureProtocolSocketFactory {
     }
 
     /**
-     * @see org.apache.commons.httpclient.ProtocolSocketFactory#createSocket(java.lang.String, int, java.net.InetAddress, int)
+     * @see SecureProtocolSocketFactory#createSocket(java.lang.String,int,java.net.InetAddress,int)
      */
     public Socket createSocket(
         String host,
@@ -100,7 +100,7 @@ public class SSLProtocolSocketFactory implements SecureProtocolSocketFactory {
     }
 
     /**
-     * @see org.apache.commons.httpclient.ProtocolSocketFactory#createSocket(java.lang.String, int)
+     * @see SecureProtocolSocketFactory#createSocket(java.lang.String,int)
      */
     public Socket createSocket(String host, int port)
         throws IOException, UnknownHostException {
@@ -111,7 +111,7 @@ public class SSLProtocolSocketFactory implements SecureProtocolSocketFactory {
     }
 
     /**
-     * @see org.apache.commons.httpclient.SecureProtocolSocketFactory#createSocket(java.net.Socket, java.lang.String, int, boolean)
+     * @see SecureProtocolSocketFactory#createSocket(java.net.Socket,java.lang.String,int,boolean)
      */
     public Socket createSocket(
         Socket socket,
