@@ -14,38 +14,38 @@ Release 2.0 Beta 1
 -------------------
 Changes since Release 2.0 Alpha 3:
 
-Â * Changed HttpConnection to use socket timeout instead of busy 
+ * Changed HttpConnection to use socket timeout instead of busy 
    waiting while expecting input.
 
-Â * Added a getResponseContentLength() method to HttpMethod.
+ * Added a getResponseContentLength() method to HttpMethod.
 
-Â * Changed HttpClient to accept correctly encoded URLs instead of 
+ * Changed HttpClient to accept correctly encoded URLs instead of 
    attempting to encode them within HttpClient.
 
  * 'Expect: 100-continue' logic factored out into an abstract 
    ExpectContinueMethod class
 
-Â * 'Expect: 100-Continue' handshake disabled per default, as it may not work 
+ * 'Expect: 100-Continue' handshake disabled per default, as it may not work 
    properly with older HTTP/1.0 servers or proxies.
 
-Â * Reengineered authentication code.Â  This includes a fix for 
+ * Reengineered authentication code.  This includes a fix for 
    HttpClient continually attempting to authenticate to digest realms and 
    provides for better future extensibility.
 
  * Authenticator class deprecated
 
-Â * Improved user documentation and example code.
+ * Improved user documentation and example code.
 
-Â * Added ability to differentiate between different hosts using the 
+ * Added ability to differentiate between different hosts using the 
    same realm names.
 
-Â * Added support for specifying a virtual host name to use.
+ * Added support for specifying a virtual host name to use.
 
-Â * Fixed problem with half-closed connections causing a 
+ * Fixed problem with half-closed connections causing a 
    HttpRecoverableException to be thrown when HttpClient attempts to read 
    from a socket.
 
-Â * Improved reliability with the HEAD method and servers that 
+ * Improved reliability with the HEAD method and servers that 
    incorrectly include a response body.
 
  * Improved support for connection keep-alive when communicating via a proxy
@@ -56,7 +56,7 @@ Changes since Release 2.0 Alpha 3:
  * HttpConnectionManager is now a property of the HttpClient class, 
    not of the HttpState class
 
-Â * Added ability to specify the local address that HttpClient should 
+ * Added ability to specify the local address that HttpClient should 
    create connections from.
 
 
@@ -69,13 +69,13 @@ Changes since Release 2.0 Alpha 2:
 
  * "Expect: 100-continue" handshake support added for POST, PUT & multipart POST
 
-Â * Added support for chunked requests for POST and PUT.
+ * Added support for chunked requests for POST and PUT.
 
-Â * Added support for 303 See Other redirections.
+ * Added support for 303 See Other redirections.
 
-Â * Changed input and output streams to use buffering to improve performance.
+ * Changed input and output streams to use buffering to improve performance.
 
-Â * Improved handling of multivalue headers.Â  Order is now preserved and 
+ * Improved handling of multivalue headers.  Order is now preserved and 
    convenience methods have been added to access each value.
 
  * In non-strict mode each cookie sent with the request is put on a separate 
