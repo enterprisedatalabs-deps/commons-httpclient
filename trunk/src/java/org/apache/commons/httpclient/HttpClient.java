@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.68 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.68 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.69 2003/02/21 13:48:09 mbecke Exp $
+ * $Revision: 1.69 $
+ * $Date: 2003/02/21 13:48:09 $
  *
  * ====================================================================
  *
@@ -84,8 +84,9 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author Sam Maloney
  * 
- * @version $Revision: 1.68 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.69 $ $Date: 2003/02/21 13:48:09 $
  */
 
 public class HttpClient {
@@ -550,15 +551,28 @@ public class HttpClient {
             httpConnectionTimeout
         );
 
-        method.setStrictMode(strictMode);
+        try {
+            // Catch all possible exceptions to make sure to release the 
+            // connection, as although the user may call 
+            // Method->releaseConnection(), the method doesn't know about the
+            // connection until HttpMethod.execute() is called.
+            
+            method.setStrictMode(strictMode);
         
-        if (!connection.isOpen()) {
-            connection.setSoTimeout(soTimeout);
-            connection.setConnectionTimeout(connectionTimeout);
-            connection.open();
-            if (connection.isProxied() && connection.isSecure()) {
-                method = new ConnectMethod(method);
+            if (!connection.isOpen()) {
+                connection.setSoTimeout(soTimeout);
+                connection.setConnectionTimeout(connectionTimeout);
+                connection.open();
+                if (connection.isProxied() && connection.isSecure()) {
+                    method = new ConnectMethod(method);
+                }
             }
+        } catch (IOException e) {
+            connection.releaseConnection();
+            throw e;
+        } catch (RuntimeException e) {
+            connection.releaseConnection();
+            throw e;
         }
         
         return method.execute(state, connection);

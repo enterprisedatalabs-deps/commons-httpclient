@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.114 2003/02/18 15:54:29 olegk Exp $
- * $Revision: 1.114 $
- * $Date: 2003/02/18 15:54:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.115 2003/02/21 13:48:09 mbecke Exp $
+ * $Revision: 1.115 $
+ * $Date: 2003/02/21 13:48:09 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.114 $ $Date: 2003/02/18 15:54:29 $
+ * @version $Revision: 1.115 $ $Date: 2003/02/21 13:48:09 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -930,6 +930,10 @@ public abstract class HttpMethodBase implements HttpMethod {
                 
         LOG.trace("enter HttpMethodBase.execute(HttpState, HttpConnection)");
 
+        // this is our connection now, assign it to a local variable so 
+        // that it can be released later
+        this.responseConnection = conn;
+
         checkExecuteConditions(state, conn);
         inExecute = true;
 
@@ -946,7 +950,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             while (forwardCount++ < MAX_FORWARDS) {
                 // on every retry, reset this state information.
-                responseConnection = conn;
                 conn.setLastResponseInputStream(null);
 
                 if (LOG.isDebugEnabled()) {
