@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.7 2002/02/12 02:11:43 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2002/02/12 02:11:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.8 2002/02/22 19:14:43 marcsaeg Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/02/22 19:14:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,7 @@ import java.lang.reflect.Method;
  * </p>
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @version $Revision: 1.7 $ $Date: 2002/02/12 02:11:43 $
+ * @version $Revision: 1.8 $ $Date: 2002/02/22 19:14:43 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -346,14 +346,21 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      */
-    public void write(byte[] data) throws IOException, IllegalStateException {
-        log.debug("HttpConnection.write(byte[])");
+    public void write(byte[] data) throws IOException, IllegalStateException, HttpRecoverableException {
+        if(log.isDebugEnabled()){
+            log.debug("HttpConnection.write(byte[])");
+        }
         assertOpen();
         if(wireLog.isInfoEnabled() && (data.length > 0)) {
             wireLog.info(">> \"" + new String(data) + "\"");
         }
         try {
             _output.write(data);
+        } catch(SocketException e){
+            if(log.isDebugEnabled()) {
+                log.debug("HttpConnection: Socket exception while writing data",e);
+            }
+            throw new HttpRecoverableException(e.toString());
         } catch(IOException e) {
             if(log.isDebugEnabled()) {
                 log.debug("HttpConnection: Exception while writing data",e);
@@ -369,14 +376,25 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      */
-    public void writeLine(byte[] data) throws IOException, IllegalStateException {
-        log.debug("HttpConnection.writeLine(byte[])");
+    public void writeLine(byte[] data) throws IOException, IllegalStateException, HttpRecoverableException {
+        if(log.isDebugEnabled()){
+            log.debug("HttpConnection.writeLine(byte[])");
+        }
         assertOpen();
         if(wireLog.isInfoEnabled() && (data.length > 0)) {
             wireLog.info(">> \"" + new String(data) + "\"");
         }
-        _output.write(data);
-        writeLine();
+        try{
+            _output.write(data);
+            writeLine();
+        } catch(SocketException e){
+            if(log.isDebugEnabled()) {
+                log.debug("HttpConnection: Socket exception while writing data",e);
+            }
+            throw new HttpRecoverableException(e.toString());
+        } catch(IOException e){
+            throw e;
+        }
     }
 
     /**
@@ -384,10 +402,21 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      */
-    public void writeLine() throws IOException, IllegalStateException {
-        log.debug("HttpConnection.writeLine()");
+    public void writeLine() throws IOException, IllegalStateException, HttpRecoverableException {
+        if(log.isDebugEnabled()){
+            log.debug("HttpConnection.writeLine()");
+        }
         wireLog.info(">> \\r\\n");
-        _output.write(CRLF);
+        try{
+            _output.write(CRLF);
+        } catch(SocketException e){
+            if(log.isDebugEnabled()) {
+                log.debug("HttpConnection: Socket exception while writing data",e);
+            }
+            throw new HttpRecoverableException(e.toString());
+        } catch(IOException e){
+            throw e;
+        }
     }
 
     /**
@@ -395,7 +424,7 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      */
-    public void print(String data) throws IOException, IllegalStateException {
+    public void print(String data) throws IOException, IllegalStateException, HttpRecoverableException {
         write(data.getBytes());
     }
 
@@ -405,7 +434,7 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      */
-    public void printLine(String data) throws IOException, IllegalStateException {
+    public void printLine(String data) throws IOException, IllegalStateException, HttpRecoverableException {
         writeLine(data.getBytes());
     }
 
@@ -414,7 +443,7 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      */
-    public void printLine() throws IOException, IllegalStateException {
+    public void printLine() throws IOException, IllegalStateException, HttpRecoverableException {
         writeLine();
     }
 
