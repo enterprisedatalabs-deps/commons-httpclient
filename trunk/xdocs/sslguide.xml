@@ -6,7 +6,7 @@
     <title>HttpClient SSL Guide</title>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
     <author email="adrian@intencha.com">Adrian Sutton</author>
-    <revision>$Id: sslguide.xml,v 1.5 2004/09/16 06:24:43 olegk Exp $</revision>
+    <revision>$Id: sslguide.xml,v 1.6 2004/12/13 21:58:04 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -202,6 +202,11 @@ try {
          <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java?rev=HEAD">  
           StrictSSLProtocolSocketFactory</a> can be used to create SSL connections that can optionally perform host name verification in order to help preventing man-in-the-middle type of attacks. 
         </li>
+        <li>
+         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/AuthSSLProtocolSocketFactory.java?rev=HEAD">  
+          AuthSSLProtocolSocketFactory</a> can be used to optionally enforce mutual client/server authentication. This is the most flexible
+          implementation of a protocol socket factory.  It allows for customization of most, if not all, aspects of the SSL authentication.
+        </li>
 
       </ul>
     
@@ -272,8 +277,9 @@ try {
          "Socket closed" exception).
         </p>
         <p>
-         <strong>Solution:</strong> Make sure that you have all the latest fix packs applied. HttpClient users
-         have reported that IBM Websphere Application Server versions 4.0.6, 5.0.2.2, 5.1 do not exhibit the problem.
+         <strong>Solution:</strong> Make sure that you have all the latest Websphere fix packs applied and IBMJSSE
+         is at least version 1.0.3. HttpClient users have reported that IBM Websphere Application Server versions 
+         4.0.6, 5.0.2.2, 5.1.0 and above do not exhibit this problem.
         </p>
         </li>
       </ol>
