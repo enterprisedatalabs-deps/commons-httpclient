@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.1 2002/10/01 19:13:41 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/10/01 19:13:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.2 2002/10/13 18:57:10 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/13 18:57:10 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -185,5 +185,10 @@ public abstract class Part {
                lengthOfEndOfHeader() +
                lengthOfData() + 
                lengthOfEnd();
+    }
+    
+    public String toString()
+    {
+    	return this.getName();
     }
 }
