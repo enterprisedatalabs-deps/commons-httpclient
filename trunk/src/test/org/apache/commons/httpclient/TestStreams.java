@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.16 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.17 2004/08/09 01:25:54 mbecke Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/08/09 01:25:54 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -136,6 +136,23 @@ public class TestStreams extends TestCase {
         out.write(buffer, 0, len);
         String result = EncodingUtil.getString(out.toByteArray(), CONTENT_CHARSET);
         assertEquals(result, "1234567890");
+    }
+
+    public void testContentLengthInputStreamSkip() throws IOException {
+        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 10);
+        assertEquals(10, in.skip(10));
+        assertTrue(in.read() == -1);
+
+        in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 10);
+        in.read();
+        assertEquals(9, in.skip(10));
+        assertTrue(in.read() == -1);
+
+        in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 2);
+        in.read();
+        in.read();
+        assertTrue(in.skip(10) <= 0);
+        assertTrue(in.read() == -1);
     }
 
     public void testChunkedConsitance() throws IOException {

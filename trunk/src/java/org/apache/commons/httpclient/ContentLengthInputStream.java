@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.10 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.11 2004/08/09 01:25:54 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/08/09 01:25:54 $
  *
  * ====================================================================
  *
@@ -162,4 +162,25 @@ public class ContentLengthInputStream extends FilterInputStream {
         return read(b, 0, b.length);
     }
 
+    /**
+     * Skips and discards a number of bytes from the input stream.
+     * @param n The number of bytes to skip.
+     * @return The actual number of bytes skipped. <= 0 if no bytes
+     * are skipped.
+     * @throws IOException If an error occurs while skipping bytes.
+     * @see InputStream#skip(long)
+     */
+    public long skip(long n) throws IOException {
+        // make sure we don't skip more bytes than are 
+        // still available
+        long length = Math.min(n, contentLength - pos);
+        // skip and keep track of the bytes actually skipped
+        length = super.skip(length);
+        // only add the skipped bytes to the current position
+        // if bytes were actually skipped
+        if (length > 0) {
+            pos += length;
+        }
+        return length;
+    }
 }
