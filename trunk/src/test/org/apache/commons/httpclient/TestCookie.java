@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.13 2002/11/28 00:21:14 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2002/11/28 00:21:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.14 2002/11/29 19:03:02 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/11/29 19:03:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import java.util.Iterator;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 public class TestCookie extends TestCase {
 
@@ -222,7 +222,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/path",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",0,parsed[0].getVersion());
+        assertEquals("Version",1,parsed[0].getVersion());
     }
 /*
     public void testParseNoName() throws Exception {
@@ -254,7 +254,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",0,parsed[0].getVersion());
+        assertEquals("Version",1,parsed[0].getVersion());
     }
 
     public void testParseWithWhiteSpace() throws Exception {
@@ -443,7 +443,7 @@ public class TestCookie extends TestCase {
     }
 
     public void testParseWithWrongNetscapeDomain2() throws Exception {
-        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.y.z");
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; version=0; domain=.y.z");
         try {
             Cookie[] parsed = Cookie.parse("x.y.z","/",setCookie);
             fail("HttpException exception should have been thrown");
@@ -695,7 +695,7 @@ public class TestCookie extends TestCase {
      */
     public void testDomainCaseInsensitivity() {
         Header setCookie = new Header(
-          "Set-Cookie", "name=value; domain=.sybase.com; path=/");
+          "Set-Cookie", "name=value; path=/; domain=.sybase.com");
         try {
             Cookie[] parsed = Cookie.parse("www.Sybase.com", "/", false, setCookie );
         }
