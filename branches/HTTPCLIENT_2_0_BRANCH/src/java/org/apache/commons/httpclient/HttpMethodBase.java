@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.9 2003/09/03 02:21:24 mbecke Exp $
- * $Revision: 1.159.2.9 $
- * $Date: 2003/09/03 02:21:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.10 2003/10/04 02:31:26 mbecke Exp $
+ * $Revision: 1.159.2.10 $
+ * $Date: 2003/10/04 02:31:26 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.9 $ $Date: 2003/09/03 02:21:24 $
+ * @version $Revision: 1.159.2.10 $ $Date: 2003/10/04 02:31:26 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2026,8 +2026,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (transferEncodingHeader != null) {
 
             String transferEncoding = transferEncodingHeader.getValue();
-            if (!"chunked".equalsIgnoreCase(transferEncoding) && 
-                !"identity".equalsIgnoreCase(transferEncoding)) {
+            if (!"chunked".equalsIgnoreCase(transferEncoding) 
+                && !"identity".equalsIgnoreCase(transferEncoding)) {
                 if (LOG.isWarnEnabled()) {
                     LOG.warn("Unsupported transfer encoding: " + transferEncoding);
                 }
@@ -2036,7 +2036,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             // The chunck encoding must be the last one applied
             // RFC2616, 14.41
             int len = encodings.length;            
-            if ((len > 0) && ("chunked".equalsIgnoreCase(encodings[len - 1].getName() ))) { 
+            if ((len > 0) && ("chunked".equalsIgnoreCase(encodings[len - 1].getName()))) { 
                 // if response body is empty
                 if (conn.isResponseAvailable(conn.getSoTimeout())) {
                     result = new ChunkedInputStream(is, this);

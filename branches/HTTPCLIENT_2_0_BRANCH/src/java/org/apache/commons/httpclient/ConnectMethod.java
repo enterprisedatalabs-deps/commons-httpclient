@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.18 2003/06/12 18:38:59 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/06/12 18:38:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.18.2.1 2003/10/04 02:31:26 mbecke Exp $
+ * $Revision: 1.18.2.1 $
+ * $Date: 2003/10/04 02:31:26 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.18 $ $Date: 2003/06/12 18:38:59 $
+ * @version $Revision: 1.18.2.1 $ $Date: 2003/10/04 02:31:26 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -271,10 +271,12 @@ public class ConnectMethod extends HttpMethodBase {
      * Returns <code>true</code> if the status code is anything other than
      * SC_OK, <code>false</code> otherwise.
      * 
-     * @see HttpMethodBase#shouldCloseConnection(HttpConnection)
-     * @see HttpStatus#SC_OK
+     * @param conn the connection to test
      * 
      * @return <code>true</code> if the connection should be closed
+     * 
+     * @see HttpMethodBase#shouldCloseConnection(HttpConnection)
+     * @see HttpStatus#SC_OK
      */
     protected boolean shouldCloseConnection(HttpConnection conn) {
         if (getStatusCode() == HttpStatus.SC_OK) {
@@ -288,8 +290,8 @@ public class ConnectMethod extends HttpMethodBase {
             if (connectionHeader != null) {
                 if (connectionHeader.getValue().equalsIgnoreCase("close")) {
                     if (LOG.isWarnEnabled()) {
-                        LOG.warn("Invalid header encountered '" + connectionHeader.toExternalForm() +
-                            "' in response " + getStatusLine().toString());
+                        LOG.warn("Invalid header encountered '" + connectionHeader.toExternalForm() 
+                            + "' in response " + getStatusLine().toString());
                     }
                 }
             }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.16 2003/05/08 17:33:51 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/05/08 17:33:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.16.2.1 2003/10/04 02:31:26 mbecke Exp $
+ * $Revision: 1.16.2.1 $
+ * $Date: 2003/10/04 02:31:26 $
  *
  * ====================================================================
  *
@@ -249,8 +249,6 @@ public class ChunkedInputStream extends InputStream {
      * comment\r\n" Positions the stream at the start of the next line.
      *
      * @param in The new input stream.
-     * @param required <tt>true<tt/> if a valid chunk must be present,
-     *                 <tt>false<tt/> otherwise.
      * 
      * @return the chunk size as integer
      * 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.6 2003/01/27 15:25:47 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/27 15:25:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.6.2.1 2003/10/04 02:31:25 mbecke Exp $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2003/10/04 02:31:25 $
  *
  * ====================================================================
  *
@@ -85,10 +85,10 @@ import org.apache.commons.httpclient.Cookie;
 public interface CookieSpec {    
 
     /** Path delimiter */
-    static final String PATH_DELIM = "/";
+    String PATH_DELIM = "/";
 
     /** Path delimiting charachter */
-    static final char PATH_DELIM_CHAR = PATH_DELIM.charAt(0);
+    char PATH_DELIM_CHAR = PATH_DELIM.charAt(0);
 
     /**
       * Parse the <tt>"Set-Cookie"</tt> header value into Cookie array.
