@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8.2.2 2003/11/19 13:27:42 mbecke Exp $
- * $Revision: 1.8.2.2 $
- * $Date: 2003/11/19 13:27:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8.2.3 2003/12/19 06:02:13 mbecke Exp $
+ * $Revision: 1.8.2.3 $
+ * $Date: 2003/12/19 06:02:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.8.2.2 2003/11/19 13:27:42 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.8.2.3 2003/12/19 06:02:13 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -245,6 +245,39 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         Object connectionManager = wr.get();
         assertNull("connectionManager should be null", connectionManager);
     }    
+    
+    public void testWriteRequestReleaseConnection() {
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+
+        HttpClient client = createHttpClient(connectionManager);
+        
+        GetMethod get = new GetMethod("/") {
+            protected boolean writeRequestBody(HttpState state, HttpConnection conn)
+                throws IOException, HttpException {
+                throw new IOException("Oh no!!");
+            }
+        };
+        
+        try {
+            client.executeMethod(get);
+            fail("An exception should have occurred.");
+        } catch (HttpException e) {
+            e.printStackTrace();
+            fail("HttpException should not have occurred: " + e);
+        } catch (IOException e) {
+            // expected
+        }
+        
+        try {
+            connectionManager.getConnection(client.getHostConfiguration(), 1);
+        } catch (HttpException e) {
+            e.printStackTrace();
+            fail("Connection was not released: " + e);
+        }
+        
+    }
     
     public void testReleaseConnection() {
 
