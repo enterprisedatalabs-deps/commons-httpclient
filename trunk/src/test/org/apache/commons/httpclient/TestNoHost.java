@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.48 2004/11/20 17:56:39 olegk Exp $
  * $Revision: 1.48 $
- * $Date: 2004/11/20 17:56:39 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -33,7 +33,7 @@ import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.auth.TestAuthAll;
 import org.apache.commons.httpclient.cookie.TestCookieAll;
-import org.apache.commons.httpclient.params.TestHttpParams;
+import org.apache.commons.httpclient.params.TestParamsAll;
 
 /**
  * Tests that don't require any external host.
@@ -43,7 +43,7 @@ import org.apache.commons.httpclient.params.TestHttpParams;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.48 $ $Date: 2004/11/20 17:56:39 $
+ * @version $Revision: 1.48 $ $Date$
  */
 public class TestNoHost extends TestCase {
 
@@ -87,7 +87,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestIdleConnectionTimeout.suite());
         suite.addTest(TestMethodAbort.suite());
         // Preferences
-        suite.addTest(TestHttpParams.suite());
+        suite.addTest(TestParamsAll.suite());
         suite.addTest(TestVirtualHost.suite());        
         // URIs
         suite.addTest(TestURI.suite());

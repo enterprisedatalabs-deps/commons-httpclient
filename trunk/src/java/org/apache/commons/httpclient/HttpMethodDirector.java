@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.34 2005/01/14 19:40:39 olegk Exp $
  * $Revision: 1.34 $
- * $Date: 2005/01/14 19:40:39 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -458,7 +458,7 @@ class HttpMethodDirector {
         throws IOException, HttpException {
 
         this.connectMethod = new ConnectMethod();
-        this.connectMethod.getParams().setDefaults(this.params);
+        this.connectMethod.getParams().setDefaults(this.hostConfiguration.getParams());
         
         int code;
         for (;;) {
