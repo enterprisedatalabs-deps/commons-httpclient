@@ -49,6 +49,14 @@
       </roles>
     </developer>
 
+    <developer>
+      <name>Sean C. Sullivan</name>
+      <id>sullis</id>
+      <email>sullis_at_apache_org</email>
+      <organization>Independent consultant</organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
+
 
   </developers>
 
