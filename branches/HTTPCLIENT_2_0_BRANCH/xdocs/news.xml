@@ -6,10 +6,25 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.20.2.15 2004/10/11 12:06:41 adrian Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.16 2004/10/23 15:59:22 mbecke Exp $</revision>
   </properties>
 
   <body>
+        <section name="23 October 2004 - New HttpClient mailing lists">
+            <p>
+                Starting today HttpClient has two new mailing lists for 
+                <a href="mailto:httpclient-dev@jakarta.apache.org">developer</a> and 
+                <a href="mailto:httpclient-user@jakarta.apache.org">user</a>
+                discussion.  People previously subscribed to <i>commons-httpclient-dev</i> have
+                been automatically moved to the new developer mailing list.  People
+                subscribed to <i>commons-user</i> who are interested in HttpClient will have 
+                to join the HttpClient user mailing list manually.
+            </p>
+            <p>
+                Please see the HttpClient <a href="mail-lists.html">mailing list page</a> for 
+                (un)subscription and archive details.
+            </p>
+        </section>    
         <section name="11 October 2004 - HttpClient issue tracking in Bugzilla">
             <p>
                 HttpClient project has taken a very important step toward becoming 
@@ -44,9 +59,9 @@
         <section name="11 October 2004 - HttpClient 2.0.2 released">
             <p>
                 We are pleased to announce the latest stable release of HttpClient, 
-                version 2.0.2.  This release adds buffering for all reads.  In particular this 
-                change greatly improves the performance of reading responses with little or no content.  
-                Please see the <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
+                version 2.0.2.  This release greatly improves the performance of executing 
+                methods where the response contains little or no content.  Please see the 
+                <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
                 >release notes</a> for more detail.
             </p>
             <p>

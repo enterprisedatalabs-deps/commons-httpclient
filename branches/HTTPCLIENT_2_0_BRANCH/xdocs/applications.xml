@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.14.2.6 2004/09/30 03:21:22 mbecke Exp $</revision>
+    <revision>$Id: applications.xml,v 1.14.2.7 2004/10/23 15:59:22 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -202,14 +202,18 @@
          WebApps is enKoo's solution to provide secure remote access to web based (i.e. Intranet)
          application on a remote network.
         </dd>
-
+	<dt><a href="http://laurens.typepad.com/sunrise/tour/">Sunrise</a></dt>
+        <dd>
+         Sunrise is a tool for converting websites and newsfeeds to Plucker documents for 
+         offline reading on your handheld.
+        </dd>
       </dl>
 
       <hr width="50%"/>
       <p>
         To have your application listed, write to
-        <a href="mailto:commons-httpclient-dev@jakarta.apache.org?subject=HttpClient%20Powered">
-          commons-httpclient-dev@jakarta.apache.org</a>.
+        <a href="mailto:httpclient-dev@jakarta.apache.org?subject=HttpClient%20Powered">
+          httpclient-dev@jakarta.apache.org</a>.
       </p>
     </section>
 
