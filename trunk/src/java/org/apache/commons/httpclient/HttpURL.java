@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.10 2003/02/13 05:08:18 jericho Exp $
- * $Revision: 1.10 $
- * $Date: 2003/02/13 05:08:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.11 2003/02/17 04:15:33 jericho Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/02/17 04:15:33 $
  *
  * ====================================================================
  *
@@ -530,8 +530,7 @@ public class HttpURL extends URI {
     public void setUserinfo(String user, String password) 
         throws URIException, NullPointerException {
         // set the charset to do escape encoding
-        String charset = (protocolCharset != null) ? protocolCharset :
-            defaultProtocolCharset;
+        String charset = getProtocolCharset();
         setRawUserinfo(encode(user, within_userinfo, charset),
                 (password == null) ? null :
                 encode(password, within_userinfo, charset));
@@ -585,9 +584,7 @@ public class HttpURL extends URI {
      * @throws NullPointerException null user
      */
     public void setUser(String user) throws URIException, NullPointerException {
-        setRawUser(encode(user, allowed_within_userinfo,
-                    (protocolCharset != null) ? protocolCharset :
-                    defaultProtocolCharset));
+        setRawUser(encode(user, allowed_within_userinfo, getProtocolCharset()));
     }
 
 
@@ -630,8 +627,7 @@ public class HttpURL extends URI {
      */
     public String getUser() throws URIException {
         char[] user = getRawUser();
-        return (user == null) ? null : decode(user, (protocolCharset != null) ?
-                protocolCharset : defaultProtocolCharset);
+        return (user == null) ? null : decode(user, getProtocolCharset());
     }
 
 
@@ -683,8 +679,7 @@ public class HttpURL extends URI {
      */
     public void setPassword(String password) throws URIException {
         setRawPassword((password == null) ? null : encode(password,
-                    allowed_within_userinfo, (protocolCharset != null) ?
-                    protocolCharset : defaultProtocolCharset));
+                    allowed_within_userinfo, getProtocolCharset()));
     }
 
 
@@ -725,8 +720,7 @@ public class HttpURL extends URI {
     public String getPassword() throws URIException {
         char[] password = getRawPassword();
         return (password == null) ? null : decode(password,
-                (protocolCharset != null) ? protocolCharset :
-                defaultProtocolCharset);
+                getProtocolCharset());
     }
 
     // --------------------------------------------------------------- The path
@@ -782,8 +776,7 @@ public class HttpURL extends URI {
 
         StringBuffer buff = new StringBuffer();
         // set the charset to do escape encoding
-        String charset = (protocolCharset != null) ? protocolCharset :
-            defaultProtocolCharset;
+        String charset = getProtocolCharset();
         buff.append(encode(queryName, allowed_within_query, charset));
         buff.append('=');
         buff.append(encode(queryValue, allowed_within_query, charset));
@@ -812,8 +805,7 @@ public class HttpURL extends URI {
 
         StringBuffer buff = new StringBuffer();
         // set the charset to do escape encoding
-        String charset = (protocolCharset != null) ? protocolCharset :
-            defaultProtocolCharset;
+        String charset = getProtocolCharset();
         for (int i = 0; i < length; i++) {
             buff.append(encode(queryName[i], allowed_within_query, charset));
             buff.append('=');
