@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.44 2002/02/17 11:46:15 dion Exp $
- * $Revision: 1.44 $
- * $Date: 2002/02/17 11:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.45 2002/02/17 11:47:52 dion Exp $
+ * $Revision: 1.45 $
+ * $Date: 2002/02/17 11:47:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,9 +77,10 @@ import org.apache.commons.httpclient.log.*;
  * {@link HttpMethod}s can be applied.
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author Rodney Waldhoff
+ * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
- * @version $Revision: 1.44 $ $Date: 2002/02/17 11:46:15 $
+ * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
+ * @version $Revision: 1.45 $ $Date: 2002/02/17 11:47:52 $
  */
 public class HttpClient {
 
