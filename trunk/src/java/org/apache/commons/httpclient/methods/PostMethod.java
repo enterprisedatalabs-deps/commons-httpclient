@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.44 2003/06/19 20:52:07 olegk Exp $
- * $Revision: 1.44 $
- * $Date: 2003/06/19 20:52:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45 2003/06/23 23:41:40 mbecke Exp $
+ * $Revision: 1.45 $
+ * $Date: 2003/06/23 23:41:40 $
  *
  * ====================================================================
  *
@@ -63,7 +63,6 @@
 package org.apache.commons.httpclient.methods;
 
 import java.io.IOException;
-import java.util.BitSet;
 import java.util.Iterator;
 import java.util.Vector;
 
@@ -72,8 +71,6 @@ import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.URIException;
-import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -105,7 +102,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.44 $
+ * @version $Revision: 1.45 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -117,29 +114,6 @@ public class PostMethod extends EntityEnclosingMethod {
     /** The Content-Type for www-form-urlencoded. */
     public static final String FORM_URL_ENCODED_CONTENT_TYPE = 
         "application/x-www-form-urlencoded";
-
-    /**
-     * BitSet of www-form-url safe characters.
-     * 
-     */
-    protected static final BitSet WWW_FORM_URL = new BitSet(256);
-    // Static initializer for www_form_url
-    static {
-        // alpha characters
-        for (int i = 'a'; i <= 'z'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        for (int i = 'A'; i <= 'Z'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        // numeric characters
-        for (int i = '0'; i <= '9'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        // blank to be replaced with +
-        WWW_FORM_URL.set(' ');
-    }
-
 
     /** 
      * The buffered request body consisting of <code>NameValuePair</code>s. 
@@ -244,28 +218,6 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Form-urlencoding routine
-     *
-     * The default encoding for all forms is `application/x-www-form-urlencoded'. 
-     * A form data set is represented in this media type as follows:
-     *
-     * The form field names and values are escaped: space characters are replaced 
-     * by `+', and then reserved characters are escaped as per [URL]; that is, 
-     * non-alphanumeric characters are replaced by `%HH', a percent sign and two 
-     * hexadecimal digits representing the ASCII code of the character. Line breaks, 
-     * as in multi-line text field values, are represented as CR LF pairs, i.e. `%0D%0A'.
-     * 
-     * @since 2.0beta2
-     */
-    protected String formUrlEncode(final String unescaped, final String charset)
-      throws URIException {
-        if (unescaped == null) {
-            return null;
-        }
-        return URIUtil.encode(unescaped, WWW_FORM_URL, charset).replace(' ', '+');
-    }
-
-    /**
      * Generates request body.
      * 
      * <p>This method must be overwritten by sub-classes that implement
@@ -280,38 +232,8 @@ public class PostMethod extends EntityEnclosingMethod {
     protected byte[] generateRequestBody() {
         LOG.trace("enter PostMethod.renerateRequestBody()");
         if (!this.params.isEmpty()) {
-            String charset = getRequestCharSet();
-            StringBuffer buff = new StringBuffer();
-
-            for (int i = 0; i < this.params.size(); i++) {
-                if (i > 0) {
-                    buff.append("&");
-                }
-                NameValuePair parameter = (NameValuePair) this.params.get(i);
-                String queryName = null;
-                try {
-                    queryName = formUrlEncode(parameter.getName(), charset);
-                } catch (URIException e) {
-                    if (LOG.isWarnEnabled()) {
-                        LOG.warn("Encosing error: " + e.toString());
-                    }
-                    queryName = parameter.getName();
-                }
-
-                buff.append(queryName).append("=");
-                String queryValue = null;
-
-                try {
-                    queryValue = formUrlEncode(parameter.getValue(), charset);
-                } catch (URIException e) {
-                    if (LOG.isWarnEnabled()) {
-                        LOG.warn("Encosing error: " + e.toString());
-                    }
-                    queryValue = parameter.getValue();
-                }
-                buff.append(queryValue);
-            }
-            return HttpConstants.getContentBytes(buff.toString());
+            String content = formUrlEncode(getParameters(), getRequestCharSet());
+            return HttpConstants.getContentBytes(content);
         } else {
             return super.generateRequestBody();
         }

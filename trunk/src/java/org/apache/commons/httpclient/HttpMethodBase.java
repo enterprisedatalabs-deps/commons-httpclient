@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.155 2003/06/20 16:43:18 olegk Exp $
- * $Revision: 1.155 $
- * $Date: 2003/06/20 16:43:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.156 2003/06/23 23:41:39 mbecke Exp $
+ * $Revision: 1.156 $
+ * $Date: 2003/06/23 23:41:39 $
  *
  * ====================================================================
  *
@@ -68,6 +68,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.Set;
 import org.apache.commons.httpclient.auth.AuthScheme;
@@ -135,7 +136,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.155 $ $Date: 2003/06/20 16:43:18 $
+ * @version $Revision: 1.156 $ $Date: 2003/06/23 23:41:39 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -157,6 +158,32 @@ public abstract class HttpMethodBase implements HttpMethod {
         USER_AGENT = new Header("User-Agent", agent);
     }
 
+    /**
+     * BitSet of www-form-url safe characters.
+     */
+    protected static final BitSet WWW_FORM_URL = new BitSet(256);
+
+    // Static initializer for www_form_url
+    static {
+        // alpha characters
+        for (int i = 'a'; i <= 'z'; i++) {
+            WWW_FORM_URL.set(i);
+        }
+        for (int i = 'A'; i <= 'Z'; i++) {
+            WWW_FORM_URL.set(i);
+        }
+        // numeric characters
+        for (int i = '0'; i <= '9'; i++) {
+            WWW_FORM_URL.set(i);
+        }
+        // blank to be replaced with +
+        WWW_FORM_URL.set(' ');
+        WWW_FORM_URL.set('-');
+        WWW_FORM_URL.set('_');
+        WWW_FORM_URL.set('.');
+        WWW_FORM_URL.set('*');
+    }
+    
     // ----------------------------------------------------- Instance variables 
 
     /** My request headers, if any. */
@@ -465,37 +492,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public void setQueryString(NameValuePair[] params) {
         LOG.trace("enter HttpMethodBase.setQueryString(NameValuePair[])");
-        StringBuffer buf = new StringBuffer();
-        boolean needAmp = false;
-        for (int i = 0; i < params.length; i++) {
-            if (params[i].getName() != null) {
-                if (needAmp) {
-                    buf.append("&");
-                } else {
-                    needAmp = true;
-                }
-                String queryName = null;
-                try {
-                    queryName = URIUtil.encodeWithinQuery(params[i].getName());
-                } catch (URIException urie) {
-                    LOG.error("encoding error within query name", urie);
-                    queryName = params[i].getName();
-                }
-                buf.append(queryName).append("=");
-                if (params[i].getValue() != null) {
-                    String queryValue = null;
-                    try {
-                        queryValue =
-                            URIUtil.encodeWithinQuery(params[i].getValue());
-                    } catch (URIException urie) {
-                        LOG.error("encoding error within query value", urie);
-                        queryValue = params[i].getValue();
-                    }
-                    buf.append(queryValue);
-                }
-            }
-        }
-        queryString = buf.toString();
+        queryString = formUrlEncode(params, HttpConstants.HTTP_ELEMENT_CHARSET);
     }
 
     /**
@@ -1700,7 +1697,66 @@ public abstract class HttpMethodBase implements HttpMethod {
         
         return buf.toString();
     }
-
+    
+    /**
+     * @deprecated temporary method.  to be moved to commons Codec.
+     * 
+     * Form-urlencoding routine.
+     *
+     * The default encoding for all forms is `application/x-www-form-urlencoded'. 
+     * A form data set is represented in this media type as follows:
+     *
+     * The form field names and values are escaped: space characters are replaced 
+     * by `+', and then reserved characters are escaped as per [URL]; that is, 
+     * non-alphanumeric characters are replaced by `%HH', a percent sign and two 
+     * hexadecimal digits representing the ASCII code of the character. Line breaks, 
+     * as in multi-line text field values, are represented as CR LF pairs, i.e. `%0D%0A'.
+     * 
+     * @param pairs the values to be encoded
+     * @param charset the character set of pairs to be encoded
+     * 
+     * @return the urlencoded pairs
+     * 
+     * @since 2.0beta2
+     */
+    protected static String formUrlEncode(NameValuePair[] pairs, String charset) {
+        
+        StringBuffer buf = new StringBuffer();
+        for (int i = 0; i < pairs.length; i++) {
+            if (pairs[i].getName() != null) {
+                if (i > 0) {
+                    buf.append("&");
+                }
+                String queryName = pairs[i].getName();
+                try {
+                    queryName = URIUtil.encode(
+                        queryName, 
+                        WWW_FORM_URL, 
+                        charset
+                    ).replace(' ', '+');
+                } catch (URIException urie) {
+                    LOG.error("Error encoding pair name: " + queryName, urie);
+                }
+                buf.append(queryName);
+                buf.append("=");
+                if (pairs[i].getValue() != null) {
+                    String queryValue = pairs[i].getValue();
+                    try {
+                        queryValue = URIUtil.encode(
+                            queryValue, 
+                            WWW_FORM_URL, 
+                            charset
+                        ).replace(' ', '+');
+                    } catch (URIException urie) {
+                        LOG.error("Error encoding pair value: " + queryValue, urie);
+                    }
+                    buf.append(queryValue);
+                }
+            }
+        }
+        return buf.toString();
+    }
+    
     /**
      * When this method is invoked, {@link #readResponseBody
      * readResponseBody(HttpState,HttpConnection)} will have been invoked.

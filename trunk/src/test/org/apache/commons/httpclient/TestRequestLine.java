@@ -67,7 +67,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
- * @version $Id: TestRequestLine.java,v 1.2 2003/04/09 18:38:00 olegk Exp $
+ * @version $Id: TestRequestLine.java,v 1.3 2003/06/23 23:41:39 mbecke Exp $
  */
 public class TestRequestLine extends TestCase {
 
@@ -140,10 +140,10 @@ public class TestRequestLine extends TestCase {
 
         method = new SimpleHttpMethod();
         method.setQueryString( new NameValuePair[] {
-            new NameValuePair("param1", "!@#$%^&"),
+            new NameValuePair("param1", " !#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~"),
             new NameValuePair("param2", "some stuff")
           } );
-        assertEquals("Simple /?param1=!%40%23%24%25%5E%26&param2=some%20stuff HTTP/1.1\r\n", 
+        assertEquals("Simple /?param1=+%21%23%24%25%26%27%28%29*%2B%2C-.%2F%3A%3B%3C%3D%3E%3F%40%5B%5C%5D%5E_%60%7B%7C%7D%7E&param2=some+stuff HTTP/1.1\r\n", 
           method.getTestRequestLine(conn));
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.16 2003/06/19 20:52:08 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/06/19 20:52:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.17 2003/06/23 23:41:39 mbecke Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/06/23 23:41:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.16 2003/06/19 20:52:08 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.17 2003/06/23 23:41:39 mbecke Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -301,7 +301,7 @@ public class TestWebappMethods extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times%2E</tt>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
     }
 
     public void testPostBody() throws Exception {
