@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.15 2002/09/02 14:52:48 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/09/02 14:52:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.16 2002/09/23 07:01:52 jericho Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/09/23 07:01:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -313,9 +313,7 @@ public class HttpMultiClient {
         try {
             status = method.execute(getState(), connection);
         } catch (IOException ex) {
-            throw ex;
-        } catch (HttpException ex) {
-            throw ex;
+            throw ex; // it might be IOException or HttpException instance.
         } finally {
             mgr.releaseConnection(connection);
         }
