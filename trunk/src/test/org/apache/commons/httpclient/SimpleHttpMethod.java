@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.1 2002/08/02 11:38:12 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/08/02 11:38:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.2 2002/08/06 15:15:32 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/08/06 15:15:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,6 +69,8 @@ import java.io.IOException;
  */
 class SimpleHttpMethod extends HttpMethodBase{
 
+    Header header = null;
+
 	SimpleHttpMethod(){
 		super();
 	}
@@ -77,10 +79,26 @@ class SimpleHttpMethod extends HttpMethodBase{
 		super(path);
 	}
 
+	SimpleHttpMethod(Header header){
+		super();
+        this.header = header;
+	}
 
 	public String getName() {
 		return "Simple";
 	}
+
+    public Header getResponseHeader(String name) {
+        try {
+            if(name.equalsIgnoreCase(header.getName())) {
+                return header;
+            } else {
+                return super.getResponseHeader(name);
+            }
+        } catch(NullPointerException e) {
+            return super.getResponseHeader(name);
+        }
+    }
 
 
 	public int execute(HttpState state, HttpConnection conn)

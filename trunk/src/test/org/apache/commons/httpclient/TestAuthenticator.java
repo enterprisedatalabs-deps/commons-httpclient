@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.12 2002/07/26 00:45:01 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2002/07/26 00:45:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.13 2002/08/06 15:15:32 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/08/06 15:15:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import java.util.StringTokenizer;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.12 2002/07/26 00:45:01 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.13 2002/08/06 15:15:32 jsdever Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -95,33 +95,6 @@ public class TestAuthenticator extends TestCase {
         return new TestSuite(TestAuthenticator.class);
     }
 
-    // ------------------------------------------------------------ Inner Class
-
-    // HttpMethodBase.responseHeaders is private,
-    // so this extension adds a mechanism for setting
-    // a response header
-    private class SimpleHttpMethod extends HttpMethodBase {
-        Header _header = null;
-        public SimpleHttpMethod(Header header) {
-            _header = header;
-        }
-        public String getName() { return "simple"; }
-
-        public Header getResponseHeader(String name) {
-            try {
-                if(name.equalsIgnoreCase(_header.getName())) {
-                    return _header;
-                } else {
-                    return super.getResponseHeader(name);
-                }
-            } catch(NullPointerException e) {
-                return super.getResponseHeader(name);
-            }
-        }
-        public String getPath() {
-        	return "test";
-        }
-    }
 
     // ---------------------------------- Test Methods for Basic Authentication
 
@@ -160,7 +133,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testBasicAuthenticationWithNoChallenge() throws Exception {
         HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(null);
+        HttpMethod method = new SimpleHttpMethod();
 
         assertEquals(false, Authenticator.authenticate(method,state));
     }
@@ -240,7 +213,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testPreemptiveAuthorizationDefault() throws Exception {
         HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(null);
+        HttpMethod method = new SimpleHttpMethod();
         state.setCredentials(null, new UsernamePasswordCredentials("username","password"));
 
         assertTrue(! Authenticator.authenticate(method,state));
@@ -249,7 +222,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testPreemptiveAuthorizationTrueNoCreds() throws Exception {
         HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(null);
+        HttpMethod method = new SimpleHttpMethod();
 
         System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "true");
         assertTrue(! Authenticator.authenticate(method,state));
@@ -258,7 +231,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testPreemptiveAuthorizationTrueWithCreds() throws Exception {
         HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(null);
+        HttpMethod method = new SimpleHttpMethod();
         state.setCredentials(null, new UsernamePasswordCredentials("username","password"));
 
         System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "true");
@@ -270,7 +243,7 @@ public class TestAuthenticator extends TestCase {
 
     public void testPreemptiveAuthorizationFalse() throws Exception {
         HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(null);
+        HttpMethod method = new SimpleHttpMethod();
 
         System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "false");
         state.setCredentials(null, new UsernamePasswordCredentials("username","password"));
@@ -278,6 +251,13 @@ public class TestAuthenticator extends TestCase {
         assertTrue(null == method.getRequestHeader("Authorization"));
     }
 
+    public void testMultipleChallenge() throws Exception {
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod();
+        //set both basic and digest response headers
+        
+        assertTrue(! Authenticator.authenticate(method,state));
+    }
 
 
 

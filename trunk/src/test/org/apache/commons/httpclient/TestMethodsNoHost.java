@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.6 2002/08/02 11:38:12 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/08/02 11:38:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.7 2002/08/06 15:15:32 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/08/06 15:15:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ import org.apache.commons.httpclient.methods.*;
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.6 $ $Date: 2002/08/02 11:38:12 $
+ * @version $Revision: 1.7 $ $Date: 2002/08/06 15:15:32 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -222,39 +222,39 @@ public class TestMethodsNoHost extends TestCase {
 
     public void testHttpMethodBasePaths() throws Exception {
         HttpMethod simple = new SimpleHttpMethod();
-	String[] paths = {
-	   "/some/absolute/path",
-	   "../some/relative/path",
-	   "/",
-	   "/some/path/with?query=string"
-	};
-	
-	for (int i=0; i<paths.length; i++){
-	   simple.setPath(paths[i]);
-	   assertEquals(paths[i], simple.getPath());
-	}
+        String[] paths = {
+           "/some/absolute/path",
+           "../some/relative/path",
+           "/",
+           "/some/path/with?query=string"
+       };
+    
+        for (int i=0; i<paths.length; i++){
+            simple.setPath(paths[i]);
+            assertEquals(paths[i], simple.getPath());
+        }
     }
 
     public void testHttpMethodBaseDefaultPath() throws Exception {
         HttpMethod simple = new SimpleHttpMethod();
-	assertEquals("/", simple.getPath());
+        assertEquals("/", simple.getPath());
 
-	simple.setPath("");
-	assertEquals("/", simple.getPath());
+        simple.setPath("");
+        assertEquals("/", simple.getPath());
 
-	simple.setPath(null);
-	assertEquals("/", simple.getPath());
+        simple.setPath(null);
+        assertEquals("/", simple.getPath());
     }
 
     public void testHttpMethodBasePathConstructor() throws Exception {
-        HttpMethod simple = new SimpleHttpMethod(null);
-	assertEquals("/", simple.getPath());
+        HttpMethod simple = new SimpleHttpMethod();
+        assertEquals("/", simple.getPath());
 
         simple = new SimpleHttpMethod("");
-	assertEquals("/", simple.getPath());
+        assertEquals("/", simple.getPath());
 
         simple = new SimpleHttpMethod("/some/path/");
-	assertEquals("/some/path/", simple.getPath());
+        assertEquals("/some/path/", simple.getPath());
     }
 
 
