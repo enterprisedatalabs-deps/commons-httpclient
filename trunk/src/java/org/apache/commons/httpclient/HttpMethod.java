@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.2 2001/05/21 19:59:50 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/21 19:59:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.3 2001/06/20 15:58:13 remm Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/06/20 15:58:13 $
  *
  * ====================================================================
  *
@@ -333,6 +333,14 @@ public interface HttpMethod {
      * @return true if a content-length header will be expected by the server
      */
     public boolean needContentLength();
+
+
+    /**
+     * Return true if the method's response is expected to have a body.
+     * 
+     * @return true if a response body should be expected by the client
+     */
+    public boolean hasResponseBody();
 
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.4 2001/05/21 19:59:48 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/05/21 19:59:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.5 2001/06/20 15:58:14 remm Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/06/20 15:58:14 $
  *
  * ====================================================================
  *
@@ -560,6 +560,16 @@ public abstract class HttpMethodBase
      * @return true if a content-length header will be expected by the server
      */
     public boolean needContentLength() {
+        return true;
+    }
+
+
+    /**
+     * Return true if the method's response is expected to have a body.
+     * 
+     * @return true if a response body should be expected by the client
+     */
+    public boolean hasResponseBody() {
         return true;
     }
 
