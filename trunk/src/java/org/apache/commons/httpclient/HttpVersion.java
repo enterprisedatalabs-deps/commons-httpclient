@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpVersion.java,v 1.5 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpVersion.java,v 1.6 2004/12/20 19:52:50 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/12/20 19:52:50 $
  *
  * ====================================================================
  *
@@ -32,17 +32,17 @@ package org.apache.commons.httpclient;
 /**
  *  <p>HTTP version, as specified in RFC 2616.</p>
  *  <p>
- *  HTTP uses a "&ltmajor&gt.&ltminor&gt" numbering scheme to indicate versions
- *  of the protocol. The protocol versioning policy is intended to allow
- *  the sender to indicate the format of a message and its capacity for
+ *  HTTP uses a "&lt;major&gt;.&lt;minor&gt;" numbering scheme to indicate
+ *  versions of the protocol. The protocol versioning policy is intended to
+ *  allow the sender to indicate the format of a message and its capacity for
  *  understanding further HTTP communication, rather than the features
  *  obtained via that communication. No change is made to the version
  *  number for the addition of message components which do not affect
  *  communication behavior or which only add to extensible field values.
- *  The &ltminor&gt number is incremented when the changes made to the
+ *  The &lt;minor&gt; number is incremented when the changes made to the
  *  protocol add features which do not change the general message parsing
  *  algorithm, but which may add to the message semantics and imply
- *  additional capabilities of the sender. The &ltmajor&gt number is
+ *  additional capabilities of the sender. The &lt;major&gt; number is
  *  incremented when the format of a message within the protocol is
  *  changed. See RFC 2145 [36] for a fuller explanation.
  *  </p>
@@ -63,7 +63,7 @@ package org.apache.commons.httpclient;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.5 $ $Date: 2004/05/13 04:03:25 $
+ * @version $Revision: 1.6 $ $Date: 2004/12/20 19:52:50 $
  *
  * @since 3.0
  */

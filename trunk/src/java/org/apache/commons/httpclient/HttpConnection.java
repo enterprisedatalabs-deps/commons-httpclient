@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.103 2004/11/03 19:37:10 olegk Exp $
- * $Revision: 1.103 $
- * $Date: 2004/11/03 19:37:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.104 2004/12/20 19:52:50 olegk Exp $
+ * $Revision: 1.104 $
+ * $Date: 2004/12/20 19:52:50 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.103 $ $Date: 2004/11/03 19:37:10 $
+ * @version   $Revision: 1.104 $ $Date: 2004/12/20 19:52:50 $
  */
 public class HttpConnection {
 
@@ -1162,7 +1162,12 @@ public class HttpConnection {
     }
 
     /**
-     * Release the connection.
+     * Releases the connection. If the connection is locked or does not have a connection
+     * manager associated with it, this method has no effect. Note that it is completely safe 
+     * to call this method multiple times.
+     * 
+     * @see #isLocked()
+     * @see #setLocked(boolean)
      */
     public void releaseConnection() {
         LOG.trace("enter HttpConnection.releaseConnection()");
@@ -1177,7 +1182,10 @@ public class HttpConnection {
     }
 
     /**
-     * @return
+     * Tests if the connection is locked. Locked connections cannot be released. 
+     * An attempt to release a locked connection will have no effect.
+     * 
+     * @return <tt>true</tt> if the connection is locked, <tt>false</tt> otherwise.
      * 
      * @since 3.0
      */
@@ -1186,7 +1194,11 @@ public class HttpConnection {
     }
 
     /**
-     * @param locked
+     * Locks or unlocks the connection. Locked connections cannot be released. 
+     * An attempt to release a locked connection will have no effect.
+     * 
+     * @param locked <tt>true</tt> to lock the connection, <tt>false</tt> to unlock
+     *  the connection.
      * 
      * @since 3.0
      */
