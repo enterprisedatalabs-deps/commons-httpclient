@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlOptionsMethod.java,v 1.3 2002/04/21 02:36:26 marcsaeg Exp $
- * $Revision: 1.3 $
- * $Date: 2002/04/21 02:36:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlOptionsMethod.java,v 1.4 2002/04/22 03:13:58 marcsaeg Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/04/22 03:13:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -93,6 +93,7 @@ public class UrlOptionsMethod extends OptionsMethod implements HttpUrlMethod
     public UrlOptionsMethod(String url) throws MalformedURLException
     {
         super(URIUtil.getPath(url));
+        setUrl(url);
     }
 
     /**
