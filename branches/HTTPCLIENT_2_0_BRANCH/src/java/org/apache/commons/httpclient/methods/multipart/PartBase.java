@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/PartBase.java,v 1.1.2.1 2003/10/10 04:16:02 mbecke Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/10/10 04:16:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/PartBase.java,v 1.1.2.2 2004/01/14 19:12:26 olegk Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2004/01/14 19:12:26 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ public abstract class PartBase extends Part {
      * 
      * @param name The name of the part
      * @param contentType The content type, or <code>null</code>
-     * @param charset The character encoding, or <code>null</code> 
+     * @param charSet The character encoding, or <code>null</code> 
      * @param transferEncoding The transfer encoding, or <code>null</code>
      */
     public PartBase(String name, String contentType, String charSet, String transferEncoding) {
