@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.2 2004/05/12 03:07:03 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2004/05/12 03:07:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.3 2004/05/13 02:26:08 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/05/13 02:26:08 $
  *
  * ====================================================================
  *
@@ -40,6 +40,8 @@ import org.apache.commons.logging.LogFactory;
 
 /**
  * A RequestEntity that contains an InputStream.
+ * 
+ * @since 3.0
  */
 public class InputStreamRequestEntity implements RequestEntity {
 

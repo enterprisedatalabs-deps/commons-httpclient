@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.35 2004/05/12 20:43:53 olegk Exp $
- * $Revision: 1.35 $
- * $Date: 2004/05/12 20:43:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.36 2004/05/13 02:26:08 mbecke Exp $
+ * $Revision: 1.36 $
+ * $Date: 2004/05/13 02:26:08 $
  *
  * ====================================================================
  *
@@ -51,7 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.35 $
+ * @version $Revision: 1.36 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -238,8 +238,13 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         this.requestContentLength = length;
     }
 
-    /* (non-Javadoc)
-     * @see org.apache.commons.httpclient.HttpMethodBase#getRequestCharSet()
+    /**
+     * Returns the request's charset.  The charset is parsed from the request entity's 
+     * content type, unless the content type header has been set manually. 
+     * 
+     * @see RequestEntity#getContentType()
+     * 
+     * @since 3.0
      */
     public String getRequestCharSet() {
         if (getRequestHeader("Content-Type") == null) {
@@ -506,6 +511,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
     /**
      * @return Returns the requestEntity.
+     * 
+     * @since 3.0
      */
     public RequestEntity getRequestEntity() {
         return generateRequestEntity();
@@ -513,6 +520,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
     /**
      * @param requestEntity The requestEntity to set.
+     * 
+     * @since 3.0
      */
     public void setRequestEntity(RequestEntity requestEntity) {
         clearRequestBody();

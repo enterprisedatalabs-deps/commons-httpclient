@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/RequestEntity.java,v 1.2 2004/05/12 03:07:03 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2004/05/12 03:07:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/RequestEntity.java,v 1.3 2004/05/13 02:26:08 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/05/13 02:26:08 $
  *
  * ====================================================================
  *
@@ -33,6 +33,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 /**
+ * @since 3.0
  */
 public interface RequestEntity {
 

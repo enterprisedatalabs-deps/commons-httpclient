@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.55 2004/05/12 03:07:03 mbecke Exp $
- * $Revision: 1.55 $
- * $Date: 2004/05/12 03:07:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.56 2004/05/13 02:26:08 mbecke Exp $
+ * $Revision: 1.56 $
+ * $Date: 2004/05/13 02:26:08 $
  *
  * ====================================================================
  *
@@ -65,7 +65,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.55 $
+ * @version $Revision: 1.56 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -153,8 +153,11 @@ public class PostMethod extends EntityEnclosingMethod {
         super.clearRequestBody();
     }
 
-    /* (non-Javadoc)
-     * @see org.apache.commons.httpclient.methods.EntityEnclosingMethod#generateRequestEntity()
+    /**
+     * Generates a request entity from the post parameters, if present.  Calls
+     * {@link EntityEnclosingMethod#generateRequestBody()} if parameters have not been set.
+     * 
+     * @since 3.0
      */
     protected RequestEntity generateRequestEntity() {
         if (!this.params.isEmpty()) {
