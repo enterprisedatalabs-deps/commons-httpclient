@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.132 2003/04/09 18:37:59 olegk Exp $
- * $Revision: 1.132 $
- * $Date: 2003/04/09 18:37:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.133 2003/04/18 12:53:26 mbecke Exp $
+ * $Revision: 1.133 $
+ * $Date: 2003/04/18 12:53:26 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.132 $ $Date: 2003/04/09 18:37:59 $
+ * @version $Revision: 1.133 $ $Date: 2003/04/18 12:53:26 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -216,10 +216,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     private HostConfiguration hostConfiguration;
 
     /**
-     * The maximum number of attempts to attempt recovery from an
-     * HttpRecoverableException.
+     * Handles method retries
      */
-    private int maxRetries = 3;
+    private MethodRetryHandler methodRetryHandler;
 
     /** true if we are currently executing */
     private boolean inExecute = false;
@@ -2399,15 +2398,19 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private void processRequest(HttpState state, HttpConnection connection)
     throws HttpException, IOException {
-        LOG.trace(
-            "enter HttpMethodBase.processRequest(HttpState, HttpConnection)");
+        LOG.trace("enter HttpMethodBase.processRequest(HttpState, HttpConnection)");
 
-        //try to do the write
-        int retryCount = 0;
-        do {
-            retryCount++;
+        int execCount = 0;
+        boolean requestSent = false;
+        
+        // loop until the method is successfully processed, the retryHandler 
+        // returns false or a non-recoverable exception is thrown
+        while (true) {
+            execCount++;
+            requestSent = false;
+            
             if (LOG.isTraceEnabled()) {
-                LOG.trace("Attempt number " + retryCount + " to write request");
+                LOG.trace("Attempt number " + execCount + " to process request");
             }
             try {
                 if (!connection.isOpen()) {
@@ -2415,40 +2418,30 @@ public abstract class HttpMethodBase implements HttpMethod {
                     connection.open();
                 }
                 writeRequest(state, connection);
-                used = true; //write worked, mark this method as used
-                break; //move onto the write
+                requestSent = true;
+                readResponse(state, connection);
+                // the method has successfully executed
+                used = true; 
+                break;
             } catch (HttpRecoverableException httpre) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Closing the connection.");
                 }
-
+                connection.close();
+                LOG.info("Recoverable exception caught when processing request");
                 // update the recoverable exception count.
                 recoverableExceptionCount++;
-
-                connection.close();
-                LOG.info("Recoverable exception caught when writing request");
-                if (retryCount == maxRetries) {
+                
+                // test if this method should be retried                
+                if (!getMethodRetryHandler().retryMethod(this, httpre, execCount, requestSent)) {
                     LOG.warn(
-                        "Attempt to write request has reached max retries: "
-                        + maxRetries);
+                        "Recoverable exception caught but MethodRetryHandler.retryMethod() "
+                        + "returned false, rethrowing exception"
+                    );
                     throw httpre;
                 }
             }
-        } while (retryCount <= maxRetries);
-
-        //try to do the read
-        try {
-            readResponse(state, connection);
-        } catch (HttpRecoverableException httpre) {
-            LOG.warn("Recoverable exception caught when reading response");
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("Closing the connection.");
-            }
-
-            connection.close();
-            throw httpre;
         }
-        //everything should be OK at this point
     }
 
     /**
@@ -2565,6 +2558,36 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public void setHostConfiguration(HostConfiguration hostConfiguration) {
         this.hostConfiguration = hostConfiguration;
+    }
+
+    /**
+     * @return the methodRetryHandler
+     */
+    public MethodRetryHandler getMethodRetryHandler() {
+        
+        if (methodRetryHandler == null) {
+            // a retry handler that will retry 3 times as long as the request has 
+            // not been sent
+            methodRetryHandler = new MethodRetryHandler() {
+                public boolean retryMethod(
+                    HttpMethod method,
+                    HttpRecoverableException recoverableException,
+                    int executionCount,
+                    boolean requestSent
+                ) {
+                    return (!requestSent && (executionCount <= 3));
+                }
+            };
+        }
+
+        return methodRetryHandler;
+    }
+
+    /**
+     * @param handler the methodRetryHandler to use when this method executed
+     */
+    public void setMethodRetryHandler(MethodRetryHandler handler) {
+        methodRetryHandler = handler;
     }
 
 }
