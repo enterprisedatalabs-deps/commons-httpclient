@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.23 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.23 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.24 2003/04/29 22:18:08 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/04/29 22:18:08 $
  *
  * ====================================================================
  *
@@ -117,7 +117,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * 
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
@@ -277,39 +277,6 @@ public class GetMethod extends HttpMethodBase {
     public String getName() {
         return "GET";
     }
-
-    /**
-     * Return my response body, if any, as a byte array. Otherwise return
-     * <tt>null</tt>.
-     * 
-     * @return the response body as a byte array
-     * 
-     * @since 2.0
-     */
-    public byte[] getResponseBody() {
-        LOG.trace("enter GetMethod.getResponseBody()");
-
-        checkUsed();
-        return super.getResponseBody();
-    }
-
-    /**
-     * Return my response body, if any, as an {@link InputStream}. Otherwise
-     * return <tt>null</tt>.
-     * 
-     * @return a stream to read the response from
-     * 
-     * @throws IOException when there is an error reading the response
-     * 
-     * @since 2.0
-     */
-    public InputStream getResponseBodyAsStream() throws IOException {
-        LOG.trace("enter GetMethod.getResponseBodyAsStream()");
-
-        checkUsed();
-        return super.getResponseBodyAsStream();
-    }
-
 
     /**
      * Temporary directory setter.
