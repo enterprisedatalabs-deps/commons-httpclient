@@ -5,7 +5,7 @@
   <properties>
     <title>Trouble Shooting HttpClient</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: troubleshooting.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
+    <revision>$Id: troubleshooting.xml,v 1.3 2003/06/01 18:51:23 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -56,17 +56,15 @@
     <section name="Asking For Help">
       <p>If you've tried the things above and still can't work out how to fix
       the problem, it might be time to contact the <a
-      href="mail-lists.html">mailing lists</a> for support.  Which list to
-      contact depends on exactly where you think the problem lies.  If you
-      think you've just got an error in your code somewhere, probably the
-      commons-user list is the best place, but if you think that <em>HttpClient</em> is
-      at fault, the commons-httpclient-dev list is probably a better choice.</p>
-
-      <p style="color: red">Please do not cross-post to both lists.</p>
+      href="mail-lists.html">mailing list</a> for support.  All questions, bug
+      reports etc should be directed to the HttpClient development list as all
+      the really knowledgeable people for HttpClient are there and most are not
+      also on the commons-user list.</p>
 
       <p>When you do send off the email, please include as much detail as you
-      can, including attaching wire trace logs if you think they'll help (they
-      often do).  If you are seeing exceptions being thrown the full stack
+      can, particularly including attaching wire trace logs as there is almost
+      nothing we can do to help without them.
+      If you are seeing exceptions being thrown the full stack
       trace is essential to tracking down the problem.  Any of the information
       you gained from the "things to try" section above are probably worth
       mentioning.</p>
