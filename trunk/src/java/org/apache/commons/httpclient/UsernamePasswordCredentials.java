@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.11 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.12 2003/11/24 22:17:02 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/11/24 22:17:02 $
  *
  * ====================================================================
  *
@@ -69,8 +69,9 @@ package org.apache.commons.httpclient;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.11 $ $Date: 2003/01/31 00:33:36 $
+ * @version $Revision: 1.12 $ $Date: 2003/11/24 22:17:02 $
  * 
  */
 public class UsernamePasswordCredentials implements Credentials {
@@ -79,8 +80,11 @@ public class UsernamePasswordCredentials implements Credentials {
 
     /**
      * Default constructor.
+     * 
+     * @deprecated Do not use. Null user name no longer allowed
      */
     public UsernamePasswordCredentials() {
+        super();
     }
 
 
@@ -91,6 +95,10 @@ public class UsernamePasswordCredentials implements Credentials {
      * @see #toString
      */
     public UsernamePasswordCredentials(String usernamePassword) {
+        super();
+        if (usernamePassword == null) {
+            throw new IllegalArgumentException("Username:password string may not be null");            
+        }
         int atColon = usernamePassword.indexOf(':');
         if (atColon >= 0) {
             this.userName = usernamePassword.substring(0, atColon);
@@ -108,6 +116,10 @@ public class UsernamePasswordCredentials implements Credentials {
      * @param password the password
      */
     public UsernamePasswordCredentials(String userName, String password) {
+        super();
+        if (userName == null) {
+            throw new IllegalArgumentException("Username may not be null");            
+        }
         this.userName = userName;
         this.password = password;
     }
@@ -130,12 +142,17 @@ public class UsernamePasswordCredentials implements Credentials {
 
 
     /**
-     * User name property setter.
+     * User name property setter. User name may not be null.
      *
      * @param userName
      * @see #getUserName()
+     * 
+     * @deprecated Do not use. The UsernamePasswordCredentials objects should be immutable
      */
     public void setUserName(String userName) {
+        if (userName == null) {
+            throw new IllegalArgumentException("Username may not be null");            
+        }
         this.userName = userName;
     }
 
@@ -156,6 +173,8 @@ public class UsernamePasswordCredentials implements Credentials {
      *
      * @param password
      * @see #getPassword()
+     * 
+     * @deprecated Do not use. The UsernamePasswordCredentials objects should be immutable
      */
     public void setPassword(String password) {
         this.password = password;
@@ -180,7 +199,7 @@ public class UsernamePasswordCredentials implements Credentials {
      */
     public String toString() {
         StringBuffer result = new StringBuffer();
-        result.append((this.userName == null) ? "null" : this.userName);
+        result.append(this.userName);
         result.append(":");
         result.append((this.password == null) ? "null" : this.password);
         return result.toString();

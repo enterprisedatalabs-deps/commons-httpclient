@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.33 2003/11/14 02:28:49 mbecke Exp $
- * $Revision: 1.33 $
- * $Date: 2003/11/14 02:28:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.34 2003/11/24 22:17:02 olegk Exp $
+ * $Revision: 1.34 $
+ * $Date: 2003/11/24 22:17:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.33 2003/11/14 02:28:49 mbecke Exp $
+ * @version $Id: TestAuthenticator.java,v 1.34 2003/11/24 22:17:02 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -98,6 +98,33 @@ public class TestAuthenticator extends TestNoHostBase {
 
 
     // ---------------------------------- Test Methods for BasicScheme Authentication
+
+    public void testCredentialConstructors() {
+        try {
+            new UsernamePasswordCredentials(null, null);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+        try {
+            new NTCredentials("user", "password", null, null);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+        try {
+            new NTCredentials("user", "password", "host", null);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+        NTCredentials creds = new NTCredentials("user", null, "host", "domain");
+        assertNotNull(creds.getUserName());
+        assertNull(creds.getPassword());
+        assertNotNull(creds.getDomain());
+        assertNotNull(creds.getHost());
+    }
+
 
     public void testBasicAuthenticationWithNoCreds() {
         String challenge = "Basic realm=\"realm1\"";

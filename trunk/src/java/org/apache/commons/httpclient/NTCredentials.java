@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.7 2003/08/16 00:41:24 adrian Exp $
- * $Revision: 1.7 $
- * $Date: 2003/08/16 00:41:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.8 2003/11/24 22:17:02 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/11/24 22:17:02 $
  *
  * ====================================================================
  *
@@ -69,7 +69,7 @@ package org.apache.commons.httpclient;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.7 $ $Date: 2003/08/16 00:41:24 $
+ * @version $Revision: 1.8 $ $Date: 2003/11/24 22:17:02 $
  * 
  * @since 2.0
  */
@@ -88,6 +88,8 @@ public class NTCredentials extends UsernamePasswordCredentials {
 
     /**
      * Default constructor.
+     * 
+     * @deprecated Do not use. Null user name, domain & host no longer allowed
      */
     public NTCredentials() {
         super();
@@ -105,21 +107,31 @@ public class NTCredentials extends UsernamePasswordCredentials {
     public NTCredentials(String userName, String password, String host,
             String domain) {
         super(userName, password);
+        if (domain == null) {
+            throw new IllegalArgumentException("Domain may not be null");
+        }
         this.domain = domain;
+        if (host == null) {
+            throw new IllegalArgumentException("Host may not be null");
+        }
         this.host = host;
     }
     // ------------------------------------------------------- Instance Methods
 
 
     /**
-     * Sets the domain to authenticate with.
+     * Sets the domain to authenticate with. The domain may not be null.
      *
      * @param domain the NT domain to authenticate in.
      * 
      * @see #getDomain()
      * 
+     * @deprecated Do not use. The NTCredentials objects should be immutable
      */
     public void setDomain(String domain) {
+        if (domain == null) {
+            throw new IllegalArgumentException("Domain may not be null");
+        }
         this.domain = domain;
     }
 
@@ -135,11 +147,18 @@ public class NTCredentials extends UsernamePasswordCredentials {
         return domain;
     }
 
-    /** Sets the host name of the computer originating the request.
+    /** 
+     * Sets the host name of the computer originating the request. The host name may
+     * not be null.
      *
      * @param host the Host the user is logged into.
+     * 
+     * @deprecated Do not use. The NTCredentials objects should be immutable
      */
     public void setHost(String host) {
+        if (host == null) {
+            throw new IllegalArgumentException("Host may not be null");
+        }
         this.host = host;
     }
 
@@ -159,9 +178,10 @@ public class NTCredentials extends UsernamePasswordCredentials {
     public String toString() {
         final StringBuffer sbResult = new StringBuffer(super.toString());
         
-        sbResult.append(":");
-        sbResult.append(this.host == null ? "null" : this.host);
-        sbResult.append(this.domain == null ? "null" : this.domain);
+        sbResult.append("@");
+        sbResult.append(this.host);
+        sbResult.append(".");
+        sbResult.append(this.domain);
 
         return sbResult.toString();
     }
