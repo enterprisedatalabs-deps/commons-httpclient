@@ -2,6 +2,9 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 29540 - Fixed credentials scope matching algorithm in HttpState#matchCredentials.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 29439 - Cleaner interface to define authentication scope, handle credentials in HttpState.
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
