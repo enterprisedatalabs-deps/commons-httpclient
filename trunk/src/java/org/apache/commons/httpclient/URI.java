@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.22 2003/01/23 22:47:48 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2003/01/23 22:47:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.23 2003/01/24 13:45:49 jericho Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/01/24 13:45:49 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -142,7 +142,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.22 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.23 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -2693,8 +2693,9 @@ public class URI implements Cloneable, Comparable, Serializable {
             int at = indexFirstOf(escapedPath, '/');
             if (at == 0)
                 throw new URIException(URIException.PARSING, "incorrect path");
-            if (at > 0 && !validate(escapedPath, 0, at, rel_segment) ||
-                    at < 0 && !validate(escapedPath, 0, -1, abs_path))
+            if (at > 0 && !validate(escapedPath, 0, at - 1, rel_segment) &&
+                    !validate(escapedPath, at, -1, abs_path) ||
+                    at < 0 && !validate(escapedPath, 0, -1, rel_segment))
                 throw new URIException(URIException.ESCAPING,
                         "escaped relative path not valid");
             _path = escapedPath;
