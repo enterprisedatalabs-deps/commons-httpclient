@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.26 2001/08/08 17:32:52 rwaldhoff Exp $
- * $Revision: 1.26 $
- * $Date: 2001/08/08 17:32:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.27 2001/08/08 17:45:23 rwaldhoff Exp $
+ * $Revision: 1.27 $
+ * $Date: 2001/08/08 17:45:23 $
  *
  * ====================================================================
  *
@@ -483,7 +483,7 @@ public class HttpClient {
                     if (method.getStatusCode() == HttpStatus.SC_CONTINUE) {
                         if (!sentRequestBody) {
                             if (connectionInterceptor != null) {
-                                connectionInterceptor.recievedExpectation();
+                                connectionInterceptor.receivedExpectation();
                             }
                             sendRequestBody(method, query);
                             sentRequestBody = true;
@@ -501,7 +501,7 @@ public class HttpClient {
                 }
 
                 if (connectionInterceptor != null) {
-                    connectionInterceptor.recievedResponse();
+                    connectionInterceptor.receivedResponse();
                 }
 
                 // Retrieve the authenticate challenge, if any
@@ -557,7 +557,7 @@ public class HttpClient {
                     methodProcessed = true;
                 } else {
                     if (!methodProcessed) {
-                        log.debug("HttpClient.exectuteMethod(): Method not processed. Recieved status code \"" + method.getStatusCode() + "\". May retry.");
+                        log.debug("HttpClient.exectuteMethod(): Method not processed. Received status code \"" + method.getStatusCode() + "\". May retry.");
                         if (connectionInterceptor != null) {
                             connectionInterceptor.retry
                                 (method.getStatusCode());
