@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.13 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.13 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.14 2002/07/24 03:00:11 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/07/24 03:00:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -169,7 +169,7 @@ public class PostMethod extends GetMethod {
 
     /**
      * A POST request can only be redirected if input is buffered.
-     * Overrides method of {@link HttpMethodBase}.
+     * Overrides method of {@link org.apache.commons.httpclient.HttpMethodBase}.
      * @return true if request is buffered and <code>setFollowRedirects</code>
      * was set to <code>true</code>.
      */
@@ -180,7 +180,7 @@ public class PostMethod extends GetMethod {
 
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to clear my request body.
      */
     public void recycle() {
@@ -327,7 +327,7 @@ public class PostMethod extends GetMethod {
      * TODO: is it ok to return internal data?
      * 
      * @return An array of the current parameters
-     * @see #getParameter(java.lang.String);
+     * @see #getParameter(java.lang.String)
      * @since 2.0
      */
     public NameValuePair[] getParameters(){
@@ -454,7 +454,7 @@ public class PostMethod extends GetMethod {
 
 
     /**
-     * Override method of {@link HttpMethodBase} to also add <tt>Content-Type</tt> header
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase} to also add <tt>Content-Type</tt> header
      * when appropriate.
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
@@ -465,7 +465,7 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to write request parameters as the request body.
      * 
      * The input stream will be truncated after the specified content length.
@@ -510,7 +510,7 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to return the length of the request body.
      *
      @return number of bytes in the request body
