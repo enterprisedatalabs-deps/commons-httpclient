@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.1 2002/10/01 19:13:41 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/10/01 19:13:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.2 2002/10/11 05:16:32 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/11 05:16:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,6 +148,12 @@ public class MultipartPostMethod extends GetMethod {
         parameters.add(param);
     }
 
+    /**
+     * Adds another part to this post.
+     */
+    public void addPart( Part part ) {
+        parameters.add(part);
+    }
 
     protected void addRequestHeaders(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.1 2002/10/01 19:13:41 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/10/01 19:13:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.2 2002/10/11 05:16:32 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/11 05:16:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,6 +68,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.security.InvalidParameterException;
 
 
 /**
@@ -90,11 +91,13 @@ public class FilePart extends Part {
     //TODO: make this configurable
     static int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
     
+    private InputStream fileStream;
+    private String fileName;    
+    private long fileLength;
+    
     private String name;
-    private File file;
     private int buff_size;
-    
-    
+        
     /**
      * Constructor.
      *
@@ -106,6 +109,9 @@ public class FilePart extends Part {
      */
     public FilePart(String name, File file) 
     throws FileNotFoundException {
+        
+        this( name, new FileInputStream(file), file.getName(), file.length() );
+
         if (! file.isFile()) {
             throw new FileNotFoundException("File is not a normal file.");
         }
@@ -113,11 +119,35 @@ public class FilePart extends Part {
         if (! file.canRead()) {
             throw new FileNotFoundException("File is not readable.");
         }
-    
-        this.name = name;
-        this.file = file;
+            
     }
     
+    /**
+     * FilePart Constructor.
+     *
+     * @param name the name for this part
+     * @param fileInputStream an input stream for reading the file content
+     * @param fileName the name of the file
+     * @param fileLength the number of bytes contained in the file
+     */
+    public FilePart(
+        String name, 
+        InputStream fileInputStream, 
+        String fileName, 
+        long fileLength
+    ) {
+
+        if ( fileLength < 0 ) {
+            throw new InvalidParameterException( "fileLength must be >= 0." );   
+        }
+
+        this.name = name;
+        this.fileStream = fileInputStream;
+        this.fileName = fileName;
+        this.fileLength = fileLength;
+        
+    }
+        
     protected void sendHeader(OutputStream out) 
     throws IOException {
         super.sendHeader(out);
@@ -127,7 +157,7 @@ public class FilePart extends Part {
     
     protected void sendFilename(OutputStream out) 
     throws IOException {
-        String filename = "; filename=\"" + file.getName() + "\"";
+        String filename = "; filename=\"" + fileName + "\"";
         out.write(filename.getBytes());
     }
 
@@ -144,33 +174,34 @@ public class FilePart extends Part {
     
     protected void sendData(OutputStream out) 
     throws IOException {
+        
         byte[] buff;
         
-        if (lengthOfData() > MAX_BUFF_SIZE) {
+        if ( lengthOfData() == 0 ) {
+            
+            // this file contains no data, so there is nothing to send.
+            // we don't want to create a zero length buffer as this will
+            // cause an infinite loop when reading.
+            return;
+            
+        } else if (lengthOfData() > MAX_BUFF_SIZE) {
             buff = new byte[MAX_BUFF_SIZE];
         } else {
             buff = new byte[(new Long(lengthOfData())).intValue()];
         }
         
-        InputStream in;
-        
-        try {
-            in = new FileInputStream(file);
-        
-            int len;
+        int len;
 
-            while ((len = in.read(buff)) != -1)
-            {
-                out.write(buff, 0, len);
-            }
-        } catch (FileNotFoundException e) {
-            throw new IOException(e.toString());
+        while ((len = fileStream.read(buff)) != -1)
+        {
+            out.write(buff, 0, len);
         }
+
     }
     
     protected long lengthOfData() 
     throws IOException {
-        return file.length();
-    }
+        return fileLength;
+    }    
 }
 
