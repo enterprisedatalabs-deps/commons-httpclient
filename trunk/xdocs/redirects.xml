@@ -5,7 +5,7 @@
   <properties>
     <title>Cross Host Redirects</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: redirects.xml,v 1.4 2004/09/16 06:24:43 olegk Exp $</revision>
+    <revision>$Id: redirects.xml,v 1.5 2004/09/25 14:28:48 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -15,17 +15,19 @@
         with <em>HttpClient</em>.</p>
 
         <p>There are a few types of redirect that HttpClient can't handle
-        automatically either because they require user interaction or are
-        outside of the scope of HttpClient.  These status codes are listed <a
-        href="#Special%20Redirect%20Codes">below</a>.</p>
+        automatically either because they require user interaction, or they are
+        outside of the scope of HttpClient (these status codes are listed <a
+        href="#Special%20Redirect%20Codes">below</a>), or due to internal 
+        limitations. Currently HttpClient is unable to automatically handle 
+        redirects of entity enclosing methods such as <tt>POST</tt> and 
+        <tt>PUT</tt>. There can also be situations when manual processing
+        of redirects is desired due to specific application requirements.
+        </p>
     </section>
 
-    <section name="Handling Redirects">
-      <p>When a server returns a redirect instruction to HttpClient that
-      requires connecting to a different host, HttpClient will simply return
-      the redirect status code as the response status.  All response codes
-      between 300 and 399 inclusive are redirect responses of
-      some form.  The most common redirect response codes are:</p>
+    <section name="Handling redirects manually">
+      <p>All response codes between 300 and 399 inclusive are redirect responses
+       of some form. The most common redirect response codes are:</p>
 
       <ul>
         <li>301 Moved Permanently.

@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.13 2004/09/06 20:10:02 mbecke Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.14 2004/09/25 14:28:47 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -49,10 +49,6 @@
 		Credentials cred)</code> and <code>getCredentials(AuthScope authscope)</code> 
 		methods.</p>
 
-		<p><i>Note:</i> To set default Credentials for any realm that has not been
-		explicitly specified, pass in <code>null</code> as the value of
-		<code>realm</code>.</p>
-
 		<p>The automatic authorization built in to HttpClient can be disabled
 		with the method <code>setDoAuthentication(boolean doAuthentication)</code>
 		in the HttpMethod class.  The change only affects that method instance.</p>
@@ -63,7 +59,7 @@
 		the server gives an unauthorized response in certain situations, thus reducing the overhead
 		of making the connection.  To enable this use the following:</p>
 
-    <source>client.getState().setAuthenticationPreemptive(true);</source>
+    <source>client.getParams().setAuthenticationPreemptive(true);</source>
 
 		<p>Preemptive authentication mode also requires default Credentials to be set 
 		for the target or proxy host against which preemptive authentication is to be 

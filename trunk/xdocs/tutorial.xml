@@ -6,7 +6,7 @@
     <title>HttpClient Tutorial</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: tutorial.xml,v 1.7 2004/09/16 06:24:43 olegk Exp $</revision>
+    <revision>$Id: tutorial.xml,v 1.8 2004/09/25 14:28:48 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -103,7 +103,7 @@
         <subsection name="HttpException">
           <p>An HttpException represents a logical error and is thrown when the request 
            cannot be sent or the response cannot be processed due to a fatal violation of 
-           the HTTP protocol violation. Usually this kind of exceptions cannot be recovered 
+           the HTTP specification. Usually this kind of exceptions cannot be recovered 
            from. For a detailed discussion on protocol exceptions please refer to 
            <a href="exception-handling.html#Protocol exceptions">the HttpClient exception 
            handling guide</a>. Note that HttpException actually extends IOException 
@@ -124,7 +124,7 @@
         <subsection name="Method recovery">
         <p>Per default HttpClient will automatically attempt to recover from the not-fatal 
         errors, that is, when a plain IOException is thrown. HttpClient will retry the 
-        method five times provided that the request has never been fully transmitted to 
+        method three times provided that the request has never been fully transmitted to 
         the target server. For a detailed discussion on HTTP method recovery please refer 
         to <a href="exception-handling.html#HTTP transport safety">the HttpClient 
         exception handling guide</a></p>
