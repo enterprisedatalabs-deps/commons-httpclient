@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.9 2002/10/11 13:03:34 oglueck Exp $
- * $Revision: 1.9 $
- * $Date: 2002/10/11 13:03:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.10 2002/10/21 14:03:07 oglueck Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/10/21 14:03:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.methods.PostMethod;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.9 $ $Date: 2002/10/11 13:03:34 $
+ * @version $Revision: 1.10 $ $Date: 2002/10/21 14:03:07 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -201,7 +201,7 @@ public class TestMethodsNoHost extends TestCase {
             post.getRequestBodyAsString());
 
         post.addParameter("hasSpace", "a b c d");
-        assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d", 
+        assertEquals("name=value&name1=value1&name2=value2&hasSpace=a%20b%20c%20d",
             post.getRequestBodyAsString());
 
     }

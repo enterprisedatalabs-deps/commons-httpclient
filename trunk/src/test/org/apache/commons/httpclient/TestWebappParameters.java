@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.4 2002/09/02 14:52:48 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/02 14:52:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.5 2002/10/21 14:03:07 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/10/21 14:03:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.4 2002/09/02 14:52:48 jsdever Exp $
+ * @version $Id: TestWebappParameters.java,v 1.5 2002/10/21 14:03:07 oglueck Exp $
  */
 public class TestWebappParameters extends TestWebappBase {
 
@@ -185,8 +185,8 @@ public class TestWebappParameters extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("name=\"special-chars\";value=\":/?~.\"") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("name=\"param-one\";value=\"param-value\"") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("name=\"param-two\";value=\"param-value2\"") >= 0);
