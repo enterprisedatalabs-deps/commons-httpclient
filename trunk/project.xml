@@ -71,19 +71,19 @@
       <name>HttpClient Mailing List</name>
       <subscribe> commons-httpclient-dev-subscribe@jakarta.apache.org </subscribe>
       <unsubscribe> commons-httpclient-dev-unsubscribe@jakarta.apache.org </unsubscribe>
-      <archive>http://archives.apache.org/eyebrowse/SummarizeList?listId=128</archive>
+      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=128</archive>
     </mailingList>
     <mailingList>
       <name>Commons Developer List</name>
       <subscribe>commons-dev-subscribe@jakarta.apache.org</subscribe>
       <unsubscribe>commons-dev-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://archives.apache.org/eyebrowse/SummarizeList?listId=15</archive>
+      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=15</archive>
     </mailingList>
     <mailingList>
       <name>Commons User List</name>
       <subscribe>commons-user-subscribe@jakarta.apache.org</subscribe>
       <unsubscribe>commons-user-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://archives.apache.org/eyebrowse/SummarizeList?listId=105</archive>
+      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=105</archive>
     </mailingList>
   </mailingLists>
 
