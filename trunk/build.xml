@@ -1,13 +1,14 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.25 2003/02/25 02:10:16 jsdever Exp $
+        $Id: build.xml,v 1.26 2003/03/27 21:27:21 olegk Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
         author: dIon Gillard  ( mailto:trongus@yahoo.com )
         author: Mark Paquette ( mailto:mpaquett@covansys.com )
         author: Jeff Dever ( mailto:jsdever@apache.org )
+        author: Oleg Kalnichevski ( mailto:oleg@ural.ru )
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -162,6 +163,7 @@
     <mkdir dir="${build.home}/docs/api"/>
     <mkdir dir="${build.home}/tests"/>
     <mkdir dir="${build.home}/examples"/>
+    <mkdir dir="${build.home}/contrib"/>
     <mkdir dir="${test-webapp.dest}"/>
     <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}"/>
     <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}/WEB-INF"/>
@@ -225,6 +227,20 @@
           description="Compile shareable components">
     <javac srcdir      ="${source.home}/java"
            destdir     ="${build.home}/classes"
+           debug       ="${compile.debug}"
+           deprecation ="${compile.deprecation}"
+           optimize    ="${compile.optimize}">
+      <classpath refid="compile.classpath"/>
+    </javac>
+    <javac srcdir      ="${source.home}/examples"
+           destdir     ="${build.home}/examples"
+           debug       ="${compile.debug}"
+           deprecation ="${compile.deprecation}"
+           optimize    ="${compile.optimize}">
+      <classpath refid="compile.classpath"/>
+    </javac>
+    <javac srcdir      ="${source.home}/contrib"
+           destdir     ="${build.home}/contrib"
            debug       ="${compile.debug}"
            deprecation ="${compile.deprecation}"
            optimize    ="${compile.optimize}">
