@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.187 2003/11/02 12:10:28 olegk Exp $
- * $Revision: 1.187 $
- * $Date: 2003/11/02 12:10:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.188 2003/11/03 23:03:02 olegk Exp $
+ * $Revision: 1.188 $
+ * $Date: 2003/11/03 23:03:02 $
  *
  * ====================================================================
  *
@@ -125,7 +125,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.187 $ $Date: 2003/11/02 12:10:28 $
+ * @version $Revision: 1.188 $ $Date: 2003/11/03 23:03:02 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -988,6 +988,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         checkExecuteConditions(state, conn);
         this.statusLine = null;
+        this.connectionCloseForced = false;
 
         conn.setLastResponseInputStream(null);
 
@@ -1731,8 +1732,15 @@ public abstract class HttpMethodBase implements HttpMethod {
             long expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
                 if (canResponseHaveBody(statusLine.getStatusCode())) {
-                    LOG.warn("Response content length is not known");
-                    setConnectionCloseForced(true);
+                    Header connectionHeader = responseHeaders.getFirstHeader("Connection");
+                    String connectionDirective = null;
+                    if (connectionHeader != null) {
+                        connectionDirective = connectionHeader.getValue();
+                    }
+                    if (!"close".equalsIgnoreCase(connectionDirective)) {
+                        LOG.warn("Response content length is not known");
+                        setConnectionCloseForced(true);
+                    }
                     result = is;            
                 }
             } else {
@@ -2241,6 +2249,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 responseConnection.close();
             }
         }
+        this.connectionCloseForced = false;
         ensureConnectionRelease();
     }
 
