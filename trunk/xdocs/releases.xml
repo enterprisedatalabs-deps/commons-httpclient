@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.6 2003/01/30 23:29:39 jsdever Exp $</revision>
+    <revision>$Id: releases.xml,v 1.7 2003/02/08 01:41:49 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -67,7 +67,8 @@
         </li>
 
         <li>Regenerate the binary distribution of the code by running
-          <code>maven dist</code>.  Review the generated documentation
+          <code>maven dist</code>.  Ensure that you use the lowest reasonable jdk
+          to do the build, 1.2.x.  Review the generated documentation
           to ensure that it correctly reflects the functionality (and the
           version number) of this code.<br/><br/></li>
 

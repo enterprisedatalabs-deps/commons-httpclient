@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: index.xml,v 1.8 2003/02/02 05:11:18 jsdever Exp $</revision>
+    <revision>$Id: index.xml,v 1.9 2003/02/08 01:41:49 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -40,9 +40,12 @@
         the HTTP protocol for distributed communication.
       </p>
       <p>
-        Based on the Http-client library a WebDAV API was developed (Jakarta slide).
-        There are plans to implement JSR 147 (a standard Delta-V API) based on this
-        implementation (currently not finally confirmed).
+        There are many projects that use <em>HttpClient</em> to provide the core HTTP functionality.
+        Some of these are open source with project pages you can find on the web
+        while others are closed source that you would never see or hear about.
+        The Apache Source License provides maximum flexibility for source and binary
+        reuse.  Please see the <a href="applications.html">Applications</a> page
+        for projects using <em>HttpClient</em>.
       </p>
     </section>
 
