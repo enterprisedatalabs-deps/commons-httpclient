@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil2.java,v 1.1 2002/10/25 10:15:52 oglueck Exp $
- * $Revision: 1.1 $
- * $Date: 2002/10/25 10:15:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil2.java,v 1.2 2002/10/26 15:54:30 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/26 15:54:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,10 +82,10 @@ public class TestURIUtil2 extends TestCase {
         return new TestSuite(TestURIUtil.class);
     }
 
-    public void testEncodeQuery() {
+    public void testEncodeWithinQuery() {
         String unescaped1=  "abc123+ %_?=&#.ä";
         try {
-            String stringRet = URIUtil.encodeQuery(unescaped1);
+            String stringRet = URIUtil.encodeWithinQuery(unescaped1);
             assertEquals("abc123%2B%20%25_%3F%3D%26%23.%C3%A4", stringRet);
             stringRet = URIUtil.decode(stringRet);
             assertEquals(unescaped1, stringRet);
