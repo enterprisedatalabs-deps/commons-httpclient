@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.14 2002/02/15 05:03:03 dion Exp $
+        $Id: build.xml,v 1.15 2002/02/15 05:10:59 dion Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -115,6 +115,9 @@
 
   <!-- The default context name for the test webapp -->
   <property name="httpclient.test.webappContext" value="httpclienttest"/>
+  <!-- host and port for running local test -->
+  <property name="httpclient.test.localHost" value="localhost" />
+  <property name="httpclient.test.localPort" value="8080" />
 
   <!-- Anakia props -->
 
@@ -268,6 +271,9 @@
         <java classname="${test.runner}" fork="yes" failonerror="${test.failonerror}">
             <jvmarg value="-Djava.protocol.handler.pkgs=${java.protocol.handler.pkgs}"/>
             <jvmarg value="-Dhttpclient.log=${httpclient.log}"/>
+            <jvmarg value="-Dhttpclient.test.localHost=${httpclient.test.localHost}"/>
+            <jvmarg value="-Dhttpclient.test.localPort=${httpclient.test.localPort}" />
+            <jvmarg value="-Dhttpclient.test.webappContext=${httpclient.test.webappContext}" />
             <arg value="${test-local.entry}"/>
             <classpath refid="test.classpath"/>
         </java>
