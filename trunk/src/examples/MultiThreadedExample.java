@@ -31,7 +31,7 @@ public class MultiThreadedExample {
             "/",
             "/commons/",
             "/commons/httpclient/",
-            "http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/"
+            "http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/"
         };
         
         // create a thread for each URI
