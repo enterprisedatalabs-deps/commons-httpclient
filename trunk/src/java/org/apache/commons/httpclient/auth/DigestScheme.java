@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.9 2003/09/18 13:56:21 oglueck Exp $
- * $Revision: 1.9 $
- * $Date: 2003/09/18 13:56:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.10 2003/10/03 18:44:32 oglueck Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/10/03 18:44:32 $
  *
  * ====================================================================
  *
@@ -82,7 +82,7 @@ import org.apache.commons.logging.LogFactory;
  * is unsupported. If auth and auth-int are provided, auth is
  * used.
  * </p>
- * @TODO: make class more stateful regarding repeated authentication requests
+ * TODO: make class more stateful regarding repeated authentication requests
  * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
