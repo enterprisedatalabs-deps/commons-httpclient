@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.2 2002/10/09 12:46:16 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2002/10/09 12:46:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.3 2002/11/03 17:15:05 jericho Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/11/03 17:15:05 $
  *
  * ====================================================================
  *
@@ -73,7 +73,7 @@ import java.io.IOException;
  * <p>
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
- * @version $Revision: 1.2 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.3 $ $Date: 2002/03/14 15:14:01 
  */
 public class URIException extends IOException {
 
@@ -127,20 +127,29 @@ public class URIException extends IOException {
      */
     public static final int UNKNOWN = 0;
 
+
     /**
      * The URI parsing error.
      */
     public static final int PARSING = 1;
+
 
     /**
      * The unsupported character encoding.
      */
     public static final int UNSUPPORTED_ENCODING = 2;
 
+
     /**
-     * The URI escape or unescape error.
+     * The URI escape encoding and decoding error.
      */
     public static final int ESCAPING = 3;
+
+
+    /**
+     * The DNS punycode encoding or decoding error.
+     */
+    public static final int PUNYCODE = 4;
 
     // ------------------------------------------------------------- properties
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.13 2002/10/29 17:00:46 jericho Exp $
- * $Revision: 1.13 $
- * $Date: 2002/10/29 17:00:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.14 2002/11/03 17:15:05 jericho Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/11/03 17:15:05 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.13 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.14 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1046,6 +1046,21 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for within the userinfo component like user and password.
+     */
+    public static final BitSet within_userinfo = new BitSet(256);
+    // Static initializer for within_userinfo
+    static {
+        within_userinfo.or(userinfo);
+        within_userinfo.clear(';'); // reserved within authority
+        within_userinfo.clear(':');
+        within_userinfo.clear('@');
+        within_userinfo.clear('?');
+        within_userinfo.clear('/');
+    }
+
+
+    /**
      * Bitset for server.
      * <p><blockquote><pre>
      * server        = [ [ userinfo "@" ] hostport ]
@@ -1351,6 +1366,17 @@ public class URI implements Cloneable, Comparable, Serializable {
         allowed_userinfo.or(userinfo);
         // allowed_userinfo.andNot(percent);
         allowed_userinfo.clear('%');
+    }
+
+
+    /**
+     * Those characters that are allowed for within the userinfo component.
+     */
+    public static final BitSet allowed_within_userinfo = new BitSet(256);
+    // Static initializer for allowed_within_userinfo
+    static {
+        allowed_within_userinfo.or(within_userinfo);
+        allowed_within_userinfo.clear('%');
     }
 
 
@@ -2432,11 +2458,28 @@ public class URI implements Cloneable, Comparable, Serializable {
      *   authority     = server | reg_name
      * </pre></blockquote><p>
      *
-     * @param the authority
+     * @param escapedAuthority the raw escaped authority
+     * @exception URIException
+     * @throws NullPointerException null authority
+     */
+    public void setRawAuthority(char[] escapedAuthority) throws URIException {
+        parseAuthority(new String(escapedAuthority), true);
+        setUriReference();
+    }
+
+
+    /**
+     * Set the authority.  It can be one type of server, hostport, hostname,
+     * IPv4address, IPv6reference and reg_name.
+     * Note that there is no setAuthority method by the escape encoding reason.
+     *
+     * @param escapedAuthority the escaped authority string
      * @exception URIException
      */
-    public void setAuthority(String authority) throws URIException {
-        parseAuthority(authority, false);
+    public void setEscapedAuthority(String escapedAuthority)
+        throws URIException {
+
+        parseAuthority(escapedAuthority, true);
         setUriReference();
     }
 
@@ -2885,17 +2928,15 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @throws NullPointerException null query
      */
     public void setEscapedQuery(String escapedQuery) throws URIException {
-        char[] querySequence = escapedQuery.toCharArray();
-        if (!validate(querySequence, query))
-            throw new URIException(URIException.ESCAPING,
-                    "escaped query not valid");
-        _query = querySequence;
-        setUriReference();
+        setRawQuery(escapedQuery.toCharArray());
     }
 
 
     /**
      * Set the query.
+     * When a query string is not misunderstood the reserved special characters
+     * ("&amp;", "=", "+", ",", and "$") within a query component, it is
+     * recommended to use in encoding the whole query with this method.
      *
      * @param query the query string.
      * @exception URIException incomplete trailing escape pattern
@@ -2904,8 +2945,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @see #encode
      */
     public void setQuery(String query) throws URIException {
-        _query = encode(query, allowed_query);
-        setUriReference();
+        setRawQuery(encode(query, allowed_query));
     }
 
 

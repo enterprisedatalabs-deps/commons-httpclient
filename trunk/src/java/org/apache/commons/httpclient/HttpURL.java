@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.4 2002/10/29 13:53:54 jericho Exp $
- * $Revision: 1.4 $
- * $Date: 2002/10/29 13:53:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.5 2002/11/03 17:15:05 jericho Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/11/03 17:15:05 $
  *
  * ====================================================================
  *
@@ -419,6 +419,116 @@ public class HttpURL extends URI {
     // ----------------------------------------------------------- The userinfo
 
     /**
+     * Set the raw-escaped user and password.
+     *
+     * @param escapedUser the raw-escaped user
+     * @param escapedPassword the raw-escaped password; could be null
+     * @exception URIException escaped user not valid or user required; escaped
+     * password not valid or username missed
+     */
+    public void setRawUserinfo(char[] escapedUser, char[] escapedPassword)
+        throws URIException {
+
+        if (escapedUser == null || escapedUser.length == 0)
+            throw new URIException(URIException.PARSING, "user required");
+        if (!validate(escapedUser, within_userinfo) ||
+                ((escapedPassword != null) &&
+                 !validate(escapedPassword, within_userinfo)))
+            throw new URIException(URIException.ESCAPING,
+                    "escaped userinfo not valid");
+        String username = new String(escapedUser);
+        String password = (escapedPassword == null) ? null :
+            new String(escapedPassword);
+        String userinfo = username + ((password == null) ? "" : ":" + password);
+        String hostname = new String(getRawHost());
+        String hostport = (_port == -1) ? hostname : hostname + _port;
+        String authority = userinfo + "@" + hostport;
+        _userinfo = userinfo.toCharArray();
+        _authority = authority.toCharArray();
+        setUriReference();
+    }
+
+
+    /**
+     * Set the raw-escaped user and password.
+     *
+     * @param escapedUser the escaped user
+     * @param escapedPassword the escaped password; could be null
+     * @exception URIException escaped user not valid or user required; escaped
+     * password not valid or username missed
+     * @throws NullPointerException null user
+     */
+    public void setEscapedUserinfo(String escapedUser, String escapedPassword)
+        throws URIException {
+
+        setRawUserinfo(escapedUser.toCharArray(), (escapedPassword == null) ?
+            null : escapedPassword.toCharArray());
+    }
+
+
+    /**
+     * Set the user and password.
+     *
+     * @param user the user
+     * @param password the password; could be null
+     * @exception URIException encoding error or username missed
+     * @throws NullPointerException null user
+     */
+    public void setUserinfo(String user, String password) throws URIException {
+        setRawUserinfo(encode(user, within_userinfo), (password == null) ?
+                null : encode(password, within_userinfo));
+    }
+
+
+    /**
+     * Set the raw-escaped user.
+     *
+     * @param the raw-escaped user
+     * @exception URIException escaped user not valid or user required
+     */
+    public void setRawUser(char[] escapedUser) throws URIException {
+        if (escapedUser == null || escapedUser.length == 0)
+            throw new URIException(URIException.PARSING, "user required");
+        if (!validate(escapedUser, within_userinfo))
+            throw new URIException(URIException.ESCAPING,
+                    "escaped user not valid");
+        String username = new String(escapedUser);
+        String password = new String(getRawPassword());
+        String userinfo = username + ((password == null) ? "" : ":" + password);
+        String hostname = new String(getRawHost());
+        String hostport = (_port == -1) ? hostname : hostname + _port;
+        String authority = userinfo + "@" + hostport;
+        _userinfo = userinfo.toCharArray();
+        _authority = authority.toCharArray();
+        setUriReference();
+    }
+
+
+    /**
+     * Set the escaped user string.
+     *
+     * @param escapedUser the escaped user string
+     * @exception URIException escaped user not valid
+     * @throws NullPointerException null user
+     */
+    public void setEscapedUser(String escapedUser) throws URIException {
+        setRawUser(escapedUser.toCharArray());
+    }
+
+
+    /**
+     * Set the user string.
+     *
+     * @param user the user string
+     * @exception URIException user encoding error
+     * @throws NullPointerException null user
+     */
+    public void setUser(String user) throws URIException {
+        setRawUser(encode(user, allowed_within_userinfo));
+    }
+
+
+    /**
      * Get the raw-escaped user.
      *
      * @return the raw-escaped user
@@ -458,6 +568,56 @@ public class HttpURL extends URI {
     public String getUser() throws URIException {
         char[] user = getRawUser();
         return (user == null) ? null : decode(user);
+    }
+
+
+    /**
+     * Set the raw-escaped password.
+     *
+     * @param password the raw-escaped password; could be null
+     * @exception URIException escaped password not valid or username missed
+     */
+    public void setRawPassword(char[] escapedPassword) throws URIException {
+        if (escapedPassword != null &&
+                !validate(escapedPassword, within_userinfo))
+            throw new URIException(URIException.ESCAPING,
+                    "escaped password not valid");
+        if (getRawUser() == null || getRawUser().length == 0)
+            throw new URIException(URIException.PARSING, "username required");
+        String username = new String(getRawUser());
+        String password = new String(escapedPassword);
+        // an emtpy string is allowed as a password
+        String userinfo = username + ((password == null) ? "" : ":" + password);
+        String hostname = new String(getRawHost());
+        String hostport = (_port == -1) ? hostname : hostname + _port;
+        String authority = userinfo + "@" + hostport;
+        _userinfo = userinfo.toCharArray();
+        _authority = authority.toCharArray();
+        setUriReference();
+    }
+
+
+    /**
+     * Set the escaped password string.
+     *
+     * @param password the escaped password string; could be null
+     * @exception URIException escaped password not valid or username missed
+     */
+    public void setEscapedPassword(String escapedPassword) throws URIException {
+        setRawPassword((escapedPassword == null) ? null :
+                escapedPassword.toCharArray());
+    }
+
+
+    /**
+     * Set the password string.
+     *
+     * @param password the password string; could be null
+     * @exception URIException encoding error or username missed
+     */
+    public void setPassword(String password) throws URIException {
+        setRawPassword((password == null) ? null :
+                encode(password, allowed_within_userinfo));
     }
 
 
@@ -540,7 +700,7 @@ public class HttpURL extends URI {
     // -------------------------------------------------------------- The query
 
     /**
-     * Set the query.
+     * Set the query as the name and value pair.
      *
      * @param queryName the query string.
      * @param queryValue the query string.
@@ -562,7 +722,7 @@ public class HttpURL extends URI {
 
 
     /**
-     * Set the query as the name and value pair.
+     * Set the query as the name and value pairs.
      *
      * @param queryName the array of the query string.
      * @param queryValue the array of the query string.

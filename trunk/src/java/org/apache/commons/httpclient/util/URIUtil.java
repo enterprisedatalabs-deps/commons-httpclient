@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.9 2002/10/26 16:25:34 jericho Exp $
- * $Revision: 1.9 $
- * $Date: 2002/10/26 16:25:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.10 2002/11/03 17:15:05 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/11/03 17:15:05 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.9 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.10 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -384,8 +384,9 @@ public class URIUtil {
     /**
      * Escape and encode a string regarded as within the query component of an
      * URI with the default protocol charset.
-     * Within a query component, the characters ";", "/", "?", ":", "@",
-     * "&amp;", "=", "+", ",", and "$" are reserved.
+     * When a query comprise the name and value pairs, it is used in order
+     * to encode each name and value string.  The reserved special characters
+     * within a query component are being included in encoding the query.
      *
      * @param unescaped an unescaped string
      * @return the escaped string
@@ -403,8 +404,9 @@ public class URIUtil {
     /**
      * Escape and encode a string regarded as within the query component of an
      * URI with a given charset.
-     * Within a query component, the characters ";", "/", "?", ":", "@",
-     * "&amp;", "=", "+", ",", and "$" are reserved.
+     * When a query comprise the name and value pairs, it is used in order
+     * to encode each name and value string.  The reserved special characters
+     * within a query component are being included in encoding the query.
      *
      * @param unescaped an unescaped string
      * @param charset the charset
@@ -422,6 +424,9 @@ public class URIUtil {
     /**
      * Escape and encode a string regarded as the query component of an URI with
      * the default protocol charset.
+     * When a query string is not misunderstood the reserved special characters
+     * ("&amp;", "=", "+", ",", and "$") within a query component, this method
+     * is recommended to use in encoding the whole query.
      *
      * @param unescaped an unescaped string
      * @return the escaped string
@@ -437,6 +442,9 @@ public class URIUtil {
     /**
      * Escape and encode a string regarded as the query component of an URI with
      * a given charset.
+     * When a query string is not misunderstood the reserved special characters
+     * ("&amp;", "=", "+", ",", and "$") within a query component, this method
+     * is recommended to use in encoding the whole query.
      *
      * @param unescaped an unescaped string
      * @param charset the charset
