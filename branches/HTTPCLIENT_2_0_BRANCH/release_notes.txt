@@ -1,3 +1,6 @@
+Changes since Release 2.0.2
+ * 33947 - Exception in HttpConnection because of unchecked buffer size
+
 Release 2.0.2
 -------------------
 Changes since Release 2.0.1
