@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.72 2003/04/09 18:37:59 olegk Exp $
- * $Revision: 1.72 $
- * $Date: 2003/04/09 18:37:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.73 2003/04/10 21:01:00 olegk Exp $
+ * $Revision: 1.73 $
+ * $Date: 2003/04/10 21:01:00 $
  *
  * ====================================================================
  *
@@ -65,6 +65,8 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.net.URL;
+import java.security.Security; 
+import java.security.Provider;  
 
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
@@ -86,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * 
- * @version $Revision: 1.72 $ $Date: 2003/04/09 18:37:59 $
+ * @version $Revision: 1.73 $ $Date: 2003/04/10 21:01:00 $
  */
 
 public class HttpClient {
@@ -97,6 +99,24 @@ public class HttpClient {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpClient.class);
 
+    static {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Java version: " + System.getProperty("java.version"));
+            LOG.debug("Java vendor: " + System.getProperty("java.vendor"));
+            LOG.debug("Java class path: " + System.getProperty("java.class.path"));
+            LOG.debug("Operating system name: " + System.getProperty("os.name"));
+            LOG.debug("Operating system architecture: " + System.getProperty("os.arch"));
+            LOG.debug("Operating system version: " + System.getProperty("os.version"));
+
+            Provider[] providers = Security.getProviders();
+            for (int i = 0; i < providers.length; i++) {
+                Provider provider = providers[i];
+                LOG.debug(provider.getName() + " " + provider.getVersion()
+                   + ": " + provider.getInfo());   
+            }
+
+        }
+    }
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -124,7 +144,7 @@ public class HttpClient {
         this.state.setHttpConnectionManager(httpConnectionManager);
 
         this.hostConfiguration = new HostConfiguration();
-
+        
     }
     
     // ----------------------------------------------------- Instance Variables
