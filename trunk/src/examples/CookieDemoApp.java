@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.12 2003/10/20 22:17:11 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/10/20 22:17:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.13 2003/10/26 09:49:16 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/10/26 09:49:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,7 +111,8 @@ public class CookieDemoApp {
 
         // Get HTTP client instance
         HttpClient httpclient = new HttpClient();
-        httpclient.getParams().setConnectionTimeout(30000);
+        httpclient.getHttpConnectionManager().
+            getParams().setConnectionTimeout(30000);
         httpclient.setState(initialState);
 
         // RFC 2101 cookie management spec is used per default

@@ -121,7 +121,8 @@ public class ClientApp {
         
         public HttpClientFrame() {            
             client = new HttpClient(new MultiThreadedHttpConnectionManager());
-            client.getParams().setConnectionTimeout(30000);
+            client.getHttpConnectionManager().
+                getParams().setConnectionTimeout(30000);
 
             JPanel panInput = new JPanel(new FlowLayout());
 

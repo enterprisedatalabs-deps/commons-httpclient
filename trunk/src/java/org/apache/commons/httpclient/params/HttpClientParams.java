@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpClientParams.java,v 1.2 2003/09/23 19:51:49 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2003/09/23 19:51:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpClientParams.java,v 1.3 2003/10/26 09:49:16 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/10/26 09:49:16 $
  *
  * ====================================================================
  *
@@ -75,27 +75,12 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class HttpClientParams extends HttpMethodParams {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpParams.class);
-
-    /**
-     * Sets the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
-     * timeout for waiting for data. A timeout value of zero is interpreted as an 
-     * infinite timeout.
-     * This parameter expects a value of type {@link Integer}.
-     */
-    public static final String SO_TIMEOUT = "http.socket.timeout"; 
-
-    /**
-     * Sets the timeout until a connection is etablished. A value of zero 
-     * means the timeout is not used. The default value is zero.
-     * This parameter expects a value of type {@link Integer}.
-     */
-    public static final String CONNECTION_TIMEOUT = "http.connection.timeout"; 
 
     /**
      * Sets the timeout in milliseconds used when retrieving an 
@@ -150,48 +135,6 @@ public class HttpClientParams extends HttpMethodParams {
      */
     public HttpClientParams(HttpParams defaults) {
         super(defaults);
-    }
-
-    /**
-     * Returns the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
-     * timeout for waiting for data. A timeout value of zero is interpreted as an 
-     * infinite timeout.
-     *
-     * @return timeout in milliseconds
-     */
-    public int getSoTimeout() {
-        return getIntParameter(SO_TIMEOUT, 0);
-    }
-
-    /**
-     * Sets the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
-     * timeout for waiting for data. A timeout value of zero is interpreted as an 
-     * infinite timeout.
-     *
-     * @param timeout Timeout in milliseconds
-     */
-    public void setSoTimeout(int timeout) {
-        setIntParameter(SO_TIMEOUT, timeout);
-    }
-
-    /**
-     * Returns the timeout until a connection is etablished. A value of zero 
-     * means the timeout is not used. The default value is zero.
-     * 
-     * @return timeout in milliseconds.
-     */
-    public int getConnectionTimeout() {
-        return getIntParameter(CONNECTION_TIMEOUT, 0);
-    }
-
-    /**
-     * Sets the timeout until a connection is etablished. A value of zero 
-     * means the timeout is not used. The default value is zero.
-     * 
-     * @param timeout Timeout in milliseconds.
-     */
-    public void setConnectionTimeout(int timeout) {
-        setIntParameter(CONNECTION_TIMEOUT, timeout);
     }
 
     /**

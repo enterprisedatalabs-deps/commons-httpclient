@@ -188,7 +188,8 @@ public class MultipartFileUploadApp {
                         appendMessage("Uploading " + targetFile.getName() + " to " + targetURL);
                         filePost.addParameter(targetFile.getName(), targetFile);
                         HttpClient client = new HttpClient();
-                        client.getParams().setConnectionTimeout(5000);
+                        client.getHttpConnectionManager().
+                            getParams().setConnectionTimeout(5000);
                         int status = client.executeMethod(filePost);
                         if (status == HttpStatus.SC_OK) {
                             appendMessage(

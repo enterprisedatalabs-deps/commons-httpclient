@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.26 2003/10/22 19:31:00 olegk Exp $
- * $Revision: 1.26 $
- * $Date: 2003/10/22 19:31:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.27 2003/10/26 09:49:16 olegk Exp $
+ * $Revision: 1.27 $
+ * $Date: 2003/10/26 09:49:16 $
  *
  * ====================================================================
  *
@@ -111,12 +111,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     private HttpConnectionManagerParams params = new HttpConnectionManagerParams(); 
 
-    /** Maximum number of connections allowed per host */
-    private int maxHostConnections = DEFAULT_MAX_HOST_CONNECTIONS;
-
-    /** Maximum number of connections allowed overall */
-    private int maxTotalConnections = DEFAULT_MAX_TOTAL_CONNECTIONS;
-
     /** Connection Pool */
     private ConnectionPool connectionPool;
 
@@ -177,9 +171,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      *
      * @param maxHostConnections the number of connections allowed for each
      * hostConfiguration
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#MAX_HOST_CONNECTIONS},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public void setMaxConnectionsPerHost(int maxHostConnections) {
-        this.maxHostConnections = maxHostConnections;
+        this.params.setIntParameter(
+            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS,
+            maxHostConnections);
     }
 
     /**
@@ -188,27 +187,42 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      *
      * @return The maximum number of connections allowed for a given
      * hostConfiguration.
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#MAX_HOST_CONNECTIONS},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public int getMaxConnectionsPerHost() {
-        return maxHostConnections;
+        return this.params.getIntParameter(
+            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS,
+            DEFAULT_MAX_HOST_CONNECTIONS);
     }
 
     /**
      * Sets the maximum number of connections allowed in the system.
      *
      * @param maxTotalConnections the maximum number of connections allowed
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#MAX_TOTAL_CONNECTIONS},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public void setMaxTotalConnections(int maxTotalConnections) {
-        this.maxTotalConnections = maxTotalConnections;
+        this.params.setIntParameter(
+            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS,
+            maxTotalConnections);
     }
 
     /**
      * Gets the maximum number of connections allowed in the system.
      *
      * @return The maximum number of connections allowed
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#MAX_TOTAL_CONNECTIONS},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public int getMaxTotalConnections() {
-        return maxTotalConnections;
+        return this.params.getIntParameter(
+            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS,
+            DEFAULT_MAX_TOTAL_CONNECTIONS);
     }
 
     /**
@@ -291,6 +305,13 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
         HttpConnection connection = null;
 
+        int maxHostConnections = this.params.getIntParameter(
+            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS,
+            DEFAULT_MAX_HOST_CONNECTIONS);
+        int maxTotalConnections = this.params.getIntParameter(
+            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS,
+            DEFAULT_MAX_TOTAL_CONNECTIONS);
+        
         synchronized (connectionPool) {
 
             // we clone the hostConfiguration

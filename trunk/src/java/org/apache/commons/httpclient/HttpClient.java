@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.87 2003/10/22 19:31:00 olegk Exp $
- * $Revision: 1.87 $
- * $Date: 2003/10/22 19:31:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.88 2003/10/26 09:49:16 olegk Exp $
+ * $Revision: 1.88 $
+ * $Date: 2003/10/26 09:49:16 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.87 $ $Date: 2003/10/22 19:31:00 $
+ * @version $Revision: 1.88 $ $Date: 2003/10/26 09:49:16 $
  */
 public class HttpClient {
 
@@ -296,12 +296,12 @@ public class HttpClient {
      *
      * @param newTimeoutInMilliseconds Timeout in milliseconds
      * 
-     * @deprecated Use {@link HttpClientParams#setSoTimeout(int)},
-     * {@link HttpClient#getParams()}.
+     * @deprecated Use {@link HttpConnectionManagerParams#setSoTimeout(int)},
+     * {@link HttpConnectionManager#getParams()}.
      *
      */
     public synchronized void setTimeout(int newTimeoutInMilliseconds) {
-        this.params.setSoTimeout(newTimeoutInMilliseconds);
+        this.httpConnectionManager.getParams().setSoTimeout(newTimeoutInMilliseconds);
     }
 
     /**
@@ -327,11 +327,11 @@ public class HttpClient {
      * @see HttpConnection#setConnectionTimeout(int)
      * @param newTimeoutInMilliseconds Timeout in milliseconds.
      * 
-     * @deprecated Use {@link HttpClientParams#setConnectionTimeout(int)},
-     * {@link HttpClient#getParams()}.
+     * @deprecated Use {@link HttpConnectionManagerParams#setConnectionTimeout(int)},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public synchronized void setConnectionTimeout(int newTimeoutInMilliseconds) {
-       this.params.setConnectionTimeout(newTimeoutInMilliseconds);
+       this.httpConnectionManager.getParams().setConnectionTimeout(newTimeoutInMilliseconds);
     }
 
     // --------------------------------------------------------- Public Methods
