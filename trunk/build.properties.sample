@@ -1,2 +1,10 @@
 # junit.jar - JUnit 3.2+ Classpath
 junit.jar=/java/junit/junit.jar
+# jsse.jar - JSSE classes (see http://java.sun.com/products/jsse)
+#  XXX if we were using the classpath=${foo}:${bar} form,
+#      rather than path elements to set the classpath, we could
+#      put this as one property:
+#      jsse.jar=/java/jsse/lib/jsse.jar:/java/jsse/lib/jcert.jar:/java/jsse/lib/jnet.jar
+jsse.jar=/java/jsse/lib/jsse.jar
+jcert.jar=/java/jsse/lib/jcert.jar
+jnet.jar=/java/jsse/lib/jnet.jar

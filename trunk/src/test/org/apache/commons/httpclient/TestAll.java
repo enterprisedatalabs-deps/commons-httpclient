@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAll.java,v 1.2 2001/05/01 07:39:34 remm Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/01 07:39:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAll.java,v 1.3 2001/05/17 23:58:51 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/05/17 23:58:51 $
  *
  * ====================================================================
  *
@@ -65,7 +65,7 @@ import junit.framework.*;
 
 /**
  * @author Remy Maucherat
- * @version $Id: TestAll.java,v 1.2 2001/05/01 07:39:34 remm Exp $
+ * @version $Id: TestAll.java,v 1.3 2001/05/17 23:58:51 rwaldhoff Exp $
  */
 public class TestAll extends TestCase {
 
@@ -77,6 +77,7 @@ public class TestAll extends TestCase {
         TestSuite suite = new TestSuite();
         suite.addTest(TestMethods.suite());
         suite.addTest(TestCookie.suite());
+        suite.addTest(TestHttps.suite());
         return suite;
     }
 

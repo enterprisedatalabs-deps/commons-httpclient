@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.12 2001/05/13 20:31:11 remm Exp $
- * $Revision: 1.12 $
- * $Date: 2001/05/13 20:31:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.13 2001/05/17 23:58:51 rwaldhoff Exp $
+ * $Revision: 1.13 $
+ * $Date: 2001/05/17 23:58:51 $
  *
  * ====================================================================
  *
@@ -74,11 +74,28 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 import java.net.URL;
 import java.lang.reflect.Method;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 
 /**
  * HTTP client main class.
+ * <p>
+ * HTTPS URLs are now supported.  To use HTTPS, you'll
+ * need an implementation of the
+ * <a href="http://java.sun.com/products/jsse/">Java Secure Sockets Extension</a>
+ * installed and configured.  Make sure that you've enabled
+ * the appropriate provider with your JRE (e.g., set
+ * <br>
+ * <tt>security.provider.<i>&lt;n&gt;</i>=com.sun.net.ssl.internal.ssl.Provider</tt>
+ * <br>
+ * in your JRE's <tt>java.security</tt> file) and with the
+ * VM that is running the HttpClient (e.g., set the
+ * system property <tt>java.protocol.handler.pkgs</tt>
+ * to include your provider, such as <tt>com.sun.net.ssl.internal.www.protocol</tt>
+ * for the reference implementation of JSSE).
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  */
 public class HttpClient {
 
@@ -110,13 +127,13 @@ public class HttpClient {
 
 
     /**
-     * Preferred constructor for HttpClient.  Call 
-     * {@link #startSession(URL)} or 
+     * Preferred constructor for HttpClient.  Call
+     * {@link #startSession(URL)} or
      * {@link #startSession(String, int)} to begin a
      * session.
-     * 
-     * <b>Note:</b> The HttpClient constructors used to 
-     * implicitly start a session.  That behavior has been 
+     *
+     * <b>Note:</b> The HttpClient constructors used to
+     * implicitly start a session.  That behavior has been
      * removed.
      */
     public HttpClient() {
@@ -124,9 +141,9 @@ public class HttpClient {
     }
 
     /**
-     * 
-     * <b>Note:</b> The HttpClient constructors used to 
-     * implicitly start a session.  That behavior has been 
+     *
+     * <b>Note:</b> The HttpClient constructors used to
+     * implicitly start a session.  That behavior has been
      * removed.
      * @param user
      * @param password
@@ -141,9 +158,9 @@ public class HttpClient {
      * <b>Note:</b> The HttpClient constructor used to
      * implicitly start a session.  That behavior has been
      * removed.
-     * 
+     *
      * @param url
-     * @deprecated This constructor was considered misleading in 
+     * @deprecated This constructor was considered misleading in
      *             conjunction with the {@link #startSession()}
      */
     public HttpClient(URL url) {
@@ -152,11 +169,11 @@ public class HttpClient {
 
 
     /**
-     * 
+     *
      * @param url
      * @param user
      * @param password
-     * @deprecated This constructor was considered misleading in 
+     * @deprecated This constructor was considered misleading in
      *             conjunction with the {@link #startSession()}
      */
     public HttpClient(URL url, String user, String password) {
@@ -168,8 +185,8 @@ public class HttpClient {
          */
         setCredentials(new Credentials(user, password));
     }
-    
-    
+
+
 
 
     // ----------------------------------------------------- Instance Variables
@@ -223,6 +240,10 @@ public class HttpClient {
      */
     protected boolean http11 = false;
 
+    /**
+     * HTTPS flag.
+     */
+    protected boolean https = false;
 
     /**
      * Stream interceptors.
@@ -394,7 +415,7 @@ public class HttpClient {
                 responseHeaders = null;
                 sentRequestBody = false;
 
-                // Send the request header except if the 
+                // Send the request header except if the
                 byte[] query = sendRequestHeader(method);
 
                 if ((!http11) || (!method.needExpectation())) {
@@ -405,7 +426,7 @@ public class HttpClient {
                 if (connectionInterceptor != null) {
                     connectionInterceptor.sentRequest();
                 }
-                
+
                 boolean closeOutput = needToCloseOutput();
                 if (closeOutput) {
                     try {
@@ -431,12 +452,12 @@ public class HttpClient {
                 responseHeaders = parseHeaders(input);
 
                 while (method.getStatusCode() < 200) {
-                    
+
                     if (connectionInterceptor != null) {
                         connectionInterceptor.info
                             (method.getStatusCode(), responseHeaders);
                     }
-                    
+
                     if (method.getStatusCode() == HttpStatus.SC_CONTINUE) {
                         if (!sentRequestBody) {
                             if (connectionInterceptor != null) {
@@ -446,21 +467,21 @@ public class HttpClient {
                             sentRequestBody = true;
                         }
                     }
-                    
+
                     statusLine = readLine(input);
                     if (statusLine == null)
                         throw new IOException("Couldn't parse status line");
                     parseStatusLine(statusLine, method);
-                    
+
                     // Parse headers
                     responseHeaders = parseHeaders(input);
-                    
+
                 }
 
                 if (connectionInterceptor != null) {
                     connectionInterceptor.recievedResponse();
                 }
-                
+
                 // Retrieve the authenticate challenge, if any
                 // (needed in case of a digest challenge, for which the
                 // header is not constant)
@@ -473,7 +494,7 @@ public class HttpClient {
                         connectionInterceptor.requiredAuthentication();
                     }
                 }
-                
+
                 if ((method.getStatusCode()
                      == HttpStatus.SC_MOVED_TEMPORARILY)
                     || (method.getStatusCode()
@@ -584,7 +605,7 @@ public class HttpClient {
         method.processResponseHeaders(responseHeaders);
         method.setUsed();
         // Parse response
-        ResponseInputStream responseInputStream = 
+        ResponseInputStream responseInputStream =
             new ResponseInputStream(input, responseHeaders);
         responseInputStream.setInterceptor(streamInterceptor);
 
@@ -601,8 +622,8 @@ public class HttpClient {
 
     /**
      * Start a session.
-     * 
-     * @deprecated This method opens a connection to 
+     *
+     * @deprecated This method opens a connection to
      *             localhost:80.  It will be removed in a future release
      *             to make usage more clear.
      */
@@ -611,6 +632,7 @@ public class HttpClient {
         state = new State();
         this.sessionHost = "localhost";
         this.sessionPort = 80;
+        this.https = false;
 
     }
 
@@ -619,14 +641,19 @@ public class HttpClient {
      * Start a session.
      */
     public void startSession(String host, int port) {
+        startSession(host,port,false);
+    }
 
+    public void startSession(String host, int port, boolean https) {
         if (debug > 0)
             System.out.println("Start session : Host:" + host
-                               + " Port:" + port);
+                               + " Port:" + port
+                               + " HTTPS:" + https);
 
         state = new State();
         this.sessionHost = host;
         this.sessionPort = port;
+        this.https = https;
 
     }
 
@@ -634,35 +661,50 @@ public class HttpClient {
      * Start a session.
      */
     public void startSession(String host, int port, Credentials creds) {
+        startSession(host,port,creds,false);
+    }
 
+    /**
+     * Start a session.
+     */
+    public void startSession(String host, int port, Credentials creds, boolean https) {
         if (debug > 0)
             System.out.println("Start session : Host:" + host
-                               + " Port:" + port);
+                                + " Port:" + port
+                                + " Credentials:" + creds
+                                + " HTTPS:" + https);
         setCredentials(creds);
         state = new State();
         this.sessionHost = host;
         this.sessionPort = port;
+        this.https = https;
 
     }
 
     /**
      * Start a session.  When starting a session, only the
-     * hostname and port are considered.  The path must still
-     * be set when constructing an HttpMethod (GetMethod, 
+     * protocol, hostname and port are considered.  The path must still
+     * be set when constructing an HttpMethod (GetMethod,
      * PutMethod, etc.)
-     * 
+     *
      * @param url    URL object containing the target hostname and port
      */
     public void startSession(URL url) {
-      startSession(url.getHost(), url.getPort() == -1 ? 80 : url.getPort());
+      if("https".equalsIgnoreCase(url.getProtocol())) {
+        startSession(url.getHost(), url.getPort() == -1 ? 443 : url.getPort(),true);
+      } else if("http".equalsIgnoreCase(url.getProtocol())) {
+        startSession(url.getHost(), url.getPort() == -1 ? 80 : url.getPort(),false);
+      } else {
+          throw new IllegalArgumentException("Protocol " + url.getProtocol() + " not supported in URL " + url);
+      }
     }
 
     /**
      * Start a session.  When starting a session, only the
      * hostname and port are considered.  The path must still
-     * be set when constructing an HttpMethod (GetMethod, 
+     * be set when constructing an HttpMethod (GetMethod,
      * PutMethod, etc.)
-     * 
+     *
      * @param url    URL object containing the target hostname and port
      */
     public void startSession(URL url, Credentials creds) {
@@ -684,6 +726,7 @@ public class HttpClient {
         state = null;
         this.sessionHost = "";
         this.sessionPort = -1;
+        this.https = false;
 
     }
 
@@ -698,12 +741,15 @@ public class HttpClient {
                 if (debug > 0)
                     System.out.println("Reopen connection : Host:"
                                        + sessionHost + " Port:" + sessionPort);
-                socket = new Socket(this.sessionHost, this.sessionPort);
+                if(https) {
+                    socket = SSLSocketFactory.getDefault().createSocket(this.sessionHost, this.sessionPort);
+                } else {
+                    socket = new Socket(this.sessionHost, this.sessionPort);
+                }
             }
             input = socket.getInputStream();
             output = socket.getOutputStream();
         } catch (IOException e) {
-
             if (connectionInterceptor != null) {
                 connectionInterceptor.error(-1, e);
             }
@@ -714,7 +760,7 @@ public class HttpClient {
                 socket.close();
                 socket = null;
             }
-            
+
             if (debug > 0)
                 System.out.println("Reopen connection after IOException: Host:"
                     + sessionHost + " Port:" + sessionPort);
@@ -866,7 +912,7 @@ public class HttpClient {
 
         // Writing request body
 
-        RequestOutputStream requestOutputStream = 
+        RequestOutputStream requestOutputStream =
             new RequestOutputStream(output);
         requestOutputStream.setInterceptor(streamInterceptor);
 
@@ -938,7 +984,7 @@ public class HttpClient {
         if (statusLine == null)
             throw new HttpException
                 ("Error in parsing the response: " + statusLine);
-        
+
         int at = statusLine.indexOf(" ");
         if (at < 0)
             throw new HttpException
@@ -1058,7 +1104,7 @@ public class HttpClient {
             && (connectionHeader.getValue().equals("close")))
             return true;
 
-        if ((method.getStatusCode() < 200) 
+        if ((method.getStatusCode() < 200)
             || (method.getStatusCode() == HttpStatus.SC_NO_CONTENT)
             || (method.getStatusCode() == HttpStatus.SC_NOT_MODIFIED))
             return false;
