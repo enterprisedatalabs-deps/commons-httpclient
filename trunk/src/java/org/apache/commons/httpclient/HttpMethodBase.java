@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.154 2003/06/20 16:30:58 olegk Exp $
- * $Revision: 1.154 $
- * $Date: 2003/06/20 16:30:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.155 2003/06/20 16:43:18 olegk Exp $
+ * $Revision: 1.155 $
+ * $Date: 2003/06/20 16:43:18 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.154 $ $Date: 2003/06/20 16:30:58 $
+ * @version $Revision: 1.155 $ $Date: 2003/06/20 16:43:18 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1152,7 +1152,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         //invalidate the list of authentication attempts
-        this.realms.clear(); 
+        this.realms.clear();
+        //remove exisitng authentication headers
+        removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP); 
         //update the current location with the redirect location.
         //avoiding use of URL.getPath() and URL.getQuery() to keep
         //jdk1.2 comliance.
