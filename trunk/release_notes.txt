@@ -1,3 +1,14 @@
+Release 2.0 Release Candidate 2
+-------------------
+Changes since Release 2.0 Beta 2:
+
+ * 21532 - Removed use of sun.* class in URI.java 
+
+ * 20481 - Changed query param encoding to UTF-8.
+
+ * 21378 - Multiple transfer encoding headers are now handled properly. Non chunked transfer 
+   encodings are now handled correctly.
+
 Release 2.0 Beta 2
 -------------------
 Changes since Release 2.0 Beta 1:

@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>2.0-beta2</currentVersion>
+  <currentVersion>2.0-rc1</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -34,6 +34,11 @@
   </repository>
 
   <versions>
+    <version>
+      <id>rc1</id>
+      <name>2.0-rc1</name>
+      <tag>HTTPCLIENT_2_0_RC1</tag>
+    </version>
     <version>
       <id>b2</id>
       <name>2.0-beta2</name>
@@ -112,7 +117,7 @@
       </roles>
     </developer>
     <developer>
-      <name>Ortwin Gl�ck</name>
+      <name>Ortwin Glück</name>
       <id>oglueck</id>
       <email>oglueck@apache.org</email>
       <organization>Nose Applied Intelligence AG</organization>
@@ -168,7 +173,7 @@
 
   <contributors>
     <contributor>
-      <name>Armando Ant�n</name>
+      <name>Armando Antï¿œn</name>
       <email>armando.anton@newknow.com</email>
     </contributor>
     <contributor>
