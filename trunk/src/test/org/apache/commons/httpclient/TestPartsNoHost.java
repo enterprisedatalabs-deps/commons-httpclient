@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.2 2002/11/05 17:50:22 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/11/05 17:50:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.3 2002/11/10 08:09:53 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/11/10 08:09:53 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.2 $ $Date: 2002/11/05 17:50:22 $
+ * @version $Revision: 1.3 $ $Date: 2002/11/10 08:09:53 $
  */
 public class TestPartsNoHost extends TestCase {
 
@@ -104,7 +104,6 @@ public class TestPartsNoHost extends TestCase {
     public void testFilePartResendsFileData() throws Exception {
         File file = createTempTestFile();
         FilePart part = new FilePart(NAME, file);
-        part.setBufferData(false); // Don't buffer in RAM.
         ByteArrayOutputStream stream = new ByteArrayOutputStream();
         part.send(stream);
         String resp1 = stream.toString();
@@ -113,49 +112,6 @@ public class TestPartsNoHost extends TestCase {
         String resp2 = stream.toString();
         file.delete();
         assertEquals(resp1, resp2);
-    }
-
-    public void testFilePartResendsStreamDataNoMark() throws Exception {
-        File file = createTempTestFile();
-        FileInputStream is = new FileInputStream(file);
-        FilePart part = new FilePart(NAME, is, file.getName(), file.length());
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        part.send(stream);
-        String resp1 = stream.toString();
-        stream = new ByteArrayOutputStream();
-        part.send(stream);
-        String resp2 = stream.toString();
-        file.delete();
-        assertEquals(resp1, resp2);
-    }
-
-    public void testFilePartResendsStreamDataWithMark() throws Exception {
-        byte[] byteData = PART_DATA.getBytes();
-        ByteArrayInputStream is = new ByteArrayInputStream(byteData);
-        FilePart part = new FilePart(NAME, is, NAME, byteData.length);
-        part.setBufferData(false);
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        part.send(stream);
-        String resp1 = stream.toString();
-        stream = new ByteArrayOutputStream();
-        part.send(stream);
-        String resp2 = stream.toString();
-        assertEquals(resp1, resp2);
-    }
-
-    public void testFilePartNoBuffer() throws Exception {
-        File file = createTempTestFile();
-        FilePart part = new FilePart(NAME,
-                new FileInputStream(file), file.getName(), file.length());
-        part.setBufferData(false);
-        ByteArrayOutputStream stream = new ByteArrayOutputStream();
-        part.send(stream);
-        String resp1 = stream.toString();
-        stream = new ByteArrayOutputStream();
-        part.send(stream);
-        String resp2 = stream.toString();
-        file.delete();
-        assertTrue(resp2.length() < resp1.length());
     }
 
     public void testStringPartResendsData() throws Exception {

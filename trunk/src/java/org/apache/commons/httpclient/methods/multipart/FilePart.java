@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.4 2002/11/05 17:50:22 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/11/05 17:50:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.5 2002/11/10 08:09:53 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/11/10 08:09:53 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,31 +63,26 @@
 package org.apache.commons.httpclient.methods.multipart;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.security.InvalidParameterException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * This class implements a part of a Multipart post object that
  * consists of a file.  
  *
- * It makes every effort to not parse or store
- * any of the data in the file, in order to not munge a binary file,
- * and to not break if the file is huge.  Hence, use a simple byte
- * array, and just shove it down the OutputStream.
- *
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * 
- * @since 2.0
+ * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ *   
+ * @since 2.0 
  *
  */
 public class FilePart extends Part {
@@ -98,82 +93,41 @@ public class FilePart extends Part {
     //TODO: make this configurable
     static int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
     
-    private File file;
-    private InputStream fileStream;
-    private String fileName;    
-    private long fileLength;
-    
     private String name;
-    private int buff_size;
-
-    private byte[] dataBuf = null;
-    private boolean bufferData = true;
-    private boolean markSupported = false;
+    private PartSource source;
         
     /**
-     * Constructor.
+     * FilePart Constructor.
      *
      * @param name
      * @param file the file to post
      *
-     * @throws FileNotFoundException if the <i>file</i> is not is normal
+     * @throws FileNotFoundException if the <i>file</i> is not a normal
      * file or if it is not readable.
      */
     public FilePart(String name, File file) 
     throws FileNotFoundException {
-        
-        // We create the input stream straight from the file later on.
-        this( name, null, file.getName(), file.length() );
-
-        if (! file.isFile()) {
-            throw new FileNotFoundException("File is not a normal file.");
-        }
-    
-        if (! file.canRead()) {
-            throw new FileNotFoundException("File is not readable.");
-        }
-
-        this.file = file;
-        this.bufferData = false;
-            
+        this( name, new FilePartSource( file ) );
     }
     
     /**
-     * FilePart Constructor.  This constructor should generally be
-     * avoided in favour of FilePart(String, java.io.File) as
-     * using an InputStream requires data to be buffered in RAM in case
-     * it needs to be resent.
+     * FilePart Constructor.
      *
      * @param name the name for this part
-     * @param fileInputStream an input stream for reading the file content
-     * @param fileName the name of the file
-     * @param fileLength the number of bytes contained in the file
-     * @see #getBufferData()
-     * @see #setBufferData(boolean)
+     * @param partSource the source for this part
      */
     public FilePart(
         String name, 
-        InputStream fileInputStream, 
-        String fileName, 
-        long fileLength
+        PartSource partSource
     ) {
 
-        if ( fileLength < 0 ) {
+        if ( partSource.getLength() < 0 ) {
             throw new InvalidParameterException( "fileLength must be >= 0." );   
         }
 
         this.name = name;
-        this.fileStream = fileInputStream;
-        this.fileName = fileName;
-        this.fileLength = fileLength;
-        // We need to cast fileLength to an int to call mark(int) on the
-        // input stream, so we must ensure that the file length will fit
-        // into an int before trying to use mark and reset.
-        if (fileInputStream != null) {
-            this.markSupported = fileInputStream.markSupported() &&
-                fileLength <= Integer.MAX_VALUE;
-            this.bufferData = !markSupported;
-        }
+        this.source = partSource;
+
     }
         
     protected void sendHeader(OutputStream out) 
@@ -187,7 +141,7 @@ public class FilePart extends Part {
     protected void sendFilename(OutputStream out) 
     throws IOException {
         log.trace("enter sendFilename(OutputStream out)");
-        String filename = "; filename=\"" + fileName + "\"";
+        String filename = "; filename=\"" + source.getFileName() + "\"";
         out.write(filename.getBytes());
     }
 
@@ -223,70 +177,19 @@ public class FilePart extends Part {
             buff = new byte[(new Long(lengthOfData())).intValue()];
         }
         
-        InputStream is = fileStream;
-        if (markSupported) {
-            fileStream.mark((int)fileLength);
+        InputStream is = source.createInputStream();
+
+        int len;
+        while ((len = is.read(buff)) != -1) {
+            out.write(buff, 0, len);
         }
-        if (file != null) {
-            is = new FileInputStream(file);
-            dataBuf = null;
-        }
-        if (dataBuf != null) {
-            // Send the buffered data from a previous send.
-            out.write(dataBuf, 0, dataBuf.length);
-        } else {
-            int len;
-            ByteArrayOutputStream bufferStream = null;
-            if (bufferData) {
-                bufferStream = new ByteArrayOutputStream();
-            }
-            while ((len = is.read(buff)) != -1) {
-                out.write(buff, 0, len);
-                if (bufferData) {
-                    bufferStream.write(buff, 0, len);
-                }
-            }
-            if (bufferData) {
-                dataBuf = bufferStream.toByteArray();
-            }
-            if (markSupported) {
-                fileStream.reset();
-            }
-        }
-        if (file != null) {
-            is.close();
-        }
+
     }
     
     protected long lengthOfData() 
     throws IOException {
-        return fileLength;
+        return source.getLength();
     }    
 
-    /** 
-     * Sets whether or not to buffer the data from the input stream so
-     * that it can be resent if nessecary during the connection.  Note
-     * that this has no effect if this FilePart was constructed from a
-     * File object as a new FileInputStream will always be opened for
-     * each request.
-     * 
-     * @param bufferData true if the data should be buffered in memory.
-     * @see #getBufferData()
-     */
-    public void setBufferData(boolean bufferData) {
-        log.trace("enter setBufferData(boolean bufferData)");
-        this.bufferData = bufferData;
-    }
-
-    /** 
-     * Returns whether or not data from the input stream is buffered in
-     * memory for this FilePart.
-     * 
-     * @return true if the data will be buffered in memory.
-     * @see #setBufferData(boolean)
-     */
-    public boolean getBufferData() {
-        return bufferData && file == null;
-    }
 }
 
