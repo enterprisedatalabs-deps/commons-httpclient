@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.30 2001/08/08 20:35:12 rwaldhoff Exp $
- * $Revision: 1.30 $
- * $Date: 2001/08/08 20:35:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31 2001/08/08 21:23:40 rwaldhoff Exp $
+ * $Revision: 1.31 $
+ * $Date: 2001/08/08 21:23:40 $
  *
  * ====================================================================
  *
@@ -596,8 +596,7 @@ public class HttpClient {
                 if (connectionInterceptor != null) {
                     connectionInterceptor.error(method.getStatusCode(), e);
                 }
-                if (debug > 1)
-                    e.printStackTrace();
+                log.debug("HttpClient.executeMethod(): IOException while executing method, will close and try again.",e);
                 // If something goes wrong, disconnect, then reconnect
                 try {
                     closeConnection();
