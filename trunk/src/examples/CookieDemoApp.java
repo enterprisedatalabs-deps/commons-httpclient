@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.3 2002/09/08 05:19:06 sullis Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/08 05:19:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.4 2002/09/29 15:23:28 sullis Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/29 15:23:28 $
  * 
  * ====================================================================
  *
@@ -121,7 +121,7 @@ public class CookieDemoApp
 		
 		for (int i = 0; i < 10; i++)
 		{
-			GetMethod get = new GetMethod();
+			GetMethod get = new GetMethod("/");
 			int iResultCode = hc.executeMethod(get);
 			HttpState state = hc.getState();
 			Cookie[] cookies = state.getCookies();
