@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.2 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.3 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,18 +80,18 @@ import java.util.Iterator;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.2 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.3 $ $Date: 2001/10/04 22:20:48 $
  */
 public class HttpState {
 
     // ----------------------------------------------------- Instance Variables
 
-    protected HashMap credMap = new HashMap();
+    private HashMap credMap = new HashMap();
 
      /**
       * Cookies.
       */
-    protected ArrayList cookies = new ArrayList();
+    private ArrayList cookies = new ArrayList();
 
     // ------------------------------------------------------------- Properties
 

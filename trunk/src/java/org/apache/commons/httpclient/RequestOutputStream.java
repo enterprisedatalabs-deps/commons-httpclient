@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.4 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.5 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * {@link OutputStream} wrapper supporting the chunked transfer encoding.
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.4 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.5 $ $Date: 2001/10/04 22:20:48 $
  */
 public class RequestOutputStream
     extends OutputStream {
@@ -109,13 +109,13 @@ public class RequestOutputStream
     /**
      * Has this stream been closed?
      */
-    protected boolean closed = false;
+    private boolean closed = false;
 
 
     /**
      * The underlying input stream from which we should read data.
      */
-    protected OutputStream stream = null;
+    private OutputStream stream = null;
 
 
     /**

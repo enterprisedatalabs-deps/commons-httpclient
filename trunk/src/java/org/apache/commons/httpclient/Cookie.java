@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.6 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.7 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.6 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.7 $ $Date: 2001/10/04 22:20:48 $
  */
 
 public class Cookie extends NameValuePair implements Serializable {
@@ -753,28 +753,28 @@ public class Cookie extends NameValuePair implements Serializable {
    // ----------------------------------------------------- Instance Variables
 
    /** My comment. */
-   protected String  m_comment;
+   private String  m_comment;
 
    /** My domain. */
-   protected String  m_domain;
+   private String  m_domain;
 
    /** My expiration {@link Date}. */
-   protected Date    m_expiryDate;
+   private Date    m_expiryDate;
 
    /** My path. */
-   protected String  m_path;
+   private String  m_path;
 
    /** My secure flag. */
-   protected boolean m_secure;
+   private boolean m_secure;
 
    // FIXME: JServ doesn't appear to explicitly set the version
    /** The version of the cookie specification I was created from. */
-   protected int     m_version = 1;
+   private int     m_version = 1;
 
    // -------------------------------------------------------------- Constants
 
    /** List of valid date formats for the "expires" cookie attribute. */
-   protected static final DateFormat[] expiryFormats = new DateFormat[4];
+   private static final DateFormat[] expiryFormats = new DateFormat[4];
 
    /** Static initializer for {@link #expiryFormats} constant. */
    static {
@@ -786,7 +786,7 @@ public class Cookie extends NameValuePair implements Serializable {
    }
 
    /** <tt>org.apache.commons.httpclient.Cookie</tt> log. */
-   public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Cookie");
+   private static final Log log = LogSource.getInstance("org.apache.commons.httpclient.Cookie");
 
 }
 

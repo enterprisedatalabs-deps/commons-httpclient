@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.8 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.8 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.9 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.9 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import java.util.Hashtable;
  * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.8 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.9 $ $Date: 2001/10/04 22:20:48 $
  */
 public class ResponseInputStream extends InputStream {
 
@@ -118,48 +118,48 @@ public class ResponseInputStream extends InputStream {
     /**
      * Has this stream been closed?
      */
-    protected boolean closed = false;
+    private boolean closed = false;
 
     /**
      * Use chunking ?
      */
-    protected boolean chunk = false;
+    private boolean chunk = false;
 
     /**
      * True if the final chunk was found.
      */
-    protected boolean endChunk = false;
+    private boolean endChunk = false;
 
     /**
      * Chunk buffer.
      */
-    protected byte[] buffer = null;
+    private byte[] buffer = null;
 
     /**
-     * Chunk length.
+     * Current chunk length.
      */
-    protected int length = 0;
+    private int length = 0;
 
     /**
-     * Chunk buffer position.
+     * Current chunk buffer position.
      */
-    protected int pos = 0;
+    private int pos = 0;
 
     /**
      * The number of bytes which have already been returned by this stream.
      */
-    protected int count = 0;
+    private int count = 0;
 
     /**
      * The content length past which we will not read, or -1 if there is
      * no defined content length.
      */
-    protected int contentLength = -1;
+    private int contentLength = -1;
 
     /**
      * The underlying input stream from which we should read data.
      */
-    protected InputStream stream = null;
+    private InputStream stream = null;
 
     // --------------------------------------------------------- Public Methods
 

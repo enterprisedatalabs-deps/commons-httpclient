@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.4 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.5 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import java.net.UnknownHostException;
  * <p>An HTTP header.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.4 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.5 $ $Date: 2001/10/04 22:20:48 $
  */
 public class Header extends NameValuePair {
 
@@ -103,9 +103,9 @@ public class Header extends NameValuePair {
      * for use in an HTTP head.
      */
     public String toExternalForm() {
-        return ((null == name ? "" : name) +
+        return ((null == getName() ? "" : getName()) +
                 ": " +
-                (null == value ? "" : value) +
+                (null == getValue() ? "" : getValue()) +
                 "\r\n");
     }
 

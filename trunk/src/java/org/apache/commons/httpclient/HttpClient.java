@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.35 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.35 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.36 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.36 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.35 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.36 $ $Date: 2001/10/04 22:20:48 $
  */
 public class HttpClient {
 
@@ -101,12 +101,12 @@ public class HttpClient {
     /**
      * My {@link HttpConnection connection}.
      */
-    protected HttpConnection connection = null;
+    private HttpConnection connection = null;
 
     /**
      * Session state.
      */
-    protected HttpState state;
+    private HttpState state;
 
     // ------------------------------------------------------------- Properties
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.4 2001/10/04 17:49:15 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/10/04 17:49:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.5 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ public class GetMethod extends HttpMethodBase {
     /**
      * Temporary directory.
      */
-    public static final String TEMP_DIR = "temp/";
+    private static final String TEMP_DIR = "temp/";
 
     // ----------------------------------------------------------- Constructors
 

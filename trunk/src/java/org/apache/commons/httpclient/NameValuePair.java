@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.5 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.6 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,7 +67,7 @@ import java.io.Serializable;
 /**
  * <p>A simple class encapsulating a name/value pair.</p>
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
- * @version $Revision: 1.5 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.6 $ $Date: 2001/10/04 22:20:48 $
  */
 public class NameValuePair implements Serializable {
 
@@ -95,12 +95,12 @@ public class NameValuePair implements Serializable {
     /**
      * Name.
      */
-    protected String name = null;
+    private String name = null;
 
     /**
      * Value.
      */
-    protected String value = null;
+    private String value = null;
 
     // ------------------------------------------------------------- Properties
 

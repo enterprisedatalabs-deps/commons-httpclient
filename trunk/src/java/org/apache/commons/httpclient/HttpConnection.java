@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.2 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.3 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.lang.reflect.Method;
  * pair, together with the relevant attributes.
  * </p>
  * @author Rod Waldhoff
- * @version $Revision: 1.2 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.3 $ $Date: 2001/10/04 22:20:48 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -523,24 +523,24 @@ public class HttpConnection {
     /** <tt>httpclient.wire</tt> log. */
     static private final Log wireLog = LogSource.getInstance("httpclient.wire");
     /** My host. */
-    protected String _host = null;
+    private String _host = null;
     /** My port. */
-    protected int _port = -1;
+    private int _port = -1;
     /** My proxy host. */
-    protected String _proxyHost = null;
+    private String _proxyHost = null;
     /** My proxy port. */
-    protected int _proxyPort = -1;
+    private int _proxyPort = -1;
     /** My client Socket. */
-    protected Socket _socket = null;
+    private Socket _socket = null;
     /** My InputStream. */
-    protected InputStream _input = null;
+    private InputStream _input = null;
     /** My OutputStream. */
-    protected OutputStream _output = null;
+    private OutputStream _output = null;
     /** Whether or not I am connected. */
-    protected boolean _open = false;
+    private boolean _open = false;
     /** Whether or not I am/should connect via SSL. */
-    protected boolean _ssl = false;
+    private boolean _ssl = false;
     /** <tt>"\r\n"</tt>, as bytes. */
-    protected static final byte[] CRLF = "\r\n".getBytes();
+    private static final byte[] CRLF = "\r\n".getBytes();
 
 }

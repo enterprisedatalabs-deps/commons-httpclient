@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.5 2001/10/04 17:49:15 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/10/04 17:49:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.6 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -301,6 +301,6 @@ public class PostMethod extends GetMethod {
         }
     }
 
-    protected String requestBody = null;
-    protected HashMap parameters = new HashMap();
+    private String requestBody = null;
+    private HashMap parameters = new HashMap();
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.8 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.8 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.9 2001/10/04 22:20:48 rwaldhoff Exp $
+ * $Revision: 1.9 $
+ * $Date: 2001/10/04 22:20:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.8 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.9 $ $Date: 2001/10/04 22:20:48 $
  */
 public class Authenticator {
 
@@ -185,5 +185,5 @@ public class Authenticator {
     static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.Authenticator");
 
     /** Base 64 encoder. */
-    protected static Base64 base64 = new Base64();
+    private static Base64 base64 = new Base64();
 }
