@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Methods</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: methods.xml,v 1.4 2003/08/21 16:08:54 oglueck Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
   
   <body>
@@ -20,7 +20,7 @@
       <p>The examples on the following pages are not complete and are only used
       to highlight the important features that are unique to each method.  For
       complete examples, please refer to the <a
-      href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/">sample
+      href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/">sample
       code</a>.</p>
     </section>
 

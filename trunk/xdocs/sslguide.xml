@@ -6,7 +6,7 @@
     <title>HttpClient SSL Guide</title>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
     <author email="adrian@intencha.com">Adrian Sutton</author>
-    <revision>$Id: sslguide.xml,v 1.6 2004/12/13 21:58:04 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
@@ -193,17 +193,17 @@ try {
     <ul>
 
         <li>
-         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/EasySSLProtocolSocketFactory.java?rev=HEAD">  
+         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/contrib/org/apache/commons/httpclient/contrib/ssl/EasySSLProtocolSocketFactory.java">  
           EasySSLProtocolSocketFactory</a> can be used to create SSL connections that allow the target 
           server to authenticate with a self-signed certificate.
         </li>
 
         <li>
-         <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java?rev=HEAD">  
+         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java">  
           StrictSSLProtocolSocketFactory</a> can be used to create SSL connections that can optionally perform host name verification in order to help preventing man-in-the-middle type of attacks. 
         </li>
         <li>
-         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/AuthSSLProtocolSocketFactory.java?rev=HEAD">  
+         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/contrib/org/apache/commons/httpclient/contrib/ssl/AuthSSLProtocolSocketFactory.java">  
           AuthSSLProtocolSocketFactory</a> can be used to optionally enforce mutual client/server authentication. This is the most flexible
           implementation of a protocol socket factory.  It allows for customization of most, if not all, aspects of the SSL authentication.
         </li>

@@ -6,7 +6,7 @@
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.17 2005/01/13 20:13:16 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
@@ -27,7 +27,7 @@
         <item name="Optimization Guide" href="/performance.html"/>
         <item name="Preference Architecture" href="/preference-api.html"/>
         <item name="Redirects Handling" href="/redirects.html"/>
-        <item name="Sample Code" href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/"/>
+        <item name="Sample Code" href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/"/>
         <item name="SSL Guide" href="/sslguide.html"/>
         <item name="Threading" href="/threading.html"/>
         <item name="Trouble Shooting" href="/troubleshooting.html"/>

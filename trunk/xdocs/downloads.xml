@@ -4,7 +4,7 @@
    <properties>
       <title>HttpClient Downloads</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
-      <revision>$Id: downloads.xml,v 1.26 2004/11/20 21:48:47 mbecke Exp $</revision>
+      <revision>$Id$</revision>
    </properties>
 
    <body>
@@ -31,8 +31,8 @@
          Nightly source drops and binary builds can be obtained at the following URLs:
        </p>
        <ul>
-           <li>STABLE - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient2/">latest from the 2.0 branch</a></li>
-           <li>DEVELOPMENT - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD(3.0)</a> - <b>Please note that this code is no longer 2.0 API compatible.</b></li>
+           <li>STABLE - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient2/">latest from the 2.0 branch</a></li>
+           <li>DEVELOPMENT - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD(3.0)</a> - <b>Please note that this code is no longer 2.0 API compatible.</b></li>
        </ul>
        <p>
          The latest <a href="http://jakarta.apache.org/gump/">Gump</a> generated binary
@@ -40,12 +40,12 @@
          <b>Please note that nightly drops are no longer 2.0 API compatible.</b>
        </p>
        <p>
-         The CVS repository for <em>HttpClient</em> can be
-         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/">browsed online</a>.
+         The Subversion repository for <em>HttpClient</em> can be
+         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/">browsed online</a>.
        </p>
        <p>
          The best way to get <em>HttpClient</em>, is to checkout the souce from our public 
-         <a href="http://jakarta.apache.org/site/cvsindex.html">CVS server</a>.
+         <a href="http://jakarta.apache.org/site/cvsindex.html#Subversion">Subversion server</a>.
        </p>
        <p>
          If you are using Maven for your project, you can create a dependency in your

@@ -6,10 +6,22 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.33 2004/11/20 21:48:47 mbecke Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
+        <section name="30 January 2005 - Source control switched to Subversion">
+            <p>
+                Along with the rest of the Jakarta Commons projects, HttpClient's version control
+                has been switched to Subversion.  Please see the links below for more information:
+                <ul>
+                    <li><a href="http://www.apache.org/dev/version-control.html">Apache Subversion information</a></li>
+                    <li><a href="http://wiki.apache.org/jakarta-commons/UsingSVN">Commons Subversion Wiki</a></li>
+                    <li>HttpClient 3.0 repository - <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/">http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/</a></li>
+                    <li>HttpClient 2.0 repository - <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/">http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/</a></li>
+                </ul>
+            </p>
+        </section>    
         <section name="21 November 2004 - HttpClient 3.0 beta1 released">
             <p>
                 We are pleased to announce the first beta release of HttpClient 3.0.
@@ -116,7 +128,7 @@
          HttpClient 3.0 provides a wealth of features and enhancements
          that did not make it into the 2.0 release, while preserving API
          compatibility as much as possible. In a relatively few cases
-         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/API_CHANGES_3_0.txt?view=markup">API
+         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/API_CHANGES_3_0.txt">API
          compatibility with HttpClient 2.0</a> could not maintained.
         </p>
         <p>   
@@ -306,7 +318,7 @@
         has been accepted by the
         <a href="http://jakarta.apache.org/commons">Jakarta Commons</a>
         team and the source has been moved into the
-        <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/">CVS repository</a>.
+        <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/">Subversion repository</a>.
       </p>
     </section>
 
