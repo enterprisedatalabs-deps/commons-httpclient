@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.2 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.2 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.3 2002/11/01 09:51:05 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/11/01 09:51:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.methods.*;
  * The default configuration of Tomcat 4 will work fine.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttpClientLocalHost.java,v 1.2 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestHttpClientLocalHost.java,v 1.3 2002/11/01 09:51:05 oglueck Exp $
  */
 public class TestHttpClientLocalHost extends TestCase {
 
@@ -119,7 +119,7 @@ public class TestHttpClientLocalHost extends TestCase {
 
     public void testExecuteMethod() throws Exception {
         client.startSession(host, port);
-        assertTrue(200 == client.executeMethod(getSlash));
+        assertEquals(200, client.executeMethod(getSlash));
         String data = getSlash.getResponseBodyAsString();
         assertTrue(null != data);
         assertTrue(data.length() > 0);
@@ -130,7 +130,7 @@ public class TestHttpClientLocalHost extends TestCase {
     public void testExecuteMultipleMethods() throws Exception {
         client.startSession(host, port);
         for(int i=0;i<10;i++) {
-            assertTrue(200 == client.executeMethod(getSlash));
+            assertEquals(200, client.executeMethod(getSlash));
             String data = getSlash.getResponseBodyAsString();
             assertTrue(null != data);
             assertTrue(data.length() > 0);
