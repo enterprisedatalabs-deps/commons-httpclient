@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpStatus.java,v 1.3 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpStatus.java,v 1.4 2004/05/02 11:21:13 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/02 11:21:13 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -38,7 +38,7 @@ import java.lang.reflect.*;
  * Unit tests for {@link HttpStatus}
  *
  * @author Sean C. Sullivan
- * @version $Id: TestHttpStatus.java,v 1.3 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestHttpStatus.java,v 1.4 2004/05/02 11:21:13 olegk Exp $
  */
 public class TestHttpStatus extends TestCase {
 
@@ -92,4 +92,17 @@ public class TestHttpStatus extends TestCase {
 
     }
 
+    public void testStatusTextNegative() throws Exception {
+        try {
+            HttpStatus.getStatusText(-1);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testStatusTextAll() throws Exception {
+        for (int i = 0; i < 600; i++) {
+            HttpStatus.getStatusText(i);
+        }
+    }
 }
