@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/ByteArrayPartSource.java,v 1.1 2002/11/10 08:09:53 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/11/10 08:09:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/ByteArrayPartSource.java,v 1.2 2002/11/18 01:55:35 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/11/18 01:55:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -100,7 +100,7 @@ public class ByteArrayPartSource implements PartSource {
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getName()
+     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getFileName()
      */
     public String getFileName() {
         return fileName;

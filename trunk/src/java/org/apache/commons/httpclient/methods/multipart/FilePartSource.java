@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.2 2002/11/17 03:11:27 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/11/17 03:11:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.3 2002/11/18 01:55:35 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/11/18 01:55:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -130,7 +130,7 @@ public class FilePartSource implements PartSource {
     }
 
     /**
-     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getName()
+     * @see org.apache.commons.httpclient.methods.multipart.PartSource#getFileName()
      */
     public String getFileName() {
         if(fileName == null)
