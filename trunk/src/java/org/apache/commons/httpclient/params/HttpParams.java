@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/Attic/CustomHttpConnection.java,v 1.4 2003/07/19 09:41:37 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/07/19 09:41:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.1 2003/09/11 20:08:33 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2003/09/11 20:08:33 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -60,73 +61,48 @@
  *
  */
 
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.URI;
-import org.apache.commons.httpclient.UsernamePasswordCredentials;
-import org.apache.commons.httpclient.protocol.Protocol;
-import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.ConnectMethod;
+package org.apache.commons.httpclient.params;
 
 /**
- * This example demonstrates how to establishing connection to an HTTP server
- * when higher level of control is desired
+ * This interface represents a collection of HTTP protocol parameters. Protocol parameters
+ * may be linked together to form a hierarchy. A parameter may be <tt>off</tt>, <tt>on</tt>
+ * or not explicitly defined. If a parameter value has not been explicitly defined, 
+ * its default value will be drawn from the upper level collection of parameters.
+ *   
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * 
+ * @version $Revision: 1.1 $
  *
- * @author Armando Anton
- * @author Oleg Kalnichevski
  */
 
-public class CustomHttpConnection
-{
-    public static void main(String[] args) throws Exception
-    {
-        if (args.length != 1)
-        {
-            System.err.println("Usage: java CustomHttpConnection <url>");
-            System.err.println("<url> The url of a webpage");
-            System.exit(1);
-        }
+public interface HttpParams {
 
-        URI uri = new URI(args[0], true);
+    public HttpParams getDefaults();
 
-        String schema = uri.getScheme();
-        if ((schema == null) || (schema.equals("")))
-        {
-            schema = "http";
-        }
-        Protocol protocol = Protocol.getProtocol(schema);
+    public void setDefaults(final HttpParams params);
+    
+    public Object getParameter(final String name);
 
-        HttpState state = new HttpState();
+    public void setParameter(final String name, final Object value);
+    
+    public long getLongParameter(final String name, long defaultValue); 
+    
+    public void setLongParameter(final String name, long value);
 
-        HttpMethod method = new GetMethod(uri.toString());
-        String host = uri.getHost();
-        int port = uri.getPort();
+    public int getIntParameter(final String name, int defaultValue); 
+    
+    public void setIntParameter(final String name, int value);
 
-        HttpConnection connection = new HttpConnection(host, port, protocol);
+    public double getDoubleParameter(final String name, double defaultValue); 
+    
+    public void setDoubleParameter(final String name, double value);
 
-        connection.setProxyHost(System.getProperty("http.proxyHost"));
-        connection.setProxyPort( Integer.parseInt(System.getProperty("http.proxyPort","80")));
+    public boolean getBooleanParameter(final String name, boolean defaultValue); 
+    
+    public void setBooleanParameter(final String name, boolean value);
 
-        if (System.getProperty("http.proxyUserName") != null)
-        {
-            state.setProxyCredentials(null, null,
-              new UsernamePasswordCredentials(
-                System.getProperty("http.proxyUserName"),
-                System.getProperty("http.proxyPassword")));
-        }
+    public boolean isParameterTrue(final String name);
+        
+    public boolean isParameterFalse(final String name);
 
-        if (connection.isProxied() && connection.isSecure()) {
-            method = new ConnectMethod(method);
-        }
-        method.execute(state, connection);
-
-        if (method.getStatusCode() == HttpStatus.SC_OK) {
-            System.out.println(method.getResponseBodyAsString());
-        } else {
-            System.out.println("Unexpected failure: " + method.getStatusLine().toString());
-        }
-        method.releaseConnection();
-    }
 }

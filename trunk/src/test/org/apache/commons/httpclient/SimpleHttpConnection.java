@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.15 2003/05/08 17:33:53 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/05/08 17:33:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.16 2003/09/11 20:08:33 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/09/11 20:08:33 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -225,5 +225,10 @@ class SimpleHttpConnection extends HttpConnection {
     public void flushRequestOutputStream() throws IOException {
         assertOpen();
     }
+    
+    public void releaseConnection() {
+        //do nothing, as there's nothing to release
+    }
+
 }
 

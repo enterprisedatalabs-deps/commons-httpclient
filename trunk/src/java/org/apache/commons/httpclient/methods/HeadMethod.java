@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.24 2003/09/10 21:37:48 mbecke Exp $
- * $Revision: 1.24 $
- * $Date: 2003/09/10 21:37:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.25 2003/09/11 20:08:33 olegk Exp $
+ * $Revision: 1.25 $
+ * $Date: 2003/09/11 20:08:33 $
  *
  * ====================================================================
  *
@@ -70,6 +70,7 @@ import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.ProtocolException;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -95,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -198,7 +199,7 @@ public class HeadMethod extends HttpMethodBase {
                 responseAvailable = false;
             }
             if (responseAvailable) {
-                if (isStrictMode()) {
+                if (getParams().isParameterTrue(HttpMethodParams.REJECT_HEAD_BODY)) {
                     throw new ProtocolException(
                         "Body content may not be sent in response to HTTP HEAD request");
                 } else {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.25 2003/07/13 13:54:50 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2003/07/13 13:54:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.26 2003/09/11 20:08:33 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/09/11 20:08:33 $
  *
  * ====================================================================
  *
@@ -96,28 +96,12 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.25 $ $Date: 2003/07/13 13:54:50 $
+ * @version $Revision: 1.26 $ $Date: 2003/09/11 20:08:33 $
  * 
  */
 public class HttpState {
 
     // ----------------------------------------------------- Instance Variables
-
-    /**
-     * Whether I should attempt to authenticate preemptively.
-     */
-    private boolean preemptive;
-
-    /**
-     * The boolean property name to turn on preemptive authentication.
-     */
-    public static final String PREEMPTIVE_PROPERTY = 
-        "httpclient.authentication.preemptive";
-
-    /**
-     * The default property value for #PREEMPTIVE_PROPERTY.
-     */
-    public static final String PREEMPTIVE_DEFAULT = "false";
 
     /**
      * My {@link Credentials Credentials}s, by realm.
@@ -143,8 +127,7 @@ public class HttpState {
      */
     private int cookiePolicy = CookiePolicy.RFC2109;
 
-    /** The current connection manager */
-    private HttpConnectionManager httpConnectionManager;
+    private boolean preemptive = false;
 
     // -------------------------------------------------------- Class Variables
 
@@ -160,21 +143,6 @@ public class HttpState {
         
         this.cookiePolicy = CookiePolicy.getDefaultPolicy();
 
-        // check the preemptive policy
-        // TODO: this needs to be a service from some configuration class
-        String preemptiveDefault =
-            System.getProperties().getProperty(PREEMPTIVE_PROPERTY,
-                    PREEMPTIVE_DEFAULT);
-        preemptiveDefault = preemptiveDefault.trim().toLowerCase();
-
-        if (!(preemptiveDefault.equals("true")
-                    || preemptiveDefault.equals("false"))) { // property problem
-            LOG.warn("Configuration property " + PREEMPTIVE_PROPERTY
-                     + " must be either true or false.  Using default: "
-                     + PREEMPTIVE_DEFAULT);
-            preemptiveDefault = PREEMPTIVE_DEFAULT;
-        }
-        this.preemptive = ("true".equals(preemptiveDefault));
     }
 
     // ------------------------------------------------------------- Properties
@@ -326,6 +294,9 @@ public class HttpState {
      * attempted or not.
      * 
      * @param value boolean flag
+     * 
+     * @deprecated Use {@link HttpClientParams#setAuthenticationPreemptive(boolean)}, 
+     *   {@link HttpClient#getParams()}.
      */
     
     public void setAuthenticationPreemptive(boolean value) {
@@ -338,6 +309,9 @@ public class HttpState {
      * attempted, otherwise return <tt>false</tt>
      * 
      * @return boolean flag.
+     * 
+     * @deprecated Use {@link HttpClientParams#isAuthenticationPreemptive()}, 
+     *   {@link HttpClient#getParams()}.
      */
     
     public boolean isAuthenticationPreemptive() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.28 2003/08/12 02:55:22 mbecke Exp $
- * $Revision: 1.28 $
- * $Date: 2003/08/12 02:55:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.29 2003/09/11 20:08:32 olegk Exp $
+ * $Revision: 1.29 $
+ * $Date: 2003/09/11 20:08:32 $
  *
  * ====================================================================
  *
@@ -66,6 +66,9 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.params.*;
+
+
 /**
  * <p>
  * HttpMethod interface represents a request to be sent via a 
@@ -77,7 +80,7 @@ import java.io.InputStream;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.28 $ $Date: 2003/08/12 02:55:22 $
+ * @version $Revision: 1.29 $ $Date: 2003/09/11 20:08:32 $
  * 
  * @since 1.0
  */
@@ -517,5 +520,15 @@ public interface HttpMethod {
      * @see #getDoAuthentication()
      */
     void setDoAuthentication(boolean doAuthentication);
+
+
+    /**
+     * Returns a collection of parameters associated with this method
+     * 
+     * @since 2.1
+     * 
+     * @see HttpMethodParams
+     */
+    public HttpMethodParams getParams();
 
 }

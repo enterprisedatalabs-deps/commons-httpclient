@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.80 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.80 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.81 2003/09/11 20:08:32 olegk Exp $
+ * $Revision: 1.81 $
+ * $Date: 2003/09/11 20:08:32 $
  *
  * ====================================================================
  *
@@ -67,6 +67,7 @@ import java.io.IOException;
 import java.security.Security; 
 import java.security.Provider;  
 
+import org.apache.commons.httpclient.params.*;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -87,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sam Maloney
  * @author Laura Werner
  * 
- * @version $Revision: 1.80 $ $Date: 2003/08/12 02:35:17 $
+ * @version $Revision: 1.81 $ $Date: 2003/09/11 20:08:32 $
  */
 public class HttpClient {
 
@@ -143,6 +144,7 @@ public class HttpClient {
         this.httpConnectionManager = httpConnectionManager;
 
         this.hostConfiguration = new HostConfiguration();
+        this.params = new HttpClientParams(); 
         
     }
     
@@ -155,22 +157,12 @@ public class HttpClient {
      * My {@link HttpState state}.
      */
     private HttpState state;
-
-    /** the timout when waiting for a connection from the connectionManager */
-    private long httpConnectionTimeout = 0;
-
-    /** The timeout in milliseconds*/
-    private int timeoutInMilliseconds = 0;
-
-    /** The connection timeout. */
-    private int connectionTimeout = 0;
+    
+    private HttpClientParams params; 
 
     /** The host configuration to use */
     private HostConfiguration hostConfiguration;
     
-    /** True if strict mode is enabled. */
-    private boolean strictMode = false;
-
     // ------------------------------------------------------------- Properties
 
     /**
@@ -199,20 +191,28 @@ public class HttpClient {
      *
      * @see #isStrictMode()
      *
+     * @deprecated Use {@link HttpClientParams#setParameter(String, Object)}
+     * to exercise a more granular control over HTTP protocol strictness.
      */
     public synchronized void setStrictMode(boolean strictMode) {
-        this.strictMode = strictMode;
+        if (strictMode) {
+            this.params.makeStrict();
+        } else {
+            this.params.makeLenient();
+        }
     }
 
     /**
      *
-     * @return <code>true</code> if strict mode being used
+     * @return <code>false</code>
      *
      * @see #setStrictMode(boolean)
      *
+     * @deprecated Use {@link HttpClientParams#getParameter(String)} 
+     * to exercise a more granular control over HTTP protocol strictness.
      */
     public synchronized boolean isStrictMode() {
-        return strictMode;
+        return false;
     }
 
     /**
@@ -221,10 +221,13 @@ public class HttpClient {
      * A timeout value of zero is interpreted as an infinite timeout.
      *
      * @param newTimeoutInMilliseconds Timeout in milliseconds
+     * 
+     * @deprecated Use {@link HttpClientParams#setSoTimeout(int)},
+     * {@link HttpClient#getParams()}.
      *
      */
     public synchronized void setTimeout(int newTimeoutInMilliseconds) {
-        this.timeoutInMilliseconds = newTimeoutInMilliseconds;
+        this.params.setSoTimeout(newTimeoutInMilliseconds);
     }
 
     /**
@@ -234,9 +237,12 @@ public class HttpClient {
      * @param timeout the timeout in milliseconds
      * 
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
+     * 
+     * @deprecated Use {@link HttpClientParams#setConnectionManagerTimeout(long)},
+     * {@link HttpClient#getParams()}
      */
     public synchronized void setHttpConnectionFactoryTimeout(long timeout) {
-        this.httpConnectionTimeout = timeout;
+        this.params.setConnectionManagerTimeout(timeout);
     }
 
     /**
@@ -244,9 +250,12 @@ public class HttpClient {
      * the timeout is not used. The default value is 0.
      * @see HttpConnection#setConnectionTimeout(int)
      * @param newTimeoutInMilliseconds Timeout in milliseconds.
+     * 
+     * @deprecated Use {@link HttpClientParams#setConnectionTimeout(int)},
+     * {@link HttpClient#getParams()}.
      */
     public synchronized void setConnectionTimeout(int newTimeoutInMilliseconds) {
-       this.connectionTimeout = newTimeoutInMilliseconds;
+       this.params.setConnectionTimeout(newTimeoutInMilliseconds);
     }
 
     // --------------------------------------------------------- Public Methods
@@ -336,10 +345,7 @@ public class HttpClient {
          * for each item.
          */
         synchronized (this) {
-            methodDirector.setSoTimeout(this.timeoutInMilliseconds);
-            methodDirector.setStrictMode(this.strictMode);
-            methodDirector.setConnectionTimeout(this.connectionTimeout);
-            methodDirector.setHttpConnectionFactoryTimeout(this.httpConnectionTimeout);
+            methodDirector.setParams(this.params);
             methodDirector.setState(state == null ? getState() : state);
             methodDirector.setConnectionManager(this.httpConnectionManager);
             defaultHostConfiguration = getHostConfiguration();
@@ -440,6 +446,10 @@ public class HttpClient {
         HttpConnectionManager httpConnectionManager
     ) {
         this.httpConnectionManager = httpConnectionManager;
+    }
+
+    public HttpParams getParams() {
+        return this.params;
     }
 
 }

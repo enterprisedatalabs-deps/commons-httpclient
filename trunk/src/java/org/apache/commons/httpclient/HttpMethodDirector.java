@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.2 2003/08/12 18:46:47 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2003/08/12 18:46:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.3 2003/09/11 20:08:33 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/09/11 20:08:33 $
  *
  * ====================================================================
  *
@@ -72,6 +72,7 @@ import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
+import org.apache.commons.httpclient.params.*;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -95,13 +96,7 @@ class HttpMethodDirector {
     
     private HttpConnection connection;
     
-    private int soTimeout;
-
-    private int connectionTimeout;
-    
-    private boolean strictMode;
-    
-    private long httpConnectionFactoryTimeout;
+    private HttpClientParams params;
     
     /** A flag to indicate if the connection should be released after the method is executed. */
     private boolean releaseConnection = false;
@@ -129,7 +124,7 @@ class HttpMethodDirector {
      */
     public void executeMethod() throws IOException, HttpException {
         
-        method.setStrictMode(strictMode);
+        method.getParams().setDefaults(this.params);
         
         try {
             int forwardCount = 0; //protect from an infinite loop
@@ -188,7 +183,7 @@ class HttpMethodDirector {
     private void addPreemtiveAuthenticationHeaders() {
         
         //pre-emptively add the authorization header, if required.
-        if (state.isAuthenticationPreemptive()) {
+        if (this.params.isAuthenticationPreemptive()) {
 
             LOG.debug("Preemptively sending default basic credentials");
 
@@ -230,7 +225,7 @@ class HttpMethodDirector {
         if (connection == null) {
             connection = connectionManager.getConnectionWithTimeout(
                 hostConfiguration,
-                httpConnectionFactoryTimeout
+                this.params.getConnectionManagerTimeout() 
             );
             connection.setLocked(true);
 
@@ -248,8 +243,8 @@ class HttpMethodDirector {
             
             if (!connection.isOpen()) {
                 // this connection must be opened before it can be used
-                connection.setSoTimeout(soTimeout);
-                connection.setConnectionTimeout(connectionTimeout);
+                connection.setSoTimeout(this.params.getSoTimeout());
+                connection.setConnectionTimeout(this.params.getConnectionTimeout());
                 connection.open();
                 if (connection.isProxied() && connection.isSecure()) {
                     // we need to create a secure tunnel before we can execute the real method
@@ -708,57 +703,15 @@ class HttpMethodDirector {
     /**
      * @return
      */
-    public int getConnectionTimeout() {
-        return connectionTimeout;
+    public HttpParams getParams() {
+        return this.params;
     }
 
     /**
-     * @param connectionTimeout
+     * @param params
      */
-    public void setConnectionTimeout(int connectionTimeout) {
-        this.connectionTimeout = connectionTimeout;
-    }
-
-    /**
-     * @return
-     */
-    public long getHttpConnectionFactoryTimeout() {
-        return httpConnectionFactoryTimeout;
-    }
-
-    /**
-     * @param httpConnectionFactoryTimeout
-     */
-    public void setHttpConnectionFactoryTimeout(long httpConnectionTimeout) {
-        this.httpConnectionFactoryTimeout = httpConnectionTimeout;
-    }
-
-    /**
-     * @return
-     */
-    public int getSoTimeout() {
-        return soTimeout;
-    }
-
-    /**
-     * @param soTimeout
-     */
-    public void setSoTimeout(int soTimeout) {
-        this.soTimeout = soTimeout;
-    }
-
-    /**
-     * @return
-     */
-    public boolean isStrictMode() {
-        return strictMode;
-    }
-
-    /**
-     * @param strictMode
-     */
-    public void setStrictMode(boolean strictMode) {
-        this.strictMode = strictMode;
+    public void setParams(final HttpClientParams params) {
+        this.params = params;
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.179 2003/09/04 02:12:13 mbecke Exp $
- * $Revision: 1.179 $
- * $Date: 2003/09/04 02:12:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.180 2003/09/11 20:08:32 olegk Exp $
+ * $Revision: 1.180 $
+ * $Date: 2003/09/11 20:08:32 $
  *
  * ====================================================================
  *
@@ -74,6 +74,7 @@ import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
+import org.apache.commons.httpclient.params.*;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
@@ -86,16 +87,6 @@ import org.apache.commons.logging.LogFactory;
  * <ul>
  *   <li>{@link #getName} to return the approriate name for this method
  *   </li>
- * </ul>
- *
- * <p>
- * When a method's request may contain a body, subclasses will typically want
- * to override:
- * <ul>
- *   <li>{@link #getRequestContentLength} to indicate the length (in bytes)
- *     of that body</li>
- *   <li>{@link #writeRequestBody writeRequestBody(HttpState,HttpConnection)}
- *     to write the body</li>
  * </ul>
  * </p>
  *
@@ -133,7 +124,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.179 $ $Date: 2003/09/04 02:12:13 $
+ * @version $Revision: 1.180 $ $Date: 2003/09/11 20:08:32 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -141,16 +132,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpMethodBase.class);
-
-    /** The User-Agent header sent on every request. */
-    protected static final Header USER_AGENT;
-
-    static {
-        String agent = System.getProperties()
-                             .getProperty("httpclient.useragent",
-                                          "Jakarta Commons-HttpClient/2.1m1");
-        USER_AGENT = new Header("User-Agent", agent);
-    }
 
     // ----------------------------------------------------- Instance variables 
 
@@ -195,12 +176,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     *  HTTP authentication challenges. */
     private boolean doAuthentication = true;
 
-    /** Version of the HTTP protocol to be used. */
-    private HttpVersion version = HttpVersion.HTTP_1_1;
-
-    /** True if this HTTP method should strictly follow the HTTP protocol
-    * specification. */
-    private boolean strictMode = false;
+    /** HTTP protocol parameters. */
+    private HttpMethodParams params = new HttpMethodParams();
 
     /** True if this method has already been executed. */
     private boolean used = false;
@@ -363,13 +340,13 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @param http11 <tt>true</tt> to use HTTP/1.1, <tt>false</tt> to use 1.0
      * 
-     * @deprecated Use {@link #setHttpVersion(HttpVersion)}
+     * @deprecated Use {@link HttpMethodParams#setVersion(HttpVersion)}
      */
     public void setHttp11(boolean http11) {
         if (http11) {
-            this.version = HttpVersion.HTTP_1_1;
+            this.params.setVersion(HttpVersion.HTTP_1_1);
         } else {
-            this.version = HttpVersion.HTTP_1_0;
+            this.params.setVersion(HttpVersion.HTTP_1_0);
         } 
     }
 
@@ -407,10 +384,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @return <tt>true</tt> to use HTTP/1.1, <tt>false</tt> to use 1.0
      * 
-     * @deprecated Use {@link #getHttpVersion()}
+     * @deprecated Use {@link HttpMethodParams#getVersion()}
      */
     public boolean isHttp11() {
-        return this.version.equals(HttpVersion.HTTP_1_1);
+        return getHttpVersion().equals(HttpVersion.HTTP_1_1);
     }
 
     /**
@@ -837,18 +814,26 @@ public abstract class HttpMethodBase implements HttpMethod {
      * which many HTTP servers expect.
      * 
      * @param strictMode <tt>true</tt> for strict mode, <tt>false</tt> otherwise
+     * 
+     * @deprecated Use {@link HttpParams#setParameter(String, Object)} to exercise 
+     * a more granular control over HTTP protocol strictness.
      */
     public void setStrictMode(boolean strictMode) {
-        this.strictMode = strictMode;
+        if (strictMode) {
+            this.params.makeStrict();
+        } else {
+            this.params.makeLenient();
+        }
     }
 
     /**
-     * Returns the value of the strict mode flag.
+     * @deprecated Use {@link HttpParams#setParameter(String, Object)} to exercise 
+     * a more granular control over HTTP protocol strictness.
      *
-     * @return <tt>true</tt> if strict mode is enabled, <tt>false</tt> otherwise
+     * @return <tt>false</tt>
      */
     public boolean isStrictMode() {
-        return strictMode;
+        return false;
     }
 
     /**
@@ -933,16 +918,17 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         LOG.debug("Resorting to protocol version default close connection policy");
         // missing or invalid connection header, do the default
-        if (this.version.greaterEquals(HttpVersion.HTTP_1_1)) {
+        HttpVersion version = getHttpVersion();
+        if (version.greaterEquals(HttpVersion.HTTP_1_1)) {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Should NOT close connection, using " + this.version.toString());
+                LOG.debug("Should NOT close connection, using " + version.toString());
             }
         } else {
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Should close connection, using " + this.version.toString());
+                LOG.debug("Should close connection, using " + version.toString());
             }
         }
-        return this.version.lessEquals(HttpVersion.HTTP_1_0);
+        return version.lessEquals(HttpVersion.HTTP_1_0);
     }
     
     /**
@@ -971,21 +957,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Execute this HTTP method. Note that we cannot currently support redirects
-     * that change  the connection parameters (host, port, protocol) because
-     * we  don't yet have a good way to get the new connection.  For  the time
-     * being, we just return the redirect response code,  and allow the user
-     * agent to resubmit if desired.
+     * Executes this method using the specified <code>HttpConnection</code> and
+     * <code>HttpState</code>. 
      *
      * @param state {@link HttpState state} information to associate with this
      *        request. Must be non-null.
      * @param conn the {@link HttpConnection connection} to used to execute
      *        this HTTP method. Must be non-null.
-     *        Note that we cannot currently support redirects that
-     *        change the HttpConnection parameters (host, port, protocol)
-     *        because we don't yet have a good way to get the new connection.
-     *        For the time being, we just return the 302 response, and allow
-     *        the user agent to resubmit if desired.
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      *
@@ -1054,7 +1032,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         getResponseTrailerHeaderGroup().clear();
         statusLine = null;
         used = false;
-        version = HttpVersion.HTTP_1_1;
+        params = new HttpMethodParams();
         responseBody = null;
         recoverableExceptionCount = 0;
         connectionCloseForced = false;
@@ -1179,7 +1157,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         Cookie[] cookies = matcher.match(conn.getHost(), conn.getPort(),
             getPath(), conn.isSecure(), state.getCookies());
         if ((cookies != null) && (cookies.length > 0)) {
-            if (this.isStrictMode()) {
+            if (getParams().isParameterTrue(HttpMethodParams.SINGLE_COOKIE_HEADER)) {
                 // In strict mode put all cookies on the same header
                 getRequestHeaderGroup().addHeader(
                   matcher.formatCookieHeader(cookies));
@@ -1362,8 +1340,12 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.addUserAgentRequestHeaders(HttpState, "
             + "HttpConnection)");
 
-        if (getRequestHeader("user-agent") == null) {
-            setRequestHeader(HttpMethodBase.USER_AGENT);
+        if (getRequestHeader("User-Agent") == null) {
+            String agent = (String)getParams().getParameter(HttpMethodParams.USER_AGENT);
+            if (agent == null) {
+                agent = "Jakarta Commons-HttpClient";
+            }
+            setRequestHeader("User-Agent", agent);
         }
     }
 
@@ -1726,14 +1708,14 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if (conn.isResponseAvailable(conn.getSoTimeout())) {
                     result = new ChunkedInputStream(is, this);
                 } else {
-                    if (isStrictMode()) {
+                    if (getParams().isParameterTrue(HttpMethodParams.STRICT_TRANSFER_ENCODING)) {
                         throw new ProtocolException("Chunk-encoded body declared but not sent");
                     } else {
                         LOG.warn("Chunk-encoded body missing");
                     }
                 }
             } else {
-                if (isStrictMode() && LOG.isWarnEnabled()) {
+                if (LOG.isWarnEnabled()) {
                     LOG.warn("Transfer-Encoding is set but does not contain \"chunked\": "
                         + transferEncoding);
                 }
@@ -1861,14 +1843,15 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         //check for a valid HTTP-Version
         String versionStr = statusLine.getHttpVersion();
-        if (!this.strictMode && versionStr.equals("HTTP")) {
-            this.version = HttpVersion.HTTP_1_0;
+        if (getParams().isParameterFalse(HttpMethodParams.UNAMBIGUOUS_STATUS_LINE) 
+           && versionStr.equals("HTTP")) {
+            getParams().setVersion(HttpVersion.HTTP_1_0);
             if (LOG.isWarnEnabled()) {
                 LOG.warn("Ambiguous status line (HTTP protocol version missing):" +
                 statusLine.toString());
             }
         } else {
-            this.version = HttpVersion.parse(versionStr);
+            getParams().setVersion(HttpVersion.parse(versionStr));
         }
 
     }
@@ -1930,6 +1913,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             Wire.output("\r\n");
         }
 
+        HttpVersion ver = getParams().getVersion();
         Header expectheader = getRequestHeader("Expect");
         String expectvalue = null;
         if (expectheader != null) {
@@ -1937,7 +1921,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         if ((expectvalue != null) 
          && (expectvalue.compareToIgnoreCase("100-continue") == 0)) {
-            if (this.isHttp11()) {
+            if (ver.greaterEquals(HttpVersion.HTTP_1_1)) {
                 int readTimeout = conn.getSoTimeout();
                 try {
                     conn.setSoTimeout(RESPONSE_WAIT_TIME_MS);
@@ -2089,28 +2073,26 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Get the HTTP version to be used with this method.
+     * Returns {@link HttpParams HTTP protocol parameters}.
+     *
+     * @return HTTP parameters.
+     *
+     * @since 2.1
+     */
+    public HttpMethodParams getParams() {
+        return this.params;
+    }
+
+    /**
+     * Returns the HTTP version to be used with this method.
      *
      * @return HTTP version.
      *
      * @since 2.1
      */
-    public HttpVersion getHttpVersion() {
-        return this.version;
+    protected HttpVersion getHttpVersion() {
+        return this.params.getVersion();
     }
-
-    /**
-     * Set the HTTP version to be used with this method.
-     *
-     * @since 2.1
-     */
-    public void setHttpVersion(HttpVersion version) {
-        if (version == null) {
-            this.version = HttpVersion.HTTP_1_1;
-        } else {
-            this.version = version;
-        }
-    } 
 
     /**
      * Per RFC 2616 section 4.3, some response can never contain a message
