@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.1 2003/01/28 05:17:22 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2003/01/28 05:17:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.2 2003/01/30 03:39:15 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/30 03:39:15 $
  *
  * ====================================================================
  *
@@ -129,8 +129,27 @@ public class TestURI extends TestNoHost {
             { "../..", "http", "a", "/", null, null, "http://a/" },
             { "../../", "http", "a", "/", null, null, "http://a/" },
             { "../../g", "http", "a", "/g", null, null, "http://a/g" },
+            // Abnormal examples
+            // exception thrown the right below two
+            // { "../../../g", "http", "a", being-normalized path?, null, null, "http://a/../g?" },
+            // { "../../../../g", "http", "a", being-normalied path?, null, null, "http://a/../../g?" },
+            { "/./g", "http", "a", "/./g", null, null, "http://a/./g" },
+            { "/../g", "http", "a", "/../g", null, null, "http://a/../g" },
+            { "g.", "http", "a", "/b/c/g.", null, null, "http://a/b/c/g." },
+            { ".g", "http", "a", "/b/c/.g", null, null, "http://a/b/c/.g" },
+            { "g..", "http", "a", "/b/c/g..", null, null, "http://a/b/c/g.." },
+            { "..g", "http", "a", "/b/c/..g", null, null, "http://a/b/c/..g" },
+            { "./../g", "http", "a", "/b/g", null, null, "http://a/b/g" },
+            { "./g/.", "http", "a", "/b/c/g/", null, null, "http://a/b/c/g/" },
+            { "g/./h", "http", "a", "/b/c/g/h", null, null, "http://a/b/c/g/h" },
+            { "g/../h", "http", "a", "/b/c/h", null, null, "http://a/b/c/h" },
+            { "g;x=1/./y", "http", "a", "/b/c/g;x=1/y", null, null, "http://a/b/c/g;x=1/y" },
+            { "g;x=1/../y", "http", "a", "/b/c/y", null, null, "http://a/b/c/y" },
+            { "g?y/./x", "http", "a", "/b/c/g", "y/./x", null, "http://a/b/c/g?y/./x" },
+            { "g?y/../x", "http", "a", "/b/c/g", "y/../x", null, "http://a/b/c/g?y/../x" },
+            { "g#s/./x", "http", "a", "/b/c/g", null, "s/./x", "http://a/b/c/g#s/./x" },
+            { "g#s/../x", "http", "a", "/b/c/g", null, "s/../x", "http://a/b/c/g#s/../x" }
         };
-        
         for (int i = 0; i < testRelativeURIs.length; i++) {
             
             URI testURI = null;
