@@ -3,7 +3,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.6 2002/10/03 09:11:49 dion Exp $</revision>
+      <revision>$Id: logging.xml,v 1.7 2002/12/03 15:16:42 jsdever Exp $</revision>
    </properties>
 
    <body>
@@ -46,6 +46,18 @@
             binary format.</i><br />
             org.apache.commons.logging.simplelog.log.httpclient.wire=debug
          </p><p>
+            When troubleshooting a problem, it is good to turn on the log to find out
+            what is going on, both over the wire and in httpclient.  The following
+            statements can be used to configure the logger from within your java
+            application:
+            <blockquote>
+             System.setProperty("org.apache.commons.logging.Log", "org.apache.commons.logging.impl.SimpleLog");<br />
+             System.setProperty("org.apache.commons.logging.simplelog.showdatetime", "true");<br />
+             System.setProperty("org.apache.commons.logging.simplelog.log.httpclient.wire ", "debug");<br />
+             System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient", "trace");<br />
+            </blockquote>
+         </p><p>
+ 
             TODO: put the logging guidelines here
          </p>
 

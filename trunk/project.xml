@@ -70,6 +70,20 @@
 
   <contributors>
 
+    <developer>
+      <name>Oleg Kalnichevski</name>
+      <email>o.kalnichevski@dplanet.ch</email>
+      <organization></organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
+
+    <developer>
+      <name>Michale Becke</name>
+      <email>becke@u.washington.edu</email>
+      <organization></organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
+
     <contributor>
     	<name>Ryan Lubke</name>
     	<email>Ryan.Lubke@Sun.COM</email>

@@ -5,10 +5,18 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: news.xml,v 1.8 2002/10/03 22:47:20 jsdever Exp $</revision>
+      <revision>$Id: news.xml,v 1.9 2002/12/03 15:16:42 jsdever Exp $</revision>
    </properties>
 
    <body>
+
+       <section name="3 December, 2002 - HttpClient/HttpMultiClient merger">
+           <p>The initial merger of the top level classes HttpClient and HttpMultiClient
+              is complete.  Thanks for the patches and hard work from everyone 
+              particularly to Michale Becke for supplying the primary patch.
+         </p>
+      </section>
+
       <section name="3 October, 2002 - commons-httpclient-dev mailing list">
          <p>The mailing list was renamed to be <b>commons-httpclient-dev</b>.
             Sorry for the confusion.
@@ -44,7 +52,8 @@
          <p>
             The <em>HttpClient</em> revision 2.0 alpha 1 is
             available at
-            <a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/</a>.
+            <a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">
+                http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/</a>.
          </p>
       </section>
 
