@@ -5,7 +5,7 @@
   <name>HttpClient</name>
   <id>commons-httpclient</id>
   <currentVersion>2.0-alpha2</currentVersion>
-  <inceptionYear>2002</inceptionYear>
+  <inceptionYear>2001</inceptionYear>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <shortDescription>Commons HttpClient</shortDescription>
 
@@ -44,7 +44,7 @@
       <email>jsdever@apache.org</email>
       <organization>Procom Consulting</organization>
       <roles>
-        <role>Release Manager</role>
+        <role>Release Prime</role>
         <role>Java Developer</role>
       </roles>
     </developer>
@@ -72,11 +72,15 @@
     <contributor>
     	<name>Ryan Lubke</name>
     	<email>Ryan.Lubke@Sun.COM</email>
+    	<organization>Sun Microsystems</organization>
+    	<roles><role>Java Developer</role></roles>
     </contributor>
 
     <contributor>
     	<name>Adrian Sutton</name>
-    	<email>adrian.sutton_at_ephox_com</email>
+    	<email>adrian.sutton@ephox.com</email>
+    	<organization>Ephox</organization>
+    	<roles><role>Java Developer</role></roles>
     </contributor>
 
   </contributors>
@@ -87,11 +91,15 @@
     <dependency>
       <id>junit</id>
       <version>3.8.1</version>
+      <url>http://www.junit.org/</url>
+      <jar>junit.jar</jar>
     </dependency>
 
     <dependency>
       <id>commons-logging</id>
       <version>1.0.2</version>
+      <url>http://jakarta.apache.org/commons/logging.html</url>
+      <jar>commons-logging.jar</jar>
     </dependency>
 
   </dependencies>
