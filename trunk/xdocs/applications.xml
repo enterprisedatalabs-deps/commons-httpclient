@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.18 2004/09/06 19:03:43 olegk Exp $</revision>
+    <revision>$Id: applications.xml,v 1.19 2004/09/22 20:19:52 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -189,6 +189,12 @@
 	<dt><a href="http://tolweb.org/tree/sep/usingtreegrow.html">TreeGrow</a></dt>
         <dd>
          TreeGrow is the data entry application for the Tree of Life database.
+        </dd>
+
+	<dt><a href="http://www.enkoo.com/webappssolution.htm">enKoo WebApps</a></dt>
+        <dd>
+         WebApps is enKoo's solution to provide secure remote access to web based (i.e. Intranet)
+         application on a remote network.
         </dd>
 
       </dl>
