@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.14 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.15 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/12/11 22:35:26 $
  *
  * ====================================================================
  *
@@ -63,7 +63,29 @@ public class SimpleHttpServer implements Runnable {
      * @throws IOException  if anything goes wrong during initialization
      */
     public SimpleHttpServer() throws IOException {
-        this(0);
+        this(null, 0);
+    }
+
+    /**
+     * Creates a new HTTP server instance, using the specified socket
+     * factory and the TCP port
+     * 
+     * @param   port    Desired TCP port
+     * @throws IOException  if anything goes wrong during initialization
+     */
+    public SimpleHttpServer(SimpleSocketFactory socketfactory, int port) 
+        throws IOException {
+        if (socketfactory == null) {
+        	socketfactory = new SimplePlainSocketFactory();
+        }
+        listener = socketfactory.createServerSocket(port);
+        if(LOG.isDebugEnabled()) {
+            LOG.debug("Starting test HTTP server on port " + getLocalPort());
+        }
+        tg = new ThreadGroup("SimpleHttpServer thread group");
+        t = new Thread(tg, this, "SimpleHttpServer listener");
+        t.setDaemon(true);
+        t.start();
     }
 
     /**
@@ -73,14 +95,7 @@ public class SimpleHttpServer implements Runnable {
      * @throws IOException  if anything goes wrong during initialization
      */
     public SimpleHttpServer(int port) throws IOException {
-        listener = new ServerSocket(port);
-        if(LOG.isDebugEnabled()) {
-            LOG.debug("Starting test HTTP server on port " + getLocalPort());
-        }
-        tg = new ThreadGroup("SimpleHttpServer thread group");
-        t = new Thread(tg, this, "SimpleHttpServer listener");
-        t.setDaemon(true);
-        t.start();
+        this(null, port);
     }
 
     public String getTestname() {
@@ -133,16 +148,15 @@ public class SimpleHttpServer implements Runnable {
     /**
      * Stops this HTTP server instance.
      */
-    public void destroy() {
+    public synchronized void destroy() {
         if (stopped) {
             return;
         }
 
-        stopped = true;
+        this.stopped = true;
         if(LOG.isDebugEnabled()) {
             LOG.debug("Stopping test HTTP server on port " + getLocalPort());
         }
-
         tg.interrupt();
         
         if (listener != null) {
@@ -179,7 +193,7 @@ public class SimpleHttpServer implements Runnable {
 
     public void run() {
         try {
-            while (!Thread.interrupted()) {
+            while (!this.stopped && !Thread.interrupted()) {
                 Socket socket = listener.accept();
                 try {
                     if (this.requestHandler == null) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.7 2004/11/28 15:44:39 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/28 15:44:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.8 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/12/11 22:35:26 $
  *
  * ====================================================================
  *
@@ -78,8 +78,8 @@ public class SimpleProxy extends SimpleHttpServer {
     }
 
     public void destroy() {
-        this.connmanager.shutdown();
         super.destroy();
+        this.connmanager.shutdown();
     }
     
 }

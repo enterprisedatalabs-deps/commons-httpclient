@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.6 2004/02/27 19:01:34 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/02/27 19:01:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.7 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/12/11 22:35:26 $
  *
  * ====================================================================
  *
@@ -25,23 +25,19 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.io.UnsupportedEncodingException;
-import java.io.Writer;
 import java.net.Socket;
 
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpURL;
-import org.apache.commons.httpclient.URI;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.HttpVersion;
 
 /**
  * This request handler can handle the CONNECT method. It does nothing for any
@@ -60,44 +56,91 @@ public class TransparentProxyRequestHandler implements HttpRequestHandler {
         final SimpleHttpServerConnection conn,
         final SimpleRequest request) throws IOException
     {
+
         RequestLine line = request.getRequestLine();
         String method = line.getMethod();
-        if (!"CONNECT".equalsIgnoreCase(method))
+        if (!"CONNECT".equalsIgnoreCase(method)) {
             return false;
-        URI url = new HttpURL(line.getUri());
-        handshake(conn, url);
+        }
+        Socket targetSocket = null;
+        try {
+            targetSocket = connect(line.getUri());
+        } catch (IOException e) {
+            SimpleResponse response = new SimpleResponse();
+            response.setStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_NOT_FOUND);
+            response.setHeader(new Header("Server", "test proxy"));
+            response.setBodyString("Cannot connect to " + line.getUri());
+            conn.writeResponse(response);
+            return true;
+        }
+        SimpleResponse response = new SimpleResponse();
+        response.setHeader(new Header("Server", "test proxy"));
+        response.setStatusLine(HttpVersion.HTTP_1_1, HttpStatus.SC_OK, "Connection established");
+        conn.writeResponse(response);
+        
+        SimpleHttpServerConnection target = new SimpleHttpServerConnection(targetSocket); 
+        pump(conn, target);
         return true;
     }
 
-    private void handshake(SimpleHttpServerConnection conn, URI url) throws IOException {
-        Socket targetSocket = new Socket(url.getHost(), url.getPort());
-        InputStream sourceIn = conn.getInputStream();
-        OutputStream sourceOut = conn.getOutputStream();
-        InputStream targetIn = targetSocket.getInputStream();
-        OutputStream targetOut = targetSocket.getOutputStream();
+    private void pump(final SimpleHttpServerConnection source, final SimpleHttpServerConnection target)
+        throws IOException {
 
-        ResponseWriter out = conn.getWriter();
-        out.println("HTTP/1.1 200 Connection established");
-        out.flush();
+        source.setSocketTimeout(100);
+        target.setSocketTimeout(100);
 
-        BidiStreamProxy bdsp = new BidiStreamProxy(sourceIn, sourceOut, targetIn, targetOut);
-        bdsp.start();
-        try {
-            bdsp.block();
-        } catch (InterruptedException e) {
-            throw new IOException(e.toString());
+        InputStream sourceIn = source.getInputStream();
+        OutputStream sourceOut = source.getOutputStream();
+        InputStream targetIn = target.getInputStream();
+        OutputStream targetOut = target.getOutputStream();
+        
+        byte[] tmp = new byte[1024];
+        int l;
+        for (;;) {
+            if (!source.isOpen() || !target.isOpen()) { 
+                break;
+            }
+            try {
+                l = sourceIn.read(tmp);
+                if (l == -1) {
+                    break;
+                }
+                targetOut.write(tmp, 0, l);
+            } catch (InterruptedIOException ignore) {
+                if (Thread.interrupted()) {
+                    break;
+                }
+            }
+            try {
+                l = targetIn.read(tmp);
+                if (l == -1) {
+                    break;
+                }
+                sourceOut.write(tmp, 0, l);
+            } catch (InterruptedIOException ignore) {
+                if (Thread.interrupted()) {
+                    break;
+                }
+            }
         }
     }
-
-    private void sendHeaders(Header[] headers, OutputStream os) throws IOException {
-        Writer out;
-        try {
-            out = new OutputStreamWriter(os, "US-ASCII");
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e.toString());
+    
+    private static Socket connect(final String host) throws IOException {
+        String hostname = null; 
+        int port; 
+        int i = host.indexOf(':');
+        if (i != -1) {
+            hostname = host.substring(0, i);
+            try {
+                port = Integer.parseInt(host.substring(i + 1));
+            } catch (NumberFormatException ex) {
+                throw new IOException("Invalid host address: " + host);
+            }
+        } else {
+            hostname = host;
+            port = 80;
         }
-        for (int i = 0; i < headers.length; i++) {
-            out.write(headers[i].toExternalForm());
-        }
+        return new Socket(hostname, port);        
     }
+    
 }

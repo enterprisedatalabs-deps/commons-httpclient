@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.20 2004/11/13 22:38:27 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2004/11/13 22:38:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.21 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/12/11 22:35:26 $
  *
  * ====================================================================
  *
@@ -34,6 +34,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
+import java.net.SocketException;
 import java.util.Iterator;
 
 import org.apache.commons.httpclient.ChunkedOutputStream;
@@ -232,5 +233,13 @@ public class SimpleHttpServerConnection {
         outsream.flush();
     }
 
+    public int getSocketTimeout() throws SocketException {
+        return this.socket.getSoTimeout();
+    }
+    
+    public void setSocketTimeout(int timeout) throws SocketException {
+        this.socket.setSoTimeout(timeout);
+    }
+        
 }
     

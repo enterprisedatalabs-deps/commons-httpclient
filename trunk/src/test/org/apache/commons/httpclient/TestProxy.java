@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.10 2004/11/28 15:44:39 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/11/28 15:44:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.11 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/12/11 22:35:26 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -27,6 +27,8 @@
  */
 package org.apache.commons.httpclient;
 
+import java.util.Enumeration;
+
 import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
@@ -35,12 +37,18 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.server.AuthRequestHandler;
 import org.apache.commons.httpclient.server.HttpRequestHandlerChain;
 import org.apache.commons.httpclient.server.HttpServiceHandler;
 import org.apache.commons.httpclient.server.SimpleHttpServer;
+import org.apache.commons.httpclient.server.SimplePlainSocketFactory;
 import org.apache.commons.httpclient.server.SimpleProxy;
+import org.apache.commons.httpclient.server.SimpleSocketFactory;
+import org.apache.commons.httpclient.ssl.SimpleSSLSocketFactory;
+import org.apache.commons.httpclient.ssl.SimpleSSLTestProtocolSocketFactory;
 
+import junit.extensions.TestSetup;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
@@ -56,27 +64,70 @@ public class TestProxy extends TestCase {
     private SimpleProxy proxy = null;
     private SimpleHttpServer httpserver = null;
     private HttpClient httpclient = null;
+    private boolean usessl = false;
 
     public TestProxy(String testName) {
         super(testName);
     }
 
+    static class SSLDecorator extends TestSetup {
+
+        public static void addTests(TestSuite suite) {
+            TestSuite ts2 = new TestSuite();
+            addTest(ts2, suite);
+            suite.addTest(ts2);        
+        }
+        
+        private static void addTest(TestSuite suite, Test t) {
+            if (t instanceof TestProxy) {
+                suite.addTest(new SSLDecorator((TestProxy) t));
+            } else if (t instanceof TestSuite) {
+                Enumeration en = ((TestSuite) t).tests();
+                while (en.hasMoreElements()) {
+                    addTest(suite, (Test) en.nextElement());
+                }
+            }
+        }
+        
+        public SSLDecorator(TestProxy test) {
+            super(test);
+        }
+                
+        protected void setUp() throws Exception {
+            TestProxy base = (TestProxy)getTest();
+            base.setUseSSL(true);
+        }  
+    }
+    
     public static Test suite() {
-        return new TestSuite(TestProxy.class);
+        TestSuite suite = new TestSuite(TestProxy.class);
+        SSLDecorator.addTests(suite);
+        return suite;
     }
 
     protected void setUp() throws Exception {
         super.setUp();
-        this.proxy = new SimpleProxy();
-        this.httpserver = new SimpleHttpServer();
         this.httpclient = new HttpClient();
+        this.proxy = new SimpleProxy();
+        this.httpclient.getHostConfiguration().setProxy(
+                this.proxy.getLocalAddress(), 
+                this.proxy.getLocalPort());
+
+        SimpleSocketFactory serversocketfactory = null; 
+        Protocol testhttp = null;
+        if (this.usessl) {
+            serversocketfactory = new SimpleSSLSocketFactory(); 
+            testhttp = new Protocol("https", 
+                    (ProtocolSocketFactory)new SimpleSSLTestProtocolSocketFactory(), 443);
+        } else {
+            serversocketfactory = new SimplePlainSocketFactory(); 
+            testhttp = Protocol.getProtocol("http"); 
+        }
+        this.httpserver = new SimpleHttpServer(serversocketfactory, 0);
         this.httpclient.getHostConfiguration().setHost(
                 this.httpserver.getLocalAddress(), 
                 this.httpserver.getLocalPort(),
-                Protocol.getProtocol("http"));
-        this.httpclient.getHostConfiguration().setProxy(
-                this.proxy.getLocalAddress(), 
-                this.proxy.getLocalPort());                
+                testhttp);
     }
 
     protected void tearDown() throws Exception {
@@ -88,6 +139,14 @@ public class TestProxy extends TestCase {
         super.tearDown();
     }
 
+    public void setUseSSL(boolean b) {
+        this.usessl = b;
+    }
+    
+    public boolean isUseSSL() {
+        return this.usessl;
+    }
+    
     class GetItWrongThenGetItRight implements CredentialsProvider {
         
         private int hostcount = 0;

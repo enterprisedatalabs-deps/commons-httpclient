@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.10 2004/11/13 22:38:27 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2004/11/13 22:38:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.11 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/12/11 22:35:26 $
  *
  * ====================================================================
  *
@@ -76,6 +76,7 @@ public class ProxyRequestHandler implements HttpRequestHandler {
         URI uri = new URI(oldreqline.getUri(), true);
         SimpleHost host = new SimpleHost(uri.getHost(), uri.getPort());
         SimpleHttpServerConnection proxyconn = this.connmanager.openConnection(host);
+        proxyconn.setSocketTimeout(0);
         try {
 
             

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/StreamProxy.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/StreamProxy.java,v 1.4 2004/12/11 22:35:26 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/12/11 22:35:26 $
  *
  * ====================================================================
  *
@@ -24,8 +24,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
  *
  */
 
@@ -56,6 +54,7 @@ class StreamProxy {
     public synchronized void start() {
         if (state != 0) throw new IllegalStateException("Can not start again.");
         state = 1;
+        pumpThread.setDaemon(true);
         pumpThread.start();
     }
     
@@ -89,7 +88,7 @@ class StreamProxy {
     private class Pump implements Runnable {
 
         public void run() {
-            byte[] buffer = new byte[10000];
+            byte[] buffer = new byte[1024];
             try {
                 while (!Thread.interrupted()) {
                     int len;
