@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.40 2003/01/31 23:23:13 olegk Exp $
- * $Revision: 1.40 $
- * $Date: 2003/01/31 23:23:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.41 2003/02/08 01:12:15 jsdever Exp $
+ * $Revision: 1.41 $
+ * $Date: 2003/02/08 01:12:15 $
  *
  * ====================================================================
  *
@@ -101,11 +101,11 @@ import org.apache.commons.logging.LogFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @author Jeff Dever
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version   $Revision: 1.40 $ $Date: 2003/01/31 23:23:13 $
+ * @version   $Revision: 1.41 $ $Date: 2003/02/08 01:12:15 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -873,6 +873,9 @@ public class HttpConnection {
 
     /**
      * Read up to <tt>"\r\n"</tt> from my (unchunked) input stream.
+     * If the stream ends before the line terminator is found,
+     * the last part of the string will still be returned.
+     * '\r' and '\n' are allowed to appear individually in the stream.
      *
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
@@ -883,25 +886,21 @@ public class HttpConnection {
 
         assertOpen();
         StringBuffer buf = new StringBuffer();
-        while (true) {
-            int ch = inputStream.read();
-            if (ch < 0) {
-                if (buf.length() == 0) {
-                    return null;
-                } else {
+        int ch = inputStream.read();
+        while (ch >= 0) {
+            if (ch == '\r') {
+                ch = inputStream.read();
+                if (ch == '\n') {
                     break;
+                } else {
+                    buf.append('\r');
                 }
-            } else if (ch == '\r') {
-                //                LOG.debug("HttpConnection.readLine() found \\r, continuing");
-                continue;
-            } else if (ch == '\n') {
-                //                LOG.debug("HttpConnection.readLine() found \\n, breaking");
-                break;
             }
             buf.append((char) ch);
+            ch = inputStream.read();
         }
-        if (WIRE_LOG.isDebugEnabled() && buf.length() > 0) {
-            WIRE_LOG.debug("<< \"" + buf.toString() + "\" [\\r\\n]");
+        if (WIRE_LOG.isDebugEnabled()) {
+            WIRE_LOG.debug("<< \"" + buf.toString() + (ch>0 ? "\" [\\r\\n]" : ""));
         }
         return (buf.toString());
     }

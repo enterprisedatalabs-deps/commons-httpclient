@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.108 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.108 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.109 2003/02/08 01:12:15 jsdever Exp $
+ * $Revision: 1.109 $
+ * $Date: 2003/02/08 01:12:15 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.108 $ $Date: 2003/02/02 04:30:13 $
+ * @version $Revision: 1.109 $ $Date: 2003/02/08 01:12:15 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1910,8 +1910,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void readStatusLine(HttpState state, HttpConnection conn)
     throws IOException, HttpRecoverableException, HttpException {
-        LOG.trace(
-            "enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
+        LOG.trace("enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
 
         //read out the HTTP status string
         String statusString = conn.readLine();
@@ -2166,6 +2165,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Sets the specified response header.
+     * Logs a warning if the header name is null.
      *
      * @param header the header to set.
      *
@@ -2175,7 +2175,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (header == null) {
             return;
         }
-        responseHeaders.put(header.getName().toLowerCase(), header);
+        if (header.getName() == null) {
+            LOG.warn("Invalid header found");
+        } else {
+            responseHeaders.put(header.getName().toLowerCase(), header);
+        }
     }
 
     /**
