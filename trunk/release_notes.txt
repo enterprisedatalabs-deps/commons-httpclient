@@ -2,7 +2,11 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 21329 - Added input buffering to improve performance
+           Contributed by Bjarne Rasmussen <brasmussen at novell.com>
+
  * 29897 - Connection output buffer is set to a value not greater than 2k
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
 
  * 29636 - MultiThreadedHttpConnectionManager now support configuring the maximum
            number of connections on a per host basis.

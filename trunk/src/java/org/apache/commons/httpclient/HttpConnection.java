@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.97 2004/07/19 20:08:06 olegk Exp $
- * $Revision: 1.97 $
- * $Date: 2004/07/19 20:08:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.98 2004/09/06 18:01:02 olegk Exp $
+ * $Revision: 1.98 $
+ * $Date: 2004/09/06 18:01:02 $
  *
  * ====================================================================
  *
@@ -29,12 +29,12 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.io.OutputStream;
-import java.io.PushbackInputStream;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
 import java.net.Socket;
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.97 $ $Date: 2004/07/19 20:08:06 $
+ * @version   $Revision: 1.98 $ $Date: 2004/09/06 18:01:02 $
  */
 public class HttpConnection {
 
@@ -472,13 +472,14 @@ public class HttpConnection {
                 if (inputStream.available() == 0) {
                     try {
                         socket.setSoTimeout(1);
+                        inputStream.mark(1);
                         int byteRead = inputStream.read();
                         if (byteRead == -1) {
                             // again - if the socket is reporting all data read,
                             // probably stale
                             isStale = true;
                         } else {
-                            inputStream.unread(byteRead);
+                            inputStream.reset();
                         }
                     } finally {
                         socket.setSoTimeout(this.params.getSoTimeout());
@@ -690,7 +691,11 @@ public class HttpConnection {
             if (outbuffersize > 2048) {
                 outbuffersize = 2048;
             }
-            inputStream = new PushbackInputStream(socket.getInputStream());
+            int inbuffersize = socket.getReceiveBufferSize();
+            if (inbuffersize > 2048) {
+                inbuffersize = 2048;
+            }
+            inputStream = new BufferedInputStream(socket.getInputStream(), inbuffersize);
             outputStream = new BufferedOutputStream(socket.getOutputStream(), outbuffersize);
             isOpen = true;
             used = false;
@@ -741,7 +746,11 @@ public class HttpConnection {
         if (outbuffersize > 2048) {
             outbuffersize = 2048;
         }
-        inputStream = new PushbackInputStream(socket.getInputStream());
+        int inbuffersize = socket.getReceiveBufferSize();
+        if (inbuffersize > 2048) {
+            inbuffersize = 2048;
+        }
+        inputStream = new BufferedInputStream(socket.getInputStream(), inbuffersize);
         outputStream = new BufferedOutputStream(socket.getOutputStream(), outbuffersize);
         usingSecureSocket = true;
         tunnelEstablished = true;
@@ -838,9 +847,10 @@ public class HttpConnection {
         } else {
             try {
                 this.socket.setSoTimeout(timeout);
+                inputStream.mark(1);
                 int byteRead = inputStream.read();
                 if (byteRead != -1) {
-                    inputStream.unread(byteRead);
+                    inputStream.reset();
                     LOG.debug("Input data available");
                     result = true;
                 } else {
@@ -1269,7 +1279,7 @@ public class HttpConnection {
     private Socket socket = null;
     
     /** My InputStream. */
-    private PushbackInputStream inputStream = null;
+    private InputStream inputStream = null;
 
     /** My OutputStream. */
     private OutputStream outputStream = null;
