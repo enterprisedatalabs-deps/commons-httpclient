@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.1.2.1 2003/08/13 20:33:30 olegk Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/08/13 20:33:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.1.2.2 2003/12/08 22:10:30 olegk Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/12/08 22:10:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,8 +86,8 @@ public class BasicAuthenticationExample {
         // authenticating to servers with realm "realm", to authenticate agains
         // an arbitrary realm change this to null.
         client.getState().setCredentials(
-            "www.verisign.com",
             "realm",
+            "www.verisign.com",
             new UsernamePasswordCredentials("username", "password")
         );
 
