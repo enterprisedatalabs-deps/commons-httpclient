@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.78 2002/11/08 23:14:30 jsdever Exp $
- * $Revision: 1.78 $
- * $Date: 2002/11/08 23:14:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.79 2002/11/21 09:54:52 oglueck Exp $
+ * $Revision: 1.79 $
+ * $Date: 2002/11/21 09:54:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -150,7 +150,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.78 $ $Date: 2002/11/08 23:14:30 $
+ * @version $Revision: 1.79 $ $Date: 2002/11/21 09:54:52 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -239,7 +239,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     private int maxRetries = 3;
 
     /** Default content encoding chatset */
-    protected static final String DEFAULT_CHARSET = "US-ASCII";
+    protected static final String DEFAULT_CHARSET = "ISO-8859-1";
 
 
     //~ Constructors ···························································

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.24 2002/11/12 09:58:22 oglueck Exp $
- * $Revision: 1.24 $
- * $Date: 2002/11/12 09:58:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.25 2002/11/21 09:54:52 oglueck Exp $
+ * $Revision: 1.25 $
+ * $Date: 2002/11/21 09:54:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.24 $ $Date: 2002/11/12 09:58:22 $
+ * @version $Revision: 1.25 $ $Date: 2002/11/21 09:54:52 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -594,7 +594,7 @@ public class HttpConnection {
 
         assertOpen();
         if(wireLog.isDebugEnabled() && (data.length > 0)) {
-             String data_str =  new String(data);
+            String data_str =  new String(data);
             wireLog.debug(">> \"" + data_str.trim() + "\" [\\r\\n]" );
         }
         try{
