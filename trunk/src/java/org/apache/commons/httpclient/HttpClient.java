@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.40 2001/10/06 00:46:42 rwaldhoff Exp $
- * $Revision: 1.40 $
- * $Date: 2001/10/06 00:46:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.41 2001/12/04 21:08:51 rwaldhoff Exp $
+ * $Revision: 1.41 $
+ * $Date: 2001/12/04 21:08:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.40 $ $Date: 2001/10/06 00:46:42 $
+ * @version $Revision: 1.41 $ $Date: 2001/12/04 21:08:51 $
  */
 public class HttpClient {
 
@@ -180,7 +180,7 @@ public class HttpClient {
         log.debug("HttpClient.startSession(String,int,Credentials,boolean): Host:" +
                   host + " Port:" + port + " Credentials:" + creds +
                   " HTTPS:" + https);
-        state.setCredentials(null,creds);
+        getState().setCredentials(null,creds);
         connection = new HttpConnection(host,port,https);
     }
 
@@ -221,7 +221,7 @@ public class HttpClient {
      *            and port of the session are determined
      */
     public void startSession(URL url, Credentials creds) {
-        state.setCredentials(null,creds);
+        getState().setCredentials(null,creds);
         startSession(url);
     }
 
