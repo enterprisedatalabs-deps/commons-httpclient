@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.97 2003/01/25 03:28:29 jericho Exp $
- * $Revision: 1.97 $
- * $Date: 2003/01/25 03:28:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.98 2003/01/25 18:24:13 olegk Exp $
+ * $Revision: 1.98 $
+ * $Date: 2003/01/25 18:24:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,20 +148,20 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.97 $ $Date: 2003/01/25 03:28:29 $
+ * @version $Revision: 1.98 $ $Date: 2003/01/25 18:24:13 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  */
 public abstract class HttpMethodBase implements HttpMethod {
-    //~ Static variables/initializers ··········································
+    //~ Static variables/initializers ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
     /** Maximum number of redirects and authentications that will be followed */
     private static int maxForwards = 100;
@@ -183,7 +183,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         USER_AGENT = new Header("User-Agent", agent);
     }
 
-    //~ Instance variables ·····················································
+    //~ Instance variables ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
     /** My request headers, if any. */
     private Map requestHeaders = new HashMap();
@@ -252,7 +252,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     private boolean doneWithConnection = false;
 
-    //~ Constructors ···························································
+    //~ Constructors ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
     // ----------------------------------------------------------- Constructors
 
@@ -306,7 +306,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
     }
 
-    //~ Methods ································································
+    //~ Methods ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
     // ------------------------------------------- Property Setters and Getters
 
@@ -681,11 +681,16 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public String getResponseBodyAsString()
     {
-        if (!responseAvailable()) 
-        {
-            return null;
+		byte[] rawdata = null;
+        if (responseAvailable()) {
+            rawdata = getResponseBody();
         }
-        return HttpConstants.getContentString(getResponseBody(), getResponseCharSet());
+        if (rawdata != null) {
+	        return HttpConstants.getContentString(rawdata, getResponseCharSet());
+        }
+	    else {
+	        return null;
+	    }
     }
 
 
