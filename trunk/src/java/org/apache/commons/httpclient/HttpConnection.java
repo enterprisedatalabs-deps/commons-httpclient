@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.16 2002/08/07 02:13:22 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2002/08/07 02:13:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.17 2002/08/08 12:51:55 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/08/08 12:51:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,7 +65,6 @@ package org.apache.commons.httpclient;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-import javax.net.ssl.SSLSocketFactory;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -73,7 +72,6 @@ import java.lang.reflect.Method;
 import java.net.Socket;
 import java.net.SocketException;
 import javax.net.ssl.SSLSocketFactory;
-import javax.net.SocketFactory;
 
 
 
@@ -85,7 +83,7 @@ import javax.net.SocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.16 $ $Date: 2002/08/07 02:13:22 $
+ * @version $Revision: 1.17 $ $Date: 2002/08/08 12:51:55 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -344,9 +342,9 @@ public class HttpConnection {
                 int port = (null == _proxyHost) ? _port : _proxyPort;
                 if (isSecure() && !isProxied()) {
                     if (sslSocketFactory == null) {
-                        sslSocketFactory = SSLSocketFactory.getDefault();
+                        sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
                     }
-                    _socket = sslSocketFactory.createSocket(host,port);
+                    _socket = (new SocketCreator()).createSocket(host,port);
                     _usingSecureSocket = true;
                 } else {
                     _socket = new Socket(host,port);
@@ -387,9 +385,9 @@ public class HttpConnection {
 	}
 
         if (sslSocketFactory == null) {
-            sslSocketFactory = SSLSocketFactory.getDefault();
+            sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
         }
-        _socket = ((SSLSocketFactory) sslSocketFactory).createSocket(_socket, _host, _port, true);
+        _socket = (new SocketCreator()).createSocket(_socket, _host, _port, true);
         _input = _socket.getInputStream();
         _output = _socket.getOutputStream();
         _usingSecureSocket = true;
@@ -731,6 +729,17 @@ public class HttpConnection {
         }
     }
 
+    // -- javax.net binary isolation
+
+    private class SocketCreator {
+        public Socket createSocket(Socket socket, String host, int port, boolean auto) throws IOException {
+            return sslSocketFactory.createSocket(socket, host, port, auto);
+        }
+
+        public Socket createSocket(String host, int port) throws IOException {
+            return sslSocketFactory.createSocket(host, port);
+        }
+    }
     // ------------------------------------------------------------- Attributes
 
     /** Log object for this class. */
@@ -760,7 +769,7 @@ public class HttpConnection {
     /** SO_TIMEOUT value */
     private int _so_timeout = 0;
     /** An alternative factory for SSL sockets to use */
-    private SocketFactory sslSocketFactory = null;
+    private SSLSocketFactory sslSocketFactory = null;
     /** Whether or not the _socket is a secure one. Note the difference to _ssl */
     private boolean _usingSecureSocket = false;
     /** Whether I am tunneling a proxy or not */
