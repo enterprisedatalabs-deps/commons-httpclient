@@ -5,7 +5,7 @@
   <properties>
     <title>Head Method</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: head.xml,v 1.1 2003/03/10 04:07:40 mbecke Exp $</revision>
+    <revision>$Id: head.xml,v 1.2 2003/03/10 04:49:22 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -24,7 +24,7 @@
 
       <p>When your program is implementing caching, it is important to note
       that if the HEAD response indicates that the cached entity differs from
-      teh current entity, such as by a change in the Content-Length,
+      the current entity, such as by a change in the Content-Length,
       Content-MD5, ETag or Last-Modified, the cache <b>must</b> treat the
       cached entry as stale.</p>
     </section>

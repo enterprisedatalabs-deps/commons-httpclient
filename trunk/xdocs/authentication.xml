@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.2 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.3 2003/03/10 04:49:22 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -137,10 +137,11 @@
     </subsection>
 	</section>
 
-	<section name="Examples">
-		<p>There is an example of using authentication available in the
-		<a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/">example directory</a> in CVS.  The particulary example is the
-		<a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/BasicAuthenticationExample.java">BasicAuthenticationExample</a>.</p>
+    <section name="Examples">
+        <p>There is an <a href="http://cvs.apache.org/viewcvs.cgi/*checkout*/jakarta-commons/httpclient/src/examples/BasicAuthenticatonExample.java?rev=HEAD&amp;content-type=text/plain">example</a> 
+        of basic authentication available in the       
+        <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/">example directory</a> in CVS.
+        </p>
 	</section>
 
   </body>

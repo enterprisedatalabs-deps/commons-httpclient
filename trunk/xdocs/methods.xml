@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Methods</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: methods.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: methods.xml,v 1.2 2003/03/10 04:49:22 mbecke Exp $</revision>
   </properties>
   
   <body>
@@ -18,7 +18,7 @@
       href="apidocs/index.html">API Reference</a>.</p>
 
       <p>The examples on the following pages are not complete and are only used
-      to highlight the important methods that are unique to each method.  For
+      to highlight the important features that are unique to each method.  For
       complete examples, please refer to the <a
       href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/">sample
       code</a>.</p>

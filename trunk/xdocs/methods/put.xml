@@ -5,7 +5,7 @@
   <properties>
     <title>Put Method</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: put.xml,v 1.1 2003/03/10 04:07:40 mbecke Exp $</revision>
+    <revision>$Id: put.xml,v 1.2 2003/03/10 04:49:22 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -14,7 +14,7 @@
       <p>The PUT method requests that the enclosed entity be stored under the
       supplied URL.  If the URL refers to an already existing resource, the
       enclosed entity <i>should</i> be considered as a modified version of the
-      one residing on teh origin server.  If the URL does not point to an
+      one residing on the origin server.  If the URL does not point to an
       existing resource, and that URL is capable of being defined as a new
       resource by the requesting user agent, the origin server can create the
       resource with that URL.</p>
