@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.6 2002/02/18 23:42:07 dion Exp $
- * $Revision: 1.6 $
- * $Date: 2002/02/18 23:42:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.7 2002/03/04 03:22:18 marcsaeg Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/03/04 03:22:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,7 @@ import java.util.Iterator;
  * @author Rod Waldhoff
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class TestCookie extends TestCase {
 
@@ -209,7 +209,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",1,parsed[0].getVersion());
+        assertEquals("Version",0,parsed[0].getVersion());
     }
 
     public void testParseNoName() throws Exception {
@@ -225,7 +225,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",1,parsed[0].getVersion());
+        assertEquals("Version",0,parsed[0].getVersion());
     }
 
     public void testParseNoValue() throws Exception {
@@ -241,7 +241,7 @@ public class TestCookie extends TestCase {
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
-        assertEquals("Version",1,parsed[0].getVersion());
+        assertEquals("Version",0,parsed[0].getVersion());
     }
 
     public void testParseWithWhiteSpace() throws Exception {
@@ -336,7 +336,7 @@ public class TestCookie extends TestCase {
     }
 
     public void testParseWithAll() throws Exception {
-        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Path=/commons;Domain=.apache.org;Comment=This is a comment.;secure;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value;Version=1;Path=/commons;Domain=.apache.org;Comment=This is a comment.;secure;Expires=Thu, 01-Jan-1970 00:00:10 GMT");
         Cookie[] parsed = Cookie.parse(".apache.org","/commons/httpclient",true,setCookie);
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","cookie-name",parsed[0].getName());
@@ -346,6 +346,7 @@ public class TestCookie extends TestCase {
         assertTrue("Secure",parsed[0].getSecure());
         assertEquals(new Date(10000L),parsed[0].getExpiryDate());
         assertEquals("Comment","This is a comment.",parsed[0].getComment());
+        assertEquals("Version",1,parsed[0].getVersion());
     }
 
     public void testParseWithWrongDomain() throws Exception {
