@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.4 2001/07/25 06:14:34 remm Exp $
- * $Revision: 1.4 $
- * $Date: 2001/07/25 06:14:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5 2001/08/08 19:11:24 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/08/08 19:11:24 $
  *
  * ====================================================================
  *
@@ -93,6 +93,7 @@ public interface HttpMethod {
      * Debug property setter.
      *
      * @param int Debug
+     * @deprecated See {@link org.apache.commons.httpclient.log}
      */
     public void setDebug(int debug);
 
@@ -235,7 +236,7 @@ public interface HttpMethod {
 
 
     /**
-     * Ensures the correctness of the request according to criterions which are
+     * Ensures the correctness of the request according to criteria which are
      * method dependent.
      *
      * @return boolean True if the method is valid
@@ -345,7 +346,7 @@ public interface HttpMethod {
 
     /**
      * Return true if the method's response is expected to have a body.
-     * 
+     *
      * @return true if a response body should be expected by the client
      */
     public boolean hasResponseBody();
