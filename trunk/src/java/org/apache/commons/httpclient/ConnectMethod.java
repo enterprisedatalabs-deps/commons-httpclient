@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.19 2003/07/13 21:29:05 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2003/07/13 21:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.20 2003/07/25 18:29:31 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/07/25 18:29:31 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.19 $ $Date: 2003/07/13 21:29:05 $
+ * @version $Revision: 1.20 $ $Date: 2003/07/25 18:29:31 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -117,24 +117,6 @@ public class ConnectMethod extends HttpMethodBase {
      * @see HttpMethodBase#addAuthorizationRequestHeader(HttpState, HttpConnection)
      */
     protected void addAuthorizationRequestHeader(HttpState state, HttpConnection conn)
-        throws IOException, HttpException {
-        // Do nothing. Not applicable to CONNECT method
-    }
-
-    /**
-     * This method does nothing. <tt>CONNECT</tt> request is not supposed 
-     * to contain <tt>Content-Length</tt> request header.
-     *
-     * @param state current state of http requests
-     * @param conn the connection to use for I/O
-     *
-     * @throws IOException when errors occur reading or writing to/from the
-     *         connection
-     * @throws HttpException when a recoverable error occurs
-     *  
-     * @see HttpMethodBase#addContentLengthRequestHeader(HttpState, HttpConnection)
-     */
-    protected void addContentLengthRequestHeader(HttpState state, HttpConnection conn)
         throws IOException, HttpException {
         // Do nothing. Not applicable to CONNECT method
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.172 2003/07/22 18:17:48 olegk Exp $
- * $Revision: 1.172 $
- * $Date: 2003/07/22 18:17:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.173 2003/07/25 18:29:31 olegk Exp $
+ * $Revision: 1.173 $
+ * $Date: 2003/07/25 18:29:31 $
  *
  * ====================================================================
  *
@@ -94,17 +94,6 @@ import org.apache.commons.logging.LogFactory;
  * </ul>
  *
  * <p>
- * When a method's request may contain a body, subclasses will typically want
- * to override:
- * <ul>
- *   <li>{@link #getRequestContentLength} to indicate the length (in bytes)
- *     of that body</li>
- *   <li>{@link #writeRequestBody writeRequestBody(HttpState,HttpConnection)}
- *     to write the body</li>
- * </ul>
- * </p>
- *
- * <p>
  * When a method requires additional request headers, subclasses will typically
  * want to override:
  * <ul>
@@ -138,7 +127,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.172 $ $Date: 2003/07/22 18:17:48 $
+ * @version $Revision: 1.173 $ $Date: 2003/07/25 18:29:31 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1328,25 +1317,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return the length (in bytes) of my request body, suitable for use in a
-     * <tt>Content-Length</tt> header.
-     *
-     * <p>
-     * Return <tt>-1</tt> when the content-length is unknown.
-     * </p>
-     *
-     * <p>
-     * This implementation returns <tt>0</tt>, indicating that the request has
-     * no body.
-     * </p>
-     *
-     * @return <tt>0</tt>, indicating that the request has no body.
-     */
-    protected long getRequestContentLength() {
-        return 0;
-    }
-
-    /**
      * Adds an <tt>Authorization</tt> request if needed, as long as no
      * <tt>Authorization</tt> request header already exists.
      *
@@ -1377,39 +1347,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                         LOG.error(e.getMessage(), e);
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * Adds a <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
-     * request header, as long as no <tt>Content-Length</tt> request header
-     * already exists.
-     * 
-     * TODO: Revise this method as it is potentially error-prone. 
-     * 'Transfer-encoding: chunked' header should not be set here 
-     * as some sub classes may not support chunk-encoding.
-     *
-     * @param state current state of http requests
-     * @param conn the connection to use for I/O
-     *
-     * @throws IOException when errors occur reading or writing to/from the
-     *         connection
-     * @throws HttpException when a recoverable error occurs
-     */
-    protected void addContentLengthRequestHeader(HttpState state,
-                                                 HttpConnection conn)
-    throws IOException, HttpException {
-        LOG.trace("enter HttpMethodBase.addContentLengthRequestHeader("
-                  + "HttpState, HttpConnection)");
-
-        // add content length or chunking
-        long len = getRequestContentLength();
-        if (getRequestHeader("content-length") == null) {
-            if (0 < len) {
-                setRequestHeader("Content-Length", String.valueOf(len));
-            } else if (http11 && (len < 0)) {
-                setRequestHeader("Transfer-Encoding", "chunked");
             }
         }
     }
@@ -1567,8 +1504,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * <p>
      * This implementation adds <tt>User-Agent</tt>, <tt>Host</tt>,
-     * <tt>Cookie</tt>, <tt>Content-Length</tt>, <tt>Transfer-Encoding</tt>,
-     * and <tt>Authorization</tt> headers, when appropriate.
+     * <tt>Cookie</tt>, <tt>Authorization</tt>, <tt>Proxy-Authorization</tt>
+     * and <tt>Proxy-Connection</tt> headers, when appropriate.
      * </p>
      *
      * <p>
@@ -1596,7 +1533,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         addAuthorizationRequestHeader(state, conn);
         addProxyAuthorizationRequestHeader(state, conn);
         addProxyConnectionHeader(state, conn);
-        addContentLengthRequestHeader(state, conn);
     }
 
     /**

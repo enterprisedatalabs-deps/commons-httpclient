@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.23 2003/07/17 21:57:42 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2003/07/17 21:57:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.24 2003/07/25 18:29:32 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/07/25 18:29:32 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -235,10 +235,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     public void setFollowRedirects(boolean followRedirects) {
         if (followRedirects == true) {
-            // TODO: EntityEnclosingMethod should inherit from HttpMethodBase rather than GetMethod
-            // Enable exception once the inheritence is fixed
-            //throw new IllegalArgumentException(
-            //  "Entity enclosing requests cannot be redirected without user intervention");
+            throw new IllegalArgumentException("Entity enclosing requests cannot be redirected without user intervention");
         }
         super.setFollowRedirects(false);
     }
@@ -296,8 +293,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
-     * to return the length of the request body.
+     * Return the length of the request body.
      *
      * @return number of bytes in the request body
      */
@@ -317,6 +313,38 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
+     * Populates the request headers map to with additional 
+     * {@link org.apache.commons.httpclient.Header headers} to be submitted to 
+     * the given {@link HttpConnection}.
+     *
+     * <p>
+     * This implementation adds tt>Content-Length</tt> or <tt>Transfer-Encoding</tt>
+     * headers.
+     * </p>
+     *
+     * <p>
+     * Subclasses may want to override this method to to add additional
+     * headers, and may choose to invoke this implementation (via
+     * <tt>super</tt>) to add the "standard" headers.
+     * </p>
+     *
+     * @param state the client state
+     * @param conn the {@link HttpConnection} the headers will eventually be
+     *        written to
+     * @throws IOException when an error occurs writing the request
+     * @throws HttpException when a HTTP protocol error occurs
+     *
+     * @see #writeRequestHeaders
+     */
+    protected void addRequestHeaders(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        LOG.trace("enter EntityEnclosingMethod.addRequestHeaders(HttpState, "
+            + "HttpConnection)");
+
+        super.addRequestHeaders(state, conn);
+        addContentLengthRequestHeader(state, conn);
+    }
+    /**
      * Adds a <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
      * request header, as long as no <tt>Content-Length</tt> request header
      * already exists.
@@ -331,7 +359,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     protected void addContentLengthRequestHeader(HttpState state,
                                                  HttpConnection conn)
     throws IOException, HttpException {
-        LOG.trace("enter HttpMethodBase.addContentLengthRequestHeader("
+        LOG.trace("enter EntityEnclosingMethod.addContentLengthRequestHeader("
                   + "HttpState, HttpConnection)");
 
         if ((getRequestHeader("content-length") == null) 

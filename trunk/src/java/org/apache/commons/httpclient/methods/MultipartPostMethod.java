@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.19 2003/07/15 12:40:57 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2003/07/15 12:40:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.20 2003/07/25 18:29:32 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/07/25 18:29:32 $
  *
  * ====================================================================
  *
@@ -195,24 +195,47 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     public Part[] getParts() {
         return (Part[]) parameters.toArray(new Part[parameters.size()]);
     }
+
     /**
-     * Add content type header and set the <tt>Expect</tt> header 
-     * if it has not already been set, in addition to the "standard"
-     * set of headers
-     * 
-     * @param state the client state
-     * @param conn the {@link HttpConnection} the headers will eventually be
-     *        written to
-     * 
-     * @throws IOException when an error occurs writing the request
-     * @throws HttpException when a HTTP protocol error occurs
+     * Adds a <tt>Content-Length</tt> request header, as long as no 
+     * <tt>Content-Length</tt> request header already exists.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
      */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn) 
+    protected void addContentLengthRequestHeader(HttpState state,
+                                                 HttpConnection conn)
     throws IOException, HttpException {
-        LOG.trace("enter MultipartPostMethod.addRequestHeaders(HttpState state, "
-            + "HttpConnection conn)");
-        super.addRequestHeaders(state, conn);
-        
+        LOG.trace("enter EntityEnclosingMethod.addContentLengthRequestHeader("
+                  + "HttpState, HttpConnection)");
+
+        if (getRequestHeader("Content-Length") == null) { 
+            long len = getRequestContentLength();
+            addRequestHeader("Content-Length", String.valueOf(len));
+        }
+        removeRequestHeader("Transfer-Encoding");
+    }
+
+    /**
+     * Adds a <tt>Content-Type</tt> request header.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
+     */
+    protected void addContentTypeRequestHeader(HttpState state,
+                                                 HttpConnection conn)
+    throws IOException, HttpException {
+        LOG.trace("enter EntityEnclosingMethod.addContentTypeRequestHeader("
+                  + "HttpState, HttpConnection)");
+
         if (!parameters.isEmpty()) {
             StringBuffer buffer = new StringBuffer(MULTIPART_FORM_CONTENT_TYPE);
             if (Part.getBoundary() != null) {
@@ -221,6 +244,39 @@ public class MultipartPostMethod extends ExpectContinueMethod {
             }
             setRequestHeader("Content-Type", buffer.toString());
         }
+    }
+
+    /**
+     * Populates the request headers map to with additional 
+     * {@link org.apache.commons.httpclient.Header headers} to be submitted to 
+     * the given {@link HttpConnection}.
+     *
+     * <p>
+     * This implementation adds tt>Content-Length</tt> and <tt>Content-Type</tt>
+     * headers, when appropriate.
+     * </p>
+     *
+     * <p>
+     * Subclasses may want to override this method to to add additional
+     * headers, and may choose to invoke this implementation (via
+     * <tt>super</tt>) to add the "standard" headers.
+     * </p>
+     *
+     * @param state the client state
+     * @param conn the {@link HttpConnection} the headers will eventually be
+     *        written to
+     * @throws IOException when an error occurs writing the request
+     * @throws HttpException when a HTTP protocol error occurs
+     *
+     * @see #writeRequestHeaders
+     */
+    protected void addRequestHeaders(HttpState state, HttpConnection conn) 
+    throws IOException, HttpException {
+        LOG.trace("enter MultipartPostMethod.addRequestHeaders(HttpState state, "
+            + "HttpConnection conn)");
+        super.addRequestHeaders(state, conn);
+        addContentLengthRequestHeader(state, conn);
+        addContentTypeRequestHeader(state, conn);
     }
 
     /**
