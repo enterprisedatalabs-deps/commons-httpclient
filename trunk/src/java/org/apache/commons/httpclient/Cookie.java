@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.2 2001/05/14 19:57:08 morgand Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/14 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.3 2001/06/27 20:40:05 morgand Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/06/27 20:40:05 $
  *
  * ====================================================================
  *
@@ -388,9 +388,13 @@ public class Cookie extends NameValuePair implements Serializable {
             // cycle through the parameters
             NameValuePair[] parameters = headerElements[i].getParameters();
             // could be null. In case only a header element and no parameters.
-            if (parameters == null)
+            if (parameters == null) {
+                cookies[index++] = cookie;
+                // fix me, should be directory of the request, not root dir
+                cookie.setPath("/");
                 // go to the next header element.
                 continue;
+            }
             boolean discard_set = false, secure_set = false;
             for (int j = 0; j < parameters.length; j++) {
                 String name = parameters[j].getName().toLowerCase();
