@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderGroup.java,v 1.3 2003/04/06 22:31:52 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/04/06 22:31:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderGroup.java,v 1.3.2.1 2003/08/12 02:39:41 mbecke Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2003/08/12 02:39:41 $
  *
  * ====================================================================
  *
@@ -132,7 +132,7 @@ public class HeaderGroup {
     /**
      * Gets a header representing all of the header values with the given name.
      * If more that one header with the given name exists the values will be
-     * combined with a "," as per RFC 1945.
+     * combined with a "," as per RFC 2616.
      * 
      * <p>Header name comparison is case insensitive.
      * 
