@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.12 2003/04/22 18:11:01 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/04/22 18:11:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.12.2.1 2003/12/14 22:41:37 mbecke Exp $
+ * $Revision: 1.12.2.1 $
+ * $Date: 2003/12/14 22:41:37 $
  *
  * ====================================================================
  *
@@ -79,7 +79,7 @@ import java.security.Permission;
  * Provides a <code>HttpURLConnection</code> wrapper around HttpClient's
  * <code>HttpMethod</code>. This allows existing code to easily switch to
  * HttpClieht without breaking existing interfaces using the JDK
- * <code>HttpURLConnection<code>.
+ * <code>HttpURLConnection</code>.
  *
  * Note 1: The current implementations wraps only a connected
  * <code>HttpMethod</code>, ie a method that has alreayd been used to connect
@@ -95,7 +95,7 @@ import java.security.Permission;
  *
  * @since 2.0
  *
- * @version $Id: HttpURLConnection.java,v 1.12 2003/04/22 18:11:01 olegk Exp $
+ * @version $Id: HttpURLConnection.java,v 1.12.2.1 2003/12/14 22:41:37 mbecke Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 

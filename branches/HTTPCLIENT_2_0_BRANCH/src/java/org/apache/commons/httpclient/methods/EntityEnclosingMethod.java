@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.18.2.2 2003/10/04 02:31:26 mbecke Exp $
- * $Revision: 1.18.2.2 $
- * $Date: 2003/10/04 02:31:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.18.2.3 2003/12/14 22:41:37 mbecke Exp $
+ * $Revision: 1.18.2.3 $
+ * $Date: 2003/12/14 22:41:37 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.18.2.2 $
+ * @version $Revision: 1.18.2.3 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -223,7 +223,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * alternative request content input methods.</p>
      * 
      * @return request body as an array of bytes. If the request content 
-     *          has not been set, returns <tt>null</null>.
+     *          has not been set, returns <tt>null</tt>.
      * 
      * @since 2.0beta1
      */

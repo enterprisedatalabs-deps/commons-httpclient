@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthRealm.java,v 1.3 2003/05/26 21:51:37 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2003/05/26 21:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthRealm.java,v 1.3.2.1 2003/12/14 22:41:37 mbecke Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2003/12/14 22:41:37 $
  *
  * ====================================================================
  *
@@ -80,10 +80,10 @@ public class HttpAuthRealm {
      * <tt>realm</tt>.
      * 
      * @param domain the domain the credentials apply to. May be set
-     *   to <tt>null</null> if credenticals are applicable to
+     *   to <tt>null</tt> if credenticals are applicable to
      *   any domain. 
      * @param realm the realm the credentials apply to. May be set 
-     *   to <tt>null</null> if credenticals are applicable to
+     *   to <tt>null</tt> if credenticals are applicable to
      *   any realm. 
      *   
      */
