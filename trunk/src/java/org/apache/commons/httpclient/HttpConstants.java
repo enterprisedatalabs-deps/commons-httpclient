@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.1 2003/01/16 10:53:08 oglueck Exp $
- * $Revision: 1.1 $
- * $Date: 2003/01/16 10:53:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.2 2003/01/16 13:28:39 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/16 13:28:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -248,7 +248,7 @@ public class HttpConstants {
         try {
             return data.getBytes("US-ASCII");
         } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("HTTP client requires ASCII support");
         }
     }
 
@@ -265,9 +265,9 @@ public class HttpConstants {
         }
 
         try {
-            return new String(data, HTTP_ELEMENT_CHARSET);
+            return new String(data, "US-ASCII");
         } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("HTTP client requires ASCII support");
         }
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.30 2003/01/16 10:53:08 oglueck Exp $
- * $Revision: 1.30 $
- * $Date: 2003/01/16 10:53:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.31 2003/01/16 13:28:39 oglueck Exp $
+ * $Revision: 1.31 $
+ * $Date: 2003/01/16 13:28:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,10 +62,6 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.httpclient.util.TimeoutController;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -73,8 +69,13 @@ import java.lang.reflect.Method;
 import java.net.Socket;
 import java.net.SocketException;
 
-import javax.net.SocketFactory;
-import javax.net.ssl.SSLSocketFactory;
+import org.apache.commons.httpclient.protocol.DefaultProtocolSocketFactory;
+import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
+import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
+import org.apache.commons.httpclient.util.TimeoutController;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 
 
@@ -86,7 +87,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.30 $ $Date: 2003/01/16 10:53:08 $
+ * @version $Revision: 1.31 $ $Date: 2003/01/16 13:28:39 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -435,10 +436,10 @@ public class HttpConnection {
                 
                 _usingSecureSocket = isSecure() && !isProxied();                
                 
-                final SocketFactory socketFactory = (
+                final ProtocolSocketFactory socketFactory = (
                     isSecure() && !isProxied()
                     ? _protocol.getSocketFactory()
-                    : SocketFactory.getDefault()
+                    : new DefaultProtocolSocketFactory()
                 );
                 
                 if (connect_timeout == 0) {
@@ -496,7 +497,8 @@ public class HttpConnection {
             throw new IllegalStateException("Already using a secure socket");
         }
 
-        SSLSocketFactory socketFactory = (SSLSocketFactory)_protocol.getSocketFactory();
+        SecureProtocolSocketFactory socketFactory = (SecureProtocolSocketFactory)
+            _protocol.getSocketFactory();
 
         _socket = socketFactory.createSocket(_socket, _host, _port, true);
         _input = _socket.getInputStream();

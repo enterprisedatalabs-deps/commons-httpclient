@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.3 2002/12/16 03:51:04 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/12/16 03:51:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.4 2003/01/16 13:28:39 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/16 13:28:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,6 +70,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 
+import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 

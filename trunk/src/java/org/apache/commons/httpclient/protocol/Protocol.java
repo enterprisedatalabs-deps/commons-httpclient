@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Protocol.java,v 1.1 2002/12/16 03:51:04 jsdever Exp $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.1 2003/01/16 13:28:40 oglueck Exp $
  * $Revision: 1.1 $
- * $Date: 2002/12/16 03:51:04 $
+ * $Date: 2003/01/16 13:28:40 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -59,15 +59,11 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-package org.apache.commons.httpclient;
+package org.apache.commons.httpclient.protocol;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
-
-import javax.net.SocketFactory;
-import javax.net.ssl.SSLSocketFactory;
-
 
 /**
  * A class to encapsulate the specifics of a protocol.  This class class also
@@ -168,7 +164,7 @@ public class Protocol {
         if ("http".equals(id)) {
             Protocol HTTP = new Protocol(
                     "http",
-                    SocketFactory.getDefault(),
+                    new DefaultProtocolSocketFactory(),
                     80
                     );
             Protocol.registerProtocol( "http", HTTP );
@@ -178,7 +174,7 @@ public class Protocol {
         if ("https".equals(id)) {
             Protocol HTTPS = new Protocol(
                     "https",
-                    (SSLSocketFactory)SSLSocketFactory.getDefault(),
+                    new SSLProtocolSocketFactory(),
                     443
                     );
             Protocol.registerProtocol( "https", HTTPS );
@@ -193,7 +189,7 @@ public class Protocol {
     /** the scheme of this protocol (e.g. http, https) */
     private String scheme;
     
-    private SocketFactory socketFactory;
+    private ProtocolSocketFactory socketFactory;
     
     private int defaultPort;
     
@@ -207,7 +203,7 @@ public class Protocol {
      * this protocol
      * @param defaultPort the port this protocol defaults to
      */
-    public Protocol( String scheme, SocketFactory factory, int defaultPort ) {
+    public Protocol( String scheme, ProtocolSocketFactory factory, int defaultPort ) {
         
         if ( scheme == null ) {
             throw new IllegalArgumentException( "scheme is null" );
@@ -234,7 +230,7 @@ public class Protocol {
      * this protocol
      * @param defaultPort the port this protocol defaults to
      */
-    public Protocol( String scheme, SSLSocketFactory factory, int defaultPort ) {
+    public Protocol( String scheme, SecureProtocolSocketFactory factory, int defaultPort ) {
         
         if ( scheme == null ) {
             throw new IllegalArgumentException( "scheme is null" );
@@ -262,10 +258,11 @@ public class Protocol {
     }
 
     /**
-     * Returns the socketFactory.  If secure the factory is a SSLSocketFactory.
+     * Returns the socketFactory.  If secure the factory is a
+     * SecureProtocolSocketFactory.
      * @return SocketFactory
      */
-    public SocketFactory getSocketFactory() {
+    public ProtocolSocketFactory getSocketFactory() {
         return socketFactory;
     }
 
@@ -303,5 +300,5 @@ public class Protocol {
     public String toString() {
         return scheme + ":" + defaultPort;
     }
-
+    
 }

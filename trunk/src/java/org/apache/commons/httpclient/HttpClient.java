@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.65 2002/12/19 10:23:34 oglueck Exp $
- * $Revision: 1.65 $
- * $Date: 2002/12/19 10:23:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.66 2003/01/16 13:28:39 oglueck Exp $
+ * $Revision: 1.66 $
+ * $Date: 2003/01/16 13:28:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,6 +65,7 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.net.URL;
 
+import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -82,7 +83,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * 
- * @version $Revision: 1.65 $ $Date: 2002/12/19 10:23:34 $
+ * @version $Revision: 1.66 $ $Date: 2003/01/16 13:28:39 $
  */
 
 public class HttpClient {

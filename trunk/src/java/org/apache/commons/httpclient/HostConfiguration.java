@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.4 2002/12/17 01:36:41 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/12/17 01:36:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.5 2003/01/16 13:28:39 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/16 13:28:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,6 +60,8 @@
  *
  */
 package org.apache.commons.httpclient;
+
+import org.apache.commons.httpclient.protocol.Protocol;
 
 
 /**
