@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.5 2003/06/21 08:25:47 adrian Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.6 2003/08/08 07:59:53 oglueck Exp $</revision>
   </properties>
 
   <body>
@@ -151,8 +151,15 @@
       of basic authentication available in the       
       <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/">example directory</a> in CVS.
       </p>
-	</section>
-
+  </section>
+  
+  <section name="Troubleshooting">
+      <p>Some authentication schemes may use cryptographic algorithms. It is recommended to include the
+         <a href="http://java.sun.com/products/jce/" target="_blank">Java Cryptography Extension</a> in
+         your runtime environment prior to JDK 1.4.
+        
+      </p>
+  </section>
   </body>
 
 </document>
