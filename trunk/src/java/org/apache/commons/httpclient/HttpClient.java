@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.29 2001/08/08 19:11:24 rwaldhoff Exp $
- * $Revision: 1.29 $
- * $Date: 2001/08/08 19:11:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.30 2001/08/08 20:35:12 rwaldhoff Exp $
+ * $Revision: 1.30 $
+ * $Date: 2001/08/08 20:35:12 $
  *
  * ====================================================================
  *
@@ -456,6 +456,9 @@ public class HttpClient {
                 boolean closeOutput = needToCloseOutput(method);
                 if (closeOutput) {
                     try {
+                        // Socket.shutdownOutput is a JDK 1.3
+                        // method. We'll use reflection in case
+                        // we're running in an older VM
                         Class[] paramsClasses = new Class[0];
                         Method shutdownOutput = socket.getClass().getMethod
                             ("shutdownOutput", paramsClasses);
