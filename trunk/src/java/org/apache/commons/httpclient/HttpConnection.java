@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.31 2003/01/16 13:28:39 oglueck Exp $
- * $Revision: 1.31 $
- * $Date: 2003/01/16 13:28:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.32 2003/01/19 15:05:15 oglueck Exp $
+ * $Revision: 1.32 $
+ * $Date: 2003/01/19 15:05:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.31 $ $Date: 2003/01/16 13:28:39 $
+ * @version $Revision: 1.32 $ $Date: 2003/01/19 15:05:15 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -456,6 +456,16 @@ public class HttpConnection {
                 }
                 
             }
+            
+            /*
+            "Nagling has been broadly implemented across networks, 
+            including the Internet, and is generally performed by default 
+            - although it is sometimes considered to be undesirable in 
+            highly interactive environments, such as some client/server 
+            situations. In such cases, nagling may be turned off through 
+            use of the TCP_NODELAY sockets option." */
+            
+            _socket.setTcpNoDelay(true);
             _socket.setSoTimeout(_so_timeout);
             _input = _socket.getInputStream();
             _output = _socket.getOutputStream();
