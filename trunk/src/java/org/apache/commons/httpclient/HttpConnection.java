@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.87 2004/04/13 18:20:23 olegk Exp $
- * $Revision: 1.87 $
- * $Date: 2004/04/13 18:20:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.88 2004/04/13 21:47:28 olegk Exp $
+ * $Revision: 1.88 $
+ * $Date: 2004/04/13 21:47:28 $
  *
  * ====================================================================
  *
@@ -48,7 +48,6 @@ import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 import org.apache.commons.httpclient.util.EncodingUtil;
-import org.apache.commons.httpclient.util.TimeoutController;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -90,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.87 $ $Date: 2004/04/13 18:20:23 $
+ * @version   $Revision: 1.88 $ $Date: 2004/04/13 21:47:28 $
  */
 public class HttpConnection {
 
@@ -641,41 +640,18 @@ public class HttpConnection {
         final int port = (proxyHostName == null) ? portNumber : proxyPortNumber;
         assertNotOpen();
         try {
-            if (null == socket) {
-
-
+            if (this.socket == null) {
                 usingSecureSocket = isSecure() && !isProxied();
-
                 // use the protocol's socket factory unless this is a secure
                 // proxied connection
                 final ProtocolSocketFactory socketFactory =
                     (isSecure() && isProxied()
                             ? new DefaultProtocolSocketFactory()
                             : protocolInUse.getSocketFactory());
-
-                if (this.params.getConnectionTimeout() == 0) {
-                    if (localAddress != null) {
-                        socket = socketFactory.createSocket(host, port, localAddress, 0);
-                    } else {
-                        socket = socketFactory.createSocket(host, port);
-                    }
-                } else {
-                    SocketTask task = new SocketTask() {
-                        public void doit() throws IOException {
-                            if (localAddress != null) {
-                                setSocket(socketFactory.createSocket(host, port, localAddress, 0));
-                            } else {
-                                setSocket(socketFactory.createSocket(host, port));
-                            }
-                        }
-                    };
-                    TimeoutController.execute(task, this.params.getConnectionTimeout());
-                    socket = task.getSocket();
-                    if (task.exception != null) {
-                        throw task.exception;
-                    }
-                }
-
+                this.socket = socketFactory.createSocket(
+                            host, port, 
+                            localAddress, 0,
+                            this.params);
             }
 
             /*
@@ -712,16 +688,6 @@ public class HttpConnection {
             // so close everything out
             closeSocketAndStreams();
             throw e;
-        } catch (TimeoutController.TimeoutException e) {
-            StringBuffer buffer = new StringBuffer();
-            buffer.append("The host "); 
-            buffer.append(host); 
-            buffer.append(":"); 
-            buffer.append(port); 
-            buffer.append(" did not accept the connection within timeout of "); 
-            buffer.append(this.params.getConnectionTimeout()); 
-            buffer.append(" milliseconds"); 
-            throw new ConnectTimeoutException(buffer.toString());
         }
     }
 
@@ -1143,7 +1109,6 @@ public class HttpConnection {
     void setLocked(boolean locked) {
         this.locked = locked;
     }
-
     // ------------------------------------------------------ Protected Methods
 
     /**
@@ -1247,47 +1212,6 @@ public class HttpConnection {
      */
     public void setSendBufferSize(int sendBufferSize) throws SocketException {
         this.params.setSendBufferSize(sendBufferSize);
-    }
-
-    /**
-     * Helper class for wrapping socket based tasks.
-     */
-    private abstract class SocketTask implements Runnable {
-
-        /** The socket */
-        private Socket socket;
-        /** The exception */
-        private IOException exception;
-
-        /**
-         * Set the socket.
-         * @param newSocket The new socket.
-         */
-        protected void setSocket(final Socket newSocket) {
-            socket = newSocket;
-        }
-
-        /**
-         * Return the socket.
-         * @return Socket The socket.
-         */
-        protected Socket getSocket() {
-            return socket;
-        }
-        /**
-         * Perform the logic.
-         * @throws IOException If an IO problem occurs
-         */
-        public abstract void doit() throws IOException;
-
-        /** Execute the logic in this object and keep track of any exceptions. */
-        public void run() {
-            try {
-                doit();
-            } catch (IOException e) {
-                exception = e;
-            }
-        }
     }
 
     /**

@@ -41,8 +41,10 @@ import junit.framework.Test;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
+import org.apache.commons.httpclient.protocol.ControllerThreadSocketFactory;
 
 /**
  *
@@ -189,8 +191,8 @@ public class TestHttpConnection extends TestLocalHostBase {
         public Socket createSocket(
             String host,
             int port,
-            InetAddress clientHost,
-            int clientPort
+            InetAddress localAddress,
+            int localPort
         ) throws IOException, UnknownHostException {
             
             synchronized (this) {
@@ -198,7 +200,32 @@ public class TestHttpConnection extends TestLocalHostBase {
                     this.wait(delay);
                 } catch (InterruptedException e) {}
             }
-            return realFactory.createSocket(host, port, clientHost, clientPort);
+            return realFactory.createSocket(host, port, localAddress, localPort);
+        }
+
+        public Socket createSocket(
+            final String host,
+            final int port,
+            final InetAddress localAddress,
+            final int localPort,
+            final HttpConnectionParams params
+        ) throws IOException, UnknownHostException {
+            
+            if (params == null) {
+                throw new IllegalArgumentException("Parameters may not be null");
+            }
+            int timeout = params.getConnectionTimeout();
+            ControllerThreadSocketFactory.SocketTask task = new ControllerThreadSocketFactory.SocketTask() {
+                public void doit() throws IOException {
+                    synchronized (this) {
+                        try {
+                            this.wait(delay);
+                        } catch (InterruptedException e) {}
+                    }
+                    setSocket(realFactory.createSocket(host, port, localAddress, localPort));
+                }
+            };
+            return ControllerThreadSocketFactory.createSocket(task, timeout);
         }
 
         public Socket createSocket(String host, int port)

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthPolicy.java,v 1.3 2004/02/22 18:08:47 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthPolicy.java,v 1.4 2004/04/13 21:47:28 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/04/13 21:47:28 $
  *
  * ====================================================================
  *
@@ -53,7 +53,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  * @since 2.1
  */
 public abstract class AuthPolicy {
@@ -64,7 +64,7 @@ public abstract class AuthPolicy {
     /**
      * The key used to look up the list of IDs of supported {@link AuthScheme 
      * authentication schemes} in their order of preference. The scheme IDs are 
-     * stored in a {@link Collection} as {@link java.lang.String}s. 
+     * stored in a {@link java.util.Collection} as {@link java.lang.String}s. 
      * 
      * <p>
      * If several schemes are returned in the <tt>WWW-Authenticate</tt> 

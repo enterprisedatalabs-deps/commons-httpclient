@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.20 2004/04/08 22:25:11 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2004/04/08 22:25:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.21 2004/04/13 21:47:29 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/04/13 21:47:29 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -41,6 +41,7 @@ import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
+import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
@@ -49,7 +50,7 @@ import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.20 2004/04/08 22:25:11 olegk Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.21 2004/04/13 21:47:29 olegk Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -683,6 +684,11 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             throw new IllegalStateException("createSocket() should never have been called.");
         }
         
+        public Socket createSocket(String host, int port, InetAddress clientHost, int clientPort, 
+            HttpConnectionParams params)
+            throws IOException, UnknownHostException {
+            throw new IllegalStateException("createSocket() should never have been called.");
+        }
     }
     
     static class GetConnectionThread extends Thread {

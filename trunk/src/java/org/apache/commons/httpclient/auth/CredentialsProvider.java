@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsProvider.java,v 1.2 2004/02/22 18:08:47 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/02/22 18:08:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsProvider.java,v 1.3 2004/04/13 21:47:28 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/04/13 21:47:28 $
  *
  * ====================================================================
  *
@@ -35,9 +35,10 @@ import org.apache.commons.httpclient.Credentials;
 
 /**
  * <p>
- * Credentials provider interface can be used to provide {@link HttpMethod
- * HTTP method} with a means to request authentication credentials if no
- * credentials have been given or given credentials are incorrect. 
+ * Credentials provider interface can be used to provide {@link 
+ * org.apache.commons.httpclient.HttpMethod HTTP method} with a means 
+ * to request authentication credentials if no credentials have been given 
+ * or given credentials are incorrect. 
  * </p>
  * 
  * @author Ortwin Glueck

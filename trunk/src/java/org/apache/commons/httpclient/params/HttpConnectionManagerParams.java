@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.3 2004/02/22 18:08:48 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.4 2004/04/13 21:47:28 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/04/13 21:47:28 $
  *
  * ====================================================================
  *
@@ -40,12 +40,12 @@ package org.apache.commons.httpclient.params;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class HttpConnectionManagerParams extends HttpConnectionParams {
 
     /** 
-     * Defines the maximum number of connections allowed per host 
+     * Defines the maximum number of connections allowed per host. 
      * <p>
      * This parameter expects a value of type {@link Integer}.
      * </p>
@@ -53,7 +53,7 @@ public class HttpConnectionManagerParams extends HttpConnectionParams {
     public static String MAX_HOST_CONNECTIONS = "http.connection-manager.max-per-host";
 
     /** 
-     * Defines the maximum number of connections allowed overall 
+     * Defines the maximum number of connections allowed overall.
      * <p>
      * This parameter expects a value of type {@link Integer}.
      * </p>

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/DefaultProtocolSocketFactory.java,v 1.7 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/DefaultProtocolSocketFactory.java,v 1.8 2004/04/13 21:47:28 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/04/13 21:47:28 $
  *
  * ====================================================================
  *
@@ -35,6 +35,9 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
+
+import org.apache.commons.httpclient.ConnectTimeoutException;
+import org.apache.commons.httpclient.params.HttpConnectionParams;
 
 /**
  * The default class for creating protocol sockets.  This class just uses the
@@ -72,10 +75,60 @@ public class DefaultProtocolSocketFactory implements ProtocolSocketFactory {
     public Socket createSocket(
         String host,
         int port,
-        InetAddress clientHost,
-        int clientPort
+        InetAddress localAddress,
+        int localPort
     ) throws IOException, UnknownHostException {
-        return new Socket(host, port, clientHost, clientPort);
+        return new Socket(host, port, localAddress, localPort);
+    }
+    
+    /**
+     * Attempts to get a new socket connection to the given host within the given time limit.
+     * <p>
+     * This method employs several techniques to circumvent the limitations of older JREs that 
+     * do not support connect timeout. When running in JRE 1.4 or above reflection is used to 
+     * call Socket#connect(SocketAddress endpoint, int timeout) method. When executing in older 
+     * JREs a controller thread is executed. The controller thread attempts to create a new socket
+     * within the given limit of time. If socket constructor does not return until the timeout 
+     * expires, the controller terminates and throws an {@link ConnectTimeoutException}
+     * </p>
+     *  
+     * @param host the host name/IP
+     * @param port the port on the host
+     * @param localAddress the local host name/IP to bind the socket to
+     * @param localPort the port on the local machine
+     * @param params {@link HttpConnectionParams Http connection parameters}
+     * 
+     * @return Socket a new socket
+     * 
+     * @throws IOException if an I/O error occurs while creating the socket
+     * @throws UnknownHostException if the IP address of the host cannot be
+     * determined
+     * @throws ConnectTimeoutException if socket cannot be connected within the
+     *  given time limit
+     */
+    public Socket createSocket(
+        final String host,
+        final int port,
+        final InetAddress localAddress,
+        final int localPort,
+        final HttpConnectionParams params
+    ) throws IOException, UnknownHostException, ConnectTimeoutException {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
+        int timeout = params.getConnectionTimeout();
+        if (timeout == 0) {
+            return createSocket(host, port, localAddress, localPort);
+        } else {
+            // To be eventually deprecated when migrated to Java 1.4 or above
+            Socket socket = ReflectionSocketFactory.createSocket(
+                "javax.net.SocketFactory", host, port, localAddress, localPort, timeout);
+            if (socket == null) {
+                socket = ControllerThreadSocketFactory.createSocket(
+                    this, host, port, localAddress, localPort, timeout);
+            }
+            return socket;
+        }
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.7 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.8 2004/04/13 21:47:28 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/04/13 21:47:28 $
  *
  * ====================================================================
  *
@@ -36,6 +36,9 @@ import java.net.InetAddress;
 import java.net.Socket;
 import java.net.UnknownHostException;
 
+import org.apache.commons.httpclient.ConnectTimeoutException;
+import org.apache.commons.httpclient.params.HttpConnectionParams;
+
 /**
  * A factory for creating Sockets.
  * 
@@ -59,8 +62,8 @@ public interface ProtocolSocketFactory {
      * 
      * @param host the host name/IP
      * @param port the port on the host
-     * @param clientHost the local host name/IP to bind the socket to
-     * @param clientPort the port on the local machine
+     * @param localAddress the local host name/IP to bind the socket to
+     * @param localPort the port on the local machine
      * 
      * @return Socket a new socket
      * 
@@ -71,9 +74,34 @@ public interface ProtocolSocketFactory {
     Socket createSocket(
         String host, 
         int port, 
-        InetAddress clientHost, 
-        int clientPort
+        InetAddress localAddress, 
+        int localPort
     ) throws IOException, UnknownHostException;
+
+    /**
+     * Gets a new socket connection to the given host.
+     * 
+     * @param host the host name/IP
+     * @param port the port on the host
+     * @param localAddress the local host name/IP to bind the socket to
+     * @param localPort the port on the local machine
+     * @param params {@link HttpConnectionParams Http connection parameters}
+     * 
+     * @return Socket a new socket
+     * 
+     * @throws IOException if an I/O error occurs while creating the socket
+     * @throws UnknownHostException if the IP address of the host cannot be
+     * determined
+     * @throws ConnectTimeoutException if socket cannot be connected within the
+     *  given time limit
+     */
+    Socket createSocket(
+        String host, 
+        int port, 
+        InetAddress localAddress, 
+        int localPort,
+        HttpConnectionParams params
+    ) throws IOException, UnknownHostException, ConnectTimeoutException;
 
     /**
      * Gets a new socket connection to the given host.
