@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.14 2002/07/30 03:01:47 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2002/07/30 03:01:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.15 2002/08/06 19:47:29 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/08/06 19:47:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import javax.net.SocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.14 $ $Date: 2002/07/30 03:01:47 $
+ * @version $Revision: 1.15 $ $Date: 2002/08/06 19:47:29 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -257,6 +257,16 @@ public class HttpConnection {
     public boolean isSecure() {
         return _ssl;
     }
+
+    /**
+     * Get the protocol.
+     * @return HTTPS if secure, HTTP otherwise
+     */
+    public String getProtocol() {
+        return (isSecure() ? "HTTPS" : "HTTP");
+    }
+
+
 
     /**
      * Set whether or not I should connect over HTTPS (SSL).

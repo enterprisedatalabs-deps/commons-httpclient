@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.2 2002/08/02 11:38:12 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/08/02 11:38:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.3 2002/08/06 19:47:29 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/08/06 19:47:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.io.StringReader;
  *
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestResponseHeaders.java,v 1.2 2002/08/02 11:38:12 jsdever Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.3 2002/08/06 19:47:29 jsdever Exp $
  */
 public class TestResponseHeaders extends TestCase {
 
@@ -132,6 +132,19 @@ public class TestResponseHeaders extends TestCase {
         assertEquals("UserLand Frontier/7.0-WinNT", method.getResponseHeader("Server").getValue());
     }
 
+    public void testNullHeaders() throws Exception {
+        String body = "XXX\r\nYYY\r\nZZZ";
+        String headers =
+                "HTTP/1.1 200 OK\r\n" +
+                "Content-Length: " + body.length() + "\r\n";
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod();
+        SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
+        method.execute(state, conn);
+        assertEquals(null, method.getResponseHeader(null));
+        assertEquals(null, method.getResponseHeader("bogus"));
+    }
+    
     public void testFoldedHeaders() throws Exception {
         String body = "XXX\r\nYYY\r\nZZZ";
         String headers =

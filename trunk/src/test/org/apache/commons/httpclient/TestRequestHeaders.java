@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.1 2002/08/02 11:38:12 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/08/02 11:38:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.2 2002/08/06 19:47:29 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/08/06 19:47:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import java.io.StringReader;
  * Tests for reading response headers.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestRequestHeaders.java,v 1.1 2002/08/02 11:38:12 jsdever Exp $
+ * @version $Id: TestRequestHeaders.java,v 1.2 2002/08/06 19:47:29 jsdever Exp $
  */
 public class TestRequestHeaders extends TestCase {
 
@@ -112,6 +112,12 @@ public class TestRequestHeaders extends TestCase {
        conn = null;
     }
 
+    public void testNullHeader() throws Exception {
+       conn = new SimpleHttpConnection("some.host.name", 80, false);
+       assertEquals(null, method.getRequestHeader(null));
+       assertEquals(null, method.getRequestHeader("bogus"));
+    }
+
     public void testHostHeaderPortHTTP80() throws Exception {
        conn = new SimpleHttpConnection("some.host.name", 80, false);
        method.addRequestHeaders(state, conn);
@@ -130,11 +136,22 @@ public class TestRequestHeaders extends TestCase {
        assertEquals("Host: some.host.name", method.getRequestHeader("Host").toString().trim());
     }
 
-
     public void testHostHeaderPortHTTPS444() throws Exception {
        conn = new SimpleHttpConnection("some.host.name", 444, true);
        method.addRequestHeaders(state, conn);
        assertEquals("Host: some.host.name:444", method.getRequestHeader("Host").toString().trim());
     }
 
+    public void testHeadersPreserveCaseKeyIgnoresCase() throws Exception {
+        method.addRequestHeader(new Header("NAME", "VALUE"));
+        Header upHeader =  method.getRequestHeader("NAME");
+        Header loHeader =  method.getRequestHeader("name");
+        Header mixHeader =  method.getRequestHeader("nAmE");
+        assertEquals("NAME", upHeader.getName());
+        assertEquals("VALUE", upHeader.getValue());
+        assertEquals("NAME", loHeader.getName());
+        assertEquals("VALUE", loHeader.getValue());
+        assertEquals("NAME", mixHeader.getName());
+        assertEquals("VALUE", mixHeader.getValue());
+    }
 }
