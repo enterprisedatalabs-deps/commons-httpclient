@@ -41,7 +41,7 @@
        </p>
        <p>
          The Subversion repository for <em>HttpClient</em> can be
-         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/">browsed online</a>.
+         <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/">browsed online</a>.
        </p>
        <p>
          The best way to get <em>HttpClient</em>, is to checkout the souce from our public 

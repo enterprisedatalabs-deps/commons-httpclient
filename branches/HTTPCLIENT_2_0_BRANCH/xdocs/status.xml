@@ -31,7 +31,7 @@
         with 2.0.x APIs. We encourage using the <tt>HTTPCLIENT_2_0_BRANCH</tt> for production
         development until the 3.0 APIs are stabilized. API incompatibilities with HttpClient
         2.0.x are described 
-        <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/API_CHANGES_3_0.txt">here</a>.
+        <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/API_CHANGES_3_0.txt?view=markup">here</a>.
         </p>
 
         <p>Bug reports targeted for the next release can be found
