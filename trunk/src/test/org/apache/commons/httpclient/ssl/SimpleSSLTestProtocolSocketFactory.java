@@ -58,9 +58,6 @@ public class SimpleSSLTestProtocolSocketFactory implements SecureProtocolSocketF
         try {
             ClassLoader cl = SimpleSocketFactory.class.getClassLoader();
             URL url = cl.getResource("org/apache/commons/httpclient/ssl/simpleserver.keystore");
-            if (url == null) {
-                url = new URL("file:src/test/org/apache/commons/httpclient/ssl/simpleserver.keystore");
-            }
             KeyStore keystore  = KeyStore.getInstance("jks");
             keystore.load(url.openStream(), "nopassword".toCharArray());
             TrustManagerFactory tmfactory = TrustManagerFactory.getInstance(

@@ -59,9 +59,6 @@ public class SimpleSSLSocketFactory implements SimpleSocketFactory {
         try {
             ClassLoader cl = SimpleSocketFactory.class.getClassLoader();
             URL url = cl.getResource("org/apache/commons/httpclient/ssl/simpleserver.keystore");
-            if (url == null) {
-                url = new URL("file:src/test/org/apache/commons/httpclient/ssl/simpleserver.keystore");
-            }
             KeyStore keystore  = KeyStore.getInstance("jks");
             keystore.load(url.openStream(), "nopassword".toCharArray());
             KeyManagerFactory kmfactory = KeyManagerFactory.getInstance(
