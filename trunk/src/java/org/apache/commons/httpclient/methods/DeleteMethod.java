@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.11 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.12 2003/08/09 19:37:58 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/08/09 19:37:58 $
  *
  * ====================================================================
  *
@@ -67,7 +67,7 @@ import org.apache.commons.httpclient.HttpMethodBase;
 
 
 /**
- * Implements the HTTP DELETE specification.
+ * Implements the HTTP DELETE method.
  * <p>
  * The HTTP DELETE method is defined in section 9.7 of 
  * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.HttpMethodBase;
  * @author <a href="mailto:bcholmes@apache.org">B.C. Holmes</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  * @since 1.0
  */
 public class DeleteMethod

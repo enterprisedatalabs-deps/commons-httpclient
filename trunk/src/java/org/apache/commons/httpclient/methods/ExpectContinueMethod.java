@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.8 2003/07/30 21:11:17 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/07/30 21:11:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.9 2003/08/09 19:37:58 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/08/09 19:37:58 $
  *
  * ====================================================================
  *
@@ -191,14 +191,17 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
     protected abstract boolean hasRequestContent();
 
     /**
-     * Set the <tt>Expect</tt> header if it has not already been set, 
+     * Sets the <tt>Expect</tt> header if it has not already been set, 
      * in addition to the "standard" set of headers.
      *
-     * @param state the client state
-     * @param conn the connection to write to
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
      *
-     * @throws HttpException when a protocol error occurs or state is invalid
-     * @throws IOException when i/o errors occur reading the response
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {

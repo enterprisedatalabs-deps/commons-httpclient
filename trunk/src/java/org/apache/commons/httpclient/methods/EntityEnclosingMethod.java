@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.25 2003/07/30 21:11:17 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2003/07/30 21:11:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.26 2003/08/09 19:37:58 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/08/09 19:37:58 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -158,7 +158,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     /**
      * Returns <tt>true</tt> if there is a request body to be sent.
      * 
-     * <P>This method must be overwritten by sub-classes that implement
+     * <P>This method must be overridden by sub-classes that implement
      * alternative request content input methods
      * </p>
      * 
@@ -174,9 +174,9 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Clears request body.
+     * Clears the request body.
      * 
-     * <p>This method must be overwritten by sub-classes that implement
+     * <p>This method must be overridden by sub-classes that implement
      * alternative request content input methods.</p>
      * 
      * @since 2.0beta1
@@ -190,9 +190,9 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Generates request body.   
+     * Generates the request body.   
      * 
-     * <p>This method must be overwritten by sub-classes that implement
+     * <p>This method must be overridden by sub-classes that implement
      * alternative request content input methods.</p>
      * 
      * @return request body as an array of bytes. If the request content 
@@ -294,7 +294,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Return the length of the request body.
+     * Returns the length of the request body.
      *
      * @return number of bytes in the request body
      */
@@ -329,11 +329,14 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * <tt>super</tt>) to add the "standard" headers.
      * </p>
      *
-     * @param state the client state
-     * @param conn the {@link HttpConnection} the headers will eventually be
-     *        written to
-     * @throws IOException when an error occurs writing the request
-     * @throws HttpException when a HTTP protocol error occurs
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     *
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      *
      * @see #writeRequestHeaders
      */
@@ -346,7 +349,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         addContentLengthRequestHeader(state, conn);
     }
     /**
-     * Adds a <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
+     * Generates <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
      * request header, as long as no <tt>Content-Length</tt> request header
      * already exists.
      *
@@ -387,10 +390,10 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Gets the request body as a stream.
+     * Returns the request body as a {@link java.io.InputStream}.
      * Calling this method will cause the content to be buffered.
      *
-     * @return The request body {@link java.io.InputStream} if it has been set.
+     * @return The request body as a {@link java.io.InputStream} if it has been set.
      */
     public InputStream getRequestBody() {
         LOG.trace("enter EntityEnclosingMethod.getRequestBody()");
@@ -421,12 +424,12 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Gets the request body as a String.
+     * Returns the request body as a {@link java.lang.String}.
      * Calling this method will cause the content to be buffered.
      *
-     * @return the request body as a string
+     * @return the request body as a {@link java.lang.String}
      * 
-     * @throws IOException when i/o errors occur reading the request
+     * @throws IOException if I/O error occurs while reading the request body
      */
     public String getRequestBodyAsString() throws IOException {
         LOG.trace("enter EntityEnclosingMethod.getRequestBodyAsString()");
@@ -440,16 +443,18 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
 
     /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
-     * to write request parameters as the request body.  The input stream will
-     * be truncated after the specified content length.
+     * Writes the request body to the given {@link HttpConnection connection}.
      *
-     * @param state the client state
-     * @param conn the connection to write to
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
      *
      * @return <tt>true</tt>
-     * @throws IOException when i/o errors occur reading the response
-     * @throws HttpException when a protocol error occurs or state is invalid
+     *
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
@@ -528,8 +533,12 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
-     * to clear my request body.
+     * Recycles the HTTP method so that it can be used again.
+     * Note that all of the instance variables will be reset
+     * once this method has been called. This method will also
+     * release the connection being used by this HTTP method.
+     * 
+     * @see #releaseConnection()
      */
     public void recycle() {
         LOG.trace("enter EntityEnclosingMethod.recycle()");

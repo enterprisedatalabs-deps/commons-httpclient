@@ -1,7 +1,7 @@
 /*
- * $Header: $
- * $Revision: $
- * $Date: $
+ * $Header$
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -66,7 +66,7 @@ package org.apache.commons.httpclient.methods;
 import org.apache.commons.httpclient.HttpMethodBase;
 
 /**
- * Implements the HTTP TRACE specification.
+ * Implements the HTTP TRACE method.
  * <p>
  * The HTTP TRACE method is defined in section 9.6 of 
  * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
@@ -85,7 +85,7 @@ import org.apache.commons.httpclient.HttpMethodBase;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: $
+ * @version $Revision$
  * @since 2.0
  * 
  */
@@ -121,8 +121,12 @@ public class TraceMethod extends HttpMethodBase {
     }
 
     /**
+     * Recycles the HTTP method so that it can be used again.
+     * Note that all of the instance variables will be reset
+     * once this method has been called. This method will also
+     * release the connection being used by this HTTP method.
      * 
-     * Override recycle to reset redirects default.
+     * @see #releaseConnection()
      * 
      * @since 2.0
      * 

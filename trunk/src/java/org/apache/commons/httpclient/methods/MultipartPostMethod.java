@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.20 2003/07/25 18:29:32 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2003/07/25 18:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.21 2003/08/09 19:37:58 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/08/09 19:37:58 $
  *
  * ====================================================================
  *
@@ -80,13 +80,29 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * POST Method for Multipart encoded forms.
+ * Implements the HTTP multipart POST method.
+ * <p>
+ * The HTTP multipart POST method is defined in section 3.3 of
+ * <a href="http://http://www.ietf.org/rfc/rfc1867.txt">RFC1867</a>:
+ * <blockquote>
+ * The media-type multipart/form-data follows the rules of all multipart
+ * MIME data streams as outlined in RFC 1521. The multipart/form-data contains 
+ * a series of parts. Each part is expected to contain a content-disposition 
+ * header where the value is "form-data" and a name attribute specifies 
+ * the field name within the form, e.g., 'content-disposition: form-data; 
+ * name="xxxxx"', where xxxxx is the field name corresponding to that field.
+ * Field names originally in non-ASCII character sets may be encoded using 
+ * the method outlined in RFC 1522.
+ * </blockquote>
+ * </p>
+ * <p>
  *
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0
  */
@@ -138,7 +154,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Add a parameter
+     * Adds a text field part
+     * 
      * @param parameterName The name of the parameter.
      * @param parameterValue The value of the parameter.
      */
@@ -149,7 +166,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Add a parameter
+     * Adds a binary file part
+     * 
      * @param parameterName The name of the parameter
      * @param parameterFile The name of the file.
      * @throws FileNotFoundException If the file cannot be found.
@@ -163,7 +181,7 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Add a parameter.
+     * Adds a binary file part with the given file name
      * 
      * @param parameterName The name of the parameter
      * @param fileName The file name
@@ -179,7 +197,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     }
         
     /**
-     * Adds another part to this post.
+     * Adds a part.
+     * 
      * @param part The part to add.
      */
     public void addPart (final Part part) {
@@ -188,7 +207,7 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Return all parts.
+     * Returns all parts.
      * 
      * @return an array of containing all parts
      */
@@ -203,9 +222,10 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * @param state current state of http requests
      * @param conn the connection to use for I/O
      *
-     * @throws IOException when errors occur reading or writing to/from the
-     *         connection
-     * @throws HttpException when a recoverable error occurs
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      */
     protected void addContentLengthRequestHeader(HttpState state,
                                                  HttpConnection conn)
@@ -226,9 +246,10 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * @param state current state of http requests
      * @param conn the connection to use for I/O
      *
-     * @throws IOException when errors occur reading or writing to/from the
-     *         connection
-     * @throws HttpException when a recoverable error occurs
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      */
     protected void addContentTypeRequestHeader(HttpState state,
                                                  HttpConnection conn)
@@ -262,11 +283,14 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * <tt>super</tt>) to add the "standard" headers.
      * </p>
      *
-     * @param state the client state
-     * @param conn the {@link HttpConnection} the headers will eventually be
-     *        written to
-     * @throws IOException when an error occurs writing the request
-     * @throws HttpException when a HTTP protocol error occurs
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     *
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      *
      * @see #writeRequestHeaders
      */
@@ -280,14 +304,18 @@ public class MultipartPostMethod extends ExpectContinueMethod {
     }
 
     /**
-     * Write the request body.
-     * 
-     * @param state the client state
-     * @param conn the connection to write to
+     * Writes the request body to the given {@link HttpConnection connection}.
+     *
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
      *
      * @return <tt>true</tt>
-     * @throws IOException when i/o errors occur reading the response
-     * @throws HttpException when a protocol error occurs or state is invalid
+     *
+     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
+     *                     can be recovered from.
+     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
+     *                    cannot be recovered from.
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
@@ -302,23 +330,24 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * <p>Return the length of the request body.</p>
      *
      * <p>Once this method has been invoked, the request parameters cannot be
-     * altered until I am {@link #recycle recycled}.</p>
+     * altered until the method is {@link #recycle recycled}.</p>
      * 
      * @return The request content length.
      */
-    protected long getRequestContentLength() {
+    protected long getRequestContentLength() throws IOException {
         LOG.trace("enter MultipartPostMethod.getRequestContentLength()");
-        try {
-            return Part.getLengthOfParts(getParts());
-        } catch (IOException e) {
-            // Can't throw an IOException and still override
-            throw new RuntimeException(e.toString());
-        }
+        return Part.getLengthOfParts(getParts());
     }
 
 
     /**
-     * Clear my request body.
+     * Recycles the HTTP method so that it can be used again.
+     * Note that all of the instance variables will be reset
+     * once this method has been called. This method will also
+     * release the connection being used by this HTTP method.
+     * 
+     * @see #releaseConnection()
+     * 
      */
     public void recycle() {
         LOG.trace("enter MultipartPostMethod.recycle()");
