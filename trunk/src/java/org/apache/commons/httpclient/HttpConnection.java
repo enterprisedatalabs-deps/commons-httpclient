@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.85 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.85 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.86 2004/04/13 02:08:30 mbecke Exp $
+ * $Revision: 1.86 $
+ * $Date: 2004/04/13 02:08:30 $
  *
  * ====================================================================
  *
@@ -82,7 +82,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @author Ortwin Glück
+ * @author Ortwin Gl??ck
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.85 $ $Date: 2004/02/22 18:08:45 $
+ * @version   $Revision: 1.86 $ $Date: 2004/04/13 02:08:30 $
  */
 public class HttpConnection {
 
@@ -199,6 +199,15 @@ public class HttpConnection {
     }
 
     // ------------------------------------------ Attribute Setters and Getters
+
+    /**
+     * Returns the connection socket.
+     *
+     * @return the socket.
+     */
+    protected Socket getSocket() {
+        return this.socket;
+    }
 
     /**
      * Returns the host.
