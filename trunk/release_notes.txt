@@ -1,5 +1,9 @@
 Changes since Beta 1:
 
+ * 32835 - The two digit year greater than 20 no longer causes the cookie expiry date 
+           to be interpreted as a date between 1920 and 1999
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 32607 - Fixed the problem with ReflectionSocketFactory ignoring the local address of 
            HostConfiguration
            Contributed by Oleg Kalnichevski <olegk at apache.org>
