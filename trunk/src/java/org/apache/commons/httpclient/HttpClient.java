@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.19 2001/07/25 06:14:34 remm Exp $
- * $Revision: 1.19 $
- * $Date: 2001/07/25 06:14:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.20 2001/07/26 15:51:53 morgand Exp $
+ * $Revision: 1.20 $
+ * $Date: 2001/07/26 15:51:53 $
  *
  * ====================================================================
  *
@@ -740,7 +740,7 @@ public class HttpClient {
      */
     public void startSession(URL url, Credentials creds) {
       setCredentials(creds);
-      startSession(url.getHost(), url.getPort() == -1 ? 80 : url.getPort());
+      startSession(url);
     }
 
 
