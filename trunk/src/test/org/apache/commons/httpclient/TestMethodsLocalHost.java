@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.6 2002/12/16 05:16:04 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/12/16 05:16:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.7 2002/12/18 20:07:50 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/12/18 20:07:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.6 2002/12/16 05:16:04 jsdever Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.7 2002/12/18 20:07:50 oglueck Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
@@ -231,6 +231,24 @@ public class TestMethodsLocalHost extends TestCase {
 
         assertEquals(200, method.getStatusCode());
 
+    }
+
+
+    public void testHeadAuth() throws Exception {
+        HttpClient client = new HttpClient();
+        HttpState state = client.getState();
+        System.setProperty(Authenticator.PREEMPTIVE_PROPERTY, Authenticator.PREEMPTIVE_DEFAULT);
+        Credentials cred = new UsernamePasswordCredentials("jakarta",
+"commons");
+        state.setCredentials(null, cred);
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(host, port, "http");
+        client.setHostConfiguration(hc);
+        client.setState(state);
+        HeadMethod method = new HeadMethod("/"+ webAppContext +"/auth/basic");
+        client.executeMethod(method);
+        method.releaseConnection();
+        assertEquals(200, method.getStatusCode());
     }
 
 }
