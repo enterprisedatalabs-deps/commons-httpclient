@@ -1,12 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.1 2003/02/01 00:01:01 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/02/01 00:01:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.2 2003/02/01 06:46:10 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/02/01 06:46:10 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
+ * Copyright (c) 2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -85,17 +86,12 @@ import org.apache.commons.logging.LogFactory;
  * This abstract class serves as a foundation for all HTTP methods 
  * that can enclose an entity within requests 
  *
- * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
- * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
  * @since 2.0beta1
  */
+public abstract class EntityEnclosingMethod extends GetMethod {
 
-public abstract class EntityEnclosingMethod extends GetMethod
-{
     // ----------------------------------------- Static variables/initializers
 
     /**
@@ -127,6 +123,7 @@ public abstract class EntityEnclosingMethod extends GetMethod
      */
     private int requestContentLength = CONTENT_LENGTH_AUTO;
 
+    
     private boolean useExpectHeader = true;
     
     // ----------------------------------------------------------- Constructors
@@ -161,8 +158,8 @@ public abstract class EntityEnclosingMethod extends GetMethod
      *
      * @since 2.0
      */
-    public EntityEnclosingMethod(String uti, String tempDir) {
-        super(uti, tempDir);
+    public EntityEnclosingMethod(String uri, String tempDir) {
+        super(uri, tempDir);
         setFollowRedirects(false);
     }
 
@@ -182,7 +179,8 @@ public abstract class EntityEnclosingMethod extends GetMethod
 
 
     /**
-     * Entity enclosing requests cannot be redirected without user intervention according to RFC 2616.
+     * Entity enclosing requests cannot be redirected without user intervention
+     * according to RFC 2616.
      *
      * @return <code>false</code>.
      *
@@ -194,11 +192,10 @@ public abstract class EntityEnclosingMethod extends GetMethod
 
 
     /**
-     * Entity enclosing requests cannot be redirected without user intervention according to RFC 2616.
+     * Entity enclosing requests cannot be redirected without user intervention 
+     * according to RFC 2616.
      *
      * @param followRedirects must always be <code>false</code>
-     * 
-     * @throws IllegalArgumentException if <code>true</code> is given
      */
     public void setFollowRedirects(boolean followRedirects) {
         if (followRedirects == true) {
@@ -216,17 +213,15 @@ public abstract class EntityEnclosingMethod extends GetMethod
      * Returns the useExpectHeader.
      * @return boolean
      */
-    public boolean getUseExpectHeader()
-    {
+    public boolean getUseExpectHeader() {
         return this.useExpectHeader;
     }
 
     /**
      * Sets the useExpectHeader.
-     * @param useExpectHeader The useExpectHeader to set
+     * @param value The useExpectHeader to set
      */
-    public void setUseExpectHeader(boolean value)
-    {
+    public void setUseExpectHeader(boolean value) {
         this.useExpectHeader = value;
     }
 
@@ -249,7 +244,6 @@ public abstract class EntityEnclosingMethod extends GetMethod
      *        If CONTENT_LENGTH_AUTO is specified the request will be buffered
      *        before it is sent over the network.
      *
-     * @since 2.0
      */
     public void setRequestContentLength(int length) {
         LOG.trace("enter EntityEnclosingMethod.setRequestContentLength(int)");
@@ -261,8 +255,6 @@ public abstract class EntityEnclosingMethod extends GetMethod
      * to return the length of the request body.
      *
      * @return number of bytes in the request body
-     *
-     * @since 2.0
      */
     protected int getRequestContentLength() {
         LOG.trace("enter EntityEnclosingMethod.getRequestContentLength()");
@@ -271,20 +263,14 @@ public abstract class EntityEnclosingMethod extends GetMethod
             return this.requestContentLength;
         }
         bufferContent();
-        if (this.buffer != null) {
-            return this.buffer.length;
-        }
-        else {
-            return 0;
-        }
+
+        return (this.buffer == null) ? 0 : this.buffer.length;
     }
 
     /**
      * Sets the request body to be the specified inputstream.
      *
      * @param body Request body content as {@link java.io.InputStream}
-     *
-     * @since 2.0
      */
     public void setRequestBody(InputStream body) {
         LOG.trace("enter EntityEnclosingMethod.setRequestBody(InputStream)");
@@ -296,17 +282,12 @@ public abstract class EntityEnclosingMethod extends GetMethod
      * Gets the request body as a stream.
      *
      * @return The request body {@link java.io.InputStream} if it has been set.
-     *
-     * @throws IllegalStateException if request body is not buferred
-     * 
-     * @since 2.0
      */
     public InputStream getRequestBody() {
         LOG.trace("enter EntityEnclosingMethod.getRequestBody()");
         if (this.buffer != null) {
             return new ByteArrayInputStream(this.buffer); 
-        }
-        else {
+        } else {
             return this.requestBodyStream;
         }
     }
@@ -315,8 +296,6 @@ public abstract class EntityEnclosingMethod extends GetMethod
      * Sets the request body to be the specified string.
      *
      * @param body Request body content as a string
-     *
-     * @since 2.0
      */
     public void setRequestBody(String body) {
         LOG.trace("enter EntityEnclosingMethod.setRequestBody(String)");
@@ -330,50 +309,46 @@ public abstract class EntityEnclosingMethod extends GetMethod
     }
 
     /**
-     * Gets the request body as a string.
+     * Gets the request body as a String.
      *
      * @return the request body as a string
      * 
      * @throws IOException when i/o errors occur reading the request
-     * @throws IllegalStateException if request body is not buferred
-     *
-     * @since 2.0
      */
-
     public String getRequestBodyAsString() throws IOException {
         LOG.trace("enter EntityEnclosingMethod.getRequestBodyAsString()");
+
         Reader instream = null;
         try {
             instream = new InputStreamReader(getRequestBody(), getRequestCharSet());
-        }
-        catch(UnsupportedEncodingException e) {
+        } catch (UnsupportedEncodingException e) {
             if (LOG.isWarnEnabled()) {
                 LOG.warn("Unsupported encoding: " + e.getMessage());
             }
             instream = new InputStreamReader(getRequestBody());
         }
+
         StringBuffer buffer = new StringBuffer();
         char[] tmp = new char[4096];
         int l = 0;
-        while((l = instream.read(tmp)) >= 0) {
+        while ((l = instream.read(tmp)) >= 0) {
             buffer.append(tmp, 0, l);
         }
+
         return buffer.toString();
     }
 
 
     /**
-     * Override the method of {@link HttpMethodBase}
-     * to set the <tt>Expect</tt> header if it has
-     * not already been set, in addition to the "standard"
-     * set of headers.
+     * Set the <tt>Expect</tt> header if it has not already been set, 
+     * in addition to the "standard" set of headers.
+     *
+     * @param state the client state
+     * @param conn the connection to write to
      *
      * @throws HttpException when a protocol error occurs or state is invalid
      * @throws IOException when i/o errors occur reading the response
-     * 
-     * @since 2.0
      */
-
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
         LOG.trace("enter EntityEnclosingMethod.addRequestHeaders(HttpState, HttpConnection)");
@@ -384,7 +359,7 @@ public abstract class EntityEnclosingMethod extends GetMethod
 
         super.addRequestHeaders(state, conn);
         // Send expectation header, provided there's something to be sent
-        if(isHttp11() && getUseExpectHeader() && (this.requestBodyStream != null)) {
+        if (isHttp11() && getUseExpectHeader() && (this.requestBodyStream != null)) {
             if (getRequestHeader("Expect") == null) {
                 setRequestHeader("Expect", "100-continue");
             }
@@ -402,8 +377,6 @@ public abstract class EntityEnclosingMethod extends GetMethod
      * @return <tt>true</tt>
      * @throws IOException when i/o errors occur reading the response
      * @throws HttpException when a protocol error occurs or state is invalid
-     *
-     * @since 2.0
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
@@ -415,7 +388,7 @@ public abstract class EntityEnclosingMethod extends GetMethod
                 LOG.debug("Expecting response");
                 return false;
             }
-            if(getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
+            if (getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
                 LOG.debug("Expecting 100-continue");
                 return false;
             }
@@ -459,7 +432,7 @@ public abstract class EntityEnclosingMethod extends GetMethod
         }
         // This is hardly the most elegant solution to closing chunked stream
         if (outstream instanceof ChunkedOutputStream) {
-            ((ChunkedOutputStream)outstream).writeClosingChunk();
+            ((ChunkedOutputStream) outstream).writeClosingChunk();
         }
         if ((contentLength > 0) && (total < contentLength)) {
             throw new IOException("Unexpected end of input stream after "
@@ -472,25 +445,20 @@ public abstract class EntityEnclosingMethod extends GetMethod
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to clear my request body.
-     *
-     * @since 2.0
      */
     public void recycle() {
         LOG.trace("enter EntityEnclosingMethod.recycle()");
-        super.recycle();
         this.requestContentLength = CONTENT_LENGTH_AUTO;
         this.requestBodyStream = null;
         this.buffer = null;
         this.repeatCount = 0;
+        super.recycle();
     }
 
     /**
      * Buffers the request body and calculates the content length. If the
      * method was called earlier it returns immediately.
-     *
-     * @since 2.0
      */
-    
     protected void bufferContent() {
         LOG.trace("enter EntityEnclosingMethod.bufferContent()");
 
@@ -510,9 +478,7 @@ public abstract class EntityEnclosingMethod extends GetMethod
             this.buffer = tmp.toByteArray();
             this.requestBodyStream = null;
         } catch (IOException e) {
-            if (LOG.isErrorEnabled()) {
-                LOG.error(e.toString(), e );
-            }
+            LOG.error(e.getMessage(), e);
             this.buffer = null;
             this.requestBodyStream = null;
         }

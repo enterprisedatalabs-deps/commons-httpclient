@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.21 2003/01/31 23:23:16 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2003/01/31 23:23:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.22 2003/02/01 06:46:10 jsdever Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/02/01 06:46:10 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
