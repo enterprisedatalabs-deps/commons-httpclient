@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.6 2002/09/05 19:21:47 sullis Exp $
- * $Revision: 1.6 $
- * $Date: 2002/09/05 19:21:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.7 2002/09/23 16:03:48 jericho Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/09/23 16:03:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * 
- * @version $Revision: 1.6 $ $Date: 2002/09/05 19:21:47 $
+ * @version $Revision: 1.7 $ $Date: 2002/09/23 16:03:48 $
  * 
  */
 public class UsernamePasswordCredentials implements Credentials {
@@ -81,8 +81,29 @@ public class UsernamePasswordCredentials implements Credentials {
     public UsernamePasswordCredentials() {
     }
 
+
     /**
-     * Constructor.
+     * The constructor with the username and password combined string argument.
+     *
+     * @param UsernamePassword the username:password formed string
+     * @see #toString
+     */
+    public UsernamePasswordCredentials(String UsernamePassword) {
+        int atColon = UsernamePassword.indexOf(':');
+        if (atColon >= 0) {
+            this.userName = UsernamePassword.substring(0, atColon);
+            this.password = UsernamePassword.substring(atColon+1);
+        } else {
+            this.userName = UsernamePassword;
+        }
+    }
+
+
+    /**
+     * The constructor with the username and password arguments.
+     *
+     * @param userName the user name
+     * @param password the password
      */
     public UsernamePasswordCredentials(String userName, String password) {
         this.userName = userName;
@@ -110,78 +131,58 @@ public class UsernamePasswordCredentials implements Credentials {
      * User name property setter.
      *
      * @param userName
-     * 
      * @see #getUserName()
-     * 
      */
     public void setUserName(String userName) {
         this.userName = userName;
     }
 
+
     /**
      * User name property getter.
      *
-     * @return String userName
-     * 
+     * @return the userName
      * @see #setUserName(String)
-     * 
      */
     public String getUserName() {
         return userName;
     }
 
+
     /**
      * Password property setter.
      *
      * @param password
-     * 
      * @see #getPassword()
-     * 
      */
     public void setPassword(String password) {
         this.password = password;
     }
 
+
     /**
      * Password property getter.
      *
-     * @return String password
-     * 
+     * @return the password
      * @see #setPassword(String)
-     * 
      */
     public String getPassword() {
         return password;
     }
-    
-    public String toString()
-    {
-    	StringBuffer sbResult = new StringBuffer();
-    	
-    	if (null == this.userName)
-    	{
-    		sbResult.append("null");
-    	}
-    	else
-    	{
-    		sbResult.append(this.userName);
-    	}
-    	
-    	sbResult.append(":");
-    	
-    	if (null == this.password)
-    	{
-    		sbResult.append("null");
-    	}
-    	else
-    	{
-    		sbResult.append(this.password);
-    	}
-    	
 
-    	String strResult = sbResult.toString();
-    	
-    	return strResult;
+    
+    /**
+     * Get this object string.
+     *
+     * @return the username:password formed string
+     */
+    public String toString() {
+    	StringBuffer result = new StringBuffer();
+    	result.append((this.userName == null) ? "null" : this.userName);
+    	result.append(":");
+    	result.append((null == this.password) ? "null" : this.password);
+    	return result.toString();
     }
 
 }
+
