@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.60 2002/09/12 11:36:45 jsdever Exp $
- * $Revision: 1.60 $
- * $Date: 2002/09/12 11:36:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.61 2002/09/24 02:53:27 jsdever Exp $
+ * $Revision: 1.61 $
+ * $Date: 2002/09/24 02:53:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.60 $ $Date: 2002/09/12 11:36:45 $
+ * @version $Revision: 1.61 $ $Date: 2002/09/24 02:53:27 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -817,15 +817,15 @@ public abstract class HttpMethodBase implements HttpMethod {
                                   + "'");
                     }
 
-                    URL url = null; //the new url
 
                     //rfc2616 demands the location value be a complete URI
                     //Location       = "Location" ":" absoluteURI
+                    URL url = null; //the new url
                     try {
                         url = new URL(location);
                     } catch (Exception ex) {
                         if (isStrictMode()) {
-                            log.error("Redirected location '" + locationHeader.getValue() +
+                            log.error("Redirected location '" + location +
                                     "' is not acceptable in strict mode");
                             return statusCode; //should we throw an exception?
                         }
@@ -846,24 +846,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                     }
 
                     //check for redirect to a different protocol, host or port
-                    String error = null;
-                    if (!conn.getProtocol().equalsIgnoreCase(
-                        url.getProtocol())) {
-                        error = "Redirect from protocol " + conn.getProtocol()
-                                + " to " + url.getProtocol()
-                                + " is not supported";
-                    }
-                    if (!conn.getHost().equalsIgnoreCase(url.getHost())) {
-                        error = "Redirect from host " + conn.getHost() + " to "
-                                + url.getHost() + " is not supported";
-                    }
-                    if (conn.getPort() != url.getPort()) {
-                        error = "Redirect from port " + conn.getPort() + " to "
-                                + url.getPort() + " is not supported";
-                    }
-                    if (error != null) {
-                        log.warn(error);
-                        //throw new HttpException(error);
+                    try{
+                        checkValidRedirect(conn, url);
+                    } catch (HttpException ex) {
+                        //log the error and let the client handle the redirect
+                        log.warn(ex.getMessage());
                         return statusCode;
                     }
 
@@ -906,6 +893,70 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         log.error("Narrowly avoided an infinite loop in execute");
         throw new HttpException("Maximum redirects ("+ maxForwards +") exceeded");
+    }
+
+
+    /** 
+     * Check for a valid redirect given the current conn and new url.
+     * Redirect to a different protocol, host or port are checked for validity.
+     *
+     * @param conn The existing HttpConnection
+     * @param url The new URL to redirect to
+     * @throws HttpException if the redirect is invalid
+     * @since 2.0
+     */
+    private static void checkValidRedirect(HttpConnection conn, URL url) 
+    throws HttpException {
+        log.trace("enter HttpMethodBase.checkValidRedirect(HttpConnection, URL)");
+
+        String oldProtocol = conn.getProtocol().toLowerCase();
+        String newProtocol = url.getProtocol().toLowerCase();
+        if (! oldProtocol.equals(newProtocol)) {
+            throw new HttpException("Redirect from protocol " + oldProtocol
+                    + " to " + newProtocol + " is not supported");
+        }
+
+        String oldHost = conn.getHost();
+        String newHost = url.getHost();
+        if (! oldHost.equalsIgnoreCase(newHost)) {
+            throw new HttpException("Redirect from host " + oldHost
+                    + " to " + newHost + " is not supported");
+        }
+
+        int oldPort = conn.getPort();
+        if (oldPort < 0) {
+            oldPort = getDefaultPort(oldProtocol);
+        }
+        int newPort = url.getPort();
+        if (newPort < 0) {
+            newPort = getDefaultPort(newProtocol);
+        }
+        if (oldPort != newPort) {
+            throw new HttpException("Redirect from port " + oldPort 
+                    + " to " + newPort + " is not supported");
+        }
+    }
+
+
+    /** 
+     * Returns the default port for the given protocol.
+     * 
+     * @param protocol currently only http and https are recognized
+     * @return the default port of the given protocol or -1 if the
+     * protocol is not recognized.
+     *
+     * @since 2.0
+     * 
+     */
+    private static int getDefaultPort(String protocol) {
+        String proto = protocol.toLowerCase().trim();
+        if (proto.equals("http")){
+            return 80;
+        }
+        else if (proto.equals("https")){
+            return 443;
+        }
+        return -1;
     }
 
     /**
