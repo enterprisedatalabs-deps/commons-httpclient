@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.13 2003/03/07 18:23:46 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/03/07 18:23:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.14 2003/05/26 17:58:03 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/05/26 17:58:03 $
  * 
  * ====================================================================
  *
@@ -113,7 +113,19 @@ public class RFC2109Spec extends CookieSpecBase {
         final String paramName = attribute.getName().toLowerCase();
         final String paramValue = attribute.getValue();
 
-        if (paramName.equals("version")) {
+        if (paramName.equals("path")) {
+            if (paramValue == null) {
+                throw new MalformedCookieException(
+                    "Missing value for path attribute");
+            }
+            if (paramValue.trim().equals("")) {
+                throw new MalformedCookieException(
+                    "Blank value for path attribute");
+            }
+            cookie.setPath(paramValue);
+            cookie.setPathAttributeSpecified(true);
+        }
+        else if (paramName.equals("version")) {
 
             if (paramValue == null) {
                 throw new MalformedCookieException(

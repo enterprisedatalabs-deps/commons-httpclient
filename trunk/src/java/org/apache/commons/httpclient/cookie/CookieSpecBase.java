@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.14 2003/04/17 03:00:31 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/04/17 03:00:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.15 2003/05/26 17:58:03 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/05/26 17:58:03 $
  *
  * ====================================================================
  *
@@ -278,13 +278,8 @@ public class CookieSpecBase implements CookieSpec {
 
         if (paramName.equals("path")) {
 
-            if (paramValue == null) {
-                throw new MalformedCookieException(
-                    "Missing value for path attribute");
-            }
-            if (paramValue.trim().equals("")) {
-                throw new MalformedCookieException(
-                    "Blank value for path attribute");
+            if ((paramValue == null) || (paramValue.trim().equals(""))) {
+                paramValue = "/";
             }
             cookie.setPath(paramValue);
             cookie.setPathAttributeSpecified(true);
