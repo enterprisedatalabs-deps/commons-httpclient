@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.1 2001/04/25 18:42:50 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.2 2001/05/11 21:42:47 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/11 21:42:47 $
  *
  * ====================================================================
  *
@@ -73,10 +73,31 @@ public class HttpException
     // ----------------------------------------------------- Instance Variables
 
 
-    protected int statusCode = -1;
+    /**
+     * The status code.
+     */
+    protected int statusCode;
 
 
+    /**
+     * The message.
+     */
     protected String message = "";
+
+
+    // -------------------------------------------------------------- Constants
+
+
+    /**
+     * Method not processed.
+     */
+    public static final int METHOD_NOT_PROCESSED = -1;
+
+
+    /**
+     * No credential given.
+     */
+    public static final int NO_CREDENTIALS_GIVEN = -2;
 
 
     // ----------------------------------------------------------- Constructors
@@ -88,7 +109,7 @@ public class HttpException
      * @param message Exception message
      */
     public HttpException(String message) {
-	this.message = message;
+        this.message = message;
     }
 
 
@@ -99,9 +120,23 @@ public class HttpException
      */
     public HttpException(int statusCode) {
         this.statusCode = statusCode;
-        String message = HttpStatus.getStatusText(statusCode);
-        if (message != null)
-            this.message = message;
+        if (statusCode < 0) {
+            switch (statusCode) {
+            case HttpException.METHOD_NOT_PROCESSED:
+                message = "Method not processed";
+                break;
+            case HttpException.NO_CREDENTIALS_GIVEN:
+                message = "No credentials given";
+                break;
+            default:
+                break;
+            }
+        } else {
+            String statusText = HttpStatus.getStatusText(statusCode);
+            if (statusText != null) {
+                message = statusText;
+            }
+        }
     }
 
 

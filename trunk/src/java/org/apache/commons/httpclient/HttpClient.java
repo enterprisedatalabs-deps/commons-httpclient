@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.9 2001/05/10 11:02:11 jericho Exp $
- * $Revision: 1.9 $
- * $Date: 2001/05/10 11:02:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.10 2001/05/11 21:42:48 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2001/05/11 21:42:48 $
  *
  * ====================================================================
  *
@@ -559,6 +559,8 @@ public class HttpClient {
                 } catch (IOException ex) {
                     // Silent catch
                 }
+                if (e.getStatusCode() == HttpException.NO_CREDENTIALS_GIVEN)
+                    throw new HttpException(HttpStatus.SC_UNAUTHORIZED);
                 openConnection();
             }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.1 2001/04/25 18:42:50 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.2 2001/05/11 21:42:50 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/11 21:42:50 $
  *
  * ====================================================================
  *
@@ -95,8 +95,7 @@ public class Authenticator {
         throws HttpException {
 
         if (credentials == null)
-            throw new HttpException
-                ("No credentials given", HttpStatus.SC_UNAUTHORIZED);
+            throw new HttpException(HttpException.NO_CREDENTIALS_GIVEN);
 
         String challenge = state.getAuthenticateToken();
         if (challenge == null)
