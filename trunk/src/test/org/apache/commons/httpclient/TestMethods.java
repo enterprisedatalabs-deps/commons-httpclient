@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.2 2001/04/30 19:56:44 morgand Exp $
- * $Revision: 1.2 $
- * $Date: 2001/04/30 19:56:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.3 2001/05/01 18:24:07 morgand Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/05/01 18:24:07 $
  *
  * ====================================================================
  *
@@ -61,6 +61,7 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
 import java.util.Enumeration;
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
@@ -70,7 +71,7 @@ import org.apache.commons.httpclient.methods.*;
  * configuration of Tomcat 4 is used as the server.
  * 
  * @author Remy Maucherat
- * @version $Id: TestMethods.java,v 1.2 2001/04/30 19:56:44 morgand Exp $
+ * @version $Id: TestMethods.java,v 1.3 2001/05/01 18:24:07 morgand Exp $
  */
 public class TestMethods extends TestCase {
 
@@ -246,6 +247,29 @@ public class TestMethods extends TestCase {
 
         assert("Method failed : " + method.getStatusCode(), 
                (method.getStatusCode() == 200));
+
+    }
+
+    /**
+     * This test proves that bad urls throw an IOException,
+     * and not some other throwable like a NullPointerException.
+     */
+    public void testIOException() {
+
+        HttpClient client = new HttpClient();
+        client.startSession("http://whaturl.com.org", externalPort);
+
+        GetMethod method = new GetMethod("");
+
+        try {
+            client.executeMethod(method);
+        } catch (IOException e) {
+          return; // good
+        } catch (HttpException e) {
+          return; // also good
+        } 
+
+        fail("Should have thrown an exception");
 
     }
 
