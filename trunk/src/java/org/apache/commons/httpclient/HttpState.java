@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.35 2004/06/23 06:50:25 olegk Exp $
- * $Revision: 1.35 $
- * $Date: 2004/06/23 06:50:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.36 2004/09/16 06:46:31 olegk Exp $
+ * $Revision: 1.36 $
+ * $Date: 2004/09/16 06:46:31 $
  *
  * ====================================================================
  *
@@ -57,7 +57,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.35 $ $Date: 2004/06/23 06:50:25 $
+ * @version $Revision: 1.36 $ $Date: 2004/09/16 06:46:31 $
  * 
  */
 public class HttpState {
@@ -83,7 +83,7 @@ public class HttpState {
 
     private boolean preemptive = false;
 
-    private int cookiePolicy = 0;
+    private int cookiePolicy = -1;
         // -------------------------------------------------------- Class Variables
 
     /** Log object for this class. */
@@ -245,7 +245,7 @@ public class HttpState {
      */
     
     public int getCookiePolicy() {
-        return CookiePolicy.getDefaultPolicy();
+        return this.cookiePolicy;
     }
     
 
