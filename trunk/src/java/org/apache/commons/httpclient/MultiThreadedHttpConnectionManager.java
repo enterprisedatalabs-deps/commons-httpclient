@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.14 2003/04/13 03:51:39 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/04/13 03:51:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.15 2003/04/27 19:43:41 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/04/27 19:43:41 $
  *
  * ====================================================================
  *
@@ -1028,6 +1028,54 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             throws IOException, IllegalStateException, HttpRecoverableException {
             if (hasConnection()) {
                 wrappedConnection.writeLine(data);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public void flushRequestOutputStream() throws IOException {
+            if (hasConnection()) {
+                wrappedConnection.flushRequestOutputStream();
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public int getSoTimeout() throws SocketException {
+            if (hasConnection()) {
+                return wrappedConnection.getSoTimeout();
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public String getVirtualHost() {
+            if (hasConnection()) {
+                return wrappedConnection.getVirtualHost();
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public void setVirtualHost(String host) throws IllegalStateException {
+            if (hasConnection()) {
+                wrappedConnection.setVirtualHost(host);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public int getSendBufferSize() throws SocketException {
+            if (hasConnection()) {
+                return wrappedConnection.getSendBufferSize();
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public void setSendBufferSize(int sendBufferSize) throws SocketException {
+            if (hasConnection()) {
+                wrappedConnection.setSendBufferSize(sendBufferSize);
             } else {
                 throw new IllegalStateException("Connection has been released");
             }

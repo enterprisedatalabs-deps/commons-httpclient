@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.59 2003/04/25 18:03:28 olegk Exp $
- * $Revision: 1.59 $
- * $Date: 2003/04/25 18:03:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.60 2003/04/27 19:43:41 mbecke Exp $
+ * $Revision: 1.60 $
+ * $Date: 2003/04/27 19:43:41 $
  *
  * ====================================================================
  *
@@ -63,6 +63,7 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
@@ -109,7 +110,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.59 $ $Date: 2003/04/25 18:03:28 $
+ * @version   $Revision: 1.60 $ $Date: 2003/04/27 19:43:41 $
  */
 public class HttpConnection {
 
@@ -661,8 +662,14 @@ public class HttpConnection {
 
             socket.setTcpNoDelay(soNodelay);
             socket.setSoTimeout(soTimeout);
+            if (sendBufferSize != -1) {
+                socket.setSendBufferSize(sendBufferSize);
+            }
             inputStream = new PushbackInputStream(socket.getInputStream());
-            outputStream = new WrappedOutputStream(socket.getOutputStream());
+            outputStream = new BufferedOutputStream(
+                new WrappedOutputStream(socket.getOutputStream()),
+                socket.getSendBufferSize()
+            );
             isOpen = true;
             used = false;
         } catch (IOException e) {
@@ -708,8 +715,14 @@ public class HttpConnection {
             (SecureProtocolSocketFactory) protocolInUse.getSocketFactory();
 
         socket = socketFactory.createSocket(socket, hostName, portNumber, true);
+        if (sendBufferSize != -1) {
+            socket.setSendBufferSize(sendBufferSize);
+        }        
         inputStream = new PushbackInputStream(socket.getInputStream());
-        outputStream = socket.getOutputStream();
+        outputStream = new BufferedOutputStream(
+            new WrappedOutputStream(socket.getOutputStream()),
+            socket.getSendBufferSize()
+        );
         usingSecureSocket = true;
         tunnelEstablished = true;
         LOG.debug("Secure tunnel created");
@@ -723,6 +736,18 @@ public class HttpConnection {
      */
     public boolean isTransparent() {
         return !isProxied() || tunnelEstablished;
+    }
+
+    /**
+     * Flushes the output request stream.  This method should be called to 
+     * ensure that data written to the request OutputStream is sent to the server.
+     * 
+     * @throws IOException if an I/O problem occurs
+     */
+    public void flushRequestOutputStream() throws IOException {
+        LOG.trace("enter HttpConnection.flushRequestOutputStream()");
+        assertOpen();
+        outputStream.flush();
     }
 
     /**
@@ -1099,6 +1124,40 @@ public class HttpConnection {
         }
     }
 
+    /**
+     * Gets the socket's sendBufferSize.
+     * 
+     * @return the size of the buffer for the socket OutputStream, -1 if the value
+     * has not been set and the socket has not been opened
+     * 
+     * @throws SocketException if an error occurs while getting the socket value
+     * 
+     * @see Socket#getSendBufferSize()
+     */
+    public int getSendBufferSize() throws SocketException {
+        if (socket == null) {
+            return -1;
+        } else {
+            return socket.getSendBufferSize();
+        }
+    }
+
+    /**
+     * Sets the socket's sendBufferSize.
+     * 
+     * @param sendBufferSize the size to set for the socket OutputStream
+     * 
+     * @throws SocketException if an error occurs while setting the socket value
+     * 
+     * @see Socket#setSendBufferSize(int)
+     */
+    public void setSendBufferSize(int sendBufferSize) throws SocketException {
+        this.sendBufferSize = sendBufferSize;
+        if (socket != null) {
+            socket.setSendBufferSize(sendBufferSize);
+        }
+    }
+
     // -- Timeout Exception
     /**
      * Signals that a timeout occured while opening the socket.
@@ -1264,6 +1323,9 @@ public class HttpConnection {
     /** My OutputStream. */
     private OutputStream outputStream = null;
     
+    /** the size of the buffer to use for the socket OutputStream */
+    private int sendBufferSize = -1;
+    
     /** An {@link InputStream} for the response to an individual request. */
     private InputStream lastResponseInputStream = null;
     
@@ -1290,4 +1352,5 @@ public class HttpConnection {
     
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;
+
 }

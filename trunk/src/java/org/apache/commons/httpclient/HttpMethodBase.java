@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.138 2003/04/26 10:26:05 olegk Exp $
- * $Revision: 1.138 $
- * $Date: 2003/04/26 10:26:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.139 2003/04/27 19:43:41 mbecke Exp $
+ * $Revision: 1.139 $
+ * $Date: 2003/04/27 19:43:41 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.138 $ $Date: 2003/04/26 10:26:05 $
+ * @version $Revision: 1.139 $ $Date: 2003/04/27 19:43:41 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2117,6 +2117,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         writeRequestLine(state, conn);
         writeRequestHeaders(state, conn);
         conn.writeLine(); // close head
+        // make sure the status line and headers have been sent
+        conn.flushRequestOutputStream();
         if (Wire.enabled()) {
             Wire.output("\r\n");
         }
@@ -2162,6 +2164,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         writeRequestBody(state, conn);
+        // make sure the entire request body has been sent
+        conn.flushRequestOutputStream();
     }
 
     /**
