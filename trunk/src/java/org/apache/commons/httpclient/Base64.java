@@ -1,66 +1,14 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.3 2001/08/02 16:27:06 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/02 16:27:06 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.4 2001/08/02 20:30:57 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/08/02 20:30:57 $
  * ====================================================================
+ * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
- * The Apache Software License, Version 1.1
- *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
- * reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in
- *    the documentation and/or other materials provided with the
- *    distribution.
- *
- * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:
- *       "This product includes software developed by the
- *        Apache Software Foundation (http://www.apache.org/)."
- *    Alternately, this acknowlegement may appear in the software itself,
- *    if and wherever such third-party acknowlegements normally appear.
- *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
- *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written
- *    permission, please contact apache@apache.org.
- *
- * 5. Products derived from this software may not be called "Apache"
- *    nor may "Apache" appear in their names without prior written
- *    permission of the Apache Group.
- *
- * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
- * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
- * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
- * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
- * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
- * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
- * SUCH DAMAGE.
- * ====================================================================
- *
- * This software consists of voluntary contributions made by many
- * individuals on behalf of the Apache Software Foundation.  For more
- * information on the Apache Software Foundation, please see
- * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
+ * This software is published under the terms of the Apache Software License
+ * version 1.1, a copy of which has been included with this distribution in
+ * the LICENSE file.
  */
-
 
 package org.apache.commons.httpclient;
 
@@ -72,10 +20,9 @@ import org.apache.commons.httpclient.log.*;
  * RFC 2045: Multipurpose Internet Mail Extensions (MIME)
  * Part One: Format of Internet Message Bodies. Reference
  * 1996 Available at: http://www.ietf.org/rfc/rfc2045.txt
- * This class is used by XML Schema binary format validation
  *
  * @author Jeffrey Rodriguez
- * @version     $Id: Base64.java,v 1.3 2001/08/02 16:27:06 rwaldhoff Exp $
+ * @version     $Id: Base64.java,v 1.4 2001/08/02 20:30:57 rwaldhoff Exp $
  */
 
 public final class  Base64 {
@@ -137,8 +84,11 @@ public final class  Base64 {
 
     public static boolean isArrayByteBase64( byte[] arrayOctect ) {
         int length = arrayOctect.length;
-        if ( length == 0 )
-            return false;
+        if ( length == 0 ) {
+            // shouldn't a 0 length array be valid base64 data?
+            // return false;
+            return true;
+        }
         for ( int i=0; i < length; i++ ) {
             if ( Base64.isBase64( arrayOctect[i] ) == false)
                 return false;
@@ -150,9 +100,10 @@ public final class  Base64 {
      * Encodes hex octects into Base64
      *
      * @param binaryData Array containing binaryData
-     * @return Encoded Base64 array
+     * @return Base64-encoded array
      */
     public static byte[] encode( byte[] binaryData ) {
+
         int      lengthDataBits    = binaryData.length*EIGHTBIT;
         int      fewerThan24bits   = lengthDataBits%TWENTYFOURBITGROUP;
         int      numberTriplets    = lengthDataBits/TWENTYFOURBITGROUP;
@@ -233,19 +184,29 @@ public final class  Base64 {
      * Decodes Base64 data into octects
      *
      * @param binaryData Byte array containing Base64 data
-     * @return Array containind decoded data.
+     * @return Array containing decoded data.
      */
     public static byte[] decode( byte[] base64Data ) {
+        // handle the edge case, so we don't have to worry about it later
+        if(base64Data.length == 0) { return new byte[0]; }
+
         int      numberQuadruple    = base64Data.length/FOURBYTE;
         byte     decodedData[]      = null;
         byte     b1=0,b2=0,b3=0, b4=0, marker0=0, marker1=0;
 
         // Throw away anything not in base64Data
-        // Adjust size
 
         int encodedIndex = 0;
         int dataIndex    = 0;
-        decodedData      = new byte[ numberQuadruple*3 + 1 ];
+        {
+            // this sizes the output array properly - rlw
+            int lastData = base64Data.length;
+            // ignore the '=' padding
+            while(base64Data[lastData-1] == PAD) {
+                if(--lastData == 0) { return new byte[0]; }
+            }
+            decodedData = new byte[ lastData - numberQuadruple ];
+        }
 
         for (int i = 0; i<numberQuadruple; i++ ) {
             dataIndex = i*4;
@@ -264,14 +225,11 @@ public final class  Base64 {
                 decodedData[encodedIndex+2] = (byte)( b3<<6 | b4 );
             } else if ( marker0 == PAD ) {               //Two PAD e.g. 3c[Pad][Pad]
                 decodedData[encodedIndex]   = (byte)(  b1 <<2 | b2>>4 ) ;
-                decodedData[encodedIndex+1] = (byte)((b2 & 0xf)<<4 );
-                decodedData[encodedIndex+2] = (byte) 0;
             } else if ( marker1 == PAD ) {              //One PAD e.g. 3cQ[Pad]
                 b3 = base64Alphabet[ marker0 ];
 
                 decodedData[encodedIndex]   = (byte)(  b1 <<2 | b2>>4 );
                 decodedData[encodedIndex+1] = (byte)(((b2 & 0xf)<<4 ) |( (b3>>2) & 0xf) );
-                decodedData[encodedIndex+2] = (byte)( b3<<6);
             }
             encodedIndex += 3;
         }
