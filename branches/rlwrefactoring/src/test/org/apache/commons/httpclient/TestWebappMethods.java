@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
- * $Revision: 1.1.2.4 $
- * $Date: 2001/08/16 23:59:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.5 2001/08/17 01:42:03 rwaldhoff Exp $
+ * $Revision: 1.1.2.5 $
+ * $Date: 2001/08/17 01:42:03 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,9 +32,9 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappMethods.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
+ * @version $Id: TestWebappMethods.java,v 1.1.2.5 2001/08/17 01:42:03 rwaldhoff Exp $
  */
-public class TestWebappMethods extends TestCase {
+public class TestWebappMethods extends TestWebappBase {
 
     public TestWebappMethods(String testName) {
         super(testName);
@@ -49,23 +49,6 @@ public class TestWebappMethods extends TestCase {
         String[] testCaseName = { TestWebappMethods.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
-
-    // -------------------------------------------------------------- Constants
-
-    private static final String context = System.getProperty("httpclient.test.webappContext","httpclienttest");
-    private static final String host = System.getProperty("httpclient.test.localHost","127.0.0.1");
-    private static final int port;
-    static {
-        String portString = System.getProperty("httpclient.test.localPort","8080");
-        int tempPort = 8080;
-        try {
-            tempPort = Integer.parseInt(portString);
-        } catch(Exception e) {
-            tempPort = 8080;
-        }
-        port = tempPort;
-    }
-
 
     // ------------------------------------------------------------------ Tests
 
@@ -257,8 +240,6 @@ public class TestWebappMethods extends TestCase {
         assertEquals(200,method.getStatusCode());
         assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<title>Param Servlet: PUT</title>") >= 0);
     }
-
-////
 
     public void testPostBody() throws Exception {
         HttpClient client = new HttpClient();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
- * $Revision: 1.1.2.4 $
- * $Date: 2001/08/16 23:59:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.5 2001/08/17 01:42:03 rwaldhoff Exp $
+ * $Revision: 1.1.2.5 $
+ * $Date: 2001/08/17 01:42:03 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -33,9 +33,9 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.1.2.5 2001/08/17 01:42:03 rwaldhoff Exp $
  */
-public class TestWebappRedirect extends TestCase {
+public class TestWebappRedirect extends TestWebappBase {
 
     public TestWebappRedirect(String testName) {
         super(testName);
@@ -50,23 +50,6 @@ public class TestWebappRedirect extends TestCase {
         String[] testCaseName = { TestWebappRedirect.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
-
-    // -------------------------------------------------------------- Constants
-
-    private static final String context = System.getProperty("httpclient.test.webappContext","httpclienttest");
-    private static final String host = System.getProperty("httpclient.test.localHost","127.0.0.1");
-    private static final int port;
-    static {
-        String portString = System.getProperty("httpclient.test.localPort","8080");
-        int tempPort = 8080;
-        try {
-            tempPort = Integer.parseInt(portString);
-        } catch(Exception e) {
-            tempPort = 8080;
-        }
-        port = tempPort;
-    }
-
 
     // ------------------------------------------------------------------ Tests
 

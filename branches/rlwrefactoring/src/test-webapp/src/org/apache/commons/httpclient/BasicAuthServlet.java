@@ -5,7 +5,7 @@ import javax.servlet.*;
 import javax.servlet.http.*;
 import java.util.*;
 
-public class BasicAuthServlet extends HttpServlet {
+public class BasicAuthServlet extends MultiMethodServlet {
     // rather then make this servlet depend upon a base64 impl,
     // we'll just hard code some base65 encodings
     private static final HashMap creds = new HashMap();
@@ -56,22 +56,6 @@ public class BasicAuthServlet extends HttpServlet {
             }
         }
 
-    }
-
-    public void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        genericService(request,response);
-    }
-
-    public void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        genericService(request,response);
-    }
-
-    public void doDelete(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        genericService(request,response);
-    }
-
-    public void doPut(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
-        genericService(request,response);
     }
 }
 
