@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.46 2003/07/05 18:43:04 olegk Exp $
- * $Revision: 1.46 $
- * $Date: 2003/07/05 18:43:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.47 2003/07/15 12:46:32 mbecke Exp $
+ * $Revision: 1.47 $
+ * $Date: 2003/07/15 12:46:32 $
  *
  * ====================================================================
  *
@@ -71,6 +71,7 @@ import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -98,11 +99,11 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.46 $
+ * @version $Revision: 1.47 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -205,7 +206,7 @@ public class PostMethod extends EntityEnclosingMethod {
     protected byte[] generateRequestBody() {
         LOG.trace("enter PostMethod.renerateRequestBody()");
         if (!this.params.isEmpty()) {
-            String content = formUrlEncode(getParameters(), getRequestCharSet());
+            String content = EncodingUtil.formUrlEncode(getParameters(), getRequestCharSet());
             return HttpConstants.getContentBytes(content);
         } else {
             return super.generateRequestBody();

@@ -240,6 +240,34 @@ public class TestMethodCharEncoding extends TestCase {
 
     }
 
+    public void testQueryParams() throws IOException {
+
+        GetMethod get = new GetMethod("/");
+
+        String ru_msg = constructString(RUSSIAN_STUFF_UNICODE); 
+        String ch_msg = constructString(SWISS_GERMAN_STUFF_UNICODE); 
+
+        get.setQueryString(new NameValuePair[] {
+            new NameValuePair("ru", ru_msg),
+            new NameValuePair("ch", ch_msg) 
+        });            
+
+        Map params = new HashMap();
+        StringTokenizer tokenizer = new StringTokenizer(
+            get.getQueryString(), "&");
+        while (tokenizer.hasMoreTokens()) {
+            String s = tokenizer.nextToken();
+            int i = s.indexOf('=');
+            assertTrue("Invalid url-encoded parameters", i != -1);
+            String name = s.substring(0, i).trim(); 
+            String value = s.substring(i + 1, s.length()).trim(); 
+            value = URIUtil.decode(value, CHARSET_UTF8);
+            params.put(name, value);
+        }
+        assertEquals(ru_msg, params.get("ru"));
+        assertEquals(ch_msg, params.get("ch"));
+    }
+
     public void testUrlEncodedRequestBody() throws IOException {
 
         PostMethod httppost = new PostMethod("/");
