@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.95 2004/06/25 03:34:56 mbecke Exp $
- * $Revision: 1.95 $
- * $Date: 2004/06/25 03:34:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.96 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.96 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.95 $ $Date: 2004/06/25 03:34:56 $
+ * @version   $Revision: 1.96 $ $Date: 2004/07/05 22:46:58 $
  */
 public class HttpConnection {
 
@@ -484,7 +484,7 @@ public class HttpConnection {
                         socket.setSoTimeout(this.params.getSoTimeout());
                     }
                 }
-            } catch (IOTimeoutException e) {
+            } catch (InterruptedIOException e) {
                 // aha - the connection is NOT stale - continue on!
             } catch (IOException e) {
                 // oops - the connection is stale, the read or soTimeout failed.
@@ -687,16 +687,11 @@ public class HttpConnection {
                 socket.setReceiveBufferSize(rcvBufSize);
             }        
             inputStream = new PushbackInputStream(
-                new WrappedInputStream(socket.getInputStream()));
+                socket.getInputStream());
             outputStream = new BufferedOutputStream(
-                new WrappedOutputStream(socket.getOutputStream()),
-                socket.getSendBufferSize()
-            );
+                socket.getOutputStream(), socket.getSendBufferSize());
             isOpen = true;
             used = false;
-        } catch (InterruptedIOException e) {
-            closeSocketAndStreams();
-            throw new ConnectTimeoutException("Open connection interrupted", e);
         } catch (IOException e) {
             // Connection wasn't opened properly
             // so close everything out
@@ -741,11 +736,9 @@ public class HttpConnection {
             socket.setReceiveBufferSize(rcvBufSize);
         }        
         inputStream = new PushbackInputStream(
-            new WrappedInputStream(socket.getInputStream()));
+            socket.getInputStream());
         outputStream = new BufferedOutputStream(
-            new WrappedOutputStream(socket.getOutputStream()),
-            socket.getSendBufferSize()
-        );
+            socket.getOutputStream(), socket.getSendBufferSize());
         usingSecureSocket = true;
         tunnelEstablished = true;
         LOG.debug("Secure tunnel created");
@@ -849,7 +842,7 @@ public class HttpConnection {
                 } else {
                     LOG.debug("Input data not available");
                 }
-            } catch (IOTimeoutException e) {
+            } catch (InterruptedIOException e) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Input data not available after " + timeout + " ms");
                 }
@@ -1238,158 +1231,6 @@ public class HttpConnection {
      */
     public void setSendBufferSize(int sendBufferSize) throws SocketException {
         this.params.setSendBufferSize(sendBufferSize);
-    }
-
-    /**
-     * A wrapper for output streams that closes the connection and converts 
-     * to HttpClient specific exceptions as appropriable when an IOException occurs.
-     */
-    private class WrappedOutputStream extends OutputStream {
-
-        /** the actual output stream */
-        private OutputStream out;
-
-        /**
-         * @param out the output stream to wrap
-         */
-        public WrappedOutputStream(OutputStream out) {
-            this.out = out;
-        }
-
-        /**
-         * Closes the connection and conditionally converts exception to recoverable.
-         * @param ioe the exception that occurred
-         * @return the exception to be thrown
-         */
-        private IOException handleException(final IOException ioe) {
-            // keep the original value of used, as it will be set to false by close().
-            boolean isRecoverable = HttpConnection.this.used;
-            HttpConnection.this.close();
-            if (ioe instanceof InterruptedIOException) {
-                return new IOTimeoutException(ioe.getMessage(), ioe); 
-            } else if (isRecoverable) {
-                LOG.debug(
-                    "Output exception occurred on a used connection.  Will treat as recoverable.", 
-                    ioe
-                );
-                return new HttpRecoverableException(ioe.getMessage(), ioe);                
-            } else {
-                return ioe;
-            }            
-        }
-
-        public void write(int b) throws IOException {
-            try {
-                out.write(b);
-                HttpConnection.this.used = true;            
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-        
-        public void flush() throws IOException {
-            try {
-                out.flush();            
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
-        public void close() throws IOException {
-            try {
-                out.close();            
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
-        public void write(byte[] b, int off, int len) throws IOException {
-            try {
-                out.write(b, off, len);
-                HttpConnection.this.used = true;            
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
-        public void write(byte[] b) throws IOException {
-            try {
-                out.write(b);            
-                HttpConnection.this.used = true;            
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
-    }
-
-    /**
-     * A wrapper for input streams that converts to HTTPClient
-     * specific exceptions as appropriable when an IOException occurs.
-     */
-    private class WrappedInputStream extends InputStream {
-
-        /** the actual inpuit stream */
-        private InputStream in;
-
-        /**
-         * @param in the input stream to wrap
-         */
-        public WrappedInputStream(InputStream in) {
-            this.in = in;
-        }
-
-        /**
-         * Conditionally converts exception to HttpClient specific 
-         * exception.
-         * @param ioe the exception that occurred
-         * @return the exception to be thrown
-         */
-        private IOException handleException(final IOException ioe) {
-            if (ioe instanceof InterruptedIOException) {
-                return new IOTimeoutException(ioe.getMessage(), ioe); 
-            } else {
-                return ioe;
-            }            
-        }
-
-        public int read() throws IOException {
-            try {
-                return in.read();
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-        
-        public void close() throws IOException {
-            in.close();            
-        }
-
-        public int read(byte[] b, int off, int len) throws IOException {
-            try {
-                return in.read(b, off, len);
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
-        public int read(byte[] b) throws IOException {
-            try {
-                return in.read(b);            
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
-        public int available() throws IOException
-        {
-            try {
-                return in.available();
-            } catch (IOException ioe) {
-                throw handleException(ioe);
-            }
-        }
-
     }
 
     // ------------------------------------------------------- Static Variable

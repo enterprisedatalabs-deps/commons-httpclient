@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsProvider.java,v 1.5 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsProvider.java,v 1.6 2004/07/05 22:46:59 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/07/05 22:46:59 $
  *
  * ====================================================================
  *
@@ -38,6 +38,9 @@ import org.apache.commons.httpclient.Credentials;
  * to request authentication credentials if no credentials have been given 
  * or given credentials are incorrect. 
  * </p>
+ * 
+ * Classes implementing this interface must synchronize access to shared
+ * data as methods of this interfrace may be executed from multiple threads 
  * 
  * @author Ortwin Glueck
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>

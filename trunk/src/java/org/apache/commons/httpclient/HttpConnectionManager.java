@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.23 2004/05/17 21:46:03 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2004/05/17 21:46:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.24 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -101,7 +101,7 @@ public interface HttpConnectionManager {
 	 * 
 	 * @return an HttpConnection for the given configuraiton
 	 * 
-	 * @throws ConnectTimeoutException if no connection becomes available before the
+	 * @throws ConnectionPoolTimeoutException if no connection becomes available before the
 	 * timeout expires
 	 * 
 	 * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
@@ -109,7 +109,7 @@ public interface HttpConnectionManager {
      * @since 3.0
 	 */
 	HttpConnection getConnectionWithTimeout(HostConfiguration hostConfiguration, long timeout)
-		throws ConnectTimeoutException;
+		throws ConnectionPoolTimeoutException;
 
     /**
      * Releases the given HttpConnection for use by other requests.

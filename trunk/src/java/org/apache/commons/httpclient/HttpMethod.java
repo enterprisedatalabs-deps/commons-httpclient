@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.40 2004/06/13 20:22:18 olegk Exp $
- * $Revision: 1.40 $
- * $Date: 2004/06/13 20:22:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.41 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.41 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.40 $ $Date: 2004/06/13 20:22:18 $
+ * @version $Revision: 1.41 $ $Date: 2004/07/05 22:46:58 $
  * 
  * @since 1.0
  */
@@ -544,24 +544,6 @@ public interface HttpMethod {
     public void setParams(final HttpMethodParams params);
 
     /**
-     * Returns the {@link MethodRetryHandler retry handler} for this HTTP method
-     * 
-     * @return the methodRetryHandler
-     * 
-     * @since 3.0
-     */
-    public MethodRetryHandler getMethodRetryHandler();
-
-    /**
-     * Sets the {@link MethodRetryHandler retry handler} for this HTTP method
-     * 
-     * @param handler the methodRetryHandler to use when this method executed
-     * 
-     * @since 3.0
-     */
-    public void setMethodRetryHandler(MethodRetryHandler handler);
-
-    /**
      * Returns the target host {@link AuthState authentication state}
      * 
      * @return host authentication state
@@ -578,5 +560,15 @@ public interface HttpMethod {
      * @since 3.0
      */
     public AuthState getProxyAuthState();
+
+    /**
+     * Returns <tt>true</tt> if the HTTP has been transmitted to the target
+     * server in its entirety, <tt>false</tt> otherwise. This flag can be useful 
+     * for recovery logic. If the request has not been transmitted in its entirety,
+     * it is safe to retry the failed method.
+     * 
+     * @return <tt>true</tt> if the request has been sent, <tt>false</tt> otherwise
+     */
+    boolean isRequestSent();
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.10 2004/05/17 03:46:44 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2004/05/17 03:46:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.11 2004/07/05 22:46:59 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/07/05 22:46:59 $
  *
  * ====================================================================
  *
@@ -32,6 +32,8 @@ package org.apache.commons.httpclient.params;
 import java.util.ArrayList;
 import java.util.Arrays;
 
+import org.apache.commons.httpclient.DefaultHttpMethodRetryHandler;
+import org.apache.commons.httpclient.HttpMethodRetryHandler;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.SimpleHttpConnectionManager;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
@@ -73,7 +75,8 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         params.setCookiePolicy(CookiePolicy.RFC_2109);
         params.setHttpElementCharset("US-ASCII");
         params.setContentCharset("ISO-8859-1");
-
+        params.setParameter(HttpMethodRetryHandler.HANDLER, new DefaultHttpMethodRetryHandler());
+        
         ArrayList datePatterns = new ArrayList();
         datePatterns.addAll(
             Arrays.asList(

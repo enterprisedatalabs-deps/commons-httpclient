@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.209 2004/06/24 21:39:52 mbecke Exp $
- * $Revision: 1.209 $
- * $Date: 2004/06/24 21:39:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.210 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.210 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -33,6 +33,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 
 import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
@@ -89,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.209 $ $Date: 2004/06/24 21:39:52 $
+ * @version $Revision: 1.210 $ $Date: 2004/07/05 22:46:58 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -156,6 +157,8 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Handles method retries
+     * 
+     * @deprecated no loner used
      */
     private MethodRetryHandler methodRetryHandler;
 
@@ -171,6 +174,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Whether the execution of this method has been aborted */
     private transient boolean aborted = false;
 
+    /** Whether the HTTP request has been transmitted to the target
+     * server it its entirety */
+    private boolean requestSent = false;
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -971,9 +977,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             this.effectiveVersion = this.params.getVersion(); 
         }
 
-        boolean requestSent = false;
         writeRequest(state, conn);
-        requestSent = true;
+        this.requestSent = true;
         readResponse(state, conn);
         // the method has successfully executed
         used = true; 
@@ -1040,6 +1045,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         connectionCloseForced = false;
         hostAuthState.invalidate();
         proxyAuthState.invalidate();
+        requestSent = false;
     }
 
     /**
@@ -1783,6 +1789,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         String s;
         do {
             s = conn.readLine(getParams().getHttpElementCharset());
+            if (s == null && count == 0) {
+                // The server just dropped connection on us
+                throw new NoHttpResponseException("The server " + conn.getHost() + 
+                    " failed to respond");
+            }
             if (Wire.HEADER_WIRE.enabled()) {
                 Wire.HEADER_WIRE.input(s + "\r\n");
             }
@@ -1791,9 +1802,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                 break;
             } else if (s == null || count >= maxGarbageLines) {
                 // Giving up
-                throw new HttpRecoverableException("Error in parsing the status "
-                    + " line from the response: unable to find line starting with"
-                    + " \"HTTP\"");
+                throw new ProtocolException("The server " + conn.getHost() + 
+                        " failed to respond with a valid HTTP response");
             }
             count++;
         } while(true);
@@ -1897,7 +1907,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     } else {
                         return;
                     }
-                } catch (IOTimeoutException e) {
+                } catch (InterruptedIOException e) {
                     // Most probably Expect header is not recongnized
                     // Remove the header to signal the method 
                     // that it's okay to go ahead with sending data
@@ -2256,13 +2266,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Returns the {@link MethodRetryHandler retry handler} for this HTTP method
      * 
      * @return the methodRetryHandler
+     * 
+     * @deprecated use {@link HttpMethodParams}
      */
     public MethodRetryHandler getMethodRetryHandler() {
-        
-        if (methodRetryHandler == null) {
-            methodRetryHandler = new DefaultMethodRetryHandler();
-        }
-
         return methodRetryHandler;
     }
 
@@ -2270,6 +2277,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Sets the {@link MethodRetryHandler retry handler} for this HTTP method
      * 
      * @param handler the methodRetryHandler to use when this method executed
+     * 
+     * @deprecated use {@link HttpMethodParams}
      */
     public void setMethodRetryHandler(MethodRetryHandler handler) {
         methodRetryHandler = handler;
@@ -2328,5 +2337,18 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public boolean isAborted() {
         return this.aborted;
-    }    
+    }
+    
+    /**
+     * Returns <tt>true</tt> if the HTTP has been transmitted to the target
+     * server in its entirety, <tt>false</tt> otherwise. This flag can be useful 
+     * for recovery logic. If the request has not been transmitted in its entirety,
+     * it is safe to retry the failed method.
+     * 
+     * @return <tt>true</tt> if the request has been sent, <tt>false</tt> otherwise
+     */
+    public boolean isRequestSent() {
+        return this.requestSent;
+    }
+    
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.27 2004/06/25 03:34:56 mbecke Exp $
- * $Revision: 1.27 $
- * $Date: 2004/06/25 03:34:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.28 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.28 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -336,17 +336,12 @@ class HttpMethodDirector {
         throws IOException, HttpException {
         
         /** How many times did this transparently handle a recoverable exception? */
-        int recoverableExceptionCount = 0;
         int execCount = 0;
-        // TODO: how do we get requestSent?
-        boolean requestSent = false;
-        
         // loop until the method is successfully processed, the retryHandler 
         // returns false or a non-recoverable exception is thrown
         try {
             while (true) {
                 execCount++;
-                requestSent = false;
 
                 if (LOG.isTraceEnabled()) {
                     LOG.trace("Attempt number " + execCount + " to process request");
@@ -382,31 +377,52 @@ class HttpMethodDirector {
                 try {
                     method.execute(state, this.conn);
                     break;
-                } catch (HttpRecoverableException httpre) {
+                } catch (HttpException e) {
+                    // filter out protocol exceptions which cannot be recovered from
+                    throw e;
+                } catch (IOException e) {
                     LOG.debug("Closing the connection.");
                     this.conn.close();
-                    LOG.info("Recoverable exception caught when processing request");
-                    // update the recoverable exception count.
-                    recoverableExceptionCount++;
-                
-                    // test if this method should be retried                
-                    MethodRetryHandler handler = method.getMethodRetryHandler();
+                    // test if this method should be retried
+                    // ========================================
+                    // this code is provided for backward compatibility with 2.0
+                    // will be removed in the next major release
+                    if (method instanceof HttpMethodBase) {
+                        MethodRetryHandler handler = 
+                            ((HttpMethodBase)method).getMethodRetryHandler();
+                        if (handler != null) {
+                            if (!handler.retryMethod(
+                                    method,
+                                    this.conn, 
+                                    new HttpRecoverableException(e.getMessage()),
+                                    execCount, 
+                                    method.isRequestSent())) {
+                                LOG.debug("Method retry handler returned false. "
+                                        + "Automatic recovery will not be attempted");
+                                throw e;
+                            }
+                        }
+                    }
+                    // ========================================
+                    HttpMethodRetryHandler handler = 
+                        (HttpMethodRetryHandler)method.getParams().getParameter(
+                                HttpMethodRetryHandler.HANDLER);
                     if (handler == null) {
-                        handler = new DefaultMethodRetryHandler();
+                        handler = new DefaultHttpMethodRetryHandler();
                     }
-                    if (!handler.retryMethod(
-                            method, 
-                            this.conn, 
-                            httpre, 
-                            execCount, 
-                            requestSent)
-                    ) {
-                        LOG.warn(
-                            "Recoverable exception caught but MethodRetryHandler.retryMethod() "
-                            + "returned false, rethrowing exception"
-                        );
-                        throw httpre;
+                    if (!handler.retryMethod(method, e, execCount)) {
+                        LOG.debug("Method retry handler returned false. "
+                                + "Automatic recovery will not be attempted");
+                        throw e;
                     }
+                    if (LOG.isInfoEnabled()) {
+                        LOG.info("I/O exception caught when processing request: "
+                                + e.getMessage());
+                    }
+                    if (LOG.isDebugEnabled()) {
+                        LOG.debug(e.getMessage(), e);
+                    }
+                    LOG.info("Retrying request");
                 }
             }
         } catch (IOException e) {

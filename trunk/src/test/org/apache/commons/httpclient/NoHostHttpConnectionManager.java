@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/NoHostHttpConnectionManager.java,v 1.6 2004/04/25 21:49:35 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/04/25 21:49:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/NoHostHttpConnectionManager.java,v 1.7 2004/07/05 22:46:59 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/07/05 22:46:59 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
     public HttpConnection getConnectionWithTimeout(
         HostConfiguration hostConfiguration,
         long timeout)
-        throws ConnectTimeoutException {
+        throws ConnectionPoolTimeoutException {
         return getConnection(hostConfiguration);
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.40 2004/06/25 03:34:56 mbecke Exp $
- * $Revision: 1.40 $
- * $Date: 2004/06/25 03:34:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.41 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.41 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -356,7 +356,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         while (true) {
             try {
                 return getConnectionWithTimeout(hostConfiguration, 0);
-            } catch (ConnectTimeoutException e) {
+            } catch (ConnectionPoolTimeoutException e) {
                 // we'll go ahead and log this, but it should never happen. HttpExceptions
                 // are only thrown when the timeout occurs and since we have no timeout
                 // it should never happen.
@@ -374,7 +374,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @since 3.0
      */
     public HttpConnection getConnectionWithTimeout(HostConfiguration hostConfiguration, 
-        long timeout) throws ConnectTimeoutException {
+        long timeout) throws ConnectionPoolTimeoutException {
 
         LOG.trace("enter HttpConnectionManager.getConnectionWithTimeout(HostConfiguration, long)");
 
@@ -405,7 +405,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 		LOG.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
 		try {
 			return getConnectionWithTimeout(hostConfiguration, timeout);
-		} catch(ConnectTimeoutException e) {
+		} catch(ConnectionPoolTimeoutException e) {
 			throw new HttpException(e.getMessage());
 		}
 	}
@@ -426,7 +426,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * 'timeout' milliseconds
      */
     private HttpConnection doGetConnection(HostConfiguration hostConfiguration, 
-        long timeout) throws ConnectTimeoutException {
+        long timeout) throws ConnectionPoolTimeoutException {
 
         HttpConnection connection = null;
 
@@ -487,7 +487,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                     try {
                         
                         if (useTimeout && timeToWait <= 0) {
-                            throw new ConnectTimeoutException("Timeout waiting for connection");
+                            throw new ConnectionPoolTimeoutException("Timeout waiting for connection");
                         }
                         
                         if (LOG.isDebugEnabled()) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/IOTimeoutException.java,v 1.4 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NoHttpResponseException.java,v 1.1 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -29,40 +29,49 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
+
+import org.apache.commons.httpclient.util.ExceptionUtil;
+
 /**
- * A I/O or network timeout while communicating with an HTTP server.
+ * <p>
+ * Signals that the target server failed to respond with a valid HTTP response.
+ * </p>
  * 
- * @author <a href="mailto:laura@lwerner.org">Laura Werner</a>
+ * @author <a href="mailto:oleg -at- ural.ru">Oleg Kalnichevski</a>
  * 
- * @since 3.0
+ * @version $Revision: 1.1 $
  */
-public class IOTimeoutException extends HttpTimeoutException {
+public class NoHttpResponseException extends IOException {
 
     /**
-     * Creates a IOTimeoutException with a <tt>null</tt> detail message.
+     * Creates a new NoHttpResponseException with a <tt>null</tt> detail message.
      */
-    public IOTimeoutException() {
+    public NoHttpResponseException() {
         super();
     }
 
     /**
-     * Creates a IOTimeoutException with a specified message.
-     * 
-     * @param message The exception detail message
+     * Creates a new NoHttpResponseException with the specified detail message.
+     *
+     * @param message exception message
      */
-    public IOTimeoutException(String message) {
+    public NoHttpResponseException(String message) {
         super(message);
     }
 
     /**
-     * Creates a new IOTimeoutException with the specified detail message and cause.
-     * 
+     * Creates a new NoHttpResponseException with the specified detail message and cause.
+     *
      * @param message the exception detail message
      * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
      * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     * 
+     * @since 3.0
      */
-    public IOTimeoutException(String message, Throwable cause) {
-        super(message, cause);
+    public NoHttpResponseException(String message, Throwable cause) {
+        super(message);
+        // If we're running on JDK 1.4 or later, tell Throwable what the cause was
+        ExceptionUtil.initCause(this, cause);
     }
-
 }

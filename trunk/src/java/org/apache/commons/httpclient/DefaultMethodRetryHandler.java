@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultMethodRetryHandler.java,v 1.3 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultMethodRetryHandler.java,v 1.4 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -35,6 +35,8 @@ package org.apache.commons.httpclient;
  * @author Michael Becke
  * 
  * @see HttpMethodBase#setMethodRetryHandler(MethodRetryHandler)
+ * 
+ * @deprecated use {@link org.apache.commons.httpclient.DefaultHttpMethodRetryHandler}
  */
 public class DefaultMethodRetryHandler implements MethodRetryHandler {
 

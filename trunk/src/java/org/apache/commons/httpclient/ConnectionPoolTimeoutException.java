@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpTimeoutException.java,v 1.5 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectionPoolTimeoutException.java,v 1.1 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -30,40 +30,39 @@
 package org.apache.commons.httpclient;
 
 /**
- * A timeout while processing an HTTP request: for example a network
- * timeout or a timeout while waiting for an HttpConnection to become
- * available.
+ * A timeout while connecting waiting for an available connection 
+ * from an HttpConnectionManager.
  * 
  * @author <a href="mailto:laura@lwerner.org">Laura Werner</a>
  * 
  * @since 3.0
  */
-public class HttpTimeoutException extends HttpRecoverableException {
+public class ConnectionPoolTimeoutException extends ConnectTimeoutException {
 
     /**
-     * Creates a new HttpTimeoutException with a <tt>null</tt> detail message.
+     * Creates a ConnectTimeoutException with a <tt>null</tt> detail message.
      */
-    public HttpTimeoutException() {
+    public ConnectionPoolTimeoutException() {
         super();
     }
 
     /**
-     * Creates a new HttpTimeoutException with the specified detail message.
+     * Creates a ConnectTimeoutException with the specified detail message.
      * 
-     * @param message The exception detail message
+     * @param message The exception detail message 
      */
-    public HttpTimeoutException(String message) {
+    public ConnectionPoolTimeoutException(String message) {
         super(message);
     }
 
     /**
-     * Creates a new HttpTimeoutException with the specified detail message and cause.
-     *
+     * Creates a new ConnectTimeoutException with the specified detail message and cause.
+     * 
      * @param message the exception detail message
      * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
      * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
      */
-    public HttpTimeoutException(String message, Throwable cause) {
+    public ConnectionPoolTimeoutException(String message, Throwable cause) {
         super(message, cause);
     }
 

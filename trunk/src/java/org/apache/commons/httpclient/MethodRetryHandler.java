@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MethodRetryHandler.java,v 1.4 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MethodRetryHandler.java,v 1.5 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -36,6 +36,8 @@ package org.apache.commons.httpclient;
  * @see HttpMethod#execute(HttpState, HttpConnection)
  * @see HttpRecoverableException
  * 
+ * @deprecated use {@link HttpMethodRetryHandler}
+ * 
  * @author Michael Becke
  */
 public interface MethodRetryHandler {
@@ -49,7 +51,8 @@ public interface MethodRetryHandler {
      * @param recoverableException the exception that occurred
      * @param executionCount the number of times this method has been 
      * unsuccessfully executed
-     * @param requestSent a flag indicating if the request has been fully sent or not
+     * @param requestSent this argument is unused and will be removed in the future. 
+     *   {@link HttpMethod#isRequestSent()} should be used instead
      * 
      * @return <code>true</code> if the method should be retried, <code>false</code>
      * otherwise

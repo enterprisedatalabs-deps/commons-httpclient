@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.14 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.15 2004/07/05 22:46:58 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/07/05 22:46:58 $
  *
  * ====================================================================
  *
@@ -29,10 +29,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-
-import org.apache.commons.httpclient.util.ExceptionUtil;
-
 /**
  * <p>
  * Signals that an HTTP or HttpClient exception has occurred.  This
@@ -40,10 +36,13 @@ import org.apache.commons.httpclient.util.ExceptionUtil;
  * may be retried.  It may be possible to retrieve the underlying transient
  * error via the inherited {@link HttpException#getCause()} method.
  * </p>
+ * 
+ * @deprecated no longer used
+ * 
  * @author Unascribed
- * @version $Revision: 1.14 $ $Date: 2004/05/13 04:03:25 $
+ * @version $Revision: 1.15 $ $Date: 2004/07/05 22:46:58 $
  */
-public class HttpRecoverableException extends IOException {
+public class HttpRecoverableException extends HttpException {
 
     /**
      * Creates a new HttpRecoverableException with a <tt>null</tt> detail message.
@@ -61,18 +60,4 @@ public class HttpRecoverableException extends IOException {
         super(message);
     }
 
-    /**
-     * Creates a new HttpRecoverableException with the specified detail message and cause.
-     *
-     * @param message the exception detail message
-     * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
-     * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
-     * 
-     * @since 3.0
-     */
-    public HttpRecoverableException(String message, Throwable cause) {
-        super(message);
-        // If we're running on JDK 1.4 or later, tell Throwable what the cause was
-        ExceptionUtil.initCause(this, cause);
-    }
 }
