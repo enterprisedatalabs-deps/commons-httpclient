@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.1.2.3 2003/11/24 20:41:11 oglueck Exp $
- * $Revision: 1.1.2.3 $
- * $Date: 2003/11/24 20:41:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.1.2.4 2003/11/24 23:16:42 oglueck Exp $
+ * $Revision: 1.1.2.4 $
+ * $Date: 2003/11/24 23:16:42 $
  *
  * ====================================================================
  *
@@ -196,6 +196,7 @@ public class SimpleHttpServerConnection implements Runnable {
             return;     
         }
         server.processRequest(this);
+        out.flush();
     }
     
     public Header[] getHeaders() {
