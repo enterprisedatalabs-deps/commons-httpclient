@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.31 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.31 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.32 2004/11/02 19:39:16 olegk Exp $
+ * $Revision: 1.32 $
+ * $Date: 2004/11/02 19:39:16 $
  *
  * ====================================================================
  *
@@ -90,15 +90,6 @@ class HttpMethodDirector {
     /** A flag to indicate if the connection should be released after the method is executed. */
     private boolean releaseConnection = false;
 
-    private static final int AUTH_UNINITIATED = 0;
-    private static final int AUTH_PREEMPTIVE = 1;
-    private static final int AUTH_WWW_REQUIRED = 2;
-    private static final int AUTH_PROXY_REQUIRED = 3;
-    private static final int AUTH_NOT_REQUIRED = Integer.MAX_VALUE;
-
-    /** Actual state of authentication process */
-    private int authProcess = AUTH_UNINITIATED;
-    
     /** Authentication processor */
     private AuthChallengeProcessor authProcessor = null;
 
@@ -167,7 +158,6 @@ class HttpMethodDirector {
                      || this.state.isAuthenticationPreemptive()) 
                     {
                         LOG.debug("Preemptively sending default basic credentials");
-                        this.authProcess = AUTH_PREEMPTIVE;
                         method.getHostAuthState().setPreemptive();
                         if (this.conn.isProxied()) {
                             method.getProxyAuthState().setPreemptive();
@@ -200,8 +190,6 @@ class HttpMethodDirector {
                     if (processAuthenticationResponse(method)) {
                         retry = true;
                     }
-                } else {
-                    this.authProcess = AUTH_NOT_REQUIRED;
                 }
                 if (!retry) {
                     break;
@@ -265,11 +253,12 @@ class HttpMethodDirector {
             // User defined authentication header(s) present
             return;
         }
-        AuthScheme authscheme = method.getHostAuthState().getAuthScheme();
+        AuthState authstate = method.getHostAuthState();
+        AuthScheme authscheme = authstate.getAuthScheme();
         if (authscheme == null) {
             return;
         }
-        if ((this.authProcess == AUTH_WWW_REQUIRED) || (!authscheme.isConnectionBased())) {
+        if (authstate.isAuthRequested() || !authscheme.isConnectionBased()) {
             String host = method.getParams().getVirtualHost();
             if (host == null) {
                 host = conn.getHost();
@@ -307,11 +296,12 @@ class HttpMethodDirector {
             // User defined authentication header(s) present
             return;
         }
-        AuthScheme authscheme = method.getProxyAuthState().getAuthScheme();
+        AuthState authstate = method.getProxyAuthState();
+        AuthScheme authscheme = authstate.getAuthScheme();
         if (authscheme == null) {
             return;
         }
-        if ((this.authProcess == AUTH_PROXY_REQUIRED) || (!authscheme.isConnectionBased())) {
+        if (authstate.isAuthRequested() || !authscheme.isConnectionBased()) {
             AuthScope authscope = new AuthScope(
                 conn.getProxyHost(), conn.getProxyPort(), 
                 authscheme.getRealm(), 
@@ -480,12 +470,12 @@ class HttpMethodDirector {
             executeWithRetry(this.connectMethod);
             code = this.connectMethod.getStatusCode();
             boolean retry = false;
-            if (code == HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED) {
+            AuthState authstate = this.connectMethod.getProxyAuthState(); 
+            authstate.setAuthRequested(code == HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED);
+            if (authstate.isAuthRequested()) {
                 if (processAuthenticationResponse(this.connectMethod)) {
                     retry = true;
                 }
-            } else {
-                this.authProcess = AUTH_NOT_REQUIRED;
             }
             if (!retry) {
                 break;
@@ -682,7 +672,7 @@ class HttpMethodDirector {
             authscheme.getRealm(), 
             authscheme.getSchemeName());  
 
-        if ((this.authProcess == AUTH_WWW_REQUIRED) && (authscheme.isComplete())) {
+        if (authstate.isAuthAttempted() && authscheme.isComplete()) {
             // Already tried and failed
             Credentials credentials = promptForCredentials(
                 authscheme, method.getParams(), authscope);
@@ -695,8 +685,7 @@ class HttpMethodDirector {
                 return true;
             }
         } else {
-            this.authProcess = AUTH_WWW_REQUIRED;
-                        
+            authstate.setAuthAttempted(true);
             Credentials credentials = this.state.getCredentials(authscope);
             if (credentials == null) {
                 credentials = promptForCredentials(
@@ -741,7 +730,7 @@ class HttpMethodDirector {
             authscheme.getRealm(), 
             authscheme.getSchemeName());  
 
-        if ((this.authProcess == AUTH_PROXY_REQUIRED) && (authscheme.isComplete())) {
+        if (authstate.isAuthAttempted() && authscheme.isComplete()) {
             // Already tried and failed
             Credentials credentials = promptForProxyCredentials(
                 authscheme, method.getParams(), authscope);
@@ -754,8 +743,7 @@ class HttpMethodDirector {
                 return true;
             }
         } else {
-            this.authProcess = AUTH_PROXY_REQUIRED;
-
+            authstate.setAuthAttempted(true);
             Credentials credentials = this.state.getProxyCredentials(authscope);
             if (credentials == null) {
                 credentials = promptForProxyCredentials(
@@ -806,20 +794,23 @@ class HttpMethodDirector {
      * @return boolean <tt>true</tt> if a retry is needed, <tt>false</tt> otherwise.
      */
     private boolean isAuthenticationNeeded(final HttpMethod method) {
-        switch (method.getStatusCode()) {
-            case HttpStatus.SC_UNAUTHORIZED:
-            case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                LOG.debug("Authorization required");
-                if (method.getDoAuthentication()) { //process authentication response
-                    return true;
-                } else { //let the client handle the authenticaiton
-                    LOG.info("Authentication requested but doAuthentication is "
-                            + "disabled");
-                    return false;
-                }
-            default:
+        method.getHostAuthState().setAuthRequested(
+                method.getStatusCode() == HttpStatus.SC_UNAUTHORIZED);
+        method.getProxyAuthState().setAuthRequested(
+                method.getStatusCode() == HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED);
+        if (method.getHostAuthState().isAuthRequested() || 
+            method.getProxyAuthState().isAuthRequested()) {
+            LOG.debug("Authorization required");
+            if (method.getDoAuthentication()) { //process authentication response
+                return true;
+            } else { //let the client handle the authenticaiton
+                LOG.info("Authentication requested but doAuthentication is "
+                        + "disabled");
                 return false;
-        } //end of switch
+            }
+        } else {
+            return false;
+        }
     }
 
     private Credentials promptForCredentials(

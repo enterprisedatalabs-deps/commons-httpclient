@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthState.java,v 1.2 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthState.java,v 1.3 2004/11/02 19:39:16 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/11/02 19:39:16 $
  *
  * ====================================================================
  *
@@ -41,6 +41,12 @@ public class AuthState {
     /** Actual authentication scheme */
     private AuthScheme authScheme = null;
 
+    /** Whether an authetication challenged has been received */
+    private boolean authRequested = false;
+
+    /** Whether the authetication challenge has been responsed to */
+    private boolean authAttempted = false;
+
     /** Whether preemtive authentication is attempted */
     private boolean preemptive  = false; 
       
@@ -53,6 +59,56 @@ public class AuthState {
     }
 
     /**
+     * Invalidates the authentication state by resetting its parameters.
+     */
+    public void invalidate() {
+        this.authScheme = null;
+        this.authRequested = false;
+        this.authAttempted = false;
+        this.preemptive = false;
+    }
+
+    /** 
+     * Tests whether authenication challenge has been received
+     *  
+     * @return <tt>true</tt> if authenication challenge has been received, 
+     *  <tt>false</tt> otherwise
+     */
+    public boolean isAuthRequested() {
+        return this.authRequested;
+    }
+        
+    /** 
+     * Sets authentication request status
+     *  
+     * @param challengeReceived <tt>true</tt> if authenication has been requested, 
+     *  <tt>false</tt> otherwise
+     */
+    public void setAuthRequested(boolean challengeReceived) {
+        this.authRequested = challengeReceived;
+    }
+    
+    /** 
+     * Tests whether authenication challenge has been responsed to
+     *  
+     * @return <tt>true</tt> if authenication challenge has been responsed to, 
+     *  <tt>false</tt> otherwise
+     */
+    public boolean isAuthAttempted() {
+        return this.authAttempted;
+    }
+        
+    /** 
+     * Sets authentication attempt status
+     *  
+     * @param challengeResponded <tt>true</tt> if authenication has been attempted, 
+     *  <tt>false</tt> otherwise
+     */
+    public void setAuthAttempted(boolean challengeResponded) {
+        this.authAttempted = challengeResponded;
+    }
+    
+    /**
      * Preemptively assigns Basic authentication scheme.
      */
     public void setPreemptive() {
@@ -63,14 +119,6 @@ public class AuthState {
         this.preemptive = true;
     }
 
-    /**
-     * Invalidates the authentication state by resetting its parameters.
-     */
-    public void invalidate() {
-        this.authScheme = null;
-        this.preemptive = false;
-    }
-    
     /**
      * Tests if preemptive authentication is used.
      * 
