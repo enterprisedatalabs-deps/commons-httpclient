@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.27 2003/01/29 16:03:33 jericho Exp $
- * $Revision: 1.27 $
- * $Date: 2003/01/29 16:03:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.28 2003/01/30 00:08:42 jericho Exp $
+ * $Revision: 1.28 $
+ * $Date: 2003/01/30 00:08:42 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.27 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.28 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1820,7 +1820,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         throws URIException {
 
         // validate and contruct the URI character sequence
-        if (original == null || original.length() == 0) {
+        if (original == null) {
             throw new URIException("URI-Reference required");
         }
 
@@ -1838,13 +1838,15 @@ public class URI implements Cloneable, Comparable, Serializable {
         /**
          * Remove the delimiters like angle brackets around an URI.
          */
-        char[] firstDelimiter = { tmp.charAt(0) };
-        if (validate(firstDelimiter, delims)) {
-            if (length >= 2) {
-                char[] lastDelimiter = { tmp.charAt(length - 1) };
-                if (validate(lastDelimiter, delims)) {
-                    tmp = tmp.substring(1, length - 1);
-                    length = length - 2;
+        if (length > 0) {
+            char[] firstDelimiter = { tmp.charAt(0) };
+            if (validate(firstDelimiter, delims)) {
+                if (length >= 2) {
+                    char[] lastDelimiter = { tmp.charAt(length - 1) };
+                    if (validate(lastDelimiter, delims)) {
+                        tmp = tmp.substring(1, length - 1);
+                        length = length - 2;
+                    }
                 }
             }
         }
@@ -1988,9 +1990,13 @@ public class URI implements Cloneable, Comparable, Serializable {
          *  ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
          * </pre></blockquote><p>
          */
-        if (0 <= at && at+1 < length && tmp.charAt(at) == '#') {
-            _fragment = (escaped) ? tmp.substring(at + 1).toCharArray() :
-            encode(tmp.substring(at + 1), allowed_fragment);
+        if (0 <= at && at + 1 <= length && tmp.charAt(at) == '#') {
+            if (at + 1 == length) { // empty fragment
+                _fragment = "".toCharArray();
+            } else {
+                _fragment = (escaped) ? tmp.substring(at + 1).toCharArray() :
+                encode(tmp.substring(at + 1), allowed_fragment);
+            }
         }
 
         // set this URI.
