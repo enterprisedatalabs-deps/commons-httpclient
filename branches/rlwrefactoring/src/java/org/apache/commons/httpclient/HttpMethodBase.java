@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.2 2001/08/11 00:02:06 rwaldhoff Exp $
- * $Revision: 1.10.2.2 $
- * $Date: 2001/08/11 00:02:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.3 2001/08/11 00:36:31 rwaldhoff Exp $
+ * $Revision: 1.10.2.3 $
+ * $Date: 2001/08/11 00:36:31 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -193,6 +193,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         statusCode = -1;
         statusText = "Not executed";
         used = false;
+        http11 = false;
+        bodySent = false;
     }
 
     /**
@@ -335,9 +337,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                         // log warning?
                         return statusCode;
                     }
-                } else {
-                    return statusCode;
                 }
+            } else {
+                return statusCode;
             }
         }
 
