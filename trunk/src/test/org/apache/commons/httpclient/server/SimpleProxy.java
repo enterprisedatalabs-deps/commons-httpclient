@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.6 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.7 2004/11/28 15:44:39 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/28 15:44:39 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
@@ -44,18 +42,18 @@ import org.apache.commons.httpclient.Credentials;
 public class SimpleProxy extends SimpleHttpServer {
     
     private SimpleConnManager connmanager = null; 
-    private HttpRequestHandlerChain chain = null;
+    private HttpRequestHandlerChain stdchain = null;
 
     /**
      * @throws IOException
      */
-    public SimpleProxy() throws IOException {
-        super();
+    public SimpleProxy(int port) throws IOException {
+        super(port);
         this.connmanager = new SimpleConnManager(); 
-        this.chain = new HttpRequestHandlerChain();
-        this.chain.appendHandler(new TransparentProxyRequestHandler());
-        this.chain.appendHandler(new ProxyRequestHandler(this.connmanager));
-        setRequestHandler(this.chain);
+        this.stdchain = new HttpRequestHandlerChain();
+        this.stdchain.appendHandler(new TransparentProxyRequestHandler());
+        this.stdchain.appendHandler(new ProxyRequestHandler(this.connmanager));
+        setRequestHandler(this.stdchain);
     }
 
     /**
@@ -63,12 +61,20 @@ public class SimpleProxy extends SimpleHttpServer {
      *                The local TCP port to listen on
      * @throws IOException
      */
-    public SimpleProxy(int port) throws IOException {
-        super(port);
+    public SimpleProxy() throws IOException {
+        this(0);
     }
 
-    public void requireCredentials(Credentials creds) {
-        this.chain.prependHandler(new ProxyAuthRequestHandler(creds));
+    public void requireAuthentication(final Credentials creds, final String realm, boolean keepalive) {
+        HttpRequestHandlerChain chain = new HttpRequestHandlerChain(this.stdchain); 
+        chain.prependHandler(new ProxyAuthRequestHandler(creds ,realm, keepalive));
+        setRequestHandler(chain);
+    }
+
+    public void requireAuthentication(final Credentials creds) {
+        HttpRequestHandlerChain chain = new HttpRequestHandlerChain(this.stdchain); 
+        chain.prependHandler(new ProxyAuthRequestHandler(creds));
+        setRequestHandler(chain);
     }
 
     public void destroy() {

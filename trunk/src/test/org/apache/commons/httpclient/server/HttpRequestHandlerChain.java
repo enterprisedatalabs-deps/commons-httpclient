@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.5 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.6 2004/11/28 15:44:39 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/28 15:44:39 $
  *
  * ====================================================================
  *
@@ -47,7 +47,16 @@ import java.util.List;
  * @author Christian Kohlschuetter
  */
 public class HttpRequestHandlerChain implements HttpRequestHandler {
+    
     private List subhandlers = new ArrayList();
+    
+    public HttpRequestHandlerChain(final HttpRequestHandlerChain chain) {
+        super();
+        if (chain != null) {
+            this.subhandlers.clear();
+            this.subhandlers.addAll(chain.subhandlers);
+        }
+    }
     
     public HttpRequestHandlerChain() {
         super();
@@ -56,9 +65,11 @@ public class HttpRequestHandlerChain implements HttpRequestHandler {
     public synchronized void clear() {
         subhandlers.clear();
     }
+    
     public synchronized void prependHandler(HttpRequestHandler handler) {
         subhandlers.add(0,handler);
     }
+    
     public synchronized void appendHandler(HttpRequestHandler handler) {
         subhandlers.add(handler);
     }

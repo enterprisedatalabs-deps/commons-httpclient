@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.11 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.12 2004/11/28 15:44:39 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/11/28 15:44:39 $
  *
  * ====================================================================
  *
@@ -46,7 +46,10 @@ import org.apache.commons.httpclient.auth.BasicScheme;
  * @author Oleg Kalnichevski
  */
 public class ProxyAuthRequestHandler implements HttpRequestHandler {
-    private Credentials credentials;
+
+    private Credentials credentials = null;
+    private String realm = null;
+    private boolean keepalive = true;
 
     /**
      * The proxy authenticate response header.
@@ -59,10 +62,24 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
      * 
      * @param creds
      */
-    public ProxyAuthRequestHandler(Credentials creds) {
+    public ProxyAuthRequestHandler(final Credentials creds, final String realm, boolean keepalive) {
         if (creds == null)
-            throw new IllegalArgumentException("Credentials can not be null");
+            throw new IllegalArgumentException("Credentials may not be null");
         this.credentials = creds;
+        this.keepalive = keepalive;
+        if (realm != null) {
+            this.realm = realm;
+        } else {
+            this.realm = "test";
+        }
+    }
+
+    public ProxyAuthRequestHandler(final Credentials creds, final String realm) {
+        this(creds, realm, true);
+    }
+    
+    public ProxyAuthRequestHandler(final Credentials creds) {
+        this(creds, null, true);
     }
 
     public boolean processRequest(
@@ -70,10 +87,10 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
         final SimpleRequest request) throws IOException
     {
         Header clientAuth = request.getFirstHeader(PROXY_AUTH_RESP);
-        if (clientAuth != null) {
-            return !checkAuthorization(clientAuth);
+        if (clientAuth != null && checkAuthorization(clientAuth)) {
+            return false;
         } else {
-            SimpleResponse response = performBasicHandshake(request);
+            SimpleResponse response = performBasicHandshake(conn, request);
             // Make sure the request body is fully consumed
             request.getBodyBytes();
             conn.writeResponse(response);
@@ -82,13 +99,25 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
     }
 
     //TODO add more auth schemes
-    private SimpleResponse performBasicHandshake(final SimpleRequest request) { 
+    private SimpleResponse performBasicHandshake(
+            final SimpleHttpServerConnection conn, 
+            final SimpleRequest request) { 
+
         SimpleResponse response = new SimpleResponse();
         response.setStatusLine(
                 request.getRequestLine().getHttpVersion(),
                 HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED);
-        response.addHeader(new Header("Proxy-Authenticate", "basic realm=test"));
-        //response.addHeader(new Header("Proxy-Connection", "Close"));
+        if (!request.getRequestLine().getMethod().equalsIgnoreCase("HEAD")) {
+            response.setBodyString("unauthorized");
+        }
+        response.addHeader(new Header("Proxy-Authenticate", "basic realm=\"" + this.realm + "\""));
+        if (this.keepalive) {
+            response.addHeader(new Header("Proxy-Connection", "keep-alive"));
+            conn.setKeepAlive(true);
+        } else {
+            response.addHeader(new Header("Proxy-Connection", "close"));
+            conn.setKeepAlive(false);
+        }
         return response;
     }
 
