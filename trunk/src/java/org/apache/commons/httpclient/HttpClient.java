@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.1 2001/04/25 18:42:50 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.2 2001/04/26 17:22:48 remm Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/04/26 17:22:48 $
  *
  * ====================================================================
  *
@@ -682,7 +682,7 @@ public class HttpClient {
             String queryStr = method.generateQuery();
             if (queryStr == null)
                 queryStr = new String();
-            query = method.generateQuery().getBytes("UTF-8");
+            query = queryStr.getBytes("UTF8");
             if (method.needContentLength()) {
                 if (debug > 1)
                     System.out.print("Content-Length: "
