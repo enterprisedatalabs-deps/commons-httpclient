@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.11 2002/07/23 19:02:05 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/23 19:02:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.12 2002/07/26 00:45:01 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/26 00:45:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import java.util.StringTokenizer;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.11 2002/07/23 19:02:05 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.12 2002/07/26 00:45:01 jsdever Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -117,6 +117,9 @@ public class TestAuthenticator extends TestCase {
             } catch(NullPointerException e) {
                 return super.getResponseHeader(name);
             }
+        }
+        public String getPath() {
+        	return "test";
         }
     }
 
@@ -340,7 +343,7 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        checkAuthorization(cred, method.getRequestHeader("Authorization").getValue());
+        checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
     }
 
     public void testDigestAuthentication() throws Exception {
@@ -350,7 +353,7 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        checkAuthorization(cred, method.getRequestHeader("Authorization").getValue());
+        checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
     }
 
     public void testDigestAuthenticationWithMutlipleRealms() throws Exception {
@@ -363,17 +366,17 @@ public class TestAuthenticator extends TestCase {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
             assertTrue(Authenticator.authenticate(method,state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            checkAuthorization(cred, method.getRequestHeader("Authorization").getValue());
+            checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
         }
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm2\""));
             assertTrue(Authenticator.authenticate(method,state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            checkAuthorization(cred2, method.getRequestHeader("Authorization").getValue());
+            checkAuthorization(cred2, method.getName(), method.getRequestHeader("Authorization").getValue());
         }
     }
 
-    private void checkAuthorization(UsernamePasswordCredentials cred, String auth) throws Exception {
+    private void checkAuthorization(UsernamePasswordCredentials cred, String methodName, String auth) throws Exception {
         Hashtable table = new Hashtable();
         StringTokenizer tokenizer = new StringTokenizer(auth, ",=\"");
         while(tokenizer.hasMoreTokens()){
@@ -388,6 +391,7 @@ public class TestAuthenticator extends TestCase {
             }
         }
         String response = (String) table.get("response");
+        table.put( "methodname", methodName );
         String digest = Authenticator.createDigest(cred.getUserName(),cred.getPassword(), table);
         assertEquals(response, digest);
     }

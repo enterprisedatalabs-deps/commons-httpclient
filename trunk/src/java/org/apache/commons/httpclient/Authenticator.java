@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.21 2002/07/23 19:02:05 jsdever Exp $
- * $Revision: 1.21 $
- * $Date: 2002/07/23 19:02:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.22 2002/07/26 00:45:01 jsdever Exp $
+ * $Revision: 1.22 $
+ * $Date: 2002/07/26 00:45:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -93,7 +93,7 @@ import java.util.Hashtable;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.21 $ $Date: 2002/07/23 19:02:05 $
+ * @version $Revision: 1.22 $ $Date: 2002/07/26 00:45:01 $
  */
 class Authenticator {
 
@@ -364,9 +364,11 @@ class Authenticator {
         if(null == cred) {
             throw new HttpException("No credentials available for the Digest authentication realm \"" + realm + "\"/");
         } else {
-            method.addRequestHeader(new Header("cnonce","\""+createCnonce()+"\""));
-            method.addRequestHeader(new Header("nc", "00000001"));
             Hashtable headers = getHTTPDigestCredentials(method);
+            headers.put( "cnonce", "\""+createCnonce()+"\"");
+            headers.put( "nc", "00000001");
+            headers.put( "uri", method.getPath() );
+            headers.put( "methodname", method.getName() );
             return new Header(respHeader, Authenticator.digest(cred, headers));
         }
     }
@@ -394,7 +396,6 @@ class Authenticator {
      */
     public static String createDigest(String uname, String pwd, Hashtable dCreds) throws HttpException {
         String digAlg = "MD5";
-        String method = "POST";
 
         // Collecting required tokens
         String uri = removeQuotes((String)dCreds.get("uri"));
@@ -403,6 +404,7 @@ class Authenticator {
         String nc = removeQuotes((String)dCreds.get("nc"));
         String cnonce = removeQuotes((String)dCreds.get("cnonce"));
         String qop = removeQuotes((String)dCreds.get("qop"));
+        String method = (String)dCreds.get( "methodname" );
         if (qop!=null) qop = "auth";
 
         MessageDigest md5Helper;
@@ -483,7 +485,7 @@ class Authenticator {
             .append((qop==null?"":", nc="+nc))
             .append((qop==null?"":", cnonce=\""+cnonce+"\""))
             .append(", response=\""+response+"\"")
-            .append(", opaque=\""+opaque+"\"");
+            .append(opaque==null?"":", opaque=\""+opaque+"\"");
         return sb.toString();
     }
 
