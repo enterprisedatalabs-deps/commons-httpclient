@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpSharedState.java,v 1.1 2002/02/22 19:24:23 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/02/22 19:24:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpSharedState.java,v 1.2 2002/03/14 22:16:29 marcsaeg Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/03/14 22:16:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -96,7 +96,7 @@ public class HttpSharedState extends HttpState
      *
      * @param newCookies - an array of cookies to add.
      */
-    public void addCookies(Cookie[] newCookies)
+    public synchronized void addCookies(Cookie[] newCookies)
     {
         super.addCookies(newCookies);
     }
@@ -106,7 +106,7 @@ public class HttpSharedState extends HttpState
      *
      * @return an array containing all the cookies
      */
-    public Cookie[] getCookies()
+    public synchronized Cookie[] getCookies()
     {
         return super.getCookies();
     }
@@ -138,7 +138,7 @@ public class HttpSharedState extends HttpState
      * @param realm - the authentication realm
      * @param credentials - the authentication credentials
      */
-    public void setCredentials(String realm, Credentials credentials)
+    public synchronized void setCredentials(String realm, Credentials credentials)
     {
         super.setCredentials(realm, credentials);
     }
@@ -150,7 +150,7 @@ public class HttpSharedState extends HttpState
      * @param realm - the authorization realm.
      * @return the authorizations credentials for the given realm
      */
-    public Credentials getCredentials(String realm)
+    public synchronized Credentials getCredentials(String realm)
     {
         return super.getCredentials(realm);
     }
