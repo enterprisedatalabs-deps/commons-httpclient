@@ -1,4 +1,4 @@
-$Id: TESTING.txt,v 1.6 2002/09/02 21:43:49 sullis Exp $
+$Id: TESTING.txt,v 1.7 2003/06/04 06:16:04 oglueck Exp $
 ================================================================
 Testing HttpClient
 ================================================================
@@ -42,9 +42,17 @@ BUILDING AND DEPLOYING THE TEST WEB APPLICATION:
 Many of the JUnit tests make use of a web application developed
 specifically for testing HTTP client.  To build the web
 application, you'll need the Servlet classes (e.g., j2ee.jar
-or servlet.jar).  You can obtain the Servlet API from:
+or servlet.jar).  You can either obtain the Servlet API from:
 
   http://java.sun.com/products/servlets
+
+or use the one shipping with Tomcat under:
+
+ <tomcat-home>/common/lib/servlet.jar
+
+Note that you need a current version (2.3) of the Servlet API
+like one shipping with a current Tomcat release. Trying to use
+an old version will result in compile failure.
 
 To help the build and test process find the servlet API, you may
 make a copy of the build.properties.sample file, rename to
@@ -58,11 +66,16 @@ ready to deploy to your favorite servlet engine.
 For testing purposes, this web application is assumed to
 be running in the context "httpclienttest" on the web server
 running on port 8080 on 127.0.0.1.  You may change these
-assumptions by setting system properties to be passed to
-test suite.  See TestWebapp for details.
+default values in your build.properties file by changing the
+properties:
 
-This web application has been tested with Tomcat 3.2 and
-4.0.
+ httpclient.test.localHost
+ httpclient.test.localPort
+
+See TestWebapp for details.
+
+This web application has been tested with Tomcat 3.2,
+4.0 and 4.1.
 
 ADDING TESTS:
 
@@ -83,7 +96,7 @@ To add a new Junit TestCase to one of the
     - use this file if the test depends upon
       a local webserver (running on
       ${httpclient.test.localHost} and
-      ${httpclient.test.localPost})
+      ${httpclient.test.localPort})
 
  * TestWebapp.java
     - use this file if the test depends upon
