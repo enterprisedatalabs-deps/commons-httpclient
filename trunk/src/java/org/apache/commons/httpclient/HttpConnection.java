@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.74 2003/09/08 00:37:29 mbecke Exp $
- * $Revision: 1.74 $
- * $Date: 2003/09/08 00:37:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.75 2003/09/10 21:37:48 mbecke Exp $
+ * $Revision: 1.75 $
+ * $Date: 2003/09/10 21:37:48 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.74 $ $Date: 2003/09/08 00:37:29 $
+ * @version   $Revision: 1.75 $ $Date: 2003/09/10 21:37:48 $
  */
 public class HttpConnection {
 
@@ -804,7 +804,14 @@ public class HttpConnection {
                     LOG.debug("Input data not available after " + timeout + " ms");
                 }
             } finally {
-                socket.setSoTimeout(soTimeout);
+                try {
+                    socket.setSoTimeout(soTimeout);
+                } catch (IOException ioe) {
+                    LOG.debug("An error ocurred while resetting soTimeout, we will assume that"
+                        + " no response is available.",
+                        ioe);
+                    result = false;
+                }
             }
         }
         return result;

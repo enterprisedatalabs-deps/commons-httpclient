@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.23 2003/08/09 19:37:58 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2003/08/09 19:37:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.24 2003/09/10 21:37:48 mbecke Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/09/10 21:37:48 $
  *
  * ====================================================================
  *
@@ -68,8 +68,8 @@ import java.io.IOException;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.ProtocolException;
 import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.ProtocolException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -95,7 +95,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.24 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -188,7 +188,16 @@ public class HeadMethod extends HttpMethodBase {
                 LOG.debug("Check for non-compliant response body. Timeout in " 
                  + this.bodyCheckTimeout + " ms");    
             }
-            if (conn.isResponseAvailable(this.bodyCheckTimeout)) {
+            boolean responseAvailable = false;
+            try {
+                responseAvailable = conn.isResponseAvailable(this.bodyCheckTimeout);
+            } catch (IOException e) {
+                LOG.debug("An IOException occurred while testing if a response was available,"
+                    + " we will assume one is not.", 
+                    e);
+                responseAvailable = false;
+            }
+            if (responseAvailable) {
                 if (isStrictMode()) {
                     throw new ProtocolException(
                         "Body content may not be sent in response to HTTP HEAD request");
