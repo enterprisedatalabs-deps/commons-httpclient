@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.7 2003/04/06 22:31:54 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/04/06 22:31:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.8 2003/10/10 04:18:35 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/10/10 04:18:35 $
  *
  * ====================================================================
  *
@@ -79,7 +79,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @since 2.0
  */
-public class StringPart extends Part {
+public class StringPart extends PartBase {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(StringPart.class);
@@ -93,33 +93,28 @@ public class StringPart extends Part {
     /** Default transfer encoding of string parameters*/
     public static final String DEFAULT_TRANSFER_ENCODING = "8bit";
 
-    /** Name of this StringPart. */
-    private String name;
-
     /** Contents of this StringPart. */
     private byte[] content;
-
-    /** Charset of this StringPart. */
-    private String charset;
     
+    /** The String value of this part. */
+    private String value;
+
     /**
      * Constructor.
      *
      * @param name The name of the part
      * @param value the string to post
-     * @param charset the charset to be used to encode the string
+     * @param charset the charset to be used to encode the string, if <code>null</code> 
+     * the {@link #DEFAULT_CHARSET default} is used
      */
     public StringPart(String name, String value, String charset) {
-        LOG.trace("enter StringPart(String, String, String)");
-        if (name == null) {
-            throw new IllegalArgumentException("Name may not be null");
-        }
-        this.name = name;
-        if (charset != null) {
-            this.charset = charset;
-        } else {
-            this.charset = DEFAULT_CHARSET;
-        }
+        
+        super(
+            name,
+            DEFAULT_CONTENT_TYPE,
+            charset == null ? DEFAULT_CHARSET : charset,
+            DEFAULT_TRANSFER_ENCODING
+        );
         if (value == null) {
             throw new IllegalArgumentException("Value may not be null");
         }
@@ -127,7 +122,7 @@ public class StringPart extends Part {
             // See RFC 2048, 2.8. "8bit Data"
             throw new IllegalArgumentException("NULs may not be present in string parts");
         }
-        this.content = HttpConstants.getContentBytes(value, this.charset);
+        this.value = value;
     }
 
     /**
@@ -139,37 +134,18 @@ public class StringPart extends Part {
     public StringPart(String name, String value) {
         this(name, value, null);
     }
-
+    
     /**
-     * Return the name of this part.
-     * @return the name of this StringPart.
+     * Gets the content in bytes.  Bytes are lazily created to allow the charset to be changed
+     * after the part is created.
+     * 
+     * @return the content in bytes
      */
-    public String getName() {
-        return name; 
-    }
-
-    /**
-     * Return the content type of this part.
-     * @return String The name.
-     */
-    public String getContentType() {
-        return DEFAULT_CONTENT_TYPE;
-    }
-
-    /**
-     * Return the character encoding of this part.
-     * @return String The name.
-     */
-    public String getCharSet() {
-        return this.charset;
-    }
-
-    /**
-     * Return the transfer encoding of this part.
-     * @return String The name.
-     */
-    public String getTransferEncoding() {
-        return DEFAULT_TRANSFER_ENCODING;
+    private byte[] getContent() {
+        if (content == null) {
+            content = HttpConstants.getContentBytes(value, getCharSet());
+        }
+        return content;
     }
     
     /**
@@ -179,7 +155,7 @@ public class StringPart extends Part {
      */
     protected void sendData(OutputStream out) throws IOException {
         LOG.trace("enter sendData(OutputStream)");
-        out.write(this.content);
+        out.write(getContent());
     }
     
     /**
@@ -190,6 +166,15 @@ public class StringPart extends Part {
      */
     protected long lengthOfData() throws IOException {
         LOG.trace("enter lengthOfData()");
-        return this.content.length;
+        return getContent().length;
     }
+    
+    /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.methods.multipart.BasePart#setCharSet(java.lang.String)
+     */
+    public void setCharSet(String charSet) {
+        super.setCharSet(charSet);
+        this.content = null;
+    }
+
 }

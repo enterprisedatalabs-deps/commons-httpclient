@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.10 2003/04/04 02:37:03 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/04/04 02:37:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.11 2003/10/10 04:18:35 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/10/10 04:18:35 $
  *
  * ====================================================================
  *
@@ -153,25 +153,26 @@ public abstract class Part {
     
     /**
      * Return the name of this part.
-     * @return String The name.
+     * @return The name.
      */
     public abstract String getName();
     
     /**
-     * Return the content type of this part.
-     * @return String The name.
+     * Returns the content type of this part.
+     * @return the content type, or <code>null</code> to exclude the content type header
      */
     public abstract String getContentType();
 
     /**
      * Return the character encoding of this part.
-     * @return String The name.
+     * @return the character encoding, or <code>null</code> to exclude the character 
+     * encoding header
      */
     public abstract String getCharSet();
 
     /**
      * Return the transfer encoding of this part.
-     * @return String The name.
+     * @return the transfer encoding, or <code>null</code> to exclude the transfer encoding header
      */
     public abstract String getTransferEncoding();
 
@@ -206,7 +207,6 @@ public abstract class Part {
      * @param out The output stream
      * @throws IOException If an IO problem occurs.
      */
- 
      protected void sendContentTypeHeader(OutputStream out) throws IOException {
         LOG.trace("enter sendContentTypeHeader(OutputStream out)");
         String contentType = getContentType();
@@ -229,7 +229,6 @@ public abstract class Part {
      * @param out The output stream
      * @throws IOException If an IO problem occurs.
      */
- 
      protected void sendTransferEncodingHeader(OutputStream out) throws IOException {
         LOG.trace("enter sendTransferEncodingHeader(OutputStream out)");
         String transferEncoding = getTransferEncoding();
@@ -324,7 +323,6 @@ public abstract class Part {
     public String toString() {
         return this.getName();
     }
-
 
     /**
      * Write all parts and the last boundary to the specified output stream

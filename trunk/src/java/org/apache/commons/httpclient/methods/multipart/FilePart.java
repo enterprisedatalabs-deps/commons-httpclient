@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.14 2003/03/16 12:05:03 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2003/03/16 12:05:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.15 2003/10/10 04:18:35 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/10/10 04:18:35 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @since 2.0 
  *
  */
-public class FilePart extends Part {
+public class FilePart extends PartBase {
 
     /** Default content encoding of file attachments. */
     public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
@@ -101,7 +101,6 @@ public class FilePart extends Part {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(FilePart.class);
 
-
     /** Attachment's file name */
     protected static final String FILE_NAME = "; filename=";
 
@@ -109,32 +108,28 @@ public class FilePart extends Part {
     protected static final byte[] FILE_NAME_BYTES = 
       HttpConstants.getAsciiBytes(FILE_NAME);
 
-    /** Name of the file part. */
-    private String name;
-
     /** Source of the file part. */
     private PartSource source;
-        
-    /** Content type of the file part. */
-    private String contentType;
-
-    /** Content encoding of the file part. */
-    private String charset;
 
     /**
      * FilePart Constructor.
      *
      * @param name the name for this part
      * @param partSource the source for this part
-     * @param contentType the content type for this part
-     * @param charset the charset encoding for this part
+     * @param contentType the content type for this part, if <code>null</code> the 
+     * {@link #DEFAULT_CONTENT_TYPE default} is used
+     * @param charset the charset encoding for this part, if <code>null</code> the 
+     * {@link #DEFAULT_CHARSET default} is used
      */
     public FilePart(String name, PartSource partSource, String contentType, String charset) {
-        LOG.trace("enter FilePart(String, PartSource, String, String)");
-        if (name == null) {
-            throw new IllegalArgumentException("Name may not be null");
-        }
-        this.name = name;
+        
+        super(
+            name, 
+            contentType == null ? DEFAULT_CONTENT_TYPE : contentType, 
+            charset == null ? DEFAULT_CHARSET : charset, 
+            DEFAULT_TRANSFER_ENCODING
+        );
+
         if (partSource == null) {
             throw new IllegalArgumentException("Source may not be null");
         }
@@ -142,12 +137,6 @@ public class FilePart extends Part {
             throw new IllegalArgumentException("Source length must be >= 0");
         }
         this.source = partSource;
-        if (contentType != null) {
-            this.contentType = contentType;
-        } else {
-            this.contentType = DEFAULT_CONTENT_TYPE;
-        }
-        this.charset = charset;
     }
         
     /**
@@ -179,8 +168,10 @@ public class FilePart extends Part {
      *
      * @param name the name of the file part
      * @param file the file to post
-     * @param contentType the content type for the file
-     * @param charset the charset encoding of the file
+     * @param contentType the content type for this part, if <code>null</code> the 
+     * {@link #DEFAULT_CONTENT_TYPE default} is used
+     * @param charset the charset encoding for this part, if <code>null</code> the 
+     * {@link #DEFAULT_CHARSET default} is used
      *
      * @throws FileNotFoundException if the <i>file</i> is not a normal
      * file or if it is not readable.
@@ -211,8 +202,10 @@ public class FilePart extends Part {
      * @param name the name of the file part
      * @param fileName the file name 
      * @param file the file to post
-     * @param contentType the content type for the file
-     * @param charset the charset encoding of the file
+     * @param contentType the content type for this part, if <code>null</code> the 
+     * {@link #DEFAULT_CONTENT_TYPE default} is used
+     * @param charset the charset encoding for this part, if <code>null</code> the 
+     * {@link #DEFAULT_CHARSET default} is used
      *
      * @throws FileNotFoundException if the <i>file</i> is not a normal
      * file or if it is not readable.
@@ -220,40 +213,6 @@ public class FilePart extends Part {
     public FilePart(String name, String fileName, File file, String contentType, String charset) 
     throws FileNotFoundException {
         this(name, new FilePartSource(fileName, file), contentType, charset);
-    }
-    
-    /**
-     * Return the name.
-     * @return The name.
-     * @see org.apache.commons.httpclient.methods.multipart.Part#getName()
-     */
-    public String getName() { 
-        return this.name; 
-    }
-
-    /**
-     * Return the content type of this part.
-     * @return String The name.
-     */
-    public String getContentType() {
-        return this.contentType;
-    }
-
-    /**
-     * Return the character encoding of this part.
-     * @return String The name.
-     */
-    public String getCharSet() {
-        return this.charset;
-    }
-
-    /**
-     * Return the transfer encoding of this part.
-     * @return String The name.
-     */
-
-    public String getTransferEncoding() {
-        return DEFAULT_TRANSFER_ENCODING;
     }
     
     /**
