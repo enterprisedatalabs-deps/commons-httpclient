@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.3 2002/09/23 13:31:08 jericho Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/23 13:31:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.4 2002/09/23 14:01:40 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/23 14:01:40 $
  * 
  * ====================================================================
  *
@@ -79,7 +79,7 @@ public class TrivialApp
 
     private static final void printUsage()
     {
-        System.out.println("Usage: java -classpath <classpath> [-Dorg.apache.commons.logging.simplelog.defaultlog=<loglevel>] SimpleApp <url>");
+        System.out.println("Usage: java -classpath <classpath> [-Dorg.apache.commons.logging.simplelog.defaultlog=<loglevel>] TrivialApp <url>");
         System.out.println("<classpath> - must contain the commons-httpclient.jar and commons-logging.jar");
         System.out.println("<loglevel> - one of error, warn, info, debug, trace");
         System.out.println("<url> - some valid URL");

@@ -13,9 +13,12 @@ public class TestStreams extends TestCase {
     }
 
     public void testChunkedInputStream() throws IOException {
-        String correct = "10; this is comments\r\n1234567890123456\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
+        String correctInput = "10; this is comments\r\n1234567890123456\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
+        String correctResult = "123456789012345612345";
         HttpMethod method = new SimpleHttpMethod();
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(correct.getBytes()), method);
+
+        //Test for when buffer is larger than chunk size
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(correctInput.getBytes()), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
@@ -23,8 +26,23 @@ public class TestStreams extends TestCase {
             out.write(buffer, 0, len);
         }
         String result = new String(out.toByteArray());
-        assertEquals(result, "123456789012345612345");
+        assertEquals(result, correctResult);
         Header footer = method.getResponseFooter("footer1");
+        assertEquals(footer.getValue(), "abcde");
+        footer = method.getResponseFooter("footer2");
+        assertEquals(footer.getValue(), "fghij");
+
+
+        //Test for when buffer is smaller than chunk size.
+        in = new ChunkedInputStream(new ByteArrayInputStream(correctInput.getBytes()), method);
+        buffer = new byte[7];
+        out = new ByteArrayOutputStream();
+        while ((len = in.read(buffer)) > 0) {
+            out.write(buffer, 0, len);
+        }
+        result = new String(out.toByteArray());
+        assertEquals(result, correctResult);
+        footer = method.getResponseFooter("footer1");
         assertEquals(footer.getValue(), "abcde");
         footer = method.getResponseFooter("footer2");
         assertEquals(footer.getValue(), "fghij");
@@ -44,7 +62,7 @@ public class TestStreams extends TestCase {
     // ------------------------------------------------------- TestCase Methods
 
     public static Test suite() {
-        return new TestSuite(TestHeader.class);
+        return new TestSuite(TestStreams.class);
     }
 
     // ------------------------------------------------------------------- Main

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.3 2002/09/12 11:36:45 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/12 11:36:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.4 2002/09/23 14:01:40 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/23 14:01:40 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -134,7 +134,7 @@ public class ChunkedInputStream extends InputStream {
             nextChunk();
             if (eof) return -1;
         }
-        len = Math.min(len, chunkSize);
+        len = Math.min(len, chunkSize - pos);
         int count = in.read(b, off, len);
         pos += count;
         return count;
