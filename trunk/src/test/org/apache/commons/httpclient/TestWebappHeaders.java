@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.11 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.12 2004/04/12 11:16:25 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/04/12 11:16:25 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -54,7 +54,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.11 2004/02/22 18:08:50 olegk Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.12 2004/04/12 11:16:25 olegk Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -158,13 +158,13 @@ public class TestWebappHeaders extends TestWebappBase {
         String hostname = addr.getHostName();
 
         HttpClient client = new HttpClient();
-        GetMethod get = new GetMethod("/" + getWebappContext());
+        GetMethod get = new GetMethod("/" + getWebappContext() + "/");
 
         // Open connection using IP.  Host header should be sent
         // Note: RFC 2616 is somewhat unclear on whether a host should
         // be sent in this context - however, both Mozilla and IE send
         // the header for an IP address, instead of sending blank.
-	    client.getHostConfiguration().setHost(ip, getPort(), getProtocol());
+        client.getHostConfiguration().setHost(ip, getPort(), getProtocol());
         try {
             client.executeMethod(get);
         } catch (Throwable t) {
@@ -173,17 +173,23 @@ public class TestWebappHeaders extends TestWebappBase {
         }
         Header hostHeader = get.getRequestHeader("Host");
         assertTrue(hostHeader != null);
+        if (getPort() == 80) {
+            // no port information should be in the value
+            assertTrue(hostHeader.getValue().equals(ip));
+        } else {
+            assertTrue(hostHeader.getValue().equals(ip + ":" + getPort()));
+        }
 
         // reset 
         get.recycle();
-        get.setPath("/" + getWebappContext());
+        get.setPath("/" + getWebappContext() + "/");
 
         // Open connection using Host.  Host header should
         // contain this value (this test will fail if DNS
         // is not available. Additionally, if the port is
         // something other that 80, then the port value
         // should also be present in the header.
-	    client.getHostConfiguration().setHost(hostname, getPort(), getProtocol());
+        client.getHostConfiguration().setHost(hostname, getPort(), getProtocol());
         try {
             client.executeMethod(get);
         } catch (Throwable t) {
@@ -199,6 +205,5 @@ public class TestWebappHeaders extends TestWebappBase {
             assertTrue(hostHeader.getValue().equals(hostname + ":" + getPort()));
         }
     }
-
 }
 

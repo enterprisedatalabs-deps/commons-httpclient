@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.20 2004/04/12 10:30:46 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2004/04/12 10:30:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.21 2004/04/12 11:16:25 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/04/12 11:16:25 $
  *
  * ====================================================================
  *
@@ -532,6 +532,8 @@ class HttpMethodDirector {
 					redirectUri = new URI(currentUri, redirectUri);
 				}
 			}
+            method.setURI(redirectUri);
+            hostConfiguration.setHost(redirectUri);
 		} catch (URIException e) {
 			LOG.warn("Redirected location '" + location + "' is malformed");
 			return false;
@@ -547,9 +549,6 @@ class HttpMethodDirector {
                     redirectUri + "'");   
             }
         }
-		method.setPath(redirectUri.getEscapedPath());
-		method.setQueryString(redirectUri.getEscapedQuery());
-        hostConfiguration.setHost(redirectUri);
 
 		if (LOG.isDebugEnabled()) {
 			LOG.debug("Redirecting from '" + currentUri.getEscapedURI()

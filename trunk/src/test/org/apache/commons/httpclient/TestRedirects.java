@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.1 2004/04/12 10:30:46 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/12 10:30:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.2 2004/04/12 11:16:25 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/12 11:16:25 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.1 2004/04/12 10:30:46 olegk Exp $
+ * @version $Id: TestRedirects.java,v 1.2 2004/04/12 11:16:25 olegk Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
@@ -84,12 +84,6 @@ public class TestRedirects extends HttpClientTestBase {
             } else if (reqline.getUri().equals("/circular-location2/")) {
                 response.setStatusLine("HTTP/1.1 302 Object moved");
                 response.addHeader(new Header("Location", "/circular-location1/"));
-            } else if (reqline.getUri().equals("/location1/")) {
-                response.setStatusLine("HTTP/1.1 302 Object moved");
-                response.addHeader(new Header("Location", "/location2/"));
-            } else if (reqline.getUri().equals("/location2/")) {
-                response.setStatusLine("HTTP/1.1 200 OK");
-                response.setBodyString("Successful redirect");
             } else {
                 response.setStatusLine("HTTP/1.1 404 Not Found");
             }
@@ -128,16 +122,47 @@ public class TestRedirects extends HttpClientTestBase {
         }
     }
 
+    private class RedirectService2 implements HttpService {
+    
+        private String host = null;
+        private int port;
+
+        public RedirectService2(final String host, int port) {
+            super();
+            this.host = host;
+            this.port = port;
+        }
+
+        public boolean process(final SimpleRequest request, final SimpleResponse response)
+            throws IOException
+        {
+            RequestLine reqline = request.getRequestLine();
+            if (reqline.getUri().equals("/location1/")) {
+                response.setStatusLine("HTTP/1.1 302 Object moved");
+                response.addHeader(new Header("Location", "http://" + this.host + ":" + this.port + "/location2/"));
+            } else if (reqline.getUri().equals("/location2/")) {
+                response.setStatusLine("HTTP/1.1 200 OK");
+                response.setBodyString("Successful redirect");
+            } else {
+                response.setStatusLine("HTTP/1.1 404 Not Found");
+            }
+            return true;
+        }
+    }
+
     public void testRedirectLocation() throws IOException {
-        this.server.setHttpService(new RedirectService());
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new RedirectService2(host, port));
         GetMethod httpget = new GetMethod("/location1/");
         try {
             this.client.executeMethod(httpget);
-            assertEquals("/location2/", httpget.getPath());
-            assertEquals(new URI("/location2/", false), httpget.getURI());
-            System.out.println();
+            assertEquals(host, httpget.getURI().getHost());
+            assertEquals(port, httpget.getURI().getPort());
+            assertEquals(new URI("http://" + host + ":" + port + "/location2/", false), httpget.getURI());
         } finally {
             httpget.releaseConnection();
         }
     }
+
 }
