@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.18 2003/01/05 08:01:49 jericho Exp $
- * $Revision: 1.18 $
- * $Date: 2003/01/05 08:01:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.19 2003/01/05 08:07:33 jericho Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/01/05 08:07:33 $
  *
  * ====================================================================
  *
@@ -143,7 +143,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.18 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.19 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -445,7 +445,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
         if (base._is_opaque_part || relative._is_opaque_part) {
             this._scheme = base._scheme;
-            this._is_opaque_part = relative._is_opaque_part;
+            this._is_opaque_part = base._is_opaque_part ||
+                relative._is_opaque_part;
             this._opaque = relative._opaque;
             this._fragment = relative._fragment;
             this.setURI();
@@ -456,6 +457,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             this._is_net_path = relative._is_net_path;
             this._authority = relative._authority;
             if (relative._is_server) {
+                this._is_server = relative._is_server;
                 this._userinfo = relative._userinfo;
                 this._host = relative._host;
                 this._port = relative._port;
@@ -469,6 +471,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             this._is_net_path = base._is_net_path;
             this._authority = base._authority;
             if (base._is_server) {
+                this._is_server = base._is_server;
                 this._userinfo = base._userinfo;
                 this._host = base._host;
                 this._port = base._port;
