@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.10 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.11 2003/10/19 18:46:03 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/10/19 18:46:03 $
  *
  * ====================================================================
  *
@@ -84,7 +84,7 @@ package org.apache.commons.httpclient;
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Id: StatusLine.java,v 1.10 2003/07/15 02:19:58 mbecke Exp $
+ * @version $Id: StatusLine.java,v 1.11 2003/10/19 18:46:03 olegk Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -112,28 +112,31 @@ public class StatusLine {
      * @param statusLine the status line returned from the HTTP server
      * @throws HttpException if the status line is invalid
      */
-    public StatusLine(String statusLine) 
-    throws HttpException {
+    public StatusLine(final String statusLine) throws HttpException {
 
-        //save the original Status-Line
-        this.statusLine = new String(statusLine);
         int length = statusLine.length();
-
-
-        //check validity of the Status-Line
-        if (!statusLine.startsWith("HTTP")) {
-            throw new ProtocolException("Status-Line '" + statusLine 
-                + "' does not start with HTTP");
+        int at = 0;
+        int start = 0;
+        try {
+            while (Character.isWhitespace(statusLine.charAt(at))) {
+                ++at;
+                ++start;
+            }
+            if (!"HTTP".equals(statusLine.substring(at, at += 4))) {
+                throw new HttpException("Status-Line '" + statusLine 
+                    + "' does not start with HTTP");
+            }
+        } catch (StringIndexOutOfBoundsException e) {
+            throw new HttpException("Status-Line '" + statusLine + "' is not valid"); 
         }
-
         //handle the HTTP-Version
-        int at = statusLine.indexOf(" ");
+        at = statusLine.indexOf(" ", at);
         if (at <= 0) {
             throw new ProtocolException(
                     "Unable to parse HTTP-Version from the status line: '"
                     + statusLine + "'");
         }
-        this.httpVersion = (statusLine.substring(0, at)).toUpperCase();
+        this.httpVersion = (statusLine.substring(start, at)).toUpperCase();
 
         //advance through spaces
         while (statusLine.charAt(at) == ' ') {
@@ -165,6 +168,8 @@ public class StatusLine {
             throw new ProtocolException("Status text not specified: '" 
                     + statusLine + "'");
         }
+        //save the original Status-Line
+        this.statusLine = new String(statusLine);
     }
 
 
@@ -197,5 +202,23 @@ public class StatusLine {
      */
     public final String toString() {
         return statusLine;
+    }
+
+    /**
+     * Tests if the string starts with 'HTTP' signature.
+     * @param s string to test
+     * @return <tt>true</tt> if the line starts with 'HTTP' 
+     *   signature, <tt>false</tt> otherwise.
+     */
+    public static boolean startsWithHTTP(final String s) {
+        try {
+            int at = 0;
+            while (Character.isWhitespace(s.charAt(at))) {
+                ++at;
+            }
+            return ("HTTP".equals(s.substring(at, at + 4)));
+        } catch (StringIndexOutOfBoundsException e) {
+            return false;
+        }
     }
 }
