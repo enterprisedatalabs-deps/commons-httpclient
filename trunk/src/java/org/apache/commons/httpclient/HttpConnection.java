@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.28 2002/12/16 03:51:04 jsdever Exp $
- * $Revision: 1.28 $
- * $Date: 2002/12/16 03:51:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.29 2003/01/13 15:51:13 oglueck Exp $
+ * $Revision: 1.29 $
+ * $Date: 2003/01/13 15:51:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.28 $ $Date: 2002/12/16 03:51:04 $
+ * @version $Revision: 1.29 $ $Date: 2003/01/13 15:51:13 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -433,7 +433,7 @@ public class HttpConnection {
                 final String host = (null == _proxyHost) ? _host : _proxyHost;
                 final int port = (null == _proxyHost) ? _port : _proxyPort;
                 
-                _usingSecureSocket = _protocol.isSecure();                
+                _usingSecureSocket = isSecure() && !isProxied();                
                 
                 final SocketFactory socketFactory = (
                     isSecure() && !isProxied()
