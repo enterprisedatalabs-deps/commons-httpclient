@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/ReadCookieServlet.java,v 1.4 2003/02/18 15:54:30 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/02/18 15:54:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/ReadCookieServlet.java,v 1.4.2.1 2003/09/13 10:05:23 olegk Exp $
+ * $Revision: 1.4.2.1 $
+ * $Date: 2003/09/13 10:05:23 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,9 +76,9 @@ public class ReadCookieServlet extends MultiMethodServlet {
         out.println("<head><title>ReadCookieServlet: " + request.getMethod() + "</title></head>");
         out.println("<body>");
         out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
-        Enumeration enum = request.getHeaders("Cookie");
-        while (enum.hasMoreElements()) {
-            out.println("<p><tt>Cookie: " + (String)enum.nextElement() + "</tt></p>");
+        Enumeration enumeration = request.getHeaders("Cookie");
+        while (enumeration.hasMoreElements()) {
+            out.println("<p><tt>Cookie: " + (String)enumeration.nextElement() + "</tt></p>");
         }
         Cookie[] cookies = request.getCookies();
         if(null != cookies) {
