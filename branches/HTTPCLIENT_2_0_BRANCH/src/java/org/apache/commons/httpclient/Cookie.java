@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.38.2.4 2004/06/05 16:32:01 olegk Exp $
  * $Revision: 1.38.2.4 $
- * $Date: 2004/06/05 16:32:01 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -39,6 +39,7 @@ import java.util.Locale;
 
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.util.LangUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -61,7 +62,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.38.2.4 $ $Date: 2004/06/05 16:32:01 $
+ * @version $Revision: 1.38.2.4 $ $Date$
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -404,9 +405,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return A hash code
      */
     public int hashCode() {
-        return super.hashCode()
-            ^ (null == cookiePath ? 0 : cookiePath.hashCode())
-            ^ (null == cookieDomain ? 0 : cookieDomain.hashCode());
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.getName());
+        hash = LangUtils.hashCode(hash, this.cookieDomain);
+        hash = LangUtils.hashCode(hash, this.cookiePath);
+        return hash;
     }
 
 
@@ -416,20 +419,13 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return true if the two objects are equal.
      */
     public boolean equals(Object obj) {
-        LOG.trace("enter Cookie.equals(Object)");
-        
-        if ((obj != null) && (obj instanceof Cookie)) {
+        if (obj == null) return false;
+        if (this == obj) return true;
+        if (obj instanceof Cookie) {
             Cookie that = (Cookie) obj;
-            return 
-                (null == this.getName() 
-                    ? null == that.getName() 
-                    : this.getName().equals(that.getName())) 
-                && (null == this.getPath() 
-                    ? null == that.getPath() 
-                    : this.getPath().equals(that.getPath())) 
-                && (null == this.getDomain() 
-                    ? null == that.getDomain() 
-                    : this.getDomain().equals(that.getDomain()));
+            return LangUtils.equals(this.getName(), that.getName())
+                  && LangUtils.equals(this.cookieDomain, that.cookieDomain)
+                  && LangUtils.equals(this.cookiePath, that.cookiePath);
         } else {
             return false;
         }

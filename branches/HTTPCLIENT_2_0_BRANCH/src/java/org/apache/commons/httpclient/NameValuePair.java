@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.14.2.1 2004/02/22 18:21:13 olegk Exp $
  * $Revision: 1.14.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -33,6 +33,8 @@ package org.apache.commons.httpclient;
 
 import java.io.Serializable;
 
+import org.apache.commons.httpclient.util.LangUtils;
+
 /**
  * <p>A simple class encapsulating a name/value pair.</p>
  * 
@@ -40,7 +42,7 @@ import java.io.Serializable;
  * @author Sean C. Sullivan
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.14.2.1 $ $Date: 2004/02/22 18:21:13 $
+ * @version $Revision: 1.14.2.1 $ $Date$
  * 
  */
 public class NameValuePair implements Serializable {
@@ -130,49 +132,22 @@ public class NameValuePair implements Serializable {
         return ("name=" + name + ", " + "value=" + value);
     }
 
-    /**
-     * Test if the given <i>object</i> is equal to me. In this implementation,
-     * an <i>object</i> is equal to me iff it has the same runtime type and the
-     * <i>name</i> and <i>value</i> attributes are both <tt>equal</tt> (or
-     * <tt>==</tt>).
-     *
-     * @param object the {@link Object} to compare to
-     * @return true if the objects are equal.
-     */
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        } else if (this.getClass().equals(object.getClass())) {
-            NameValuePair pair = (NameValuePair) object;
-            return ((null == name ? null == pair.name : name.equals(pair.name))
-                   && (null == value ? null == pair.value : value.equals(pair.value)));
+    public boolean equals(final Object object) {
+        if (object == null) return false;
+        if (this == object) return true;
+        if (object instanceof NameValuePair) {
+            NameValuePair that = (NameValuePair) object;
+            return LangUtils.equals(this.name, that.name)
+                  && LangUtils.equals(this.value, that.value);
         } else {
             return false;
         }
     }
 
-    /**
-     * hashCode. Returns a hash code for this object such that if <tt>a.{@link
-     * #equals equals}(b)</tt> then <tt>a.hashCode() == b.hashCode()</tt>.
-     * @return The hash code.
-     */
     public int hashCode() {
-        return (this.getClass().hashCode() 
-            ^ (null == name ? 0 : name.hashCode()) 
-            ^ (null == value ? 0 : value.hashCode()));
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.name);
+        hash = LangUtils.hashCode(hash, this.value);
+        return hash;
     }
-
-    /*
-    public Object clone() {
-        try {
-            NameValuePair that = (NameValuePair)(super.clone());
-            that.setName(this.getName());
-            that.setValue(this.getValue());
-            return that;
-        } catch(CloneNotSupportedException e) {
-            // this should never happen
-            throw new RuntimeException("Panic. super.clone not supported in NameValuePair.");
-        }
-    }
-    */
 }

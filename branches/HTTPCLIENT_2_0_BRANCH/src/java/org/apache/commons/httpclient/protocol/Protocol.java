@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.5.2.2 2004/02/22 18:21:16 olegk Exp $
  * $Revision: 1.5.2.2 $
- * $Date: 2004/02/22 18:21:16 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -33,6 +33,8 @@ package org.apache.commons.httpclient.protocol;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+
+import org.apache.commons.httpclient.util.LangUtils;
 
 /**
  * A class to encapsulate the specifics of a protocol.  This class class also
@@ -295,6 +297,11 @@ public class Protocol {
      * @return The hash code.
      */
     public int hashCode() {
-        return scheme.hashCode();
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.defaultPort);
+        hash = LangUtils.hashCode(hash, this.scheme.toLowerCase());
+        hash = LangUtils.hashCode(hash, this.secure);
+        hash = LangUtils.hashCode(hash, this.socketFactory);
+        return hash;
     }
 }

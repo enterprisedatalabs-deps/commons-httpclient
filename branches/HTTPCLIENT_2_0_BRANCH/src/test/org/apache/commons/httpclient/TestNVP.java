@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNVP.java,v 1.4.2.1 2004/02/22 18:21:16 olegk Exp $
  * $Revision: 1.4.2.1 $
- * $Date: 2004/02/22 18:21:16 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -24,8 +24,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -36,7 +34,7 @@ import junit.framework.*;
  * Simple tests for {@link NameValuePair}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestNVP.java,v 1.4.2.1 2004/02/22 18:21:16 olegk Exp $
+ * @version $Id$
  */
 public class TestNVP extends TestCase {
 
@@ -86,44 +84,24 @@ public class TestNVP extends TestCase {
         assertEquals("value",pair.getValue());
     }
 
-    public void testEqualsAndHashCode() {
-        NameValuePair pair1 = makePair();
-        NameValuePair pair2 = makePair();
-
-        assertEquals(pair1,pair1);
-        assertEquals(pair1.hashCode(),pair1.hashCode());
-        assertEquals(pair2,pair2);
-        assertEquals(pair2.hashCode(),pair2.hashCode());
-        assertEquals(pair1,pair2);
-        assertEquals(pair1.hashCode(),pair2.hashCode());
-        assertEquals(pair2,pair1);
-
-        pair1.setName("name");
-        pair1.setValue("value");
-
-        assertEquals(pair1,pair1);
-        assertEquals(pair1.hashCode(),pair1.hashCode());
-        assertTrue(!pair1.equals(pair2));
-        assertTrue(!pair2.equals(pair1));
-
-        pair2.setName("name");
-
-        assertEquals(pair1,pair1);
-        assertEquals(pair1.hashCode(),pair1.hashCode());
-        assertEquals(pair2,pair2);
-        assertEquals(pair2.hashCode(),pair2.hashCode());
-        assertTrue(!pair1.equals(pair2));
-        assertTrue(!pair2.equals(pair1));
-
-
-        pair2.setValue("value");
-
-        assertEquals(pair1,pair1);
-        assertEquals(pair1.hashCode(),pair1.hashCode());
-        assertEquals(pair2,pair2);
-        assertEquals(pair2.hashCode(),pair2.hashCode());
-        assertEquals(pair1,pair2);
-        assertEquals(pair1.hashCode(),pair2.hashCode());
-        assertEquals(pair2,pair1);
+    public void testHashCode() {
+        NameValuePair param1 = new NameValuePair("name1", "value1");
+        NameValuePair param2 = new NameValuePair("name2", "value2");
+        NameValuePair param3 = new NameValuePair("name1", "value1");
+        assertTrue(param1.hashCode() != param2.hashCode());
+        assertTrue(param1.hashCode() == param3.hashCode());
     }
+    
+    public void testEquals() {
+        NameValuePair param1 = new NameValuePair("name1", "value1");
+        NameValuePair param2 = new NameValuePair("name2", "value2");
+        NameValuePair param3 = new NameValuePair("name1", "value1");
+        assertFalse(param1.equals(param2));
+        assertFalse(param1.equals(null));
+        assertFalse(param1.equals("name1 = value1"));
+        assertTrue(param1.equals(param1));
+        assertTrue(param2.equals(param2));
+        assertTrue(param1.equals(param3));
+    }
+    
 }
