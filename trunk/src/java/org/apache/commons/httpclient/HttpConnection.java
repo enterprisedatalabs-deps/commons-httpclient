@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.63 2003/05/01 23:21:27 mbecke Exp $
- * $Revision: 1.63 $
- * $Date: 2003/05/01 23:21:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.64 2003/05/07 03:30:36 mbecke Exp $
+ * $Revision: 1.64 $
+ * $Date: 2003/05/07 03:30:36 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.63 $ $Date: 2003/05/01 23:21:27 $
+ * @version   $Revision: 1.64 $ $Date: 2003/05/07 03:30:36 $
  */
 public class HttpConnection {
 
@@ -1232,8 +1232,10 @@ public class HttpConnection {
          * @return the exception to be thrown
          */
         private IOException handleException(IOException ioe) {
+            // keep the original value of used, as it will be set to false by close().
+            boolean tempUsed = used;
             HttpConnection.this.close();
-            if (used) {
+            if (tempUsed) {
                 LOG.debug(
                     "Output exception occurred on a used connection.  Will treat as recoverable.", 
                     ioe
