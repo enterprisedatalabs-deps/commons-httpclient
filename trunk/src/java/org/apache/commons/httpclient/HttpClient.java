@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.56 2002/09/23 16:03:48 jericho Exp $
- * $Revision: 1.56 $
- * $Date: 2002/09/23 16:03:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.57 2002/09/23 16:37:06 jericho Exp $
+ * $Revision: 1.57 $
+ * $Date: 2002/09/23 16:37:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.56 $ $Date: 2002/09/23 16:03:48 $
+ * @version $Revision: 1.57 $ $Date: 2002/09/23 16:37:06 $
  */
 
 public class HttpClient {
@@ -262,7 +262,7 @@ public class HttpClient {
 
     /**
      * Start an HTTP or HTTPS session with the server specified by the scheme,
-     * host and port of the given <i>uri</i>.
+     * userinfo, host and port of the given <i>uri</i>.
      * <p>
      * Note that the path component is not utilized.
      * <p>
@@ -279,9 +279,9 @@ public class HttpClient {
             throw new IllegalArgumentException("no scheme to start a session");
         }
         boolean secure = scheme.equalsIgnoreCase("https") ? true : false;
-        if (!secure || !scheme.equalsIgnoreCase("http")) {
+        if (!(secure || scheme.equalsIgnoreCase("http"))) {
             throw new IllegalArgumentException
-                ("http and https schemes only supported");
+                ("http and https scheme only supported");
         }
         String userinfo = uri.getUserinfo();
         if (userinfo != null) {
@@ -295,7 +295,7 @@ public class HttpClient {
         int port = uri.getPort();
         if (port == -1) {   // neither HttpURL or HttpsURL instance
             throw new IllegalArgumentException
-                ("HttpURL or HttpsURL instances required");
+                ("HttpURL or HttpsURL instance required");
         }
         connection = new HttpConnection(host, port, secure);
     }
