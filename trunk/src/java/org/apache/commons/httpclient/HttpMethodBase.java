@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.76 2002/10/31 07:45:34 jsdever Exp $
- * $Revision: 1.76 $
- * $Date: 2002/10/31 07:45:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.77 2002/11/08 22:25:07 jsdever Exp $
+ * $Revision: 1.77 $
+ * $Date: 2002/11/08 22:25:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -150,7 +150,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.76 $ $Date: 2002/10/31 07:45:34 $
+ * @version $Revision: 1.77 $ $Date: 2002/11/08 22:25:07 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -904,7 +904,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         URL currentUrl = null; 
 
         try {
-            currentUrl = new URL(conn.getProtocol(), 
+            currentUrl = new URL(conn.getProtocol().toLowerCase(), 
                 conn.getHost(), conn.getPort(), "");
             redirectUrl = new URL(location);
         } catch (MalformedURLException e) {
@@ -914,6 +914,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 return false; 
             } else { //location is incomplete, use current values for defaults
                 try {
+                    log.debug("Redirect URL is not absolute - parsing as relative");
                     redirectUrl = new URL(currentUrl, location);
                 } catch (MalformedURLException ex) {
                     log.warn("Redirected location '" + location
@@ -959,8 +960,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     throws HttpException {
         log.trace("enter HttpMethodBase.checkValidRedirect(HttpConnection, URL)");
 
-        String oldProtocol = currentUrl.getProtocol().toLowerCase();
-        String newProtocol = redirectUrl.getProtocol().toLowerCase();
+        String oldProtocol = currentUrl.getProtocol();
+        String newProtocol = redirectUrl.getProtocol();
         if (! oldProtocol.equals(newProtocol)) {
             throw new HttpException("Redirect from protocol " + oldProtocol
                     + " to " + newProtocol + " is not supported");
