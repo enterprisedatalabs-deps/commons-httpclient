@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.9 2003/01/28 22:09:48 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/01/28 22:09:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.10 2003/01/28 22:31:38 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/01/28 22:31:38 $
  * 
  * ====================================================================
  *
@@ -285,18 +285,5 @@ public class RFC2109Spec extends CookieSpecBase {
             buffer.append(formatCookieAsVer(cookies[i], version));
         }
         return buffer.toString();
-    }
-    
-    
-    /**
-     * Create a RFC 2109 compliant <tt>"Cookie"</tt> {@link Header} containing
-     * the {@link Cookie}.
-     * @param cookie <tt>Cookie</tt>s to be formatted as a <tt>Cookie</tt>
-     * header
-     * @return a Cookie header.
-     */
-    public Header formatCookieHeader(Cookie cookie) {
-        LOG.trace("enter RFC2109Spec.formatCookieHeader(Cookie)");
-        return new Header("Cookie", formatCookie(cookie));
     }
 }
