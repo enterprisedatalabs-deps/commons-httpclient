@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.14 2003/04/01 19:04:19 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2003/04/01 19:04:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.15 2003/04/17 11:34:19 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/04/17 11:34:19 $
  *
  * ====================================================================
  *
@@ -67,10 +67,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.Reader;
-import java.io.UnsupportedEncodingException;
 
 import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
@@ -89,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -114,8 +111,16 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     private byte[] buffer = null;
 
     /** The unbuffered request body, if any. */
-    private InputStream requestBodyStream = null;
+    private InputStream requestStream = null;
 
+    /** The request body as string, if any. */
+    private String requestString = null;
+
+    /** for optimization purpose, the generated request body may be
+     * cached when the method is being executed.
+     */
+    private byte[] contentCache = null; 
+    
     /** Counts how often the request was sent to the server. */
     private int repeatCount = 0;
 
@@ -179,15 +184,65 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
     /**
      * Returns <tt>true</tt> if there is a request body to be sent.
-     * 'Expect: 100-continue' handshake may not be used if request
-     * body is not present
+     * 
+     * <P>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>
      * 
      * @return boolean
      * 
      * @since 2.0beta1
      */
     protected boolean hasRequestContent() {
-        return (this.requestBodyStream != null) || (this.buffer != null);
+        LOG.trace("enter EntityEnclosingMethod.hasRequestContent()");
+        return (this.buffer != null) || 
+               (this.requestStream != null) || 
+               (this.requestString != null);
+    }
+
+    /**
+     * Clears request body
+     * 
+     * <P>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>
+     * 
+     * @since 2.0beta1
+     */
+    protected void clearRequestBody() {
+        LOG.trace("enter EntityEnclosingMethod.clearRequestBody()");
+        this.requestStream = null;
+        this.requestString = null;
+        this.buffer = null;
+        this.contentCache = null;
+    }
+
+
+    /**
+     * Generates request body.   
+     * 
+     * @return request body as an array of bytes. If the request content 
+     *          has not been set, returns <tt>null</null>.
+     * 
+     * <P>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>
+     * 
+     * @since 2.0beta1
+     */
+    protected byte[] generateRequestBody() {
+        LOG.trace("enter EntityEnclosingMethod.renerateRequestBody()");
+        if (this.requestStream != null) {
+            bufferContent();
+        }
+         
+        if (this.buffer != null) { 
+            return this.buffer;
+        } else if (this.requestString != null) {
+            return HttpConstants.getContentBytes(this.requestString, getRequestCharSet());
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -256,9 +311,10 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         if (this.requestContentLength != CONTENT_LENGTH_AUTO) {
             return this.requestContentLength;
         }
-        bufferContent();
-
-        return (this.buffer == null) ? 0 : this.buffer.length;
+        if (this.contentCache == null) {
+            this.contentCache = generateRequestBody(); 
+        }
+        return (this.contentCache == null) ? 0 : this.contentCache.length;
     }
 
     /**
@@ -268,21 +324,23 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     public void setRequestBody(InputStream body) {
         LOG.trace("enter EntityEnclosingMethod.setRequestBody(InputStream)");
-        this.requestBodyStream = body;
-        this.buffer = null;
+        clearRequestBody();
+        this.requestStream = body;
     }
 
     /**
      * Gets the request body as a stream.
+     * Calling this method will cause the content to be buffered.
      *
      * @return The request body {@link java.io.InputStream} if it has been set.
      */
     public InputStream getRequestBody() {
         LOG.trace("enter EntityEnclosingMethod.getRequestBody()");
-        if (this.buffer != null) {
-            return new ByteArrayInputStream(this.buffer); 
+        byte [] content = generateRequestBody();
+        if (content != null) {
+            return new ByteArrayInputStream(content);
         } else {
-            return this.requestBodyStream;
+            return new ByteArrayInputStream(new byte[] {});
         }
     }
 
@@ -293,17 +351,13 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     public void setRequestBody(String body) {
         LOG.trace("enter EntityEnclosingMethod.setRequestBody(String)");
-
-        if (body == null) {
-            this.requestBodyStream = null;
-            this.buffer = null;
-            return;
-        }
-        this.buffer = HttpConstants.getContentBytes(body, getRequestCharSet());
+        clearRequestBody();
+        this.requestString = body;
     }
 
     /**
      * Gets the request body as a String.
+     * Calling this method will cause the content to be buffered.
      *
      * @return the request body as a string
      * 
@@ -311,25 +365,12 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     public String getRequestBodyAsString() throws IOException {
         LOG.trace("enter EntityEnclosingMethod.getRequestBodyAsString()");
-
-        Reader instream = null;
-        try {
-            instream = new InputStreamReader(getRequestBody(), getRequestCharSet());
-        } catch (UnsupportedEncodingException e) {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("Unsupported encoding: " + e.getMessage());
-            }
-            instream = new InputStreamReader(getRequestBody());
+        byte [] content = generateRequestBody();
+        if (content != null) {
+            return HttpConstants.getContentString(content, getRequestCharSet());
+        } else {
+            return null;
         }
-
-        StringBuffer buffer = new StringBuffer();
-        char[] tmp = new char[4096];
-        int l = 0;
-        while ((l = instream.read(tmp)) >= 0) {
-            buffer.append(tmp, 0, l);
-        }
-
-        return buffer.toString();
     }
 
 
@@ -350,19 +391,38 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         LOG.trace(
             "enter EntityEnclosingMethod.writeRequestBody(HttpState, HttpConnection)");
         
+        if (!hasRequestContent()) {
+            LOG.debug("Request body has not been specified");
+            return true;
+        }
+
         int contentLength = getRequestContentLength();
 
         if ((contentLength == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
             throw new HttpException(
                 "Chunked transfer encoding not allowed for HTTP/1.0");
         }
-        InputStream instream = getRequestBody();
+        
+        InputStream instream = null;
+        if (this.requestStream != null) {
+            LOG.debug("Using unbuffered request body"); 
+            instream = this.requestStream;
+        } else { 
+            if (this.contentCache == null) {
+                this.contentCache = generateRequestBody();
+            }
+            if (this.contentCache != null) { 
+                LOG.debug("Using buffered request body"); 
+                instream = new ByteArrayInputStream(this.contentCache);
+            }
+        }
+
         if (instream == null) {
             LOG.debug("Request body is empty");
             return true;
         }
 
-        if ((this.repeatCount > 0) && (this.buffer == null)) {
+        if ((this.repeatCount > 0) && (this.contentCache == null)) {
             throw new HttpException(
                 "Unbuffered entity enclosing request can not be repeated.");
         }
@@ -405,39 +465,37 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     public void recycle() {
         LOG.trace("enter EntityEnclosingMethod.recycle()");
+        clearRequestBody();
         this.requestContentLength = CONTENT_LENGTH_AUTO;
-        this.requestBodyStream = null;
-        this.buffer = null;
         this.repeatCount = 0;
         super.recycle();
     }
 
     /**
-     * Buffers the request body and calculates the content length. If the
-     * method was called earlier it returns immediately.
+     * Buffers request body input stream.
      */
-    protected void bufferContent() {
+    private void bufferContent() {
         LOG.trace("enter EntityEnclosingMethod.bufferContent()");
 
         if (this.buffer != null) {
+            // Already been buffered
             return;
         }
-        if (this.requestBodyStream == null) {
-            return;
-        }
-        try {
-            ByteArrayOutputStream tmp = new ByteArrayOutputStream();
-            byte[] data = new byte[4096];
-            int l = 0;
-            while ((l = this.requestBodyStream.read(data)) >= 0) {
-                tmp.write(data, 0, l);
+        if (this.requestStream != null) {
+            try {
+                ByteArrayOutputStream tmp = new ByteArrayOutputStream();
+                byte[] data = new byte[4096];
+                int l = 0;
+                while ((l = this.requestStream.read(data)) >= 0) {
+                    tmp.write(data, 0, l);
+                }
+                this.buffer = tmp.toByteArray();
+                this.requestStream = null;
+            } catch (IOException e) {
+                LOG.error(e.getMessage(), e);
+                this.buffer = null;
+                this.requestStream = null;
             }
-            this.buffer = tmp.toByteArray();
-            this.requestBodyStream = null;
-        } catch (IOException e) {
-            LOG.error(e.getMessage(), e);
-            this.buffer = null;
-            this.requestBodyStream = null;
         }
     }
 }

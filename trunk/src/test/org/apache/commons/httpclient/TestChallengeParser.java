@@ -62,11 +62,7 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
-
-import java.util.Hashtable;
 import java.util.Map;
-import java.util.StringTokenizer;
-
 import org.apache.commons.httpclient.auth.AuthChallengeParser;
 import org.apache.commons.httpclient.auth.MalformedChallengeException; 
 

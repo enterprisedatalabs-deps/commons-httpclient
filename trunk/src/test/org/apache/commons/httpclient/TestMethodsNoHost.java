@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.16 2003/02/07 04:50:03 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2003/02/07 04:50:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.17 2003/04/17 11:34:19 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/04/17 11:34:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,14 +72,13 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
-import org.apache.commons.httpclient.util.URIUtil;
 
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.16 $ $Date: 2003/02/07 04:50:03 $
+ * @version $Revision: 1.17 $ $Date: 2003/04/17 11:34:19 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -87,13 +86,11 @@ public class TestMethodsNoHost extends TestCase {
     static final String NAME0 = "name0", VALUE0 = "value0";
     static final String NAME1 = "name1", VALUE1 = "value1";
     static final String NAME2 = "name2", VALUE2 = "value2";
-    static final String NAME3 = "name3", FUNNY_CHARS = "üצהיטא";
 
     static final NameValuePair PAIR = new NameValuePair(NAME, VALUE);
     static final NameValuePair PAIR0 = new NameValuePair(NAME0, VALUE0);
     static final NameValuePair PAIR1 = new NameValuePair(NAME1, VALUE1);
     static final NameValuePair PAIR2 = new NameValuePair(NAME2, VALUE2);
-    static final NameValuePair PAIR3 = new NameValuePair(NAME3, FUNNY_CHARS);
     
     // ------------------------------------------------------------ Constructor
 
@@ -122,10 +119,6 @@ public class TestMethodsNoHost extends TestCase {
         assertEquals("name=value&name1=value1&name2=value2&hasSpace=a%20b%20c%20d",
             post.getRequestBodyAsString());
 
-        post.setRequestBody(new NameValuePair[]{ PAIR3 });
-        assertEquals("name3=" +  URIUtil.encodeWithinQuery(
-            FUNNY_CHARS, HttpConstants.DEFAULT_CONTENT_CHARSET),
-            post.getRequestBodyAsString());
     }
 
     public void testPostSetRequestBody() throws Exception {

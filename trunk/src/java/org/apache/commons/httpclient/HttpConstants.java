@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.9 2003/04/10 17:18:49 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/04/10 17:18:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.10 2003/04/17 11:34:19 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/04/17 11:34:19 $
  *
  * ====================================================================
  *
@@ -70,7 +70,7 @@ import org.apache.commons.logging.LogFactory;
 
 
 /**
- * DOCUMENT ME!
+ * HTTP content conversion routines.
  *
  * @author Oleg Kalnichevski
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>

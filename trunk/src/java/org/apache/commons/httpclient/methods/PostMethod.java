@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.40 2003/04/04 02:37:03 mbecke Exp $
- * $Revision: 1.40 $
- * $Date: 2003/04/04 02:37:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.41 2003/04/17 11:34:19 olegk Exp $
+ * $Revision: 1.41 $
+ * $Date: 2003/04/17 11:34:19 $
  *
  * ====================================================================
  *
@@ -63,11 +63,11 @@
 package org.apache.commons.httpclient.methods;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Iterator;
 import java.util.Vector;
 
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
@@ -104,7 +104,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.40 $
+ * @version $Revision: 1.41 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -113,25 +113,14 @@ public class PostMethod extends EntityEnclosingMethod {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(PostMethod.class);
 
-    /** Custom content encoding. */
-    private static final int CUSTOM_CONTENT = 0;
-    
-    /** URL encoded content. */
-    private static final int URL_ENCODED_CONTENT = 1;
-    
-    /** My content encoding. */
-    private int contentEncoding = CUSTOM_CONTENT;
-
     /** The Content-Type for www-form-urlcoded. */
     public static final String FORM_URL_ENCODED_CONTENT_TYPE = 
         "application/x-www-form-urlencoded";
 
     /** 
      * The buffered request body consisting of <code>NameValuePair</code>s. 
-     * @deprecated Parameters will not be buffered in the future but converted
-     * into an InputStream immediately.
      */
-    private Vector deprecated_parameters = new Vector();
+    private Vector params = new Vector();
 
     // ----------------------------------------------------------- Constructors
 
@@ -195,6 +184,96 @@ public class PostMethod extends EntityEnclosingMethod {
         return "POST";
     }
 
+
+    /**
+     * Returns <tt>true</tt> if there is a request body to be sent.
+     * 
+     * <P>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>
+     * 
+     * @return boolean
+     * 
+     * @since 2.0beta1
+     */
+    protected boolean hasRequestContent() {
+        LOG.trace("enter PostMethod.hasRequestContent()");
+        if (!this.params.isEmpty()) {
+            return true;
+        } else {
+            return super.hasRequestContent();
+        }
+    }
+
+    /**
+     * Clears request body
+     * 
+     * <P>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>
+     * 
+     * @since 2.0beta1
+     */
+    protected void clearRequestBody() {
+        LOG.trace("enter PostMethod.clearRequestBody()");
+        this.params.clear();
+        super.clearRequestBody();
+    }
+
+
+    /**
+     * Generates request body.   
+     * 
+     * @return request body as an array of bytes. If the request content 
+     *          has not been set, returns <tt>null</null>.
+     * 
+     * <P>This method must be overwritten by sub-classes that implement
+     * alternative request content input methods
+     * </p>
+     * 
+     * @since 2.0beta1
+     */
+    protected byte[] generateRequestBody() {
+        LOG.trace("enter PostMethod.renerateRequestBody()");
+        if (!this.params.isEmpty()) {
+            String charset = getRequestCharSet();
+            StringBuffer buff = new StringBuffer();
+
+            for (int i = 0; i < this.params.size(); i++) {
+                if (i > 0) {
+                    buff.append("&");
+                }
+                NameValuePair parameter = (NameValuePair)this.params.get(i);
+                String queryName = null;
+                try {
+                    queryName = URIUtil.encodeWithinQuery(parameter.getName(), charset);
+                } catch (URIException e) {
+                    if (LOG.isWarnEnabled()) {
+                        LOG.warn("Encosing error: " + e.toString());
+                    }
+                    queryName = parameter.getName();
+                }
+
+                buff.append(queryName).append("=");
+                String queryValue = null;
+
+                try {
+                    queryValue = URIUtil.encodeWithinQuery(parameter.getValue(), charset);
+                } catch (URIException e) {
+                    if (LOG.isWarnEnabled()) {
+                        LOG.warn("Encosing error: " + e.toString());
+                    }
+                    queryValue = parameter.getValue();
+                }
+                buff.append(queryValue);
+            }
+            return HttpConstants.getContentBytes(buff.toString());
+        } else {
+            return super.generateRequestBody();
+        }
+    }
+
+
     /**
      * Set the value of parameter with parameterName to parameterValue. Does
      * not preserve the initial insertion order.
@@ -203,8 +282,6 @@ public class PostMethod extends EntityEnclosingMethod {
      * @param parameterValue value of the parameter
      *
      * @since 2.0
-     * 
-     * @deprecated use {@link #setRequestBody(NameValuePair[])}.
      */
     public void setParameter(String parameterName, String parameterValue) {
         LOG.trace("enter PostMethod.setParameter(String, String)");
@@ -224,8 +301,6 @@ public class PostMethod extends EntityEnclosingMethod {
      *
      * @since 2.0
      * 
-     * @deprecated use {@link #getRequestBody()} or 
-     * {@link #getRequestBodyAsString()}.
      */
     public NameValuePair getParameter(String paramName) {
         LOG.trace("enter PostMethod.getParameter(String)");
@@ -234,7 +309,7 @@ public class PostMethod extends EntityEnclosingMethod {
             return null;
         }
 
-        Iterator iter = deprecated_parameters.iterator();
+        Iterator iter = this.params.iterator();
 
         while (iter.hasNext()) {
             NameValuePair parameter = (NameValuePair) iter.next();
@@ -256,14 +331,12 @@ public class PostMethod extends EntityEnclosingMethod {
      *
      * @since 2.0
      * 
-     * @deprecated use {@link #getRequestBody()} or 
-     * {@link #getRequestBodyAsString()}.
      */
     public NameValuePair[] getParameters() {
         LOG.trace("enter PostMethod.getParameters()");
 
-        int numPairs = deprecated_parameters.size();
-        Object[] objectArr = deprecated_parameters.toArray();
+        int numPairs = this.params.size();
+        Object[] objectArr = this.params.toArray();
         NameValuePair[] nvPairArr = new NameValuePair[numPairs];
 
         for (int i = 0; i < numPairs; i++) {
@@ -282,8 +355,6 @@ public class PostMethod extends EntityEnclosingMethod {
      * @throws IllegalArgumentException if either argument is null
      *
      * @since 1.0
-     * 
-     * @deprecated use {@link #setRequestBody(NameValuePair[])}.
      */
     public void addParameter(String paramName, String paramValue) 
     throws IllegalArgumentException {
@@ -292,10 +363,9 @@ public class PostMethod extends EntityEnclosingMethod {
         if ((paramName == null) || (paramValue == null)) {
             throw new IllegalArgumentException(
                 "Arguments to addParameter(String, String) cannot be null");
-        } else {
-            deprecated_parameters.add(new NameValuePair(paramName, paramValue));
         }
-        setRequestBody(getParameters());
+        super.clearRequestBody();
+        this.params.add(new NameValuePair(paramName, paramValue));
     }
 
     /**
@@ -307,8 +377,6 @@ public class PostMethod extends EntityEnclosingMethod {
      *         null values
      *
      * @since 2.0
-     * 
-     * @deprecated use {@link #setRequestBody(NameValuePair[])}.
      */
     public void addParameter(NameValuePair param) 
     throws IllegalArgumentException {
@@ -316,9 +384,8 @@ public class PostMethod extends EntityEnclosingMethod {
 
         if (param == null) {
             throw new IllegalArgumentException("NameValuePair may not be null");
-        } else {
-            addParameter(param.getName(), param.getValue());
         }
+        addParameter(param.getName(), param.getValue());
     }
 
     /**
@@ -328,8 +395,6 @@ public class PostMethod extends EntityEnclosingMethod {
      * @param parameters The array of parameters to add.
      *
      * @since 2.0
-     * 
-     * @deprecated use {@link #setRequestBody(NameValuePair[])}.
      */
     public void addParameters(NameValuePair[] parameters) {
         LOG.trace("enter PostMethod.addParameters(NameValuePair[])");
@@ -356,8 +421,6 @@ public class PostMethod extends EntityEnclosingMethod {
      * @throws IllegalArgumentException When the parameter name passed is null
      *
      * @since 2.0
-     * 
-     * @deprecated use {@link #setRequestBody(NameValuePair[])}.
      */
     public boolean removeParameter(String paramName) 
     throws IllegalArgumentException {
@@ -368,7 +431,7 @@ public class PostMethod extends EntityEnclosingMethod {
                 "Argument passed to removeParameter(String) cannot be null");
         }
         boolean removed = true;
-        Iterator iter = deprecated_parameters.iterator();
+        Iterator iter = this.params.iterator();
 
         while (iter.hasNext()) {
             NameValuePair pair = (NameValuePair) iter.next();
@@ -378,7 +441,6 @@ public class PostMethod extends EntityEnclosingMethod {
                 removed = true;
             }
         }
-        setRequestBody(getParameters());
         return removed;
     }
 
@@ -395,8 +457,6 @@ public class PostMethod extends EntityEnclosingMethod {
      * @throws IllegalArgumentException when param name or value are null
      *
      * @since 2.0
-     * 
-     * @deprecated use {@link #setRequestBody(NameValuePair[])}.
      */
     public boolean removeParameter(String paramName, String paramValue) 
     throws IllegalArgumentException {
@@ -409,7 +469,7 @@ public class PostMethod extends EntityEnclosingMethod {
             throw new IllegalArgumentException("Parameter value may not be null");
         }
 
-        Iterator iter = deprecated_parameters.iterator();
+        Iterator iter = this.params.iterator();
 
         while (iter.hasNext()) {
             NameValuePair pair = (NameValuePair) iter.next();
@@ -422,99 +482,6 @@ public class PostMethod extends EntityEnclosingMethod {
         }
 
         return false;
-    }
-
-    /**
-     * Encode the list of parameters into a query string.
-     *
-     * @param parameters the list of query name and value
-     * @param charset the charset to use for encoding the parameters
-     *
-     * @return url encoded form of the parameters
-     *
-     * @throws IllegalArgumentException if parameters is null
-     */
-    protected static String generateRequestBody(NameValuePair[] parameters, final String charset) 
-    throws IllegalArgumentException {
-        LOG.trace("enter PostMethod.generateRequestBody(NameValuePair[])");
-
-        if (parameters == null) {
-            throw new IllegalArgumentException("Array of parameters may not be null");
-        }
-        StringBuffer buff = new StringBuffer();
-
-        for (int i = 0; i < parameters.length; i++) {
-            if (i > 0) {
-                buff.append("&");
-            }
-
-            NameValuePair parameter = parameters[i];
-
-            String queryName = null;
-            try {
-                queryName = URIUtil.encodeWithinQuery(parameter.getName(), charset);
-            } catch (URIException e) {
-                if (LOG.isWarnEnabled()) {
-                    LOG.warn("Encosing error: " + e.toString());
-                }
-                queryName = parameter.getName();
-            }
-
-            buff.append(queryName).append("=");
-            String queryValue = null;
-
-            try {
-                queryValue = URIUtil.encodeWithinQuery(parameter.getValue(), charset);
-            } catch (URIException e) {
-                if (LOG.isWarnEnabled()) {
-                    LOG.warn("Encosing error: " + e.toString());
-                }
-                queryValue = parameter.getValue();
-            }
-            buff.append(queryValue);
-        }
-
-        return buff.toString();
-    }
-
-    /**
-     * Sets the request body to be the specified string.
-     * Once this method has been invoked,  the request parameters  cannot be
-     * altered until I am {@link #recycle recycled}.
-     *
-     * @param stringBody Request body content as a string
-     *
-     * @throws IllegalArgumentException if stringBody is null
-     */
-    public void setRequestBody(String stringBody)
-    throws IllegalArgumentException {
-        LOG.trace("enter PostMethod.setRequestBody(String)");
-
-        if (stringBody == null) {
-            throw new IllegalArgumentException("String body not be null");
-        }
-        super.setRequestBody(stringBody);
-        this.contentEncoding = CUSTOM_CONTENT;
-    }
-
-    /**
-     * Sets the request body to be the specified inputstream.
-     * Once this method has been invoked,  the request parameters  cannot be
-     * altered until I am {@link #recycle recycled}.
-     *
-     * @param streamBody Request body content as {@link java.io.InputStream}
-     *
-     * @throws IllegalArgumentException if streamBody is null
-     */
-    public void setRequestBody(InputStream streamBody) 
-    throws IllegalArgumentException {
-        LOG.trace("enter PostMethod.setRequestBody(InputStream)");
-
-        if (streamBody == null) {
-            throw new IllegalArgumentException("Stream body may not be null");
-        }
-        super.setRequestBody(streamBody);
-        this.contentEncoding = CUSTOM_CONTENT;
     }
 
     /**
@@ -533,8 +500,8 @@ public class PostMethod extends EntityEnclosingMethod {
         if (parametersBody == null) {
             throw new IllegalArgumentException("Array of parameters may not be null");
         }
-        super.setRequestBody(generateRequestBody(parametersBody, getRequestCharSet()));
-        this.contentEncoding = URL_ENCODED_CONTENT;
+        clearRequestBody();
+        addParameters(parametersBody);
     }
 
     /**
@@ -553,24 +520,12 @@ public class PostMethod extends EntityEnclosingMethod {
     throws IOException, HttpException {
         super.addRequestHeaders(state, conn);
 
-        if (this.contentEncoding == URL_ENCODED_CONTENT) {
+        if (!this.params.isEmpty()) {
             //there are some parameters, so set the contentType header
             if (getRequestHeader("Content-Type") == null) {
                 setRequestHeader("Content-Type", FORM_URL_ENCODED_CONTENT_TYPE);
             }
         }
-    }
-
-    /**
-     * Prepare the method for reuse.
-     *
-     * @since 1.0
-     */
-    public void recycle() {
-        LOG.trace("enter PostMethod.recycle()");
-        this.contentEncoding = CUSTOM_CONTENT;
-        this.deprecated_parameters.clear();
-        super.recycle();
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.55 2003/04/10 23:36:36 mbecke Exp $
- * $Revision: 1.55 $
- * $Date: 2003/04/10 23:36:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.56 2003/04/17 11:34:19 olegk Exp $
+ * $Revision: 1.56 $
+ * $Date: 2003/04/17 11:34:19 $
  *
  * ====================================================================
  *
@@ -63,7 +63,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -107,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.55 $ $Date: 2003/04/10 23:36:36 $
+ * @version   $Revision: 1.56 $ $Date: 2003/04/17 11:34:19 $
  */
 public class HttpConnection {
 
