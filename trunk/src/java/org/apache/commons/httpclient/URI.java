@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.28 2003/01/30 00:08:42 jericho Exp $
- * $Revision: 1.28 $
- * $Date: 2003/01/30 00:08:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.29 2003/01/30 03:20:04 jericho Exp $
+ * $Revision: 1.29 $
+ * $Date: 2003/01/30 03:20:04 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.28 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.29 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -2801,8 +2801,10 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param base_path a character array of the base_path
      * @param rel_path a character array of the rel_path
      * @return the resolved path
+     * @exception URIException no more higher path level to be resolved
      */
-    protected char[] resolvePath(char[] base_path, char[] rel_path) {
+    protected char[] resolvePath(char[] base_path, char[] rel_path)
+        throws URIException {
 
         // REMINDME: paths are never null
         String base = (base_path == null) ? "" : new String(base_path);
@@ -3288,8 +3290,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param path the path to normalize
      * @return the normalized path
+     * @exception URIException no more higher path level to be normalized
      */
-    protected char[] normalize(char[] path) {
+    protected char[] normalize(char[] path) throws URIException {
 
         if (path == null) return null;
 
@@ -3312,15 +3315,27 @@ public class URI implements Cloneable, Comparable, Serializable {
             normalized = normalized.substring(0, at) +
             normalized.substring(at + 2);
         }
-        // Resolve occurrences of "/../" in the normalized path
         while (true) {
-            int at = normalized.indexOf("/../");
+            // Resolve occurrences of "//" in the normalized path
+            int at = normalized.indexOf("//");
+            if (at != -1) {
+                normalized = normalized.substring(0, at) +
+                    normalized.substring(at+ 1);
+                continue;
+            }
+            // Resolve occurrences of "/../" in the normalized path
+            at = normalized.indexOf("/../");
             if (at == -1) {
                 break;
             }
             if (at == 0) {
-                normalized = "/";
-                break;
+                // no more higher path level to be normalized
+                if (!endsWithSlash && normalized.endsWith("/")) {
+                    normalized = normalized.substring(0, normalized.length()-1);
+                } else if (endsWithSlash && !normalized.endsWith("/")) {
+                    normalized = normalized + "/";
+                }
+                throw new URIException(URIException.PARSING, new String(path));
             }
             int backward = normalized.lastIndexOf('/', at - 1);
             if (backward == -1) {
@@ -3330,15 +3345,6 @@ public class URI implements Cloneable, Comparable, Serializable {
                 normalized = normalized.substring(0, backward) +
                 normalized.substring(at + 3);
             }
-        }
-        // Resolve occurrences of "//" in the normalized path
-        while (true) {
-            int at = normalized.indexOf("//");
-            if (at == -1) {
-                break;
-            }
-            normalized = normalized.substring(0, at) +
-            normalized.substring(at + 1);
         }
         if (!endsWithSlash && normalized.endsWith("/")) {
             normalized = normalized.substring(0, normalized.length()-1);
@@ -3352,8 +3358,10 @@ public class URI implements Cloneable, Comparable, Serializable {
 
     /**
      * Normalize the path part of this URI.
+     *
+     * @exception URIException no more higher path level to be normalized
      */
-    public void normalize() {
+    public void normalize() throws URIException {
         _path = normalize(_path);
     }
 
