@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.6.2.1 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.6.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.6.2.2 2004/08/09 01:22:05 mbecke Exp $
+ * $Revision: 1.6.2.2 $
+ * $Date: 2004/08/09 01:22:05 $
  *
  * ====================================================================
  *
@@ -38,7 +38,7 @@ import java.io.InputStream;
 /**
  * Cuts the wrapped InputStream off after a specified number of bytes.
  *
- * @author Ortwin Glück
+ * @author Ortwin Gl?ck
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
@@ -149,4 +149,25 @@ public class ContentLengthInputStream extends FilterInputStream {
         return read(b, 0, b.length);
     }
 
+    /**
+     * Skips and discards a number of bytes from the input stream.
+     * @param n The number of bytes to skip.
+     * @return The actual number of bytes skipped. <= 0 if no bytes
+     * are skipped.
+     * @throws IOException If an error occurs while skipping bytes.
+     * @see InputStream#skip(long)
+     */
+    public long skip(long n) throws IOException {
+        // make sure we don't skip more bytes than are 
+        // still available
+        long length = Math.min(n, contentLength - pos);
+        // skip and keep track of the bytes actually skipped
+        length = super.skip(length);
+        // only add the skipped bytes to the current position
+        // if bytes were actually skipped
+        if (length > 0) {
+            pos += length;
+        }
+        return length;
+    }
 }
