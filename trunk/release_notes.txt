@@ -1,3 +1,9 @@
+Changes since Release Candidate 1:
+
+ * 33468 - HttpClient no longer flushes the request line and request headers prior to 
+           writing the request body if the 'expect: continue' handshake is not used
+           Contributed by Peter Tolmachov <peter.tolmachov at agfa.com>
+
 Release 3.0 Release Candidate 1
 -------------------
 Changes since Beta 1:
