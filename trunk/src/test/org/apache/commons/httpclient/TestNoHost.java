@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.34 2004/04/12 10:30:46 olegk Exp $
- * $Revision: 1.34 $
- * $Date: 2004/04/12 10:30:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.35 2004/04/24 19:39:24 olegk Exp $
+ * $Revision: 1.35 $
+ * $Date: 2004/04/24 19:39:24 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,6 +37,7 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.auth.TestBasicAuth;
 import org.apache.commons.httpclient.auth.TestChallengeParser;
 import org.apache.commons.httpclient.auth.TestChallengeProcessor;
+import org.apache.commons.httpclient.cookie.TestCookieAll;
 
 /**
  * Tests that don't require any external host.
@@ -46,7 +47,7 @@ import org.apache.commons.httpclient.auth.TestChallengeProcessor;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.34 $ $Date: 2004/04/12 10:30:46 $
+ * @version $Revision: 1.35 $ $Date: 2004/04/24 19:39:24 $
  */
 public class TestNoHost extends TestCase {
 
@@ -57,7 +58,7 @@ public class TestNoHost extends TestCase {
     public static Test suite() {
         TestSuite suite = new TestSuite();
         suite.addTest(TestHttpStatus.suite());
-        suite.addTest(TestCookie.suite());
+        suite.addTest(TestCookieAll.suite());
         suite.addTest(TestNVP.suite());
         suite.addTest(TestHeader.suite());
         suite.addTest(TestParameterParser.suite());
