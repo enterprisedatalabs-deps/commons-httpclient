@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.8 2002/03/15 22:52:07 marcsaeg Exp $
- * $Revision: 1.8 $
- * $Date: 2002/03/15 22:52:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.9 2002/04/23 19:01:03 marcsaeg Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/04/23 19:01:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import java.util.Iterator;
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  */
 public class TestCookie extends TestCase {
 
@@ -444,26 +444,6 @@ public class TestCookie extends TestCase {
         Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/not/just/root");
         try {
             Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
-            fail("HttpException exception should have been thrown");
-        } catch (HttpException e) {
-            // expected
-        }
-    }
-
-    public void testParseWithWrongSecure() throws Exception {
-        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
-        try {
-            Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
-            fail("HttpException exception should have been thrown");
-        } catch (HttpException e) {
-            // expected
-        }
-    }
-
-    public void testParseWithWrongSecure2() throws Exception {
-        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
-        try {
-            Cookie[] parsed = Cookie.parse("127.0.0.1","/",false,setCookie);
             fail("HttpException exception should have been thrown");
         } catch (HttpException e) {
             // expected
