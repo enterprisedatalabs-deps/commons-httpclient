@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.16 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.17 2004/05/02 15:19:15 mbecke Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/05/02 15:19:15 $
  *
  * ====================================================================
  *
@@ -28,6 +28,8 @@
  */
 
 package org.apache.commons.httpclient;
+
+import org.apache.commons.httpclient.util.URIUtil;
 
 /**
  * The HTTP URL.
@@ -316,11 +318,11 @@ public class HttpURL extends URI {
             buff.append(_default_scheme);
             buff.append("://");
             if (userinfo != null) {
-                buff.append(userinfo);
+                buff.append(URIUtil.encode(userinfo, URI.allowed_userinfo));
                 buff.append('@');
             }
             if (host != null) {
-                buff.append(host);
+                buff.append(URIUtil.encode(host, URI.allowed_host));
                 if (port != -1 || port != DEFAULT_PORT) {
                     buff.append(':');
                     buff.append(port);
@@ -332,17 +334,17 @@ public class HttpURL extends URI {
                 throw new URIException(URIException.PARSING,
                         "abs_path requested");
             }
-            buff.append(path);
+            buff.append(URIUtil.encode(path, URI.allowed_abs_path));
         }
         if (query != null) {
             buff.append('?');
-            buff.append(query);
+            buff.append(URIUtil.encode(query, URI.allowed_query));
         }
         if (fragment != null) {
             buff.append('#');
-            buff.append(fragment);
+            buff.append(URIUtil.encode(fragment, URI.allowed_fragment));
         }
-        parseUriReference(buff.toString(), false);
+        parseUriReference(buff.toString(), true);
         checkValid();
     }
 

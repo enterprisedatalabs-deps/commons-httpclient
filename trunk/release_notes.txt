@@ -1,5 +1,9 @@
 Changes on the CVS trunk:
 
+ * 28728 - HttpUrl now accepts unescaped passwords
+
+ * 28626 - Fixed ArrayIndexOutOfBoundsException in HttpStatus.getStatusText()
+
  * 24012 - Added IgnoreCookiesSpec.
  
  * 24018 - Cookie and Authorization headers can now be set manually.
