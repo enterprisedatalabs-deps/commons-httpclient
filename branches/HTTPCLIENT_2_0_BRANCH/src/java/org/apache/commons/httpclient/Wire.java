@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.4.2.2 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.4.2.2 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.4.2.3 2004/04/13 18:24:04 olegk Exp $
+ * $Revision: 1.4.2.3 $
+ * $Date: 2004/04/13 18:24:04 $
  *
  * ====================================================================
  *
@@ -34,9 +34,6 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.ByteArrayInputStream;
-import java.io.Reader;
-import java.io.InputStreamReader;
-import java.io.UnsupportedEncodingException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -55,15 +52,9 @@ class Wire {
 
     private static void wire(String header, InputStream instream)
       throws IOException {
-        Reader reader = null;
-        try {
-            reader = new InputStreamReader(instream, "US-ASCII");
-        } catch (UnsupportedEncodingException e) {
-            reader = new InputStreamReader(instream);
-        }
         StringBuffer buffer = new StringBuffer();
         int ch;
-        while ((ch = reader.read()) != -1) {
+        while ((ch = instream.read()) != -1) {
             if (ch == 13) {
                 buffer.append("[\\r]");
             } else if (ch == 10) {
@@ -91,6 +82,10 @@ class Wire {
 
     public static final boolean enabled() {
         return WIRE_LOG.isDebugEnabled();
+    }    
+    
+    public static final boolean traceEnabled() {
+        return WIRE_LOG.isTraceEnabled();
     }    
     
     public static final void output(InputStream outstream)

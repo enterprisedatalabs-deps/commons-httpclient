@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.25 2004/02/26 20:26:45 olegk Exp $
- * $Revision: 1.159.2.25 $
- * $Date: 2004/02/26 20:26:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.26 2004/04/13 18:24:03 olegk Exp $
+ * $Revision: 1.159.2.26 $
+ * $Date: 2004/04/13 18:24:03 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.25 $ $Date: 2004/02/26 20:26:45 $
+ * @version $Revision: 1.159.2.26 $ $Date: 2004/04/13 18:24:03 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2005,7 +2005,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         responseBody = null; // is this desired?
         InputStream is = conn.getResponseInputStream();
-        if (Wire.enabled()) {
+        if (Wire.traceEnabled()) {
             is = new WireLogInputStream(is);
         }
         InputStream result = null;
