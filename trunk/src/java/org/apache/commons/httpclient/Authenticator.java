@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.31 2002/10/23 16:15:43 jericho Exp $
- * $Revision: 1.31 $
- * $Date: 2002/10/23 16:15:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.32 2002/10/23 16:27:19 jericho Exp $
+ * $Revision: 1.32 $
+ * $Date: 2002/10/23 16:27:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.31 $ $Date: 2002/10/23 16:15:43 $
+ * @version $Revision: 1.32 $ $Date: 2002/10/23 16:27:19 $
  */
 public class Authenticator {
 
@@ -111,14 +111,14 @@ public class Authenticator {
     /**
      * The boolean property name to turn on preemptive authentication.
      */
-    private static final String PREEMPTIVE_PROPERTY = 
+    public static final String PREEMPTIVE_PROPERTY = 
         "httpclient.authentication.preemptive";
 
 
     /**
      * The default property value for #PREEMPTIVE_PROPERTY.
      */
-    private static final String PREEMPTIVE_DEFAULT = "false";
+    public static final String PREEMPTIVE_DEFAULT = "false";
 
 
     /**
