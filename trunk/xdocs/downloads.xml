@@ -4,28 +4,28 @@
    <properties>
       <title>HttpClient Downloads</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
-      <revision>$Id: downloads.xml,v 1.24 2004/09/19 19:36:12 mbecke Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.25 2004/09/19 20:30:02 mbecke Exp $</revision>
    </properties>
 
    <body>
 
      <section name="Downloads">
        <p>
-         The following releases are available for download:
+         The following releases are avilable for download:
        </p>
        <ul>
-         <li>3.0-alpha2 - 20 September 2004 - 
+         <li>3.0-alpha2 - 19 September 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
-             >release notes</a></li>
+             >Release notes</a></li>
        </ul>
        <ul>
          <li>2.0.1 - 1 August 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
-             >release notes</a></li>
+             >Release notes</a></li>
        </ul>
        <p>
          Nightly source drops and binary builds can be obtained at the following URLs:
