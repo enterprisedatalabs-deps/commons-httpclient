@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodRetryHandler.java,v 1.1 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodRetryHandler.java,v 1.2 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -48,14 +48,6 @@ import java.io.IOException;
  */
 public interface HttpMethodRetryHandler {
 
-    /**
-     * Sets the method retry handler parameter.
-     * <p>
-     * This parameter expects a value of type {@link HttpMethodRetryHandler}.
-     * </p>
-     */ 
-    public static final String HANDLER = "http.method.retry-handler";
-    
     /**
      * Determines if a method should be retried after an HttpRecoverableException
      * occurs during execution.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.11 2004/07/05 22:46:59 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/07/05 22:46:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.12 2004/09/14 20:11:32 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/09/14 20:11:32 $
  *
  * ====================================================================
  *
@@ -33,7 +33,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import org.apache.commons.httpclient.DefaultHttpMethodRetryHandler;
-import org.apache.commons.httpclient.HttpMethodRetryHandler;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.SimpleHttpConnectionManager;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
@@ -75,7 +74,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         params.setCookiePolicy(CookiePolicy.RFC_2109);
         params.setHttpElementCharset("US-ASCII");
         params.setContentCharset("ISO-8859-1");
-        params.setParameter(HttpMethodRetryHandler.HANDLER, new DefaultHttpMethodRetryHandler());
+        params.setParameter(HttpMethodParams.RETRY_HANDLER, new DefaultHttpMethodRetryHandler());
         
         ArrayList datePatterns = new ArrayList();
         datePatterns.addAll(
@@ -98,7 +97,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
                 }
             )
         );
-        params.setParameter(DateParser.KEY_DATE_PATTERNS, datePatterns);
+        params.setParameter(HttpMethodParams.DATE_PATTERNS, datePatterns);
             
         // TODO: To be removed. Provided for backward compatibility
         String agent = null;

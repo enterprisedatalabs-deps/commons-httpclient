@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.14 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.15 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -95,11 +95,11 @@ public abstract class CookiePolicy {
     public static final String DEFAULT = "default";
     
     static {
-        CookiePolicy.registerCookieSpec(DEFAULT, new RFC2109Spec());
-        CookiePolicy.registerCookieSpec(RFC_2109, new RFC2109Spec());
-        CookiePolicy.registerCookieSpec(BROWSER_COMPATIBILITY, new CookieSpecBase());
-        CookiePolicy.registerCookieSpec(NETSCAPE, new NetscapeDraftSpec());
-        CookiePolicy.registerCookieSpec(IGNORE_COOKIES, new IgnoreCookiesSpec());
+        CookiePolicy.registerCookieSpec(DEFAULT, RFC2109Spec.class);
+        CookiePolicy.registerCookieSpec(RFC_2109, RFC2109Spec.class);
+        CookiePolicy.registerCookieSpec(BROWSER_COMPATIBILITY, CookieSpecBase.class);
+        CookiePolicy.registerCookieSpec(NETSCAPE, NetscapeDraftSpec.class);
+        CookiePolicy.registerCookieSpec(IGNORE_COOKIES, IgnoreCookiesSpec.class);
     }
     
     /**
@@ -141,20 +141,20 @@ public abstract class CookiePolicy {
      * from {@link #getCookieSpec(String)}.
      * 
      * @param id the identifier for this specification
-     * @param spec the {@link CookieSpec cookie specification} to register
+     * @param clazz the {@link CookieSpec cookie specification} class to register
      * 
      * @see #getCookieSpec(String)
      * 
      * @since 3.0
      */
-    public static void registerCookieSpec(final String id, final CookieSpec spec) {
+    public static void registerCookieSpec(final String id, final Class clazz) {
          if (id == null) {
              throw new IllegalArgumentException("Id may not be null");
          }
-        if (spec == null) {
-            throw new IllegalArgumentException("Cookie spec may not be null");
+        if (clazz == null) {
+            throw new IllegalArgumentException("Cookie spec class may not be null");
         }
-        SPECS.put(id, spec);
+        SPECS.put(id.toLowerCase(), clazz);
     }
 
     /**
@@ -168,7 +168,7 @@ public abstract class CookiePolicy {
          if (id == null) {
              throw new IllegalArgumentException("Id may not be null");
          }
-        SPECS.remove(id);
+         SPECS.remove(id.toLowerCase());
     }
 
     /**
@@ -188,11 +188,20 @@ public abstract class CookiePolicy {
         if (id == null) {
             throw new IllegalArgumentException("Id may not be null");
         }
-        CookieSpec cookiespec = (CookieSpec)SPECS.get(id);
-        if (cookiespec == null) {
-            throw new IllegalStateException("Unsupported cookie spec '" + id + "'");
+        Class clazz = (Class)SPECS.get(id.toLowerCase());
+
+        if (clazz != null) {
+            try {
+                return (CookieSpec)clazz.newInstance();
+            } catch (Exception e) {
+                LOG.error("Error initializing cookie spec: " + id, e);
+                throw new IllegalStateException(id + 
+                    " cookie spec implemented by " +
+                    clazz.getName() + " could not be initialized");
+            }
+        } else {
+            throw new IllegalStateException("Unsupported cookie spec " + id);
         }
-        return cookiespec;
     } 
 
     /**
@@ -211,7 +220,8 @@ public abstract class CookiePolicy {
      * @param policy new default cookie policy
      *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      * 
-     * @deprecated Use {@link CookiePolicy#registerCookieSpec(String, CookieSpec)}
+     * @deprecated Use {@link CookiePolicy#registerCookieSpec(String, Class)}
+     * @see #DEFAULT 
      */
     public static void setDefaultPolicy(int policy) {
         defaultPolicy = policy;

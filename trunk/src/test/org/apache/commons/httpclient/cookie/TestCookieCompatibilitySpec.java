@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.6 2004/06/05 16:49:20 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/06/05 16:49:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.7 2004/09/14 20:11:32 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/09/14 20:11:32 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -28,6 +28,7 @@
 
 package org.apache.commons.httpclient.cookie;
 
+import java.util.Collection;
 import java.util.Date;
 
 import junit.framework.Test;
@@ -38,6 +39,9 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.params.DefaultHttpParamsFactory;
+import org.apache.commons.httpclient.params.HttpMethodParams;
+import org.apache.commons.httpclient.params.HttpParams;
 
 
 /**
@@ -49,7 +53,7 @@ import org.apache.commons.httpclient.NameValuePair;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 
@@ -768,7 +772,10 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
 
     private void checkDate(String date) throws Exception {
         Header header = new Header("Set-Cookie", "custno=12345;Expires='"+date+"';");
+        HttpParams params = new DefaultHttpParamsFactory().getDefaultParams();
         CookieSpec cookiespec = new CookieSpecBase();
+        cookiespec.setValidDateFormats(
+        		(Collection)params.getParameter(HttpMethodParams.DATE_PATTERNS));
         cookieParse(cookiespec, "localhost", 80, "/", false, header);
     }
 

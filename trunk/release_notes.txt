@@ -2,6 +2,9 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 31163 - CookieSpec classes made stateful
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+           
  * 21329 - Added input buffering to improve performance
            Contributed by Bjarne Rasmussen <brasmussen at novell.com>
 

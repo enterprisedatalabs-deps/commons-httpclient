@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.9 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.10 2004/09/14 20:11:32 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/09/14 20:11:32 $
  *
  * ====================================================================
  *
@@ -38,7 +38,6 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.TimeZone;
 
-import org.apache.commons.httpclient.params.DefaultHttpParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -56,14 +55,6 @@ public class DateParser {
     private static final Log LOG = LogFactory.getLog(DateParser.class);
 
     /**
-     * The key used to look up the date patterns used for parsing.  The String patterns are stored
-     * in a {@link Collection} and must be compatible with {@link SimpleDateFormat}.
-     * 
-     * @see org.apache.commons.httpclient.params.DefaultHttpParams
-     */
-    public static final String KEY_DATE_PATTERNS = "http.dateParser.patterns";
-
-    /**
      * Date format pattern used to parse HTTP date headers in RFC 1123 format.
      */
     public static final String PATTERN_RFC1123 = "EEE, dd MMM yyyy HH:mm:ss zzz";
@@ -79,6 +70,8 @@ public class DateParser {
      */
     public static final String PATTERN_ASCTIME = "EEE MMM d HH:mm:ss yyyy";
 
+    private static final Collection DEFAULT_PATTERNS = Arrays.asList(
+    		new String[] { PATTERN_ASCTIME, PATTERN_RFC1036, PATTERN_RFC1123 } );
     /**
      * Parses a date value.  The formats used for parsing the date value are retrieved from
      * the default http params.
@@ -89,21 +82,9 @@ public class DateParser {
      *
      * @throws DateParseException if the value could not be parsed using any of the 
      * supported date formats
-     * 
-     * @see DefaultHttpParams#getDefaultParams()
      */
     public static Date parseDate(String dateValue) throws DateParseException {
-        
-        Collection patterns = (Collection) DefaultHttpParams.getDefaultParams().getParameter(
-            KEY_DATE_PATTERNS
-        );
-        if (patterns == null) {
-            LOG.warn("DateParser patterns not included in the default params.");
-            patterns = Arrays.asList(
-                new String[] { PATTERN_ASCTIME, PATTERN_RFC1036, PATTERN_RFC1123 }
-            );
-        }
-        return parseDate(dateValue, patterns);
+        return parseDate(dateValue, null);
     }
     
     /**
@@ -116,7 +97,7 @@ public class DateParser {
      * 
      * @throws DateParseException if none of the dataFormats could parse the dateValue
      */
-    private static Date parseDate(
+    public static Date parseDate(
         String dateValue, 
         Collection dateFormats
     ) throws DateParseException {
@@ -124,7 +105,9 @@ public class DateParser {
         if (dateValue == null) {
             throw new IllegalArgumentException("dateValue is null");
         }
-
+        if (dateFormats == null) {
+        	dateFormats = DEFAULT_PATTERNS;
+        }
         // trim single quotes around date if present
         // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
         if (dateValue.length() > 1 

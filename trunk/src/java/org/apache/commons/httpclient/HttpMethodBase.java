@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.211 2004/08/19 21:39:26 olegk Exp $
- * $Revision: 1.211 $
- * $Date: 2004/08/19 21:39:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.212 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.212 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -34,6 +34,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.util.Collection;
 
 import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
@@ -90,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.211 $ $Date: 2004/08/19 21:39:26 $
+ * @version $Revision: 1.212 $ $Date: 2004/09/14 20:11:31 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -177,6 +178,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Whether the HTTP request has been transmitted to the target
      * server it its entirety */
     private boolean requestSent = false;
+    
+    /** Actual cookie policy */
+    private CookieSpec cookiespec = null;
+    
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -1045,6 +1050,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         connectionCloseForced = false;
         hostAuthState.invalidate();
         proxyAuthState.invalidate();
+        cookiespec = null;
         requestSent = false;
     }
 
@@ -1113,6 +1119,19 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
 
+    /** 
+     * Returns the actual cookie policy
+     * 
+     * @return cookie spec
+     */
+    private CookieSpec getCookieSpec() {
+    	if (this.cookiespec == null) {
+    		this.cookiespec = CookiePolicy.getCookieSpec(this.params.getCookiePolicy());
+    		this.cookiespec.setValidDateFormats(
+            		(Collection)this.params.getParameter(HttpMethodParams.DATE_PATTERNS));
+    	}
+    	return this.cookiespec;
+    }
 
     /**
      * Generates <tt>Cookie</tt> request headers for those {@link Cookie cookie}s
@@ -1141,7 +1160,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
         }
 
-        CookieSpec matcher = CookiePolicy.getCookieSpec(this.params.getCookiePolicy());
+        CookieSpec matcher = getCookieSpec();
         Cookie[] cookies = matcher.match(conn.getHost(), conn.getPort(),
             getPath(), conn.isSecure(), state.getCookies());
         if ((cookies != null) && (cookies.length > 0)) {
@@ -1435,7 +1454,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             headers = getResponseHeaderGroup().getHeaders("set-cookie");
         }
         
-        CookieSpec parser = CookiePolicy.getCookieSpec(this.params.getCookiePolicy());
+        CookieSpec parser = getCookieSpec();
         for (int i = 0; i < headers.length; i++) {
             Header header = headers[i];
             Cookie[] cookies = null;

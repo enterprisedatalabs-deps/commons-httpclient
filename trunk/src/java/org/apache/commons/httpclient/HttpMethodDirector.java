@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.28 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.28 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.29 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.29 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -406,7 +406,7 @@ class HttpMethodDirector {
                     // ========================================
                     HttpMethodRetryHandler handler = 
                         (HttpMethodRetryHandler)method.getParams().getParameter(
-                                HttpMethodRetryHandler.HANDLER);
+                                HttpMethodParams.RETRY_HANDLER);
                     if (handler == null) {
                         handler = new DefaultHttpMethodRetryHandler();
                     }

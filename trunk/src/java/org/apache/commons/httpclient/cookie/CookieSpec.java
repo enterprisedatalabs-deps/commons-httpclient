@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.10 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.11 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -28,6 +28,8 @@
  */
 
 package org.apache.commons.httpclient.cookie;
+
+import java.util.Collection;
 
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.NameValuePair;
@@ -99,7 +101,7 @@ public interface CookieSpec {
       * @throws MalformedCookieException if an exception occurs during parsing
       * @throws IllegalArgumentException if an input parameter is illegal
       */
-    void parseAttribute(final NameValuePair attribute, final Cookie cookie)
+    void parseAttribute(NameValuePair attribute, Cookie cookie)
       throws MalformedCookieException, IllegalArgumentException;
 
     /**
@@ -118,6 +120,23 @@ public interface CookieSpec {
     void validate(String host, int port, String path, boolean secure, 
       final Cookie cookie) 
       throws MalformedCookieException, IllegalArgumentException;
+    
+    
+    /**
+     * Sets the {@link Collection} of date patterns used for parsing. The String patterns must be 
+     * compatible with {@link java.text.SimpleDateFormat}.
+     *
+     * @param datepatterns collection of date patterns
+     */
+    void setValidDateFormats(Collection datepatterns);
+    
+    /**
+     * Returns the {@link Collection} of date patterns used for parsing. The String patterns are compatible 
+     * with the {@link java.text.SimpleDateFormat}.
+     *
+     * @return collection of date patterns
+     */
+    Collection getValidDateFormats();
     
     /**
      * Determines if a Cookie matches a location.
@@ -158,7 +177,7 @@ public interface CookieSpec {
      * 
      * @since 3.0
      */
-    boolean domainMatch(final String host, final String domain);
+    boolean domainMatch(String host, String domain);
 
     /**
      * Performs path-match as defined by the cookie specification.
@@ -168,7 +187,7 @@ public interface CookieSpec {
      * 
      * @since 3.0
      */
-    boolean pathMatch(final String path, final String topmostPath);
+    boolean pathMatch(String path, String topmostPath);
 
     /**
      * Create a <tt>"Cookie"</tt> header value for an array of cookies.

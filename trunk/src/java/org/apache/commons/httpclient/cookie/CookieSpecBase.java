@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.26 2004/04/27 22:35:21 olegk Exp $
- * $Revision: 1.26 $
- * $Date: 2004/04/27 22:35:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.27 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.27 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -29,6 +29,7 @@
 
 package org.apache.commons.httpclient.cookie;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
@@ -64,6 +65,9 @@ public class CookieSpecBase implements CookieSpec {
     /** Log object */
     protected static final Log LOG = LogFactory.getLog(CookieSpec.class);
 
+    /** Valid date patterns */
+    private Collection datepatterns = null;
+    
     /** Default constructor */
     public CookieSpecBase() {
         super();
@@ -153,7 +157,7 @@ public class CookieSpecBase implements CookieSpec {
                 i2 = header.length(); 
             }
             try {
-                DateParser.parseDate(header.substring(i1, i2));
+                DateParser.parseDate(header.substring(i1, i2), this.datepatterns);
                 isNetscapeCookie = true; 
             } catch (DateParseException e) {
                 // Does not look like a valid expiry date
@@ -320,7 +324,7 @@ public class CookieSpecBase implements CookieSpec {
             }
 
             try {
-                cookie.setExpiryDate(DateParser.parseDate(paramValue));
+                cookie.setExpiryDate(DateParser.parseDate(paramValue, this.datepatterns));
             } catch (DateParseException dpe) {
                 LOG.debug("Error parsing cookie date", dpe);
                 throw new MalformedCookieException(
@@ -336,7 +340,15 @@ public class CookieSpecBase implements CookieSpec {
     }
 
     
-    /**
+	public Collection getValidDateFormats() {
+		return this.datepatterns;
+	}
+
+	public void setValidDateFormats(final Collection datepatterns) {
+		this.datepatterns = datepatterns;
+	}
+
+	/**
       * Performs most common {@link Cookie} validation
       *
       * @param host the host from which the {@link Cookie} was received

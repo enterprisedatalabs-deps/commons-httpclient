@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/IgnoreCookiesSpec.java,v 1.5 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/IgnoreCookiesSpec.java,v 1.6 2004/09/14 20:11:31 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/09/14 20:11:31 $
  *
  * ====================================================================
  *
@@ -29,6 +29,8 @@
 
 package org.apache.commons.httpclient.cookie;
 
+import java.util.Collection;
+
 import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.NameValuePair;
@@ -55,6 +57,19 @@ public class IgnoreCookiesSpec implements CookieSpec {
         return new Cookie[0];
     }
 
+    /**
+     * @return <code>null</code>
+     */
+	public Collection getValidDateFormats() {
+		return null;
+	}
+	
+    /**
+     * Does nothing.
+     */
+	public void setValidDateFormats(Collection datepatterns) {
+	}
+	
     /**
      * @return <code>null</code>
      */

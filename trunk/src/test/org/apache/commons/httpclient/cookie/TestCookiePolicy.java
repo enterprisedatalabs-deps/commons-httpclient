@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookiePolicy.java,v 1.1 2004/04/25 12:25:09 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/25 12:25:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookiePolicy.java,v 1.2 2004/09/14 20:11:32 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/09/14 20:11:32 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,7 +37,7 @@ import junit.framework.TestSuite;
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestCookiePolicy extends TestCookieBase {
 
@@ -86,7 +86,7 @@ public class TestCookiePolicy extends TestCookieBase {
     }
 
     public void testRegisterUnregister() {
-        CookiePolicy.registerCookieSpec("whatever", new CookieSpecBase());
+        CookiePolicy.registerCookieSpec("whatever", CookieSpecBase.class);
         CookiePolicy.unregisterCookieSpec("whatever");
         try {
             CookiePolicy.getCookieSpec("whatever");

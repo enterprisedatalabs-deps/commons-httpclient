@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.13 2004/05/13 04:01:22 mbecke Exp $
- * $Revision: 1.13 $
- * $Date: 2004/05/13 04:01:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.14 2004/09/14 20:11:32 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/09/14 20:11:32 $
  *
  * ====================================================================
  *
@@ -29,6 +29,7 @@
 
 package org.apache.commons.httpclient.params;
 
+import org.apache.commons.httpclient.HttpMethodRetryHandler;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.logging.Log;
@@ -44,7 +45,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  * 
  * @since 3.0
  */
@@ -229,6 +230,24 @@ public class HttpMethodParams extends DefaultHttpParams {
      */
     public static final String SO_TIMEOUT = "http.socket.timeout"; 
 
+    /**
+     * The key used to look up the date patterns used for parsing. The String patterns are stored
+     * in a {@link java.util.Collection} and must be compatible with 
+     * {@link java.text.SimpleDateFormat}.
+     * <p>
+     * This parameter expects a value of type {@link java.util.Collection}.
+     * </p>
+     */
+    public static final String DATE_PATTERNS = "http.dateparser.patterns";
+
+    /**
+     * Sets the method retry handler parameter.
+     * <p>
+     * This parameter expects a value of type {@link HttpMethodRetryHandler}.
+     * </p>
+     */ 
+    public static final String RETRY_HANDLER = "http.method.retry-handler";
+    
     /**
      * Creates a new collection of parameters with the collection returned
      * by {@link #getDefaultParams()} as a parent. The collection will defer
