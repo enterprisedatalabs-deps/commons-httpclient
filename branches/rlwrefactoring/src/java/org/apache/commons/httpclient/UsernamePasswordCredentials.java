@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.1.2.1 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/27 15:32:59 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.1.2.2 2001/10/01 16:58:03 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/10/01 16:58:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,9 +63,10 @@
 package org.apache.commons.httpclient;
 
 /**
- * Username and password {@link Credentials}.
+ * <p>Username and password {@link Credentials}.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @version $Revision: 1.1.2.2 $ $Date: 2001/10/01 16:58:03 $
  */
 public class UsernamePasswordCredentials implements Credentials {
 

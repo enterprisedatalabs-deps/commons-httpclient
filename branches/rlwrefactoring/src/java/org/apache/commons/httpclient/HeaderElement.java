@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.4 2001/08/20 17:21:19 rwaldhoff Exp $
- * $Revision: 1.3.2.4 $
- * $Date: 2001/08/20 17:21:19 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.5 2001/10/01 16:58:02 rwaldhoff Exp $
+ * $Revision: 1.3.2.5 $
+ * $Date: 2001/10/01 16:58:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,12 +69,13 @@ import java.util.Vector;
 import org.apache.commons.httpclient.log.*;
 
 /**
- * One element of an HTTP header's value.
+ * <p>One element of an HTTP header's value.</p>
  * <p>
  * Some HTTP headers (such as the set-cookie header) have values that
  * can be decomposed into multiple elements.  Such headers must be in the
  * following form:
- * <PRE>
+ * </p>
+ * <pre>
  * header  = [ element ] *( "," [ element ] )
  * element = name [ "=" [ value ] ] *( ";" [ param ] )
  * param   = name [ "=" [ value ] ]
@@ -88,7 +88,7 @@ import org.apache.commons.httpclient.log.*;
  * quoted-string = &lt;"&gt; *( text | quoted-char ) &lt;"&gt;
  * text          = any char except &lt;"&gt;
  * quoted-char   = "\" char
- * </PRE>
+ * </pre>
  * <p>
  * Any amount of white space is allowed between any part of the
  * header, element or param and is ignored. A missing value in any
@@ -109,6 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
+ * @version $Revision: 1.3.2.5 $ $Date: 2001/10/01 16:58:02 $
  */
 public class HeaderElement extends NameValuePair {
 

@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.6 2001/07/27 22:52:25 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/07/27 22:52:25 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.6.2.1 2001/10/01 16:58:05 rwaldhoff Exp $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2001/10/01 16:58:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2001 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,7 +28,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Commons", and "Apache Software
+ * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -57,6 +56,8 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
+ * [Additional notices, if required by prior licensing conditions]
+ *
  */
 
 package org.apache.commons.httpclient;
@@ -72,7 +73,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethods.java,v 1.6 2001/07/27 22:52:25 rwaldhoff Exp $
+ * @version $Id: TestMethods.java,v 1.6.2.1 2001/10/01 16:58:05 rwaldhoff Exp $
  */
 public class TestMethods extends TestCase {
 

@@ -1,13 +1,63 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.25 2001/08/27 19:26:38 rwaldhoff Exp $
- * $Revision: 1.10.2.25 $
- * $Date: 2001/08/27 19:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.26 2001/10/01 16:58:02 rwaldhoff Exp $
+ * $Revision: 1.10.2.26 $
+ * $Date: 2001/10/01 16:58:02 $
  * ====================================================================
- * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
- * This software is published under the terms of the Apache Software License
- * version 1.1, a copy of which has been included with this distribution in
- * the LICENSE file.
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.apache.org/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact apache@apache.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.apache.org/>.
+ *
+ * [Additional notices, if required by prior licensing conditions]
+ *
  */
 
 package org.apache.commons.httpclient;
@@ -30,37 +80,36 @@ import java.net.MalformedURLException;
 import org.apache.commons.httpclient.log.*;
 
 /**
- * An abstract base implementation of {@link HttpMethod}.
- * <p>
- * At minimum, subclasses will need to override
+ * <p>An abstract base implementation of {@link HttpMethod}.</p>
+ * <p>At minimum, subclasses will need to override</p>
  * <ul><dl>
  *  <dt>{@link #getName}</dt>
  *  <dd>to return the approriate name for this method</dd>
  * </dl></ul>
- * When a method's request may contain a body,
- * subclasses will typically want to override:
+ * <p>When a method's request may contain a body,
+ * subclasses will typically want to override:</p>
  * <ul><dl>
  *  <dt>{@link #getRequestContentLength}</dt>
  *  <dd>to indicate the length (in bytes) of that body</dd>
- *  <dt>{@link #writeRequestBody}</dt>
+ *  <dt>{@link #writeRequestBody writeRequestBody(HttpState,HttpConnection)}</dt>
  *  <dd>to write the body</dd>
  * </dl></ul>
- * When a method requires additional request headers,
- * subclasses will typically want to override:
+ * <p>When a method requires additional request headers,
+ * subclasses will typically want to override:</p>
  * <ul><dl>
- *  <dt>{@link #addRequestHeaders}</dt>
+ *  <dt>{@link #addRequestHeaders addRequestHeaders(HttpState,HttpConnection)}</dt>
  *  <dd>to write those headers</dd>
  * </dl></ul>
- * When a method expects specific response headers,
- * subclasses may want to override:
+ * <p>When a method expects specific response headers,
+ * subclasses may want to override:</p>
  * <ul><dl>
- *  <dt>{@link #processResponseHeaders}</dt>
+ *  <dt>{@link #processResponseHeaders processResponseHeaders(HttpState,HttpConnection)}</dt>
  *  <dd>to handle those headers</dd>
  * </dl></ul>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.10.2.25 $ $Date: 2001/08/27 19:26:38 $
+ * @version $Revision: 1.10.2.26 $ $Date: 2001/10/01 16:58:02 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -562,18 +611,27 @@ public abstract class HttpMethodBase implements HttpMethod {
     // ------------------------------------------------------ Protected Methods
 
     /**
-     * Writes my request to the given {@link HttpConnection}.
-     * <p>
-     * The request is written according to the following logic:
+     * <p>Writes my request to the given {@link HttpConnection}.</p>
+     * <p>The request is written according to the following logic:</p>
      * <ol>
-     * <li>{@link #writeRequestLine} is invoked to write the request line.</li>
-     * <li>{@link #writeRequestHeaders} is invoked to write the associated headers.</li>
-     * <li><tt>\r\n</tt> is sent to close the head part of the request.</li>
-     * <li>{@link #writeRequestBody} is invoked to write the body part of the request.</li>
+     * <li>
+     *   {@link #writeRequestLine writeRequestLine(HttpState, HttpConnection)}
+     *   is invoked to write the request line.
+     * </li>
+     * <li>
+     *   {@link #writeRequestHeaders writeRequestHeaders(HttpState, HttpConnection)}
+     *   is invoked to write the associated headers.</li>
+     * <li>
+     *   <tt>\r\n</tt> is sent to close the head part of the request.
+     * </li>
+     * <li>
+     *  {@link #writeRequestBody writeRequestBody(HttpState, HttpConnection)}
+     *  is invoked to write the body part of the request.
+     * </li>
      * </ol>
-     * Subclasses may want to override one or more of the above methods to
+     * <p>Subclasses may want to override one or more of the above methods to
      * to customize the processing. (Or they may choose to override this method
-     * if dramatically different processing is required.)
+     * if dramatically different processing is required.)</p>
      *
      * @param state the client state
      * @param conn the {@link HttpConnection} to write the request to
@@ -607,7 +665,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Writes the request headers to the given {@link HttpConnection}.
      * <p>
-     * This implementation invokes {@link #addRequestHeaders},
+     * This implementation invokes
+     * {@link #addRequestHeaders addRequestHeaders(HttpState,HttpConnection)},
      * and then writes each header to the request stream.
      * <p>
      * Subclasses may want to override this method to
@@ -772,22 +831,29 @@ public abstract class HttpMethodBase implements HttpMethod {
      * <p>
      * The response is written according to the following logic:
      * <ol>
-     * <li>{@link #readStatusLine} is invoked to read the request line.</li>
      * <li>
-     *   {@link #processStatusLine} is invoked, allowing the method
-     *   to respond to the status line if desired.
-     * </li>
-     * <li>{@link #readResponseHeaders} is invoked to read the associated headers.</li>
-     * <li>
-     *   {@link #processStatusLine} is invoked, allowing the method
-     *   to respond to the headers if desired.
+     *   {@link #readStatusLine readStatusLine(HttpState,HttpConnection)}
+     *   is invoked to read the request line.
      * </li>
      * <li>
-     *   {@link #readResponseBody} is invoked to read the associated body (if any).
+     *   {@link #processStatusLine processStatusLine(HttpState,HttpConnection)}
+     *   is invoked, allowing the method to respond to the status line if desired.
      * </li>
      * <li>
-     *   {@link #processResponseBody} is invoked, allowing the method
-     *   to respond to the body if desired.
+     *   {@link #readResponseHeaders readResponseHeaders(HttpState,HttpConnection}
+     *   is invoked to read the associated headers.
+     * </li>
+     * <li>
+     *   {@link #processResponseHeaders processResponseHeaders(HttpState,HttpConnection}
+     *   is invoked, allowing the method to respond to the headers if desired.
+     * </li>
+     * <li>
+     *   {@link #readResponseBody readResponseBody(HttpState,HttpConnection)}
+     *   is invoked to read the associated body (if any).
+     * </li>
+     * <li>
+     *   {@link #processResponseBody processResponseBody(HttpState,HttpConnection}
+     *   is invoked, allowing the method to respond to the body if desired.
      * </li>
      * </ol>
      * Subclasses may want to override one or more of the above methods to
@@ -869,7 +935,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * When this method is invoked, the {@link #statusCode}
      * and {@link #statusText} values will have been set (in other
-     * words, {@link #readStatusLine} will have been invoked).
+     * words, {@link #readStatusLine readStatusLine(HttpState,HttpConnection} will
+     * have been invoked).
      * <p>
      * Subclasses may want to override this method to respond to these value.
      * This implementation does nothing.
@@ -938,8 +1005,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * When this method is invoked, the {@link #responseHeaders}
      * map will have been populated with the response headers
-     * (in other words, {@link #readResponseHeaders} will have
-     * been invoked).
+     * (in other words,
+     * {@link #readResponseHeaders readResponseHeaders(HttpState,HttpConnection)}
+     * will have been invoked).
      * <p>
      * This implementation will handle the <tt>Set-Cookie</tt>
      * and <tt>Set-Cookie2</tt> headers, if any, adding the
@@ -1043,8 +1111,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * When this method is invoked, {@link #readResponseBody} will
-     * have been invoked.
+     * When this method is invoked,
+     * {@link #readResponseBody readResponseBody(HttpState,HttpConnection)}
+     * will have been invoked.
      * <p>
      * This implementation does nothing.
      * <p>

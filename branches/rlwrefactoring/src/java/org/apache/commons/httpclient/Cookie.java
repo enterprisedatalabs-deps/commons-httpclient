@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.5 2001/08/27 19:26:38 rwaldhoff Exp $
- * $Revision: 1.4.2.5 $
- * $Date: 2001/08/27 19:26:38 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.6 2001/10/01 16:58:02 rwaldhoff Exp $
+ * $Revision: 1.4.2.6 $
+ * $Date: 2001/10/01 16:58:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,6 +59,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
+
 package org.apache.commons.httpclient;
 
 import java.io.Serializable;
@@ -74,12 +74,13 @@ import java.text.ParseException;
 import org.apache.commons.httpclient.log.*;
 
 /**
- * An HTTP "magic-cookie", as specified in RFC 2109.
+ * <p>An HTTP "magic-cookie", as specified in RFC 2109.</p>
  *
  * @author	B.C. Holmes
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
+ * @version $Revision: 1.4.2.6 $ $Date: 2001/10/01 16:58:02 $
  */
 
 public class Cookie extends NameValuePair implements Serializable {

@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.5 2001/08/27 19:26:38 rwaldhoff Exp $
- * $Revision: 1.2.2.5 $
- * $Date: 2001/08/27 19:26:38 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.2.2.6 2001/10/01 16:58:03 rwaldhoff Exp $
+ * $Revision: 1.2.2.6 $
+ * $Date: 2001/10/01 16:58:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -61,7 +60,6 @@
  *
  */
 
-
 package org.apache.commons.httpclient;
 
 
@@ -72,10 +70,11 @@ import org.apache.commons.httpclient.log.*;
 
 
 /**
- * Socket output stream wrapper supporting the "chunked" transfer encoding.
- *
+ * <p>
+ * {@link OutputStream} wrapper supporting the chunked transfer encoding.
+ * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.2.2.5 $ $Date: 2001/08/27 19:26:38 $
+ * @version $Revision: 1.2.2.6 $ $Date: 2001/10/01 16:58:03 $
  */
 public class RequestOutputStream
     extends OutputStream {

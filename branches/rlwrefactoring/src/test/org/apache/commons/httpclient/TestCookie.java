@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.3 2001/08/27 15:33:00 rwaldhoff Exp $
- * $Revision: 1.1.2.3 $
- * $Date: 2001/08/27 15:33:00 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.4 2001/10/01 16:58:05 rwaldhoff Exp $
+ * $Revision: 1.1.2.4 $
+ * $Date: 2001/10/01 16:58:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,6 +59,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
+
 package org.apache.commons.httpclient;
 
 import junit.framework.Test;
@@ -73,7 +73,7 @@ import java.util.Date;
  *
  * @author BC Holmes
  * @author Rod Waldhoff
- * @version $Revision: 1.1.2.3 $
+ * @version $Revision: 1.1.2.4 $
  */
 public class TestCookie extends TestCase {
 

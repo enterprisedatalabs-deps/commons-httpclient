@@ -4,14 +4,14 @@
       <title>Contributors</title>
       <author email="jakarta-commons@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: contributors.xml,v 1.1.2.1 2001/08/20 17:26:44 rwaldhoff Exp $</revision>
+      <revision>$Id: contributors.xml,v 1.1.2.2 2001/10/01 16:58:04 rwaldhoff Exp $</revision>
    </properties>
 
    <body>
       <section name="Contributors">
          <p>
             The following volunteers have contributed code, documentation, testing
-            and support to HTTP Client.
+            and support to <em>HTTP Client</em>.
          </p>
          <!-- alphabetical by last name please -->
          <ul>

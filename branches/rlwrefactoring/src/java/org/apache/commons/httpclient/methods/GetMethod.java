@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.8 2001/08/27 15:33:00 rwaldhoff Exp $
- * $Revision: 1.2.2.8 $
- * $Date: 2001/08/27 15:33:00 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.9 2001/10/01 16:58:04 rwaldhoff Exp $
+ * $Revision: 1.2.2.9 $
+ * $Date: 2001/10/01 16:58:04 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1

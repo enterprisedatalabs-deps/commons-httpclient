@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.4 2001/08/27 19:26:38 rwaldhoff Exp $
- * $Revision: 1.6.2.4 $
- * $Date: 2001/08/27 19:26:38 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.5 2001/10/01 16:58:03 rwaldhoff Exp $
+ * $Revision: 1.6.2.5 $
+ * $Date: 2001/10/01 16:58:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,10 +67,10 @@ import java.io.IOException;
 import java.util.Hashtable;
 
 /**
- * Socket input stream wrapper supporting the "chunked" transfer encoding.
+ * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6.2.4 $ $Date: 2001/08/27 19:26:38 $
+ * @version $Revision: 1.6.2.5 $ $Date: 2001/10/01 16:58:03 $
  */
 public class ResponseInputStream extends InputStream {
 

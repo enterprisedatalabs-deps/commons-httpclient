@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.1.2.1 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/27 15:32:59 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.1.2.2 2001/10/01 16:58:03 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/10/01 16:58:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,76 +63,139 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Vector;
 import java.util.Enumeration;
 import java.util.Date;
 
+import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.ListIterator;
+import java.util.Iterator;
+
 /**
+ * <p>
  * A container for HTTP attributes that may persist from request
  * to request, such as {@link Cookie}s and authentication
  * {@link Credentials}.
- *
+ * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.1.2.1 $ $Date: 2001/08/27 15:32:59 $
+ * @version $Revision: 1.1.2.2 $ $Date: 2001/10/01 16:58:03 $
  */
-public interface HttpState {
+public class HttpState {
+
+    // ----------------------------------------------------- Instance Variables
+
+    protected HashMap credMap = new HashMap();
+
+     /**
+      * Cookies.
+      */
+    protected ArrayList cookies = new ArrayList();
+
+    // ------------------------------------------------------------- Properties
 
     /**
      * Add a cookie.
      * If the cookie has already expired, deletes the
      * corresponding existing cookie, if any.
-     * @param cookie the {@link Cookie} to add
      */
-    public void addCookie(Cookie cookie);
+    public void addCookie(Cookie cookie) {
+        if (cookie != null) {
+            // let's remove the cookie if it's already saved
+            for (Iterator it = cookies.iterator();it.hasNext(); ) {
+                Cookie tmp = (Cookie) it.next();
+                if (cookie.getDomain().equals(tmp.getDomain()) &&
+                    cookie.getName().equals(tmp.getName())) {
+                    it.remove();
+                    break;
+                }
+            }
+            if(!cookie.isExpired()) {
+                cookies.add(cookie);
+            }
+        }
+
+    }
 
     /**
      * Add a number of cookies
      * If the cookie has already expired, deletes the
      * corresponding existing cookie, if any.
-     * @param cookie the {@link Cookie} to add
      */
-    public void addCookies(Cookie[] cookies);
+    public void addCookies(Cookie[] cookies) {
+        if (cookies != null) {
+            for (int i = 0; i < cookies.length; i++) {
+                this.addCookie(cookies[i]);
+            }
+        }
+    }
 
-    /**
-     * Return my {@link Cookie}s.
-     * By contract, callers must not modify the returned
-     * {@link Cookie}s, as they may be shared with the
-     * {@link HttpState}.
-     */
-    public Cookie[] getCookies();
+    public Cookie[] getCookies() {
+        return (Cookie[])(cookies.toArray(new Cookie[cookies.size()]));
+    }
 
-    /**
-     * Return my {@link Cookie}s that match the given parameters.
-     * By contract, callers must not modify the returned
-     * {@link Cookie}s, as they may be shared with the
-     * {@link HttpState}.
-     */
-    public Cookie[] getCookies(String host, int port, String path, boolean secure, Date now);
+    public Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now) {
+        ArrayList list = new ArrayList(cookies.size());
+        for(int i=0,m=cookies.size();i<m;i++) {
+            Cookie c = (Cookie)(cookies.get(i));
+            if(c.matches(domain,port,path,secure,now)) {
+                list.add(c);
+            }
+        }
+        return (Cookie[])(list.toArray(new Cookie[list.size()]));
+    }
 
-    /**
-     * Remove all {@link Cookie}s that have
-     * expired according to the current system date.
-     * @return <tt>true</tt> if any {@link Cookie}s where actually purged
-     */
-    public boolean purgeExpiredCookies();
+    public boolean purgeExpiredCookies() {
+        return purgeExpiredCookies(new Date());
+    }
 
-    /**
-     * Remove all {@link Cookie}s that have
-     * expired according to the given {@link Date}.
-    * @return <tt>true</tt> if any {@link Cookie}s where actually purged
-     */
-    public boolean purgeExpiredCookies(Date now);
+    public boolean purgeExpiredCookies(Date now) {
+        boolean removed = false;
+        Iterator it = cookies.iterator();
+        while(it.hasNext()) {
+            if( ((Cookie)(it.next())).isExpired(now) ) {
+                it.remove();
+                removed = true;
+            }
+        }
+        return removed;
+    }
 
     /**
      * Set the {@link Credentials} for the given authentication realm.
      */
-    public void setCredentials(String realm, Credentials credentials);
+    public void setCredentials(String realm, Credentials credentials) {
+        credMap.put(realm,credentials);
+    }
+
 
     /**
      * Get the {@link Credentials} for the given authentication realm.
      */
-    public Credentials getCredentials(String realm);
+    public Credentials getCredentials(String realm) {
+        return (Credentials)(credMap.get(realm));
+    }
+
+    /**
+     * Set the default {@link Credentials}, used when no
+     * other realm is specified, or when no credential is
+     * found to match the given realm.
+     *
+     * @deprecated Use
+     * {@link #setCredentials(java.lang.String,org.apache.commons.httpclient.Credentials)}
+     * instead.
+     */
+    public void setDefaultCredentials(Credentials credentials) {
+        this.setCredentials(null,credentials);
+    }
+
+
+    /**
+     * Get the defualt {@link Credentials}.
+     */
+    public Credentials getDefaultCredentials() {
+        return this.getCredentials(null);
+    }
 
 }

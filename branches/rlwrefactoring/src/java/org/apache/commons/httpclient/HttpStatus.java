@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.2 2001/08/08 20:34:43 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/08/08 20:34:43 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.2.2.1 2001/10/01 16:58:03 rwaldhoff Exp $
+ * $Revision: 1.2.2.1 $
+ * $Date: 2001/10/01 16:58:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,8 +65,8 @@ package org.apache.commons.httpclient;
 import java.util.Hashtable;
 
 /**
- * Constants enumerating the HTTP status codes.
- * @version $Id: HttpStatus.java,v 1.2 2001/08/08 20:34:43 rwaldhoff Exp $
+ * <p>Constants enumerating the HTTP status codes.</p>
+ * @version $Id: HttpStatus.java,v 1.2.2.1 2001/10/01 16:58:03 rwaldhoff Exp $
  */
 public class HttpStatus {
 

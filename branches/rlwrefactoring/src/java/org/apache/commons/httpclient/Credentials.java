@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.1.1.1.2.2 2001/08/27 15:32:59 rwaldhoff Exp $
- * $Revision: 1.1.1.1.2.2 $
- * $Date: 2001/08/27 15:32:59 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.1.1.1.2.3 2001/10/01 16:58:02 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.3 $
+ * $Date: 2001/10/01 16:58:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,10 +63,12 @@
 package org.apache.commons.httpclient;
 
 /**
- * Authentication credentials.
+ * <p>Authentication credentials.</p>
  * <p>
- * This is just a marker interface, the current implementation has no methods.
- * @version $Revision: 1.1.1.1.2.2 $ $Date: 2001/08/27 15:32:59 $
+ *  This is just a marker interface, the
+ *  current implementation has no methods.
+ * </p>
+ * @version $Revision: 1.1.1.1.2.3 $ $Date: 2001/10/01 16:58:02 $
  */
 public interface Credentials {
 }

@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.5 2001/08/27 19:26:37 rwaldhoff Exp $
- * $Revision: 1.6.2.5 $
- * $Date: 2001/08/27 19:26:37 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.6 2001/10/01 16:58:02 rwaldhoff Exp $
+ * $Revision: 1.6.2.6 $
+ * $Date: 2001/10/01 16:58:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,14 +67,14 @@ import java.util.NoSuchElementException;
 import org.apache.commons.httpclient.log.*;
 
 /**
- * Utility methods for HTTP authorization and authentication.
+ * <p>Utility methods for HTTP authorization and authentication.</p>
  * <p>
  * This class provides utility methods for generating
  * responses to HTTP authentication challenges.
- *
+ * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.6.2.5 $ $Date: 2001/08/27 19:26:37 $
+ * @version $Revision: 1.6.2.6 $ $Date: 2001/10/01 16:58:02 $
  */
 public class Authenticator {
 
