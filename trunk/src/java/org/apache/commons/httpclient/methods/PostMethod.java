@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.20 2002/10/21 12:13:23 oglueck Exp $
- * $Revision: 1.20 $
- * $Date: 2002/10/21 12:13:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.21 2002/10/21 14:07:48 oglueck Exp $
+ * $Revision: 1.21 $
+ * $Date: 2002/10/21 14:07:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -224,7 +224,7 @@ public class PostMethod extends GetMethod {
             return false;
         }
 
-        return (buffer == null);
+        return (buffer != null);
     }
 
     // ----------------------------------------------------- Instance Methods
