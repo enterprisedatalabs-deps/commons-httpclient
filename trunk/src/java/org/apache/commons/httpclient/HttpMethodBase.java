@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.26 2002/02/22 19:20:35 marcsaeg Exp $
- * $Revision: 1.26 $
- * $Date: 2002/02/22 19:20:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.27 2002/04/12 21:13:59 marcsaeg Exp $
+ * $Revision: 1.27 $
+ * $Date: 2002/04/12 21:13:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,7 +111,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.26 $ $Date: 2002/02/22 19:20:35 $
+ * @version $Revision: 1.27 $ $Date: 2002/04/12 21:13:59 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -619,11 +619,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                             log.info("Server is attempting to redirect a different port, which is currently not supported. Returning " + statusCode + ".");
                             break;
                         }
-                        String absolutePath = url.getPath();
-                        if (null == absolutePath) {
-                            absolutePath = "/";
-                        }
-                        String qs = url.getQuery();
+                        String absolutePath = URIUtil.getPath(url.toString());
+                        String qs = URIUtil.getQueryString(url.toString());
 
                         // if we haven't already, let's try it again with the new path
                         if (visited.contains(connection.getHost() + ":" + connection.getPort() + "|" + HttpMethodBase.generateRequestLine(connection, getName(),absolutePath,qs,(http11 ? "HTTP/1.1" : "HTTP/1.0")))) {
