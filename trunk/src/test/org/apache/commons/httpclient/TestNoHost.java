@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.4 2002/03/04 03:23:37 marcsaeg Exp $
- * $Revision: 1.4 $
- * $Date: 2002/03/04 03:23:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.5 2002/03/28 03:59:06 marcsaeg Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/03/28 03:59:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ import junit.framework.*;
  * (True unit tests, by some definitions.)
  *
  * @author Rodney Waldhoff
- * @version $Id: TestNoHost.java,v 1.4 2002/03/04 03:23:37 marcsaeg Exp $
+ * @version $Id: TestNoHost.java,v 1.5 2002/03/28 03:59:06 marcsaeg Exp $
  */
 public class TestNoHost extends TestCase {
 
@@ -91,6 +91,7 @@ public class TestNoHost extends TestCase {
         // suite.addTest(TestMD5Encoder.suite());
         suite.addTest(TestAuthenticator.suite());
         suite.addTest(TestHttpClientNoHost.suite());
+        suite.addTest(TestHttpUrlMethod.suite());
         return suite;
     }
 
