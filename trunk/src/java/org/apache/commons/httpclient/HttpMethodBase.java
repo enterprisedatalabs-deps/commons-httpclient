@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.22 2002/01/05 11:16:00 vmassol Exp $
- * $Revision: 1.22 $
- * $Date: 2002/01/05 11:16:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.23 2002/01/15 20:32:15 rwaldhoff Exp $
+ * $Revision: 1.23 $
+ * $Date: 2002/01/15 20:32:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.22 $ $Date: 2002/01/05 11:16:00 $
+ * @version $Revision: 1.23 $ $Date: 2002/01/15 20:32:15 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -399,7 +399,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
     public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException {
-        log.debug("HttpMethodBase.execute(HttpState,HttpConnection,HashMap)");
+        log.debug("HttpMethodBase.execute(HttpState,HttpConnection)");
 
         if(hasBeenUsed()) {
             throw new HttpException("Already used, but not recycled.");
