@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.6 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.6.2.1 2003/08/16 00:09:37 adrian Exp $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2003/08/16 00:09:37 $
  *
  * ====================================================================
  *
@@ -63,13 +63,13 @@
 
 package org.apache.commons.httpclient;
 
-/**
- * <p>Username and password {@link Credentials}.</p>
+/** {@link Credentials} for use with the NTLM authentication scheme which requires additional
+ * information.
  *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.6 $ $Date: 2003/01/30 05:01:54 $
+ * @version $Revision: 1.6.2.1 $ $Date: 2003/08/16 00:09:37 $
  * 
  * @since 2.0
  */
@@ -77,10 +77,10 @@ public class NTCredentials extends UsernamePasswordCredentials {
 
     // ----------------------------------------------------- Instance Variables
 
-    /** The Domain.  */
+    /** The Domain to authenticate with.  */
     private String domain;
 
-    /** The Host.  */
+    /** The host the authentication request is originating from.  */
     private String host;
 
 
@@ -95,10 +95,12 @@ public class NTCredentials extends UsernamePasswordCredentials {
 
     /**
      * Constructor.
-     * @param userName The user name.
+     * @param userName The user name.  This should not include the domain to authenticate with.
+     * For example: "user" is correct whereas "DOMAIN\\user" is not.
      * @param password The password.
-     * @param host The host.
-     * @param domain The domain.
+     * @param host The host the authentication request is originating from.  Essentially, the
+     * computer name for this machine.
+     * @param domain The domain to authenticate within.
      */
     public NTCredentials(String userName, String password, String host,
             String domain) {
@@ -110,7 +112,7 @@ public class NTCredentials extends UsernamePasswordCredentials {
 
 
     /**
-     * Domain property setter.
+     * Sets the domain to authenticate with.
      *
      * @param domain the NT domain to authenticate in.
      * 
@@ -122,9 +124,9 @@ public class NTCredentials extends UsernamePasswordCredentials {
     }
 
     /**
-     * Domain property getter.
+     * Retrieves the name to authenticate with.
      *
-     * @return String domain
+     * @return String the domain these credentials are intended to authenticate with.
      * 
      * @see #setDomain(String)
      * 
@@ -133,8 +135,7 @@ public class NTCredentials extends UsernamePasswordCredentials {
         return domain;
     }
 
-    /**
-     * Host property setter.
+    /** Sets the host name of the computer originating the request.
      *
      * @param host the Host the user is logged into.
      */
@@ -143,9 +144,9 @@ public class NTCredentials extends UsernamePasswordCredentials {
     }
 
     /**
-     * Host property getter.
+     * Retrieves the host name of the computer originating the request.
      *
-     * @return String host.
+     * @return String the host the user is logged into.
      */
     public String getHost() {
         return this.host;

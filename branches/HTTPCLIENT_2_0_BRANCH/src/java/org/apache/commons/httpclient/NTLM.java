@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.12 2003/02/11 03:41:14 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/02/11 03:41:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.12.2.1 2003/08/16 00:09:37 adrian Exp $
+ * $Revision: 1.12.2.1 $
+ * $Date: 2003/08/16 00:09:37 $
  *
  * ====================================================================
  *
@@ -66,7 +66,6 @@ package org.apache.commons.httpclient;
 import java.io.UnsupportedEncodingException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
-import java.security.Security;
 
 import javax.crypto.BadPaddingException;
 import javax.crypto.Cipher;
@@ -86,6 +85,12 @@ import org.apache.commons.logging.LogFactory;
  * protocol is a proprietary Microsoft protocol and as such no RFC
  * exists for it.  This class is based upon the reverse engineering
  * efforts of a wide range of people.</p>
+ * 
+ * <p>Please note that an implementation of JCE must be correctly installed and configured when
+ * using NTLM support.</p>
+ * 
+ * <p>This class should not be used externally to HttpClient as it's API is specifically
+ * designed to work with HttpClient's use case, in particular it's connection management.</p>
  *
  * @deprecated this class will be made package access for 2.0beta2
  *
@@ -93,7 +98,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.12 $ $Date: 2003/02/11 03:41:14 $
+ * @version $Revision: 1.12.2.1 $ $Date: 2003/08/16 00:09:37 $
  * @since 2.0alpha2
  */
 public final class NTLM {
@@ -109,31 +114,6 @@ public final class NTLM {
 
     /** Character encoding */
     public static final String DEFAULT_CHARSET = "ASCII";
-
-    //Initialize the security provider
-    static {
-        //TODO: do not use System properties
-        final String secProviderName 
-            = System.getProperty("httpclient.security.provider",
-                "com.sun.crypto.provider.SunJCE");
-        try {
-            java.security.Provider secProvider = (java.security.Provider)
-                Class.forName(secProviderName).newInstance();
-            Security.addProvider(secProvider);
-        } catch (ClassNotFoundException e) {
-            LOG.error("Specified security provider " + secProviderName 
-                + " could not be found by the class loader", e);
-        } catch (ClassCastException e) {
-            LOG.error("Specified security provider " + secProviderName 
-                + " is not of type java.security.Provider", e);
-        } catch (InstantiationException e) {
-            LOG.error("Specified security provider " + secProviderName 
-                + " could not be instantiated", e);
-        } catch (IllegalAccessException e) {
-            LOG.error("Specified security provider " + secProviderName 
-                + " does not allow access to the constructor", e);
-        }
-    }
 
     /**
      * Returns the response for the given message.
@@ -280,10 +260,12 @@ public final class NTLM {
     }
     
     /**
-     * TODO: Figure out what this method really does.
-     * @param host The host
-     * @param domain The domain
-     * @return String
+     * Creates the first message (type 1 message) in the NTLM authentication sequence.
+     * This message includes the user name, domain and host for the authentication session.
+     * 
+     * @param host the computer name of the host requesting authentication.
+     * @param domain The domain to authenticate with.
+     * @return String the message to add to the HTTP request header.
      */
     private String getType1Message(String host, String domain) {
         host = host.toUpperCase();
@@ -372,11 +354,14 @@ public final class NTLM {
     }
 
     /** 
-     * Creates the type 3 message using the given server nonce.
-     * @param user The user.
+     * Creates the type 3 message using the given server nonce.  The type 3 message includes all the
+     * information for authentication, host, domain, username and the result of encrypting the
+     * nonce sent by the server using the user's password as the key.
+     * 
+     * @param user The user name.  This should not include the domain name.
      * @param password The password.
-     * @param host The host.
-     * @param domain The domain.
+     * @param host The host that is originating the authentication request.
+     * @param domain The domain to authenticate within.
      * @param nonce the 8 byte array the server sent.
      * @return The type 3 message.
      * @throws HttpException If {@encrypt(byte[],byte[])} fails.
@@ -585,7 +570,7 @@ public final class NTLM {
     /** 
      * Converts a given number to a two byte array in little endian order.
      * @param num the number to convert.
-     * @return The new array.
+     * @return The byte representation of <i>num</i> in little endian order.
      */
     private byte[] convertShort(int num) {
         byte[] val = new byte[2];
