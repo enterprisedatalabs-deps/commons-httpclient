@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.35 2004/03/25 20:37:19 olegk Exp $
- * $Revision: 1.35 $
- * $Date: 2004/03/25 20:37:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.36 2004/04/18 23:51:35 jsdever Exp $
+ * $Revision: 1.36 $
+ * $Date: 2004/04/18 23:51:35 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -36,7 +34,6 @@ import java.io.InputStream;
 
 import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.params.*;
-
 
 /**
  * <p>
@@ -49,7 +46,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.35 $ $Date: 2004/03/25 20:37:19 $
+ * @version $Revision: 1.36 $ $Date: 2004/04/18 23:51:35 $
  * 
  * @since 1.0
  */

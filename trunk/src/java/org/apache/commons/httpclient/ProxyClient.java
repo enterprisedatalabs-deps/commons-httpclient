@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.1 2004/04/13 02:08:30 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/13 02:08:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.2 2004/04/18 23:51:35 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/18 23:51:35 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -49,7 +47,7 @@ import org.apache.commons.httpclient.params.HttpParams;
  * 
  * @since 3.0
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class ProxyClient {
 

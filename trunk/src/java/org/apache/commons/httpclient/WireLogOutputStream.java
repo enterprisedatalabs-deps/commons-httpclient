@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogOutputStream.java,v 1.5 2004/02/22 18:08:46 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogOutputStream.java,v 1.6 2004/04/18 23:51:35 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/04/18 23:51:35 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -42,7 +40,6 @@ import java.io.OutputStream;
  * 
  * @since 2.0beta1
  */
-
 class WireLogOutputStream extends FilterOutputStream {
 
     /** Original input stream. */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.6 2004/04/18 23:51:38 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/04/18 23:51:38 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.util;
@@ -37,10 +35,9 @@ package org.apache.commons.httpclient.util;
  * </p>
  * @author Ortwin Glück
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  * @since 2.0
  */
-
 public final class TimeoutController {
 
     /**

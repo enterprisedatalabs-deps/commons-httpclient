@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.3 2004/02/22 18:08:48 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.4 2004/04/18 23:51:37 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/04/18 23:51:37 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.params;
@@ -39,10 +37,9 @@ package org.apache.commons.httpclient.params;
  *   
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  *
  */
-
 public interface HttpParams {
 
     /** 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.45 2004/02/22 18:08:46 olegk Exp $
- * $Revision: 1.45 $
- * $Date: 2004/02/22 18:08:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.46 2004/04/18 23:51:35 jsdever Exp $
+ * $Revision: 1.46 $
+ * $Date: 2004/04/18 23:51:35 $
  *
  * ====================================================================
  *
@@ -24,8 +24,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
  *
  */
 
@@ -114,7 +112,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.45 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.46 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 

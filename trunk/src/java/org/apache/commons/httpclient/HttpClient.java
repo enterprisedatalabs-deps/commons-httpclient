@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.93 2004/04/09 12:03:24 olegk Exp $
- * $Revision: 1.93 $
- * $Date: 2004/04/09 12:03:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.94 2004/04/18 23:51:34 jsdever Exp $
+ * $Revision: 1.94 $
+ * $Date: 2004/04/18 23:51:34 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -38,7 +36,6 @@ import java.security.Security;
 import org.apache.commons.httpclient.params.HttpClientParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-
 
 /**
  * <p>
@@ -57,7 +54,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.93 $ $Date: 2004/04/09 12:03:24 $
+ * @version $Revision: 1.94 $ $Date: 2004/04/18 23:51:34 $
  */
 public class HttpClient {
 

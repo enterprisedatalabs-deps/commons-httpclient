@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.7 2004/02/22 18:08:48 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/02/22 18:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.8 2004/04/18 23:51:37 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/04/18 23:51:37 $
  *
  * ====================================================================
  *
@@ -24,8 +24,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
  *
  */
 

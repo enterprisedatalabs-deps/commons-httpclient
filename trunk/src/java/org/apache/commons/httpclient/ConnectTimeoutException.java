@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectTimeoutException.java,v 1.2 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectTimeoutException.java,v 1.3 2004/04/18 23:51:34 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/04/18 23:51:34 $
  *
  * ====================================================================
  *
@@ -26,6 +26,7 @@
  * <http://www.apache.org/>.
  *
  */
+
 package org.apache.commons.httpclient;
 
 /**

@@ -1,4 +1,8 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/ParameterParser.java,v 1.4 2004/04/18 23:51:38 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/04/18 23:51:38 $
+ *
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -20,8 +24,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
  *
  */
 

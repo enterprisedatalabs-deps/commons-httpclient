@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.8 2004/04/13 21:47:28 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/04/13 21:47:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.9 2004/04/18 23:51:38 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/04/18 23:51:38 $
  *
  * ====================================================================
  *
@@ -24,8 +24,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
  *
  */
 

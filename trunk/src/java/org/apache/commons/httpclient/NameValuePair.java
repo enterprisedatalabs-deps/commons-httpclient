@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.16 2004/02/22 18:08:46 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/02/22 18:08:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.17 2004/04/18 23:51:35 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/04/18 23:51:35 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -40,7 +38,7 @@ import java.io.Serializable;
  * @author Sean C. Sullivan
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.16 $ $Date: 2004/02/22 18:08:46 $
+ * @version $Revision: 1.17 $ $Date: 2004/04/18 23:51:35 $
  * 
  */
 public class NameValuePair implements Serializable {

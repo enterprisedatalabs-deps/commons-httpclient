@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.7 2004/04/13 18:20:23 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/04/13 18:20:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.8 2004/04/18 23:51:35 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/04/18 23:51:35 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -44,7 +42,6 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @since 2.0beta1
  */
-
 class Wire {
 
     /** Log for any wire messages. */

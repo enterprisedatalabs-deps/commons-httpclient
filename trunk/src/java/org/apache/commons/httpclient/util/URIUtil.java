@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.25 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.26 2004/04/18 23:51:38 jsdever Exp $
+ * $Revision: 1.26 $
+ * $Date: 2004/04/18 23:51:38 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.util;
@@ -44,9 +42,8 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.25 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.26 $ $Date: 2002/03/14 15:14:01 
  */
-
 public class URIUtil {
 
     // ----------------------------------------------------- Instance variables
