@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_2_0.txt,v 1.7 2003/01/25 16:24:04 jsdever Exp $
+$Id: RELEASE_PLAN_2_0.txt,v 1.7.2.1 2003/07/18 13:39:13 oglueck Exp $
 
 Release Plan for HttpClient 2.0 (revised)
 -----------------------------------------
@@ -112,7 +112,7 @@ attached to the relevent BugZilla bug.
 Milestone Development Phases:
 
 2.0 Alpha development
-Desinations: 2.0A1, 2.0A2
+Designations: 2.0A1, 2.0A2
 During the previous period of development, many new features
 were added, depenancies were changes, interfaces were impacted.
 During Milestone development, the nature of the changes will
@@ -122,7 +122,7 @@ b) functionality additions
 c) fault fixing
 
 2.0 Beta development
-Desinations: 2.0B1, 2.0B2
+Designations: 2.0B1, 2.0B2
 Development will be focused on quality and stability.  No new
 major features will be added, with the following change types
 being the most prelevent:
@@ -131,7 +131,7 @@ b) additional test cases to improve functionality
 c) improve documentation
 
 2.0 Release development
-Desintation: 2.0RC1, 2.0RC2, 2.0
+Designations: 2.0RC1, 2.0RC2, 2.0
 When all features are complete and all reported bugs have been fixed,
 a release candidate (RC) build will be released.  Any reported bugs
 that are targeted for the 2.0 release will be fixed and a new RC
@@ -142,7 +142,7 @@ a) change the release tag in the build.xml/project.xml
 b) update the site documentation to indicate that there is a release
 
 Post 2.0 Release development
-Desintations: 2.0.x
+Designations: 2.0.x
 Following the release, only Bugzilla tracked bugs with attached
 patches will be commited to the repository.  These patches must
 only:
