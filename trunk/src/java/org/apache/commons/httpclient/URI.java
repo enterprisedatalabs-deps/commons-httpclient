@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.47 2004/05/13 04:03:25 mbecke Exp $
  * $Revision: 1.47 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -2777,7 +2777,11 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @see #getAuthority
      */
     public String getHost() throws URIException {
-        return decode(_host, getProtocolCharset());
+        if (_host != null) {
+            return decode(_host, getProtocolCharset());
+        } else {
+            return null;
+        }
     }
 
     // --------------------------------------------------------------- The port
