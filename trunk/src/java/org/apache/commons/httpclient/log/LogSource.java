@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/log/Attic/LogSource.java,v 1.7 2002/01/05 11:16:01 vmassol Exp $
- * $Revision: 1.7 $
- * $Date: 2002/01/05 11:16:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/log/Attic/LogSource.java,v 1.8 2002/05/01 07:18:09 rwaldhoff Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/05/01 07:18:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import java.util.Iterator;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: LogSource.java,v 1.7 2002/01/05 11:16:01 vmassol Exp $
+ * @version $Id: LogSource.java,v 1.8 2002/05/01 07:18:09 rwaldhoff Exp $
  */
 public class LogSource {
     static protected HashMap _logs = new HashMap();
@@ -153,7 +153,7 @@ public class LogSource {
      * to me.
      */
     static public void setLevel(int level) {
-        Iterator it = _logs.entrySet().iterator();
+        Iterator it = _logs.values().iterator();
         while(it.hasNext()) {
             Log log = (Log)(it.next());
             log.setLevel(level);
