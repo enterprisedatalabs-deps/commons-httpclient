@@ -8,13 +8,18 @@ Changes since Release 2.0
 
  * 29549 - Split wire log into header and body parts
 
- * 29377 - Cookies with names containing blanks or starting with $ rejected by RFC2109 spec only.
+ * 29377 - Cookies with names containing blanks or starting with $ rejected by RFC2109
+   spec only.
 
  * 29265 - HttpConnection.isOpen() no longer logs closed connections as stale.
 
  * 28728 - HttpUrl now accepts unescaped passwords
 
  * 28626 - Fixed ArrayIndexOutOfBoundsException in HttpStatus.getStatusText()
+
+ * 27589 - Added MultiThreadedHttpConnectionManager shutdown() and shutdownAll().
+ 
+ * HttpMethod#recycle() has been deprecated.
 
 Release 2.0
 -------------------

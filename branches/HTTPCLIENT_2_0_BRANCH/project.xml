@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>2.0</currentVersion>
+  <currentVersion>2.0.1</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -34,6 +34,11 @@
   </repository>
 
   <versions>
+    <version>
+      <id>2.0.1</id>
+      <name>2.0.1</name>
+      <tag>HTTPCLIENT_2_0_1</tag>
+    </version>
     <version>
       <id>2.0</id>
       <name>2.0</name>
@@ -276,6 +281,5 @@
     <report>maven-license-plugin</report>
     <report>maven-tasklist-plugin</report>
   </reports>
-
 
 </project>

@@ -4,7 +4,7 @@
    <properties>
       <title>HttpClient Downloads</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
-      <revision>$Id: downloads.xml,v 1.19.2.11 2004/05/18 04:28:16 mbecke Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.19.2.12 2004/07/27 01:34:49 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -19,7 +19,7 @@
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
        </ul>
        <ul>
-         <li>2.0 - 15 February 2004 - 
+         <li>2.0.1 - 28 July 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
        </ul>
@@ -56,7 +56,7 @@
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>2.0</version>
+    <version>2.0.1</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
