@@ -4,7 +4,7 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.6 2002/01/14 11:29:47 jefft Exp $
+# $Id: build.properties.sample,v 1.7 2002/02/04 15:13:36 dion Exp $
 # ===================================================================
 
 # ===================================================================
@@ -18,7 +18,7 @@ jsse.jar=/java/jsse/lib/jsse.jar
 jcert.jar=/java/jsse/lib/jcert.jar
 jnet.jar=/java/jsse/lib/jnet.jar
 
-# JUnit Version 3.2(+?) (See http://junit.org)
+# JUnit Version 3.7(+?) (See http://junit.org)
 # Required to compile and run the unit tests.
 
 junit.jar=/java/junit/junit.jar
