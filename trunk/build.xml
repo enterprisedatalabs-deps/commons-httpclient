@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.9 2001/10/06 01:07:15 rwaldhoff Exp $
+        $Id: build.xml,v 1.10 2001/11/13 00:32:02 rwaldhoff Exp $
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -217,6 +217,7 @@
 
   <target name="compile.test-webapp"
           description="Compile test webapp used by unit tests">
+    <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}/WEB-INF/classes"/>
     <javac srcdir      ="${test-webapp.source.home}"
            destdir     ="${test-webapp.dest}/${httpclient.test.webappContext}/WEB-INF/classes"
            debug       ="${compile.debug}"
