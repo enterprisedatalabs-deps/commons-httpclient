@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.143 2003/05/01 19:14:17 olegk Exp $
- * $Revision: 1.143 $
- * $Date: 2003/05/01 19:14:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.144 2003/05/02 22:06:10 mbecke Exp $
+ * $Revision: 1.144 $
+ * $Date: 2003/05/02 22:06:10 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.143 $ $Date: 2003/05/01 19:14:17 $
+ * @version $Revision: 1.144 $ $Date: 2003/05/02 22:06:10 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -255,8 +255,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (uri == null || uri.equals("")) {
                 uri = "/";
             }
-            URI parsedURI = new URI(uri);
-
+            URI parsedURI = new URI(uri.toCharArray());
+            
             // only set the host if specified by the URI
             if (parsedURI.isAbsoluteURI()) {
                 hostConfiguration = new HostConfiguration();
@@ -266,13 +266,12 @@ public abstract class HttpMethodBase implements HttpMethod {
                     parsedURI.getScheme()
                 ); 
             }
-            // else { FIXME: just in case, is not abolsute uri, then?
-
+            
             // set the path, defaulting to root
             setPath(
                 parsedURI.getPath() == null
                 ? "/"
-                : parsedURI.getPath()
+                : parsedURI.getEscapedPath()
             );
             setQueryString(parsedURI.getEscapedQuery());
 
