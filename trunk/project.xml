@@ -8,8 +8,8 @@
     <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
     <shortDescription>Commons HttpClient</shortDescription>
     <description>
-    Embeddable HTTP Client
-  </description>
+      Embeddable HTTP Client
+    </description>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
     <developers>
         <developer>
