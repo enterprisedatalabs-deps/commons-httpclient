@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.2 2001/05/08 16:24:14 morgand Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/08 16:24:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3 2001/05/14 21:31:36 morgand Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/05/14 21:31:36 $
  *
  * ====================================================================
  *
@@ -75,6 +75,7 @@ import org.apache.commons.httpclient.Header;
  * POST Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  */
 public class PostMethod
     extends GetMethod {
@@ -211,6 +212,18 @@ public class PostMethod
     
     
     /**
+     * from RFC1945:<BR>
+     *   A valid Content-Length is required on all HTTP/1.0 POST requests. An
+     *   HTTP/1.0 server should respond with a 400 (bad request) message if it
+     *   cannot determine the length of the request message's content.
+     * 
+     * @return true
+     */
+    public boolean needContentLength() {
+      return true;
+    }
+
+    /**
      * Parse response.
      *
      * @param is Input stream
@@ -220,6 +233,4 @@ public class PostMethod
         throws IOException {
     }
     */
-    
-    
 }
