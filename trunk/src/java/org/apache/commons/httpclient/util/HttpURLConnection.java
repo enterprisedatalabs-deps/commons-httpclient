@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.6 2002/09/05 00:21:57 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/09/05 00:21:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.7 2002/09/05 00:42:51 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/09/05 00:42:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -89,8 +89,11 @@ import java.security.Permission;
  * including the numerous <code>HttpURLConnection</code> bugs!).
  *
  * @author <a href="mailto:vmassol@apache.org">Vincent Massol</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Id: HttpURLConnection.java,v 1.6 2002/09/05 00:21:57 jsdever Exp $
+ * @since 2.0
+ *
+ * @version $Id: HttpURLConnection.java,v 1.7 2002/09/05 00:42:51 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 
@@ -249,11 +252,11 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
             return null;
         }
 
-        // Note: I hope the header fields are kept in the correct order when
-        // calling getRequestHeaders.
+        // Note: HttpClient does not currently keep headers in the same order
+        // that they are read from the HTTP server.
 
         Header[] headers = this.method.getResponseHeaders();
-        if (keyPosition < 0 || keyPosition >= headers.length) {
+        if (keyPosition < 0 || keyPosition > headers.length) {
             return null;
         }
 
@@ -275,11 +278,11 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
             return this.method.getStatusLine();
         }
 
-        // Note: I hope the header fields are kept in the correct order when
-        // calling getRequestHeaders.
+        // Note: HttpClient does not currently keep headers in the same order
+        // that they are read from the HTTP server.
 
         Header[] headers = this.method.getResponseHeaders();
-        if (position < 0 || position >= headers.length) {
+        if (position < 0 || position > headers.length) {
             return null;
         }
 
