@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>3.0-alpha1</currentVersion>
+  <currentVersion>3.0-alpha2</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -34,6 +34,11 @@
   </repository>
 
   <versions>
+    <version>
+      <id>3.0-alpha2</id>
+      <name>3.0-alpha2</name>
+      <tag>HTTPCLIENT_3_0_ALPHA2</tag>
+    </version>
     <version>
       <id>3.0-alpha1</id>
       <name>3.0-alpha1</name>
