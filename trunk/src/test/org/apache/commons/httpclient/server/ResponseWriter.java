@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ResponseWriter.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ResponseWriter.java,v 1.4 2004/11/04 19:40:51 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/11/04 19:40:51 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
@@ -46,16 +44,23 @@ import java.io.UnsupportedEncodingException;
 public class ResponseWriter extends FilterWriter {
     public static final String CRLF = "\r\n";
     public static final String ISO_8859_1 = "ISO-8859-1";
-    private OutputStream outStream;
-    private String encoding;
+    private OutputStream outStream = null;
+    private String encoding = null;
 
-    public ResponseWriter(OutputStream outStream) throws UnsupportedEncodingException {
-        this(outStream, CRLF);
+    public ResponseWriter(final OutputStream outStream) 
+    throws UnsupportedEncodingException {
+        this(outStream, CRLF, ISO_8859_1);
     }
-    public ResponseWriter(OutputStream outStream, String lineSeparator) throws UnsupportedEncodingException {
-        this(outStream, lineSeparator, ISO_8859_1);
+    
+    public ResponseWriter(final OutputStream outStream, final String encoding) 
+    throws UnsupportedEncodingException {
+        this(outStream, CRLF, encoding);
     }
-    public ResponseWriter(OutputStream outStream, String lineSeparator, String encoding) throws UnsupportedEncodingException {
+    
+    public ResponseWriter(
+            final OutputStream outStream, 
+            final String lineSeparator, 
+            final String encoding) throws UnsupportedEncodingException {
         super(new BufferedWriter(new OutputStreamWriter(outStream, encoding)));
         this.outStream = outStream;
         this.encoding = encoding;
@@ -86,10 +91,12 @@ public class ResponseWriter extends FilterWriter {
         super.flush();
         outStream.write((int)b);
     }
+    
     public void write(byte[] b) throws IOException {
         super.flush();
         outStream.write(b);
     }
+    
     public void write(byte[] b, int off, int len) throws IOException {
         super.flush();
         outStream.write(b,off,len);
@@ -105,6 +112,7 @@ public class ResponseWriter extends FilterWriter {
     public void print(int i) throws IOException {
         write(Integer.toString(i));
     }
+    
     public void println(int i) throws IOException {
         write(Integer.toString(i));
         write(CRLF);
@@ -118,6 +126,5 @@ public class ResponseWriter extends FilterWriter {
     public void println() throws IOException {
         write(CRLF);
     }
-    
     
 }

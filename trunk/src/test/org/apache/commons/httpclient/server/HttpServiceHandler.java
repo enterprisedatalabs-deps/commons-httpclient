@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.1 2004/10/31 21:57:15 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/31 21:57:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.2 2004/11/04 19:40:51 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/11/04 19:40:51 $
  *
  * ====================================================================
  *
@@ -30,6 +30,8 @@
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
+
+import org.apache.commons.httpclient.Header;
 
 /**
  * This request handler provides service interface similar to that of Servlet API.
@@ -60,6 +62,36 @@ public class HttpServiceHandler implements HttpRequestHandler {
         boolean complete = false;
         SimpleResponse response = new SimpleResponse();
         this.service.process(request, response);
+        
+        // Ensure there's a content type header
+        if (!response.containsHeader("Content-Type")) {
+            Header header = new Header("Content-Type", "text/plain; charset=ISO-8859-1"); 
+            response.addHeader(header);
+        }
+        
+        // Ensure there's a content length header
+        if (!response.containsHeader("Content-Length")) {
+
+            String charset = request.getCharSet();
+            if (charset == null) {
+                charset = "ISO-8859-1";
+            }
+            int len = 0;
+            if (response.getBodyString() != null) {
+                byte[] rawbody = response.getBodyString().getBytes(charset);
+                len = rawbody.length;
+            }
+            Header header = new Header("Content-Length", Integer.toString(len)); 
+            response.addHeader(header);
+        }
+
+        Header connheader = response.getFirstHeader("Connection");
+        if (connheader == null) {
+            Header header = new Header("Connection", "close"); 
+            response.setHeader(header);
+            conn.connectionClose();
+        }
+        
         conn.writeResponse(response);
         return true;
     }

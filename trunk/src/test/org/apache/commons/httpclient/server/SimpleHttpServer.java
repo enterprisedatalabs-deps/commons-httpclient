@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.9 2004/10/31 21:57:15 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/10/31 21:57:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.10 2004/11/04 19:40:51 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/11/04 19:40:51 $
  *
  * ====================================================================
  *
@@ -188,6 +188,10 @@ public class SimpleHttpServer implements Runnable {
                     HttpRequestHandler handler = this.requestHandler;
                     if (handler == null && this.service != null) {
                         handler = new HttpServiceHandler(this.service);
+                    }
+                    if (handler == null) {
+                        socket.close();
+                        break;
                     }
                     SimpleHttpServerConnection conn = 
                         new SimpleHttpServerConnection(socket, handler);

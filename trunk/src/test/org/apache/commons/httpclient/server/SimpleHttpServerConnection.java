@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.13 2004/10/31 21:57:15 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/10/31 21:57:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.14 2004/11/04 19:40:51 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/11/04 19:40:51 $
  *
  * ====================================================================
  *
@@ -63,22 +63,23 @@ public class SimpleHttpServerConnection implements Runnable {
     private InputStream in;
     private OutputStream out;
     private boolean keepAlive = false;
+    private SimpleRequest request = null;
     private HttpRequestHandler handler = null;
+    transient boolean destroyed; 
 
     public SimpleHttpServerConnection(final Socket socket, final HttpRequestHandler handler) 
     throws IOException {
         super();
-        if (handler == null) {
-            throw new IllegalArgumentException("Handler may not be null");
-        }
         this.socket = socket;
         this.socket.setSoTimeout(2000);
         this.in = socket.getInputStream();
         this.out = socket.getOutputStream();
         this.handler = handler;
+        this.destroyed = false; 
     }
 
     public synchronized void destroy() {
+        this.destroyed = true; 
         try {
             if (socket != null) {
                 in.close();
@@ -94,11 +95,17 @@ public class SimpleHttpServerConnection implements Runnable {
     public void run() {
         try {
             do {
-                keepAlive = false;
+                this.keepAlive = false;
                 readRequest();
-            } while (keepAlive);
+                if (this.request != null) {
+                    this.handler.processRequest(this, this.request);
+                }
+                this.out.flush();
+            } while (this.keepAlive);
         } catch (IOException e) {
-            LOG.error("I/O error: " + e.getMessage());
+            if (!this.destroyed) {
+                LOG.error("I/O error: " + e.getMessage());
+            }
         } finally {
             destroy();
         }
@@ -135,21 +142,19 @@ public class SimpleHttpServerConnection implements Runnable {
     }
 
     private void readRequest() throws IOException {
-        String line;
-        do {
-            line = HttpParser.readLine(in, HTTP_ELEMENT_CHARSET);
-        } while (line != null && line.length() == 0);
-
-        if (line == null) {
-            connectionClose();
-            return;
-        }
-
-        SimpleRequest request = null;
         try {
+            String line = null;
+            do {
+                line = HttpParser.readLine(in, HTTP_ELEMENT_CHARSET);
+            } while (line != null && line.length() == 0);
+
+            if (line == null) {
+                connectionClose();
+                return;
+            }
             RequestLine statusLine = RequestLine.parseLine(line);
             Header[] headers = HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET);
-            request = new SimpleRequest(statusLine, headers, getBody(statusLine, headers, in));
+            this.request = new SimpleRequest(statusLine, headers, getBody(statusLine, headers, in));
         } catch (HttpException e) {
             connectionClose();
             SimpleResponse response = ErrorResponse.getInstance().
@@ -161,51 +166,24 @@ public class SimpleHttpServerConnection implements Runnable {
             LOG.error("I/O error processing request", e);
             return;
         }
-        handler.processRequest(this, request);
-        out.flush();
     }
-    
+
     public void writeResponse(final SimpleResponse response) throws IOException {
         if (response == null) {
             return;
         }
-        ResponseWriter out = getWriter();
-        if (!response.containsHeader("Content-Length")) {
-            int len = 0;
-            if (response.getBodyString() != null) {
-                len = response.getBodyString().length();
-            }
-            response.addHeader(
-                new Header("Content-Length", Integer.toString(len), true)); 
-        }
-        if (!response.containsHeader("Content-Type")) {
-            StringBuffer buffer = new StringBuffer();
-            if (response.getContentType() != null) {
-                buffer.append(response.getContentType());
-                if (out.getEncoding() != null) {
-                    buffer.append("; charset=");
-                    buffer.append(out.getEncoding());
-                }
-            }
-            response.addHeader(
-                new Header("Content-Type", buffer.toString(), true)); 
-        }
-        // @TODO implement HTTP/1.1 persistent connections
-        if (!isKeepAlive() && !response.containsHeader("Connection")) {
-            response.setHeader(
-                new Header("Connection", "close", true)); 
-        }
-        out.println(response.getStatusLine());
+        ResponseWriter writer = new ResponseWriter(this.out, response.getCharset());
+        writer.println(response.getStatusLine());
         Iterator item = response.getHeaderIterator();
         while (item.hasNext()) {
             Header header = (Header) item.next();
-            out.print(header.toExternalForm());
+            writer.print(header.toExternalForm());
         }
-        out.println();
+        writer.println();
         if (response.getBodyString() != null) {
-            out.print(response.getBodyString());   
+            writer.print(response.getBodyString());   
         }
-        out.flush();
+        writer.flush();
     }
     
     /**

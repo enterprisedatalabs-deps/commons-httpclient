@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ErrorResponse.java,v 1.4 2004/02/27 19:01:33 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/02/27 19:01:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ErrorResponse.java,v 1.5 2004/11/04 19:40:51 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/04 19:40:51 $
  *
  * ====================================================================
  *
@@ -33,7 +33,9 @@ package org.apache.commons.httpclient.server;
 
 import java.util.HashMap;
 
+import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.HttpVersion;
 
 /**
  * Default error responses.
@@ -64,19 +66,17 @@ public class ErrorResponse {
         Integer code = new Integer(statusCode);
         SimpleResponse response = (SimpleResponse)responses.get(code);
         if (response == null) {
-            StringBuffer buffer = new StringBuffer();
-            buffer.append(statusCode);
+            response = new SimpleResponse();
+            response.setStatusLine(HttpVersion.HTTP_1_0, statusCode);
+            response.setHeader(new Header("Content-Type", "text/plain; charset=US-ASCII"));
+
             String s = HttpStatus.getStatusText(statusCode);
-            if (s != null) {
-                buffer.append(' ');
-                buffer.append(s);
-            }
-            response = new SimpleResponse(buffer.toString());
-            response.setContentType("text/plain");
             if (s == null) {
-                s = "Error " + code;     
+                s = "Error " + statusCode;
             }
             response.setBodyString(s);
+            response.addHeader(new Header("Connection", "close"));
+            response.addHeader(new Header("Content-Lenght", Integer.toString(s.length())));
             responses.put(code, response);
         }
         return response;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.3 2004/09/28 21:08:48 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/09/28 21:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.4 2004/11/04 19:40:51 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/11/04 19:40:51 $
  *
  * ====================================================================
  *
@@ -34,9 +34,11 @@ package org.apache.commons.httpclient.server;
 import java.util.Iterator;
 
 import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HeaderElement;
 import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.NameValuePair;
 
 /**
  * A generic HTTP response.
@@ -46,26 +48,46 @@ import org.apache.commons.httpclient.HttpVersion;
  */
 public class SimpleResponse {
     
-    private String statusLine = "HTTP/1.0 200 OK";
-    private String contentType = "text/plain";
-    private String bodyString = null;
+    private HttpVersion ver = HttpVersion.HTTP_1_1;
+    private int statuscode = HttpStatus.SC_OK;
+    private String phrase = HttpStatus.getStatusText(HttpStatus.SC_OK);
     private HeaderGroup headers = new HeaderGroup();
+    private String bodyString = null;
 
     public SimpleResponse() {
         super();
     }
 
-    public SimpleResponse(final String statusLine) {
-        super();
-        this.statusLine = statusLine;
+    public void setStatusLine(final HttpVersion ver, int statuscode, final String phrase) {
+        if (ver == null) {
+            throw new IllegalArgumentException("HTTP version may not be null");
+        }
+        if (statuscode <= 0) {
+            throw new IllegalArgumentException("Status code may not be negative or zero");
+        }
+        this.ver = ver;
+        this.statuscode = statuscode;
+        if (phrase != null) {
+            this.phrase = phrase;
+        } else {
+            this.phrase = HttpStatus.getStatusText(statuscode);
+        }
     }
 
-    public String getContentType() {
-        return this.contentType;
+    public void setStatusLine(final HttpVersion ver, int statuscode) {
+        setStatusLine(ver, statuscode, null);
     }
-    
-    public void setContentType(String string) {
-        this.contentType = string;
+
+    public String getPhrase() {
+        return this.phrase;
+    }
+
+    public int getStatuscode() {
+        return this.statuscode;
+    }
+
+    public HttpVersion getHttpVersion() {
+        return this.ver;
     }
 
     public void setBodyString(String string) {
@@ -77,29 +99,15 @@ public class SimpleResponse {
     }
 
     public String getStatusLine() {
-        return this.statusLine;
-    }
-
-    public void setStatusLine(final HttpVersion version, int statuscode, String statustext) {
-    	if (version == null) {
-    		throw new IllegalArgumentException("HTTP version may not be null");
-    	}
-    	StringBuffer buffer = new StringBuffer();
-    	buffer.append(version);
-    	buffer.append(' ');
-    	buffer.append(statuscode);
-    	if (statustext == null) {
-        	statustext = HttpStatus.getStatusText(statuscode);
-    	}
-    	if (statustext != null) {
-        	buffer.append(' ');
-        	buffer.append(statustext);
-    	}
-    	this.statusLine = buffer.toString();
-    }
-
-    public void setStatusLine(final HttpVersion version, int statuscode) {
-    	setStatusLine(version, statuscode, null);
+        StringBuffer buffer = new StringBuffer();
+        buffer.append(this.ver);
+        buffer.append(' ');
+        buffer.append(this.statuscode);
+        if (this.phrase != null) {
+            buffer.append(' ');
+            buffer.append(this.phrase);
+        }
+        return buffer.toString();
     }
 
     public boolean containsHeader(final String name) {
@@ -108,6 +116,10 @@ public class SimpleResponse {
 
     public Header[] getHeaders() {
         return this.headers.getAllHeaders();
+    }
+
+    public Header getFirstHeader(final String name) {
+        return this.headers.getFirstHeader(name);
     }
 
     public void setHeader(final Header header) {
@@ -137,5 +149,20 @@ public class SimpleResponse {
 
     public Iterator getHeaderIterator() {
         return this.headers.getIterator();
+    }
+    
+    public String getCharset() {
+        String charset = "ISO-8859-1";
+        Header content = this.headers.getFirstHeader("Content-Type");
+        if (content != null) {
+            HeaderElement values[] = content.getElements();
+            if (values.length == 1) {
+                NameValuePair param = values[0].getParameterByName("charset");
+                if (param != null) {
+                    charset = param.getValue();
+                }
+            }
+        }
+        return charset;
     }
 }
