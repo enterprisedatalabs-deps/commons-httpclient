@@ -12,6 +12,7 @@
   <description>
     Embeddable HTTP Client
   </description>
+  <url>http://jakarta.apache.org/commons/httpclient/</url>
 
   <developers>
 
