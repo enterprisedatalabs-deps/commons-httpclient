@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.7 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.8 2002/09/05 04:48:15 sullis Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/09/05 04:48:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,7 +69,11 @@ import org.apache.commons.logging.Log;
 
 /**
  * <p>Constants enumerating the HTTP status codes.</p>
- * @version $Id: HttpStatus.java,v 1.7 2002/07/28 18:08:57 jsdever Exp $
+ * 
+ * @see StatusLine
+ * 
+ * @version $Id: HttpStatus.java,v 1.8 2002/09/05 04:48:15 sullis Exp $
+ * 
  */
 public class HttpStatus {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.1 2002/09/05 00:21:56 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/05 00:21:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.2 2002/09/05 04:48:43 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/05 04:48:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,8 +83,9 @@ import org.apache.commons.logging.Log;
  * <p>
  * This class is immutable and is inherently thread safe.
  *
+ * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: StatusLine.java,v 1.1 2002/09/05 00:21:56 jsdever Exp $
+ * @version $Id: StatusLine.java,v 1.2 2002/09/05 04:48:43 sullis Exp $
  * @since 2.0
  */
 public class StatusLine {
