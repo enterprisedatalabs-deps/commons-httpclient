@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.33 2004/12/19 16:21:42 olegk Exp $
- * $Revision: 1.33 $
- * $Date: 2004/12/19 16:21:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.34 2005/01/14 19:40:39 olegk Exp $
+ * $Revision: 1.34 $
+ * $Date: 2005/01/14 19:40:39 $
  *
  * ====================================================================
  *
@@ -593,9 +593,18 @@ class HttpMethodDirector {
                 this.redirectLocations = new HashSet();
             }
             this.redirectLocations.add(currentUri);
+            try {
+                if(redirectUri.hasQuery()) {
+                    redirectUri.setQuery(null);
+                }
+            } catch (URIException e) {
+                // Should never happen
+                return false;
+            }
+
             if (this.redirectLocations.contains(redirectUri)) {
-                throw new RedirectException("Circular redirect to '" +
-                    redirectUri + "'");   
+                throw new CircularRedirectException("Circular redirect to '" +
+                    redirectUri + "'");
             }
         }
 
@@ -603,7 +612,6 @@ class HttpMethodDirector {
 			LOG.debug("Redirecting from '" + currentUri.getEscapedURI()
 				+ "' to '" + redirectUri.getEscapedURI());
 		}
-
         //And finally invalidate the actual authentication scheme
         method.getHostAuthState().invalidate(); 
 		return true;

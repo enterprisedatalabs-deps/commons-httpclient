@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.9 2005/01/14 19:40:39 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2005/01/14 19:40:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.8 2004/11/13 12:21:28 olegk Exp $
+ * @version $Id: TestRedirects.java,v 1.9 2005/01/14 19:40:39 olegk Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
@@ -113,21 +113,23 @@ public class TestRedirects extends HttpClientTestBase {
 
     private class CircularRedirectService implements HttpService {
 
+        private int invocations = 0;
+        
         public CircularRedirectService() {
             super();
         }
-
+        
         public boolean process(final SimpleRequest request, final SimpleResponse response)
             throws IOException
         {
             RequestLine reqline = request.getRequestLine();
             HttpVersion ver = reqline.getHttpVersion();
-            if (reqline.getUri().equals("/circular-oldlocation/")) {
+            if (reqline.getUri().startsWith("/circular-oldlocation")) {
                 response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
-                response.addHeader(new Header("Location", "/circular-location2/"));
-            } else if (reqline.getUri().equals("/circular-location2/")) {
+                response.addHeader(new Header("Location", "/circular-location2?invk=" + (++this.invocations)));
+            } else if (reqline.getUri().startsWith("/circular-location2")) {
                 response.setStatusLine(ver, HttpStatus.SC_MOVED_TEMPORARILY);
-                response.addHeader(new Header("Location", "/circular-oldlocation/"));
+                response.addHeader(new Header("Location", "/circular-oldlocation?invk=" + (++this.invocations)));
             } else {
                 response.setStatusLine(ver, HttpStatus.SC_NOT_FOUND);
             }
@@ -348,10 +350,8 @@ public class TestRedirects extends HttpClientTestBase {
         try {
             this.client.getParams().setBooleanParameter(HttpClientParams.ALLOW_CIRCULAR_REDIRECTS, false);
             this.client.executeMethod(httpget);
-            fail("RedirectException exception should have been thrown");
-        }
-        catch (RedirectException e) {
-            // expected
+            fail("CircularRedirectException exception should have been thrown");
+        } catch (CircularRedirectException expected) {
         } finally {
             httpget.releaseConnection();
         }
