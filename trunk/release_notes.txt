@@ -1,4 +1,13 @@
+Release 3.0 Beta 1
+-------------------
 Changes since Alpha 2:
+
+ * 31929 - Added support for formatting dates. Deprecated DateParser in 
+           favor of DateUtil.
+           Contributed by Michael Becke <mbecke at apache.org>
+
+ * ----- - HostConfiguration.isHostSet() and Hostconfiguration.isProxySet() have been 
+           deprecated.
 
  * 31981 - Fixed the bug causing an infinite loop in HttpMethodDirector
            when using SSL + proxy + host auth + keep alive off
@@ -11,8 +20,8 @@ Changes since Alpha 2:
  * 31471 - HostConfiguration refactored
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
- * ContentLengthInputStream no longer supports mark() & reset() methods. 
-   Old broken implementation removed.
+ * ----- - ContentLengthInputStream no longer supports mark() & reset() methods. Old 
+           broken implementation removed.
            Contributed by Eric Johnson <eric at tibco.com>
 
 Release 3.0 Alpha 2
