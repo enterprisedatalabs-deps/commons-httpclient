@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.46 2002/08/08 18:21:55 jsdever Exp $
- * $Revision: 1.46 $
- * $Date: 2002/08/08 18:21:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.47 2002/08/14 01:41:58 jsdever Exp $
+ * $Revision: 1.47 $
+ * $Date: 2002/08/14 01:41:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.46 $ $Date: 2002/08/08 18:21:55 $
+ * @version $Revision: 1.47 $ $Date: 2002/08/14 01:41:58 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -489,7 +489,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         log.trace("enter HttpMethodBase.processRequest(HttpState, HttpConnection)");
 
         //try to do the write
-        for (int retryCount = 1; retryCount <= maxRetries; retryCount++) {
+        int retryCount = 0;
+        do {
+            retryCount++;
             if (log.isTraceEnabled()){
                 log.trace("Attempt number " + retryCount + " to write request");
             }
@@ -499,6 +501,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                     connection.open();
                 }
                 writeRequest(state, connection);
+                used = true; //write worked, mark this method as used
+                break; //move onto the write
+
             } catch (HttpRecoverableException httpre) {
                 log.debug("Closing the connection.");
                 connection.close();
@@ -509,11 +514,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                     throw httpre;
                 }
             }
-        }
+        } while (retryCount <= maxRetries);
 
-        //at least the write has succeeded
-        used = true;
- 
         //try to do the read
         try {
             readResponse(state,connection);
