@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.7 2004/09/14 20:11:32 olegk Exp $
  * $Revision: 1.7 $
- * $Date: 2004/09/14 20:11:32 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -790,6 +790,15 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
 
         CookieSpec cookiespec = new CookieSpecBase();
         cookiespec.validate("sourceforge.net", 80, "/", false, cookie);
+    }
+
+    public void testSecondDomainLevelCookieMatch() throws Exception {
+        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        assertTrue(cookiespec.match("sourceforge.net", 80, "/", false, cookie));
     }
 
     public void testMatchNullHost() throws Exception {

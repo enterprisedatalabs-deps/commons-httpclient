@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.11 2004/05/13 04:02:00 mbecke Exp $
  * $Revision: 1.11 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -194,6 +194,16 @@ public class NetscapeDraftSpec extends CookieSpecBase {
         } else {
             super.parseAttribute(attribute, cookie);
         }
+    }
+
+    /**
+     * Performs domain-match as described in the Netscape draft.
+     * @param host The target host.
+     * @param domain The cookie domain attribute.
+     * @return true if the specified host matches the given domain.
+     */
+    public boolean domainMatch(final String host, final String domain) {
+        return host.endsWith(domain);
     }
 
     /**

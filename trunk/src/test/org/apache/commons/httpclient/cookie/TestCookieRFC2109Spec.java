@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieRFC2109Spec.java,v 1.3 2004/06/05 16:49:20 olegk Exp $
  * $Revision: 1.3 $
- * $Date: 2004/06/05 16:49:20 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -222,6 +222,15 @@ public class TestCookieRFC2109Spec extends TestCookieBase {
         }
     }    
 
+    public void testSecondDomainLevelCookieMatch() throws Exception {
+        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new RFC2109Spec();
+        assertFalse(cookiespec.match("sourceforge.net", 80, "/", false, cookie));
+    }
+    
     public void testParseWithWrongPath() throws Exception {
         Header header = new Header("Set-Cookie",
             "cookie-name=cookie-value; domain=127.0.0.1; path=/not/just/root");

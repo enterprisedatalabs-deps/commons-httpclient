@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.28 2004/11/06 19:15:42 mbecke Exp $
  * $Revision: 1.28 $
- * $Date: 2004/11/06 19:15:42 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -503,7 +503,8 @@ public class CookieSpecBase implements CookieSpec {
      * @return true if the specified host matches the given domain.
      */
     public boolean domainMatch(final String host, final String domain) {
-        return host.endsWith(domain);
+        return host.endsWith(domain)
+            || (domain.startsWith(".") && host.endsWith(domain.substring(1)));
     }
 
     /**
