@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.6 2002/01/05 11:16:00 vmassol Exp $
- * $Revision: 1.6 $
- * $Date: 2002/01/05 11:16:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.7 2002/02/15 06:17:14 dion Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/02/15 06:17:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,9 @@ import org.apache.commons.httpclient.log.*;
  * {@link OutputStream} wrapper supporting the chunked transfer encoding.
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6 $ $Date: 2002/01/05 11:16:00 $
+ * @author <a href="mailto:sean@seansullivan.com">Sean C. Sullivan</a>
+ * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
+ * @version $Revision: 1.7 $ $Date: 2002/02/15 06:17:14 $
  */
 public class RequestOutputStream
     extends OutputStream {
@@ -83,11 +85,12 @@ public class RequestOutputStream
 
     /**
      * Construct an output stream wrapping the given stream.
+     * The stream will not use chunking.
      *
      * @param stream Wrapped input stream
      */
     public RequestOutputStream(OutputStream stream) {
-        this.stream = stream;
+        this(stream, false);
     }
 
     /**
@@ -96,6 +99,9 @@ public class RequestOutputStream
      * @param stream Wrapped input stream
      */
     public RequestOutputStream(OutputStream stream, boolean useChunking) {
+        if (stream == null) {
+            throw new NullPointerException("stream parameter is null");
+        }
         this.stream = stream;
         this.useChunking = useChunking;
     }
@@ -133,25 +139,25 @@ public class RequestOutputStream
     /**
      * End chunk.
      */
-    private byte endChunk[] = "\r\n".getBytes();
+    private static final byte endChunk[] = new byte[] {(byte)13, (byte)10};
 
 
     /**
      * CRLF.
      */
-    private byte crlf[] = "\r\n".getBytes();
+    private static final byte crlf[] = new byte[] {(byte)13, (byte)10};
 
 
     /**
      * 0.
      */
-    private byte zero[] = "0".getBytes();
+    private static final byte zero[] = new byte[] {(byte)'0'};
 
 
     /**
      * 1.
      */
-    private byte one[] = "1".getBytes();
+    private static final byte one[] = new byte[] {(byte)'1'};
 
 
     // ------------------------------------------------------------- Properties
