@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.7 2003/02/13 09:14:43 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/13 09:14:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.8 2003/02/17 14:26:35 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/17 14:26:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,6 +75,7 @@ import java.net.URL;
  *
  * @author Sean C. Sullivan
  * @author Ortwin Glück
+ * @author Oleg Kalnichevski
  */
 public class PostXML {
 
@@ -98,39 +99,40 @@ public class PostXML {
             System.out.println();
             System.exit(1);
         }
-
+        // Get target URL
         String strURL = args[0];
-
-        URL u = new URL(strURL);
-
+        // Get file to be posted
         String strXMLFilename = args[1];
-
-        InputStream input = null;
-
-        input = new FileInputStream(strXMLFilename);
-
-        PostMethod post = new PostMethod();
-
-        post.setRequestBody(input);
-
-        if ((u.getPath() == null) || (u.getPath().length() == 0)) {
-            post.setPath("/");
+        File input = new File(strXMLFilename);
+        // Prepare HTTP post
+        PostMethod post = new PostMethod(strURL);
+        // Request content will be retrieved directly 
+        // from the input stream
+        post.setRequestBody(new FileInputStream(input));
+        // Per default, the request content needs to be buffered
+        // in order to determine its length.
+        // Request body buffering can be avoided when
+        // = content length is explicitly specified
+        // = chunk-encoding is used
+        if (input.length() < Integer.MAX_VALUE) {
+            post.setRequestContentLength((int)input.length());
+        } else {
+            post.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
         }
-        else {
-            post.setPath(u.getPath());
-        }
-        post.setRequestHeader("Content-type", "text/xml");
-
-        HttpClient hc = new HttpClient();
-        HostConfiguration cfg = new HostConfiguration();
-        cfg.setHost(new URI(u));
-
-        int iResultCode = hc.executeMethod(post);
-
-        System.out.println("iResultCode = " + iResultCode);
-
-        System.out.println("Server response:" + post.getResponseBodyAsString() );
-
+        // Specify content type and encoding
+        // If content encoding is not explicitly specified
+        // ISO-8859-1 is assumed
+        post.setRequestHeader("Content-type", "text/xml; charset=ISO-8859-1");
+        // Get HTTP client
+        HttpClient httpclient = new HttpClient();
+        // Execute request
+        int iResultCode = httpclient.executeMethod(post);
+        // Display status code
+        System.out.println("Response status code: " + iResultCode);
+        // Display response
+        System.out.println("Response body: ");
+        System.out.println(post.getResponseBodyAsString());
+        // Release current connection to the connection pool
         post.releaseConnection();
     }
 }
