@@ -87,7 +87,7 @@ public class ClientApp
 	{
 		HttpClientMainFrame f = new HttpClientMainFrame();
 		f.setTitle("HttpClient demo application");
-		f.setSize(600, 400);
+		f.setSize(700, 500);
 		f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		f.setVisible(true);
 	}
@@ -124,7 +124,9 @@ public class ClientApp
 					"http://www.apache.org/",
 					"http://www.google.com/",
 					"http://www.opensource.org/",
-					"http://www.anybrowser.org/" };
+					"http://www.anybrowser.org/",
+					"http://jakarta.apache.org/",
+					"http://www.w3.org/" };
 
 			final JComboBox cmbURL = new JComboBox(aURLs);
 			cmbURL.setToolTipText("Enter a URL");
