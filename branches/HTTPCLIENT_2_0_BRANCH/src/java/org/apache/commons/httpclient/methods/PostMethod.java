@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45 2003/06/23 23:41:40 mbecke Exp $
- * $Revision: 1.45 $
- * $Date: 2003/06/23 23:41:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.1 2003/07/15 12:56:34 mbecke Exp $
+ * $Revision: 1.45.2.1 $
+ * $Date: 2003/07/15 12:56:34 $
  *
  * ====================================================================
  *
@@ -71,6 +71,7 @@ import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -102,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.45 $
+ * @version $Revision: 1.45.2.1 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -232,7 +233,7 @@ public class PostMethod extends EntityEnclosingMethod {
     protected byte[] generateRequestBody() {
         LOG.trace("enter PostMethod.renerateRequestBody()");
         if (!this.params.isEmpty()) {
-            String content = formUrlEncode(getParameters(), getRequestCharSet());
+            String content = EncodingUtil.formUrlEncode(getParameters(), getRequestCharSet());
             return HttpConstants.getContentBytes(content);
         } else {
             return super.generateRequestBody();

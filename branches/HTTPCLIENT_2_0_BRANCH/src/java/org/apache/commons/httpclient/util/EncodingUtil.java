@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.1 2003/07/15 12:46:33 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2003/07/15 12:46:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.1.2.1 2003/07/15 12:56:34 mbecke Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2003/07/15 12:56:34 $
  *
  * ====================================================================
  *

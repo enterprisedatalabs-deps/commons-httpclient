@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.3 2003/07/11 20:23:29 olegk Exp $
- * $Revision: 1.159.2.3 $
- * $Date: 2003/07/11 20:23:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.4 2003/07/15 12:56:33 mbecke Exp $
+ * $Revision: 1.159.2.4 $
+ * $Date: 2003/07/15 12:56:33 $
  *
  * ====================================================================
  *
@@ -68,7 +68,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
-import java.util.BitSet;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -76,11 +75,11 @@ import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
-import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.protocol.Protocol;
-import org.apache.commons.httpclient.util.URIUtil;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -138,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.3 $ $Date: 2003/07/11 20:23:29 $
+ * @version $Revision: 1.159.2.4 $ $Date: 2003/07/15 12:56:33 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -160,32 +159,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         USER_AGENT = new Header("User-Agent", agent);
     }
 
-    /**
-     * BitSet of www-form-url safe characters.
-     */
-    protected static final BitSet WWW_FORM_URL = new BitSet(256);
-
-    // Static initializer for www_form_url
-    static {
-        // alpha characters
-        for (int i = 'a'; i <= 'z'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        for (int i = 'A'; i <= 'Z'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        // numeric characters
-        for (int i = '0'; i <= '9'; i++) {
-            WWW_FORM_URL.set(i);
-        }
-        // blank to be replaced with +
-        WWW_FORM_URL.set(' ');
-        WWW_FORM_URL.set('-');
-        WWW_FORM_URL.set('_');
-        WWW_FORM_URL.set('.');
-        WWW_FORM_URL.set('*');
-    }
-    
     // ----------------------------------------------------- Instance variables 
 
     /** My request headers, if any. */
@@ -476,28 +449,32 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Sets the query string.
-     * The user must ensure that the string is properly URL encoded.
-     * URIUtil.encodeAll, URIUtil.encodeWithinQuery or URIUtil.encodeQuery can
-     * be used to encode parameter names and values.
-     * The query string should not start with the question mark character.
+     * Sets the query string. The user must ensure that the string is properly 
+     * URL encoded. The query string should not start with the question mark character.
      *
      * @param queryString the query string
+     * 
+     * @see EncodingUtil#formUrlEncode(NameValuePair[], String)
      */
     public void setQueryString(String queryString) {
         this.queryString = queryString;
     }
 
     /**
-     * Set my query string.
+     * Sets the query string.  The pairs are encoded as UTF-8 characters.  To use
+     * a different charset the parameters can be encoded manually using EncodingUtil 
+     * and set as a single String.
      *
      * @param params an array of {@link NameValuePair}s to add as query string
      *        parameters. The name/value pairs will be automcatically 
      *        URL encoded
+     * 
+     * @see EncodingUtil#formUrlEncode(NameValuePair[], String)
+     * @see #setQueryString(String)
      */
     public void setQueryString(NameValuePair[] params) {
         LOG.trace("enter HttpMethodBase.setQueryString(NameValuePair[])");
-        queryString = formUrlEncode(params, HttpConstants.HTTP_ELEMENT_CHARSET);
+        queryString = EncodingUtil.formUrlEncode(params, "UTF-8");
     }
 
     /**
@@ -1718,65 +1695,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         buf.append(version);
         buf.append("\r\n");
         
-        return buf.toString();
-    }
-    
-    /**
-     * @deprecated temporary method.  to be moved to commons Codec.
-     * 
-     * Form-urlencoding routine.
-     *
-     * The default encoding for all forms is `application/x-www-form-urlencoded'. 
-     * A form data set is represented in this media type as follows:
-     *
-     * The form field names and values are escaped: space characters are replaced 
-     * by `+', and then reserved characters are escaped as per [URL]; that is, 
-     * non-alphanumeric characters are replaced by `%HH', a percent sign and two 
-     * hexadecimal digits representing the ASCII code of the character. Line breaks, 
-     * as in multi-line text field values, are represented as CR LF pairs, i.e. `%0D%0A'.
-     * 
-     * @param pairs the values to be encoded
-     * @param charset the character set of pairs to be encoded
-     * 
-     * @return the urlencoded pairs
-     * 
-     * @since 2.0beta2
-     */
-    protected static String formUrlEncode(NameValuePair[] pairs, String charset) {
-        
-        StringBuffer buf = new StringBuffer();
-        for (int i = 0; i < pairs.length; i++) {
-            if (pairs[i].getName() != null) {
-                if (i > 0) {
-                    buf.append("&");
-                }
-                String queryName = pairs[i].getName();
-                try {
-                    queryName = URIUtil.encode(
-                        queryName, 
-                        WWW_FORM_URL, 
-                        charset
-                    ).replace(' ', '+');
-                } catch (URIException urie) {
-                    LOG.error("Error encoding pair name: " + queryName, urie);
-                }
-                buf.append(queryName);
-                buf.append("=");
-                if (pairs[i].getValue() != null) {
-                    String queryValue = pairs[i].getValue();
-                    try {
-                        queryValue = URIUtil.encode(
-                            queryValue, 
-                            WWW_FORM_URL, 
-                            charset
-                        ).replace(' ', '+');
-                    } catch (URIException urie) {
-                        LOG.error("Error encoding pair value: " + queryValue, urie);
-                    }
-                    buf.append(queryValue);
-                }
-            }
-        }
         return buf.toString();
     }
     
