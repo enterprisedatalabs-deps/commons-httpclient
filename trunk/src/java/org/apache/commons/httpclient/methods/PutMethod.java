@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.8 2002/01/05 11:16:01 vmassol Exp $
- * $Revision: 1.8 $
- * $Date: 2002/01/05 11:16:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.9 2002/04/25 20:09:45 jericho Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/04/25 20:09:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -222,7 +222,7 @@ public class PutMethod
         OutputStream out = conn.getRequestOutputStream((isHttp11() && (null == getRequestHeader("Content-Length"))));
 
         InputStream inputStream = null;
-        if (file != null) {
+        if (file != null && file.exists()) {
             inputStream = new FileInputStream(file);
         } else if (url != null) {
             inputStream = url.openConnection().getInputStream();
@@ -253,7 +253,7 @@ public class PutMethod
     protected int getRequestContentLength() {
         if(null != data) {
             return data.length;
-        } else if(null != file) {
+        } else if(null != file && file.exists()) {
             return (int)(file.length());
         } else if(url != null) {
             return -1;
