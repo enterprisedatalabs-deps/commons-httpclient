@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.18 2003/05/08 17:33:52 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/05/08 17:33:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.19 2003/05/12 01:17:49 mbecke Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/05/12 01:17:49 $
  *
  * ====================================================================
  *
@@ -94,7 +94,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -187,24 +187,25 @@ public class HeadMethod extends HttpMethodBase {
         }
 
     }
-	/**
+    
+    /**
      * Return non-compliant response body check timeout.
      * 
-	 * @return The period of time in milliseconds to wait for a response 
+     * @return The period of time in milliseconds to wait for a response 
      *         body from a non-compliant server. <tt>-1</tt> returned when 
      *         non-compliant response body check is disabled
-	 */
+     */
     public int getBodyCheckTimeout() {
         return this.bodyCheckTimeout;
     }
 
-	/**
+    /**
      * Set non-compliant response body check timeout.
      * 
-	 * @param timeout The period of time in milliseconds to wait for a response 
+     * @param timeout The period of time in milliseconds to wait for a response 
      *         body from a non-compliant server. <tt>-1</tt> can be used to 
      *         disable non-compliant response body check 
-	 */
+     */
     public void setBodyCheckTimeout(int timeout) {
         this.bodyCheckTimeout = timeout;
     }

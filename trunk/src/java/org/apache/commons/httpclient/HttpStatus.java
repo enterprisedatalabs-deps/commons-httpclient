@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.14 2003/05/08 18:39:07 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2003/05/08 18:39:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.15 2003/05/12 01:17:49 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/05/12 01:17:49 $
  *
  * ====================================================================
  *
@@ -75,7 +75,7 @@ package org.apache.commons.httpclient;
  * 
  * TODO: Internationalization of reason phrases 
  * 
- * @version $Id: HttpStatus.java,v 1.14 2003/05/08 18:39:07 olegk Exp $
+ * @version $Id: HttpStatus.java,v 1.15 2003/05/12 01:17:49 mbecke Exp $
  */
 public class HttpStatus {
 
@@ -83,16 +83,14 @@ public class HttpStatus {
     // -------------------------------------------------------- Class Variables
 
     /** Reason phrases lookup table. */
-    private static final String[][] ReasonPhrases = new String[][]{
-    	new String[0],
-    	new String[3],
-    	new String[8],
-    	new String[8],
-    	new String[25],
-    	new String[8]
+    private static final String[][] REASON_PHRASES = new String[][]{
+        new String[0],
+        new String[3],
+        new String[8],
+        new String[8],
+        new String[25],
+        new String[8]
     };
-
-
 
 
     // --------------------------------------------------------- Public Methods
@@ -110,15 +108,14 @@ public class HttpStatus {
      * TODO: getStatusText should be called getReasonPhrase to match RFC
      */
     public static String getStatusText(int statusCode) {
-		
-		int classIndex = statusCode/100;
-		int codeIndex = statusCode-classIndex*100;
-		if (classIndex < 1 || classIndex > ReasonPhrases.length-1 || 
-		    codeIndex < 0 || codeIndex > ReasonPhrases[classIndex].length)
-			return null;
-		return ReasonPhrases[classIndex][codeIndex];
 
-		
+        int classIndex = statusCode / 100;
+        int codeIndex = statusCode - classIndex * 100;
+        if (classIndex < 1 || classIndex > (REASON_PHRASES.length - 1) 
+            || codeIndex < 0 || codeIndex > REASON_PHRASES[classIndex].length) {
+            return null;
+        }
+        return REASON_PHRASES[classIndex][codeIndex];
     }
 
 
@@ -130,8 +127,8 @@ public class HttpStatus {
      * @param reasonPhrase The reason phrase for this status code
      */
     private static void addStatusCodeMap(int statusCode, String reasonPhrase) {
-        int classIndex = statusCode/100;
-        ReasonPhrases[classIndex][statusCode-classIndex*100] = reasonPhrase;
+        int classIndex = statusCode / 100;
+        REASON_PHRASES[classIndex][statusCode - classIndex * 100] = reasonPhrase;
     }
 
 
