@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.210 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.210 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.211 2004/08/19 21:39:26 olegk Exp $
+ * $Revision: 1.211 $
+ * $Date: 2004/08/19 21:39:26 $
  *
  * ====================================================================
  *
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.210 $ $Date: 2004/07/05 22:46:58 $
+ * @version $Revision: 1.211 $ $Date: 2004/08/19 21:39:26 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1630,9 +1630,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     private InputStream readResponseBody(HttpConnection conn)
         throws HttpException, IOException {
 
-        LOG.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
+        LOG.trace("enter HttpMethodBase.readResponseBody(HttpConnection)");
 
-        responseBody = null; // is this desired?
+        responseBody = null;
         InputStream is = conn.getResponseInputStream();
         if (Wire.CONTENT_WIRE.enabled()) {
             is = new WireLogInputStream(is, Wire.CONTENT_WIRE);
@@ -1666,10 +1666,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     }
                 }
             } else {
-                if (LOG.isWarnEnabled()) {
-                    LOG.warn("Transfer-Encoding is set but does not contain \"chunked\": "
-                        + transferEncoding);
-                }
+                LOG.info("Response content is not chunk-encoded");
                 // The connection must be terminated by closing 
                 // the socket as per RFC 2616, 3.6
                 setConnectionCloseForced(true);
@@ -1684,8 +1681,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                     if (connectionHeader != null) {
                         connectionDirective = connectionHeader.getValue();
                     }
-                    if (!"close".equalsIgnoreCase(connectionDirective)) {
-                        LOG.warn("Response content length is not known");
+                    if (this.effectiveVersion.greaterEquals(HttpVersion.HTTP_1_1) && 
+                        !"close".equalsIgnoreCase(connectionDirective)) {
+                        LOG.info("Response content length is not known");
                         setConnectionCloseForced(true);
                     }
                     result = is;            
