@@ -5,7 +5,8 @@
   <properties>
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: navigation.xml,v 1.4 2003/02/20 00:43:52 jsdever Exp $</revision>
+    <author email="adrian@ephox.com">Adrian Sutton</author>
+    <revision>$Id: navigation.xml,v 1.5 2003/03/10 04:08:06 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -15,12 +16,20 @@
       <item name="Status" href="/status.html"/>
       <item name="Download" href="/downloads.html"/>
       <item name="Applications" href="/applications.html"/>
-      <item name="Logging Guide" href="/logging.html"/>
-      <item name="Webapp Test Guide" href="/testwebapp.html"/>
-      <item name="Authentication Guide" href="/authentication.html"/>
-      <item name="Sample Code" href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/"/>
-      <item name="Release Process" href="/releases.html"/>
+      <item name="User Guide" href="/userguide.html">
+        <item name="Authentication Guide" href="/authentication.html"/>
+        <item name="Character Encodings" href="/charencodings.html"/>
+        <item name="Cross Host Redirects" href="/redirects.html"/>
+        <item name="Logging Guide" href="/logging.html"/>
+        <item name="Methods" href="/methods.html"/>
+        <item name="Sample Code" href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/"/>
+        <item name="Trouble Shooting" href="/troubleshooting.html"/>
+        <item name="Tutorial" href="/tutorial.html"/>
+      </item>
+      <item name="Developer Guide" href="/developerguide.html">
+        <item name="Release Process" href="/releases.html"/>
+        <item name="Webapp Test Guide" href="/testwebapp.html"/>
+      </item>
     </menu>
   </body>
-
 </project>
