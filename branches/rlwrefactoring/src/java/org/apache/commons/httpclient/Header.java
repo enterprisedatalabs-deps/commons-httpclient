@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.2.2.1 2001/08/13 15:50:41 rwaldhoff Exp $
- * $Revision: 1.2.2.1 $
- * $Date: 2001/08/13 15:50:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.2.2.2 2001/08/14 18:01:29 rwaldhoff Exp $
+ * $Revision: 1.2.2.2 $
+ * $Date: 2001/08/14 18:01:29 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -49,12 +49,24 @@ public class Header extends NameValuePair {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * Get a String representation of the header.
+     * Get a String representation of the header, suitable
+     * for use in an HTTP head.
      */
-    public String toString() {
+    public String toExternalForm() {
         return (name + ": " + value + "\r\n");
     }
 
+    /**
+     * Returns a String representation of me.
+     * @see #toExternalForm
+     */
+    public String toString() {
+        return toExternalForm();
+    }
+
+    /**
+     * Returns an array of values, as parsed by {@link HeaderElement}.
+     */
     public String[] getValues() throws HttpException {
         HeaderElement[] elts = HeaderElement.parse(getValue());
         String[] values = new String[elts.length];

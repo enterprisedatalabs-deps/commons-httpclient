@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeader.java,v 1.1 2001/08/03 16:57:29 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2001/08/03 16:57:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeader.java,v 1.1.2.1 2001/08/14 18:01:30 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/14 18:01:30 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -18,7 +18,7 @@ import junit.framework.*;
  * Simple tests for {@link NameValuePair}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHeader.java,v 1.1 2001/08/03 16:57:29 rwaldhoff Exp $
+ * @version $Id: TestHeader.java,v 1.1.2.1 2001/08/14 18:01:30 rwaldhoff Exp $
  */
 public class TestHeader extends TestNVP {
 
@@ -52,14 +52,14 @@ public class TestHeader extends TestNVP {
 
     // ----------------------------------------------------------- Test Methods
 
-    public void testToStringNull() {
-        NameValuePair header = makePair();
-        assertEquals("null: null\r\n",header.toString());
+    public void testToExternalFormNull() {
+        Header header = (Header)makePair();
+        assertEquals("null: null\r\n",header.toExternalForm());
     }
 
-    public void testToString() {
-        NameValuePair header = makePair("a","b");
-        assertEquals("a: b\r\n",header.toString());
+    public void testToExternalForm() {
+        Header header = (Header)makePair("a","b");
+        assertEquals("a: b\r\n",header.toExternalForm());
     }
 
     public void testNotEqualToNVP() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3 2001/08/02 16:27:06 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/02 16:27:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.1 2001/08/14 18:01:29 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/14 18:01:29 $
  *
  * ====================================================================
  *
@@ -189,9 +189,6 @@ public class HeaderElement extends NameValuePair {
     // ----------------------------------------------------- Instance Variables
 
 
-    /**
-     * Name.
-     */
     protected NameValuePair[] parameters = null;
 
     // ------------------------------------------------------------- Properties
