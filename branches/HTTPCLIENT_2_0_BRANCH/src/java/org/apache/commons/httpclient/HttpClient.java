@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.76.2.2 2003/10/11 19:44:27 olegk Exp $
- * $Revision: 1.76.2.2 $
- * $Date: 2003/10/11 19:44:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.76.2.3 2004/02/04 02:14:32 mbecke Exp $
+ * $Revision: 1.76.2.3 $
+ * $Date: 2004/02/04 02:14:32 $
  *
  * ====================================================================
  *
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.76.2.2 $ $Date: 2003/10/11 19:44:27 $
+ * @version $Revision: 1.76.2.3 $ $Date: 2004/02/04 02:14:32 $
  */
 public class HttpClient {
 
@@ -654,9 +654,10 @@ public class HttpClient {
             // connection until HttpMethod.execute() is called.
             
             method.setStrictMode(strictMode);
-        
+            
+            connection.setSoTimeout(soTimeout);
+            
             if (!connection.isOpen()) {
-                connection.setSoTimeout(soTimeout);
                 connection.setConnectionTimeout(connectionTimeout);
                 connection.open();
                 if (connection.isProxied() && connection.isSecure()) {
