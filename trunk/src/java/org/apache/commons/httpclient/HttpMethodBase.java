@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.181 2003/10/03 20:57:35 olegk Exp $
- * $Revision: 1.181 $
- * $Date: 2003/10/03 20:57:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.182 2003/10/13 12:22:24 mbecke Exp $
+ * $Revision: 1.182 $
+ * $Date: 2003/10/13 12:22:24 $
  *
  * ====================================================================
  *
@@ -124,7 +124,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.181 $ $Date: 2003/10/03 20:57:35 $
+ * @version $Revision: 1.182 $ $Date: 2003/10/13 12:22:24 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -859,12 +859,15 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Sets whether or not the connection should be force-closed when no longer 
      * needed. This value should only be set to <code>true</code> in abnormal 
-     * circumstances. 
+     * circumstances, such as HTTP protocol violations. 
      * 
      * @param b <code>true</code> if the connection must be closed, <code>false</code>
      * otherwise.
      */
     protected void setConnectionCloseForced(boolean b) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Force-close connection: " + b);
+        }
         this.connectionCloseForced = b;
     }
 
@@ -1728,6 +1731,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             long expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
                 if (canResponseHaveBody(statusLine.getStatusCode())) {
+                    LOG.warn("Response content length is not known");
                     setConnectionCloseForced(true);
                     result = is;            
                 }
