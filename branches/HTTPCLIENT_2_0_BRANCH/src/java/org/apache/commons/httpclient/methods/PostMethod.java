@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.5 2004/02/22 18:21:15 olegk Exp $
- * $Revision: 1.45.2.5 $
- * $Date: 2004/02/22 18:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.6 2004/07/30 02:09:36 mbecke Exp $
+ * $Revision: 1.45.2.6 $
+ * $Date: 2004/07/30 02:09:36 $
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.logging.LogFactory;
 /**
  * Implements the HTTP POST method.
  * <p>
- * The HTTP POST method is defined in section 9.5 of
+ * The HTTP POST method is defined in section 8.3 of
  * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
  * <blockquote>
  * The POST method is used to request that the origin server accept the entity
@@ -67,11 +67,11 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Gl?ck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.45.2.5 $
+ * @version $Revision: 1.45.2.6 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
