@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/13 16:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.1.2.2 2001/08/15 22:55:05 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/15 22:55:05 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
+ * @version $Id: TestWebappParameters.java,v 1.1.2.2 2001/08/15 22:55:05 rwaldhoff Exp $
  */
 public class TestWebappParameters extends TestCase {
 
@@ -118,7 +118,7 @@ public class TestWebappParameters extends TestCase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         GetMethod method = new GetMethod("/" + context + "/params");
-        method.addParameter("param-one","param-value");
+        method.setQueryString(new NameValuePair[] { new NameValuePair("param-one","param-value") });
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -139,9 +139,11 @@ public class TestWebappParameters extends TestCase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         GetMethod method = new GetMethod("/" + context + "/params");
-        method.addParameter("param-one","param-value");
-        method.addParameter("param-two","param-value2");
-        method.addParameter("special-chars",":/?~.");
+        method.setQueryString(new NameValuePair[] {
+                                new NameValuePair("param-one","param-value"),
+                                new NameValuePair("param-two","param-value2"),
+                                new NameValuePair("special-chars",":/?~.")
+                              });
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -164,7 +166,7 @@ public class TestWebappParameters extends TestCase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         GetMethod method = new GetMethod("/" + context + "/params");
-        method.addParameter("param-without-value",null);
+        method.setQueryString(new NameValuePair[] { new NameValuePair("param-without-value",null) });
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -185,8 +187,10 @@ public class TestWebappParameters extends TestCase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         GetMethod method = new GetMethod("/" + context + "/params");
-        method.addParameter("foo","one");
-        method.addParameter("foo","two");
+        method.setQueryString(new NameValuePair[] {
+                                  new NameValuePair("foo","one"),
+                                  new NameValuePair("foo","two")
+                             });
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -200,18 +204,15 @@ public class TestWebappParameters extends TestCase {
         assert(method.getDataAsString().indexOf("name=\"foo\";value=\"two\"") >= 0);
     }
 
-    /**
-     * Test that {@link GetMethod#addParameter(java.lang.String,java.lang.String)}
-     * and {@link GetMethod#setQueryString(java.lang.String)} combine
-     * properly.
-     */
-    public void testGetMethodParameterAndQueryString() throws Exception {
+    public void testGetMethodOverwriteQueryString() throws Exception {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString("query=string");
-        method.addParameter("param","eter");
-        method.addParameter("para","meter");
+        method.setQueryString(new NameValuePair[] {
+                                  new NameValuePair("param","eter"),
+                                  new NameValuePair("para","meter")
+                             });
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -221,7 +222,7 @@ public class TestWebappParameters extends TestCase {
         }
         assert(method.getDataAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
-        assert(method.getDataAsString().indexOf("name=\"query\";value=\"string\"") >= 0);
+        assert(method.getDataAsString().indexOf("name=\"query\";value=\"string\"") == -1);
         assert(method.getDataAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
         assert(method.getDataAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.5 2001/08/14 20:22:52 rwaldhoff Exp $
- * $Revision: 1.5.2.5 $
- * $Date: 2001/08/14 20:22:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.6 2001/08/15 22:55:04 rwaldhoff Exp $
+ * $Revision: 1.5.2.6 $
+ * $Date: 2001/08/15 22:55:04 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -105,53 +105,25 @@ public interface HttpMethod {
     public void setFollowRedirects(boolean followRedirects);
 
     /**
-     * Set the specified request (query string) parameter,
-     * overwriting any previous value associated with the
-     * given <i>parameterName</i>.
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     * @param parameterValue the name of the parameter, which MAY
-     *                       be <tt>null</tt>
+     * Set my query string.
      */
-    public void setParameter(String parameterName, String parameterValue);
-
-    /**
-     * Set the specified request (query string) parameter,
-     * NOT overwriting any previous value associated with
-     * the given <i>parameterName</i>.
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     * @param parameterValue the name of the parameter, which MAY
-     *                       be <tt>null</tt>
-     */
-    public void addParameter(String parameterName, String parameterValue);
-
-    /**
-     * Remove all request parameters associated with
-     * the given <i>parameterName</i>.
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     */
-    public void removeParameter(String parameterName);
-
-    /**
-     * Remove a single instance of the specified name-value pair
-     * from my request parameters
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     * @param parameterValue the name of the parameter, which MAY
-     *                       be <tt>null</tt>
-     */
-    public void removeParameter(String parameterName, String parameterValue);
+    public void setQueryString(String queryString);
 
     /**
      * Set my query string.
      */
-    public void setQueryString(String queryString);
+    public void setQueryString(NameValuePair[] params);
+
+    /**
+     * Set my query string.
+     * @param params A {@link Collection} of {@link NameValuePair}s
+     */
+    public void setQueryString(Collection params);
+
+    /**
+     * Clear query string.
+     */
+    public void clearQueryString();
 
     /**
      * Get my query string.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.15 2001/08/14 23:06:17 rwaldhoff Exp $
- * $Revision: 1.10.2.15 $
- * $Date: 2001/08/14 23:06:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.16 2001/08/15 22:55:04 rwaldhoff Exp $
+ * $Revision: 1.10.2.16 $
+ * $Date: 2001/08/15 22:55:04 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -67,7 +67,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.15 2001/08/14 23:06:17 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.16 2001/08/15 22:55:04 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -187,94 +187,58 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Set the specified request (for GET requests, query string)
-     * parameter, overwriting any previous value associated with the
-     * given <i>parameterName</i>.
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     * @param parameterValue the name of the parameter, which MAY
-     *                       be <tt>null</tt>
-     */
-    public void setParameter(String parameterName, String parameterValue) {
-        parameters.put(parameterName,parameterValue);
-    }
-
-    /**
-     * Set the specified request (for GET requests, query string)
-     * parameter, NOT overwriting any previous value associated
-     * with the given <i>parameterName</i>.
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     * @param parameterValue the name of the parameter, which MAY
-     *                       be <tt>null</tt>
-     */
-    public void addParameter(String parameterName, String parameterValue) {
-        Object old = parameters.put(parameterName,parameterValue);
-        if(null != old) {
-            List v = null;
-            if(old instanceof String) {
-                v = new ArrayList();
-                v.add(old);
-            } else if(old instanceof List) {
-                v = (List)old;
-            } else {
-                throw new ClassCastException("Didn't expect to find " +
-                                             old.getClass().getName() +
-                                             " as parameter value for \"" +
-                                             parameterName + "\"");
-            }
-            v.add(parameterValue);
-            parameters.put(parameterName,v);
-        }
-    }
-
-    /**
-     * Remove all request parameters associated with
-     * the given <i>parameterName</i>.
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     */
-    public void removeParameter(String paramName) {
-        parameters.remove(paramName);
-    }
-
-    /**
-     * Remove a single instance of the specified name-value pair
-     * from my request parameters
-     *
-     * @param parameterName the name of the parameter, which MUST NOT
-     *                      be <tt>null</tt>
-     * @param parameterValue the name of the parameter, which MAY
-     *                       be <tt>null</tt>
-     */
-    public void removeParameter(String paramName, String paramValue) {
-        Object old = parameters.get(paramName);
-        if(null != old) {
-            if(paramValue.equals(old)) {
-                parameters.remove(paramName);
-            } else if(old instanceof List) {
-                List list = (List)old;
-                if(list.remove(paramValue)) {
-                    if(list.isEmpty()) {
-                        parameters.remove(paramName);
-                    } else if(list.size() == 1) {
-                        parameters.put(paramName,list.get(0));
-                    } else {
-                        parameters.put(paramValue,list);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Set my query string.
      */
     public void setQueryString(String queryString) {
         this.queryString = queryString;
+    }
+
+    public void setQueryString(NameValuePair[] params) {
+        StringBuffer buf = new StringBuffer();
+        boolean needAmp = false;
+        for(int i=0;i<params.length;i++) {
+            if(needAmp) {
+                buf.append("&");
+            } else {
+                needAmp = true;
+            }
+            if(null != params[i].getName()) {
+                buf.append(URLEncoder.encode(params[i].getName()));
+            }
+            if(null != params[i].getValue()) {
+                buf.append("=");
+                buf.append(URLEncoder.encode(params[i].getValue()));
+            }
+        }
+        queryString = buf.toString();
+    }
+
+    public void setQueryString(Collection params) {
+        StringBuffer buf = new StringBuffer();
+        Iterator it = params.iterator();
+        boolean needAmp = false;
+        while(it.hasNext()) {
+            NameValuePair pair = (NameValuePair)it.next();
+            if(null != pair) {
+                if(needAmp) {
+                    buf.append("&");
+                } else {
+                    needAmp = true;
+                }
+                if(null != pair.getName()) {
+                    buf.append(URLEncoder.encode(pair.getName()));
+                }
+                if(null != pair.getValue()) {
+                    buf.append("=");
+                    buf.append(URLEncoder.encode(pair.getValue()));
+                }
+            }
+        }
+        queryString = buf.toString();
+    }
+
+    public void clearQueryString() {
+        this.queryString = null;
     }
 
     /**
@@ -592,7 +556,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HttpMethodBase.writeRequestLine(State,HttpConnection)");
-        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),queryString,parameters,(http11 ? "HTTP/1.1" : "HTTP/1.0"));
+        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),getQueryString(),(http11 ? "HTTP/1.1" : "HTTP/1.0"));
         conn.print(requestLine);
     }
 
@@ -1004,7 +968,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     public void recycle() {
         path = null;
         followRedirects = false;
-        parameters.clear();
         queryString = null;
         requestHeaders.clear();
         responseHeaders.clear();
@@ -1049,14 +1012,13 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
     }
 
-
     // ------------------------------------------------- Static Utility Methods
 
     /**
      * Generate an HTTP/S request line according to
      * the specified attributes.
      */
-    protected static String generateRequestLine(HttpConnection connection, String name, String path, String queryString, HashMap queryParams, String protocol) {
+    protected static String generateRequestLine(HttpConnection connection, String name, String path, String queryString, String protocol) {
         boolean addedQmark = false;
         StringBuffer buf = new StringBuffer();
         buf.append(path);
@@ -1068,39 +1030,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             addedQmark = true;
         }
 
-        if(null != queryParams) {
-            Iterator it = queryParams.keySet().iterator();
-            while(it.hasNext()) {
-                if(!addedQmark) {
-                    buf.append("?");
-                    addedQmark = true;
-                } else {
-                    buf.append("&");
-                }
-                Object pname = it.next();
-                Object pvalue = queryParams.get(pname);
-                if(pvalue instanceof List) {
-                    Iterator it2 = ((List)(pvalue)).iterator();
-                    while(it2.hasNext()) {
-                        buf.append(URLEncoder.encode(String.valueOf(pname)));
-                        Object value2 = it2.next();
-                        if(null != value2) {
-                            buf.append("=");
-                            buf.append(URLEncoder.encode(String.valueOf(value2)));
-                        }
-                        if(it2.hasNext()) {
-                            buf.append("&");
-                        }
-                    }
-                } else {
-                    buf.append(URLEncoder.encode(String.valueOf(pname)));
-                    if(null != pvalue) {
-                        buf.append("=");
-                        buf.append(URLEncoder.encode(String.valueOf(pvalue)));
-                    }
-                }
-            }
-        }
         if(!connection.isProxied()) {
             return (name + " " + buf.toString() + " " + protocol + "\r\n");
         } else {
@@ -1116,7 +1045,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     protected String path = null;
     protected boolean followRedirects = false;
-    protected HashMap parameters = new HashMap();
     protected String queryString = null;
     protected HashMap requestHeaders = new HashMap();
     protected HashMap responseHeaders = new HashMap();

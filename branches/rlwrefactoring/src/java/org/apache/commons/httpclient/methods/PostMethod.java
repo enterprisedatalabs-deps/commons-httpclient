@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.5 2001/08/13 23:35:29 rwaldhoff Exp $
- * $Revision: 1.3.2.5 $
- * $Date: 2001/08/13 23:35:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.6 2001/08/15 22:55:04 rwaldhoff Exp $
+ * $Revision: 1.3.2.6 $
+ * $Date: 2001/08/15 22:55:04 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -111,7 +111,7 @@ public class PostMethod extends GetMethod {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
-        super.setParameter(parameterName,parameterValue);
+        parameters.put(parameterName,parameterValue);
     }
 
     /**
@@ -125,7 +125,23 @@ public class PostMethod extends GetMethod {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
-        super.addParameter(parameterName,parameterValue);
+        Object old = parameters.put(parameterName,parameterValue);
+        if(null != old) {
+            List v = null;
+            if(old instanceof String) {
+                v = new ArrayList();
+                v.add(old);
+            } else if(old instanceof List) {
+                v = (List)old;
+            } else {
+                throw new ClassCastException("Didn't expect to find " +
+                                             old.getClass().getName() +
+                                             " as parameter value for \"" +
+                                             parameterName + "\"");
+            }
+            v.add(parameterValue);
+            parameters.put(parameterName,v);
+        }
     }
 
     /**
@@ -139,7 +155,7 @@ public class PostMethod extends GetMethod {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
-        super.removeParameter(paramName);
+        parameters.remove(paramName);
     }
 
     /**
@@ -153,19 +169,23 @@ public class PostMethod extends GetMethod {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
-        super.removeParameter(paramName,paramValue);
-    }
-
-    /**
-     * Override method of {@link HttpMethodBase}
-     * to not send request parameters
-     * as part of the query string.
-     */
-    protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
-        // don't send parameters on query string
-        log.debug("PostMethod.writeRequestLine(State,HttpConnection)");
-        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),queryString,null,(http11 ? "HTTP/1.1" : "HTTP/1.0"));
-        conn.print(requestLine);
+        Object old = parameters.get(paramName);
+        if(null != old) {
+            if(paramValue.equals(old)) {
+                parameters.remove(paramName);
+            } else if(old instanceof List) {
+                List list = (List)old;
+                if(list.remove(paramValue)) {
+                    if(list.isEmpty()) {
+                        parameters.remove(paramName);
+                    } else if(list.size() == 1) {
+                        parameters.put(paramName,list.get(0));
+                    } else {
+                        parameters.put(paramValue,list);
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -244,4 +264,5 @@ public class PostMethod extends GetMethod {
     }
 
     protected String requestBody = null;
+    protected HashMap parameters = new HashMap();
 }
