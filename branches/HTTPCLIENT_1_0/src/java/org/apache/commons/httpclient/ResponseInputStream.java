@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.7 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.7 $
- * $Date: 2001/09/01 21:40:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.7.2.1 2001/12/02 17:17:30 remm Exp $
+ * $Revision: 1.7.2.1 $
+ * $Date: 2001/12/02 17:17:30 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.7 $ $Date: 2001/09/01 21:40:45 $
+ * @version $Revision: 1.7.2.1 $ $Date: 2001/12/02 17:17:30 $
  */
 
 public class ResponseInputStream
@@ -100,7 +100,7 @@ public class ResponseInputStream
         Header transferEncoding =
             (Header) responseHeaders.get("transfer-encoding");
         if ((transferEncoding != null)
-            && (transferEncoding.getValue().indexOf("chunked") != -1))
+            && (transferEncoding.getValue().toLowerCase().indexOf("chunked") != -1))
             chunk = true;
 
         // Retrieving content length header
