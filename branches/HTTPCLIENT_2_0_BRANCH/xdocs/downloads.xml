@@ -3,8 +3,8 @@
 
    <properties>
       <title>HttpClient Downloads</title>
-      <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient Team</author>
-      <revision>$Id: downloads.xml,v 1.19.2.10 2004/04/12 03:00:32 mbecke Exp $</revision>
+      <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
+      <revision>$Id: downloads.xml,v 1.19.2.11 2004/05/18 04:28:16 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -13,6 +13,11 @@
        <p>
          The following releases are available for download:
        </p>
+       <ul>
+         <li>3.0-alpha1 - 17 May 2004 - 
+            <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
+            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
+       </ul>
        <ul>
          <li>2.0 - 15 February 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
@@ -23,7 +28,7 @@
        </p>
        <ul>
            <li>STABLE - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient2/">latest from the 2.0 branch</a></li>
-           <li>DEVELOPMENT - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD</a> - <b>Please note that this code is no longer 2.0 API compatible.</b></li>
+           <li>DEVELOPMENT - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD(3.0)</a> - <b>Please note that this code is no longer 2.0 API compatible.</b></li>
        </ul>
        <p>
          The latest <a href="http://jakarta.apache.org/gump/">Gump</a> generated binary
@@ -40,7 +45,14 @@
        </p>
        <p>
          If you are using Maven for your project, you can create a dependency in your
-         project.xml with the following block:</p>
+         project.xml with one of the following blocks:</p>
+         <source><![CDATA[
+<dependency>
+    <id>commons-httpclient</id>
+    <version>3.0-alpha1</version>
+    <url>http://jakarta.apache.org/commons/httpclient/</url>
+</dependency>
+         ]]></source>
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
