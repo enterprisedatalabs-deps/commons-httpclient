@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.21 2003/08/09 19:37:58 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2003/08/09 19:37:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.22 2003/10/03 19:18:45 oglueck Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/10/03 19:18:45 $
  *
  * ====================================================================
  *
@@ -83,7 +83,7 @@ import org.apache.commons.logging.LogFactory;
  * Implements the HTTP multipart POST method.
  * <p>
  * The HTTP multipart POST method is defined in section 3.3 of
- * <a href="http://http://www.ietf.org/rfc/rfc1867.txt">RFC1867</a>:
+ * <a href="http://www.ietf.org/rfc/rfc1867.txt">RFC1867</a>:
  * <blockquote>
  * The media-type multipart/form-data follows the rules of all multipart
  * MIME data streams as outlined in RFC 1521. The multipart/form-data contains 
