@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.4 2004/02/27 19:01:34 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/02/27 19:01:34 $
  *
  * ====================================================================
  *
@@ -55,22 +55,29 @@ public class ProxyRequestHandler implements HttpRequestHandler {
 	/**
 	 * @see org.apache.commons.httpclient.server.HttpRequestHandler#processRequest(org.apache.commons.httpclient.server.SimpleHttpServerConnection)
 	 */
-	public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
-		RequestLine line = conn.getRequestLine();
+	public boolean processRequest(
+        final SimpleHttpServerConnection conn,
+        final SimpleRequest request) throws IOException
+    {
+		RequestLine line = request.getRequestLine();
 		String method = line.getMethod();
 		//TODO add POST method handling
 		if (!"GET".equalsIgnoreCase(method)) return false;
-		URI url = new HttpURL(line.getUri());
-		httpProxy(conn, url);
+		httpProxy(conn, request);
 		return true;
 	}
 
 	/**
 	 * @param conn
 	 */
-	private void httpProxy(SimpleHttpServerConnection conn, URI url) throws IOException {
+	private void httpProxy(
+        final SimpleHttpServerConnection conn,
+        final SimpleRequest request) throws IOException
+    {
 		Log wireLog = LogFactory.getLog("httpclient.wire");
 		
+        URI url = new HttpURL(request.getRequestLine().getUri());
+
 		HttpClient client = new HttpClient();
 		HostConfiguration hc = new HostConfiguration();
 		hc.setHost(url);
@@ -78,7 +85,7 @@ public class ProxyRequestHandler implements HttpRequestHandler {
 		
 		//TODO support other methods
 		HttpMethod method = new GetMethod(url.getPathQuery());
-		Header[] headers = conn.getHeaders();
+		Header[] headers = request.getHeaders();
 		for (int i=0; i<headers.length; i++) {
 			method.addRequestHeader(headers[i]);
 		}

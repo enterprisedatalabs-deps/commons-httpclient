@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.8 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.9 2004/02/27 19:01:34 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/02/27 19:01:34 $
  *
  * ====================================================================
  *
@@ -71,9 +71,11 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
         this.credentials = creds;
     }
 
-    public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
-        Header[] headers = conn.getHeaders();
-        Header clientAuth = findHeader(headers, PROXY_AUTH_RESP);
+    public boolean processRequest(
+        final SimpleHttpServerConnection conn,
+        final SimpleRequest request) throws IOException
+    {
+        Header clientAuth = request.getFirstHeader(PROXY_AUTH_RESP);
         if (clientAuth != null) {
             boolean ok = checkAuthorization(clientAuth);
             if (ok)
@@ -124,15 +126,6 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
             (UsernamePasswordCredentials)credentials,
             "ISO-8859-1");
         return expectedAuthString.equals(clientAuth.getValue());
-    }
-
-    private Header findHeader(Header[] headers, String name) {
-        for (int i = 0; i < headers.length; i++) {
-            Header header = headers[i];
-            if (header.getName().equalsIgnoreCase(name))
-                return header;
-        }
-        return null;
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.6 2004/02/27 19:01:33 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/02/27 19:01:33 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -41,6 +41,7 @@ import org.apache.commons.httpclient.server.RequestLine;
 import org.apache.commons.httpclient.server.ResponseWriter;
 import org.apache.commons.httpclient.server.SimpleHttpServer;
 import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
+import org.apache.commons.httpclient.server.SimpleRequest;
 
 /**
  * Tests HttpClient's behaviour when receiving more response data than expected.
@@ -51,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestBadContentLength.java,v 1.6 2004/02/27 19:01:33 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;
@@ -166,8 +167,11 @@ public class TestBadContentLength extends TestNoHost {
     private class MyHttpRequestHandler implements HttpRequestHandler {
         private int requestNo = 0;
 
-        public boolean processRequest(SimpleHttpServerConnection conn)  throws IOException {
-        	RequestLine requestLine = conn.getRequestLine();
+        public boolean processRequest(
+            final SimpleHttpServerConnection conn,
+            final SimpleRequest request) throws IOException
+        {
+        	RequestLine requestLine = request.getRequestLine();
         	ResponseWriter out = conn.getWriter();
             if ("GET".equals(requestLine.getMethod())
                 && "/".equals(requestLine.getUri())) {

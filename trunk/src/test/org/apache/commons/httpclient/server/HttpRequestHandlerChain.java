@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.4 2004/02/27 19:01:34 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/02/27 19:01:34 $
  *
  * ====================================================================
  *
@@ -62,11 +62,13 @@ public class HttpRequestHandlerChain implements HttpRequestHandler {
         subhandlers.add(handler);
     }
 
-    public synchronized boolean processRequest(SimpleHttpServerConnection conn)  throws IOException {
-        
+    public synchronized boolean processRequest(
+        final SimpleHttpServerConnection conn,
+        final SimpleRequest request) throws IOException 
+    {
         for(Iterator it=subhandlers.iterator();it.hasNext();) {
             HttpRequestHandler h = (HttpRequestHandler)it.next();
-            boolean stop = h.processRequest(conn);
+            boolean stop = h.processRequest(conn, request);
             if (stop) {
                 return true;
             }

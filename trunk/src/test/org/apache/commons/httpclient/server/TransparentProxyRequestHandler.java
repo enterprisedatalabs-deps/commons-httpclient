@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.5 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.6 2004/02/27 19:01:34 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/02/27 19:01:34 $
  *
  * ====================================================================
  *
@@ -56,8 +56,11 @@ public class TransparentProxyRequestHandler implements HttpRequestHandler {
      * 
      * @see org.apache.commons.httpclient.server.HttpRequestHandler#processRequest(org.apache.commons.httpclient.server.SimpleHttpServerConnection)
      */
-    public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
-        RequestLine line = conn.getRequestLine();
+    public boolean processRequest(
+        final SimpleHttpServerConnection conn,
+        final SimpleRequest request) throws IOException
+    {
+        RequestLine line = request.getRequestLine();
         String method = line.getMethod();
         if (!"CONNECT".equalsIgnoreCase(method))
             return false;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.1 2004/02/25 22:33:58 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/02/25 22:33:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.2 2004/02/27 19:01:33 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/02/27 19:01:33 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,10 +37,7 @@ import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.protocol.Protocol;
-import org.apache.commons.httpclient.server.RequestLine;
-import org.apache.commons.httpclient.server.ResponseWriter;
 import org.apache.commons.httpclient.server.SimpleHttpServer;
-import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
 
 /**
  * Base class for test cases using 
@@ -49,7 +46,7 @@ import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: HttpClientTestBase.java,v 1.1 2004/02/25 22:33:58 olegk Exp $
+ * @version $Id: HttpClientTestBase.java,v 1.2 2004/02/27 19:01:33 olegk Exp $
  */
 public class HttpClientTestBase extends TestCase {
 
@@ -92,35 +89,5 @@ public class HttpClientTestBase extends TestCase {
         this.client = null;
         this.server.destroy();
         this.server = null;
-    }
-    
-    protected static void respondNotImplemented(SimpleHttpServerConnection conn) 
-        throws IOException
-    {
-        RequestLine requestLine = conn.getRequestLine();
-        ResponseWriter out = conn.getWriter();
-        String content = requestLine.getMethod() + " method not supported";
-        out.println("HTTP/1.1 501 Not implemented");
-        out.println("Content-Type: text/plain");
-        out.println("Content-Length: " + content.length());
-        out.println("Connection: close");
-        out.println();
-        out.println(content);
-        out.flush();
-    }
-
-    protected static void respondNotFound(SimpleHttpServerConnection conn) 
-        throws IOException
-    {
-        RequestLine requestLine = conn.getRequestLine();
-        ResponseWriter out = conn.getWriter();
-        String content = requestLine.getUri() + " not found";
-        out.println("HTTP/1.1 404 Not found");
-        out.println("Content-Type: text/plain");
-        out.println("Content-Length: " + content.length());
-        out.println("Connection: close");
-        out.println();
-        out.println(content);
-        out.flush();
     }
 }

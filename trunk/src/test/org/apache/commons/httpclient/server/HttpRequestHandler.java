@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandler.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandler.java,v 1.4 2004/02/27 19:01:33 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/02/27 19:01:33 $
  *
  * ====================================================================
  *
@@ -37,6 +37,7 @@ import java.io.IOException;
  * Defines an HTTP request handler for the SimpleHttpServer
  * 
  * @author Christian Kohlschuetter
+ * @author Oleg Kalnichevski
  */
 public interface HttpRequestHandler {
     /**
@@ -53,9 +54,12 @@ public interface HttpRequestHandler {
      * {@link HttpRequestHandlerChain} structures).
      * 
      * @param conn          The Connection object to which this request belongs to.
+     * @param request       The request object.
      * @return true if this handler handled the request and no other handlers in the 
      * chain should be called, false otherwise.
      * @throws IOException
      */
-    public boolean processRequest(SimpleHttpServerConnection conn) throws IOException;
+    public boolean processRequest(
+        final SimpleHttpServerConnection conn,
+        final SimpleRequest request) throws IOException;
 }

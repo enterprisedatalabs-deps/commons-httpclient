@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.40 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.40 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.41 2004/02/27 19:01:33 olegk Exp $
+ * $Revision: 1.41 $
+ * $Date: 2004/02/27 19:01:33 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -35,23 +35,20 @@ import java.util.Map;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.httpclient.auth.AuthChallengeParser;
 import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthenticationException;
-import org.apache.commons.httpclient.auth.BasicScheme;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.DigestScheme;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.auth.NTLMScheme;
-import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
  * Unit tests for {@link Authenticator}.
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.40 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.41 2004/02/27 19:01:33 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -138,7 +135,7 @@ public class TestAuthenticator extends TestNoHostBase {
     ) throws AuthenticationException {
        return doAuthenticate(authscheme, method, conn, state, true);
     }
-    // ---------------------------------- Test Methods for BasicScheme Authentication
+
 
     public void testCredentialConstructors() {
         try {
@@ -166,153 +163,9 @@ public class TestAuthenticator extends TestNoHostBase {
         assertNotNull(creds.getHost());
     }
 
+    // ---------------------------------- Test Methods for BasicScheme Authentication
 
-    public void testBasicAuthenticationWithNoCreds() {
-        String challenge = "Basic realm=\"realm1\"";
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        try {
-            AuthScheme authscheme = new BasicScheme();
-            authscheme.processChallenge(challenge);
-            authenticate(authscheme, method, null, state);
-            fail("Should have thrown HttpException");
-        } catch(HttpException e) {
-            // expected
-        }
-    }
-
-    public void testBasicAuthenticationWithNoRealm() {
-        String challenge = "Basic";
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        try {
-            AuthScheme authscheme = new BasicScheme();
-            authscheme.processChallenge(challenge);
-            authenticate(authscheme, method, null, state);
-            fail("Should have thrown HttpException");
-        } catch(HttpException e) {
-            // expected
-        }
-    }
-
-    public void testBasicAuthenticationWithNoRealm2() {
-        String challenge = "Basic ";
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        try {
-            AuthScheme authscheme = new BasicScheme();
-            authscheme.processChallenge(challenge);
-            authenticate(authscheme, method, null, state);
-            fail("Should have thrown HttpException");
-        } catch(HttpException e) {
-            // expected
-        }
-    }
-
-    public void testBasicAuthenticationWithNullHttpState() throws Exception {
-        String challenge = "Basic realm=\"realm1\"";
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        try {
-            AuthScheme authscheme = new BasicScheme();
-            authscheme.processChallenge(challenge);
-            authenticate(authscheme, method, null, null);
-            fail("Should have thrown IllegalArgumentException");
-        } catch(IllegalArgumentException e) {
-            // expected
-        }
-    }
-
-    public void testBasicAuthenticationCaseInsensitivity() throws Exception {
-        String challenge = "bAsIc ReAlM=\"realm1\"";
-        HttpState state = new HttpState();
-        state.setCredentials(null, null, new UsernamePasswordCredentials("username","password"));
-        HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe", challenge));
-        AuthScheme authscheme = new BasicScheme();
-        authscheme.processChallenge(challenge);
-        assertTrue(authenticate(authscheme, method, null, state));
-        assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
-        assertEquals(expected,method.getRequestHeader("Authorization").getValue());
-    }
-
-
-    public void testBasicAuthenticationWithDefaultCreds() throws Exception {
-        HttpState state = new HttpState();
-        state.setCredentials(null, null, new UsernamePasswordCredentials("username","password"));
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
-        assertTrue(authenticate(new BasicScheme(), method, null, state));
-        assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
-        assertEquals(expected,method.getRequestHeader("Authorization").getValue());
-    }
-
-    public void testBasicAuthentication() throws Exception {
-        String challenge = "Basic realm=\"realm\"";
-        HttpState state = new HttpState();
-        state.setCredentials("realm", null, new UsernamePasswordCredentials("username","password"));
-        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
-        AuthScheme authscheme = new BasicScheme();
-        authscheme.processChallenge(challenge);
-        assertTrue(authenticate(authscheme, method, null, state));
-        assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
-        assertEquals(expected,method.getRequestHeader("Authorization").getValue());
-    }
-    
-    public void testBasicAuthenticationWith88591Chars() throws Exception {
-        int[] germanChars = { 0xE4, 0x2D, 0xF6, 0x2D, 0xFc };
-        StringBuffer buffer = new StringBuffer();
-        for (int i = 0; i < germanChars.length; i++) {
-            buffer.append((char)germanChars[i]); 
-        }
-        
-        UsernamePasswordCredentials credentials = new UsernamePasswordCredentials("dh", buffer.toString());
-        assertEquals("Basic ZGg65C32Lfw=", 
-            BasicScheme.authenticate(credentials, "ISO-8859-1"));
-    }
-    
-    public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
-        String challenge1 = "Basic realm=\"realm1\"";
-        String challenge2 = "Basic realm=\"realm2\"";
-        HttpState state = new HttpState();
-        state.setCredentials("realm1", null, new UsernamePasswordCredentials("username","password"));
-        state.setCredentials("realm2", null, new UsernamePasswordCredentials("uname2","password2"));
-        AuthScheme authscheme1 = new BasicScheme();
-        authscheme1.processChallenge(challenge1);
-        AuthScheme authscheme2 = new BasicScheme();
-        authscheme2.processChallenge(challenge2);
-        {
-            HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge1));
-            assertTrue(authenticate(authscheme1, method, null, state));
-            assertTrue(null != method.getRequestHeader("Authorization"));
-            String expected = "Basic " + EncodingUtil.getAsciiString(
-                Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
-            assertEquals(expected,method.getRequestHeader("Authorization").getValue());
-        }
-        {
-            HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge2));
-            assertTrue(authenticate(authscheme2, method, null, state));
-            assertTrue(null != method.getRequestHeader("Authorization"));
-            String expected = "Basic " + EncodingUtil.getAsciiString(
-                Base64.encodeBase64(EncodingUtil.getAsciiBytes("uname2:password2")));
-            assertEquals(expected,method.getRequestHeader("Authorization").getValue());
-        }
-    }
-
-    public void testPreemptiveAuthorizationTrueWithCreds() throws Exception {
-        HttpState state = new HttpState();
-        HttpMethod method = new SimpleHttpMethod();
-        state.setCredentials(null, null, new UsernamePasswordCredentials("username","password"));
-
-        assertTrue(authenticate(new BasicScheme(), method, null, state));
-        assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("username:password")));
-        assertEquals(expected, method.getRequestHeader("Authorization").getValue());
-    }
+    // Moved to a separate test case based on a new testing framework
 
     // --------------------------------- Test Methods for DigestScheme Authentication
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.6 2004/02/25 22:33:59 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/02/25 22:33:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.7 2004/02/27 19:01:34 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/02/27 19:01:34 $
  *
  * ====================================================================
  *
@@ -38,7 +38,6 @@ import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 import java.net.SocketException;
 
-import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.logging.Log;
@@ -62,10 +61,6 @@ public class SimpleHttpServerConnection implements Runnable {
     private int requestNo = 0;
 
     private boolean keepAlive = false;
-
-    private RequestLine requestLine;
-
-    private Header[] headers;
 
     public SimpleHttpServerConnection(SimpleHttpServer server, Socket socket) throws IOException {
         this.server = server;
@@ -157,39 +152,21 @@ public class SimpleHttpServerConnection implements Runnable {
             return;
         }
 
+        SimpleRequest request = null;
         try {
-            requestLine = RequestLine.parseLine(line);
-            headers = HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET);
+            request = new SimpleRequest( 
+                RequestLine.parseLine(line),
+                HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET),
+                null);
         } catch (IOException e) {
             connectionClose();
-            ErrorResponse.getInstance().getResponse(HttpStatus.SC_BAD_REQUEST).processRequest(this);
+            SimpleResponse response = ErrorResponse.getInstance().
+                getResponse(HttpStatus.SC_BAD_REQUEST);
+            server.writeResponse(this, response);
             return;
         }
-        server.processRequest(this);
+        server.processRequest(this, request);
         out.flush();
-    }
-
-    public Header[] getHeaders() {
-        Header[] copy = new Header[headers.length];
-        System.arraycopy(headers, 0, copy, 0, headers.length);
-        return copy;
-    }
-
-    public Header getHeader(final String name) {
-        if (name == null) {
-            throw new IllegalArgumentException("Header name may not be null");
-        }
-        for (int i = 0; i < this.headers.length; i++) {
-            Header header = this.headers[i];
-            if (name.equalsIgnoreCase(header.getName())) {
-                return header;
-            }
-        }
-        return null;
-    }
-
-    public RequestLine getRequestLine() {
-        return requestLine;
     }
 
     public InputStream getInputStream() {
@@ -199,4 +176,10 @@ public class SimpleHttpServerConnection implements Runnable {
     public OutputStream getOutputStream() {
         return out;
     }
+
+    public boolean isKeepAlive() {
+        return this.keepAlive;
+    }
+
 }
+    

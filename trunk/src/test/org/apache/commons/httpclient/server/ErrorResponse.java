@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ErrorResponse.java,v 1.3 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ErrorResponse.java,v 1.4 2004/02/27 19:01:33 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/02/27 19:01:33 $
  *
  * ====================================================================
  *
@@ -52,28 +52,33 @@ public class ErrorResponse {
     private final HashMap responses = new HashMap();
     
     private ErrorResponse() {
+        super();
     }
     
-    public void setResponse(int statusCode, GenericResponse r) {
+    public void setResponse(int statusCode, SimpleResponse response) {
         Integer code = new Integer(statusCode);
-        responses.put(code, r);
+        responses.put(code, response);
     }
     
-    public GenericResponse getResponse(int statusCode) {
+    public SimpleResponse getResponse(int statusCode) {
         Integer code = new Integer(statusCode);
-        GenericResponse r = (GenericResponse)responses.get(code);
-        if(r == null) {
-            String text = statusCode+" "+HttpStatus.getStatusText(statusCode);
-            r = new GenericResponse("HTTP/1.0 "+text,
-            "<!DOCTYPE HTML PUBLIC \"-//IETF//DTD HTML 2.0//EN\">\n"
-                + "<html>\n<head>"
-                + "<title>"+text+"</title>"
-                + "</head>\n<body>"
-                + "<h1>"+text+"</h1></body>\n</html>\n",
-            "text/html");
-            
-            responses.put(code, r);
+        SimpleResponse response = (SimpleResponse)responses.get(code);
+        if (response == null) {
+            StringBuffer buffer = new StringBuffer();
+            buffer.append(statusCode);
+            String s = HttpStatus.getStatusText(statusCode);
+            if (s != null) {
+                buffer.append(' ');
+                buffer.append(s);
+            }
+            response = new SimpleResponse(buffer.toString());
+            response.setContentType("text/plain");
+            if (s == null) {
+                s = "Error " + code;     
+            }
+            response.setBodyString(s);
+            responses.put(code, response);
         }
-        return r;
+        return response;
     }
 }
