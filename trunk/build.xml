@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.12 2002/01/05 12:31:10 vmassol Exp $
+        $Id: build.xml,v 1.13 2002/02/04 15:07:47 dion Exp $
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -12,7 +12,7 @@
 
 <!-- ========== Properties: External Dependencies ========================= -->
 
-  <property name="junit.home"              value="/usr/local/junit3.5"/>
+  <property name="junit.home"              value="/usr/local/junit3.7"/>
 
 <!-- ========== Properties: Derived Values ================================ -->
 
