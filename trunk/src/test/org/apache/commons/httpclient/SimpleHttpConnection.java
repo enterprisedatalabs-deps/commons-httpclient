@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.4 2002/10/31 07:45:35 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/10/31 07:45:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.5 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -136,7 +136,7 @@ class SimpleHttpConnection extends HttpConnection {
             headerReader = new BufferedReader(
                     new StringReader((String)headers.elementAt(hits)));
             bodyInputStream = new ByteArrayInputStream(
-                    ((String)bodies.elementAt(hits)).getBytes());
+              HttpConstants.getContentBytes((String)bodies.elementAt(hits)));
             bodyOutputStream = new ByteArrayOutputStream();
             hits++;
         } catch (ArrayIndexOutOfBoundsException aiofbe) {

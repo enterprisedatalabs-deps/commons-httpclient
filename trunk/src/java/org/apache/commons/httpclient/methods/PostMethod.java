@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.31 2002/12/19 10:23:37 oglueck Exp $
- * $Revision: 1.31 $
- * $Date: 2002/12/19 10:23:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.32 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.32 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,13 +64,13 @@ package org.apache.commons.httpclient.methods;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
 
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
@@ -351,16 +351,8 @@ public class PostMethod extends GetMethod {
             return;
         }
 
-        byte[] tmp = null;
-        try {
-            tmp = body.getBytes(getRequestCharSet());
-        } catch(UnsupportedEncodingException e) {
-            if (log.isWarnEnabled()) {
-                log.warn("Unsupported request body charset: " + e.getMessage());
-            }
-            tmp = body.getBytes();
-        }
-        this.requestBody = new ByteArrayInputStream(tmp);
+        this.requestBody = new ByteArrayInputStream(
+          HttpConstants.getContentBytes(body, getRequestCharSet()));
     }
 
     /**
@@ -385,7 +377,7 @@ public class PostMethod extends GetMethod {
                 "Request parameters have already been added.");
         }
 
-        requestBody = body;
+        this.requestBody = body;
     }
 
     /**
@@ -765,7 +757,6 @@ public class PostMethod extends GetMethod {
         return true;
     }
 
-    // ------------------------------------------------------------Class Methods
 
     /**
      * Encode the list of parameters into a query stream.
@@ -776,8 +767,28 @@ public class PostMethod extends GetMethod {
      *
      * @since 1.0
      */
-    static InputStream generateRequestBody(List params) {
+    protected InputStream generateRequestBody(List params) {
         log.trace("enter PostMethod.generateRequestBody(List)");
+		String body = generateRequestBodyAsString(params);
+
+        return new ByteArrayInputStream(
+          HttpConstants.getContentBytes(body, getRequestCharSet()));
+    }
+
+
+    // ------------------------------------------------------------Class Methods
+
+    /**
+     * Encode the list of parameters into a query string.
+     *
+     * @param params the list of query name and value
+     *
+     * @return the query string
+     *
+     * @since 2.0
+     */
+    protected static String generateRequestBodyAsString(List params) {
+        log.trace("enter PostMethod.generateRequestBodyAsString(List)");
 
         Iterator it = params.iterator();
         StringBuffer buff = new StringBuffer();
@@ -805,8 +816,7 @@ public class PostMethod extends GetMethod {
                 buff.append("&");
             }
         }
-
-        return new ByteArrayInputStream(buff.toString().getBytes());
+        return buff.toString();
     }
 
     /**

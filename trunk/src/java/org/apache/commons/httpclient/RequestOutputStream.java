@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.14 2002/08/05 14:46:05 dion Exp $
- * $Revision: 1.14 $
- * $Date: 2002/08/05 14:46:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.15 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.io.OutputStream;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.14 $ $Date: 2002/08/05 14:46:05 $
+ * @version $Revision: 1.15 $ $Date: 2003/01/16 10:53:08 $
  *
  * @see ResponseInputStream
  *
@@ -250,7 +250,7 @@ public class RequestOutputStream
         log.trace("enter RequestOutputStream.write(byte[], int, int)");
 
         if (useChunking) {
-            byte chunkHeader[] = (Integer.toHexString(len) + "\r\n").getBytes();
+            byte chunkHeader[] = HttpConstants.getBytes(Integer.toHexString(len) + "\r\n");
             stream.write(chunkHeader, 0, chunkHeader.length);
             stream.write(b, off, len);
             stream.write(ENDCHUNK, 0, ENDCHUNK.length);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.3 2002/11/05 17:50:22 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/11/05 17:50:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.4 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,6 +65,7 @@ package org.apache.commons.httpclient.methods.multipart;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -83,11 +84,11 @@ public abstract class Part {
     private static final Log log = LogFactory.getLog(Part.class);
 
     static String boundary = "----------------314159265358979323846";
-    static byte[] boundary_bytes = boundary.getBytes();
+    static byte[] boundary_bytes = HttpConstants.getBytes(boundary);
     static String CRLF = "\r\n";
-    static byte[] CRLF_bytes = CRLF.getBytes();
+    static byte[] CRLF_bytes = HttpConstants.getBytes(CRLF);
     static String extra = "--";
-    static byte[] extra_bytes = extra.getBytes();
+    static byte[] extra_bytes = HttpConstants.getBytes(extra);
     
     public static String getBoundary() {
         return boundary;
@@ -136,7 +137,7 @@ public abstract class Part {
         String content_dispos = "Content-Disposition: form-data; name=\"" 
             + getName() + "\"";
     
-        out.write(content_dispos.getBytes());
+        out.write(HttpConstants.getBytes(content_dispos));
     }
     
     protected int lengthOfHeader()

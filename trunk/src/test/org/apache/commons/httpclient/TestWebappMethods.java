@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.9 2002/12/16 15:19:37 oglueck Exp $
- * $Revision: 1.9 $
- * $Date: 2002/12/16 15:19:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.10 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.9 2002/12/16 15:19:37 oglueck Exp $
+ * @version $Id: TestWebappMethods.java,v 1.10 2003/01/16 10:53:09 oglueck Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -331,9 +331,11 @@ public class TestWebappMethods extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
-        String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
-        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
-        method.setRequestContentLength(body.length());
+        String bodyStr = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
+		byte[] body = HttpConstants.getContentBytes(bodyStr);
+
+        method.setRequestBody(new ByteArrayInputStream(body));
+        method.setRequestContentLength(body.length);
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -351,7 +353,7 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
-        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
+        method.setRequestBody(body);
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO);
         try {
             client.executeMethod(method);
@@ -370,7 +372,7 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
-        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
+        method.setRequestBody(body);
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);
         try {
             client.executeMethod(method);
@@ -405,7 +407,7 @@ public class TestWebappMethods extends TestWebappBase {
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         String bodyStr = "Like, hello, and stuff";
-        byte [] body = bodyStr.getBytes();
+        byte [] body = HttpConstants.getContentBytes(bodyStr);
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(body.length);

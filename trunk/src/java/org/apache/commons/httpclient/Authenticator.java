@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.35 2002/12/03 15:20:31 jsdever Exp $
- * $Revision: 1.35 $
- * $Date: 2002/12/03 15:20:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.36 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.36 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -98,7 +98,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.35 $ $Date: 2002/12/03 15:20:31 $
+ * @version $Revision: 1.36 $ $Date: 2003/01/16 10:53:08 $
  */
 public class Authenticator {
 
@@ -206,9 +206,9 @@ public class Authenticator {
 
         // Calculating digest according to rfc 2617
         String a2 = method + ":" + uri;
-        String md5a2 = encode(md5Helper.digest(a2.getBytes()));
+        String md5a2 = encode(md5Helper.digest(HttpConstants.getBytes(a2)));
         String digestValue = uname + ":" + realm + ":" + pwd;
-        String md5a1 = encode(md5Helper.digest(digestValue.getBytes()));
+        String md5a1 = encode(md5Helper.digest(HttpConstants.getBytes(digestValue)));
         String serverDigestValue;
 
         if (qop == null) {
@@ -219,7 +219,7 @@ public class Authenticator {
         }
 
         String serverDigest =
-            encode(md5Helper.digest(serverDigestValue.getBytes()));
+            encode(md5Helper.digest(HttpConstants.getBytes(serverDigestValue)));
 
         return serverDigest;
     }
@@ -285,7 +285,7 @@ public class Authenticator {
         String authString = credentials.getUserName() + ":" +
             credentials.getPassword();
 
-        return "Basic " + new String(Base64.encode(authString.getBytes()));
+        return "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes(authString)));
     }
 
 
@@ -387,18 +387,14 @@ public class Authenticator {
             throw new HttpException("No credentials available for NTLM "
                 + "authentication.");
         } else {
-            try {
-                NTLM ntlm = new NTLM();
-                String response = "NTLM " + ntlm.getResponseFor(challenge,
-                        credentials.getUserName(), credentials.getPassword(),
-                        credentials.getHost(), credentials.getDomain());
-                if (log.isDebugEnabled()) {
-                    log.debug("Replying to challenge with: " + response);
-                }
-                return new Header(responseHeader, response);
-            } catch (java.io.UnsupportedEncodingException e) {
-                throw new HttpException("NTLM requires ASCII support.");
+            NTLM ntlm = new NTLM();
+            String response = "NTLM " + ntlm.getResponseFor(challenge,
+                    credentials.getUserName(), credentials.getPassword(),
+                    credentials.getHost(), credentials.getDomain());
+            if (log.isDebugEnabled()) {
+                log.debug("Replying to challenge with: " + response);
             }
+            return new Header(responseHeader, response);
         }
     }
 
@@ -756,7 +752,7 @@ public class Authenticator {
         }
 
         cnonce = Long.toString(System.currentTimeMillis());
-        cnonce = encode(md5Helper.digest(cnonce.getBytes()));
+        cnonce = encode(md5Helper.digest(HttpConstants.getBytes(cnonce)));
 
         return cnonce;
     }

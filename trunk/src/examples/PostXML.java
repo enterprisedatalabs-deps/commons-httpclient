@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.4 2002/12/17 01:28:32 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/12/17 01:28:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.5 2003/01/16 10:53:07 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/16 10:53:07 $
  * 
  * ====================================================================
  *
@@ -130,11 +130,7 @@ public class PostXML {
 		
 		System.out.println("iResultCode = " + iResultCode);
 
-		byte[] yaResponse = post.getResponseBody();
-		
-		System.out.println("Server response:");
-		
-		System.out.println( new String(yaResponse) );
+		System.out.println("Server response:" + post.getResponseBodyAsString() );
 
         post.releaseConnection();
 	}

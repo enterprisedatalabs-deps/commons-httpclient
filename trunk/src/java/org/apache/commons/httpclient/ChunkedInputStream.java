@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.7 2002/12/09 09:16:16 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2002/12/09 09:16:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.8 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -89,7 +89,6 @@ public class ChunkedInputStream extends InputStream {
     private int chunkSize, pos;
     private boolean eof = false;
     private boolean closed = false;
-    private static final String HTTP_ENC = "US-ASCII";
     private HttpMethod method;
 
     /**
@@ -235,7 +234,7 @@ public class ChunkedInputStream extends InputStream {
         }
 
         //parse data
-        String dataString = new String(baos.toByteArray(), HTTP_ENC);
+        String dataString = HttpConstants.getString(baos.toByteArray());
         int separator = dataString.indexOf(';');
         dataString = (separator > 0)
             ? dataString.substring(0, separator).trim()

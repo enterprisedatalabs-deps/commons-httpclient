@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.1 2002/10/01 19:13:41 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/10/01 19:13:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.2 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,6 +64,7 @@ package org.apache.commons.httpclient.methods.multipart;
 
 import java.io.OutputStream;
 import java.io.IOException;
+import org.apache.commons.httpclient.HttpConstants;
 
 /**
  * Simple string parameter for a multipart post
@@ -93,11 +94,11 @@ public class StringPart extends Part
     
     protected void sendData(OutputStream out) 
     throws IOException {
-        out.write(value.getBytes());    
+        out.write(HttpConstants.getBytes(value));    
     }
     
     protected long lengthOfData() 
     throws IOException {
-        return value.getBytes().length;
+        return HttpConstants.getBytes(value).length;
     }
 }

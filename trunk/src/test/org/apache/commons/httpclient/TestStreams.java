@@ -26,14 +26,14 @@ public class TestStreams extends TestCase {
         HttpMethod method = new SimpleHttpMethod();
 
         //Test for when buffer is larger than chunk size
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(correctInput.getBytes()), method);
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correctInput)), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
         while ((len = in.read(buffer)) > 0) {
             out.write(buffer, 0, len);
         }
-        String result = new String(out.toByteArray());
+        String result = HttpConstants.getContentString(out.toByteArray());
         assertEquals(result, correctResult);
         Header footer = method.getResponseFooter("footer1");
         assertEquals(footer.getValue(), "abcde");
@@ -42,13 +42,13 @@ public class TestStreams extends TestCase {
 
 
         //Test for when buffer is smaller than chunk size.
-        in = new ChunkedInputStream(new ByteArrayInputStream(correctInput.getBytes()), method);
+        in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correctInput)), method);
         buffer = new byte[7];
         out = new ByteArrayOutputStream();
         while ((len = in.read(buffer)) > 0) {
             out.write(buffer, 0, len);
         }
-        result = new String(out.toByteArray());
+        result = HttpConstants.getContentString(out.toByteArray());
         assertEquals(result, correctResult);
         footer = method.getResponseFooter("footer1");
         assertEquals(footer.getValue(), "abcde");
@@ -61,7 +61,7 @@ public class TestStreams extends TestCase {
         String corrupInput = "10;key=\"value\"\r\n123456789012345\r\n5\r\n12345\r\n0\r\nFooter1: abcde\r\nFooter2: fghij\r\n";
         HttpMethod method = new SimpleHttpMethod();
 
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(corrupInput.getBytes()), method);
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(corrupInput)), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
@@ -79,7 +79,7 @@ public class TestStreams extends TestCase {
         String input = "0\r\n";
         HttpMethod method = new SimpleHttpMethod();
 
-        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(input.getBytes()), method);
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(HttpConstants.getBytes(input)), method);
         byte[] buffer = new byte[300];
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         int len;
@@ -91,12 +91,12 @@ public class TestStreams extends TestCase {
 
     public void testContentLengthInputStream() throws IOException {
         String correct = "1234567890123456";
-        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(correct.getBytes()), 10);
+        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correct)), 10);
         byte[] buffer = new byte[50];
         int len = in.read(buffer);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         out.write(buffer, 0, len);
-        String result = new String(out.toByteArray());
+        String result = HttpConstants.getContentString(out.toByteArray());
         assertEquals(result, "1234567890");
     }
 
@@ -104,7 +104,7 @@ public class TestStreams extends TestCase {
         String input = "76126;27823abcd;:q38a-\nkjc\rk%1ad\tkh/asdui\r\njkh+?\\suweb";
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         OutputStream out = new ChunkedOutputStream(buffer);
-        out.write(input.getBytes());
+        out.write(HttpConstants.getBytes(input));
         out.close();
         buffer.close();
         InputStream in = new ChunkedInputStream(new ByteArrayInputStream(buffer.toByteArray()), new GetMethod());
@@ -116,7 +116,7 @@ public class TestStreams extends TestCase {
             result.write(d, 0, len);
         }
 
-        String output = new String(result.toByteArray());
+        String output = HttpConstants.getContentString(result.toByteArray());
         assertEquals(input, output);
     }
 

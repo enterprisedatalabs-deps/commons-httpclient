@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.94 2003/01/14 10:16:55 oglueck Exp $
- * $Revision: 1.94 $
- * $Date: 2003/01/14 10:16:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.95 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.95 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,7 +65,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashMap;
@@ -149,7 +148,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.94 $ $Date: 2003/01/14 10:16:55 $
+ * @version $Revision: 1.95 $ $Date: 2003/01/16 10:53:08 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -159,6 +158,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Eric Johnson
  * @author Michael Becke
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  */
 public abstract class HttpMethodBase implements HttpMethod {
     //~ Static variables/initializers ··········································
@@ -251,10 +251,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     private boolean inExecute = false;
 
     private boolean doneWithConnection = false;
-
-    /** Default content encoding chatset */
-    protected static final String DEFAULT_CHARSET = "ISO-8859-1";
-
 
     //~ Constructors ···························································
 
@@ -677,22 +673,13 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return my response body, if any, as a {@link String}. Otherwise return
      *         <tt>null</tt>.
      */
-    public String getResponseBodyAsString() {
-        if (!responseAvailable()) {
+    public String getResponseBodyAsString()
+    {
+        if (!responseAvailable()) 
+        {
             return null;
         }
-        String body;
-        try {
-            body = new String(getResponseBody(), getResponseCharSet());
-        }
-        catch(UnsupportedEncodingException e) {
-            if (log.isWarnEnabled()) {
-                log.warn("Unsupported request body charset: " + e.getMessage());
-            }
-            body = new String(getResponseBody());
-        }
-
-        return body;
+        return HttpConstants.getContentString(getResponseBody(), getResponseCharSet());
     }
 
 
@@ -2392,9 +2379,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         if (charset == null) {
             if (log.isDebugEnabled()) {
-                log.debug("Default charset used: " + DEFAULT_CHARSET);
+                log.debug("Default charset used: " + HttpConstants.DEFAULT_CONTENT_CHARSET);
             }
-            charset = DEFAULT_CHARSET;
+            charset = HttpConstants.DEFAULT_CONTENT_CHARSET;
         }
         return charset;
     }

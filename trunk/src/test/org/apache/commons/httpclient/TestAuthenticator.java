@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.19 2002/12/17 02:26:57 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2002/12/17 02:26:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.20 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.19 2002/12/17 02:26:57 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.20 2003/01/16 10:53:09 oglueck Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -190,7 +190,7 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe","bAsIc ReAlM=\"realm1\""));
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
 
@@ -201,7 +201,7 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
 
@@ -211,7 +211,7 @@ public class TestAuthenticator extends TestCase {
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm\""));
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
 
@@ -224,14 +224,14 @@ public class TestAuthenticator extends TestCase {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm1\""));
             assertTrue(Authenticator.authenticate(method,state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+            String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
             assertEquals(expected,method.getRequestHeader("Authorization").getValue());
         }
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Basic realm=\"realm2\""));
             assertTrue(Authenticator.authenticate(method,state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            String expected = "Basic " + new String(Base64.encode("uname2:password2".getBytes()));
+            String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("uname2:password2")));
             assertEquals(expected,method.getRequestHeader("Authorization").getValue());
         }
     }
@@ -262,7 +262,7 @@ public class TestAuthenticator extends TestCase {
         System.getProperties().setProperty(Authenticator.PREEMPTIVE_PROPERTY, "true");
         assertTrue(Authenticator.authenticate(method,state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
         assertEquals(expected, method.getRequestHeader("Authorization").getValue());
     }
 

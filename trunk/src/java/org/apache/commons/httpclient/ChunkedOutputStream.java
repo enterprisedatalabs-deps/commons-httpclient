@@ -74,7 +74,7 @@ import java.io.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.2 $ $Date: 2002/12/16 15:19:37 $
+ * @version $Revision: 1.3 $ $Date: 2003/01/16 10:53:08 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -144,7 +144,7 @@ public class ChunkedOutputStream extends OutputStream {
         if (s == null) {
             s = "null";
         }
-        write(s.getBytes());
+        write(HttpConstants.getBytes(s));
     }
 
     /**
@@ -206,7 +206,7 @@ public class ChunkedOutputStream extends OutputStream {
         if (closed){
             throw new IllegalStateException("Output stream already closed"); 
         }
-        byte chunkHeader[] = (Integer.toHexString(len) + "\r\n").getBytes();
+        byte chunkHeader[] = HttpConstants.getBytes(Integer.toHexString(len) + "\r\n");
         stream.write(chunkHeader, 0, chunkHeader.length);
         stream.write(b, off, len);
         stream.write(ENDCHUNK, 0, ENDCHUNK.length);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.12 2002/12/18 02:49:47 jericho Exp $
- * $Revision: 1.12 $
- * $Date: 2002/12/18 02:49:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.13 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/16 10:53:09 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.12 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.13 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -599,6 +599,7 @@ public class URIUtil {
      * @return the document character encoded string
      * @exception URIException
      */
+
     public static String toUsingCharset(String target, String fromCharset,
             String toCharset) throws URIException {
 

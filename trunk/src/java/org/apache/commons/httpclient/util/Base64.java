@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/Attic/Base64.java,v 1.1 2002/12/03 15:20:32 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/12/03 15:20:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/Attic/Base64.java,v 1.2 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,8 @@
 
 package org.apache.commons.httpclient.util;
 
+import org.apache.commons.httpclient.HttpConstants;
+
 /**
  * <p>Base64 encoder and decoder.</p>
  * <p>
@@ -76,7 +78,7 @@ package org.apache.commons.httpclient.util;
  * </p>
  * 
  * @author Jeffrey Rodriguez
- * @version $Revision: 1.1 $ $Date: 2002/12/03 15:20:32 $
+ * @version $Revision: 1.2 $ $Date: 2003/01/16 10:53:09 $
  * 
  */
 public final class Base64 {
@@ -133,7 +135,7 @@ public final class Base64 {
 	}
 	
     public static boolean isBase64(String isValidString) {
-        return isArrayByteBase64(isValidString.getBytes());
+        return isArrayByteBase64(HttpConstants.getAsciiBytes(isValidString));
     }
 
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.7 2003/01/04 17:38:51 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/04 17:38:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.8 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.7 $ $Date: 2003/01/04 17:38:51 $
+ * @version $Revision: 1.8 $ $Date: 2003/01/16 10:53:08 $
  * @since 2.0
  */
 public final class NTLM {
@@ -99,6 +99,8 @@ public final class NTLM {
 
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(NTLM.class);
+	/** Character encoding */
+	public static final String DEFAULT_CHARSET = "ASCII";
 
     //Initialize the security provider
     static {
@@ -132,13 +134,10 @@ public final class NTLM {
      * @param username the username to authenticate with.
      * @param password the password to authenticate with.
      * @param domain the NT domain to authenticate in.
-     *
-     * @throws UnsupportedEncodingException if ASCII encoding is not
-     * supported by the JVM.
      */
     public final String getResponseFor(String message,
             String username, String password, String host, String domain)
-            throws UnsupportedEncodingException, HttpException {
+            throws HttpException {
         String response = null;
         if (message == null || message.trim().equals("")) {
             response = getType1Message(host, domain);
@@ -238,7 +237,7 @@ public final class NTLM {
      * Returns the response that has been generated after shrinking the
      * array if required and base64 encodes the response.
      */
-    private String getResponse() throws UnsupportedEncodingException {
+    private String getResponse() {
         byte[] resp;
         if (currResponse.length > pos) {
             byte[] tmp = new byte[pos];
@@ -249,22 +248,21 @@ public final class NTLM {
         } else {
             resp = currResponse;
         }
-        return new String(Base64.encode(resp), "ASCII");
+        return HttpConstants.getString(Base64.encode(resp));
     }
     
-    private String getType1Message(String host, String domain)
-    throws UnsupportedEncodingException {
+    private String getType1Message(String host, String domain) {
         host = host.toUpperCase();
         domain = domain.toUpperCase();
-        byte[] hostBytes = host.getBytes("ASCII");
-        byte[] domainBytes = domain.getBytes("ASCII");
+        byte[] hostBytes = getBytes(host);
+        byte[] domainBytes = getBytes(domain);
 
         int finalLength = 32 + hostBytes.length + domainBytes.length;
         prepareResponse(finalLength);
         byte[] msg = new byte[finalLength];
         
         // The initial id string.
-        byte[] protocol = "NTLMSSP".getBytes("ASCII");
+        byte[] protocol = getBytes("NTLMSSP");
         addBytes(protocol);
         addByte((byte)0);
 
@@ -329,10 +327,9 @@ public final class NTLM {
      * @return an array of 8 bytes that the server sent to be used when
      * hashing the password.
      */
-    private byte[] parseType2Message(String sMsg)
-    throws UnsupportedEncodingException {
+    private byte[] parseType2Message(String sMsg) {
         // Decode the message first.
-        byte[] msg = Base64.decode(sMsg.getBytes("ASCII"));
+        byte[] msg = Base64.decode(getBytes(sMsg));
         byte[] nonce = new byte[8];
         // The nonce is the 8 bytes starting from the byte in position 24.
         for (int i = 0; i < 8; i++) {
@@ -347,23 +344,23 @@ public final class NTLM {
      */
     private String getType3Message(String user, String password,
             String host, String domain, byte[] nonce)
-    throws UnsupportedEncodingException, HttpException {
+    throws HttpException {
 
         int nt_resp_len = 0;
         int lm_resp_len = 24;
         domain = domain.toUpperCase();
         host = host.toUpperCase();
         user = user.toUpperCase();
-        byte[] domainBytes = domain.getBytes("ASCII");
-        byte[] hostBytes = host.getBytes("ASCII");
-        byte[] userBytes = user.getBytes("ASCII");
+        byte[] domainBytes = getBytes(domain);
+        byte[] hostBytes = getBytes(host);
+        byte[] userBytes = getBytes(user);
         int domainLen = domainBytes.length;
         int hostLen = hostBytes.length;
         int userLen = userBytes.length;
         int finalLength = 64 + nt_resp_len + lm_resp_len + domainLen +
             userLen + hostLen;
         prepareResponse(finalLength);
-        byte[] ntlmssp = "NTLMSSP".getBytes("ASCII");
+        byte[] ntlmssp = getBytes("NTLMSSP");
         addBytes(ntlmssp);
         addByte((byte)0);
         addByte((byte)3);
@@ -443,8 +440,8 @@ public final class NTLM {
      * @param nonce the nonce sent by the server.
      */
     private byte[] hashPassword(String password, byte[] nonce)
-        throws UnsupportedEncodingException, HttpException {
-        byte[] passw = password.toUpperCase().getBytes("ASCII");
+        throws HttpException {
+        byte[] passw = getBytes(password.toUpperCase());
         byte[] lm_pw1 = new byte[7];
         byte[] lm_pw2 = new byte[7];
 
@@ -553,5 +550,22 @@ public final class NTLM {
         val[0] = (byte)Integer.parseInt(low, 16);
         val[1] = (byte)Integer.parseInt(high, 16);
         return val;
+    }
+    
+    
+    private static byte[] getBytes(final String s)
+    {
+		if (s == null)
+		{
+			throw new IllegalArgumentException("Parameter may not be null");
+		}
+    	try
+    	{
+    		return s.getBytes(DEFAULT_CHARSET);
+    	}
+    	catch(UnsupportedEncodingException unexpected_eexception) 
+    	{
+    		throw new RuntimeException("NTLM requires ASCII support"); 
+    	}
     }
 }

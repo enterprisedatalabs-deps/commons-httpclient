@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.3 2002/09/19 11:45:26 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/19 11:45:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.4 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -95,7 +95,7 @@ class WireLogInputStream extends FilterInputStream {
 
     public int read(byte[] b) throws java.io.IOException {
         int l = super.read(b);
-        wireLog.debug("<< "+ new String(b));
+        wireLog.debug("<< "+ HttpConstants.getString(b));
         return l;
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.6 2002/11/17 03:11:27 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/11/17 03:11:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.7 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,9 +67,7 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.security.InvalidParameterException;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -138,7 +136,7 @@ public class FilePart extends Part {
     ) {
 
         if ( partSource.getLength() < 0 ) {
-            throw new InvalidParameterException( "fileLength must be >= 0." );   
+            throw new IllegalArgumentException( "fileLength must be >= 0." );   
         }
 
         this.name = name;
@@ -158,7 +156,7 @@ public class FilePart extends Part {
     throws IOException {
         log.trace("enter sendFilename(OutputStream out)");
         String filename = "; filename=\"" + source.getFileName() + "\"";
-        out.write(filename.getBytes());
+        out.write(HttpConstants.getBytes(filename));
     }
 
     
@@ -166,7 +164,7 @@ public class FilePart extends Part {
     throws IOException {
         log.trace("enter sendContentType(OutputStream out)");
         out.write(CRLF_bytes);
-        out.write("Content-Type: application/octet-stream".getBytes());
+        out.write(HttpConstants.getBytes("Content-Type: application/octet-stream"));
     }    
 
     public String getName() { 

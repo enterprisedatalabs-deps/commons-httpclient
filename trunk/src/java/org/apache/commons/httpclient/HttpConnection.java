@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.29 2003/01/13 15:51:13 oglueck Exp $
- * $Revision: 1.29 $
- * $Date: 2003/01/13 15:51:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.30 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.30 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.29 $ $Date: 2003/01/13 15:51:13 $
+ * @version $Revision: 1.30 $ $Date: 2003/01/16 10:53:08 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -663,7 +663,7 @@ public class HttpConnection {
 
         assertOpen();
         if(wireLog.isDebugEnabled() && (data.length > 0)) {
-            String data_str =  new String(data);
+            String data_str =  HttpConstants.getContentString(data);
             wireLog.debug(">> \"" + data_str.trim() + "\" [\\r\\n]" );
         }
         try{
@@ -702,6 +702,7 @@ public class HttpConnection {
         }
     }
 
+
     /**
      * Write the specified String (as bytes) to my output stream.
      *
@@ -714,7 +715,7 @@ public class HttpConnection {
     public void print(String data)
     throws IOException, IllegalStateException, HttpRecoverableException {
         log.trace("enter HttpConnection.print(String)");
-        write(data.getBytes());
+        write(HttpConstants.getBytes(data));
     }
 
     /**
@@ -730,7 +731,7 @@ public class HttpConnection {
     public void printLine(String data)
     throws IOException, IllegalStateException, HttpRecoverableException {
         log.trace("enter HttpConnection.printLine(String)");
-        writeLine(data.getBytes());
+        writeLine(HttpConstants.getBytes(data));
     }
 
     /**
@@ -958,7 +959,7 @@ public class HttpConnection {
     /** the protocol being used */
     private Protocol _protocol;
     /** <tt>"\r\n"</tt>, as bytes. */
-    private static final byte[] CRLF = "\r\n".getBytes();
+    private static final byte[] CRLF = HttpConstants.getBytes("\r\n");
     /** SO_TIMEOUT value */
     private int _so_timeout = 0;
     /** Whether or not the _socket is a secure one. Note the difference to _ssl */
@@ -969,5 +970,4 @@ public class HttpConnection {
     private int connect_timeout = 0;
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;
-
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.17 2002/12/19 10:23:38 oglueck Exp $
- * $Revision: 1.17 $
- * $Date: 2002/12/19 10:23:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.18 2003/01/16 10:53:08 oglueck Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/01/16 10:53:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,7 @@
 
 package org.apache.commons.httpclient.methods;
 
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
@@ -186,7 +187,7 @@ public class PutMethod extends HttpMethodBase {
      */
     public void setRequestBody(String bodydata) {
         checkNotUsed();
-        setRequestBody(bodydata.getBytes());
+        setRequestBody(HttpConstants.getContentBytes(bodydata, getRequestCharSet()));
     }
 
     /**

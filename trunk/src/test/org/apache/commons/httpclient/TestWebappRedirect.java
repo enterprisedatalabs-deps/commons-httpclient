@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.10 2002/10/26 15:38:18 jericho Exp $
- * $Revision: 1.10 $
- * $Date: 2002/10/26 15:38:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.11 2003/01/16 10:53:09 oglueck Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/16 10:53:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.10 2002/10/26 15:38:18 jericho Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.11 2003/01/16 10:53:09 oglueck Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     private static final Log log = LogFactory.getLog(TestWebappRedirect.class);
@@ -206,15 +206,16 @@ public class TestWebappRedirect extends TestWebappBase {
     }
 
     public void testPostRedirect() throws Exception {
-        String body = "Hello World";
+        String bodyStr = "Hello World";
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         PostMethod method = new PostMethod("/" + context + "/redirect");
         method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
                     host + ":" + port + "/" + context +
                     "/params?foo=bar&bar=foo"));
-        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
-        method.setRequestContentLength(body.length());  //unbuffered request
+        byte[] body = HttpConstants.getContentBytes(bodyStr);
+        method.setRequestBody(new ByteArrayInputStream(body));
+        method.setRequestContentLength(body.length);  //unbuffered request
         method.setFollowRedirects(true);
         method.setUseDisk(false);
         try {
@@ -230,7 +231,7 @@ public class TestWebappRedirect extends TestWebappBase {
         method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
                     host + ":" + port + "/" + context +
                     "/params?foo=bar&bar=foo"));
-        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
+        method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO); //buffered request
         method.setFollowRedirects(true);
         method.setUseDisk(false);
