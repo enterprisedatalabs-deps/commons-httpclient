@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.2 2002/10/09 12:48:43 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2002/10/09 12:48:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.3 2002/10/26 17:27:36 jericho Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/10/26 17:27:36 $
  *
  * ====================================================================
  *
@@ -535,6 +535,58 @@ public class HttpURL extends URI {
     public char[] getRawPath() {
         char[] path =  super.getRawPath();
         return (path == null || path.length == 0) ? rootPath : path;
+    }
+
+    // -------------------------------------------------------------- The query
+
+    /**
+     * Set the query.
+     *
+     * @param queryName the query string.
+     * @param queryValue the query string.
+     * @exception URIException incomplete trailing escape pattern
+     * Or unsupported character encoding
+     * @throws NullPointerException null query
+     * @see #encode
+     */
+    public void setQuery(String queryName, String queryValue)
+        throws URIException {
+        
+        StringBuffer buff = new StringBuffer();
+        buff.append(encode(queryName, allowed_within_query));
+        buff.append('=');
+        buff.append(encode(queryValue, allowed_within_query));
+        _query = buff.toString().toCharArray();
+        setUriReference();
+    }
+
+
+    /**
+     * Set the array of the query.
+     *
+     * @param queryName the array of the query string.
+     * @param queryValue the array of the query string.
+     * @exception URIException incomplete trailing escape pattern,
+     * unsupported character encoding or wrong array size
+     * @throws NullPointerException null query
+     * @see #encode
+     */
+    public void setQuery(String[] queryName, String[] queryValue)
+        throws URIException {
+        
+        int length = queryName.length;
+        if (length != queryValue.length)
+            throw new URIException("wrong array size of query");
+
+        StringBuffer buff = new StringBuffer();
+        for (int i = 0; i < length; i++) {
+            buff.append(encode(queryName[i], allowed_within_query));
+            buff.append('=');
+            buff.append(encode(queryValue[i], allowed_within_query));
+            if (i + 1 < length) buff.append('&');
+        }
+        _query = buff.toString().toCharArray();
+        setUriReference();
     }
 
     // ---------------------------------------------------------------- Utility
