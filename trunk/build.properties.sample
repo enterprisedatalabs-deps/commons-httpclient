@@ -4,7 +4,7 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.7 2002/02/04 15:13:36 dion Exp $
+# $Id: build.properties.sample,v 1.8 2002/03/21 22:57:45 jefft Exp $
 # ===================================================================
 
 # ===================================================================
@@ -13,26 +13,28 @@
 
 # A JSSE implementation (see http://java.sun.com/products/jsse):
 # Required to compile, only needed at runtime if you're using HTTPS.
-
-jsse.jar=/java/jsse/lib/jsse.jar
-jcert.jar=/java/jsse/lib/jcert.jar
-jnet.jar=/java/jsse/lib/jnet.jar
+base.path=/java
+jsse.home=${base.path}/jsse
+jsse.lib=${jsse.home}/lib
+jcert.jar=${jsse.lib}/jcert.jar
+jnet.jar=${jsse.lib}/jnet.jar
+jsse.jar=${jsse.lib}/jsse.jar
 
 # JUnit Version 3.7(+?) (See http://junit.org)
 # Required to compile and run the unit tests.
-
-junit.jar=/java/junit/junit.jar
+junit.home=${base.path}/junit
+junit.jar=${junit.home}/junit.jar
 
 # The Servlet API (See http://java.sun.com/products/servlet)
 # Required to compile the test webapp.
 
-servlet.jar=/java/jakarta-tomcat/lib/servlet.jar
+servlet.jar=${base.path}/jakarta-tomcat/lib/servlet.jar
 
 # Log4J (See http://jakarta.apache.org/log4j)
 # Required to compile, optional at runtime.
 
-log4j.jar=/java/log4j/log4j.jar
-
+log4j.home=${base.path}/log4j
+log4j.jar=${log4j.home}/log4j.jar
 
 # ===================================================================
 # Test Properties - used to configure the test cases
