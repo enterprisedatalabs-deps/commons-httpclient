@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22.2.3 2004/02/22 18:21:16 olegk Exp $
- * $Revision: 1.22.2.3 $
- * $Date: 2004/02/22 18:21:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22.2.4 2004/06/05 16:32:01 olegk Exp $
+ * $Revision: 1.22.2.4 $
+ * $Date: 2004/06/05 16:32:01 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -50,7 +50,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.22.2.3 $
+ * @version $Revision: 1.22.2.4 $
  */
 public class TestCookie extends TestCase {
 
@@ -735,7 +735,7 @@ public class TestCookie extends TestCase {
     /**
      * Tests whether domain attribute check is case-insensitive.
      */
-    public void testDomainCaseInsensitivity() {
+    public void testDomainCaseInsensitivity() throws Exception {
         Header setCookie = new Header(
           "Set-Cookie", "name=value; path=/; domain=.whatever.com");
         try {
@@ -751,15 +751,14 @@ public class TestCookie extends TestCase {
     /**
      * Tests if cookie constructor rejects cookie name containing blanks.
      */
-    public void testInvalidCookieName() {
-        try
-        {
-            CookieSpec parser = new CookieSpecBase();
-            parser.parse("localhost", 80, "/", false, "invalid name="); 
+    public void testCookieNameWithBlanks() throws Exception {
+        Header setcookie = new Header("Set-Cookie", "invalid name=");
+        cookieParse(CookiePolicy.COMPATIBILITY, "localhost", "/", false, setcookie); 
+        try {
+            cookieParse(CookiePolicy.RFC2109, "localhost", "/", false, setcookie);
             fail("MalformedCookieException must have been thrown");
         }
-        catch(MalformedCookieException e)
-        {
+        catch(MalformedCookieException e) {
             // Expected            
         }
     }
@@ -768,15 +767,14 @@ public class TestCookie extends TestCase {
     /**
      * Tests if cookie constructor rejects cookie name starting with $.
      */
-    public void testInvalidCookieName2() {
-        try
-        {
-            CookieSpec parser = new CookieSpecBase();
-            parser.parse("localhost", 80, "/", false, "$invalid_name="); 
+    public void testCookieNameStartingWithDollarSign() throws Exception {
+        Header setcookie = new Header("Set-Cookie", "$invalid_name=");
+        cookieParse(CookiePolicy.COMPATIBILITY, "localhost", "/", false, setcookie); 
+        try {
+            cookieParse(CookiePolicy.RFC2109, "localhost", "/", false, setcookie); 
             fail("MalformedCookieException must have been thrown");
         }
-        catch(MalformedCookieException e)
-        {
+        catch(MalformedCookieException e) {
             // Expected            
         }
     }

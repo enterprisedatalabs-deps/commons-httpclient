@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.14.2.2 2004/02/22 18:21:15 olegk Exp $
- * $Revision: 1.14.2.2 $
- * $Date: 2004/02/22 18:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.14.2.3 2004/06/05 16:32:01 olegk Exp $
+ * $Revision: 1.14.2.3 $
+ * $Date: 2004/06/05 16:32:01 $
  * 
  * ====================================================================
  *
@@ -131,6 +131,14 @@ public class RFC2109Spec extends CookieSpecBase {
         // Perform generic validation
         super.validate(host, port, path, secure, cookie);
         // Perform RFC 2109 specific validation
+        
+        if (cookie.getName().indexOf(' ') != -1) {
+            throw new MalformedCookieException("Cookie name may not contain blanks");
+        }
+        if (cookie.getName().startsWith("$")) {
+            throw new MalformedCookieException("Cookie name may not start with $");
+        }
+        
         if (cookie.isDomainAttributeSpecified() 
             && (!cookie.getDomain().equals(host))) {
                 
