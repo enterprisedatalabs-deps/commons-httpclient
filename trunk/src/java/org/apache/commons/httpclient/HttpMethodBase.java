@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.48 2002/09/01 02:22:44 dion Exp $
- * $Revision: 1.48 $
- * $Date: 2002/09/01 02:22:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.49 2002/09/01 02:24:45 dion Exp $
+ * $Revision: 1.49 $
+ * $Date: 2002/09/01 02:24:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.48 $ $Date: 2002/09/01 02:22:44 $
+ * @version $Revision: 1.49 $ $Date: 2002/09/01 02:24:45 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -768,7 +768,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     
                     //get the location header to find out where to redirect to
                     Header locationHeader = getResponseHeader("location");
-                    if (locationHeader != null) {
+                    if (locationHeader == null) {
                         // got a redirect response, but no location header
                         log.error("Received redirect response " + statusCode + " but no location header");
                         return statusCode;
