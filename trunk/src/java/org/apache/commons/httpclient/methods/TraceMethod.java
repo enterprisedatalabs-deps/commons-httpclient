@@ -1,7 +1,7 @@
 /*
- * $Header: /home/cvs/jakarta-commons/httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.11 2002/09/01 01:27:37 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/09/01 01:27:37 $
+ * $Header:  $
+ * $Revision:  $
+ * $Date:  $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
