@@ -6,7 +6,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: features.xml,v 1.7 2003/02/01 12:56:23 jsdever Exp $</revision>
+    <revision>$Id: features.xml,v 1.8 2003/02/02 05:11:18 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -16,12 +16,12 @@
         <ul>
           <li>Standards based, pure Java, implementation of HTTP versions 1.0 and 1.1
           </li>
-          <li>HTTP-based methods, GET, POST, PUT, DELETE, HEAD, and OPTIONS
-            in an extensible framework.
+          <li>Full implementation of all HTTP methods (GET, POST, PUT, DELETE, 
+              HEAD, OPTIONS, and TRACE) in an extensible OO framework.
           </li>
           <li>Supports encryption with HTTPS (HTTP over SSL) protocol.
           </li>
-          <li>Connections through HTTP proxies.
+          <li>Transparent connections through HTTP proxies.
           </li>
           <li>Authentication using Basic, an the encrypting NTLM (NT Lan Manager) methods.
           </li>
@@ -47,7 +47,7 @@
           <li>HttpMethods implement the Command Pattern to allow for parallel requests
             and efficient re-use of connections.
           </li>
-          <li>Source code is freely available under the Apache Source License.
+          <li>Source code is freely available under the Apache Software License.
           </li>
         </ul>
       </p>
@@ -70,7 +70,7 @@
             HTTP Authentication: Basic and Digest Access Authentication
           </li>
           <li><a href="http://www.ietf.org/rfc/rfc2109.txt">RFC2109</a>
-            HTTP State Management Mechanism
+            HTTP State Management Mechanism (Cookies)
           </li>
           <li><a href="http://www.ietf.org/rfc/rfc2396.txt">RFC2396</a>
             Uniform Resource Identifiers (URI): Generic Syntax

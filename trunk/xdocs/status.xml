@@ -8,14 +8,14 @@
     <author email="remy@apache.org">Remy Maucherat</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: status.xml,v 1.17 2003/01/26 16:36:24 jsdever Exp $</revision>
+    <revision>$Id: status.xml,v 1.18 2003/02/02 05:11:18 jsdever Exp $</revision>
   </properties>
 
   <body>
 
     <section name="Current Status">
-      <p>For all current contributors and anyone wishing to contribute to HttpClient, 
-        we are now in the Beta 1 development stage.</p>
+        <p>For all current contributors and anyone wishing to contribute to or use 
+            <em>HttpClient</em>, we are now in the Beta 1 development stage.</p>
 
       <p>There is currently a rather complete list of bugs in 
         <a href="http://nagoya.apache.org/bugzilla/">bugzilla</a> now.  To find 
@@ -33,9 +33,9 @@
         list address to the cc field (commons-httpclient-dev@jakarta-apache.org).  When you have a 
         patch, it can be attached directly to the bug.  Any discussion can take place on the mailing list.</p>
 
-      <p>While the Alpha 2 release was done just yesterday, it was 14 months from the previous Alpha 1 release.
-        While there were many reasons for the previous delay, none of those obstacles are in our way for the i
-        Beta 1 drop, which I think many of us would like to see within the month of February.</p>
+      <p>While the Alpha 2 release was finished only recently, it was 14 months from the previous Alpha 1 release.
+        While there were many reasons for the previous delay, none of those obstacles are in our way for the
+        Beta 1 drop, which we would like to see within the month of February.</p>
     </section>
 
     <section name="Release Info">
