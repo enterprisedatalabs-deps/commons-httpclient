@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.11 2002/08/07 03:04:01 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2002/08/07 03:04:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.12 2002/10/28 14:20:30 oglueck Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/10/28 14:20:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -112,7 +112,7 @@ import java.util.Vector;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.11 $ $Date: 2002/08/07 03:04:01 $
+ * @version $Revision: 1.12 $ $Date: 2002/10/28 14:20:30 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -412,6 +412,32 @@ public class HeaderElement extends NameValuePair {
 
         return pair;
     }
+
+
+    /**
+     * Returns parameter with the given name, if found. Otherwise null 
+     * is returned
+     *
+     * @return NameValuePair parameter with the given name
+     */
+
+    public NameValuePair getParameterByName(String name) {
+        if (name == null) {
+            throw new NullPointerException("Name is null");
+        } 
+        NameValuePair found = null;
+        if (this.parameters != null) {
+            for(int i = 0; i < this.parameters.length; i ++) {
+                NameValuePair current = this.parameters[ i ];
+                if (current.getName().equalsIgnoreCase(name)) {
+                    found = current;
+                    break;
+                }
+            }
+        }
+        return found;
+    }
+
 
 }
 

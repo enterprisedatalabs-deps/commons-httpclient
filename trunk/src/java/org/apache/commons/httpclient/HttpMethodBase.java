@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.73 2002/10/26 15:38:18 jericho Exp $
- * $Revision: 1.73 $
- * $Date: 2002/10/26 15:38:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.74 2002/10/28 14:20:30 oglueck Exp $
+ * $Revision: 1.74 $
+ * $Date: 2002/10/28 14:20:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,7 +64,9 @@ package org.apache.commons.httpclient;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URL;
 import java.util.Date;
@@ -147,7 +149,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.73 $ $Date: 2002/10/26 15:38:18 $
+ * @version $Revision: 1.74 $ $Date: 2002/10/28 14:20:30 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -234,6 +236,9 @@ public abstract class HttpMethodBase implements HttpMethod {
      * HttpRecoverableException.
      */
     private int maxRetries = 3;
+
+    /** Default content encoding chatset */
+    protected static final String DEFAULT_CHARSET = "US-ASCII";
 
 
     //~ Constructors ···························································
@@ -595,9 +600,21 @@ public abstract class HttpMethodBase implements HttpMethod {
      *         <tt>null</tt>.
      */
     public String getResponseBodyAsString() {
-        //FIXME: Take into account any character encoding information and
-        //use the correct (rather than default) encoding.
-        return responseAvailable() ? new String(getResponseBody()) : null;
+        if (!responseAvailable()) {
+            return null;
+        }
+        String body;
+        try {
+            body = new String(getResponseBody(), getResponseCharSet());
+        }
+        catch(UnsupportedEncodingException e) {
+            if (log.isWarnEnabled()) {
+                log.warn("Unsupported request body charset: " + e.getMessage());
+            }
+            body = new String(getResponseBody());
+        }
+
+        return body;
     }
 
 
@@ -2167,4 +2184,47 @@ public abstract class HttpMethodBase implements HttpMethod {
             readResponse(state, connection);
         }
     }
+
+
+    protected static String getContentCharSet(Header contentheader)
+    {
+        log.trace("enter getContentCharSet( Header contentheader )");
+        String charset = null;
+        if (contentheader != null){
+            try {
+                HeaderElement values[] = contentheader.getValues();
+                // I expect only one header element to be there
+                // No more. no less
+                if (values.length == 1) {
+                    NameValuePair param = values[0].getParameterByName("charset");
+                    if (param != null) {
+                        // If I get anything "funny" UnsupportedEncondingException will result
+                        charset = param.getValue();
+                    }
+                }
+            }
+            catch(HttpException e){
+                log.error(e);
+            }
+        }
+        if (charset == null) {
+            if (log.isDebugEnabled()) {
+                log.debug("Default charset used: " + DEFAULT_CHARSET);
+            }
+            charset = DEFAULT_CHARSET;
+        }
+        return charset;
+    }
+
+
+    public String getRequestCharSet() {
+        return getContentCharSet(getRequestHeader("Content-Type"));
+    }
+
+
+    public String getResponseCharSet() {
+        return getContentCharSet(getResponseHeader("Content-Type"));
+    }
+
+
 }

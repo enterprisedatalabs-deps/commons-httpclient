@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.25 2002/10/26 15:38:18 jericho Exp $
- * $Revision: 1.25 $
- * $Date: 2002/10/26 15:38:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.26 2002/10/28 14:20:30 oglueck Exp $
+ * $Revision: 1.26 $
+ * $Date: 2002/10/28 14:20:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,6 +64,7 @@ package org.apache.commons.httpclient.methods;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Iterator;
@@ -331,14 +332,11 @@ public class PostMethod extends GetMethod {
      * altered until I am {@link #recycle recycled}.
      * </p>
      * 
-     * @param body DOCUMENT ME!
+     * @param body Request content as a string
      * 
      * @throws IllegalStateException if request params have been added
      * 
      * @since 2.0
-     * @deprecated This method converts characters to bytes in a platform
-     *             dependent encoding. Use {@link
-     *             #setRequestBody(java.io.InputStream)} instead.
      */
     public void setRequestBody(String body) {
         log.trace("enter PostMethod.setRequestBody(String)");
@@ -348,7 +346,22 @@ public class PostMethod extends GetMethod {
                 "Request parameters have already been added.");
         }
 
-        requestBody = new ByteArrayInputStream(body.getBytes());
+        if (body == null) {
+            this.requestBody = null;
+            return;
+        }
+
+        byte[] tmp = null;
+        try {
+            tmp = body.getBytes(getRequestCharSet());
+        }
+        catch(UnsupportedEncodingException e) {
+            if (log.isWarnEnabled()) {
+                log.warn("Unsupported request body charset: " + e.getMessage());
+            }
+            tmp = body.getBytes();
+        }
+        this.requestBody = new ByteArrayInputStream(tmp);
     }
 
     /**
