@@ -1,7 +1,7 @@
 /*
- * $Header: /home/cvs/jakarta-commons/httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header:  $
+ * $Revision:  $
+ * $Date:  $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,7 +69,7 @@ import org.apache.commons.httpclient.methods.*;
 /**
  * 
  * Simple tests of {@link TraceMethod} hitting
- * a local webserver.
+ * a local HTTP server.
  * <p>
  * This test suite assumes a webserver is running on
  * port 8080 on the 127.0.0.1 (localhost) host.  It
@@ -131,9 +131,39 @@ public class TestTraceMethodLocal extends TestCase {
         client.startSession(host, port);
 
         TraceMethod method = new TraceMethod("/");
-        
+
+		final String strTestHeaderName = "MyTestHeader";
+		
+		final String strTestHeaderValue = "This-is-a-test-value.";
+		
+		method.setRequestHeader(
+					strTestHeaderName, 
+					strTestHeaderValue);
+		
         try {
             client.executeMethod(method);
+
+			final int iResponseStatusCode = method.getStatusCode();
+			assertEquals(200, iResponseStatusCode);
+			
+            Header[] requestHeaders = method.getRequestHeaders();
+            assertTrue( requestHeaders.length > 0);
+
+            Header[] responseHeaders = method.getResponseHeaders();
+            assertNotNull(responseHeaders);
+            
+            //
+            // note:  the reason that we convert the String's to lowercase is
+            //        because some HTTP servers send a response body that contains 
+            //        lower request headers
+            //
+            final String strResponseBody_lowercase = method.getResponseBodyAsString().toLowerCase();
+            assertNotNull(strResponseBody_lowercase);
+            assertTrue( strResponseBody_lowercase.length() > 0);
+            
+            assertTrue( strResponseBody_lowercase.indexOf(strTestHeaderName.toLowerCase()) != -1);
+            assertTrue( strResponseBody_lowercase.indexOf(strTestHeaderValue.toLowerCase()) != -1);
+            
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
