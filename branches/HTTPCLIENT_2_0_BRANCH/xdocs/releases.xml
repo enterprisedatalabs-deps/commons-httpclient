@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.12.2.1 2003/07/26 14:07:35 olegk Exp $</revision>
+    <revision>$Id: releases.xml,v 1.12.2.2 2003/07/26 15:00:03 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -43,15 +43,16 @@
         <li>Check out and thoroughly test the package code that you plan to
           release.<br/><br/></li>
 
-        <li>Verify and if needed update <code>release_nodes.txt</code> to reflect
-          all important changes and bug fixes made in the course of the development
-          preceding the release.<br/><br/></li>
-
         <li>Update the project version number in the <code>build.xml</code>, 
           <code>project.xml</code>, <code>status.xml</code>, <code>downloads.xml</code>, 
           and the HttpMethodBase useragent string. There is an Ant property named 
           <code>component.version</code> that would be updated to <code>2.0</code>.  
           Check in any files you have modified.<br/><br/></li>
+
+        <li>Update release_notes.txt.  This file should be updated in CVS when
+          patches are committed, but it is frequently not.  Be sure all relevant
+          changes since the last release are included.  This file should be published
+          along with the release source and binary distributions.<br/><br/></li>
 
         <li>In your local repository (or on cvs.apache.org) tag <strong>only</strong> the 
           files in the subdirectory for this package with the package name (in caps) 
@@ -67,11 +68,6 @@
           to do the build, 1.2.2.  Review the generated documentation
           to ensure that it correctly reflects the functionality (and the
           version number) of this code.<br/><br/></li>
-
-        <li>Update release_notes.txt.  This file should be updated in CVS when
-          patches are committed, but it is frequently not.  Be sure all relevant
-          changes since the last release are included.  This file should be published
-          along with the release source and binary distributions.<br/><br/></li>
 
         <li>Create a news item.  This should be added to httpclient/xdocs/news.xml and 
           the jakarta-site2/xdocs/site/news.xml as well as a one liner in
