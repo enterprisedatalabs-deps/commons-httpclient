@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.10.2.1 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.10.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.10.2.2 2004/02/27 19:11:10 olegk Exp $
+ * $Revision: 1.10.2.2 $
+ * $Date: 2004/02/27 19:11:10 $
  *
  * ====================================================================
  *
@@ -200,9 +200,7 @@ public class HttpConstants {
         } catch (UnsupportedEncodingException e) {
 
             if (LOG.isWarnEnabled()) {
-                LOG.warn("Unsupported encoding: " 
-                    + DEFAULT_CONTENT_CHARSET 
-                    + ". Default HTTP encoding used");
+                LOG.warn("Unsupported encoding: " + charset + ". Default HTTP encoding used");
             }
 
             try {
