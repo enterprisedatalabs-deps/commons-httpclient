@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7 2003/05/26 22:07:22 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2003/05/26 22:07:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7.2.1 2003/08/08 06:38:06 olegk Exp $
+ * $Revision: 1.7.2.1 $
+ * $Date: 2003/08/08 06:38:06 $
  *
  * ====================================================================
  *
@@ -291,30 +291,41 @@ public final class HttpAuthenticator {
         }
         String host = null;
         if (conn != null) {
-            host = proxy ? conn.getProxyHost() : conn.getHost();
+            if (proxy) {
+                host = conn.getProxyHost();
+            } else {
+                host = conn.getVirtualHost();
+                if (host == null) {
+                    host = conn.getHost();
+                }
+            }
         }
         String realm = authscheme.getRealm();
         // TODO: To be removed in the future. Required for backward compatibility
         if (realm == null) {
-            Header hostheader = method.getRequestHeader("host");
-            if (hostheader != null) {
-                realm = hostheader.getValue();
-            }
+            realm = host;
         }
         if (LOG.isDebugEnabled()) {
+            StringBuffer buffer = new StringBuffer();
+            buffer.append("Authenticating with the "); 
             if (realm == null) {
-                LOG.debug("Using default authentication realm");
+                buffer.append("default");
             } else {
-                LOG.debug("Using '" + realm + "' authentication realm");
+                buffer.append('\'');
+                buffer.append(authscheme.getRealm());
+                buffer.append('\'');
             }
+            buffer.append(" authentication realm at "); 
+            buffer.append(host); 
+            LOG.debug(buffer.toString());
         }
         Credentials credentials = proxy 
             ? state.getProxyCredentials(realm, host) 
             : state.getCredentials(realm, host);
         if (credentials == null) {
             throw new AuthenticationException(
-                "No credentials available for the " + authscheme.getSchemeName() 
-                + "authentication realm '" + realm + "'");
+                "No credentials available for the '" + authscheme.getRealm() 
+                + "' authentication realm at " + host);
         }
         String auth = authscheme.authenticate(credentials, method.getName(), method.getPath());
         if (auth != null) {
