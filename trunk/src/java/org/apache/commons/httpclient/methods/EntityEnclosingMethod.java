@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.3 2003/02/01 14:11:24 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2003/02/01 14:11:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.4 2003/02/02 00:00:23 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/02/02 00:00:23 $
  *
  * ====================================================================
  *
@@ -203,7 +203,6 @@ public abstract class EntityEnclosingMethod extends GetMethod {
             // Enable exception once the inheritence is fixed
             //throw new IllegalArgumentException(
             //  "Entity enclosing requests cannot be redirected without user intervention");
-            LOG.warn("Entity enclosing methods may not redirect requests");
         }
         super.setFollowRedirects(false);
     }
