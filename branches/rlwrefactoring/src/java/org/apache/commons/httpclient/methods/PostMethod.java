@@ -1,64 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.3.2.1 $
- * $Date: 2001/08/10 22:27:12 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.2 2001/08/13 16:01:05 rwaldhoff Exp $
+ * $Revision: 1.3.2.2 $
+ * $Date: 2001/08/13 16:01:05 $
  * ====================================================================
+ * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
- * The Apache Software License, Version 1.1
- *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
- * reserved.
- *
- * Redistribution and use in source and binary forms, with or without
- * modification, are permitted provided that the following conditions
- * are met:
- *
- * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer.
- *
- * 2. Redistributions in binary form must reproduce the above copyright
- *    notice, this list of conditions and the following disclaimer in
- *    the documentation and/or other materials provided with the
- *    distribution.
- *
- * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:
- *       "This product includes software developed by the
- *        Apache Software Foundation (http://www.apache.org/)."
- *    Alternately, this acknowlegement may appear in the software itself,
- *    if and wherever such third-party acknowlegements normally appear.
- *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
- *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written
- *    permission, please contact apache@apache.org.
- *
- * 5. Products derived from this software may not be called "Apache"
- *    nor may "Apache" appear in their names without prior written
- *    permission of the Apache Group.
- *
- * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
- * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
- * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
- * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
- * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
- * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
- * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
- * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
- * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
- * SUCH DAMAGE.
- * ====================================================================
- *
- * This software consists of voluntary contributions made by many
- * individuals on behalf of the Apache Software Foundation.  For more
- * information on the Apache Software Foundation, please see
- * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
+ * This software is published under the terms of the Apache Software License
+ * version 1.1, a copy of which has been included with this distribution in
+ * the LICENSE file.
  */
 
 package org.apache.commons.httpclient.methods;
@@ -66,10 +15,13 @@ package org.apache.commons.httpclient.methods;
 import java.io.*;
 import java.util.*;
 import java.net.URLEncoder;
-import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.State;
-import org.apache.commons.httpclient.Header;
-
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpException;
+import java.util.Iterator;
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * POST Method.
@@ -77,8 +29,7 @@ import org.apache.commons.httpclient.Header;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  */
-public class PostMethod
-    extends GetMethod {
+public class PostMethod extends GetMethod {
 
 
     // ----------------------------------------------------------- Constructors
@@ -126,38 +77,107 @@ public class PostMethod
         super(path, useDisk, tempDir, tempFile);
     }
 
-
-    // ----------------------------------------------------- Instance Variables
-
-
-    /**
-     * Parameters hashtable.
-     */
-    Hashtable parameters = new Hashtable();
-
-
-    // --------------------------------------------------------- Public Methods
+    // ----------------------------------------------------- HttpMethod Methods
 
     public String getName() {
         return "POST";
     }
 
 
-    /**
-     * Add parameter.
-     */
-    public void addParameter(String name, String value) {
-        checkNotUsed();
-        parameters.put(name, value);
-    }
-
-
-    // ----------------------------------------------------- HttpMethod Methods
-
-
     public void recycle() {
         super.recycle();
-        parameters.clear();
+        requestBody = null;
+    }
+
+    public void setParameter(String parameterName, String parameterValue) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        super.setParameter(parameterName,parameterValue);
+    }
+
+    public void addParameter(String parameterName, String parameterValue) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        super.addParameter(parameterName,parameterValue);
+    }
+
+    public void removeParameter(String paramName) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        super.removeParameter(paramName);
+    }
+
+    public void removeParameter(String paramName, String paramValue) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        super.removeParameter(paramName,paramValue);
+    }
+
+    protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
+        // don't send parameters on query string
+        log.debug("PostMethod.writeRequestLine(State,HttpConnection)");
+        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),queryString,null,(http11 ? "HTTP/1.1" : "HTTP/1.0"));
+        conn.print(requestLine);
+    }
+
+    protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
+        super.generateRequestHeaders(state,conn);
+        if(!parameters.isEmpty()) {
+            setRequestHeader("Content-Type","application/x-www-form-urlencoded");
+        }
+    }
+
+    protected void writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+        if(null == requestBody) {
+            requestBody = generateRequestBody(parameters);
+        }
+        conn.print(requestBody);
+        bodySent = true;
+    }
+
+    protected int getRequestContentLength() {
+        if(null == requestBody) {
+            requestBody = generateRequestBody(parameters);
+        }
+        return requestBody.length();
+    }
+
+    protected String generateRequestBody(HashMap params) {
+        if (!params.isEmpty()) {
+            StringBuffer sb = new StringBuffer();
+            Iterator it = parameters.keySet().iterator();
+            while(it.hasNext()) {
+                String name = (String)(it.next());
+                Object value = parameters.get(name);
+                if(value instanceof List) {
+                    List list = (List)value;
+                    Iterator valit = list.iterator();
+                    while(valit.hasNext()) {
+                        if(sb.length() > 0) { sb.append("&"); }
+                        sb.append(URLEncoder.encode(name));
+                        Object val2 = valit.next();
+                        if(null != val2) {
+                            sb.append("=");
+                            sb.append(URLEncoder.encode(String.valueOf(val2)));
+                        }
+                    }
+                } else {
+                    if(sb.length() > 0) { sb.append("&"); }
+                    sb.append(URLEncoder.encode(name));
+                    if(null != value) {
+                        sb.append("=");
+                        sb.append(URLEncoder.encode(String.valueOf(value)));
+                    }
+                }
+            }
+            return sb.toString();
+        } else {
+            return "";
+        }
     }
 
     /**
@@ -172,4 +192,5 @@ public class PostMethod
       return true;
     }
 
+    protected String requestBody = null;
 }

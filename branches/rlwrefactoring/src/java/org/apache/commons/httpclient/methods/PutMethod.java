@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.3.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.2 2001/08/13 16:01:05 rwaldhoff Exp $
+ * $Revision: 1.3.2.2 $
+ * $Date: 2001/08/13 16:01:05 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -19,14 +19,15 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.net.URL;
 import java.net.URLConnection;
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.RequestOutputStream;
 import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.log.Log;
-import org.apache.commons.httpclient.log.LogSource;
+import org.apache.commons.httpclient.HttpException;
 
 
 /**
@@ -85,19 +86,34 @@ public class PutMethod
 
     /**
      * Send the contents of a file.
+     * @deprecated
      */
-    public void sendData(File file)
-        throws IOException {
+    public void sendData(File file) throws IOException {
+        setData(file);
+    }
+
+    /**
+     * Send the contents of a file.
+     * @deprecated
+     */
+    public void setData(File file) throws IOException {
         checkNotUsed();
         this.file = file;
     }
 
+    /**
+     * Send the contents of the resource at the specified URL.
+     * @deprecated
+     */
+    public void sendData(URL url) throws IOException {
+        sendData(url);
+    }
 
     /**
      * Send the contents of the resource at the specified URL.
+     * @deprecated
      */
-    public void sendData(URL url)
-        throws IOException {
+    public void setData(URL url) throws IOException {
         checkNotUsed();
         this.url = url;
     }
@@ -105,29 +121,52 @@ public class PutMethod
 
     /**
      * Send the contents of a byte array.
+     * @deprecated
      */
     public void sendData(byte[] data) {
+        setData(data);
+    }
+
+    /**
+     * Send the contents of a byte array.
+     */
+    public void setData(byte[] data) {
         checkNotUsed();
         this.data = data;
     }
 
+    /**
+     * Send the contents of a string.
+     * @deprecated
+     */
+    public void sendData(String data) {
+        setData(data);
+    }
 
     /**
      * Send the contents of a string.
      */
-    public void sendData(String data) {
+    public void setData(String data) {
         checkNotUsed();
         sendData(data.getBytes());
     }
 
+    /**
+     * Send the contents of an input stream. The contents will be buffered into
+     * memory. To upload large entities, it is recommended to first buffer the
+     * data into a temporary file, and then send that file.
+     * @deprecated
+     */
+    public void sendData(InputStream is) throws IOException {
+        setData(is);
+    }
 
     /**
      * Send the contents of an input stream. The contents will be buffered into
      * memory. To upload large entities, it is recommended to first buffer the
      * data into a temporary file, and then send that file.
      */
-    public void sendData(InputStream is)
-        throws IOException {
+    public void setData(InputStream is) throws IOException {
         checkNotUsed();
         byte[] buffer = new byte[4096];
         ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -145,65 +184,22 @@ public class PutMethod
 
     // ----------------------------------------------------- HttpMethod Methods
 
-
-    protected void writeRequestBody(State state, HttpConnection conn) {
-        // XXX IMPLEMENT ME XXX
-    }
-
-    /**
-     * Is the query body submitted through an InputStream of with a String.
-     * If an InputStream is available, it's used.
-     *
-     * @return boolean True if the content is avalable in an InputStream
-     */
-    public boolean isStreamedQuery() {
-        return ((file != null) || (url != null));
-    }
-
-
-    /**
-     * Recycle the method object, so that it can be reused again. Any attempt
-     * to reuse an object without recycling it will throw a WebdavException.
-     */
-    public void recycle() {
-        super.recycle();
-        data = null;
-        url = null;
-        file = null;
-    }
-
-
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-/*
-    public String generateQuery() {
-        if (query != null){
-            return query;
+    protected void writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+        RequestOutputStream out = conn.getRequestOutputStream();
+        if((http11) && (getRequestHeader("Content-Length") == null)) {
+            out.setUseChunking(true);
         }
-        if (data == null) {
-            return "";
-        } else {
-            return new String(data);
-        }
-    }
-*/
-
-    /**
-     * Stream the body of the query. This function should be used to send large
-     * request bodies.
-     */
-/*
-    public void streamQuery(OutputStream out)
-        throws IOException {
 
         InputStream inputStream = null;
         if (file != null) {
             inputStream = new FileInputStream(file);
         } else if (url != null) {
             inputStream = url.openConnection().getInputStream();
+        } else if(data != null){
+            inputStream = new ByteArrayInputStream(data);
+        } else {
+            bodySent = true;
+            return;
         }
 
         byte[] buffer = new byte[4096];
@@ -213,37 +209,33 @@ public class PutMethod
             if (nb == -1) {
                 break;
             }
-            if(wireLog.isInfoEnabled()) {
-                wireLog.info(">> \"" + new String(buffer) + "\"");
-            }
             out.write(buffer, 0, nb);
         }
-
         inputStream.close();
-
+        out.close();
+        bodySent = true;
     }
-*/
 
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-/*
-    public void parseResponse(InputStream is)
-        throws IOException {
+    protected int getRequestContentLength() {
+        if(null != data) {
+            return data.length;
+        } else if(null != file) {
+            return (int)(file.length());
+        } else if(url != null) {
+            return -1;
+        } else {
+            return 0;
+        }
     }
-*/
 
-    /**
-     * Return true if the method should ask for an expectation.
-     *
-     * @return true if an expectation will be sent
-     */
+    public void recycle() {
+        super.recycle();
+        data = null;
+        url = null;
+        file = null;
+    }
+
     public boolean needExpectation() {
         return true;
     }
-
-
-    static protected final Log wireLog = LogSource.getInstance("httpclient.wire");
 }

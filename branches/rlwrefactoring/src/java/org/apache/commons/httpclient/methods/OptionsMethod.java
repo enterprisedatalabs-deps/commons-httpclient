@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.2.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.2.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.2.2.2 2001/08/13 16:01:05 rwaldhoff Exp $
+ * $Revision: 1.2.2.2 $
+ * $Date: 2001/08/13 16:01:05 $
  *
  * ====================================================================
  *
@@ -69,6 +69,7 @@ import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.State;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpConnection;
 
 
 /**
@@ -137,7 +138,7 @@ public class OptionsMethod
 
     // ----------------------------------------------------- HttpMethod Methods
 
-    protected void processResponseHeaders() {
+    protected void processResponseHeaders(State state, HttpConnection conn) {
         Header allowHeader = getResponseHeader("allow");
         if (allowHeader != null) {
             String allowHeaderValue = allowHeader.getValue();

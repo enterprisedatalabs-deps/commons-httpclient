@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.3 2001/08/11 00:36:31 rwaldhoff Exp $
- * $Revision: 1.10.2.3 $
- * $Date: 2001/08/11 00:36:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.4 2001/08/13 16:01:05 rwaldhoff Exp $
+ * $Revision: 1.10.2.4 $
+ * $Date: 2001/08/13 16:01:05 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -21,6 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
 import java.net.URLEncoder;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.apache.commons.httpclient.log.*;
 
@@ -61,6 +63,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected int getRequestContentLength() {
         return -1;
     }
+
     protected boolean needExpectation() {
         return false;
     }
@@ -218,8 +221,14 @@ public abstract class HttpMethodBase implements HttpMethod {
             throw new HttpException("Not valid");
         }
 
+        Set visited = new HashSet();
+        Set realms = new HashSet();
+
         int repeated = 0;
         while(repeated++ < 5) {
+            // for now, just track path
+            visited.add(getPath());
+
             log.debug("HttpMethodBase.execute(): looping " + repeated);
             if(!connection.isOpen()) {
                 log.debug("HttpMethodBase.execute(): opening connection.");
@@ -263,24 +272,32 @@ public abstract class HttpMethodBase implements HttpMethod {
             if(HttpStatus.SC_UNAUTHORIZED == statusCode) {
                 Header wwwauth = getResponseHeader("WWW-Authenticate");
                 if(null != wwwauth) {
+                    String foo = getPath() + ":" + wwwauth.getValue();
+                    if(realms.contains(foo)) {
+                        if(log.isInfoEnabled()) {
+                            log.info("Already tried to authenticate to \"" + wwwauth.getValue() + "\" but still receiving " + HttpStatus.SC_UNAUTHORIZED + ".");
+                            return HttpStatus.SC_UNAUTHORIZED;
+                        }
+                    } else {
+                        realms.add(foo);
+                    }
+
                     if(null == Authenticator.challengeResponse(wwwauth.getValue(),state)) {
                         // won't be able to authenticate to this challenge
                         // without additional information
                         if(log.isDebugEnabled()) {
-                            log.debug("Server demands authentication credentials, but none are available, so aborting.");
+                            log.debug("HttpMethodBase.execute(): Server demands authentication credentials, but none are available, so aborting.");
                         }
                         return HttpStatus.SC_UNAUTHORIZED;
                     } else {
                         if(log.isDebugEnabled()) {
-                            log.debug("Server demands authentication credentials, will try again.");
+                            log.debug("HttpMethodBase.execute(): Server demands authentication credentials, will try again.");
                         }
                         // let's try it again, using the credentials
                         continue;
                     }
                 }
-            }
-
-            if(HttpStatus.SC_MOVED_TEMPORARILY == statusCode ||
+            } else if(HttpStatus.SC_MOVED_TEMPORARILY == statusCode ||
                HttpStatus.SC_MOVED_PERMANENTLY == statusCode ||
                HttpStatus.SC_TEMPORARY_REDIRECT == statusCode) {
                 if(followRedirects()) {
@@ -306,6 +323,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                     // or from "http://www.mydomain.com/"
                     // to "https://secure.mydomain.com/"
                     //
+
+                    // XXX Should handle query-string changes as well!
+
                     Header location = getResponseHeader("location");
                     if(location != null) {
                         String absolutePath = location.getValue();
@@ -329,14 +349,24 @@ public abstract class HttpMethodBase implements HttpMethod {
                         if(log.isDebugEnabled()) {
                             log.debug("Changing path from \"" + getPath() + "\" to \"" + absolutePath + "\" in response to " + statusCode + " response.");
                         }
-                        setPath(absolutePath);
-                        // now let's try it again with the new path
-                        continue;
+                        // if we haven't already, let's try it again with the new path
+                        if(visited.contains(absolutePath)) {
+                            throw new HttpException("Redirect going into a loop, visited \"" + absolutePath + "\" already.");
+                        } else {
+                            setPath(absolutePath);
+                            continue;
+                        }
                     } else {
                         // got a redirect response, but no location header
-                        // log warning?
+                        if(log.isInfoEnabled()) {
+                            log.info("HttpMethodBase.execute(): Received " + statusCode + " response, but no \"Location\" header. Returning " + statusCode + ".");
+                        }
                         return statusCode;
                     }
+                } else {
+                    // got a redirect response,
+                    // but followRedirects is false
+                    return statusCode;
                 }
             } else {
                 return statusCode;
@@ -359,18 +389,35 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected void readResponse(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HttpMethodBase.readResponse(State,HttpConnection)");
         readStatusLine(state,conn);
-        processStatusLine();
+        processStatusLine(state,conn);
         readResponseHeaders(state,conn);
-        processResponseHeaders();
+        processResponseHeaders(state,conn);
         readResponseBody(state,conn);
-        processResponseBody();
+        processResponseBody(state,conn);
     }
 
-    protected void processStatusLine() {
+    protected void processStatusLine(State state, HttpConnection conn) {
     }
-    protected void processResponseHeaders() {
+
+    protected void processResponseHeaders(State state, HttpConnection conn) {
+        // add cookies, if any
+        // should we set cookies?
+        Header setCookieHeader = getResponseHeader("set-cookie2");
+        if(null == setCookieHeader) { //ignore old-style if new is supported
+            setCookieHeader = getResponseHeader("set-cookie");
+        }
+
+        if(setCookieHeader != null) {
+            try {
+                Cookie[] cookies = Cookie.parse(conn.getHost(), setCookieHeader);
+                state.addCookies(cookies);
+            } catch (Exception e) {
+                log.error("processResponseHeaders(State,HttpConnection)",e);
+            }
+        }
     }
-    protected void processResponseBody() {
+
+    protected void processResponseBody(State state, HttpConnection conn) {
     }
 
     protected void readStatusLine(State state, HttpConnection conn) throws IOException, HttpException {
@@ -439,24 +486,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             String value = line.substring(colon + 1).trim();
             Header header = new Header(name, value);
             responseHeaders.put(match, header);
-        }
-
-        // add cookies, if any
-        // should we set cookies?
-        Header header = getResponseHeader("set-cookie2");
-        // if the server doesn't support new cookies,
-        // we'll use the old cookies
-        if (header == null) {
-            header = getResponseHeader("set-cookie");
-        }
-
-        if (header != null) {
-            try {
-                Cookie[] cookies = Cookie.parse(conn.getHost(), header);
-                state.addCookies(cookies);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
         }
     }
 
@@ -563,7 +592,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             setRequestHeader(HttpClient.USER_AGENT);
         }
 
-        // add host (should do this conditionally?)
+        // add host (should do this conditionally?, i.e., don't send to http/1.0?)
         if (!requestHeaders.containsKey("host")) {
             setRequestHeader("Host",conn.getHost());
         }
