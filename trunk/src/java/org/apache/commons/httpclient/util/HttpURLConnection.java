@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.1 2002/07/28 18:24:36 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/07/28 18:24:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.2 2002/07/29 04:54:47 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/07/29 04:54:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -65,6 +65,8 @@ package org.apache.commons.httpclient.util;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.Header;
 
+import org.apache.commons.logging.LogFactory;
+import org.apache.commons.logging.Log;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -88,9 +90,15 @@ import java.security.Permission;
  *
  * @author <a href="mailto:vmassol@apache.org">Vincent Massol</a>
  *
- * @version $Id: HttpURLConnection.java,v 1.1 2002/07/28 18:24:36 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.2 2002/07/29 04:54:47 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
+
+    // -------------------------------------------------------- Class Variables
+   
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(HttpURLConnection.class);
+
 
     // ----------------------------------------------------------- Constructors
 
@@ -130,69 +138,88 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
      */
     private URL url;
 
+
     // --------------------------------------------------------- Public Methods
 
-    /**
+    /** Gets an input stream for the HttpMethod response body.
      * @see java.net.HttpURLConnection#getInputStream()
+     * @see org.apache.commons.httpclient.HttpMethod#getResponseBodyAsStream()
      */
     public InputStream getInputStream() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         return this.method.getResponseBodyAsStream();
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getErrorStream()
      */
     public InputStream getErrorStream() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#disconnect()
      */
     public void disconnect() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#connect()
      */
     public void connect() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#usingProxy()
      */
     public boolean usingProxy() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
      * @see java.net.HttpURLConnection#getRequestMethod()
+     * @see org.apache.commons.httpclient.HttpMethod#getName()
      */
     public String getRequestMethod() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         return this.method.getName();
     }
 
     /**
      * @see java.net.HttpURLConnection#getResponseCode()
+     * @see org.apache.commons.httpclient.HttpMethod#getStatusCode()
      */
     public int getResponseCode() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         return this.method.getStatusCode();
     }
 
     /**
      * @see java.net.HttpURLConnection#getResponseMessage()
+     * @see org.apache.commons.httpclient.HttpMethod#getStatusText()
      */
     public String getResponseMessage() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         return this.method.getStatusText();
     }
 
     /**
      * @see java.net.HttpURLConnection#getHeaderField(String)
+     * @see org.apache.commons.httpclient.HttpMethod#getResponseHeaders()
      */
     public String getHeaderField(String name) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         // Note: Return the last matching header in the Header[] array, as in
         // the JDK implementation.
         Header[] headers = this.method.getResponseHeaders();
@@ -207,8 +234,10 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
 
     /**
      * @see java.net.HttpURLConnection#getHeaderFieldKey(int)
+     * @see org.apache.commons.httpclient.HttpMethod#getResponseHeaders()
      */
     public String getHeaderFieldKey(int keyPosition) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         // Note: I hope the header fields are kept in the correct order when
         // calling getRequestHeaders.
 
@@ -222,8 +251,10 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
 
     /**
      * @see java.net.HttpURLConnection#getHeaderField(int)
+     * @see org.apache.commons.httpclient.HttpMethod#getResponseHeaders()
      */
     public String getHeaderField(int position) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         // Note: I hope the header fields are kept in the correct order when
         // calling getRequestHeaders.
 
@@ -239,6 +270,7 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
      * @see java.net.HttpURLConnection#getURL()
      */
     public URL getURL() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         return this.url;
     }
 
@@ -256,46 +288,58 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
     // java.net.HttpURLConnection#getLastModified()
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setInstanceFollowRedirects(boolean)
      */
     public void setInstanceFollowRedirects(boolean isFollowingRedirects) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getInstanceFollowRedirects()
      */
     public boolean getInstanceFollowRedirects() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setRequestMethod(String)
      */
     public void setRequestMethod(String method) throws ProtocolException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getPermission()
      */
     public Permission getPermission() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getContent()
      */
     public Object getContent() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getContent(Class[])
      */
     public Object getContent(Class[] classes) throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
@@ -303,112 +347,141 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
      * @see java.net.HttpURLConnection#getOutputStream()
      */
     public OutputStream getOutputStream() throws IOException {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setDoInput(boolean)
      */
     public void setDoInput(boolean isInput) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getDoInput()
      */
     public boolean getDoInput() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setDoOutput(boolean)
      */
     public void setDoOutput(boolean isOutput) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getDoOutput()
      */
     public boolean getDoOutput() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setAllowUserInteraction(boolean)
      */
     public void setAllowUserInteraction(boolean isAllowInteraction) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getAllowUserInteraction()
      */
     public boolean getAllowUserInteraction() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setUseCaches(boolean)
      */
     public void setUseCaches(boolean isUsingCaches) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getUseCaches()
      */
     public boolean getUseCaches() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setIfModifiedSince(long)
      */
     public void setIfModifiedSince(long modificationDate) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getIfModifiedSince()
      */
     public long getIfModifiedSince() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#getDefaultUseCaches()
      */
     public boolean getDefaultUseCaches() {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
     /**
+     * Not available: the data must have already been retrieved.
      * @see java.net.HttpURLConnection#setDefaultUseCaches(boolean)
      */
     public void setDefaultUseCaches(boolean isUsingCaches) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
-     * @see java.net.HttpURLConnection#setRequestProperty(String, String)
+     * Not available: the data must have already been retrieved.
+     * @see java.net.HttpURLConnection#setRequestProperty(String,String)
      */
     public void setRequestProperty(String key, String value) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("This class can only be used with already"
             + "retrieved data");
     }
 
     /**
+     * Not yet implemented.
      * @see java.net.HttpURLConnection#getRequestProperty(String)
      */
     public String getRequestProperty(String key) {
+        log.trace("enter HttpURLConnection.getInputStream()");
         throw new RuntimeException("Not implemented yet");
     }
 
