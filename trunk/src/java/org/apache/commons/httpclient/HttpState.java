@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.5 2002/01/05 11:16:00 vmassol Exp $
- * $Revision: 1.5 $
- * $Date: 2002/01/05 11:16:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.6 2002/07/10 02:53:31 dion Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/07/10 02:53:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import java.util.Iterator;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.5 $ $Date: 2002/01/05 11:16:00 $
+ * @version $Revision: 1.6 $ $Date: 2002/07/10 02:53:31 $
  */
 public class HttpState {
 
@@ -90,6 +90,11 @@ public class HttpState {
      * My {@link Credentials Credentials}s, by realm.
      */
     private HashMap credMap = new HashMap();
+
+    /**
+     * My proxy {@link Credentials Credentials}, by realm.
+     */
+    private HashMap proxyCred = new HashMap();
 
     /**
      * My {@link Cookie Cookie}s.
@@ -226,4 +231,40 @@ public class HttpState {
         return (Credentials)(credMap.get(realm));
     }
 
+    /**
+     * <p>
+     * Set the {@link Credentials} for the proxy with the given
+     * authentication realm.
+     * </p>
+     * <p>
+     * When <i>realm</i> is <code>null</code>, I'll use the given
+     * <i>credentials</i> when no other {@link Credentials} have
+     * been supplied for the given challenging realm.
+     * (I.e., use a <code>null</code> realm to set the "default"
+     * credentials.) Realms rarely make much sense with proxies, so
+     * <code>null</code> is normally a good choice here.
+     * </p>
+     * @param realm the authentication realm
+     * @param credentials the authentication credentials for the given realm
+     */
+    public void setProxyCredentials(String realm, Credentials credentials) {
+        proxyCred.put(realm, credentials);
+    }
+
+    /**
+     * <p>
+     * Get the {@link Credentials} for the proxy with the given authentication
+     * realm.
+     * </p>
+     * <p>
+     * When <i>realm</i> is <code>null</code>, I'll return the
+     * "default" credentials.
+     * (See {@link #setCredentials setCredentials}.)
+     * </p>
+     * @param realm the authentication realm
+     * @return
+     */
+    public Credentials getProxyCredentials(String realm) {
+        return (Credentials) (proxyCred.get(realm));
+    }
 }
