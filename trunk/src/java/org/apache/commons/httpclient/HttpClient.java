@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.14 2001/05/19 22:37:04 remm Exp $
- * $Revision: 1.14 $
- * $Date: 2001/05/19 22:37:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.15 2001/06/09 00:13:49 remm Exp $
+ * $Revision: 1.15 $
+ * $Date: 2001/06/09 00:13:49 $
  *
  * ====================================================================
  *
@@ -934,6 +934,10 @@ public class HttpClient {
             }
             method.streamQuery(requestOutputStream);
         } else {
+            if (debug > 10) {
+                System.out.println(new String(query, "UTF8"));
+                System.out.println();
+            }
             requestOutputStream.write(query);
         }
 
