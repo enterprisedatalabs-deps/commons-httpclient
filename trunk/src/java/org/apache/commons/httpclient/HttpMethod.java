@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.19 2002/09/07 01:07:47 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2002/09/07 01:07:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.20 2002/12/03 05:46:15 jsdever Exp $
+ * $Revision: 1.20 $
+ * $Date: 2002/12/03 05:46:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import java.io.InputStream;
  * @author Rod Waldhoff
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.19 $ $Date: 2002/09/07 01:07:47 $
+ * @version $Revision: 1.20 $ $Date: 2002/12/03 05:46:15 $
  * @since 1.0
  */
 public interface HttpMethod {
@@ -301,6 +301,13 @@ public interface HttpMethod {
      * once this method has been called.
      */
     public void recycle();
+
+    /**
+     * Releases the connection being used by this method.  In particular the
+     * connection is used to read the response(if there is one) and will be held
+     * until the response has been read.
+     */
+    public void releaseConnection();
 
     /**
      * Use this method internally to add footers.

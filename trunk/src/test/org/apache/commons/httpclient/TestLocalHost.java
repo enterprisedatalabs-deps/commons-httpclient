@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHost.java,v 1.4 2002/09/03 01:24:52 sullis Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/03 01:24:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHost.java,v 1.5 2002/12/03 05:46:16 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/03 05:46:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import junit.framework.*;
  * test web application.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestLocalHost.java,v 1.4 2002/09/03 01:24:52 sullis Exp $
+ * @version $Id: TestLocalHost.java,v 1.5 2002/12/03 05:46:16 jsdever Exp $
  */
 public class TestLocalHost extends TestCase {
 
@@ -81,6 +81,7 @@ public class TestLocalHost extends TestCase {
     public static Test suite() {
         TestSuite suite = new TestSuite();
         suite.addTest(TestHttpClientLocalHost.suite());
+        suite.addTest(TestHttpConnection.suite());
         suite.addTest(TestMethodsLocalHost.suite());
         suite.addTest(TestGetMethodLocal.suite());
         suite.addTest(TestTraceMethodLocal.suite());

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.1 2002/04/12 21:17:06 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/04/12 21:17:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.2 2002/12/03 05:46:16 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/12/03 05:46:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -62,11 +62,13 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
+import java.io.IOException;
 import java.net.MalformedURLException;
-import java.lang.reflect.*;
 
-import org.apache.commons.httpclient.methods.*;
+import junit.framework.Test;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
  *
@@ -74,9 +76,9 @@ import org.apache.commons.httpclient.methods.*;
  * do not require any network connection or web app.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.1 2002/04/12 21:17:06 marcsaeg Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.2 2002/12/03 05:46:16 jsdever Exp $
  */
-public class TestHttpConnectionManager extends TestCase {
+public class TestHttpConnectionManager extends TestLocalHostBase {
     // ----------------------------------------------------- Instance Variables
 
     // ------------------------------------------------------------ Constructor
@@ -100,22 +102,8 @@ public class TestHttpConnectionManager extends TestCase {
     // ----------------------------------------------------------- Test Methods
 
     // Test the accessor methods
-    public void testProxyHostAccessors() {
-        HttpConnectionManager mgr = new HttpConnectionManager();
-
-        mgr.setProxyHost("proxyhost");
-        assertEquals("Proxy Host", "proxyhost", mgr.getProxyHost());
-    }
-
-    public void testProxyPortAccessors() {
-        HttpConnectionManager mgr = new HttpConnectionManager();
-
-        mgr.setProxyPort(8888);
-        assertEquals("Proxy Port", 8888, mgr.getProxyPort());
-    }
-
     public void testMaxConnectionsAccessors() {
-        HttpConnectionManager mgr = new HttpConnectionManager();
+        MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
 
         // First test the default value
         assertEquals("Default MaxConnections", 2, mgr.getMaxConnectionsPerHost());
@@ -125,11 +113,14 @@ public class TestHttpConnectionManager extends TestCase {
     }
 
     public void testGetConnection() {
-        HttpConnectionManager mgr = new HttpConnectionManager();
+        MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
+
+        HostConfiguration hostConfiguration = new HostConfiguration();
+        hostConfiguration.setHost("www.nosuchserver.com", 80, "http");
 
         try{
             // Create a new connection
-            HttpConnection conn = mgr.getConnection("http://www.nosuchserver.com/path/path?query=string");
+            HttpConnection conn = mgr.getConnection(hostConfiguration);
             // Validate the connection properties
             assertEquals("Host", "www.nosuchserver.com", conn.getHost());
             assertEquals("Port", 80, conn.getPort());
@@ -137,7 +128,8 @@ public class TestHttpConnectionManager extends TestCase {
             mgr.releaseConnection(conn);
 
             // Create a new connection
-            conn = mgr.getConnection("https://www.nosuchserver.com/path/path?query=string");
+            hostConfiguration.setHost("www.nosuchserver.com", -1, "https");
+            conn = mgr.getConnection(hostConfiguration);
             // Validate the connection properties
             assertEquals("Host", "www.nosuchserver.com", conn.getHost());
             assertEquals("Port", 443, conn.getPort());
@@ -145,7 +137,8 @@ public class TestHttpConnectionManager extends TestCase {
             mgr.releaseConnection(conn);
 
             // Create a new connection
-            conn = mgr.getConnection("http://www.nowhere.org:8080/path/path?query=string");
+            hostConfiguration.setHost("www.nowhere.org", 8080, "http");
+            conn = mgr.getConnection(hostConfiguration);
             // Validate the connection properties
             assertEquals("Host", "www.nowhere.org", conn.getHost());
             assertEquals("Port", 8080, conn.getPort());
@@ -154,47 +147,209 @@ public class TestHttpConnectionManager extends TestCase {
 
         }catch(MalformedURLException e){
             fail("Caught unexpected MalformedURLException (" + e.toString() + ")");
-        }catch(HttpException e){
-            fail("Caught unexpected HttpException (" + e.toString() + ")");
         }
-
 
     }
 
+    public void testReleaseConnection() {
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+
+        HttpClient client = new HttpClient(connectionManager);
+        client.getHostConfiguration().setHost(host, port, "http");
+        // we shouldn't have to wait if a connection is available
+        client.setHttpConnectionFactoryTimeout( 1 );
+
+        GetMethod getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+
+        try {
+            client.executeMethod(getMethod);
+        } catch (Exception e) {
+            fail("error reading from server: " + e);
+        }
+
+        try {
+            // this should fail quickly since the connection has not been released
+            client.executeMethod(getMethod);
+            fail("a httpConnection should not be available");
+        } catch (HttpException e) {            
+        } catch (IOException e) {
+            fail("error reading from server; " + e);
+        }
+
+        // this should release the connection
+        getMethod.releaseConnection();
+
+        getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+
+        try {
+            // this should fail quickly if the connection has not been released
+            client.executeMethod(getMethod);
+        } catch (HttpException e) {
+            fail("httpConnection does not appear to have been released: " + e);
+        } catch (IOException e) {
+            fail("error reading from server; " + e);
+        }
+
+    }
+
+    /**
+     * Makes sure that a connection gets released after the content of the body
+     * is read.
+     */
+    public void testResponseAutoRelease() {
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+
+        HttpClient client = new HttpClient(connectionManager);
+        client.getHostConfiguration().setHost(host, port, "http");
+        // we shouldn't have to wait if a connection is available
+        client.setHttpConnectionFactoryTimeout( 1 );
+
+        GetMethod getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+
+        try {
+            client.executeMethod(getMethod);
+        } catch (Exception e) {
+            fail("error reading from server: " + e);
+        }
+        
+        // this should release the connection
+        getMethod.getResponseBody();
+
+        getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+
+        try {
+            // this should fail quickly if the connection has not been released
+            client.executeMethod(getMethod);
+        } catch (HttpException e) {
+            fail("httpConnection does not appear to have been released: " + e);
+        } catch (IOException e) {
+            fail("error reading from server; " + e);
+        }
+
+    }
+    
+    public void testMaxConnectionsPerServer() {
+     
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+
+        HttpClient client = new HttpClient(connectionManager);
+        client.getHostConfiguration().setHost(host, port, "http");
+        // we shouldn't have to wait if a connection is available
+        client.setHttpConnectionFactoryTimeout( 1 );
+
+        GetMethod getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+
+        try {
+            client.executeMethod(getMethod);
+        } catch (Exception e) {
+            fail("error reading from server: " + e);
+        }
+
+        GetMethod getMethod2 = new GetMethod("/");
+        getMethod2.setFollowRedirects(true);
+
+        try {
+            // this should fail quickly since the connection has not been released
+            client.executeMethod(getMethod2);
+            fail("a httpConnection should not be available");
+        } catch (HttpException e) {
+        } catch (IOException e) {
+            fail("error reading from server; " + e);
+        }
+                
+    }
+    
+    public void testReclaimUnusedConnection() {
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+
+        HttpClient client = new HttpClient(connectionManager);
+        client.getHostConfiguration().setHost(host, port, "http");
+        // we shouldn't have to wait if a connection is available
+        client.setHttpConnectionFactoryTimeout( 30000 );
+
+        GetMethod getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+
+        try {
+            client.executeMethod(getMethod);
+        } catch (Exception e) {
+            fail("error reading from server: " + e);
+        }
+
+        getMethod = new GetMethod("/");
+        getMethod.setFollowRedirects(true);
+        
+        Runtime.getRuntime().gc();
+
+        try {
+            // we didn't explicitly release the connection, but it should be 
+            // reclaimed by the garbage collector, we hope:)
+            client.executeMethod(getMethod);
+        } catch (HttpException e) {
+            fail("httpConnection does not appear to have been reclaimed by the GC: " + e);
+        } catch (IOException e) {
+            fail("error reading from server; " + e);
+        }
+
+    }
+    
     public void testGetMultipleConnections() {
-        HttpConnectionManager mgr = new HttpConnectionManager();
+        HttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
+
+        HostConfiguration hostConfig1 = new HostConfiguration();
+        hostConfig1.setHost("www.nosuchserver.com", 80, "http");
+        
+        HostConfiguration hostConfig2 = new HostConfiguration();
+        hostConfig2.setHost("www.nosuchserver.com", -1, "http");
+
+        HostConfiguration hostConfig3 = new HostConfiguration();
+        hostConfig3.setHost("www.nosuchserver.com", -1, "http");
 
         try{
             // Create a new connection
-            HttpConnection conn1 = mgr.getConnection("http://www.nosuchserver.com/path/path?query=string");
+            HttpConnection conn1 = mgr.getConnection(hostConfig1);
             // Release the connection
             mgr.releaseConnection(conn1);
 
             // Get the same connection again
-            HttpConnection conn2 = mgr.getConnection("http://www.nosuchserver.com/");
+            HttpConnection conn2 = mgr.getConnection(hostConfig2);
             assertEquals("Same connection", conn1, conn2);
             // don't release yet
 
             // Get another new connection
-            HttpConnection conn3 = mgr.getConnection("http://www.nosuchserver.com/");
+            HttpConnection conn3 = mgr.getConnection(hostConfig3);
             assertTrue(conn2 != conn3);
 
         }catch(MalformedURLException e){
             fail("Caught unexpected MalformedURLException (" + e.toString() + ")");
-        }catch(HttpException e){
-            fail("Caught unexpected HttpException (" + e.toString() + ")");
         }
     }
 
     public void testTimeout()
     {
-        HttpConnectionManager mgr = new HttpConnectionManager();
+        MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
         
         try{
-            HttpConnection conn1 = mgr.getConnection("http://www.nosuchserver.com/path/path?query=string");
-            HttpConnection conn2 = mgr.getConnection("http://www.nosuchserver.com/path/path?query=string");
-            HttpConnection conn3 = mgr.getConnection("http://www.nosuchserver.com/path/path?query=string", 5000);
+            HostConfiguration hostConfig = new HostConfiguration();
+            hostConfig.setHost("www.nosuchserver.com", 80, "http");
+            
+            HttpConnection conn1 = mgr.getConnection(hostConfig);
+            HttpConnection conn2 = mgr.getConnection(hostConfig);
+            HttpConnection conn3 = mgr.getConnection(hostConfig, 5000);
             fail("Expected an HttpException.");
+            
         }catch(MalformedURLException e){
             fail("Caught unexpected MalformedURLException (" + e.toString() + ")");
         }catch(HttpException e){

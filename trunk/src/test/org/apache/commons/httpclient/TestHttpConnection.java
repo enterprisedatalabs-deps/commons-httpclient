@@ -76,9 +76,9 @@ import org.apache.commons.httpclient.methods.*;
  * @version $Id:  $
  *
  */
-public class TestHttpConnection extends TestCase {
+public class TestHttpConnection extends TestLocalHostBase {
     // ----------------------------------------------------- Instance Variables
-
+    
     // ------------------------------------------------------------ Constructor
     public TestHttpConnection(String testName) {
         super(testName);
@@ -100,13 +100,13 @@ public class TestHttpConnection extends TestCase {
     // ----------------------------------------------------------- Test Methods
 
     public void testConstructThenClose() {
-        HttpConnection conn = new HttpConnection("localhost", 8080);
+        HttpConnection conn = new HttpConnection(host,port);
         conn.close();
         assertTrue( ! conn.isOpen() );
     }
 
     public void testConnTimeout() {
-        HttpConnection conn = new HttpConnection("localhost", 8080);
+        HttpConnection conn = new HttpConnection(host,port);
         // 1 ms is short enough to make this fail
         conn.setConnectionTimeout(1);
         try {
@@ -118,9 +118,8 @@ public class TestHttpConnection extends TestCase {
         }
     }
 
-
     public void testForIllegalStateExceptions() {
-        HttpConnection conn = new HttpConnection("localhost", 8080);
+        HttpConnection conn = new HttpConnection(host,port);
 
         try {
             OutputStream out = conn.getRequestOutputStream();
@@ -134,7 +133,7 @@ public class TestHttpConnection extends TestCase {
         }
 
         try {
-            OutputStream out = conn.getRequestOutputStream(true);
+            OutputStream out = new ChunkedOutputStream(conn.getRequestOutputStream());
             fail("getRequestOutputStream(true) did not throw the expected exception");
         }
         catch (IllegalStateException expected) {
@@ -145,7 +144,7 @@ public class TestHttpConnection extends TestCase {
         }
 
         try {
-            InputStream in = conn.getResponseInputStream(new PostMethod());
+            InputStream in = conn.getResponseInputStream();
             fail("getResponseInputStream() did not throw the expected exception");
         }
         catch (IllegalStateException expected) {

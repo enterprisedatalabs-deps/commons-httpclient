@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.25 2002/11/21 09:54:52 oglueck Exp $
- * $Revision: 1.25 $
- * $Date: 2002/11/21 09:54:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.26 2002/12/03 05:46:15 jsdever Exp $
+ * $Revision: 1.26 $
+ * $Date: 2002/12/03 05:46:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.25 $ $Date: 2002/11/21 09:54:52 $
+ * @version $Revision: 1.26 $ $Date: 2002/12/03 05:46:15 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -744,6 +744,29 @@ public class HttpConnection {
         closeSocketAndStreams();
     }
 
+    /**
+     * Returns the httpConnectionManager.
+     * @return HttpConnectionManager
+     */
+    public HttpConnectionManager getHttpConnectionManager() {
+        return httpConnectionManager;
+    }
+
+    /**
+     * Sets the httpConnectionManager.
+     * @param httpConnectionManager The httpConnectionManager to set
+     */
+    public void setHttpConnectionManager(HttpConnectionManager httpConnectionManager) {
+        this.httpConnectionManager = httpConnectionManager;
+    }
+    
+    public void releaseConnection() {
+        log.trace("enter HttpConnection.releaseConnection()");
+        if ( httpConnectionManager != null ) {
+            httpConnectionManager.releaseConnection( this );   
+        }   
+    }
+
     // ------------------------------------------------------ Protected Methods
 
 
@@ -847,6 +870,7 @@ public class HttpConnection {
             return sslSocketFactory.createSocket(host, port);
         }
     }
+    
     // ------------------------------------------------------------- Attributes
 
     /** Log object for this class. */
@@ -883,4 +907,7 @@ public class HttpConnection {
     private boolean _tunnelEstablished = false;
     /** Timeout until connection established (Socket created). 0 means no timeout. */
     private int connect_timeout = 0;
+    /** the connection manager that created this connection or null */
+    private HttpConnectionManager httpConnectionManager;
+
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.60 2002/11/12 09:58:22 oglueck Exp $
- * $Revision: 1.60 $
- * $Date: 2002/11/12 09:58:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.61 2002/12/03 05:46:15 jsdever Exp $
+ * $Revision: 1.61 $
+ * $Date: 2002/12/03 05:46:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,12 +62,13 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 import java.io.IOException;
 import java.net.URL;
+
 import javax.net.ssl.SSLSocketFactory;
+
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 
 /**
@@ -81,7 +82,9 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.60 $ $Date: 2002/11/12 09:58:22 $
+ * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * 
+ * @version $Revision: 1.61 $ $Date: 2002/12/03 05:46:15 $
  */
 
 public class HttpClient {
@@ -95,17 +98,33 @@ public class HttpClient {
     // ----------------------------------------------------------- Constructors
 
     /**
-     * Constructor.
+     * Creates an HttpClient using <code>SimpleHttpConnectionManager</code>.
+     * 
+     * @see SimpleHttpConnectionManager
      */
     public HttpClient() {
+        this( new SimpleHttpConnectionManager() );
     }
 
-    // ----------------------------------------------------- Instance Variables
-
     /**
-     * My {@link HttpConnection connection}.
+     * Creates an HttpClient with a user specified connection manager.
+     * 
+     * @since 2.0
      */
-    private HttpConnection connection = null;
+    public HttpClient( HttpConnectionManager httpConnectionManager ) {
+
+        if ( httpConnectionManager == null ) {
+            throw new IllegalArgumentException("httpConnectionManager cannot be null");  
+        }
+
+        this.state = new HttpState();
+        this.state.setHttpConnectionManager( httpConnectionManager );
+
+        this.hostConfiguration = new HostConfiguration();
+
+    }
+    
+    // ----------------------------------------------------- Instance Variables
 
     /**
      * My {@link HttpState state}.
@@ -114,9 +133,16 @@ public class HttpClient {
 
     private SSLSocketFactory sslSocketFactory = null;
 
+    /** the timout when waiting for a connection from the connectionManager */
+    private long httpConnectionTimeout = 0;
+
     private int timeoutInMilliseconds = 0;
 
     private int connectionTimeout = 0;
+
+    private HostConfiguration hostConfiguration;
+    
+    private boolean strictMode = false;
 
     // ------------------------------------------------------------- Properties
 
@@ -126,10 +152,7 @@ public class HttpClient {
      * @see #setState(HttpState)
      * @return the shared client state
      */
-    public HttpState getState() {
-        if (null == state) {
-            state = new HttpState();
-        }
+    public synchronized HttpState getState() {
         return state;
     }
 
@@ -139,16 +162,38 @@ public class HttpClient {
      * @see #getState()
      * @param state the new state for the client
      */
-    public void setState(HttpState state) {
+    public synchronized void setState(HttpState state) {
         this.state = state;
     }
 
+    /**
+     *
+     * @param strictMode <code>true</code> if strict mode should be used
+     *
+     * @see #isStrictMode()
+     *
+     */
+    public synchronized void setStrictMode(boolean strictMode) {
+        this.strictMode = strictMode;
+    }
+
+    /**
+     *
+     * @return <code>true</code> if strict mode being used
+     *
+     * @see #setStrictMode(boolean)
+     *
+     */
+    public synchronized boolean isStrictMode() {
+        return strictMode;
+    }
+    
     /**
      * Specifies an alternative factory for SSL sockets.
      * @see HttpConnection#setSSLSocketFactory(SSLSocketFactory) HttpConnection.setSSLSocketFactory
      * @param sslSocketFactory a living instance of the alternative SSLSocketFactory
      */
-    public void setSSLSocketFactory(SSLSocketFactory sslSocketFactory) {
+    public synchronized void setSSLSocketFactory(SSLSocketFactory sslSocketFactory) {
         this.sslSocketFactory = sslSocketFactory;
     }
 
@@ -160,8 +205,20 @@ public class HttpClient {
      * @param newTimeoutInMilliseconds Timeout in milliseconds
      *
      */
-    public void setTimeout(int newTimeoutInMilliseconds) {
+    public synchronized void setTimeout(int newTimeoutInMilliseconds) {
         this.timeoutInMilliseconds = newTimeoutInMilliseconds;
+    }
+
+    /**
+     * Sets the timeout used when retrieving an HttpConnection from the
+     * HttpConnectionManager.
+     * 
+     * @param timeout the timeout in milliseconds
+     * 
+     * @see HttpConnectionManager#getConnection(String, long)
+     */
+    public synchronized void setHttpConnectionFactoryTimeout( long timeout ) {
+        this.httpConnectionTimeout = timeout;
     }
 
     /**
@@ -170,24 +227,22 @@ public class HttpClient {
      * @see HttpConnection#setConnectionTimeout(int)
      * @param newTimeoutInMilliseconds Timeout in milliseconds.
      */
-    public void setConnectionTimeout(int newTimeoutInMilliseconds) {
+    public synchronized void setConnectionTimeout(int newTimeoutInMilliseconds) {
        this.connectionTimeout = newTimeoutInMilliseconds;
     }
 
     // --------------------------------------------------------- Public Methods
 
     /**
-     * Start an HTTP session with the server at the given
-     * <i>host</i> and <i>port</i>.
+     * @deprecated use hostConfiguration
+     * 
+     * Sets the host, port and protocol(http) to be used when executing a
+     * method.
+     * 
      * @param host the host to connect to
      * @param port the port to connect to
      *
-     * @see #startSession(String, int, boolean)
-     * @see #startSession(String, int, Credentials)
-     * @see #startSession(String, int, Credentials, boolean)
-     * @see #startSession(String, int, String, int)
-     * @see #endSession()
-     *
+     * @see #getHostConfiguration()
      */
     public void startSession(String host, int port) {
         log.trace("enter HttpClient.startSession(String, int)");
@@ -195,19 +250,16 @@ public class HttpClient {
     }
 
     /**
-     * Start an HTTP or HTTPS session with the server at the given
-     * <i>host</i> and <i>port</i>.
+     * @deprecated use hostConfiguration
+     * 
+     * Sets the host, port and protocol to be used when executing a method.
+     * 
      * @param host the host to connect to
      * @param port the port to connect to
      * @param https when <code>true</code>, create an HTTPS session
      *
-     * @see #startSession(String, int)
-     * @see #startSession(String, int, Credentials)
-     * @see #startSession(String, int, Credentials, boolean)
-     * @see #startSession(String, int, String, int)
-     * @see #endSession()
-     *
-     */
+     * @see #getHostConfiguration()
+     */    
     public void startSession(String host, int port, boolean https) {
         log.trace("enter HttpClient.startSession(String, int, boolean)");
 
@@ -215,48 +267,47 @@ public class HttpClient {
             log.debug("HttpClient.startSession(String,int,boolean): Host:"
                 + host + " Port:" + port + " HTTPS:" + https);
         }
-        connection = new HttpConnection(host, port, https);
+        
+        this.hostConfiguration.setHost( 
+            host, 
+            port, 
+            https ? "https" : "http"
+        );
     }
 
     /**
-     * Start an HTTP session with the server at the given
-     * <i>host</i> and <i>port</i> using the given default
-     * default credentials.
+     * @deprecated use hostConfiguration and httpState
+     * 
+     * Sets the host, port, protocol(http) and credentials to be used when
+     * executing a method.
      *
      * @param host the host to connect to
      * @param port the port to connect to
      * @param creds the default credentials to use
      *
-     * @see #startSession(String, int, boolean)
-     * @see #startSession(String, int)
+     * @see #getHostConfiguration()
+     * @see #getState()
      * @see #startSession(String, int, Credentials, boolean)
-     * @see #startSession(String, int, String, int)
-     * @see #endSession()
-     *
      */
     public void startSession(String host, int port, Credentials creds) {
         log.trace("enter HttpClient.startSession(String, int, Credentials)");
         startSession(host, port, creds, false);
     }
 
-
     /**
-     * Start an HTTP or HTTPS session with the server at the given
-     * <i>host</i> and <i>port</i> using the given default
-     * default credentials.
+     * @deprecated use hostConfiguration and httpState
+     *
+     * Sets the host, port, protocol and credentials to be used when executing a
+     * method.
      *
      * @param host the host to connect to
      * @param port the port to connect to
      * @param creds the default credentials to use
      * @param https when <code>true</code>, create an HTTPS session
      *
-     * @see #startSession(String, int, boolean)
-     * @see #startSession(String, int)
-     * @see #startSession(String, int, Credentials)
-     * @see #startSession(String, int, String, int)
-     * @see #endSession()
-     *
-     */
+     * @see #getHostConfiguration()
+     * @see #getState()
+	 */
     public void startSession(String host, int port, Credentials creds, boolean https) {
         log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
 
@@ -268,22 +319,30 @@ public class HttpClient {
                 + " HTTPS:" + https);
         }
         getState().setCredentials(null, creds);
-        connection = new HttpConnection(host, port, https);
+        this.hostConfiguration.setHost(
+            host,
+            port,
+            https ? "https" : "http"
+        );
     }
 
-
     /**
-     * Start an HTTP or HTTPS session with the server specified by the scheme,
-     * userinfo, host and port of the given <i>uri</i>.
+     * @deprecated use hostConfiguration and httpState
+     *
+     * Sets the host, port, protocol and credentials to be used when executing a
+     * method using the server specified by the scheme, userinfo, host and port
+     * of the given <i>uri</i>.
      * <p>
      * Note that the path component is not utilized.
      * <p>
      * @param uri an <code>HttpURL</code> or <code>HttpsURL</code> instance; the
      * {@link URI URI} from which the scheme, userinfo, host and port of the
      * session are determined
+     *
      * @exception IllegalStateException not enough information to process
-     * @see #startSession
-     * @see #endSession
+     * 
+     * @see #getHostConfiguration()
+     * @see #getState()
      */
     public void startSession(URI uri) throws URIException {
         log.trace("enter HttpClient.startSession(URI)");
@@ -315,29 +374,27 @@ public class HttpClient {
             throw new IllegalStateException
                 ("HttpURL or HttpsURL instance required");
         }
-        connection = new HttpConnection(host, port, secure);
+        this.hostConfiguration.setHost(
+            host,
+            port,
+            secure ? "https" : "http"
+        );
     }
 
-
     /**
-     * Start an HTTP or HTTPS session with the server specified
-     * by the protocol, host and port of the given
-     * <i>url</i>.
+     * @deprecated use hostConfiguration
+     *
+     * Sets the host, port and protocol to be used when executing a method.
      * <p>
      * Note that everything but the protocol, host and port of the
      * given <i>url</i> is ignored.
      * </p>
-     * @param url the {@link URL URL} from which the protocol, host,
-     *            and port of the session are determined
+     * @param url the {@link URL URL} from which the protocol, host, and port of
+     * the session are determined
+     * 
+     * @exception IllegalArgumentException if the protocol is not http or https
      *
-     * @see #startSession(String, int, boolean)
-     * @see #startSession(String, int)
-     * @see #startSession(String, int, Credentials)
-     * @see #startSession(String, int, Credentials, boolean)
-     * @see #startSession(java.net.URL, Credentials)
-     * @see #startSession(String, int, String, int)
-     * @see #endSession()
-     *
+     * @see #getHostConfiguration()
      */
     public void startSession(URL url) {
         log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
@@ -355,25 +412,22 @@ public class HttpClient {
     }
 
     /**
-     * Start an HTTP or HTTPS session with the server specified
-     * by the protocol, host and port of the given
-     * <i>url</i>, using the given credentials by default.
+     * @deprecated use hostConfiguration and httpState
+     *
+     * Sets the host, port, protocol and credentials to be used when executing a
+     * method.
      * <p>
      * Note that everything but the protocol, host and port of the
      * given <i>url</i> is ignored.
      * </p>
+     * @param url the {@link URL URL} from which the protocol, host, and port of
+     * the session are determined
      * @param creds the default credentials to use
-     * @param url the {@link URL URL} from which the protocol, host,
-     *            and port of the session are determined
+     *  
+     * @exception IllegalArgumentException if the protocol is not http or https
      *
-     * @see #startSession(java.net.URL)
-     * @see #startSession(String, int, boolean)
-     * @see #startSession(String, int)
-     * @see #startSession(String, int, Credentials)
-     * @see #startSession(String, int, Credentials, boolean)
-     * @see #startSession(String, int, String, int)
-     * @see #endSession()
-     *
+     * @see #getHostConfiguration()   
+     * @see #getState()
      */
     public void startSession(URL url, Credentials creds) {
         log.trace("enter HttpClient.startSession(URL, Credentials)");
@@ -382,100 +436,151 @@ public class HttpClient {
     }
 
     /**
-     * Start an HTTP session with the server specified
-     * by the given <i>host</i> and <i>port</i>
-     * via the given <i>proxyhost</i> and <i>proxyport</i>.
+     * @deprecated use hostConfiguration
+     * 
+     * Sets the host, port, protocol(http) and proxy to be used when executing a
+     * method.
+     * 
      * @param host the host to connect to
      * @param port the port to connect to
      * @param proxyhost the proxy host to connect via
      * @param proxyport the proxy port to connect via
      *
-     * @see #endSession()
-     *
+     * @see #getHostConfiguration()
      */
     public void startSession(String host, int port, String proxyhost, int proxyport) {
         log.trace("enter HttpClient.startSession(String, int, String, int)");
         startSession(host, port, proxyhost, proxyport, false);
     }
 
-
     /**
-     * Start an HTTP session with the server specified
-     * by the given <i>host</i> and <i>port</i>
-     * via the given <i>proxyhost</i> and <i>proxyport</i>.
-     *
+     * @deprecated use hostConfiguration
+     * 
+     * Sets the host, port, protocol and proxy to be used when executing a
+     * method.
+     * 
      * @param host the host to connect to
      * @param port the port to connect to
      * @param proxyhost the proxy host to connect via
      * @param proxyport the proxy port to connect via
      * @param secure whether or not to connect using HTTPS
-     *
-     * @see #endSession()
-     *
+     * 
+     * @see #getHostConfiguration()
      */
     public void startSession(String host, int port, String proxyhost, int proxyport, boolean secure) {
         log.trace("enter HttpClient.startSession(String, int, String, int, boolean)");
-        connection = new HttpConnection(proxyhost, proxyport, host, port, secure);
+        this.hostConfiguration.setHost(
+            host,
+            port,
+            secure ? "https" : "http"
+        );
+        this.hostConfiguration.setProxy( proxyhost, proxyport );
     }
 
     /**
-     * Execute the given {@link HttpMethod} using my current
-     * {@link HttpConnection connection} and {@link HttpState}.
+     * Executes the given method.
      *
-     * @param method the {@link HttpMethod} to execute. This parameter must be non-null.
+     * @param method the {@link HttpMethod} to execute.
      * @return the method's response code
      *
      * @throws java.io.IOException if an I/O error occurs
      * @throws HttpException if a protocol exception occurs
-     * @throws IllegalStateException if the session has not been started
-     *
      */
-    public synchronized int executeMethod(HttpMethod method)
-        throws IOException, HttpException, IllegalStateException  {
+    public int executeMethod(HttpMethod method)
+        throws IOException, HttpException  {
+            
         log.trace("enter HttpClient.executeMethod(HttpMethod)");
+        return executeMethod(getHostConfiguration(), method);
+        
+    }
+    
+    /**
+     * Executes the given method.
+     *
+     * @param method the {@link HttpMethod} to execute.
+     * @return the method's response code
+     *
+     * @throws java.io.IOException if an I/O error occurs
+     * @throws HttpException if a protocol exception occurs
+     * 
+     * @since 2.0
+     */
+    public int executeMethod(HostConfiguration hostConfiguration, HttpMethod method)
+        throws IOException, HttpException  {
+        log.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod)");
 
         if (null == method) {
             throw new NullPointerException("HttpMethod parameter");
         }
 
-        if (null == connection) {
-            throw new IllegalStateException(
-                "The startSession method must be called before executeMethod");
+        int soTimeout = 0;
+        boolean strictMode = false;
+        SSLSocketFactory socketFactory = null;
+        int connectionTimeout = 0;
+        long httpConnectionTimeout = 0;
+        HttpState state = null;
+        HostConfiguration defaultHostConfiguration = null;
+
+        /* access all synchronized data in a single block, this will keeps us
+         * from accessing data asynchronously as well having to regain the lock
+         * for each item.
+         */
+        synchronized ( this ) {
+            soTimeout = this.timeoutInMilliseconds;
+            strictMode = this.strictMode;
+            socketFactory = this.sslSocketFactory;
+            connectionTimeout = this.connectionTimeout;
+            httpConnectionTimeout = this.httpConnectionTimeout;
+            state = getState();
+            defaultHostConfiguration = getHostConfiguration();
         }
 
+        HostConfiguration methodConfiguration = new HostConfiguration(hostConfiguration);
+        
+        if ( hostConfiguration != defaultHostConfiguration ) {
+            // we may need to appy some defaults
+            if ( !methodConfiguration.isHostSet() ) {
+                methodConfiguration.setHost(
+                    defaultHostConfiguration.getHost(),
+                    defaultHostConfiguration.getPort(),
+                    defaultHostConfiguration.getProtocol()
+                );
+            }
+            if ( !methodConfiguration.isProxySet() && defaultHostConfiguration.isProxySet() ) {
+                methodConfiguration.setProxy(
+                    defaultHostConfiguration.getProxyHost(),
+                    defaultHostConfiguration.getProxyPort() 
+                );   
+            }
+        }
+
+        HttpConnection connection = state.getHttpConnectionManager().getConnection(
+            methodConfiguration,
+            httpConnectionTimeout
+        );
+
+        method.setStrictMode(strictMode);
+        
         if (!connection.isOpen()) {
-            connection.setSSLSocketFactory(sslSocketFactory);
-            connection.setSoTimeout(timeoutInMilliseconds);
+            connection.setSSLSocketFactory(socketFactory);
+            connection.setSoTimeout(soTimeout);
             connection.setConnectionTimeout(connectionTimeout);
             connection.open();
             if (connection.isProxied() && connection.isSecure()) {
                 method = new ConnectMethod(method);
             }
         }
-        return method.execute(getState(), connection);
+        
+        return method.execute(state, connection);
     }
 
     /**
-     * End the current session, closing my the associated
-     * {@link HttpConnection connection} if any.
-     *
-     * @see #startSession(String, int)
-     * @see #startSession(String, int, boolean)
-     * @see #startSession(String, int, Credentials)
-     * @see #startSession(String, int, Credentials, boolean)
-     * @see #startSession(java.net.URL)
-     * @see #startSession(java.net.URL, Credentials)
-     * @see #startSession(String, int, String, int)
-     *
-     * @throws java.io.IOException when i/o errors occur closing the connection
-     *
+     * @deprecated this method has no effect. HttpMethod.releaseConnection()
+     * should be used to release resources after a HttpMethod has been executed.
+     * 
+     * @see HttpMethod#releaseConnection()
      */
     public void endSession() throws IOException {
-        log.trace("enter HttpClient.endSession()");
-        if (null != connection) {
-            connection.close();
-            connection = null;
-        }
     }
 
     /**
@@ -485,7 +590,7 @@ public class HttpClient {
       * the session has not been started via startSession.
       */
      public String getHost() {
-         return connection != null ? connection.getHost() : null;
+         return hostConfiguration.getHost();
      }
 
      /**
@@ -495,6 +600,27 @@ public class HttpClient {
       * has not been started via startSession().
       */
      public int getPort() {
-         return connection != null ? connection.getPort() : -1;
+         return hostConfiguration.getPort();
      }
+     
+    /**
+     * Returns the hostConfiguration.
+     * @return HostConfiguration
+     * 
+     * @since 2.0
+     */
+    public synchronized HostConfiguration getHostConfiguration() {
+        return hostConfiguration;
+    }
+
+    /**
+     * Sets the hostConfiguration.
+     * @param hostConfiguration The hostConfiguration to set
+     * 
+     * @since 2.0
+     */
+    public synchronized void setHostConfiguration(HostConfiguration hostConfiguration) {
+        this.hostConfiguration = hostConfiguration;
+    }
+
 }

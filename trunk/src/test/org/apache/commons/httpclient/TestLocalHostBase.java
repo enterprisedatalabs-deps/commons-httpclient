@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpSharedState.java,v 1.4 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.1 2002/12/03 05:46:16 jsdever Exp $
+ * $Revision: 1.1 $
+ * $Date: 2002/12/03 05:46:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -28,7 +28,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -59,93 +59,35 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
 package org.apache.commons.httpclient;
 
-import java.util.Date;
+import junit.framework.TestCase;
 
 /**
- * HttpSharedState provides synchronized access to HttpState so
- * that the state can be used in calls to HttpMultiClient.executeMethod()
- * on multiple threads.
  *
- * @author Marc A. Saegesser
+ * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  */
-public class HttpSharedState extends HttpState {
+public abstract class TestLocalHostBase extends TestCase {
+
     /**
-     * No-args constructor.
+     * Constructor for TestLocalHostBase.
+     * @param testName
      */
-    public HttpSharedState() {
-        super();
+    public TestLocalHostBase(String testName) {
+        super(testName);
     }
 
-    /**
-     * Synchronizes HttpState.addCookie().
-     *
-     * @param cookie - the Cookie to add.
-     */
-    public synchronized void addCookie(Cookie cookie) {
-        super.addCookie(cookie);
-    }
-
-    /**
-     * Synchronizes HttpState.addCookies().
-     *
-     * @param newCookies - an array of cookies to add.
-     */
-    public synchronized void addCookies(Cookie[] newCookies) {
-        super.addCookies(newCookies);
-    }
-
-    /**
-     * Synchronizes HttpState.getCookies().
-     *
-     * @return an array containing all the cookies
-     */
-    public synchronized Cookie[] getCookies() {
-        return super.getCookies();
-    }
-
-    /**
-     * Synchronizes HttpState.getCookies().
-     *
-     * @return all cookies matching the given parameters.
-     */
-    public synchronized Cookie[] getCookies(String domain, int port, 
-        String path, boolean secure, Date now) {
-        return super.getCookies(domain, port, path, secure, now);
-    }
-
-    /**
-     * Synchronizes HttpState.purgeExpiredCookies(Date).
-     * 
-     * @param date - purge cookies prior to this date.
-     * @return true if at least one cookie was purged.
-     */
-    public synchronized boolean purgeExpiredCookies(Date date) {
-        return super.purgeExpiredCookies(date);
-    }
-
-    /**
-     * Synchronizes HttpState.setCredentials().
-     *
-     * @param realm - the authentication realm
-     * @param credentials - the authentication credentials
-     */
-    public synchronized void setCredentials(String realm, 
-        Credentials credentials) {
-        super.setCredentials(realm, credentials);
-    }
-
-
-    /**
-     * Synchronizes HttpState.getCredentials().
-     * 
-     * @param realm - the authorization realm.
-     * @return the authorizations credentials for the given realm
-     */
-    public synchronized Credentials getCredentials(String realm) {
-        return super.getCredentials(realm);
+    protected static final String host = System.getProperty("httpclient.test.localHost","localhost");
+    protected static final int port;
+    static {
+        String portString = System.getProperty("httpclient.test.localPort","8080");
+        int tempPort = 8080;
+        try {
+            tempPort = Integer.parseInt(portString);
+        } catch(Exception e) {
+            tempPort = 8080;
+        }
+        port = tempPort;
     }
 
 }

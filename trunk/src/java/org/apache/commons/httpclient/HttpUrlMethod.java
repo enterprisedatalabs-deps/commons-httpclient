@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.5 2002/09/03 01:36:26 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/09/03 01:36:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.6 2002/12/03 05:46:15 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/12/03 05:46:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import java.net.MalformedURLException;
  * of a URL and gets the host:port from the connection maintained in
  * HttpCleint.  HttpUrlMethod is initialized with a fully specified URL and is
  * used with HttpMultiClient.  HttpMultiClient  chooses the appropriate
- * HttpConnectoin (via HttpConnectionManager) based on the host and port in
+ * HttpConnectoin (via MultiThreadedHttpConnectionManager) based on the host and port in
  * the URL.
  * 
  * @author Marc A. Saegesser

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.80 2002/12/02 06:14:56 jsdever Exp $
- * $Revision: 1.80 $
- * $Date: 2002/12/02 06:14:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.81 2002/12/03 05:46:15 jsdever Exp $
+ * $Revision: 1.81 $
+ * $Date: 2002/12/03 05:46:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,23 +64,21 @@ package org.apache.commons.httpclient;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.URL;
+import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.Date;
-import java.util.Map;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 
+import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import org.apache.commons.httpclient.util.URIUtil;
 
 /**
  * <p>
@@ -150,7 +148,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.80 $ $Date: 2002/12/02 06:14:56 $
+ * @version $Revision: 1.81 $ $Date: 2002/12/03 05:46:15 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -210,6 +208,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** The response body, assuming it has not be intercepted by a sub-class. */
     private InputStream responseStream = null;
+    
+    /** The connection that the response stream was read from. */
+    private HttpConnection responseConnection = null;
 
     /** Buffer for the response */
     private byte[] responseBody = null;
@@ -758,6 +759,15 @@ public abstract class HttpMethodBase implements HttpMethod {
         return false;
     }
 
+    private void wrapResponseStream( HttpConnection connection ) {
+        
+        if ( responseStream != null ) {
+            this.responseConnection = connection;
+            this.responseStream = new ResponseAutoReleaseInputStream(responseStream);   
+        }
+           
+    }
+
     /**
      * Execute this method. Note that we cannot currently support redirects
      * that change  the connection parameters (host, port, protocol) because
@@ -831,9 +841,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                         //if the authentication is successful, return the statusCode
                         //otherwise, drop through the switch and try again.
                         if (processAuthenticationResponse(state, conn)) {
+                            wrapResponseStream(conn);
                             return statusCode;
                         }
                     } else { //let the client handle the authenticaiton
+                        wrapResponseStream(conn);                      
                         return statusCode;
                     }
                     break;
@@ -844,12 +856,14 @@ public abstract class HttpMethodBase implements HttpMethod {
                     log.debug("Redirect required");
 
                     if (! processRedirectResponse(state, conn)) {
+                        wrapResponseStream(conn);                
                         return statusCode;
                     }
                     break;
 
                 default:
                     // neither an unauthorized nor a redirect response
+                    wrapResponseStream(conn);
                     return statusCode;
             } //end of switch
 
@@ -872,6 +886,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
         } //end of loop
 
+        wrapResponseStream(conn);
+        
         log.error("Narrowly avoided an infinite loop in execute");
         throw new HttpRecoverableException("Maximum redirects ("+ maxForwards +") exceeded");
     }
@@ -1027,6 +1043,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     public void recycle() {
         log.trace("enter HttpMethodBase.recycle()");
 
+        releaseConnection();
+        
         path = null;
         followRedirects = false;
         doAuthentication = true;
@@ -1040,6 +1058,21 @@ public abstract class HttpMethodBase implements HttpMethod {
         responseBody = null;
     }
 
+    /**
+     * @see org.apache.commons.httpclient.HttpMethod#releaseConnection()
+     * 
+     * @since 2.0
+     */
+    public void releaseConnection() {
+        
+        if ( responseConnection != null ) {
+            responseConnection.releaseConnection();
+            this.responseConnection = null;
+            this.responseStream = null;
+        }
+        
+    }
+    
     /**
      * Remove the request header associated with the given name. Note that
      * header-name matching is case insensitive.
@@ -1586,7 +1619,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         responseBody = null; // is this desired?
         Header lengthHeader = getResponseHeader("Content-Length");
         Header transferEncodingHeader = getResponseHeader("Transfer-Encoding");
-        InputStream is = conn.getResponseInputStream(this);
+        InputStream is = conn.getResponseInputStream();
         if (wireLog.isDebugEnabled()) {
             is = new WireLogInputStream(is);
         }
@@ -1616,6 +1649,8 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             try {
                 int expectedLength = Integer.parseInt(lengthValue);
+                // FIXME: what if the content length is 0, perhaps we should 
+                // just return an empty stream in that case                
                 result = new ContentLengthInputStream(is, expectedLength);
             } catch(NumberFormatException e) {
                 throw new HttpException( 
@@ -1629,11 +1664,14 @@ public abstract class HttpMethodBase implements HttpMethod {
                 && !getName().equals(ConnectMethod.NAME)){
             result = is;
         }
-        if (result == null) return null;
+        if (result == null) {
+            return null;
+        }
 
         if (shouldCloseConnection()) {
             result = new AutoCloseInputStream(result, conn);
         }
+
         return result;
     }
 
@@ -2263,5 +2301,65 @@ public abstract class HttpMethodBase implements HttpMethod {
         return getContentCharSet(getResponseHeader("Content-Type"));
     }
 
+    /**
+     * Releases this connection from its connectionManager when the response has
+     * been read.
+     */
+    private class ResponseAutoReleaseInputStream extends InputStream {
+
+        private InputStream is;
+
+        public ResponseAutoReleaseInputStream(InputStream is) {
+            this.is = is;
+        }
+
+        /**
+         * @see java.io.InputStream#close()
+         */
+        public void close() throws IOException {
+            is.close();
+            releaseConnection();
+        }
+
+        /**
+         * @see java.io.InputStream#read()
+         */
+        public int read() throws IOException {
+            int b = is.read();
+
+            if ( b == -1 ) {
+                releaseConnection();
+            }
+
+            return b;
+        }
+
+        /**
+         * @see java.io.InputStream#read(byte, int, int)
+         */
+        public int read(byte[] array, int off, int len) throws IOException {
+            int b = is.read(array, off, len);
+
+            if ( b == -1 ) {
+                releaseConnection();
+            }
+
+            return b;
+        }
+
+        /**
+         * @see java.io.InputStream#read(byte)
+         */
+        public int read(byte[] array) throws IOException {
+            int b = is.read(array);
+
+            if ( b == -1 ) {
+                releaseConnection();
+            }
+
+            return b;
+        }
+
+    }
 
 }

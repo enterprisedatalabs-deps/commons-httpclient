@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.12 2002/09/05 04:57:00 sullis Exp $
- * $Revision: 1.12 $
- * $Date: 2002/09/05 04:57:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.13 2002/12/03 05:46:15 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/12/03 05:46:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,8 +82,9 @@ import org.apache.commons.logging.LogFactory;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Sean C. Sullivan
+ * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * 
- * @version $Revision: 1.12 $ $Date: 2002/09/05 04:57:00 $
+ * @version $Revision: 1.13 $ $Date: 2002/12/03 05:46:15 $
  * 
  */
 public class HttpState {
@@ -105,10 +106,23 @@ public class HttpState {
      */
     private ArrayList cookies = new ArrayList();
 
+    private HttpConnectionManager httpConnectionManager;
+
     // -------------------------------------------------------- Class Variables
 
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(HttpState.class);
+
+    /**
+     * Constructor for HttpState.
+     */
+    public HttpState() {
+        
+        super();
+        
+        this.httpConnectionManager = new SimpleHttpConnectionManager();
+        
+    }
 
     // ------------------------------------------------------------- Properties
 
@@ -122,7 +136,7 @@ public class HttpState {
      * @see #addCookies(Cookie[])
      * 
      */
-    public void addCookie(Cookie cookie) {
+    public synchronized void addCookie(Cookie cookie) {
         log.trace("enter HttpState.addCookie(Cookie)");
 
         if (cookie != null) {
@@ -151,7 +165,7 @@ public class HttpState {
      * 
      * 
      */
-    public void addCookies(Cookie[] newcookies) {
+    public synchronized void addCookies(Cookie[] newcookies) {
         log.trace("enter HttpState.addCookies(Cookie[])");
 
         if (newcookies != null) {
@@ -169,7 +183,7 @@ public class HttpState {
      * @see #getCookies(String, int, String, boolean, java.util.Date)
      * 
      */
-    public Cookie[] getCookies() {
+    public synchronized Cookie[] getCookies() {
         log.trace("enter HttpState.getCookies()");
         return (Cookie[])(cookies.toArray(new Cookie[cookies.size()]));
     }
@@ -189,7 +203,13 @@ public class HttpState {
      * @see #getCookies()
      * 
      */
-    public Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now) {
+    public synchronized Cookie[] getCookies(
+        String domain, 
+        int port, 
+        String path, 
+        boolean secure, 
+        Date now
+    ) {
         log.trace("enter HttpState.getCookies(String, int, String, boolean, Date)");
 
         ArrayList list = new ArrayList(cookies.size());
@@ -211,7 +231,7 @@ public class HttpState {
      * @see #purgeExpiredCookies(java.util.Date)
      * 
      */
-    public boolean purgeExpiredCookies() {
+    public synchronized boolean purgeExpiredCookies() {
         log.trace("enter HttpState.purgeExpiredCookies()");
         return purgeExpiredCookies(new Date());
     }
@@ -224,7 +244,7 @@ public class HttpState {
      * @see #purgeExpiredCookies()
      * 
      */
-    public boolean purgeExpiredCookies(Date date) {
+    public synchronized boolean purgeExpiredCookies(Date date) {
         log.trace("enter HttpState.purgeExpiredCookies(Date)");
         boolean removed = false;
         Iterator it = cookies.iterator();
@@ -256,7 +276,7 @@ public class HttpState {
      * @see #setProxyCredentials(String, Credentials)
      * 
      */
-    public void setCredentials(String realm, Credentials credentials) {
+    public synchronized void setCredentials(String realm, Credentials credentials) {
         log.trace("enter HttpState.setCredentials(String, Credentials)");
         credMap.put(realm,credentials);
     }
@@ -275,7 +295,7 @@ public class HttpState {
      * @see #setCredentials(String, Credentials)
      * 
      */
-    public Credentials getCredentials(String realm) {
+    public synchronized Credentials getCredentials(String realm) {
         log.trace("enter HttpState.getCredentials(String)");
 
         Credentials creds = (Credentials) credMap.get(realm);
@@ -305,7 +325,7 @@ public class HttpState {
      * @see #setCredentials(String, Credentials)
      * 
      */
-    public void setProxyCredentials(String realm, Credentials credentials) {
+    public synchronized void setProxyCredentials(String realm, Credentials credentials) {
         log.trace("enter HttpState.setProxyCredentials(String, credentials)");
         proxyCred.put(realm, credentials);
     }
@@ -322,7 +342,7 @@ public class HttpState {
      * @return the credentials 
      * @see #setProxyCredentials
      */
-    public Credentials getProxyCredentials(String realm) {
+    public synchronized Credentials getProxyCredentials(String realm) {
         log.trace("enter HttpState.getProxyCredentials(String)");
         Credentials creds = (Credentials) proxyCred.get(realm);
         if (creds == null) {
@@ -331,7 +351,7 @@ public class HttpState {
         return creds;
     }
     
-    public String toString()
+    public synchronized String toString()
     {
     	StringBuffer sbResult = new StringBuffer();
 
@@ -401,4 +421,27 @@ public class HttpState {
     	}
     	return sbResult;
     }
+    
+    /**
+     * Returns the httpConnectionManager.
+     * @return HttpConnectionManager
+     * 
+     * @since 2.0
+     */
+    public synchronized HttpConnectionManager getHttpConnectionManager() {
+        return httpConnectionManager;
+    }
+
+    /**
+     * Sets the httpConnectionManager.
+     * @param httpConnectionManager The httpConnectionManager to set
+     * 
+     * @since 2.0
+     */
+    public synchronized void setHttpConnectionManager(
+        HttpConnectionManager httpConnectionManager
+    ) {
+        this.httpConnectionManager = httpConnectionManager;
+    }
+
 }
