@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.208 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.208 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.209 2004/06/24 21:39:52 mbecke Exp $
+ * $Revision: 1.209 $
+ * $Date: 2004/06/24 21:39:52 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.208 $ $Date: 2004/06/13 20:22:19 $
+ * @version $Revision: 1.209 $ $Date: 2004/06/24 21:39:52 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1628,8 +1628,8 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         responseBody = null; // is this desired?
         InputStream is = conn.getResponseInputStream();
-        if (Wire.traceEnabled()) {
-            is = new WireLogInputStream(is);
+        if (Wire.CONTENT_WIRE.enabled()) {
+            is = new WireLogInputStream(is, Wire.CONTENT_WIRE);
         }
         InputStream result = null;
         Header transferEncodingHeader = responseHeaders.getFirstHeader("Transfer-Encoding");
@@ -1742,9 +1742,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         
         Header[] headers = HttpParser.parseHeaders(
             conn.getResponseInputStream(), getParams().getHttpElementCharset());
-        if (Wire.enabled()) {
+        if (Wire.HEADER_WIRE.enabled()) {
             for (int i = 0; i < headers.length; i++) {
-                Wire.input(headers[i].toExternalForm());
+                Wire.HEADER_WIRE.input(headers[i].toExternalForm());
             }
         }
         getResponseHeaderGroup().setHeaders(headers);
@@ -1783,8 +1783,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         String s;
         do {
             s = conn.readLine(getParams().getHttpElementCharset());
-            if (Wire.enabled()) {
-                Wire.input(s + "\r\n");
+            if (Wire.HEADER_WIRE.enabled()) {
+                Wire.HEADER_WIRE.input(s + "\r\n");
             }
             if (s != null && StatusLine.startsWithHTTP(s)) {
                 // Got one
@@ -1869,8 +1869,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         conn.writeLine(); // close head
         // make sure the status line and headers have been sent
         conn.flushRequestOutputStream();
-        if (Wire.enabled()) {
-            Wire.output("\r\n");
+        if (Wire.HEADER_WIRE.enabled()) {
+            Wire.HEADER_WIRE.output("\r\n");
         }
 
         HttpVersion ver = getParams().getVersion();
@@ -1984,8 +1984,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         Header[] headers = getRequestHeaders();
         for (int i = 0; i < headers.length; i++) {
             String s = headers[i].toExternalForm();
-            if (Wire.enabled()) {
-                Wire.output(s);
+            if (Wire.HEADER_WIRE.enabled()) {
+                Wire.HEADER_WIRE.output(s);
             }
             conn.print(s, charset);
         }
@@ -2015,8 +2015,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace(
             "enter HttpMethodBase.writeRequestLine(HttpState, HttpConnection)");
         String requestLine = getRequestLine(conn);
-        if (Wire.enabled()) {
-            Wire.output(requestLine);
+        if (Wire.HEADER_WIRE.enabled()) {
+            Wire.HEADER_WIRE.output(requestLine);
         }
         conn.print(requestLine, getParams().getHttpElementCharset());
     }
