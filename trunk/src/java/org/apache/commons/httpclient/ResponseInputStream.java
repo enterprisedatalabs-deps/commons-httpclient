@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.22 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.23 2003/02/12 13:21:27 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/02/12 13:21:27 $
  *
  * ====================================================================
  *
@@ -76,9 +76,9 @@ import org.apache.commons.logging.Log;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.22 $ $Date: 2003/01/30 05:01:54 $
+ * @version $Revision: 1.23 $ $Date: 2003/02/12 13:21:27 $
  *
- * @see RequestOutputStream
+ * @deprecated Use new ChunkedInputStream(HttpConnecion#getResponseInputStream());
  *
  */
 public class ResponseInputStream extends InputStream {
@@ -88,10 +88,6 @@ public class ResponseInputStream extends InputStream {
     /** Log object for this class. */
     public static final Log LOG = LogFactory.getLog(ResponseInputStream.class);
 
-    /** Log for wire messages. */
-    public static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
-
-
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -100,6 +96,7 @@ public class ResponseInputStream extends InputStream {
      * @param chunked <code>true</code> if the input stream is chunked
      * @param contentLength content length
      *
+     * @deprecated Use ChunkedInputStream;
      */
     public ResponseInputStream(InputStream stream, boolean chunked, int contentLength) {
         LOG.trace("enter ResponseInputStream(InputStream, boolean, int)");
@@ -119,6 +116,8 @@ public class ResponseInputStream extends InputStream {
      *
      * @param stream Must be non-null.
      * @param method Must be non-null.
+     *
+     * @deprecated Use ChunkedInputStream;
      *
      */
     public ResponseInputStream(InputStream stream, HttpMethod method) {
@@ -215,6 +214,8 @@ public class ResponseInputStream extends InputStream {
      * consumed, the remaining bytes will be swallowed.
      * 
      * @throws IOException If an IO problem occurs.
+     *
+     * @deprecated Use ChunkedInputStream;
      */
     public void close() throws IOException {
         LOG.trace("enter ResponseInputStream.close()");
@@ -269,6 +270,8 @@ public class ResponseInputStream extends InputStream {
      * @return The number of bytes that were read.
      *
      * @exception IOException if an input/output error occurs
+     *
+     * @deprecated Use ChunkedInputStream;
      */
     public int read(byte b[], int off, int len)
     throws IOException {
@@ -304,6 +307,8 @@ public class ResponseInputStream extends InputStream {
      *
      * @return The next byte in the stream or -1.
      * @exception IOException if an input/output error occurs
+     *
+     * @deprecated Use ChunkedInputStream;
      */
     public int read() throws IOException {
         LOG.trace("enter ResponseInputStream.read()");
@@ -325,6 +330,8 @@ public class ResponseInputStream extends InputStream {
      * Fill the chunk buffer.
      * @return true If successful
      * @throws IOException If an IO problem occurs.
+     *
+     * @deprecated Use ChunkedInputStream;
      */
     private boolean fillBuffer() throws IOException {
         LOG.trace("enter ResponseInputStream.fillBuffer()");
@@ -431,6 +438,8 @@ public class ResponseInputStream extends InputStream {
      * @return The line that was read, or <code>null</code> if end-of-file
      *  was encountered
      * @exception IOException   if an input or output exception has occurred
+     *
+     * @deprecated Use ChunkedInputStream;
      */
     private String readLineFromStream()
     throws IOException {

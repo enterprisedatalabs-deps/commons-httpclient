@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.19 2003/02/08 19:22:49 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2003/02/08 19:22:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.20 2003/02/12 13:21:27 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/02/12 13:21:27 $
  *
  * ====================================================================
  *
@@ -78,9 +78,9 @@ import java.io.OutputStream;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.19 $ $Date: 2003/02/08 19:22:49 $
+ * @version $Revision: 1.20 $ $Date: 2003/02/12 13:21:27 $
  *
- * @see ResponseInputStream
+ * @deprecated Use new ChunkedOutputStream(HttpConnecion#getRequestOutputStream());
  *
  */
 public class RequestOutputStream
@@ -93,6 +93,8 @@ public class RequestOutputStream
      * The stream will not use chunking.
      *
      * @param stream wrapped output stream. Must be non-null.
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public RequestOutputStream(OutputStream stream) {
         this(stream, false);
@@ -104,6 +106,8 @@ public class RequestOutputStream
      * @param stream wrapped output stream. Must be non-null.
      * @param useChunking when <code>true</code>, the chunked transfer encoding
      *                    will be used
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public RequestOutputStream(OutputStream stream, boolean useChunking) {
         if (stream == null) {
@@ -117,9 +121,6 @@ public class RequestOutputStream
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(RequestOutputStream.class);
-
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
 
@@ -154,6 +155,8 @@ public class RequestOutputStream
      * Use chunking flag setter.
      *
      * @param useChunking true if chunking is to be used, false otherwise
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void setUseChunking(boolean useChunking) {
         this.useChunking = useChunking;
@@ -164,6 +167,8 @@ public class RequestOutputStream
      * Use chunking flag getter.
      *
      * @return true if chunking is to be used, false otherwise
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public boolean isUseChunking() {
         return useChunking;
@@ -177,6 +182,8 @@ public class RequestOutputStream
      *
      * @param s the <code>String</code> to send to the client. Must be non-null.
      * @throws IOException if an input or output exception occurred
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void print(String s) throws IOException {
         LOG.trace("enter RequestOutputStream.print(String)");
@@ -194,6 +201,8 @@ public class RequestOutputStream
      * Writes a carriage return-line feed (CRLF) to the client.
      *
      * @throws IOException   if an input or output exception occurred
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void println() throws IOException {
         print("\r\n");
@@ -205,6 +214,8 @@ public class RequestOutputStream
      *
      * @param s         the </code>String</code> to write to the client
      * @exception IOException   if an input or output exception occurred
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void println(String s) throws IOException {
         print(s);
@@ -218,6 +229,8 @@ public class RequestOutputStream
      *
      * @param b The byte to be written
      * @throws IOException if an input/output error occurs
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void write(int b) throws IOException {
 
@@ -227,15 +240,8 @@ public class RequestOutputStream
             stream.write(CRLF, 0, CRLF.length);
             stream.write(b);
             stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-            if (WIRE_LOG.isDebugEnabled()) {
-                WIRE_LOG.debug(">> byte 1 \\r\\n (chunk length \"header\")");
-                WIRE_LOG.debug(">> byte " + b + "\\r\\n (chunked byte)");
-            }
         } else {
             stream.write(b);
-            if (WIRE_LOG.isDebugEnabled()) {
-                WIRE_LOG.debug(">> byte " + b);
-            }
         }
     }
 
@@ -246,6 +252,8 @@ public class RequestOutputStream
      * @param off the offset within <code>b</code> to start writing from
      * @param len the length of data within <code>b</code> to write
      * @throws IOException when errors occur writing output
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void write(byte[] b, int off, int len) throws IOException {
         LOG.trace("enter RequestOutputStream.write(byte[], int, int)");
@@ -255,17 +263,8 @@ public class RequestOutputStream
             stream.write(chunkHeader, 0, chunkHeader.length);
             stream.write(b, off, len);
             stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-            if (WIRE_LOG.isDebugEnabled()) {
-                WIRE_LOG.debug(">> byte(s)" + len + " \\r\\n (chunk length "
-                    + "\"header\")");
-                WIRE_LOG.debug(">> \"" + new String(b, off, len) 
-                    + "\"\\r\\n (chunked bytes)");
-            }
         } else {
             stream.write(b, off, len);
-            if (WIRE_LOG.isDebugEnabled() && len > 0) {
-                WIRE_LOG.debug(">> \"" + new String(b, off, len) + "\"");
-            }
         }
     }
 
@@ -274,6 +273,8 @@ public class RequestOutputStream
      * any further output data to throw an IOException.
      *
      * @throws IOException if an error occurs closing the stream
+     * 
+     * @deprecated Use ChunkedOutputStream;
      */
     public void close() throws IOException {
         LOG.trace("enter RequestOutputStream.close()");
@@ -285,7 +286,6 @@ public class RequestOutputStream
                     stream.write(ZERO, 0, ZERO.length);
                     stream.write(CRLF, 0, CRLF.length);
                     stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-                    WIRE_LOG.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
                 }
             } catch (IOException ioe) {
                 LOG.debug("Unexpected exception caught when closing output "
