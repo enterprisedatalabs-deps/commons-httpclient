@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.23 2002/10/25 10:15:52 oglueck Exp $
- * $Revision: 1.23 $
- * $Date: 2002/10/25 10:15:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.24 2002/10/25 12:46:58 oglueck Exp $
+ * $Revision: 1.24 $
+ * $Date: 2002/10/25 12:46:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -128,7 +128,6 @@ public class PostMethod extends GetMethod {
     /**
      * The request will use chunked transfer encoding. Content length is not
      * calculated and the content is not buffered.<br>
-     * Note: Chunked requests are not supported at the moment.
      */
     public static final int CONTENT_LENGTH_CHUNKED = -1;
 
