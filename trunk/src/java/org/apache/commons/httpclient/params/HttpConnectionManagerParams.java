@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.8 2004/07/19 20:37:43 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/07/19 20:37:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.9 2004/09/13 16:25:20 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/09/13 16:25:20 $
  *
  * ====================================================================
  *
@@ -29,7 +29,6 @@
 
 package org.apache.commons.httpclient.params;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -46,7 +45,7 @@ import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version $Revision: 1.8 $
+ * @version $Revision: 1.9 $
  * 
  * @since 3.0
  */
@@ -59,7 +58,7 @@ public class HttpConnectionManagerParams extends HttpConnectionParams {
      * <p>
      * This parameter expects a value of type {@link java.util.Map}.  The value
      * should map instances of {@link org.apache.commons.httpclient.HostConfiguration}
-     * to {@link Integer integers).  The default value can be specified using
+     * to {@link Integer integers}.  The default value can be specified using
      * {@link org.apache.commons.httpclient.HostConfiguration#ANY_HOST_CONFIGURATION}.
      * </p>
      */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.42 2004/07/17 18:58:33 mbecke Exp $
- * $Revision: 1.42 $
- * $Date: 2004/07/17 18:58:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.43 2004/09/13 16:25:19 olegk Exp $
+ * $Revision: 1.43 $
+ * $Date: 2004/09/13 16:25:19 $
  *
  * ====================================================================
  *
@@ -321,7 +321,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      *
      * @param maxTotalConnections the maximum number of connections allowed
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#setMaxTotalConnections(int)(int)},
+     * @deprecated Use {@link HttpConnectionManagerParams#setMaxTotalConnections(int)},
      * {@link HttpConnectionManager#getParams()}.
      */
     public void setMaxTotalConnections(int maxTotalConnections) {
@@ -572,7 +572,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * Deletes all closed connections.  Only connections currently owned by the connection
      * manager are processed.
      * 
-     * @see HttpConnection#isClosed()
+     * @see HttpConnection#isOpen()
      * 
      * @since 3.0
      */

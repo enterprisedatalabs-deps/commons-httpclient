@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.98 2004/09/06 18:01:02 olegk Exp $
- * $Revision: 1.98 $
- * $Date: 2004/09/06 18:01:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.99 2004/09/13 16:25:19 olegk Exp $
+ * $Revision: 1.99 $
+ * $Date: 2004/09/13 16:25:19 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.98 $ $Date: 2004/09/06 18:01:02 $
+ * @version   $Revision: 1.99 $ $Date: 2004/09/13 16:25:19 $
  */
 public class HttpConnection {
 
@@ -456,7 +456,7 @@ public class HttpConnection {
      * </p>
      *
      * <p>To avoid side-effects, the underlying connection is wrapped by a
-     * {@link PushbackInputStream}, so although data might be read, what is visible
+     * {@link BufferedInputStream}, so although data might be read, what is visible
      * to clients of the connection will not change with this call.</p.
      *
      * @return <tt>true</tt> if the connection is already closed, or a read would
