@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.10 2002/11/03 17:15:05 jericho Exp $
- * $Revision: 1.10 $
- * $Date: 2002/11/03 17:15:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.11 2002/11/25 04:51:05 jericho Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/11/25 04:51:05 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.10 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.11 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -525,6 +525,38 @@ public class URIUtil {
         return Coder.decode(escaped.toCharArray(), charset);
     }
 
+    // --------------------------------- transforming a string between charsets
+
+    /**
+     * Convert a target string to the specified character encoded string with
+     * the default protocol charset.
+     *
+     * @param target a target string
+     * @return the protocol character encoded string
+     * @exception URIException
+     * @see URI#getProtocolCharset
+     */
+    public static String toProtocolCharset(String target) throws URIException {
+        return toUsingCharset(target, URI.getDocumentCharset(),
+                URI.getProtocolCharset());
+    }
+
+
+    /**
+     * Convert a target string to the specified character encoded string with
+     * a given protocol charset.
+     *
+     * @param target a target string
+     * @param charset the transformed protocol charset
+     * @return the protocol character encoded string
+     * @exception URIException
+     */
+    public static String toProtocolCharset(String target, String charset)
+        throws URIException {
+
+        return toUsingCharset(target, URI.getDocumentCharset(), charset);
+    }
+
 
     /**
      * Convert a target string to the specified character encoded string with
@@ -536,7 +568,8 @@ public class URIUtil {
      * @see URI#getDocumentCharset
      */
     public static String toDocumentCharset(String target) throws URIException {
-        return toDocumentCharset(target, URI.getDocumentCharset());
+        return toUsingCharset(target, URI.getProtocolCharset(),
+                URI.getDocumentCharset());
     }
 
 
@@ -545,15 +578,37 @@ public class URIUtil {
      * a given document charset.
      *
      * @param target a target string
-     * @param charset the charset
+     * @param charset the transformed document charset
      * @return the document character encoded string
      * @exception URIException
      */
     public static String toDocumentCharset(String target, String charset)
         throws URIException {
 
+        return toUsingCharset(target, URI.getProtocolCharset(), charset);
+    }
+
+
+    /**
+     * Convert a target string from the <code>fromCharset</code> charset to
+     * the <code>toCharset</code> charset.
+     * <p>
+     * What if the document charset is ISO-8859-1 and the protocol charset is
+     * UTF-8, when it's read from the document part and is used in the protocol
+     * part, the use of the method will be <code>toUsingCharset(the string,
+     * "ISO-8859-1", "UTF-8")</code>.
+     *
+     * @param target a target string
+     * @param fromCharset the previous charset
+     * @param toCharset the changing charset
+     * @return the document character encoded string
+     * @exception URIException
+     */
+    public static String toUsingCharset(String target, String fromCharset,
+            String toCharset) throws URIException {
+
         try {
-            return new String(target.getBytes(), charset);
+            return new String(target.getBytes(fromCharset), toCharset);
         } catch (UnsupportedEncodingException error) {
             throw new URIException(URIException.UNSUPPORTED_ENCODING,
                     error.getMessage());
