@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.9 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.9 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.10 2001/12/02 17:16:28 remm Exp $
+ * $Revision: 1.10 $
+ * $Date: 2001/12/02 17:16:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import java.util.Hashtable;
  * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.9 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.10 $ $Date: 2001/12/02 17:16:28 $
  */
 public class ResponseInputStream extends InputStream {
 
@@ -96,7 +96,7 @@ public class ResponseInputStream extends InputStream {
         // Retrieving transfer encoding header
         Header transferEncoding = method.getResponseHeader("transfer-encoding");
         if((null != transferEncoding)
-            && (transferEncoding.getValue().indexOf("chunked") != -1))
+            && (transferEncoding.getValue().toLowerCase().indexOf("chunked") != -1))
             chunk = true;
 
         // Retrieving content length header
