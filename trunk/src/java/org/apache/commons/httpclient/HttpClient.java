@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.17 2001/07/16 18:14:14 remm Exp $
- * $Revision: 1.17 $
- * $Date: 2001/07/16 18:14:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.18 2001/07/22 19:27:57 remm Exp $
+ * $Revision: 1.18 $
+ * $Date: 2001/07/22 19:27:57 $
  *
  * ====================================================================
  *
@@ -633,7 +633,8 @@ public class HttpClient {
      */
     public void startSession() {
 
-        state = new State();
+        if (state == null)
+            state = new State();
         this.sessionHost = "localhost";
         this.sessionPort = 80;
         this.https = false;
@@ -658,7 +659,8 @@ public class HttpClient {
                                + " Port:" + port
                                + " HTTPS:" + https);
 
-        state = new State();
+        if (state == null)
+            state = new State();
         this.sessionHost = host;
         this.sessionPort = port;
         this.https = https;
@@ -685,7 +687,8 @@ public class HttpClient {
                                 + " Credentials:" + creds
                                 + " HTTPS:" + https);
         setCredentials(creds);
-        state = new State();
+        if (state == null)
+            state = new State();
         this.sessionHost = host;
         this.sessionPort = port;
         this.https = https;
