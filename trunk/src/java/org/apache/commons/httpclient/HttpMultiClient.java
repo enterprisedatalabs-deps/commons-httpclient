@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.1 2002/02/22 19:24:23 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/02/22 19:24:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.2 2002/03/15 23:28:59 marcsaeg Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/03/15 23:28:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,10 +67,15 @@ import java.io.IOException;
 import org.apache.commons.httpclient.log.*;
 
 /**
+ *
  * An Http user-agent that supports multiple connections
  * to Http servers.
  *
  * @author Marc A. Saegesser
+ * @author Sean C. Sullivan
+ *
+ * @see HttpClient
+ *
  */
 public class HttpMultiClient
 {
@@ -87,6 +92,9 @@ public class HttpMultiClient
 
     /**
      * No-args constructor.
+     *
+     * HttpMultiClient objects will have strictMode enabled by default.
+     *
      */
     public HttpMultiClient()
     {
@@ -96,6 +104,9 @@ public class HttpMultiClient
      * Set the shared state.
      *
      * @param state - the new shared state
+     *
+     * @see #getState()
+     *
      */
     public void setState(HttpSharedState state)
     {
@@ -106,10 +117,14 @@ public class HttpMultiClient
      * Get the shared state
      *
      * @return the shared state
+     *
+     * @see #setState(HttpSharedState)
+     *
      */
     public HttpSharedState getState()
     {
-        if(state == null){
+        if (state == null)
+        {
             state = new HttpSharedState();
         }
 
@@ -117,6 +132,10 @@ public class HttpMultiClient
     }
 
     /**
+     *
+     * @param strictMode <code>true</code> if strict mode should be used
+     *
+     * @see #isStrictMode()
      *
      */
     public void setStrictMode(boolean strictMode)
@@ -126,6 +145,10 @@ public class HttpMultiClient
 
     /**
      *
+     * @return <code>true</code> if strict mode being used
+     *
+     * @see #setStrictMode(boolean)
+     *
      */
     public boolean isStrictMode()
     {
@@ -133,31 +156,55 @@ public class HttpMultiClient
     }
 
     /**
-     * Execute the given {@link HttpMethod} using my current
+     *
+     * Execute the given {@link HttpUrlMethod} using my current
      * {@link HttpConnection connection} and {@link HttpState}.
      *
-     * @param method the {@link HttpMethod} to execute
+     * @param method the {@link HttpMethod} to execute. Must be non-null.
      * @return the method's response code
      *
      * @throws IOException if an I/O error occurs
      * @throws HttpException if a protocol exception occurs
+     *
      */
     public int executeMethod(HttpUrlMethod method) throws IOException, HttpException
     {
+
+        if (null == method)
+        {
+            throw new NullPointerException("method parameter");
+        }
+
         HttpConnection connection = mgr.getConnection(method.getUrl());
         
         int status = 0;
 
         method.setStrictMode(strictMode);
 
-        status = method.execute(getState(),connection);
-        mgr.releaseConnection(connection);
+        try
+        {
+            status = method.execute(getState(),connection);
+        }
+        catch (java.io.IOException ex)
+        {
+            throw ex;
+        }
+        catch (HttpException ex)
+        {
+            throw ex;
+        }
+        finally
+        {
+            mgr.releaseConnection(connection);
+        }
 
-        if(status == 301 || status == 302 || 
-           status == 303 || status == 307){
+        if (status == 301 || status == 302 || 
+            status == 303 || status == 307)
+        {
             Header header = method.getResponseHeader("Location");
             String url = header.getValue();
-            if(url == null){
+            if (url == null)
+            {
                 log.error("HttpMultiClient.executeMethod:  Received redirect without Location header.");
                 throw new HttpException("Received redirect without Location header.");
             }
