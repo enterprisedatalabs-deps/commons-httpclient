@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.8 2003/03/07 13:50:53 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/03/07 13:50:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.9 2003/03/16 00:09:17 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/03/16 00:09:17 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.logging.LogFactory;
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
- * @version $Revision: 1.8 $ $Date: 2003/03/07 13:50:53 $
+ * @version $Revision: 1.9 $ $Date: 2003/03/16 00:09:17 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -138,13 +138,21 @@ public class ConnectMethod extends HttpMethodBase {
         if (method instanceof HttpMethodBase) {
             ((HttpMethodBase) method).addRequestHeaders(state, conn);
         }
-        conn.print(method.getRequestHeader("Host").toExternalForm());
+        String line = method.getRequestHeader("Host").toExternalForm();
+        conn.print(line);
+        if (Wire.enabled()) {
+            Wire.output(line);
+        }
         Header header = method.getRequestHeader(Authenticator.PROXY_AUTH_RESP);
         if (header == null) {
             header = getRequestHeader(Authenticator.PROXY_AUTH_RESP);
         }
         if (header != null) {
-            conn.print(header.toExternalForm());
+            line = header.toExternalForm();
+            conn.print(line);
+            if (Wire.enabled()) {
+                Wire.output(line);
+            }
         }
     }
 
@@ -165,6 +173,9 @@ public class ConnectMethod extends HttpMethodBase {
         String line = getName() + " " + conn.getHost() + ":" + port 
             + " HTTP/1.1";
         conn.printLine(line);
+        if (Wire.enabled()) {
+            Wire.output(line);
+        }
     }
 
     /**

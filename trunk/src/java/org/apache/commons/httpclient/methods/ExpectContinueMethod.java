@@ -69,9 +69,17 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
+ * <p>
  * This abstract class serves as a foundation for all HTTP methods 
- * that support 'Expect: 100-continue' handshake 
- *
+ * that support 'Expect: 100-continue' handshake.
+ * </p>
+ * 
+ * <p>
+ * 'Expect: 100-continue' handshake should be used with caution,
+ * as it may cause problems with HTTP servers and proxies that
+ * do not support HTTP/1.1 protocol.
+ * </p>
+ * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0beta1
@@ -81,7 +89,7 @@ public abstract class ExpectContinueMethod extends GetMethod
 {
     /** This flag specifies whether "expect: 100-continue" handshake is
      * to be used prior to sending the request body */
-    private boolean useExpectHeader = true;
+    private boolean useExpectHeader = false;
     
     /** LOG object for this class. */
     private static final Log LOG = LogFactory.getLog(ExpectContinueMethod.class);
@@ -135,6 +143,7 @@ public abstract class ExpectContinueMethod extends GetMethod
 
     /**
      * Returns the useExpectHeader.
+     * 
      * @return boolean
      * 
      * @since 2.0beta1
@@ -145,7 +154,15 @@ public abstract class ExpectContinueMethod extends GetMethod
 
     /**
      * Sets the useExpectHeader.
+     * 
+     * <p>
+     * 'Expect: 100-continue' handshake should be used with 
+     * caution, as it may cause problems with HTTP servers and 
+     * proxies that do not support HTTP/1.1 protocol.
+     * </p>
+     * 
      * @param value The useExpectHeader to set
+     * 
      * 
      * @since 2.0beta1
      */
@@ -184,10 +201,8 @@ public abstract class ExpectContinueMethod extends GetMethod
         // See if the expect header should be sent
         // = HTTP/1.1 or higher
         // = request body present
-        // = connection is not proxied        
 
-        if (getUseExpectHeader() && isHttp11() && hasRequestContent() && 
-            !conn.isProxied()) {
+        if (getUseExpectHeader() && isHttp11() && hasRequestContent()) {
             if (!headerPresent) {
                 setRequestHeader("Expect", "100-continue");
             }
