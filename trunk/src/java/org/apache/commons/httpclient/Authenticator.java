@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.40 2003/03/27 20:58:27 olegk Exp $
- * $Revision: 1.40 $
- * $Date: 2003/03/27 20:58:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.41 2003/03/28 16:37:49 olegk Exp $
+ * $Revision: 1.41 $
+ * $Date: 2003/03/28 16:37:49 $
  *
  * ====================================================================
  *
@@ -86,6 +86,8 @@ import org.apache.commons.logging.LogFactory;
  * </blockquote>
  * </p>
  * 
+ * @deprecated use {@link org.apache.commons.httpclient.auth.HttpAuthenticator}
+ * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
@@ -141,6 +143,8 @@ public class Authenticator {
      * @throws UnsupportedOperationException when the challenge type is not
      *         supported
      * @see HttpState#setCredentials(String,Credentials)
+     * 
+     * @deprecated use {@link HttpAuthenticator#authenticate(AuthScheme, HttpMethod, HttpState)}
      */
     public static boolean authenticate(HttpMethod method, HttpState state)
         throws HttpException, UnsupportedOperationException {
@@ -162,6 +166,8 @@ public class Authenticator {
      * @throws UnsupportedOperationException when the given challenge type is
      *         not supported
      * @see HttpState#setProxyCredentials(String,Credentials)
+     * 
+     * @deprecated use {@link HttpAuthenticator#authenticateProxy(AuthScheme, HttpMethod, HttpState)}
      */
     public static boolean authenticateProxy(HttpMethod method, HttpState state)
         throws HttpException, UnsupportedOperationException {
