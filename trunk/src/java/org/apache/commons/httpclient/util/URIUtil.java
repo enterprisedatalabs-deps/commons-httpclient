@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.7 2002/10/25 10:15:52 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2002/10/25 10:15:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.8 2002/10/26 15:34:32 jericho Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/10/26 15:34:32 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.7 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.8 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -82,17 +82,6 @@ public class URIUtil {
     // ----------------------------------------------------- Instance variables
 
     protected static final BitSet empty = new BitSet(1);
-
-    protected static final BitSet allowed_in_query = new BitSet(256);
-    // Static initializer for allowed_in_query
-    static {
-        allowed_in_query.or(URI.allowed_query);
-        allowed_in_query.clear('?');
-        allowed_in_query.clear('=');
-        allowed_in_query.clear('&');
-        allowed_in_query.clear('#');
-        allowed_in_query.clear('+');
-    }
 
     // ---------------------------------------------------------- URI utilities
 
@@ -240,6 +229,45 @@ public class URIUtil {
   
 
     /**
+     * Escape and encode a string regarded as within the authority component of
+     * an URI with the default protocol charset.
+     * Within the authority component, the characters ";", ":", "@", "?", and
+     * "/" are reserved.
+     *
+     * @param unescaped an unescaped string
+     * @param charset the charset
+     * @return the escaped string
+     * @exception URIException
+     * @see URI#getProtocolCharset
+     * @see #encode
+     */
+    public static String encodeWithinAuthority(String unescaped)
+        throws URIException {
+
+        return encodeWithinAuthority(unescaped, URI.getProtocolCharset());
+    }
+
+
+    /**
+     * Escape and encode a string regarded as within the authority component of
+     * an URI with a given charset.
+     * Within the authority component, the characters ";", ":", "@", "?", and
+     * "/" are reserved.
+     *
+     * @param unescaped an unescaped string
+     * @param charset the charset
+     * @return the escaped string
+     * @exception URIException
+     * @see #encode
+     */
+    public static String encodeWithinAuthority(String unescaped, String charset)
+        throws URIException {
+
+        return encode(unescaped, URI.allowed_within_authority, charset);
+    }
+
+
+    /**
      * Escape and encode a string regarded as the path and query components of
      * an URI with the default protocol charset.
      *
@@ -280,6 +308,47 @@ public class URIUtil {
 
 
     /**
+     * Escape and encode a string regarded as within the path component of an
+     * URI with the default protocol charset.
+     * The path may consist of a sequence of path segments separated by a
+     * single slash "/" character.  Within a path segment, the characters
+     * "/", ";", "=", and "?" are reserved.
+     *
+     * @param unescaped an unescaped string
+     * @param charset the charset
+     * @return the escaped string
+     * @exception URIException
+     * @see URI#getProtocolCharset
+     * @see #encode
+     */
+    public static String encodeWithinPath(String unescaped)
+        throws URIException {
+
+        return encodeWithinPath(unescaped, URI.getProtocolCharset());
+    }
+
+
+    /**
+     * Escape and encode a string regarded as within the path component of an
+     * URI with a given charset.
+     * The path may consist of a sequence of path segments separated by a
+     * single slash "/" character.  Within a path segment, the characters
+     * "/", ";", "=", and "?" are reserved.
+     *
+     * @param unescaped an unescaped string
+     * @param charset the charset
+     * @return the escaped string
+     * @exception URIException
+     * @see #encode
+     */
+    public static String encodeWithinPath(String unescaped, String charset)
+        throws URIException {
+
+        return encode(unescaped, URI.allowed_within_path, charset);
+    }
+
+
+    /**
      * Escape and encode a string regarded as the path component of an URI with
      * the default protocol charset.
      *
@@ -313,8 +382,10 @@ public class URIUtil {
 
 
     /**
-     * Escape and encode a string regarded as inside the query component of an
+     * Escape and encode a string regarded as within the query component of an
      * URI with the default protocol charset.
+     * Within a query component, the characters ";", "/", "?", ":", "@", "&",
+     * "=", "+", ",", and "$" are reserved.
      *
      * @param unescaped an unescaped string
      * @return the escaped string
@@ -322,14 +393,18 @@ public class URIUtil {
      * @see URI#getProtocolCharset
      * @see #encode
      */
-    public static String encodeInQuery(String unescaped) throws URIException {
-        return encodeQuery(unescaped, URI.getProtocolCharset());
+    public static String encodeWithinQuery(String unescaped)
+        throws URIException {
+
+        return encodeWithinQuery(unescaped, URI.getProtocolCharset());
     }
 
 
     /**
-     * Escape and encode a string regarded as inside the query component of an
+     * Escape and encode a string regarded as within the query component of an
      * URI with a given charset.
+     * Within a query component, the characters ";", "/", "?", ":", "@", "&",
+     * "=", "+", ",", and "$" are reserved.
      *
      * @param unescaped an unescaped string
      * @param charset the charset
@@ -337,10 +412,10 @@ public class URIUtil {
      * @exception URIException
      * @see #encode
      */
-    public static String encodeInQuery(String unescaped, String charset)
+    public static String encodeWithinQuery(String unescaped, String charset)
         throws URIException {
 
-        return encode(unescaped, allowed_in_query, charset);
+        return encode(unescaped, URI.allowed_within_query, charset);
     }
 
 
@@ -372,7 +447,7 @@ public class URIUtil {
     public static String encodeQuery(String unescaped, String charset)
         throws URIException {
 
-        return encode(unescaped, allowed_in_query, charset);
+        return encode(unescaped, URI.allowed_query, charset);
     }
 
 

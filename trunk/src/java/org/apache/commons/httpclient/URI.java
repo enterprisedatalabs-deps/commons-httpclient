@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.7 2002/10/23 01:35:49 jericho Exp $
- * $Revision: 1.7 $
- * $Date: 2002/10/23 01:35:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.8 2002/10/26 15:34:32 jericho Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/10/26 15:34:32 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.7 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.8 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1306,10 +1306,10 @@ public class URI implements Cloneable, Comparable, Serializable {
         disallowed_opaque_part.andNot(opaque_part);
     }
 
-    // ------------------------------- Characters allowed within each component
+    // ----------------------- Characters allowed within and for each component
 
     /**
-     * Those characters that are allowed within the authority component.
+     * Those characters that are allowed for the authority component.
      */
     public static final BitSet allowed_authority = new BitSet(256);
     // Static initializer for allowed_authority
@@ -1320,7 +1320,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the opaque_part.
+     * Those characters that are allowed for the opaque_part.
      */
     public static final BitSet allowed_opaque_part = new BitSet(256);
     // Static initializer for allowed_opaque_part 
@@ -1331,7 +1331,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the reg_name.
+     * Those characters that are allowed for the reg_name.
      */
     public static final BitSet allowed_reg_name = new BitSet(256);
     // Static initializer for allowed_reg_name 
@@ -1343,7 +1343,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the userinfo component.
+     * Those characters that are allowed for the userinfo component.
      */
     public static final BitSet allowed_userinfo = new BitSet(256);
     // Static initializer for allowed_userinfo
@@ -1355,7 +1355,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the IPv6reference component.
+     * Those characters that are for within the IPv6reference component.
      * The characters '[', ']' in IPv6reference should be excluded.
      */
     public static final BitSet allowed_IPv6reference = new BitSet(256);
@@ -1369,7 +1369,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the host component.
+     * Those characters that are allowed for the host component.
      * The characters '[', ']' in IPv6reference should be excluded.
      */
     public static final BitSet allowed_host = new BitSet(256);
@@ -1381,7 +1381,23 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the abs_path.
+     * Those characters that are allowed for the authority component.
+     */
+    public static final BitSet allowed_within_authority = new BitSet(256);
+    // Static initializer for allowed_within_authority
+    static {
+        allowed_within_authority.or(server);
+        allowed_within_authority.or(reg_name);
+        allowed_within_authority.clear(';');
+        allowed_within_authority.clear(':');
+        allowed_within_authority.clear('@');
+        allowed_within_authority.clear('?');
+        allowed_within_authority.clear('/');
+    }
+
+
+    /**
+     * Those characters that are allowed for the abs_path.
      */
     public static final BitSet allowed_abs_path = new BitSet(256);
     // Static initializer for allowed_abs_path
@@ -1393,7 +1409,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the rel_path.
+     * Those characters that are allowed for the rel_path.
      */
     public static final BitSet allowed_rel_path = new BitSet(256);
     // Static initializer for allowed_rel_path
@@ -1404,7 +1420,21 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the query component.
+     * Those characters that are allowed within the path.
+     */
+    public static final BitSet allowed_within_path = new BitSet(256);
+    // Static initializer for allowed_within_path
+    static {
+        allowed_within_path.or(abs_path);
+        allowed_within_path.clear('/');
+        allowed_within_path.clear(';');
+        allowed_within_path.clear('=');
+        allowed_within_path.clear('?');
+    }
+
+
+    /**
+     * Those characters that are allowed for the query component.
      */
     public static final BitSet allowed_query = new BitSet(256);
     // Static initializer for allowed_query
@@ -1415,7 +1445,18 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Those characters that are allowed within the fragment component.
+     * Those characters that are allowed within the query component.
+     */
+    public static final BitSet allowed_within_query = new BitSet(256);
+    // Static initializer for allowed_within_query
+    static {
+        allowed_within_query.or(allowed_query);
+        allowed_within_query.andNot(reserved); // excluded 'reserved'
+    }
+
+
+    /**
+     * Those characters that are allowed for the fragment component.
      */
     public static final BitSet allowed_fragment = new BitSet(256);
     // Static initializer for allowed_fragment
