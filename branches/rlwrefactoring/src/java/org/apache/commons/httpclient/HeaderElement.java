@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.1 2001/08/14 18:01:29 rwaldhoff Exp $
- * $Revision: 1.3.2.1 $
- * $Date: 2001/08/14 18:01:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.2 2001/08/17 02:24:15 rwaldhoff Exp $
+ * $Revision: 1.3.2.2 $
+ * $Date: 2001/08/17 02:24:15 $
  *
  * ====================================================================
  *
@@ -356,25 +356,5 @@ public class HeaderElement extends NameValuePair {
         return pair;
     }
 
-    public static void main(String[] args) {
-        // let's test this class
-        try {
-            String headerValue = "name1 = value1; name2; name3=\"value3\" , name4=value4; " +
-                "name5=value5, name6= ; name7 = value7; name8 = \" name8\"";
-            HeaderElement[] elements = HeaderElement.parse(headerValue);
-            for (int i = 0; i < elements.length; i++) {
-                System.out.println("name =>" + elements[i].getName());
-                System.out.println("value=>" + elements[i].getValue());
-                if (elements[i].parameters != null) {
-                    for (int j = 0; j < elements[i].parameters.length; j++) {
-                        System.out.println("parameter name =>" + elements[i].parameters[j].getName());
-                        System.out.println("parameter value=>" + elements[i].parameters[j].getValue());
-                    }
-                }
-            }
-        } catch (Exception exception) {
-            System.out.println(exception);
-        }
-    }
 }
 
