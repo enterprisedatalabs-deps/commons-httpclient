@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.10 2002/10/21 14:03:07 oglueck Exp $
- * $Revision: 1.10 $
- * $Date: 2002/10/21 14:03:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.11 2002/10/31 07:45:35 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/10/31 07:45:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.methods.PostMethod;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.10 $ $Date: 2002/10/21 14:03:07 $
+ * @version $Revision: 1.11 $ $Date: 2002/10/31 07:45:35 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -303,6 +303,27 @@ public class TestMethodsNoHost extends TestCase {
         assertTrue(!conn.isOpen());
     }
 
+    public void testSetGetQueryString1() {
+        HttpMethod method = new GetMethod();
+        String qs1 = "name1=value1&name2=value2";
+        method.setQueryString(qs1);
+        assertEquals(qs1, method.getQueryString());
+    }
 
+    public void testQueryURIEncoding() {
+        HttpMethod method = new GetMethod("http://server/servlet?foo=bar&baz=schmoo");
+        assertEquals("foo=bar&baz=schmoo", method.getQueryString());
+    }
+
+    public void testSetGetQueryString2() {
+        HttpMethod method = new GetMethod();
+        NameValuePair[] q1 = new NameValuePair[] {
+            new NameValuePair("name1", "value1"),
+            new NameValuePair("name2", "value2")
+        };
+        method.setQueryString(q1);
+        String qs1 = "name1=value1&name2=value2";
+        assertEquals(qs1, method.getQueryString());
+    }
 
 }

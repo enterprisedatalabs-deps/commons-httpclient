@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.22 2002/10/25 10:15:51 oglueck Exp $
- * $Revision: 1.22 $
- * $Date: 2002/10/25 10:15:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.23 2002/10/31 07:45:34 jsdever Exp $
+ * $Revision: 1.23 $
+ * $Date: 2002/10/31 07:45:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.22 $ $Date: 2002/10/25 10:15:51 $
+ * @version $Revision: 1.23 $ $Date: 2002/10/31 07:45:34 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -453,14 +453,21 @@ public class HttpConnection {
      * the returned stream will be configured
      * to read chunked bytes.
      *
-     * @param method the http method to get the input stream from
+     * @param method This argument is ignored.
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      * @return a stream to read the response from
+     * @deprecated Use getResponseInputStream() instead. 
      */
     public InputStream getResponseInputStream(HttpMethod method) 
     throws IOException, IllegalStateException {
         log.trace("enter HttpConnection.getResponseInputStream(HttpMethod)");
+        return getResponseInputStream();
+    }
+
+    public InputStream getResponseInputStream() 
+    throws IOException, IllegalStateException {
+        log.trace("enter HttpConnection.getResponseInputStream()");
         assertOpen();
         return _input;
     }

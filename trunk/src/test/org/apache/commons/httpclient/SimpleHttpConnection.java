@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.3 2002/10/11 12:59:07 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2002/10/11 12:59:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.4 2002/10/31 07:45:35 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/10/31 07:45:35 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,8 +68,10 @@ import org.apache.commons.logging.LogFactory;
 
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.StringReader;
 import java.util.Vector;
 
@@ -89,6 +91,7 @@ class SimpleHttpConnection extends HttpConnection {
     Vector bodies = new Vector();
     BufferedReader headerReader = null;
     ByteArrayInputStream bodyInputStream = null;
+    ByteArrayOutputStream bodyOutputStream = null;
 
     public void addResponse(String header) {
         addResponse(header, "");
@@ -113,6 +116,18 @@ class SimpleHttpConnection extends HttpConnection {
         super(host, port, isSecure);
     }
 
+    public void assertOpen() throws IllegalStateException {
+        if (bodyInputStream == null) {
+            throw new IllegalStateException();
+        }
+    }
+
+    public void assertNotOpen() throws IllegalStateException{
+        if (bodyInputStream != null) {
+            throw new IllegalStateException();
+        }
+    }
+    
     public void open() throws IOException {
         if (headerReader != null) return;
 
@@ -122,6 +137,7 @@ class SimpleHttpConnection extends HttpConnection {
                     new StringReader((String)headers.elementAt(hits)));
             bodyInputStream = new ByteArrayInputStream(
                     ((String)bodies.elementAt(hits)).getBytes());
+            bodyOutputStream = new ByteArrayOutputStream();
             hits++;
         } catch (ArrayIndexOutOfBoundsException aiofbe) {
             throw new IOException("SimpleHttpConnection has been opened more times " +
@@ -137,6 +153,10 @@ class SimpleHttpConnection extends HttpConnection {
         if (bodyInputStream != null) {
             try { bodyInputStream.close(); } catch(IOException e) {}
             bodyInputStream = null;
+        }
+        if (bodyOutputStream != null) {
+            try { bodyOutputStream.close(); } catch(IOException e) {}
+            bodyOutputStream = null;
         }
     }
 
@@ -155,8 +175,13 @@ class SimpleHttpConnection extends HttpConnection {
         return str;
     }
 
-    public InputStream getResponseInputStream(HttpMethod method) {
+    
+    public InputStream getResponseInputStream() {
         return bodyInputStream;
+    }
+
+    public OutputStream getRequestOutputStream() {
+        return bodyOutputStream;
     }
 
 }

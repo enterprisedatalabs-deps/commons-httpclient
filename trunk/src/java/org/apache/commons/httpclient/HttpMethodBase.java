@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.75 2002/10/29 07:51:40 jsdever Exp $
- * $Revision: 1.75 $
- * $Date: 2002/10/29 07:51:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.76 2002/10/31 07:45:34 jsdever Exp $
+ * $Revision: 1.76 $
+ * $Date: 2002/10/31 07:45:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,6 +69,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URL;
+import java.net.MalformedURLException;
 import java.util.Date;
 import java.util.Map;
 import java.util.HashMap;
@@ -149,7 +150,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.75 $ $Date: 2002/10/29 07:51:40 $
+ * @version $Revision: 1.76 $ $Date: 2002/10/31 07:45:34 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -836,86 +837,17 @@ public abstract class HttpMethodBase implements HttpMethod {
                         return statusCode;
                     }
                     break;
+
                 case HttpStatus.SC_MOVED_TEMPORARILY:
                 case HttpStatus.SC_MOVED_PERMANENTLY:
                 case HttpStatus.SC_TEMPORARY_REDIRECT:
                     log.debug("Redirect required");
 
-                    //TODO: This block should be factored into a new
-                    //method called processRedirectResponse
-                    if (!getFollowRedirects()) {
-                        log.info("Redirect requested but followRedirects is "
-                                 + "disabled");
+                    if (! processRedirectResponse(state, conn)) {
                         return statusCode;
-                    }
-                    //get the location header to find out where to redirect to
-                    Header locationHeader = getResponseHeader("location");
-                    if (locationHeader == null) {
-                        // got a redirect response, but no location header
-                        log.error("Received redirect response " + statusCode
-                                  + " but no location header");
-                        return statusCode;
-                    }
-                    String location = locationHeader.getValue();
-                    if (log.isDebugEnabled()) {
-                        log.debug("Redirect requested to location '" + location
-                                  + "'");
-                    }
-
-
-                    //rfc2616 demands the location value be a complete URI
-                    //Location       = "Location" ":" absoluteURI
-                    URL url = null; //the new url
-                    try {
-                        url = new URL(location);
-                    } catch (Exception ex) {
-                        if (isStrictMode()) {
-                            log.error("Redirected location '" + location +
-                                    "' is not acceptable in strict mode");
-                            return statusCode; //should we throw an exception?
-                        }
-                    }
-                    if (url == null) {
-                        //try to construct the new url based on the current url
-                        try {
-                            URL currentUrl = new URL(conn.getProtocol(), 
-                                                     conn.getHost(), 
-                                                     conn.getPort(), getPath());
-                            url = new URL(currentUrl, location);
-                        } catch (Exception ex) {
-                            log.error("Redirected location '"
-                                      + locationHeader.getValue()
-                                      + "' is malformed");
-                            return statusCode;
-                        }
-                    }
-
-                    //check for redirect to a different protocol, host or port
-                    try{
-                        checkValidRedirect(conn, url);
-                    } catch (HttpException ex) {
-                        //log the error and let the client handle the redirect
-                        log.warn(ex.getMessage());
-                        return statusCode;
-                    }
-
-                    // change the path and query string to the redirect
-                    String absolutePath = URIUtil.getPath(url.toString());
-                    String query = URIUtil.getQuery(url.toString());
-                    setPath(URIUtil.decode(absolutePath));
-                    setQueryString(query == null ? null : query);
-
-                    if (log.isDebugEnabled()) {
-                        log.debug("Changing path from \"" + getPath()
-                                  + "\" to \"" + absolutePath
-                                  + "\" in response to " + statusCode
-                                  + " response.");
-                        log.debug("Changing query string from \""
-                                  + getQueryString() + "\" to \"" + query
-                                  + "\" in response to " + statusCode
-                                  + " response.");
                     }
                     break;
+
                 default:
                     // neither an unauthorized nor a redirect response
                     return statusCode;
@@ -944,6 +876,75 @@ public abstract class HttpMethodBase implements HttpMethod {
         throw new HttpRecoverableException("Maximum redirects ("+ maxForwards +") exceeded");
     }
 
+    private boolean processRedirectResponse(HttpState state, HttpConnection conn) {
+
+        if (!getFollowRedirects()) {
+            log.info("Redirect requested but followRedirects is "
+                    + "disabled");
+            return false;
+        }
+
+        //get the location header to find out where to redirect to
+        Header locationHeader = getResponseHeader("location");
+        if (locationHeader == null) {
+            // got a redirect response, but no location header
+            log.error("Received redirect response " + getStatusCode()
+                    + " but no location header");
+            return false;
+        }
+        String location = locationHeader.getValue();
+        if (log.isDebugEnabled()) {
+            log.debug("Redirect requested to location '" + location
+                    + "'");
+        }
+
+        //rfc2616 demands the location value be a complete URI
+        //Location       = "Location" ":" absoluteURI
+        URL redirectUrl = null; 
+        URL currentUrl = null; 
+
+        try {
+            currentUrl = new URL(conn.getProtocol(), 
+                conn.getHost(), conn.getPort(), "");
+            redirectUrl = new URL(location);
+        } catch (MalformedURLException e) {
+            if (isStrictMode()) {
+                log.warn("Redirected location '" + location +
+                        "' is not acceptable in strict mode");
+                return false; 
+            } else { //location is incomplete, use current values for defaults
+                try {
+                    redirectUrl = new URL(currentUrl, location);
+                } catch (MalformedURLException ex) {
+                    log.warn("Redirected location '" + location
+                            + "' is malformed");
+                    return false;
+                }
+            }
+        }
+
+        //check for redirect to a different protocol, host or port
+        try{
+            checkValidRedirect(currentUrl, redirectUrl);
+        } catch (HttpException ex) {
+            //log the error and let the client handle the redirect
+            log.warn(ex.getMessage());
+            return false;
+        }
+
+        //update the current location with the redirect location
+        setPath(redirectUrl.getPath());
+        setQueryString(redirectUrl.getQuery());
+
+        if (log.isDebugEnabled()) {
+            log.debug("Redirecting from '" + currentUrl.toExternalForm()
+                    + "' to '" + redirectUrl.toExternalForm());
+        }
+
+        return true;
+
+    }
+
 
     /** 
      * Check for a valid redirect given the current conn and new url.
@@ -954,29 +955,29 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws HttpException if the redirect is invalid
      * @since 2.0
      */
-    private static void checkValidRedirect(HttpConnection conn, URL url) 
+    private static void checkValidRedirect(URL currentUrl, URL redirectUrl) 
     throws HttpException {
         log.trace("enter HttpMethodBase.checkValidRedirect(HttpConnection, URL)");
 
-        String oldProtocol = conn.getProtocol().toLowerCase();
-        String newProtocol = url.getProtocol().toLowerCase();
+        String oldProtocol = currentUrl.getProtocol().toLowerCase();
+        String newProtocol = redirectUrl.getProtocol().toLowerCase();
         if (! oldProtocol.equals(newProtocol)) {
             throw new HttpException("Redirect from protocol " + oldProtocol
                     + " to " + newProtocol + " is not supported");
         }
 
-        String oldHost = conn.getHost();
-        String newHost = url.getHost();
+        String oldHost = currentUrl.getHost();
+        String newHost = redirectUrl.getHost();
         if (! oldHost.equalsIgnoreCase(newHost)) {
             throw new HttpException("Redirect from host " + oldHost
                     + " to " + newHost + " is not supported");
         }
 
-        int oldPort = conn.getPort();
+        int oldPort = currentUrl.getPort();
         if (oldPort < 0) {
             oldPort = getDefaultPort(oldProtocol);
         }
-        int newPort = url.getPort();
+        int newPort = redirectUrl.getPort();
         if (newPort < 0) {
             newPort = getDefaultPort(newProtocol);
         }
@@ -1881,11 +1882,18 @@ public abstract class HttpMethodBase implements HttpMethod {
     throws IOException, HttpException {
         log.trace(
             "enter HttpMethodBase.writeRequestLine(HttpState, HttpConnection)");
-        String requestLine = 
-            HttpMethodBase.generateRequestLine(conn, getName(),
-                                               getPath(), getQueryString(), 
-                                               getHttpVersion());
+        String requestLine = getRequestLine(conn);
         conn.print(requestLine);
+    }
+
+    /**
+     * Gets the request line that was sent to the http server.
+     * Consider making this public.  Consider creating a new class
+     * RequestLine for this purpose.
+     */
+    private String getRequestLine(HttpConnection conn) {
+        return  HttpMethodBase.generateRequestLine(conn, getName(),
+                getPath(), getQueryString(), getHttpVersion());
     }
 
     /**
