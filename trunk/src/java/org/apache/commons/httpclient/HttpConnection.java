@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.17 2002/08/08 12:51:55 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2002/08/08 12:51:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.18 2002/08/20 23:22:48 jsdever Exp $
+ * $Revision: 1.18 $
+ * $Date: 2002/08/20 23:22:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.17 $ $Date: 2002/08/08 12:51:55 $
+ * @version $Revision: 1.18 $ $Date: 2002/08/20 23:22:48 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -464,22 +464,56 @@ public class HttpConnection {
      * Write the specified bytes to my output stream.
      *
      * @param data the data to be written
-     * @throws HttpRecoverableException when socket exceptions occur writing
-     *      data
-     * @throws IllegalStateException if I am not connected
+     * @throws HttpRecoverableException if a SocketException occurs 
+     * @throws IllegalStateException if not connected
      * @throws IOException if an I/O problem occurs
+     * @see #write(byte[],int,int) 
      */
     public void write(byte[] data) 
     throws IOException, IllegalStateException, HttpRecoverableException {
         log.trace("enter HttpConnection.write(byte[])");
+        this.write(data, 0, data.length);
+    }
+
+
+    /**
+     * Write <i>length</i> bytes in <i>data</i> starting at 
+     * <i>offset</i> to my output stream. 
+     *
+     * The general contract for
+     * write(b, off, len) is that some of the bytes in the array b are written
+     * to the output stream in order; element b[off] is the first byte written
+     * and b[off+len-1] is the last byte written by this operation.
+     *
+     * @param data array containing the data to be written.
+     * @param offset the start offset in the data.
+     * @param length the number of bytes to write.
+     * @throws HttpRecoverableException if a SocketException occurs 
+     * @throws IllegalStateException if not connected
+     * @throws IOException if an I/O problem occurs
+     */
+    public void write(byte[] data, int offset, int length) 
+    throws IOException, IllegalStateException, HttpRecoverableException {
+        log.trace("enter HttpConnection.write(byte[], int, int)");
+
+        if (offset+length > data.length){
+            throw new HttpRecoverableException("Unable to write:" +
+                    " offset=" + offset +
+                    " length=" + length +
+                    " data.length=" + data.length);
+        }else if (data.length <= 0){
+            throw new HttpRecoverableException("Unable to write:" +
+                    " data.length=" + data.length);
+        }
 
         assertOpen();
-        if(wireLog.isDebugEnabled() && (data.length > 0)) {
-            String data_str =  new String(data);
-            wireLog.debug(">> \"" + data_str.trim() + "\" [\\r\\n]" );
+
+        if(wireLog.isDebugEnabled()) {
+            String data_str =  new String(data, offset, length, "ISO-8859-1");
+            wireLog.debug(">> \"" + data_str + "\" [\\r\\n]" );
         }
         try {
-            _output.write(data);
+            _output.write(data, offset, length);
         } catch(SocketException se){
             log.debug("HttpConnection: Socket exception while writing data", se);
             throw new HttpRecoverableException(se.toString());
@@ -489,20 +523,7 @@ public class HttpConnection {
         }
     }
 
-    /**
-     * Write the specified bytes to my output stream. The general contract for
-     * write(b, off, len) is that some of the bytes in the array b are written
-     * to the output stream in order; element b[off] is the first byte written
-     * and b[off+len-1] is the last byte written by this operation.
-     *
-     * @param data array containing the data to be written.
-     * @param off the start offset in the data.
-     * @param len the number of bytes to write.
-     */
-    public void write(byte[] data, int off, int len) throws IOException {
-        log.trace("enter HttpConnection.write(byte[], int, int)");
-        _output.write(data, off, len);
-    }
+
 
     /**
      * Write the specified bytes, followed by <tt>"\r\n".getBytes()</tt> to my
