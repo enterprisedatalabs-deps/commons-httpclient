@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.6 2002/01/05 11:15:59 vmassol Exp $
- * $Revision: 1.6 $
- * $Date: 2002/01/05 11:15:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.7 2002/07/14 02:31:39 dion Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/14 02:31:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,19 +62,11 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-import java.util.*;
-import java.security.Principal;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.net.Socket;
-import java.net.UnknownHostException;
-
 /**
  * <p>An HTTP header.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6 $ $Date: 2002/01/05 11:15:59 $
+ * @version $Revision: 1.7 $ $Date: 2002/07/14 02:31:39 $
  */
 public class Header extends NameValuePair {
 
@@ -88,9 +80,10 @@ public class Header extends NameValuePair {
     }
 
     /**
-     * Constructor.
+     * Constructor with name and value
+     *
      * @param name the header name
-     * @param name the header value
+     * @param value the header value
      */
     public Header(String name, String value) {
         super(name, value);
@@ -101,6 +94,8 @@ public class Header extends NameValuePair {
     /**
      * Get a {@link String} representation of me, suitable
      * for use in an HTTP head.
+     *
+     * @return string value for a HTTP HEAD
      */
     public String toExternalForm() {
         return ((null == getName() ? "" : getName()) +
@@ -111,7 +106,9 @@ public class Header extends NameValuePair {
 
     /**
      * Returns a {@link String} representation of me.
+     *
      * @see #toExternalForm
+     * @return String representation
      */
     public String toString() {
         return toExternalForm();
@@ -120,7 +117,10 @@ public class Header extends NameValuePair {
     /**
      * Returns an array of {@link HeaderElement}s
      * constructed from my value.
+     *
      * @see HeaderElement#parse
+     * @throws HttpException When ? occurs
+     * @return an array of header elements
      */
     public HeaderElement[] getValues() throws HttpException {
         return HeaderElement.parse(getValue());
