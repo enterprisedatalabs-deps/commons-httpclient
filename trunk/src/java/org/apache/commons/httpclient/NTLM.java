@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.3 2002/09/28 03:14:13 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/28 03:14:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.4 2002/09/29 15:29:32 sullis Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/29 15:29:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import javax.crypto.spec.*;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.3 $ $Date: 2002/09/28 03:14:13 $
+ * @version $Revision: 1.4 $ $Date: 2002/09/29 15:29:32 $
  * @since 2.0
  */
 public final class NTLM {
@@ -119,6 +119,11 @@ public final class NTLM {
         }
     }
 
+	private NTLM()
+	{
+		// this constructor is intentionally private
+	}
+	
     /**
      * Returns the response for the given message.
      *
