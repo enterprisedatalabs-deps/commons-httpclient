@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.4.2.5 2003/11/24 08:48:25 oglueck Exp $
- * $Revision: 1.4.2.5 $
- * $Date: 2003/11/24 08:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.4.2.6 2003/12/11 00:56:38 mbecke Exp $
+ * $Revision: 1.4.2.6 $
+ * $Date: 2003/12/11 00:56:38 $
  *
  * ====================================================================
  *
@@ -274,7 +274,7 @@ public class DigestScheme extends RFC2617Scheme {
             //      ":" unq(nonce-value)
             //      ":" unq(cnonce-value)
 
-            String tmp=encode(md5Helper.digest(HttpConstants.getBytes(
+            String tmp=encode(md5Helper.digest(HttpConstants.getContentBytes(
                 uname + ":" + realm + ":" + pwd)));
 
             a1 = tmp + ":" + nonce + ":" + cnonce;
@@ -282,7 +282,7 @@ public class DigestScheme extends RFC2617Scheme {
             LOG.warn("Unhandled algorithm " + algorithm + " requested");
             a1 = uname + ":" + realm + ":" + pwd;
         }
-        String md5a1 = encode(md5Helper.digest(HttpConstants.getBytes(a1)));
+        String md5a1 = encode(md5Helper.digest(HttpConstants.getContentBytes(a1)));
         String serverDigestValue;
 
         String a2 = method + ":" + uri;
