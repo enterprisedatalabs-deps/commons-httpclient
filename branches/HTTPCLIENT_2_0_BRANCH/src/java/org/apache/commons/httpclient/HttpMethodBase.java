@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.7 2003/08/12 02:39:41 mbecke Exp $
- * $Revision: 1.159.2.7 $
- * $Date: 2003/08/12 02:39:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.8 2003/08/12 18:45:03 olegk Exp $
+ * $Revision: 1.159.2.8 $
+ * $Date: 2003/08/12 18:45:03 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.7 $ $Date: 2003/08/12 02:39:41 $
+ * @version $Revision: 1.159.2.8 $ $Date: 2003/08/12 18:45:03 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2461,14 +2461,20 @@ public abstract class HttpMethodBase implements HttpMethod {
         // handle authentication required
         Header[] challenges = null;
         Set realmsUsed = null;
+        String host = null;
         switch (statusCode) {
             case HttpStatus.SC_UNAUTHORIZED:
                 challenges = getResponseHeaderGroup().getHeaders(HttpAuthenticator.WWW_AUTH);
                 realmsUsed = realms;
+                host = conn.getVirtualHost();
+                if (host == null) {
+                    host = conn.getHost();
+                }
                 break;
             case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
                 challenges = getResponseHeaderGroup().getHeaders(HttpAuthenticator.PROXY_AUTH);
                 realmsUsed = proxyRealms;
+                host = conn.getProxyHost();
                 break;
         }
         boolean authenticated = false;
@@ -2490,21 +2496,21 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
         
             StringBuffer buffer = new StringBuffer();
-            buffer.append(conn.getHost());
-            int port = conn.getPort();
-            if (conn.getProtocol().getDefaultPort() != port) {
-                buffer.append(':');
-                buffer.append(port);
-            }
+            buffer.append(host);
             buffer.append('#');
             buffer.append(authscheme.getID());
             String realm = buffer.toString();
 
             if (realmsUsed.contains(realm)) {
                 if (LOG.isInfoEnabled()) {
-                    LOG.info("Already tried to authenticate to \""
-                             + realm + "\" but still receiving "
-                             + statusCode + ".");
+                    buffer = new StringBuffer();
+                    buffer.append("Already tried to authenticate with '");
+                    buffer.append(authscheme.getRealm());
+                    buffer.append("' authentication realm at ");
+                    buffer.append(host);
+                    buffer.append(", but still receiving: ");
+                    buffer.append(statusLine.toString());
+                    LOG.info(buffer.toString());
                 }
                 return true;
             } else {
