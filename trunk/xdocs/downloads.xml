@@ -4,7 +4,7 @@
    <properties>
       <title>HttpClient Downloads</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
-      <revision>$Id: downloads.xml,v 1.23 2004/05/17 03:46:44 mbecke Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.24 2004/09/19 19:36:12 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -14,14 +14,18 @@
          The following releases are available for download:
        </p>
        <ul>
-         <li>3.0-alpha1 - 17 May 2004 - 
+         <li>3.0-alpha2 - 20 September 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
-            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
+            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
+             href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
+             >release notes</a></li>
        </ul>
        <ul>
-         <li>2.0 - 15 February 2004 - 
+         <li>2.0.1 - 1 August 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
-            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
+            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
+             href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
+             >release notes</a></li>
        </ul>
        <p>
          Nightly source drops and binary builds can be obtained at the following URLs:
@@ -49,14 +53,14 @@
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>3.0-alpha1</version>
+    <version>3.0-alpha2</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>2.0</version>
+    <version>2.0.1</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
