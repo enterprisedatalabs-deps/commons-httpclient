@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.3 2001/08/08 17:45:23 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/08 17:45:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.3.2.1 2001/08/10 16:36:43 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/10 16:36:43 $
  *
  * ====================================================================
  *
@@ -123,24 +123,10 @@ public interface ConnectionInterceptor {
      */
     public void sentRequest();
 
-
-    /**
-     * Received response.
-     * @deprecated Use {@link #receivedResponse}
-     */
-    public void recievedResponse();
-
     /**
      * Received response.
      */
     public void receivedResponse();
-
-
-    /**
-     * Received expectation.
-     * @deprecated Use {@link #receivedExpectation}
-     */
-    public void recievedExpectation();
 
     /**
      * Received expectation.
