@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.123 2003/03/13 17:51:28 olegk Exp $
- * $Revision: 1.123 $
- * $Date: 2003/03/13 17:51:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.124 2003/03/24 18:39:40 olegk Exp $
+ * $Revision: 1.124 $
+ * $Date: 2003/03/24 18:39:40 $
  *
  * ====================================================================
  *
@@ -134,7 +134,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.123 $ $Date: 2003/03/13 17:51:28 $
+ * @version $Revision: 1.124 $ $Date: 2003/03/24 18:39:40 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1980,7 +1980,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 + " \"HTTP/\"");
         }
         if (Wire.enabled()) {
-            Wire.input(statusString);
+            Wire.input(statusString + "\r\n");
         }
         //create the status line from the status string
         statusLine = new StatusLine(statusString);

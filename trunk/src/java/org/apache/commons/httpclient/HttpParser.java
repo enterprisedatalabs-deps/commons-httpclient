@@ -28,10 +28,10 @@ public class HttpParser {
 
     /**
      * Return byte array from an (unchunked) input stream.
-     * Stop reading when <tt>"\r\n"</tt> terminator encountered 
+     * Stop reading when <tt>"\n"</tt> terminator encountered 
      * If the stream ends before the line terminator is found,
-     * the last part of the string will still be returned.
-     * '\r' and '\n' are allowed to appear individually in the stream.
+     * the last part of the string will still be returned. 
+     * If no input data available, <code>null</code> is returned
      *
      * @param inputStream the stream to read from
      *
@@ -39,21 +39,14 @@ public class HttpParser {
      * @return a byte array from the stream
      */
     public static byte[] readRawLine(InputStream inputStream) throws IOException {
-        LOG.trace("enter HttpConnection.readRawLine()");
+        LOG.trace("enter HttpParser.readRawLine()");
 
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
         int ch;
         while ((ch = inputStream.read()) >= 0) {
             buf.write(ch);
-            if (ch == '\r') {
-                ch = inputStream.read();
-                if (ch < 0) {
-                    break;
-                }
-                buf.write(ch);
-                if (ch == '\n') {
-                    break;
-                }
+            if (ch == '\n') {
+                break;
             }
         }
         if (buf.size() == 0) {
@@ -63,10 +56,10 @@ public class HttpParser {
     }
 
     /**
-     * Read up to <tt>"\r\n"</tt> from an (unchunked) input stream.
+     * Read up to <tt>"\n"</tt> from an (unchunked) input stream.
      * If the stream ends before the line terminator is found,
      * the last part of the string will still be returned.
-     * '\r' and '\n' are allowed to appear individually in the stream.
+     * If no input data available, <code>null</code> is returned
      *
      * @param inputStream the stream to read from
      *
@@ -75,17 +68,24 @@ public class HttpParser {
      */
 
     public static String readLine(InputStream inputStream) throws IOException {
-        LOG.trace("enter HttpConnection.readLine()");
+        LOG.trace("enter HttpParser.readLine()");
         byte[] rawdata = readRawLine(inputStream);
         if (rawdata == null) {
             return null;
         }
         int len = rawdata.length;
-        if (( len >= 2) && (rawdata[len - 2] == '\r') && (rawdata[len - 1] == '\n')) {
-            return HttpConstants.getString(rawdata, 0, rawdata.length - 2);
-        } else {
-            return HttpConstants.getString(rawdata);
+        int offset = 0;
+        if (len > 0) {
+            if (rawdata[len - 1] == '\n') {
+                offset++;
+                if (len > 1) {
+                    if (rawdata[len - 2] == '\r') {
+                        offset++;
+                    }
+                }
+            }
         }
+        return HttpConstants.getString(rawdata, 0, len - offset);
     }
 
     /**
