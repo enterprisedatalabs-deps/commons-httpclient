@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.5 2004/11/01 02:21:15 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/01 02:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.6 2004/11/04 12:08:53 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/04 12:08:53 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -24,8 +24,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -47,7 +45,7 @@ import org.apache.commons.httpclient.server.SimpleProxy;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: HttpClientTestBase.java,v 1.5 2004/11/01 02:21:15 mbecke Exp $
+ * @version $Id: HttpClientTestBase.java,v 1.6 2004/11/04 12:08:53 olegk Exp $
  */
 public class HttpClientTestBase extends TestCase {
 
@@ -55,7 +53,7 @@ public class HttpClientTestBase extends TestCase {
     protected SimpleHttpServer server = null;
 
     protected SimpleProxy proxy = null;
-    private boolean useProxy = true;
+    private boolean useProxy = false;
     
     // ------------------------------------------------------------ Constructor
     public HttpClientTestBase(final String testName) throws IOException {
