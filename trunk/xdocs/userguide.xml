@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient User Guide</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: userguide.xml,v 1.5 2004/09/16 06:24:43 olegk Exp $</revision>
+    <revision>$Id: userguide.xml,v 1.6 2005/01/13 20:13:16 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -53,6 +53,10 @@
           <td><a href="methods.html">Methods</a></td>
           <td>This document describes the various methods
           that are provided by HttpClient and how to use them.</td>
+        </tr>
+        <tr>
+          <td><a href="performance.html">Optimization Guide</a></td>
+          <td>This document outlines HttpClient performance optimization techniques.</td>
         </tr>
         <tr>
           <td><a href="preference-api.html">Preference Architecture</a></td>
