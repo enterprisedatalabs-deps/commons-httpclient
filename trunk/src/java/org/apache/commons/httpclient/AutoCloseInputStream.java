@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/AutoCloseInputStream.java,v 1.1 2002/09/02 14:52:47 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/02 14:52:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/AutoCloseInputStream.java,v 1.2 2002/09/09 05:43:39 dion Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/09/09 05:43:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,7 +62,9 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.*;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * Closes a HttpConnection as soon as the end of the stream is reached.
@@ -72,28 +74,64 @@ import java.io.*;
  */
 
 class AutoCloseInputStream extends FilterInputStream {
+    /** the connection the input stream comes from */
     private HttpConnection conn;
 
+    /**
+     * Create a new auto closing stream for the provided connection
+     * 
+     * @param in the input stream to read from
+     * @param conn the connection to close when done reading
+     */
     public AutoCloseInputStream(InputStream in, HttpConnection conn) {
         super(in);
         this.conn = conn;
     }
 
-    public int read() throws java.io.IOException {
+    /**
+     * Reads the next byte of data from the input stream.
+     * 
+     * @throws IOException when there is an error reading
+     * @return the character read, or -1 for EOF
+     */
+    public int read() throws IOException {
         int l = super.read();
-        if (l == -1) conn.close();
+        if (l == -1) {
+            conn.close();
+        }
         return l;
     }
 
-    public int read(byte[] b, int off, int len) throws java.io.IOException {
+    /**
+     * Reads up to <code>len</code> bytes of data from the stream.
+     * 
+     * @param b a <code>byte</code> array to read data into
+     * @param off an offset within the array to store data
+     * @param len the maximum number of bytes to read
+     * @return the number of bytes read or -1 for EOF
+     * @throws IOException if there are errors reading
+     */
+    public int read(byte[] b, int off, int len) throws IOException {
         int l = super.read(b,  off,  len);
-        if (l == -1) conn.close();
+        if (l == -1) {
+            conn.close();
+        }
         return l;
     }
 
-    public int read(byte[] b) throws java.io.IOException {
+    /**
+     * Reads some number of bytes from the input stream and stores them into the
+     * buffer array b.
+     * 
+     * @param b a <code>byte</code> array to read data into
+     * @return the number of bytes read or -1 for EOF
+     * @throws IOException if there are errors reading
+     */
+    public int read(byte[] b) throws IOException {
         int l = super.read(b);
-        if (l == -1) conn.close();
+        if (l == -1) {
+            conn.close();
+        }
         return l;
     }
 }
