@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.16 2003/05/08 17:33:52 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/05/08 17:33:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17 2003/06/27 03:20:32 mbecke Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/06/27 03:20:32 $
  *
  * ====================================================================
  *
@@ -96,13 +96,18 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(MultiThreadedHttpConnectionManager.class);
 
-    // ----------------------------------------------------- Instance Variables
+    /** The default maximum number of connections allowed per host */
+    public static final int DEFAULT_MAX_HOST_CONNECTIONS = 2;   // Per RFC 2616 sec 8.1.4
 
+    /** The default maximum number of connections allowed overall */
+    public static final int DEFAULT_MAX_TOTAL_CONNECTIONS = 20;
+
+    // ----------------------------------------------------- Instance Variables
     /** Maximum number of connections allowed per host */
-    private int maxHostConnections = 2;   // Per RFC 2616 sec 8.1.4
+    private int maxHostConnections = DEFAULT_MAX_HOST_CONNECTIONS;
 
     /** Maximum number of connections allowed overall */
-    private int maxTotalConnections = 20;
+    private int maxTotalConnections = DEFAULT_MAX_TOTAL_CONNECTIONS;
 
     /** Connection Pool */
     private ConnectionPool connectionPool;
