@@ -4,27 +4,48 @@
       <title>Contributors</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: contributors.xml,v 1.4 2002/02/19 04:00:29 dion Exp $</revision>
+      <author email="jsdever@apache.org">Jeff Dever</author>
+      <revision>$Id: contributors.xml,v 1.5 2002/07/19 22:32:45 jsdever Exp $</revision>
    </properties>
 
    <body>
       <section name="Contributors">
          <p>
-            The following volunteers have contributed code, documentation, testing
-            and support to <em>HTTP Client</em>.
+            The following volunteers have recently contributed code, documentation, 
+            testing and support to <em>HttpClient</em>.
          </p>
-         <!-- alphabetical by last name please -->
+         <!-- alphabetical by last name -->
          <ul>
-            <li>Morgan Delagrange</li>
-            <li>John Evans</li>
+            <li>Ola Berg</li>
+            <li>Kyle R. Burton</li>
+            <li>Dennis Cook</li>
+            <li>Jeff Dever</li>
+            <li>Joerg Gambihler</li>
+            <li>Warren Gavin</li>
             <li>dIon Gillard</li>
-            <li>B.C Holmes</li>
+            <li>Xiaowei Jiang</li>
+            <li>Rainer Klute</li>
+            <li>Ryan Lubke</li>
+            <li>Simon Roberts</li>
+            <li>Marc A. Saegesser</li>
+            <li>Tim Stephenson</li>
+            <li>Davanum Srinivas</li>
+            <li>Adrian Sutton</li>
+            <li>Matt Troutman</li>
+            <li>Jeff Turner</li>
+            <li>Eric van Lydegraf</li>
+            <li>Rodney Waldhoff</li>
+            <!-- Past Contributors
+            <li>Morgan Delagrange</li>
+            <li>B.C. Holmes</li>
+            <li>Costin Manolache</li>
+            <li>Vincent Massol</li>
             <li>Remy Maucherat</li>
             <li>Sung-Gu Park</li>
             <li>Juergen Pill</li>
             <li>Doug Sale</li>
-            <li>Sean C. Sullivan</li>
-            <li>Rodney Waldhoff</li>
+            <li>John Evans</li>
+            -->
          </ul>
       </section>
    </body>

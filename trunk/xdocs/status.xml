@@ -6,14 +6,29 @@
       <author email="remy@apache.org">Remy Maucherat</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: status.xml,v 1.8 2002/07/15 05:24:23 jsdever Exp $</revision>
+      <revision>$Id: status.xml,v 1.9 2002/07/19 22:32:45 jsdever Exp $</revision>
    </properties>
 
    <body>
       <section name="Introduction">
          <p>
-            The scope of the <em>HTTP Client</em> component is an implementation
-            of the HTTP protocol, as defined in RFC 2616 and related specifications.
+            The scope of the <em>HttpClient</em> component is a pure java
+            implementation of the HTTP protocol as defined by the following 
+            and related specifications:
+            <ul>
+               <li><a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>
+                   Hypertext Transfer Protocol -- HTTP/1.0
+               </li>
+               <li><a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>
+                   Hypertext Transfer Protocol -- HTTP/1.1
+               </li>
+               <li><a href="http://www.ietf.org/rfc/rfc2617.txt">RFC2617</a>
+                   HTTP Authentication: Basic and Digest Access Authentication
+               </li>
+               <li><a href="http://www.ietf.org/rfc/rfc2109.txt">RFC2109</a>
+                   HTTP State Management Mechanism
+               </li>
+            </ul>
          </p>
          <p>
             The original source was donated by the Jakarta Slide project.
@@ -22,31 +37,31 @@
 
       <section name="Dependencies">
          <p>
-            <em>HTTP Client</em> is dependent upon the following
+            <em>HttpClient</em> is dependent upon the following
             external components for run-time use:
          </p>
          <dl>
             <dt><a href="http://java.sun.com/j2se">Java Development Kit</a></dt>
             <dd>
             (Version 1.2 or later. Note that the "external" interface of
-            <em>HTTP Client</em> is JDK 1.1 compatible, hence a JDK 1.1 compatible
+            <em>HttpClient</em> is JDK 1.1 compatible, hence a JDK 1.1 compatible
             distribution could be created.)
             </dd>
          </dl>
 
          <p>
-            The following external components <b>may</b> be used with <em>HTTP Client</em>
+            The following external components <b>may</b> be used with <em>HttpClient</em>
             to support certain optional features:
          </p>
          <dl>
             <dt><a href="http://java.sun.com/products/jsse">Java Secure Socket Extension</a></dt>
             <dd>(Version 1.0.2 or later)<br/>Only needed if you're using HTTPS.</dd>
             <dt><a href="http://jakarta.apache.org/log4j">Log4J</a></dt>
-            <dd><em>HTTP Client</em> supports but does not require Log4J logging.</dd>
+            <dd><em>HttpClient</em> supports but does not require Log4J logging.</dd>
          </dl>
          <p>
             The following tools are recommended for those who wish to develop the
-            <em>HTTP Client</em> component:</p>
+            <em>HttpClient</em> component:</p>
          <dl>
             <dt><a href="http://jakarta.apache.org/ant">Jakarta Ant</a></dt>
             <dd>(Version 1.2 or later)<br/>To run the provided build scripts.</dd>
@@ -57,29 +72,34 @@
 
       <section name="Release Info">
          <p>Current Release: <a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">Release 2.0 Alpha 1</a></p>
-         <p>Planned Next Release: N/A</p>
+         <p>Planned Next Release:</p>
       </section>
 
       <section name="Committers">
          <p>
             The following individuals are the primary developers
             and maintainers of this component.  Developers who plan
-            to use <em>HTTP Client</em> in their own projects are
+            to use <em>HttpClient</em> in their own projects are
             encouraged to collaborate on the future development of this
             component to ensure that it continues to meet a variety
             of needs.
          </p>
+         <!-- alphabetical by last name -->
          <ul>
-            <li>Morgan Delagrange</li>
             <li>Jeff Dever</li>
             <li>dIon Gillard</li>
+            <li>Marc A. Saegesser</li>
+            <li>Rodney Waldhoff</li>
+            <!-- Past committers
+            <li>Morgan Delagrange</li>
             <li>B.C. Holmes</li>
             <li>Costin Manolache</li>
+            <li>Vincent Massol</li>
             <li>Remy Maucherat</li>
             <li>Sung-Gu Park</li>
             <li>Juergen Pill</li>
             <li>Doug Sale</li>
-            <li>Rodney Waldhoff</li>
+            -->
          </ul>
       </section>
 
@@ -88,7 +108,7 @@
          Like to help? The team has identified the following action items.
          To volunteer for a task, add your name to the list below, or
          send an email to
-         <a href="mailto:commons-dev@jakarta.apache.org?subject=[httpclient]%20Volunteering%20to%20add%20...">commons-dev@jakarta.apache.org</a>.
+         <a href="mailto:commons-dev@jakarta.apache.org?subject=[httpclient]">commons-dev@jakarta.apache.org</a>.
          </p>
 
          <table border="1">
@@ -109,9 +129,9 @@
            <tr>
              <td>
                <strong>Convert to commons-logging</strong>
-               HTTP Client's logging API has become its own commons component.
-               Migrate HTTP Client to use commons-logging, and remove the old 
-               HTTP Client-packaged version.
+               HttpClient's logging API has become its own commons component.
+               Migrate HttpClient to use commons-logging, and remove the old 
+               HttpClient-packaged version.
              </td>
              <td align="center">&#xA0;</td>
            </tr>
@@ -149,9 +169,9 @@
            <tr>
              <td>
                <strong>Proxy Support Testing</strong>
-               <em>HTTP Client</em>'s proxy support has not been extensively tested.
+               <em>HttpClient</em>'s proxy support has not been extensively tested.
                (There are no known issues either, but...).  Test various
-               <em>HTTP Client</em> features via a proxy, or even better, add
+               <em>HttpClient</em> features via a proxy, or even better, add
                a suite of unit/functional tests demonstrating the proxy
                functionality.
              </td>

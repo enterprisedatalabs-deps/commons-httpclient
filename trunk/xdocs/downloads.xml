@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
 <document>
    <properties>
-      <title>Downloads</title>
+      <title>HttpClient Downloads</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: downloads.xml,v 1.8 2002/01/16 22:46:12 rwaldhoff Exp $</revision>
+      <author email="jsdever@apache.org">Jeff Dever</author>
+      <revision>$Id: downloads.xml,v 1.9 2002/07/19 22:32:45 jsdever Exp $</revision>
    </properties>
 
    <body>
@@ -24,7 +25,7 @@
             can be obtained <a href="http://gump.covalent.net/jars/latest/jakarta-commons/">here</a>.
          </p>         
          <p>
-            The CVS repository for <em>HTTP Client</em> can be
+            The CVS repository for <em>HttpClient</em> can be
             <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/">browsed online</a>
             or
             <a href="http://jakarta.apache.org/site/cvsindex.html">downloaded using a CVS client</a>.

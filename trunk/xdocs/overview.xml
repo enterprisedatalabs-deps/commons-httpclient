@@ -4,13 +4,14 @@
       <title>Overview</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: overview.xml,v 1.6 2002/01/15 00:32:27 rwaldhoff Exp $</revision>
+      <author email="jsdever@apache.org">Jeff Dever</author>
+      <revision>$Id: overview.xml,v 1.7 2002/07/19 22:32:45 jsdever Exp $</revision>
    </properties>
 
    <body>
       <section name="Scope">
          <p>
-            The <em>HTTP Client</em> component supports the client-side of
+            The <em>HttpClient</em> component supports the client-side of
             <a href="http://www.w3.org/Protocols/rfc1945/rfc1945.txt">RFC 1945 (HTTP/1.0)</a> and
             <a href="http://www.w3.org/Protocols/rfc2616/rfc2616.txt">RFC 2616 (HTTP/1.1)</a>,
             several related specifications
@@ -73,7 +74,7 @@
             applications, but whose use is not required.
          </p>
          <p>
-            <em>HTTP Client</em> also provides several utilities that may be
+            <em>HttpClient</em> also provides several utilities that may be
             useful when extending the framework:
          </p>
          <ul><dl>

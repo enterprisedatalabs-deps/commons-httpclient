@@ -1,32 +1,48 @@
 <?xml version="1.0"?>
 <document>
    <properties>
-      <title>News</title>
+      <title>HttpClient News</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: news.xml,v 1.4 2001/10/06 00:56:17 rwaldhoff Exp $</revision>
+      <author email="jsdever@apache.org">Jeff Dever</author>
+      <revision>$Id: news.xml,v 1.5 2002/07/19 22:32:45 jsdever Exp $</revision>
    </properties>
 
    <body>
-      <section name="5 October, 2001 - HTTP Client 2.0 Alpha 1 Released">
+      <section name="12 July, 2002 - HttpClient 2.0 Release Planning">
+         <p>The <em>HttpClient</em> project has go through some very active
+            development leading up to Alpha 1 last year, but unfortunately 
+            lost momentum shortly after that.  There is now renewed interest
+            and greatly increased activity on the dev-commons mailing list.
+            The committers and contributors are working on a new release plan
+            for 2.0.
+         </p>
+         <p>The 2.0 release plan is expected to be posted to the mailing list for 
+            review by July 22, 2002.
+         </p>
+      </section>
+ 
+      <section name="5 October, 2001 - HttpClient 2.0 Alpha 1 Released">
          <p>
-            The <em>HTTP Client</em> revision 2.0 alpha 1 is
+            The <em>HttpClient</em> revision 2.0 alpha 1 is
             available at
             <a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/</a>.
          </p>
       </section>
-      <section name="25 April, 2001 - HTTP Client Proposal Accepted">
+
+      <section name="25 April, 2001 - HttpClient Proposal Accepted">
          <p>
-            The <em>HTTP Client</em> <a href="proposal.html">proposal</a>
+            The <em>HttpClient</em> <a href="proposal.html">proposal</a>
             has been accepted by the
             <a href="http://jakarta.apache.org/commons">Jakarta Commons</a>
             team and the source has been moved into the
             <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/">CVS repository</a>.
          </p>
       </section>
-      <section name="18 April, 2001 - HTTP Client Proposed">
+
+      <section name="18 April, 2001 - HttpClient Proposed">
          <p>
-            <em>HTTP Client</em>, originally developed by the
+            <em>HttpClient</em>, originally developed by the
             <a href="http://jakarta.apache.org/slide">Jakarta Slide</a>
             team, has been
             <a href="http://www.mail-archive.com/jakarta-commons@jakarta.apache.org/msg01153.html">proposed</a>
