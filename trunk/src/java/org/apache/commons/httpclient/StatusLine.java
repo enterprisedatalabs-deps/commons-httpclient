@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.3 2002/10/18 09:18:21 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2002/10/18 09:18:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.4 2002/10/18 13:43:45 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/10/18 13:43:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import org.apache.commons.logging.Log;
  *
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: StatusLine.java,v 1.3 2002/10/18 09:18:21 oglueck Exp $
+ * @version $Id: StatusLine.java,v 1.4 2002/10/18 13:43:45 jsdever Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -136,13 +136,18 @@ public class StatusLine {
         }
         this.httpVersion = (statusLine.substring(0, at)).toUpperCase();
 
+        //advance through spaces
+        while (statusLine.charAt(at) == ' ') {
+            at++;
+        }
+
         //handle the Status-Code
-        int to = statusLine.indexOf(" ", at + 1);
+        int to = statusLine.indexOf(" ", at);
         if (to < 0) {
             to = length;
         }
         try {
-            this.statusCode = Integer.parseInt(statusLine.substring(at+1, to));
+            this.statusCode = Integer.parseInt(statusLine.substring(at, to));
         } catch (NumberFormatException e) {
             throw new HttpException(
                 "Unable to parse status code from status line: '" 
@@ -150,13 +155,10 @@ public class StatusLine {
         }
 
         //handle the Reason-Phrase
+        at = to + 1;
         try {
-            if (to < length) {
-                if (statusLine.endsWith("\r\n")) {
-                    this.reasonPhrase = statusLine.substring(to+1, length-2);
-                } else {
-                    this.reasonPhrase = statusLine.substring(to+1);
-                }
+            if (at < length) {
+                this.reasonPhrase = statusLine.substring(at).trim();
             } else {
                 this.reasonPhrase = "";
             }

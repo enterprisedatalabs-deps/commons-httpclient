@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.2 2002/10/18 09:18:21 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2002/10/18 09:18:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.3 2002/10/18 13:43:45 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/10/18 13:43:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestStatusLine.java,v 1.2 2002/10/18 09:18:21 oglueck Exp $
+ * @version $Id: TestStatusLine.java,v 1.3 2002/10/18 13:43:45 jsdever Exp $
  */
 public class TestStatusLine extends TestCase {
 
@@ -126,6 +126,11 @@ public class TestStatusLine extends TestCase {
         statusLine = new StatusLine("HTTP/1.1 200");
         assertEquals(200, statusLine.getStatusCode());
         assertEquals("", statusLine.getReasonPhrase());
+
+        //this is not strictly valid, but is lienent
+        statusLine = new StatusLine("HTTP/1.1     200 OK");
+        assertEquals(200, statusLine.getStatusCode());
+        assertEquals("OK", statusLine.getReasonPhrase());
     }
 
     public void testFailure() throws Exception {
