@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandler.java,v 1.1.2.1 2003/11/18 12:26:38 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandler.java,v 1.1.2.2 2003/11/24 20:41:11 oglueck Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/24 20:41:11 $
  *
  * ====================================================================
  *
@@ -65,8 +65,6 @@ package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
 
-import org.apache.commons.httpclient.Header;
-
 /**
  * Defines an HTTP request handler for the SimpleHttpServer
  * 
@@ -86,11 +84,10 @@ public interface HttpRequestHandler {
      * The handler may also rewrite the request parameters (this is useful in
      * {@link HttpRequestHandlerChain} structures).
      * 
-     * @param out           The ResponseWriter to be written to (may differ from <code>conn.getResponseWriter()</code>);
      * @param conn          The Connection object to which this request belongs to.
-     * @param requestLine   The request-line ("GET / HTTP/1.0", for example)
-     * @param headers       The request-headers
+     * @return true if this handler handled the request and no other handlers in the 
+     * chain should be called, false otherwise.
      * @throws IOException
      */
-    public void processRequest(ResponseWriter out, SimpleHttpServerConnection conn, RequestLine requestLine, Header[] headers) throws IOException;
+    public boolean processRequest(SimpleHttpServerConnection conn) throws IOException;
 }

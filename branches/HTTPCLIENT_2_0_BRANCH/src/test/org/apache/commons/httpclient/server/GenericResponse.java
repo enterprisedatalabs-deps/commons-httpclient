@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/GenericResponse.java,v 1.1.2.1 2003/11/18 12:26:38 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/GenericResponse.java,v 1.1.2.2 2003/11/24 20:41:11 oglueck Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/24 20:41:11 $
  *
  * ====================================================================
  *
@@ -174,16 +174,11 @@ public class GenericResponse implements HttpRequestHandler {
         }
     }
 
-    public void processRequest(
-        ResponseWriter out, 
-        SimpleHttpServerConnection conn,
-        RequestLine requestLine,
-        Header[] headers)
-        throws IOException {
+    public boolean processRequest(SimpleHttpServerConnection conn)  throws IOException {
 
         boolean haveContentLength = false;
         boolean haveContentType = false;
-
+        ResponseWriter out = conn.getWriter();
         out.println(getStatusLine());
         if (responseHeaders != null) {
             for (int i = 0; i < responseHeaders.length; i++) {
@@ -218,5 +213,6 @@ public class GenericResponse implements HttpRequestHandler {
         out.write(bos.toByteArray());
 
         bos.close();
+        return true;
     }
 }

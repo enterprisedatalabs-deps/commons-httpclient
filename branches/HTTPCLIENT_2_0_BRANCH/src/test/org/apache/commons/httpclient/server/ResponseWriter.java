@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ResponseWriter.java,v 1.1.2.1 2003/11/18 12:26:39 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ResponseWriter.java,v 1.1.2.2 2003/11/24 20:41:11 oglueck Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/24 20:41:11 $
  *
  * ====================================================================
  *
@@ -78,7 +78,6 @@ import java.io.UnsupportedEncodingException;
 public class ResponseWriter extends FilterWriter {
     public static final String CRLF = "\r\n";
     public static final String ISO_8859_1 = "ISO-8859-1";
-    private boolean modified = false;
     private OutputStream outStream;
     private String encoding;
 
@@ -100,7 +99,6 @@ public class ResponseWriter extends FilterWriter {
     
     public void close() throws IOException {
         if(out != null) {
-            modified = true;
             super.close();
             out = null;
         }
@@ -118,69 +116,17 @@ public class ResponseWriter extends FilterWriter {
 
     public void write(byte b) throws IOException {
         super.flush();
-        modified = true;
         outStream.write((int)b);
     }
     public void write(byte[] b) throws IOException {
         super.flush();
-        modified = true;
         outStream.write(b);
     }
     public void write(byte[] b, int off, int len) throws IOException {
         super.flush();
-        modified = true;
         outStream.write(b,off,len);
     }
 
-    /* (non-Javadoc)
-     * @see java.io.Writer#write(char[], int, int)
-     */
-    public void write(char[] cbuf, int off, int len) throws IOException {
-        modified = true;
-        super.write(cbuf, off, len);
-    }
-
-    /* (non-Javadoc)
-     * @see java.io.Writer#write(int)
-     */
-    public void write(int c) throws IOException {
-        modified = true;
-        super.write(c);
-    }
-
-    /* (non-Javadoc)
-     * @see java.io.Writer#write(java.lang.String, int, int)
-     */
-    public void write(String str, int off, int len) throws IOException {
-        modified = true;
-        super.write(str, off, len);
-    }
-
-    /* (non-Javadoc)
-     * @see java.io.Writer#write(char[])
-     */
-    public void write(char[] cbuf) throws IOException {
-        modified = true;
-        super.write(cbuf);
-    }
-
-    /* (non-Javadoc)
-     * @see java.io.Writer#write(java.lang.String)
-     */
-    public void write(String str) throws IOException {
-        modified = true;
-        super.write(str);
-    }
-
-    /**
-     * Checks if this PrintWriter has been called
-     * 
-     * @return  true/false
-     */
-    public boolean isModified() {
-        return modified;
-    }
-    
     public void print(String s) throws IOException {
         if (s == null) {
             s = "null";

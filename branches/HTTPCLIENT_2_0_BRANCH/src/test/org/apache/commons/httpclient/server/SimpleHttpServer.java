@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.1.2.2 2003/11/19 00:23:30 mbecke Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2003/11/19 00:23:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.1.2.3 2003/11/24 20:41:11 oglueck Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2003/11/24 20:41:11 $
  *
  * ====================================================================
  *
@@ -71,7 +71,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -192,18 +191,16 @@ public class SimpleHttpServer implements Runnable {
         connections.remove(conn);
     }
 
-    public void processRequest(
-        SimpleHttpServerConnection conn,
-        RequestLine requestLine,
-        Header[] headers)
+    public void processRequest(SimpleHttpServerConnection conn)
         throws IOException {
 
+    	boolean complete = false;
         if (requestHandler != null) {
-            requestHandler.processRequest(conn.getWriter(), conn, requestLine, headers);
+            complete = requestHandler.processRequest(conn);
         }
-        if (!conn.isClaimed()) {
+        if (!complete) {
             conn.connectionClose();
-            ErrorResponse.getInstance().getResponse(HttpStatus.SC_SERVICE_UNAVAILABLE).processRequest(conn.getWriter(), conn, requestLine, headers);
+            ErrorResponse.getInstance().getResponse(HttpStatus.SC_SERVICE_UNAVAILABLE).processRequest(conn);
         }
 
         conn.getWriter().flush();

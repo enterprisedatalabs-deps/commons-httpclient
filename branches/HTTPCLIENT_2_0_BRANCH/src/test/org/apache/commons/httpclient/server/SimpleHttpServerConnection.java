@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.1.2.2 2003/11/19 00:23:30 mbecke Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2003/11/19 00:23:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.1.2.3 2003/11/24 20:41:11 oglueck Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2003/11/24 20:41:11 $
  *
  * ====================================================================
  *
@@ -65,6 +65,8 @@ package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 import java.net.SocketException;
 
@@ -86,18 +88,21 @@ public class SimpleHttpServerConnection implements Runnable {
     private SimpleHttpServer server;
     private Socket socket;
     private InputStream in;
-    private ResponseWriter out;
+    private OutputStream out;
 
     private int requestNo = 0;
     
     private boolean keepAlive = false;
 
+	private RequestLine requestLine;
+
+	private Header[] headers;
+
     public SimpleHttpServerConnection(SimpleHttpServer server, Socket socket) throws IOException {
         this.server = server;
         this.socket = socket;
         this.in = socket.getInputStream();
-        this.out =
-            new ResponseWriter(socket.getOutputStream());
+        this.out = socket.getOutputStream();
     }
 
     public void destroy() {
@@ -154,7 +159,11 @@ public class SimpleHttpServerConnection implements Runnable {
      * @return  This connection's ResponseWriter
      */
     public ResponseWriter getWriter() {
-        return out;
+        try {
+			return new ResponseWriter(out);
+		} catch (UnsupportedEncodingException e) {
+			throw new RuntimeException(e.toString());
+		}
     }
     
     /**
@@ -178,25 +187,32 @@ public class SimpleHttpServerConnection implements Runnable {
             return;
         }
 
-        RequestLine requestLine;
-        Header[] headers;        
         try {
             requestLine = RequestLine.parseLine(line);
             headers = HttpParser.parseHeaders(in);
         } catch(IOException e) {
             connectionClose();
-            ErrorResponse.getInstance().getResponse(HttpStatus.SC_BAD_REQUEST).processRequest(getWriter(), this, null, null);
+            ErrorResponse.getInstance().getResponse(HttpStatus.SC_BAD_REQUEST).processRequest(this);
             return;     
         }
-        server.processRequest(this, requestLine, headers);
+        server.processRequest(this);
     }
     
-    /**
-     * Checks if we have found a {@link HttpRequestHandler} for this request.
-     * 
-     * @return true/false
-     */
-    public boolean isClaimed() {
-        return out.isModified();
+    public Header[] getHeaders() {
+    	Header[] copy = new Header[headers.length];
+    	System.arraycopy(headers, 0, copy, 0, headers.length);
+    	return copy;
     }
+    
+    public RequestLine getRequestLine() {
+    	return requestLine;
+    }
+
+	public InputStream getInputStream() {
+		return in;
+	}
+
+	public OutputStream getOutputStream() {
+		return out;
+	}
 }

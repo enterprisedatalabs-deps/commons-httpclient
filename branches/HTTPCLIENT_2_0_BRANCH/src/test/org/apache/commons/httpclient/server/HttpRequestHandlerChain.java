@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.1.2.1 2003/11/18 12:26:38 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.1.2.2 2003/11/24 20:41:11 oglueck Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/24 20:41:11 $
  *
  * ====================================================================
  *
@@ -68,8 +68,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.httpclient.Header;
-
 /**
  * Maintains a chain of {@link HttpRequestHandler}s where new request-handlers
  * can be prepended/appended.
@@ -96,19 +94,15 @@ public class HttpRequestHandlerChain implements HttpRequestHandler {
         subhandlers.add(handler);
     }
 
-    public void processRequest(
-        ResponseWriter out, 
-        SimpleHttpServerConnection conn,
-        RequestLine requestLine,
-        Header[] headers)
-        throws IOException {
+    public boolean processRequest(SimpleHttpServerConnection conn)  throws IOException {
         
         for(Iterator it=subhandlers.iterator();it.hasNext();) {
             HttpRequestHandler h = (HttpRequestHandler)it.next();
-            h.processRequest(out, conn, requestLine, headers);
-            if(conn.isClaimed()) {
-                break;
+            boolean stop = h.processRequest(conn);
+            if(stop) {
+                return true;
             }
         }
+        return false;
     }
 }
