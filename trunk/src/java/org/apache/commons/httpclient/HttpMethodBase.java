@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.35 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.35 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.36 2002/07/24 02:51:42 jsdever Exp $
+ * $Revision: 1.36 $
+ * $Date: 2002/07/24 02:51:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.35 $ $Date: 2002/07/23 14:38:31 $
+ * @version $Revision: 1.36 $ $Date: 2002/07/24 02:51:42 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1536,7 +1536,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     private static final Log wireLog = LogFactory.getLog("httpclient.wire");
 
     /** <tt>User-Agent: Jakarta HTTP Client/1.0</tt> header. */
-    protected static final Header USER_AGENT = new Header("User-Agent", "Jakarta HTTP Client/2.0.0a1");
+    protected static final Header USER_AGENT;
+
+    static {
+        String agent = System.getProperties().getProperty(
+                "httpclient.useragent", "Jakarta HTTP Client/2.0M1");
+        USER_AGENT = new Header("User-Agent", agent);
+    }
 
 }
 
