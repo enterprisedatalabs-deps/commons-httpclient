@@ -13,7 +13,7 @@ Changes on the CVS trunk:
 
  * 21210 - Header parser competely rewritten.
 
-Release 2.0 Release Candidate 2
+Release 2.0 Release Candidate 1
 -------------------
 Changes since Release 2.0 Beta 2:
 
@@ -21,6 +21,8 @@ Changes since Release 2.0 Beta 2:
    performance improvement at the cost of reduced reliability
 
  * Improved debug logging in multi-threaded connection manager
+
+ * URI.normalize() no longer has an effect on relative URIs.
 
  * 21532 - Removed use of sun.* class in URI.java 
 

@@ -6,7 +6,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: features.xml,v 1.10 2003/05/26 15:13:43 mbecke Exp $</revision>
+    <revision>$Id: features.xml,v 1.11 2003/08/01 23:20:09 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -101,7 +101,6 @@
         <a href="http://www.nogoop.com/product_16.html#compare">product comparison</a>,
         noting the following recent additions to HttpClient:
         <ul>
-        	<li>NTLM Authentication</li>
         	<li>idle connection timeout</li>
         </ul>
       </p>      
