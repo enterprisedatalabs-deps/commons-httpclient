@@ -17,8 +17,8 @@
                 <ul>
                     <li><a href="http://www.apache.org/dev/version-control.html">Apache Subversion information</a></li>
                     <li><a href="http://wiki.apache.org/jakarta-commons/UsingSVN">Commons Subversion Wiki</a></li>
-                    <li>HttpClient 3.0 repository - <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/">http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/</a></li>
-                    <li>HttpClient 2.0 repository - <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/">http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/</a></li>
+                    <li>HttpClient 3.0 repository - <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/">http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/</a></li>
+                    <li>HttpClient 2.0 repository - <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/">http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/</a></li>
                 </ul>
             </p>
         </section>    
@@ -128,7 +128,7 @@
          HttpClient 3.0 provides a wealth of features and enhancements
          that did not make it into the 2.0 release, while preserving API
          compatibility as much as possible. In a relatively few cases
-         <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/API_CHANGES_3_0.txt">API
+         <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/API_CHANGES_3_0.txt?view=markup">API
          compatibility with HttpClient 2.0</a> could not maintained.
         </p>
         <p>   
@@ -318,7 +318,7 @@
         has been accepted by the
         <a href="http://jakarta.apache.org/commons">Jakarta Commons</a>
         team and the source has been moved into the
-        <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/">Subversion repository</a>.
+        <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/">Subversion repository</a>.
       </p>
     </section>
 

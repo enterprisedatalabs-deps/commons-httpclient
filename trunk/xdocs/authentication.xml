@@ -226,11 +226,11 @@ client.getParams().setParameter(AuthPolicy.AUTH_SCHEME_PRIORITY, authPrefs);</so
 	</subsection>
 	</section>
     <section name="Examples">
-        <p>There are a number of authentication examples in the <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/">example directory</a>, including:
+        <p>There are a number of authentication examples in the <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/src/examples/">example directory</a>, including:
             <ul>
-                <li><a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/BasicAuthenticationExample.java">Basic authentication</a></li>
-                <li><a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/CustomAuthenticationExample.java">Custom authentication</a></li>
-                <li><a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/InteractiveAuthenticationExample.java">Interactive authentication</a></li>
+                <li><a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/src/examples/BasicAuthenticationExample.java?view=markup">Basic authentication</a></li>
+                <li><a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/src/examples/CustomAuthenticationExample.java?view=markup">Custom authentication</a></li>
+                <li><a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/src/examples/InteractiveAuthenticationExample.java?view=markup">Interactive authentication</a></li>
             </ul>
         </p>
     </section>
