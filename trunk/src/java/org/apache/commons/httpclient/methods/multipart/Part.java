@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.7 2003/01/28 22:25:31 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 22:25:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.8 2003/02/12 12:30:44 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/12 12:30:44 $
  *
  * ====================================================================
  *
@@ -63,9 +63,11 @@
 
 package org.apache.commons.httpclient.methods.multipart;
 
-import java.io.OutputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -77,6 +79,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0
  */
@@ -88,23 +91,59 @@ public abstract class Part {
     //TODO: Make this configurable
     
     /** The boundary */
-    private static final String BOUNDARY = "----------------314159265358979323846";
+    protected static final String BOUNDARY = "----------------314159265358979323846";
     
     /** The boundary as a byte array */
-    private static final byte[] BOUNDARY_BYTES = HttpConstants.getBytes(BOUNDARY);
+    protected static final byte[] BOUNDARY_BYTES = HttpConstants.getAsciiBytes(BOUNDARY);
     
     /** Carriage return/linefeed */
-    private static final String CRLF = "\r\n";
+    protected static final String CRLF = "\r\n";
     
     /** Carriage return/linefeed as a byte array */
-    protected static final byte[] CRLF_BYTES = HttpConstants.getBytes(CRLF);
+    protected static final byte[] CRLF_BYTES = HttpConstants.getAsciiBytes(CRLF);
     
+    /** Content dispostion characters */
+    protected static final String QUOTE = "\"";
+    
+    /** Content dispostion as a byte array */
+    protected static final byte[] QUOTE_BYTES = 
+      HttpConstants.getAsciiBytes(QUOTE);
+
     /** Extra characters */
-    private static final String EXTRA = "--";
+    protected static final String EXTRA = "--";
     
     /** Extra characters as a byte array */
-    private static final byte[] EXTRA_BYTES = HttpConstants.getBytes(EXTRA);
+    protected static final byte[] EXTRA_BYTES = 
+      HttpConstants.getAsciiBytes(EXTRA);
     
+    /** Content dispostion characters */
+    protected static final String CONTENT_DISPOSITION = "Content-Disposition: form-data; name=";
+    
+    /** Content dispostion as a byte array */
+    protected static final byte[] CONTENT_DISPOSITION_BYTES = 
+      HttpConstants.getAsciiBytes(CONTENT_DISPOSITION);
+
+    /** Content type header */
+    protected static final String CONTENT_TYPE = "Content-Type: ";
+
+    /** Content type header as a byte array */
+    protected static final byte[] CONTENT_TYPE_BYTES = 
+      HttpConstants.getAsciiBytes(CONTENT_TYPE);
+
+    /** Content charset */
+    protected static final String CHARSET = "; charset=";
+
+    /** Content charset as a byte array */
+    protected static final byte[] CHARSET_BYTES = 
+      HttpConstants.getAsciiBytes(CHARSET);
+
+    /** Content type header */
+    protected static final String CONTENT_TRANSFER_ENCODING = "Content-Transfer-Encoding: ";
+
+    /** Content type header as a byte array */
+    protected static final byte[] CONTENT_TRANSFER_ENCODING_BYTES = 
+      HttpConstants.getAsciiBytes(CONTENT_TRANSFER_ENCODING);
+
     /**
      * Return the boundary string.
      * @return the boundary string
@@ -114,40 +153,29 @@ public abstract class Part {
     }
     
     /**
-     * Write the last boundary to the specified output stream
-     * @param out The output stream
-     * @throws IOException If an IO problem occurs.
-     */
-    public static void sendLastBoundary(OutputStream out)
-    throws IOException {
-        LOG.trace("enter sendLastBoundary(OutputStream out)");
-        out.write(EXTRA_BYTES);
-        out.write(BOUNDARY_BYTES);
-        out.write(EXTRA_BYTES);
-        out.write(CRLF_BYTES);
-    }
-    
-    /**
-     * Return the length of the last boundary string
-     * 
-     * @return int The length of the last boundary string
-     * @throws IOException If an IO problem occurs
-     */
-    public static int lengthOfLastBoundary() throws IOException {
-        LOG.trace("enter lengthOfLastBoundary()");
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        
-        sendLastBoundary(out);
-        
-        return out.size();
-    }
-    
-    /**
      * Return the name of this part.
      * @return String The name.
      */
     public abstract String getName();
     
+    /**
+     * Return the content type of this part.
+     * @return String The name.
+     */
+    public abstract String getContentType();
+
+    /**
+     * Return the character encoding of this part.
+     * @return String The name.
+     */
+    public abstract String getCharSet();
+
+    /**
+     * Return the transfer encoding of this part.
+     * @return String The name.
+     */
+    public abstract String getTransferEncoding();
+
     /**
      * Write the start to the specified output stream
      * @param out The output stream
@@ -161,44 +189,58 @@ public abstract class Part {
     }
     
     /**
-     * Return the length of the starting data
-     * @return int The length of the data
-     * @throws IOException If an IO problem occurs
-     */
-    protected int lengthOfStart() throws IOException {
-        LOG.trace("enter lengthOfStart()");
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        sendStart(out);
-        return out.size();
-    }
-    
-    /**
-     * Write the header to the specified output stream
+     * Write the content disposition header to the specified output stream
+     * 
      * @param out The output stream
      * @throws IOException If an IO problem occurs.
      */
-    protected void sendHeader(OutputStream out) throws IOException {
-        LOG.trace("enter sendHeader(OutputStream out)");
-        String contentDisposition = "Content-Disposition: form-data; name=\"" 
-            + getName() + "\"";
-    
-        out.write(HttpConstants.getBytes(contentDisposition));
+    protected void sendDispositionHeader(OutputStream out) throws IOException {
+        LOG.trace("enter sendDispositionHeader(OutputStream out)");
+        out.write(CONTENT_DISPOSITION_BYTES);
+        out.write(QUOTE_BYTES);
+        out.write(HttpConstants.getAsciiBytes(getName()));
+        out.write(QUOTE_BYTES);
     }
     
     /**
-     * Return the length of the header
-     * 
-     * @return long The length.
-     * @throws IOException If an IO problem occurs
+     * Write the content type header to the specified output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
      */
-    protected int lengthOfHeader() throws IOException {
-        LOG.trace("enter lengthOfHeader()");
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        sendHeader(out);
-        return (out.size());
+ 
+     protected void sendContentTypeHeader(OutputStream out) throws IOException {
+        LOG.trace("enter sendContentTypeHeader(OutputStream out)");
+        String contentType = getContentType();
+        if (contentType != null) {
+            out.write(CRLF_BYTES);
+            out.write(CONTENT_TYPE_BYTES);
+            out.write(HttpConstants.getAsciiBytes(contentType));
+            String charSet = getCharSet();
+            if (charSet != null) {
+                out.write(CHARSET_BYTES);
+                out.write(HttpConstants.getAsciiBytes(charSet));
+            }
+        }
     }
-    
-    
+
+    /**
+     * Write the content transfer encoding header to the specified 
+     * output stream
+     * 
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs.
+     */
+ 
+     protected void sendTransferEncodingHeader(OutputStream out) throws IOException {
+        LOG.trace("enter sendTransferEncodingHeader(OutputStream out)");
+        String transferEncoding = getTransferEncoding();
+        if (transferEncoding != null) {
+            out.write(CRLF_BYTES);
+            out.write(CONTENT_TRANSFER_ENCODING_BYTES);
+            out.write(HttpConstants.getAsciiBytes(transferEncoding));
+        }
+    }
+
     /**
      * Write the end of the header to the output stream
      * @param out The output stream
@@ -209,20 +251,6 @@ public abstract class Part {
         out.write(CRLF_BYTES);
         out.write(CRLF_BYTES);
     }
-    
-    /**
-     * Return the length of the end of header
-     * 
-     * @return long The length.
-     * @throws IOException If an IO problem occurs
-     */
-    protected int lengthOfEndOfHeader() throws IOException {
-        LOG.trace("enter lengthOfEndOfHeader()");
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        sendEndOfHeader(out);
-        return out.size();
-    }
-    
     
     /**
      * Write the data to the specified output stream
@@ -250,50 +278,43 @@ public abstract class Part {
     }
     
     /**
-     * Return the length of the end data
-     * 
-     * @return long The length.
-     * @throws IOException If an IO problem occurs
-     */
-    protected int lengthOfEnd() throws IOException {
-        LOG.trace("enter lengthOfEnd()");
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        sendEnd(out);
-        return out.size();
-    }
-    
-    /* The following 2 methods don't need to be final, but they DO need
-     * to be overridden as a pair, and the only way to make sure of that
-     * is to make sure they AREN'T overridden. 
-     */
-
-    /**
      * Write all the data to the output stream.
+     * If you override this method make sure to override 
+     * #length() as well
+     * 
      * @param out The output stream
      * @throws IOException If an IO problem occurs.
      */
-    public final void send(OutputStream out) throws IOException {
+    public void send(OutputStream out) throws IOException {
         LOG.trace("enter send(OutputStream out)");
         sendStart(out);
-        sendHeader(out);
+        sendDispositionHeader(out);
+        sendContentTypeHeader(out);
+        sendTransferEncodingHeader(out);
         sendEndOfHeader(out);
         sendData(out);
         sendEnd(out);
     }
-    
+
+
     /**
      * Return the full length of all the data.
+     * If you override this method make sure to override 
+     * #send(OutputStream) as well
      * 
      * @return long The length.
      * @throws IOException If an IO problem occurs
      */
-    public final long length() throws IOException {
+    public long length() throws IOException {
         LOG.trace("enter length()");
-        return lengthOfStart()
-               + lengthOfHeader()
-               + lengthOfEndOfHeader()
-               + lengthOfData()
-               + lengthOfEnd();
+        ByteArrayOutputStream overhead = new ByteArrayOutputStream();
+        sendStart(overhead);
+        sendDispositionHeader(overhead);
+        sendContentTypeHeader(overhead);
+        sendTransferEncodingHeader(overhead);
+        sendEndOfHeader(overhead);
+        sendEnd(overhead);
+        return overhead.size() + lengthOfData();
     }
 
     /**
@@ -304,4 +325,52 @@ public abstract class Part {
     public String toString() {
         return this.getName();
     }
+
+
+    /**
+     * Write all parts and the last boundary to the specified output stream
+     * 
+     * @param out The output stream
+     * @param parts The array of parts to be sent
+     * 
+     * @throws IOException If an IO problem occurs.
+     */
+    public static void sendParts(OutputStream out, final Part[] parts)
+    throws IOException {
+        LOG.trace("enter sendParts(OutputStream out, Parts[])");
+        if (parts == null) {
+            throw new IllegalArgumentException("Parts may not be null"); 
+        }
+        for (int i = 0; i < parts.length; i++) {
+            parts[i].send(out);
+        }
+        out.write(EXTRA_BYTES);
+        out.write(BOUNDARY_BYTES);
+        out.write(EXTRA_BYTES);
+        out.write(CRLF_BYTES);
+    }
+
+    /**
+     * Return the total sum of all parts and that of the last boundary
+     * 
+     * @param parts The array of parts
+     * 
+     * @throws IOException If an IO problem occurs.
+     */
+    public static long getLengthOfParts(final Part[] parts)
+    throws IOException {
+        LOG.trace("getLengthOfParts(Parts[])");
+        if (parts == null) {
+            throw new IllegalArgumentException("Parts may not be null"); 
+        }
+        long total = 0;
+        for (int i = 0; i < parts.length; i++) {
+            total += parts[i].length();
+        }
+        total += EXTRA_BYTES.length;
+        total += BOUNDARY_BYTES.length;
+        total += EXTRA_BYTES.length;
+        total += CRLF_BYTES.length;
+        return total;
+    }        
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.8 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.9 2003/02/12 12:30:44 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/12 12:30:44 $
  *
  * ====================================================================
  *
@@ -93,6 +93,10 @@ import org.apache.commons.logging.LogFactory;
  * @since 2.0
  */
 public class MultipartPostMethod extends GetMethod {
+
+    /** The Content-Type for multipart/form-data. */
+    public static final String MULTIPART_FORM_CONTENT_TYPE = 
+        "multipart/form-data";
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(MultipartPostMethod.class);
@@ -204,6 +208,14 @@ public class MultipartPostMethod extends GetMethod {
     }
 
     /**
+     * Return all parts.
+     * 
+     * @return an array of containing all parts
+     */
+    public Part[] getParts() {
+        return (Part[])parameters.toArray(new Part[parameters.size()]);
+    }
+    /**
      * Add a request header.
      * 
      * @param state the client state
@@ -218,8 +230,12 @@ public class MultipartPostMethod extends GetMethod {
         super.addRequestHeaders(state, conn);
         
         if (!parameters.isEmpty()) {
-            setRequestHeader("Content-Type", 
-                 "multipart/form-data; boundary=" + Part.getBoundary());
+            StringBuffer buffer = new StringBuffer(MULTIPART_FORM_CONTENT_TYPE);
+            if (Part.getBoundary() != null) {
+                buffer.append("; boundary=");
+                buffer.append(Part.getBoundary());
+            }
+            setRequestHeader("Content-Type", buffer.toString());
         }
     }
 
@@ -237,16 +253,7 @@ public class MultipartPostMethod extends GetMethod {
     throws IOException, HttpException {
         LOG.trace("enter writeRequestBody(HttpState state, HttpConnection conn)");
         OutputStream out = conn.getRequestOutputStream();
-        
-        for (Iterator it = parameters.iterator(); it.hasNext();) {
-            final Part part = (Part) it.next();
-            part.send(out);
-        }
-        
-        Part.sendLastBoundary(out);
-
-        out.flush();
-        
+        Part.sendParts(out, getParts());
         return true;
     }
 
@@ -260,26 +267,17 @@ public class MultipartPostMethod extends GetMethod {
      */
     protected int getRequestContentLength() {
         LOG.trace("enter getRequestContentLength()");
-        long length = 0;
-        
         try {
-            for (Iterator it = parameters.iterator(); it.hasNext();) {
-                final Part part = (Part) it.next();
-            
-                length += part.length();
+            long len = Part.getLengthOfParts(getParts());
+            // Chop the length to the max int value.
+            if (len <= Integer.MAX_VALUE) {
+                return (int)len;
+            } else {
+                return (Integer.MAX_VALUE);
             }
-            length += Part.lengthOfLastBoundary();
-
         } catch (IOException e) {
             // Can't throw an IOException and still override
             throw new RuntimeException(e.toString());
-        }
-        
-        // Chop the length to the max int value.
-        if (length <= Integer.MAX_VALUE) {
-            return ((new Long(length)).intValue());
-        } else {
-            return (Integer.MAX_VALUE);
         }
     }
 }

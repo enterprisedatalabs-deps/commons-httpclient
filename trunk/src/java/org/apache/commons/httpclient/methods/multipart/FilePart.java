@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.10 2003/01/28 22:25:31 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 22:25:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.11 2003/02/12 12:30:44 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/02/12 12:30:44 $
  *
  * ====================================================================
  *
@@ -82,27 +82,84 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *   
  * @since 2.0 
  *
  */
 public class FilePart extends Part {
 
+    /** Default content encoding of file attachments. */
+    public static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
+
+    /** Default charset of file attachments. */
+    public static final String DEFAULT_CHARSET = HttpConstants.DEFAULT_CONTENT_CHARSET;
+
+    /** Default transfer encoding of file attachments. */
+    public static final String DEFAULT_TRANSFER_ENCODING = "binary";
+
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(FilePart.class);
 
-    /**
-     * <p>The maximum buffer size.</p>
-     * TODO: make this configurable
-     */
-    private static final int MAX_BUFF_SIZE = 1 * 1024 * 1024;  // 1 MiBs
-    
+
+    /** Attachment's file name */
+    protected static final String FILE_NAME = "; filename=";
+
+    /** Attachment's file name as a byte array */
+    protected static final byte[] FILE_NAME_BYTES = 
+      HttpConstants.getAsciiBytes(FILE_NAME);
+
     /** Name of the file part. */
     private String name;
 
     /** Source of the file part. */
     private PartSource source;
         
+    /** Content type of the file part. */
+    private String contentType;
+
+    /** Content encoding of the file part. */
+    private String charset;
+
+    /**
+     * FilePart Constructor.
+     *
+     * @param name the name for this part
+     * @param partSource the source for this part
+     * @param contentType the content type for this part
+     * @param charset the charset encoding for this part
+     */
+    public FilePart(String name, PartSource partSource, String contentType, String charset) {
+        LOG.trace("enter FilePart(String, PartSource, String, String)");
+        if (name == null) {
+            throw new IllegalArgumentException("Name may not be null");
+        }
+        this.name = name;
+        if (partSource == null) {
+            throw new IllegalArgumentException("Source may not be null");
+        }
+        if (partSource.getLength() < 0) {
+            throw new IllegalArgumentException("Source length must be >= 0");
+        }
+        this.source = partSource;
+        if (contentType != null) {
+            this.contentType = contentType;
+        } else {
+            this.contentType = DEFAULT_CONTENT_TYPE;
+        }
+        this.charset = charset;
+    }
+        
+    /**
+     * FilePart Constructor.
+     *
+     * @param name the name for this part
+     * @param partSource the source for this part
+     */
+    public FilePart(String name, PartSource partSource) {
+        this(name, partSource, null, null);
+    }
+
     /**
      * FilePart Constructor.
      *
@@ -114,7 +171,23 @@ public class FilePart extends Part {
      */
     public FilePart(String name, File file) 
     throws FileNotFoundException {
-        this(name, new FilePartSource(file));
+        this(name, new FilePartSource(file), null, null);
+    }
+
+    /**
+     * FilePart Constructor.
+     *
+     * @param name the name of the file part
+     * @param file the file to post
+     * @param contentType the content type for the file
+     * @param charset the charset encoding of the file
+     *
+     * @throws FileNotFoundException if the <i>file</i> is not a normal
+     * file or if it is not readable.
+     */
+    public FilePart(String name, File file, String contentType, String charset) 
+    throws FileNotFoundException {
+        this(name, new FilePartSource(file), contentType, charset);
     }
 
      /**
@@ -129,71 +202,77 @@ public class FilePart extends Part {
      */
     public FilePart(String name, String fileName, File file) 
     throws FileNotFoundException {
-        this(name, new FilePartSource(fileName, file));
+        this(name, new FilePartSource(fileName, file), null, null);
     }
     
-    /**
+     /**
      * FilePart Constructor.
      *
-     * @param name the name for this part
-     * @param partSource the source for this part
+     * @param name the name of the file part
+     * @param fileName the file name 
+     * @param file the file to post
+     * @param contentType the content type for the file
+     * @param charset the charset encoding of the file
+     *
+     * @throws FileNotFoundException if the <i>file</i> is not a normal
+     * file or if it is not readable.
      */
-    public FilePart(String name, PartSource partSource) {
-
-        if (partSource.getLength() < 0) {
-            throw new IllegalArgumentException("fileLength must be >= 0");
-        }
-
-        this.name = name;
-        this.source = partSource;
-
-    }
-        
-    /**
-     * Write the header to the output stream
-     * @param out The output stream
-     * @throws IOException If an IO problem occurs
-     * @see org.apache.commons.httpclient.methods.multipart.Part#sendHeader(OutputStream)
-     */
-    protected void sendHeader(OutputStream out) 
-    throws IOException {
-        LOG.trace("enter sendHeader(OutputStream out)");
-        super.sendHeader(out);
-        sendFilename(out);
-        sendContentType(out);
+    public FilePart(String name, String fileName, File file, String contentType, String charset) 
+    throws FileNotFoundException {
+        this(name, new FilePartSource(fileName, file), contentType, charset);
     }
     
-    /**
-     * Write the filename to the output stream
-     * @param out The output stream
-     * @throws IOException If an IO problem occurs
-     */
-    protected void sendFilename(OutputStream out) 
-    throws IOException {
-        LOG.trace("enter sendFilename(OutputStream out)");
-        String filename = "; filename=\"" + source.getFileName() + "\"";
-        out.write(HttpConstants.getBytes(filename));
-    }
-
-    /**
-     * Write the Content-Type header to the output stream
-     * @param out The output stream.
-     * @throws IOException If an IO problem occurs
-     */
-    protected void sendContentType(OutputStream out) 
-    throws IOException {
-        LOG.trace("enter sendContentType(OutputStream out)");
-        out.write(CRLF_BYTES);
-        out.write(HttpConstants.getBytes("Content-Type: application/octet-stream"));
-    }    
-
     /**
      * Return the name.
      * @return The name.
      * @see org.apache.commons.httpclient.methods.multipart.Part#getName()
      */
     public String getName() { 
-        return name; 
+        return this.name; 
+    }
+
+    /**
+     * Return the content type of this part.
+     * @return String The name.
+     */
+    public String getContentType() {
+        return this.contentType;
+    }
+
+    /**
+     * Return the character encoding of this part.
+     * @return String The name.
+     */
+    public String getCharSet() {
+        return this.charset;
+    }
+
+    /**
+     * Return the transfer encoding of this part.
+     * @return String The name.
+     */
+
+    public String getTransferEncoding() {
+        return DEFAULT_TRANSFER_ENCODING;
+    }
+    
+    /**
+     * Write the disposition header to the output stream
+     * @param out The output stream
+     * @throws IOException If an IO problem occurs
+     * @see org.apache.commons.httpclient.methods.multipart.Part#sendHeader(OutputStream)
+     */
+    protected void sendDispositionHeader(OutputStream out) 
+    throws IOException {
+        LOG.trace("enter sendDispositionHeader(OutputStream out)");
+        super.sendDispositionHeader(out);
+        String filename = this.source.getFileName();
+        if (filename != null) {
+            out.write(FILE_NAME_BYTES);
+            out.write(QUOTE_BYTES);
+            out.write(HttpConstants.getAsciiBytes(filename));
+            out.write(QUOTE_BYTES);
+        }
     }
     
     /**
@@ -204,9 +283,6 @@ public class FilePart extends Part {
      */
     protected void sendData(OutputStream out) throws IOException {
         LOG.trace("enter sendData(OutputStream out)");
-        
-        byte[] buff;
-        
         if (lengthOfData() == 0) {
             
             // this file contains no data, so there is nothing to send.
@@ -214,20 +290,15 @@ public class FilePart extends Part {
             // cause an infinite loop when reading.
             LOG.debug("No data to send.");
             return;
-            
-        } else if (lengthOfData() > MAX_BUFF_SIZE) {
-            buff = new byte[MAX_BUFF_SIZE];
-        } else {
-            buff = new byte[(new Long(lengthOfData())).intValue()];
         }
         
-        InputStream is = source.createInputStream();
+        byte[] tmp = new byte[4096];
+        InputStream instream = source.createInputStream();
 
         int len;
-        while ((len = is.read(buff)) != -1) {
-            out.write(buff, 0, len);
+        while ((len = instream.read(tmp)) >= 0) {
+            out.write(tmp, 0, len);
         }
-
     }
 
     /**
@@ -237,8 +308,8 @@ public class FilePart extends Part {
      * @see org.apache.commons.httpclient.methods.multipart.Part#lengthOfData()
      */    
     protected long lengthOfData() throws IOException {
+        LOG.trace("enter lengthOfData()");
         return source.getLength();
     }    
 
 }
-

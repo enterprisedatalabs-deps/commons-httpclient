@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.5 2003/01/28 22:25:31 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/28 22:25:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/StringPart.java,v 1.6 2003/02/12 12:30:44 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/02/12 12:30:44 $
  *
  * ====================================================================
  *
@@ -66,6 +66,8 @@ package org.apache.commons.httpclient.methods.multipart;
 import java.io.OutputStream;
 import java.io.IOException;
 import org.apache.commons.httpclient.HttpConstants;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * Simple string parameter for a multipart post
@@ -73,17 +75,61 @@ import org.apache.commons.httpclient.HttpConstants;
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0
  */
 public class StringPart extends Part {
 
+    /** Log object for this class. */
+    private static final Log LOG = LogFactory.getLog(StringPart.class);
+
+    /** Default content encoding of string parameters. */
+    public static final String DEFAULT_CONTENT_TYPE = "text/plain";
+
+    /** Default charset of string parameters*/
+    public static final String DEFAULT_CHARSET = "US-ASCII";
+
+    /** Default transfer encoding of string parameters*/
+    public static final String DEFAULT_TRANSFER_ENCODING = "8bit";
+
     /** Name of this StringPart. */
     private String name;
 
     /** Contents of this StringPart. */
-    private String value;
+    private byte[] content;
+
+    /** Charset of this StringPart. */
+    private String charset;
     
+    /**
+     * Constructor.
+     *
+     * @param name The name of the part
+     * @param value the string to post
+     * @param charset the charset to be used to encode the string
+     */
+    public StringPart(String name, String value, String charset) {
+        LOG.trace("enter StringPart(String, String, String)");
+        if (name == null) {
+            throw new IllegalArgumentException("Name may not be null");
+        }
+        this.name = name;
+        if (charset != null) {
+            this.charset = charset;
+        } else {
+            this.charset = DEFAULT_CHARSET;
+        }
+        if (value == null) {
+            throw new IllegalArgumentException("Value may not be null");
+        }
+        if (value.indexOf(0) != -1) {
+            // See RFC 2048, 2.8. "8bit Data"
+            throw new IllegalArgumentException("NULs may not be present in string parts");
+        }
+        this.content = HttpConstants.getContentBytes(value, this.charset);
+    }
+
     /**
      * Constructor.
      *
@@ -91,8 +137,7 @@ public class StringPart extends Part {
      * @param value the string to post
      */
     public StringPart(String name, String value) {
-        this.name = name;
-        this.value = value;
+        this(name, value, null);
     }
 
     /**
@@ -102,15 +147,35 @@ public class StringPart extends Part {
     public String getName() {
         return name; 
     }
-    
+
     /**
-     * Write the data to the specified output stream
-     * @param out The output stream.
-     * @throws IOException If an IO problem occurs
-     * @see org.apache.commons.httpclient.methods.multipart.Part#sendData(OutputStream)
+     * Return the content type of this part.
+     * @return String The name.
      */
+    public String getContentType() {
+        return DEFAULT_CONTENT_TYPE;
+    }
+
+    /**
+     * Return the character encoding of this part.
+     * @return String The name.
+     */
+    public String getCharSet() {
+        return this.charset;
+    }
+
+    /**
+     * Return the transfer encoding of this part.
+     * @return String The name.
+     */
+
+    public String getTransferEncoding() {
+        return DEFAULT_TRANSFER_ENCODING;
+    }
+    
     protected void sendData(OutputStream out) throws IOException {
-        out.write(HttpConstants.getBytes(value));    
+        LOG.trace("enter sendData(OutputStream)");
+        out.write(this.content);
     }
     
     /**
@@ -120,6 +185,7 @@ public class StringPart extends Part {
      * @see org.apache.commons.httpclient.methods.multipart.Part#lengthOfData()
      */
     protected long lengthOfData() throws IOException {
-        return HttpConstants.getBytes(value).length;
+        LOG.trace("enter lengthOfData()");
+        return this.content.length;
     }
 }
