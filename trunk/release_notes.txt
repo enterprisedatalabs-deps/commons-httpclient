@@ -1,5 +1,8 @@
 Changes since Release Candidate 1:
 
+ * ----- - Fixed broken InputStreamRequestEntity#isRepeatable method
+           Contributed by Matthew-J Watson <matthew-j.watson at db.com>
+
  * 33677 - Fixed the bug preventing the HTTP retry handler from handling
            ConnectionExceptions
            Contributed by Oleg Kalnichevski <olegk at apache.org>
