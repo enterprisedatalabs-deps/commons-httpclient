@@ -45,6 +45,8 @@ public class DateParser {
         "EEE dd-MMM-yyyy HH-mm-ss z",
         "EEE dd-MMM-yy HH:mm:ss z",
         "EEE dd MMM yy HH:mm:ss z",
+        "EEE,dd-MMM-yy HH:mm:ss z",
+        "EEE,dd-MMM-yyyy HH:mm:ss z",
     };
 
     /**
