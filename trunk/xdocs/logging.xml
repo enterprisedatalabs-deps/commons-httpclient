@@ -5,7 +5,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient</author>
-      <revision>$Id: logging.xml,v 1.13 2004/07/05 20:47:53 mbecke Exp $</revision>
+      <revision>$Id: logging.xml,v 1.14 2004/08/03 04:11:09 adrian Exp $</revision>
    </properties>
 
    <body>
@@ -142,6 +142,11 @@ log4j.appender.stdout.layout.ConversionPattern=%5p [%c] %m%n<br />
 log4j.logger.org.apache.commons.httpclient=DEBUG<br />
                 </blockquote>
              </p>          
+             <p>Note that the default configuration for Log4J is very
+             inefficient as it causes all the logging information to be
+             generated but not actually sent anywhere.  The Log4J manual is the
+             best reference for how to configure Log4J.  It is available at <a
+             href="http://logging.apache.org/log4j/docs/manual.html">http://logging.apache.org/log4j/docs/manual.html</a>
           </subsection>
       </section>
    </body>

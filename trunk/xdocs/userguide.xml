@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient User Guide</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: userguide.xml,v 1.2 2003/08/21 16:08:54 oglueck Exp $</revision>
+    <revision>$Id: userguide.xml,v 1.3 2004/08/03 04:11:09 adrian Exp $</revision>
   </properties>
 
   <body>
@@ -30,13 +30,13 @@
         </tr>
         <tr>
           <td><a href="charencodings.html">Character Encodings</a></td>
-          <td>To be completed.  Guidelines for correctly detecting the
+          <td>Guidelines for correctly detecting the
           character encoding to use when sending and receiving data with
           HttpClient.</td>
         </tr>
         <tr>
           <td><a href="redirects.html">Cross Host Redirects</a></td>
-          <td>To be completed.  Provide sample code for handling redirects
+          <td>Provide sample code for handling redirects
           across hosts.</td>
         </tr>
         <tr>
@@ -46,7 +46,7 @@
         </tr>
         <tr>
           <td><a href="methods.html">Methods</a></td>
-          <td>To be completed.  This document describes the various methods
+          <td>This document describes the various methods
           that are provided by HttpClient and how to use them.</td>
         </tr>
         <tr>
