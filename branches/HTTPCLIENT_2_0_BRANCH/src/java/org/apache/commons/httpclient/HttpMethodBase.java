@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.8 2003/08/12 18:45:03 olegk Exp $
- * $Revision: 1.159.2.8 $
- * $Date: 2003/08/12 18:45:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.9 2003/09/03 02:21:24 mbecke Exp $
+ * $Revision: 1.159.2.9 $
+ * $Date: 2003/09/03 02:21:24 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.8 $ $Date: 2003/08/12 18:45:03 $
+ * @version $Revision: 1.159.2.9 $ $Date: 2003/09/03 02:21:24 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1322,7 +1322,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                 // FYI - this may indirectly invoke responseBodyConsumed.
                 responseStream.close();
             } catch (IOException e) {
-                // attempting cleanup, don't care about exception.
+                // the connection may not have been released, let's make sure
+                ensureConnectionRelease();
             }
         } else {
             // Make sure the connection has been released. If the response 
