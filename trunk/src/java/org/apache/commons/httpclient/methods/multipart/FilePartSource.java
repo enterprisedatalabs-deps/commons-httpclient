@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.7 2003/01/30 05:01:56 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/30 05:01:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.8 2003/03/11 19:54:48 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/03/11 19:54:48 $
  *
  * ====================================================================
  *
@@ -63,6 +63,7 @@
  
 package org.apache.commons.httpclient.methods.multipart;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -81,7 +82,7 @@ import java.io.InputStream;
 public class FilePartSource implements PartSource {
 
     /** File part file. */
-    private File file;
+    private File file = null;
 
     /** File part file name. */
     private String fileName = null;
@@ -95,17 +96,16 @@ public class FilePartSource implements PartSource {
      * cannot be read
      */
     public FilePartSource(File file) throws FileNotFoundException {
-        
-        if (!file.isFile()) {
-            throw new FileNotFoundException("File is not a normal file.");
-        }
-    
-        if (!file.canRead()) {
-            throw new FileNotFoundException("File is not readable.");
-        }
-        
         this.file = file;
-        
+        if (file != null) {
+            if (!file.isFile()) {
+                throw new FileNotFoundException("File is not a normal file.");
+            }
+            if (!file.canRead()) {
+                throw new FileNotFoundException("File is not readable.");
+            }
+            this.fileName = file.getName();       
+        }
     }
 
     /**
@@ -118,18 +118,11 @@ public class FilePartSource implements PartSource {
      * cannot be read
      */
     public FilePartSource(String fileName, File file) 
-    throws FileNotFoundException {
-        
-        if (!file.isFile()) {
-            throw new FileNotFoundException("File is not a normal file.");
+      throws FileNotFoundException {
+        this(file);
+        if (fileName != null) {
+            this.fileName = fileName;
         }
-    
-        if (!file.canRead()) {
-            throw new FileNotFoundException("File is not readable.");
-        }
-        
-        this.file = file;
-        this.fileName = fileName;
     }
     
     /**
@@ -138,7 +131,11 @@ public class FilePartSource implements PartSource {
      * @see PartSource#getLength()
      */
     public long getLength() {
-        return file.length();
+        if (this.file != null) {
+            return this.file.length();
+        } else {
+            return 0;
+        }
     }
 
     /**
@@ -147,7 +144,7 @@ public class FilePartSource implements PartSource {
      * @see PartSource#getFileName()
      */
     public String getFileName() {
-        return (fileName == null) ? file.getName() : fileName;
+        return (fileName == null) ? "noname" : fileName;
     }
 
     /**
@@ -157,7 +154,11 @@ public class FilePartSource implements PartSource {
      * @see PartSource#createInputStream()
      */
     public InputStream createInputStream() throws IOException {
-        return new FileInputStream(file);
+        if (this.file != null) {
+            return new FileInputStream(this.file);
+        } else {
+            return new ByteArrayInputStream(new byte[] {});
+        }
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.6 2003/03/11 19:54:48 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/03/11 19:54:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.5 $ $Date: 2003/01/23 22:48:27 $
+ * @version $Revision: 1.6 $ $Date: 2003/03/11 19:54:48 $
  */
 public class TestPartsNoHost extends TestCase {
 
@@ -121,6 +121,18 @@ public class TestPartsNoHost extends TestCase {
         String resp2 = stream.toString();
         assertEquals(resp1, resp2);
     }
+
+    public void testFilePartNullFileResendsData() throws Exception {
+        FilePart part = new FilePart(NAME, "emptyfile.ext", null);
+        ByteArrayOutputStream stream = new ByteArrayOutputStream();
+        part.send(stream);
+        String resp1 = stream.toString();
+        stream = new ByteArrayOutputStream();
+        part.send(stream);
+        String resp2 = stream.toString();
+        assertEquals(resp1, resp2);
+    }
+
 
     /** Writes PART_DATA out to a temporary file and returns the file it
      * was written to.
