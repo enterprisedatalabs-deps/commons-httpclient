@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.19 2004/03/25 20:37:19 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2004/03/25 20:37:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.20 2004/04/12 10:30:46 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/04/12 10:30:46 $
  *
  * ====================================================================
  *
@@ -32,7 +32,9 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.commons.httpclient.auth.AuthChallengeException;
 import org.apache.commons.httpclient.auth.AuthChallengeParser;
@@ -66,9 +68,6 @@ class HttpMethodDirector {
     /** The proxy authenticate response header. */
     public static final String PROXY_AUTH_RESP = "Proxy-Authorization";
 
-    /** Maximum number of redirects and authentications that will be followed */
-    private static final int MAX_FORWARDS = 100;
-
     private static final Log LOG = LogFactory.getLog(HttpMethodDirector.class);
 
     private ConnectMethod connectMethod;
@@ -98,6 +97,8 @@ class HttpMethodDirector {
     /** Authentication processor */
     private AuthChallengeProcessor authProcessor = null;
 
+    private Set redirectLocations = null; 
+    
     public HttpMethodDirector(
         final HttpConnectionManager connectionManager,
         final HostConfiguration hostConfiguration,
@@ -125,13 +126,9 @@ class HttpMethodDirector {
         }
         method.getParams().setDefaults(this.params);
         try {
-            int forwardCount = 0; //protect from an infinite loop
+            int maxRedirects = this.params.getIntParameter(HttpClientParams.MAX_REDIRECTS, 100);
 
-            while (forwardCount++ < MAX_FORWARDS) {
-                // on every retry, reset this state information.
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Execute loop try " + forwardCount);
-                }
+            for (int redirectCount = 0;;) {
 
                 // make sure the connection we have is appropriate
                 if (this.conn != null && !hostConfiguration.hostEquals(this.conn)) {
@@ -169,6 +166,15 @@ class HttpMethodDirector {
                 if (isRedirectNeeded(method)) {
                     if (processRedirectResponse(method)) {
                         retry = true;
+                        ++redirectCount;
+                        if (redirectCount >= maxRedirects) {
+                            LOG.error("Narrowly avoided an infinite loop in execute");
+                            throw new RedirectException("Maximum redirects ("
+                                + maxRedirects + ") exceeded");
+                        }
+                        if (LOG.isDebugEnabled()) {
+                            LOG.debug("Execute redirect " + redirectCount + " of " + maxRedirects);
+                        }
                     }
                 }
                 if (isAuthenticationNeeded(method)) {
@@ -189,13 +195,6 @@ class HttpMethodDirector {
                 }
 
             } //end of retry loop
-
-            if (forwardCount >= MAX_FORWARDS) {
-                LOG.error("Narrowly avoided an infinite loop in execute");
-                throw new ProtocolException("Maximum redirects ("
-                    + MAX_FORWARDS + ") exceeded");
-            }
-
         } finally {
             if (this.conn != null) {
                 this.conn.setLocked(false);
@@ -278,7 +277,6 @@ class HttpMethodDirector {
 
 
     private void authenticateProxy(final HttpMethod method) throws AuthenticationException {
-        // Clean up existing authentication headers
         // Clean up existing authentication headers
         if (!cleanAuthHeaders(method, PROXY_AUTH_RESP)) {
             // User defined authentication header(s) present
@@ -494,8 +492,9 @@ class HttpMethodDirector {
      * 
 	 * @return <code>true</code> if the redirect was successful
 	 */
-	private boolean processRedirectResponse(final HttpMethod method) {
-
+	private boolean processRedirectResponse(final HttpMethod method)
+     throws RedirectException  
+    {
 		//get the location header to find out where to redirect to
 		Header locationHeader = method.getResponseHeader("location");
 		if (locationHeader == null) {
@@ -506,10 +505,9 @@ class HttpMethodDirector {
 		}
 		String location = locationHeader.getValue();
 		if (LOG.isDebugEnabled()) {
-			LOG.debug("Redirect requested to location '" + location
-					+ "'");
+			LOG.debug("Redirect requested to location '" + location + "'");
 		}
-
+        
 		//rfc2616 demands the location value be a complete URI
 		//Location       = "Location" ":" absoluteURI
 		URI redirectUri = null;
@@ -538,9 +536,17 @@ class HttpMethodDirector {
 			LOG.warn("Redirected location '" + location + "' is malformed");
 			return false;
 		}
-		//update the current location with the redirect location.
-		//avoiding use of URL.getPath() and URL.getQuery() to keep
-		//jdk1.2 comliance.
+
+        if (this.params.isParameterFalse(HttpClientParams.ALLOW_CIRCULAR_REDIRECTS)) {
+            if (this.redirectLocations == null) {
+                this.redirectLocations = new HashSet();
+            }
+            this.redirectLocations.add(currentUri);
+            if (this.redirectLocations.contains(redirectUri)) {
+                throw new RedirectException("Circular redirect to '" +
+                    redirectUri + "'");   
+            }
+        }
 		method.setPath(redirectUri.getEscapedPath());
 		method.setQueryString(redirectUri.getEscapedQuery());
         hostConfiguration.setHost(redirectUri);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpClientParams.java,v 1.4 2004/02/22 18:08:48 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/02/22 18:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpClientParams.java,v 1.5 2004/04/12 10:30:46 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/04/12 10:30:46 $
  *
  * ====================================================================
  *
@@ -43,7 +43,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class HttpClientParams extends HttpMethodParams {
 
@@ -54,7 +54,9 @@ public class HttpClientParams extends HttpMethodParams {
      * Sets the timeout in milliseconds used when retrieving an 
      * {@link org.apache.commons.httpclient.HttpConnection HTTP connection} from the
      * {@link org.apache.commons.httpclient.HttpConnectionManager HTTP connection manager}.
+     * <p>
      * This parameter expects a value of type {@link Long}.
+     * </p>
      */ 
     public static final String CONNECTION_MANAGER_TIMEOUT = "http.connection-manager.timeout"; 
 
@@ -62,21 +64,46 @@ public class HttpClientParams extends HttpMethodParams {
      * Defines the default 
      * {@link org.apache.commons.httpclient.HttpConnectionManager HTTP connection manager}
      * class.
+     * <p>
      * This parameter expects a value of type {@link Class}.
+     * </p>
      */ 
     public static final String CONNECTION_MANAGER_CLASS = "http.connection-manager.class"; 
 
     /**
      * Defines whether authentication should be attempted preemptively.
+     * <p>
      * This parameter expects a value of type {@link Boolean}.
+     * </p>
      */
     public static final String PREEMPTIVE_AUTHENTICATION = "http.authentication.preemptive";
 
     /**
      * Defines whether relative redirects should be rejected.
+     * <p>
      * This parameter expects a value of type {@link Boolean}.
+     * </p>
      */
     public static final String REJECT_RELATIVE_REDIRECT = "http.protocol.reject-relative-redirect"; 
+
+    /** 
+     * Defines the maximum number of redirects to be followed. 
+     * The limit on number of redirects is intended to prevent infinite loops. 
+     * <p>
+     * This parameter expects a value of type {@link Integer}.
+     * </p>
+     */
+    public static final String MAX_REDIRECTS = "http.protocol.max-redirects";
+
+    /** 
+     * Defines whether circular redirects (redirects to the same location) should be allowed. 
+     * The HTTP spec is not sufficiently clear whether circular redirects are permitted, 
+     * therefore optionally they can be enabled
+     * <p>
+     * This parameter expects a value of type {@link Boolean}.
+     * </p>
+     */
+    public static final String ALLOW_CIRCULAR_REDIRECTS = "http.protocol.allow-circular-redirects";
 
     /**
      * Creates a new collection of parameters with the collection returned
@@ -171,7 +198,8 @@ public class HttpClientParams extends HttpMethodParams {
     }
 
     private static final String[] PROTOCOL_STRICTNESS_PARAMETERS = {
-        REJECT_RELATIVE_REDIRECT
+        REJECT_RELATIVE_REDIRECT,
+        ALLOW_CIRCULAR_REDIRECTS
     };
 
 

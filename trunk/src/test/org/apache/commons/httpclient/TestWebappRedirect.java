@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.21 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.22 2004/04/12 10:30:46 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/04/12 10:30:46 $
  *
  * ====================================================================
  *
@@ -60,7 +60,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.21 2004/02/22 18:08:50 olegk Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.22 2004/04/12 10:30:46 olegk Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
@@ -179,7 +179,7 @@ public class TestWebappRedirect extends TestWebappBase {
         try {
             client.executeMethod(method);
             fail("Expected HTTPException");
-        } catch (HttpException t) {
+        } catch (ProtocolException t) {
             // expected
         }
         assertEquals(302,method.getStatusCode());

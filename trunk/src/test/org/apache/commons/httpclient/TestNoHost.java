@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.33 2004/03/25 20:37:20 olegk Exp $
- * $Revision: 1.33 $
- * $Date: 2004/03/25 20:37:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.34 2004/04/12 10:30:46 olegk Exp $
+ * $Revision: 1.34 $
+ * $Date: 2004/04/12 10:30:46 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.auth.TestChallengeProcessor;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.33 $ $Date: 2004/03/25 20:37:20 $
+ * @version $Revision: 1.34 $ $Date: 2004/04/12 10:30:46 $
  */
 public class TestNoHost extends TestCase {
 
@@ -66,6 +66,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestChallengeProcessor.suite());
         suite.addTest(TestAuthenticator.suite());
         suite.addTest(TestBasicAuth.suite());
+        suite.addTest(TestRedirects.suite());
         suite.addTest(TestHttpUrlMethod.suite());
         suite.addTest(TestURI.suite());
         suite.addTest(TestURIUtil.suite());
