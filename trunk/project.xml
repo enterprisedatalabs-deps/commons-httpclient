@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="ISO-8859-1"?>
 <project>
     <extend>../project.xml</extend>
     <name>HttpClient</name>
@@ -7,15 +7,38 @@
     <inceptionYear>2001</inceptionYear>
     <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
     <shortDescription>Commons HttpClient</shortDescription>
+    <package>org.apache.commons.httpclient.*</package>
     <description>
       Embeddable HTTP Client
     </description>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
+
+  <mailingLists>
+    <mailingList>
+      <name>HttpClient Mailing List</name>
+      <subscribe>
+        commons-httpclient-dev-subscribe@jakarta.apache.org
+      </subscribe>
+      <unsubscribe>
+        commons-httpclient-dev-unsubscribe@jakarta.apache.org
+      </unsubscribe>
+      <archive>
+        http://www.mail-archive.com/commons-httpclient-dev@jakarta.apache.org/
+      </archive>
+      <archive>
+        http://marc.theaimsgroup.com/?l=httpclient-commons-dev
+      </archive>
+      <archive>
+        http://archives.apache.org/eyebrowse/ViewLists
+      </archive>
+    </mailingList>
+  </mailingLists>
+
     <developers>
         <developer>
             <name>Morgan Delagrange</name>
             <id>morgand</id>
-            <email>morgand@apache.org</email>
+            <email>morgand (at) apache.org</email>
             <organization>Britannica</organization>
         </developer>
         <developer>
@@ -26,7 +49,7 @@
         <developer>
             <name>dIon Gillard</name>
             <id>dion</id>
-            <email>dion@apache.org</email>
+            <email>dion (at) apache.org</email>
             <organization>Multitask Consulting</organization>
             <roles>
                 <role>Java Developer</role>
@@ -35,7 +58,7 @@
         <developer>
             <name>Jeff Dever</name>
             <id>jsdever</id>
-            <email>jsdever@apache.org</email>
+            <email>jsdever (at) apache.org</email>
             <organization>Procom Consulting</organization>
             <roles>
                 <role>Release Prime</role>
@@ -43,9 +66,9 @@
             </roles>
         </developer>
         <developer>
-            <name>Ortwin GlÃ¼ck</name>
+            <name>Ortwin Glück</name>
             <id>oglueck</id>
-            <email>oglueck@apache.org</email>
+            <email>oglueck (at) apache.org</email>
             <organization>Nose Applied Intelligence AG</organization>
             <roles>
                 <role>Java Developer</role>
@@ -54,7 +77,7 @@
         <developer>
             <name>Sean C. Sullivan</name>
             <id>sullis</id>
-            <email>sullis_at_apache_org</email>
+            <email>sullis (at) apache.org</email>
             <organization>Independent consultant</organization>
             <roles>
                 <role>Java Developer</role>
@@ -63,47 +86,53 @@
         <developer>
             <name>Sung-Gu</name>
             <id>jericho</id>
-            <email>jericho_at_pache_org</email>
+            <email>jericho (at) apache.org</email>
             <organization/>
             <roles>
                 <role>Java Developer</role>
             </roles>
         </developer>
     </developers>
+
     <contributors>
-        <developer>
+        <contributor>
             <name>Oleg Kalnichevski</name>
-            <email>o.kalnichevski@dplanet.ch</email>
-            <organization/>
-            <roles>
-                <role>Java Developer</role>
-            </roles>
-        </developer>
-        <developer>
+            <email>o.kalnichevski (at) dplanet.ch</email>
+        </contributor>
+        <contributor>
             <name>Michale Becke</name>
-            <email>becke@u.washington.edu</email>
-            <organization/>
-            <roles>
-                <role>Java Developer</role>
-            </roles>
-        </developer>
+            <email>becke (at) u.washington.edu</email>
+        </contributor>
         <contributor>
             <name>Ryan Lubke</name>
-            <email>Ryan.Lubke@Sun.COM</email>
-            <organization>Sun Microsystems</organization>
-            <roles>
-                <role>Java Developer</role>
-            </roles>
+            <email>Ryan.Lubke (at) Sun.COM</email>
         </contributor>
         <contributor>
             <name>Adrian Sutton</name>
-            <email>adrian.sutton@ephox.com</email>
-            <organization>Ephox</organization>
-            <roles>
-                <role>Java Developer</role>
-            </roles>
+            <email>adrian.sutton (at) ephox.com</email>
+        </contributor>
+        <contributor>
+            <name>Armando Antón</name>
+            <email></email>
+        </contributor>
+        <contributor>
+            <name>Rob Di Marco</name>
+            <email></email>
+        </contributor>
+        <contributor>
+            <name>Eric Johnson</name>
+            <email></email>
+        </contributor>
+        <contributor>
+            <name>Juergen Pill</name>
+            <email></email>
+        </contributor>
+        <contributor>
+            <name>Ola Berg</name>
+            <email></email>
         </contributor>
     </contributors>
+
     <dependencies>
         <dependency>
             <id>junit</id>
@@ -150,11 +179,14 @@
             <jar>local_policy-1.2.2.jar</jar>
         </dependency>
    </dependencies>
+
     <build>
         <unitTest>
             <includes>
                 <include>**/TestNoHost.java</include>
             </includes>
         </unitTest>
+	<jars></jars>
     </build>
+
 </project>
