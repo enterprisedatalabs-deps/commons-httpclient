@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.61 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.61 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.62 2002/12/03 15:28:18 oglueck Exp $
+ * $Revision: 1.62 $
+ * $Date: 2002/12/03 15:28:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * 
- * @version $Revision: 1.61 $ $Date: 2002/12/03 05:46:15 $
+ * @version $Revision: 1.62 $ $Date: 2002/12/03 15:28:18 $
  */
 
 public class HttpClient {
@@ -215,7 +215,7 @@ public class HttpClient {
      * 
      * @param timeout the timeout in milliseconds
      * 
-     * @see HttpConnectionManager#getConnection(String, long)
+     * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
     public synchronized void setHttpConnectionFactoryTimeout( long timeout ) {
         this.httpConnectionTimeout = timeout;
