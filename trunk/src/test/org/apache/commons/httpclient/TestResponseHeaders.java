@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.9 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.9 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.10 2003/09/06 14:41:25 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/09/06 14:41:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,11 +62,10 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.httpclient.methods.GetMethod;
-
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
  * Tests for reading response headers.
@@ -74,7 +73,7 @@ import junit.framework.TestSuite;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.9 2003/08/12 02:35:17 mbecke Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.10 2003/09/06 14:41:25 mbecke Exp $
  */
 public class TestResponseHeaders extends TestNoHostBase {
 
@@ -133,6 +132,8 @@ public class TestResponseHeaders extends TestNoHostBase {
 
     public void testDuplicateProxyConnection() throws Exception {
         
+        client.getHostConfiguration().setProxy("proxy", 1);
+
         String headers = 
             "HTTP/1.1 200 OK\r\n"
             + "proxy-connection: close\r\n"
@@ -141,8 +142,7 @@ public class TestResponseHeaders extends TestNoHostBase {
             + "\r\n";
 
         conn.addResponse(headers, "");
-        conn.setProxyHost("proxy");
-        conn.setProxyPort(1);
+
         GetMethod method = new GetMethod("/");
         client.executeMethod(method);
         method.getResponseBodyAsString();
@@ -157,8 +157,6 @@ public class TestResponseHeaders extends TestNoHostBase {
             + "\r\n";
 
         conn.addResponse(headers, "");
-        conn.setProxyHost("proxy");
-        conn.setProxyPort(1);
         method = new GetMethod("/");
         client.executeMethod(method);
         method.getResponseBodyAsString();
