@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.5 2003/01/28 22:25:35 jsdever Exp $</revision>
+    <revision>$Id: releases.xml,v 1.6 2003/01/30 23:29:39 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -51,8 +51,8 @@
         <li>Check out and thoroughly test the package code that you plan to
           release.<br/><br/></li>
 
-        <li>Update the project version number in the <code>build.xml</code> and 
-          <code>project.xml</code> files.
+      <li>Update the project version number in the <code>build.xml</code>, 
+          <code>project.xml</code>, and the HttpMethodBase useragent string.
           There is an Ant property named <code>component.version</code> that would be
           updated to <code>1.2</code>.  Check in any files you have
           modified.<br/><br/></li>
@@ -63,7 +63,8 @@
           <pre>
             cd $JAKARTA_COMMONS_HOME/httpclient
             cvs tag HTTPCLIENT_1_2
-        </pre></li>
+          </pre>
+        </li>
 
         <li>Regenerate the binary distribution of the code by running
           <code>maven dist</code>.  Review the generated documentation
@@ -85,7 +86,8 @@
           <pre>
             cd $JAKARTA_COMMONS_HOME/httpclient/target
             scp distributions/* \
-            your_apache_id@jakarta.apache.org:/www/jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v1.2/
+                your_apache_id@jakarta.apache.org: \
+                /www/jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v1.2/
           </pre>
           NOTE: Make sure that the files you copy are group writable.</li>
 
