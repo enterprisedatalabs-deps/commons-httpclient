@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.8 2002/07/22 15:35:12 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/22 15:35:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.9 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -86,7 +86,7 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.8 $ $Date: 2002/07/22 15:35:12 $
+ * @version $Revision: 1.9 $ $Date: 2002/07/28 18:08:57 $
  */
 
 public class URIUtil {

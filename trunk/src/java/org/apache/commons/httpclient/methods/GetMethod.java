@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.12 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.12 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.13 2002/07/28 18:08:59 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/07/28 18:08:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -91,10 +91,10 @@ public class GetMethod extends HttpMethodBase {
 
     // -------------------------------------------------------------- Constants
 
-    /** <tt>org.apache.commons.httpclient.methods.GetMethod</tt> log. */
-    private static final Log log = LogFactory.getLog(GetMethod.class.getName());
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(GetMethod.class);
 
-    /** <tt>httpclient.wire</tt> log. */
+    /** Log for any wire messages. */
     private static final Log wireLog = LogFactory.getLog("httpclient.wire");
 
     /** Temporary directory. */
@@ -117,6 +117,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path) {
         super(path);
+        log.trace("enter GetMethod(String)");
         setFollowRedirects(true);
     }
 
@@ -128,6 +129,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path, String tempDir) {
         super(path);
+        log.trace("enter GetMethod(String, String)");
         setUseDisk(true);
         setTempDir(tempDir);
         setFollowRedirects(true);
@@ -141,6 +143,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path, String tempDir, String tempFile) {
         super(path);
+        log.trace("enter GetMethod(String, String, String)");
         setUseDisk(true);
         setTempDir(tempDir);
         setTempFile(tempFile);
@@ -154,6 +157,7 @@ public class GetMethod extends HttpMethodBase {
      */
     public GetMethod(String path, File fileData) {
         this(path);
+        log.trace("enter GetMethod(String, File)");
         useDisk = true;
         this.fileData = fileData;
         setFollowRedirects(true);
@@ -285,6 +289,8 @@ public class GetMethod extends HttpMethodBase {
 
    // override recycle to reset redirects default
    public void recycle() {
+        log.trace("enter GetMethod.recycle()");
+
         super.recycle();
         this.memoryData = null;
         this.fileData = null;
@@ -297,6 +303,8 @@ public class GetMethod extends HttpMethodBase {
     * Otherwise return <tt>null</tt>.
     */
    public byte[] getResponseBody() {
+       log.trace("enter GetMethod.getResponseBody()");
+
        checkUsed();
        if(useDisk) {
            try {
@@ -327,6 +335,8 @@ public class GetMethod extends HttpMethodBase {
     * Otherwise return <tt>null</tt>.
     */
    public String getResponseBodyAsString() {
+       log.trace("enter GetMethod.getResponseBodyAsString()");
+
        byte[] data = getResponseBody();
        if(null == data) {
            return null;
@@ -341,7 +351,10 @@ public class GetMethod extends HttpMethodBase {
      * as an {@link InputStream}.
      * Otherwise return <tt>null</tt>.
      */
-    public InputStream getResponseBodyAsStream() throws IOException {
+    public InputStream getResponseBodyAsStream()
+    throws IOException {
+        log.trace("enter GetMethod.getResponseBodyAsStream()");
+
         checkUsed();
         if (useDisk) {
             return new FileInputStream(fileData);
@@ -361,8 +374,10 @@ public class GetMethod extends HttpMethodBase {
      * Overrides method in {@link HttpMethodBase} to
      * write data to the appropriate buffer.
      */
-    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException {
-        log.debug("GetMethod.readResponseBody(HttpState,HttpConnection)");
+    protected void readResponseBody(HttpState state, HttpConnection conn)
+    throws IOException {
+        log.trace("enter GetMethod.readResponseBody(HttpState, HttpConnection)");
+
         OutputStream out = null;
         if (useDisk) {
             if (fileData == null) {

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.6 2002/07/21 04:12:46 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/21 04:12:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.7 2002/07/28 18:08:59 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/28 18:08:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -67,6 +67,8 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
 
+import org.apache.commons.logging.LogFactory;
+import org.apache.commons.logging.Log;
 import java.util.Enumeration;
 import java.util.StringTokenizer;
 import java.util.Vector;
@@ -81,8 +83,10 @@ public class OptionsMethod
     extends HttpMethodBase {
 
 
-    // -------------------------------------------------------------- Constants
+    // --------------------------------------------------------- Class Variables
 
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(OptionsMethod.class);
 
     // ----------------------------------------------------------- Constructors
 
@@ -139,6 +143,8 @@ public class OptionsMethod
     // ----------------------------------------------------- HttpMethod Methods
 
     protected void processResponseHeaders(HttpState state, HttpConnection conn) {
+        log.trace("enter OptionsMethod.processResponseHeaders(HttpState, HttpConnection)");
+
         Header allowHeader = getResponseHeader("allow");
         if (allowHeader != null) {
             String allowHeaderValue = allowHeader.getValue();

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.6 2002/03/04 03:24:50 marcsaeg Exp $
- * $Revision: 1.6 $
- * $Date: 2002/03/04 03:24:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.7 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -64,17 +64,23 @@ package org.apache.commons.httpclient;
 
 import java.util.Hashtable;
 
+import org.apache.commons.logging.LogFactory;
+import org.apache.commons.logging.Log;
+
 /**
  * <p>Constants enumerating the HTTP status codes.</p>
- * @version $Id: HttpStatus.java,v 1.6 2002/03/04 03:24:50 marcsaeg Exp $
+ * @version $Id: HttpStatus.java,v 1.7 2002/07/28 18:08:57 jsdever Exp $
  */
 public class HttpStatus {
 
 
-    // -------------------------------------------------------------- Variables
+    // -------------------------------------------------------- Class Variables
 
     /** Reason phrases (as Strings), by status code (as Integer). */
     private static Hashtable mapStatusCodes = new Hashtable();
+
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(HttpStatus.class);
 
 
     // --------------------------------------------------------- Public Methods
@@ -87,10 +93,11 @@ public class HttpStatus {
      * @return the reason phrase associated with the given status code
      */
     public static String getStatusText(int nHttpStatusCode) {
-        Integer intKey = new Integer(nHttpStatusCode);
+        log.trace("enter HttpStatus.getStatusText(int)");
 
+        Integer intKey = new Integer(nHttpStatusCode);
         if (!mapStatusCodes.containsKey(intKey)) {
-            // No information
+	     log.warn("No status text available for status code " + nHttpStatusCode);
             return null;
 
         } else {

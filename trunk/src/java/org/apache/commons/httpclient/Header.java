@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.7 2002/07/14 02:31:39 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/14 02:31:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.8 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -66,7 +66,7 @@ package org.apache.commons.httpclient;
  * <p>An HTTP header.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.7 $ $Date: 2002/07/14 02:31:39 $
+ * @version $Revision: 1.8 $ $Date: 2002/07/28 18:08:57 $
  */
 public class Header extends NameValuePair {
 

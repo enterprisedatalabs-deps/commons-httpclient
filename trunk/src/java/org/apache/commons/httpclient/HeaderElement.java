@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.9 2002/07/21 04:12:44 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2002/07/21 04:12:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.10 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -112,7 +112,7 @@ import java.util.Vector;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.9 $ $Date: 2002/07/21 04:12:44 $
+ * @version $Revision: 1.10 $ $Date: 2002/07/28 18:08:57 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -149,8 +149,8 @@ public class HeaderElement extends NameValuePair {
 
     // -------------------------------------------------------- Constants
 
-    /** <tt>org.apache.commons.httpclient.HeaderElement</tt> log. */
-    static private final Log log = LogFactory.getLog(HeaderElement.class.getName());
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(HeaderElement.class);
 
     /**
      * Map of numeric values to whether or not the
@@ -254,8 +254,9 @@ public class HeaderElement extends NameValuePair {
      * @throws HttpException if the above syntax rules are violated.
      */
     public final static HeaderElement[] parse(String headerValue)
-            throws HttpException
-    {
+        throws HttpException {
+	 log.trace("enter HeaderElement.parse(String)");
+
         if (headerValue == null) {
             return null;
         }
@@ -371,6 +372,8 @@ public class HeaderElement extends NameValuePair {
      *      otherwise
      */
     private final static boolean hasOddNumberOfQuotationMarks(String string) {
+	 log.trace("enter HeaderElement.hasOddNumberOfQuotationMarks(String)");
+
         boolean odd = false;
         int start = -1;
         while ((start = string.indexOf('"', start+1)) != -1) {
@@ -387,14 +390,15 @@ public class HeaderElement extends NameValuePair {
      * @param end the end position of the text within the array
      * @return a {@link NameValuePair} representing the header
      */
-    private final static NameValuePair parsePair(char[] header, int start, 
-        int end) {
+    private final static NameValuePair parsePair(char[] header, int start, int end) {
+	 log.trace("enter HeaderElement.parsePair(char[], int, int)");
 
         boolean done = false;
         NameValuePair pair = null;
         String name = new String(header, start, end - start).trim();
         String value = null;
 
+	//TODO: This would certainly benefit from a StringBuffer
         int index = name.indexOf("=");
         if (index >= 0) {
             if ((index + 1) < name.length()) {

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.22 2002/07/26 00:45:01 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2002/07/26 00:45:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.23 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.23 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -93,12 +93,12 @@ import java.util.Hashtable;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.22 $ $Date: 2002/07/26 00:45:01 $
+ * @version $Revision: 1.23 $ $Date: 2002/07/28 18:08:57 $
  */
 class Authenticator {
 
     /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
-    private static final Log log = LogFactory.getLog(Authenticator.class.getName());
+    private static final Log log = LogFactory.getLog(Authenticator.class);
 
     /** Base 64 encoder. */
     private static Base64 base64 = new Base64();
@@ -149,13 +149,12 @@ class Authenticator {
      * @see #authenticate(HttpMethod,HttpState,Header,String)
      */
     static boolean authenticate(HttpMethod method, HttpState state) 
-        throws HttpException, UnsupportedOperationException {
+    throws HttpException, UnsupportedOperationException {
+        log.trace("enter Authenticator.authenticate(HttpMethod, HttpState)");
 
-            log.debug("enter Authenticator.authenticate(HttpMethod, HttpState)");
-            Header challengeHeader = method.getResponseHeader(WWW_AUTH);
-
-            return authenticate(method, state, challengeHeader, WWW_AUTH_RESP);
-        }
+        Header challengeHeader = method.getResponseHeader(WWW_AUTH);
+        return authenticate(method, state, challengeHeader, WWW_AUTH_RESP);
+    }
 
     /**
      * Add requisite proxy authentication credentials to the given <i>method</i>
@@ -172,13 +171,12 @@ class Authenticator {
      * @see #authenticate(HttpMethod,HttpState,Header,String)
      */
     static boolean authenticateProxy(HttpMethod method, HttpState state) 
-        throws HttpException, UnsupportedOperationException {
+    throws HttpException, UnsupportedOperationException {
+        log.trace("enter Authenticator.authenticateProxy(HttpMethod, HttpState)");
 
-            log.debug("enter Authenticator.authenticateProxy(HttpMethod, HttpState)");
-            Header challengeHeader = method.getResponseHeader(PROXY_AUTH);
-
-            return authenticate(method, state, challengeHeader, PROXY_AUTH_RESP);
-        }
+        Header challengeHeader = method.getResponseHeader(PROXY_AUTH);
+        return authenticate(method, state, challengeHeader, PROXY_AUTH_RESP);
+    }
 
 
     /**
@@ -202,8 +200,10 @@ class Authenticator {
      * @see #digest
      * @see HttpMethod#addRequestHeader
      */
-    private static boolean authenticate(HttpMethod method, HttpState state, Header challengeHeader, String respHeader) throws HttpException, UnsupportedOperationException {
-        log.debug("enter Authenticator.authenticate(HttpMethod, HttpState, Header, String)");
+    private static boolean authenticate(HttpMethod method, HttpState state, Header challengeHeader, String respHeader) 
+    throws HttpException, UnsupportedOperationException {
+
+        log.trace("enter Authenticator.authenticate(HttpMethod, HttpState, Header, String)");
 
         //check the preemptive policy
         //TODO: this needs to be a service from some configuration class
@@ -296,9 +296,10 @@ class Authenticator {
      *
      * @throws HttpException when no matching credentials are available
      */
-    static Header basic(String realm, HttpState state, String respHeader) throws HttpException {
+    static Header basic(String realm, HttpState state, String respHeader)
+    throws HttpException {
+        log.trace("enter Authenticator.basic(String, HttpState, String)");
 
-        log.debug("enter Authenticator.basic(String, HttpState)");
         boolean proxy = PROXY_AUTH_RESP.equals(respHeader);
         UsernamePasswordCredentials cred = null;
         try {
@@ -320,7 +321,10 @@ class Authenticator {
      * Return a Basic <tt>Authorization</tt> header value for the
      * given {@link UsernamePasswordCredentials}.
      */
-    static String basic(UsernamePasswordCredentials cred) throws HttpException {
+    static String basic(UsernamePasswordCredentials cred)
+    throws HttpException {
+        log.trace("enter Authenticator.basic(UsernamePasswordCredentials)");
+
         String authString = cred.getUserName() + ":" + cred.getPassword();
         return "Basic " + new String(base64.encode(authString.getBytes()));
     }
@@ -338,8 +342,10 @@ class Authenticator {
      *
      * @throws HttpException when no matching credentials are available
      */
-    static Header digest(String realm, HttpMethod method, HttpState state, String respHeader) throws HttpException {
-        log.debug("Authenticator.digest(String,HttpState)");
+    static Header digest(String realm, HttpMethod method, HttpState state, String respHeader) 
+    throws HttpException {
+        log.trace("enter Authenticator.digest(String, HttpMethod, HttpState, String)");
+
         boolean proxy = PROXY_AUTH_RESP.equals(respHeader);
         UsernamePasswordCredentials cred = null;
         try {
@@ -377,7 +383,10 @@ class Authenticator {
      * Return a Digest <tt>Authorization</tt> header value for the
      * given {@link UsernamePasswordCredentials}.
      */
-    static String digest(UsernamePasswordCredentials cred, Hashtable headers) throws HttpException {
+    static String digest(UsernamePasswordCredentials cred, Hashtable headers) 
+    throws HttpException {
+        log.trace("enter Authenticator.digest(UsernamePasswordCredentials, Hashtable)");
+
         String digest = createDigest(cred.getUserName(), cred.getPassword(), headers);
         return "Digest " + createDigestHeader(cred.getUserName(), headers, digest);
     }
@@ -394,8 +403,11 @@ class Authenticator {
      * @return The created digest as string. This will be the response tag's
      * value in the Authentication HTTP header.
      */
-    public static String createDigest(String uname, String pwd, Hashtable dCreds) throws HttpException {
-        String digAlg = "MD5";
+    public static String createDigest(String uname, String pwd, Hashtable dCreds) 
+    throws HttpException {
+        log.trace("enter Authenticator.createDigest(String, String, Hashtable)");
+
+        final String digAlg = "MD5";
 
         // Collecting required tokens
         String uri = removeQuotes((String)dCreds.get("uri"));
@@ -437,8 +449,10 @@ class Authenticator {
      * @throws AxisFault if MD5 algorithm is not supported.
      */
     private static String createCnonce() throws HttpException {
+        log.trace("enter Authenticator.createCnonce()");
+
         String cnonce;
-        String digAlg = "MD5";
+        final String digAlg = "MD5";
         MessageDigest md5Helper;
         try {
             md5Helper = MessageDigest.getInstance(digAlg);
@@ -460,10 +474,12 @@ class Authenticator {
      * @param uname Username
      * @param dCreds Hashtable containing header information (uri, realm,
      * nonce, nc, cnonce, opaque, qop).
-     * @digest The response tag's value as String.
+     * @param digest The response tag's value as String.
      * @return The digest-response as String.
      */
     private static String createDigestHeader(String uname, Hashtable dCreds, String digest) {
+        log.trace("enter Authenticator.createDigestHeader(String, Hashtable, String)");
+
         StringBuffer sb = new StringBuffer();
         String uri = removeQuotes((String)dCreds.get("uri"));
         String realm = removeQuotes((String)dCreds.get("realm"));
@@ -502,6 +518,8 @@ class Authenticator {
      * <CODE>str</CODE>
      */
     private static String removeQuotes(String str) {
+        log.trace("enter Authenticator.removeQuotes(String)");
+
         if (str == null)
             return null;
 
@@ -522,6 +540,7 @@ class Authenticator {
      * @return encoded MD5, or <CODE>null</CODE> if encoding failed
      */
     private static String encode( byte[] binaryData ) {
+        log.trace("enter Authenticator.encode(byte[])");
 
         if (binaryData.length != 16)
             return null;
@@ -555,9 +574,13 @@ class Authenticator {
      * @return The parameters from www-authenticate header as a Hashtable
      */
     private static Hashtable getHTTPDigestCredentials(HttpMethod method) {
+        log.trace("enter Authenticator.getHTTPDigestCredentials(HttpMethod)");
+
         String authHeader = method.getResponseHeader("www-authenticate").getValue();
         Hashtable ht = new Hashtable(15);
-        if (authHeader == null) return ht;
+        if (authHeader == null) {
+	    return ht;
+	}
         authHeader = authHeader.substring(7).trim();
         int i = 0;
         int j = authHeader.indexOf(",");
@@ -583,6 +606,8 @@ class Authenticator {
      *    entry is placed (only if it has <CODE>"xxx=yyy"</CODE> format).
      */
     private static void processDigestToken(String token, Hashtable ht) {
+        log.trace("enter Authenticator.processDigestToken(String, Hashtable)");
+
         int eqpos = token.indexOf("=");
 
         if (eqpos > 0 && eqpos < token.length()-1)

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.12 2002/07/28 06:23:06 dion Exp $
- * $Revision: 1.12 $
- * $Date: 2002/07/28 06:23:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.13 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ public class HttpMultiClient {
 
     // -------------------------------------------------------- Class Variables
 
-    /** logging output */
+    /** Log object for this class. */
     private static final Log log = LogFactory.getLog(HttpMultiClient.class);
 
     // ----------------------------------------------------- Instance Variables
@@ -285,8 +285,9 @@ public class HttpMultiClient {
      * @throws HttpException if a protocol exception occurs
      *
      */
-    public int executeMethod(HttpUrlMethod method) throws IOException, 
-        HttpException {
+    public int executeMethod(HttpUrlMethod method) 
+    throws IOException, HttpException {
+        log.trace("enter executeMethod(HttpUrlMethod)");
 
         if (null == method) {
             throw new NullPointerException("method parameter");

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.11 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.12 2002/07/28 18:08:59 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/28 18:08:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -85,8 +85,7 @@ import java.net.URL;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  */
-public class PutMethod
-    extends HttpMethodBase {
+public class PutMethod extends HttpMethodBase {
 
 
     // ----------------------------------------------------------- Constructors
@@ -179,7 +178,10 @@ public class PutMethod
      * memory. To upload large entities, it is recommended to first buffer the
      * data into a temporary file, and then send that file.
      */
-    public void setRequestBody(InputStream is) throws IOException {
+    public void setRequestBody(InputStream is)
+    throws IOException {
+        log.trace("enter PutMethod.setRequestBody(InputStream)");
+
         checkNotUsed();
         byte[] buffer = new byte[4096];
         ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -203,7 +205,10 @@ public class PutMethod
      * not already been set, in addition to the "standard"
      * set of headers.
      */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+    protected void addRequestHeaders(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        log.trace("enter PutMethod.addRequestHeaders(HttpState, HttpConnection)");
+
         super.addRequestHeaders(state,conn);
         // Send expectation header
         if(isHttp11() && null == getRequestHeader("expect")) {
@@ -217,7 +222,10 @@ public class PutMethod
      * the <tt>100 Continue</tt> status has not be
      * read.
      */
-    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        log.trace("enter PutMethod.writeRequestBody(HttpState, HttpConnection)");
+
         if(null != getRequestHeader("expect") && getStatusCode() != HttpStatus.SC_CONTINUE) {
             return false;
         }
@@ -253,6 +261,8 @@ public class PutMethod
      * to return the appropriate content length.
      */
     protected int getRequestContentLength() {
+        log.trace("enter PutMethod.getRequestContentLength()");
+
         if(null != data) {
             return data.length;
         } else if(null != file && file.exists()) {
@@ -273,6 +283,6 @@ public class PutMethod
         file = null;
     }
 
-    /** <tt>org.apache.commons.httpclient.methods.PutMethod</tt> log. */
-    private static final Log log = LogFactory.getLog(PutMethod.class.getName());
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(PutMethod.class);
 }

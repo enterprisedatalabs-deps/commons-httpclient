@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.14 2002/07/24 03:00:11 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2002/07/24 03:00:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.15 2002/07/28 18:08:59 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/07/28 18:08:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -184,6 +184,7 @@ public class PostMethod extends GetMethod {
      * to clear my request body.
      */
     public void recycle() {
+        log.trace("enter PostMethod.recycle()");
         super.recycle();
         requestBody = null;
         requestContentLength = CONTENT_LENGTH_AUTO;
@@ -199,6 +200,8 @@ public class PostMethod extends GetMethod {
      * @deprecated use #removeParameter followed by #setParameter
      */
     public void setParameter(String parameterName, String parameterValue) {
+        log.trace("enter PostMethod.setParameter(String, String)");
+
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
@@ -224,6 +227,8 @@ public class PostMethod extends GetMethod {
      *
      */
     public void setRequestContentLength(int length) {
+        log.trace("enter PostMethod.setRequestContentLength(int)");
+
         if ((length == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
             throw new RuntimeException("Chunked transfer encoding not allowed for HTTP/1.0");
         }
@@ -239,6 +244,8 @@ public class PostMethod extends GetMethod {
      * @throws IllegalArgumentException if either argument is null
      */
     public void addParameter(String paramName, String paramValue) {
+        log.trace("enter PostMethod.addParameter(String, String)");
+
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
@@ -260,6 +267,8 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public void addParameter(NameValuePair param) {
+        log.trace("enter PostMethod.addParameter(NameValuePair)");
+
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
@@ -280,6 +289,8 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public void addParameters(NameValuePair[] parameters) {
+        log.trace("enter PostMethod.addParameters(NameValuePair[])");
+
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
@@ -304,6 +315,8 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public NameValuePair getParameter(String paramName){
+        log.trace("enter PostMethod.getParameter(String)");
+
         if (paramName == null){
             return null;
         }
@@ -331,6 +344,8 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public NameValuePair[] getParameters(){
+        log.trace("enter PostMethod.getParameters()");
+
         int numPairs = parameters.size();
         Object[] objectArr= parameters.toArray();
         NameValuePair[] nvPairArr = new NameValuePair[numPairs];
@@ -351,6 +366,8 @@ public class PostMethod extends GetMethod {
      * @throws IllegalStateException if my request body has already been generated.
      */
     public boolean removeParameter(String paramName) {
+        log.trace("enter PostMethod.removeParameter(String)");
+
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
@@ -380,6 +397,8 @@ public class PostMethod extends GetMethod {
      * @throws IllegalStateException if my request body has already been generated.
      */
     public boolean removeParameter(String paramName, String paramValue) {
+        log.trace("enter PostMethod.removeParameter(String, String)");
+
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
         }
@@ -408,6 +427,8 @@ public class PostMethod extends GetMethod {
      * encoding. Use setRequestBody(InputStream) instead.
      */
     public void setRequestBody(String body) {
+        log.trace("enter PostMethod.setRequestBody(String)");
+
         if(!parameters.isEmpty()) {
             throw new IllegalStateException("Request parameters have already been added.");
         }
@@ -415,6 +436,8 @@ public class PostMethod extends GetMethod {
     }
 
     public void setRequestBody(InputStream body) {
+        log.trace("enter PostMethod.getRequestBody(InputStream)");
+	
         if(!parameters.isEmpty()) {
             throw new IllegalStateException("Request parameters have already been added.");
         }
@@ -429,6 +452,8 @@ public class PostMethod extends GetMethod {
      * @since 2.0
      */
     public InputStream getRequestBody() {
+        log.trace("enter PostMethod.getRequestBody()");
+
         if (requestBody != null) {
             return requestBody;
         } else if (!parameters.isEmpty()) {
@@ -442,6 +467,8 @@ public class PostMethod extends GetMethod {
      *@return the request body as a string
      */
     public String getRequestBodyAsString() throws IOException{
+        log.trace("enter PostMethod.getRequestBodyAsString()");
+
         StringBuffer buffer = new StringBuffer();
         InputStream requestBody = getRequestBody();
         int data = requestBody.read();
@@ -454,10 +481,12 @@ public class PostMethod extends GetMethod {
 
 
     /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase} to also add <tt>Content-Type</tt> header
+     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase} to 
+     * also add <tt>Content-Type</tt> header
      * when appropriate.
      */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+    protected void addRequestHeaders(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
         super.addRequestHeaders(state,conn);
         if(!parameters.isEmpty()) { //there are some parameters, so set the contentType header
             setRequestHeader(CONTENT_TYPE);
@@ -476,8 +505,10 @@ public class PostMethod extends GetMethod {
      *
      * @return always returns true
      */
-    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("PostMethod.writeRequestBody(HttpState,HttpConnection)");
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        log.trace("enter PostMethod.writeRequestBody(HttpState, HttpConnection)");
+
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
         }
@@ -516,6 +547,8 @@ public class PostMethod extends GetMethod {
      @return number of bytes in the request body
      */
     protected int getRequestContentLength() {
+        log.trace("enter PostMethod.getRequestContentLength()");
+
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
             bufferContent();
@@ -535,6 +568,8 @@ public class PostMethod extends GetMethod {
      * If the method was called earlier it returns immediately.
      */
     private void bufferContent() {
+        log.trace("enter PostMethod.bufferContent()");
+
         if (buffer != null) return;
         try {
             buffer = new ByteArrayOutputStream();
@@ -563,6 +598,8 @@ public class PostMethod extends GetMethod {
      * @return urlencoded string
      */
     static InputStream generateRequestBody(List params) {
+        log.trace("enter PostMethod.generateRequestBody(List)");
+
         Iterator it = params.iterator();
         StringBuffer sb = new StringBuffer();
         while(it.hasNext()) {
@@ -588,8 +625,8 @@ public class PostMethod extends GetMethod {
 
     // -------------------------------------------------------------- Constants
 
-    /** <tt>org.apache.commons.httpclient.methods.PostMethod</tt> log. */
-    private static final Log log = LogFactory.getLog(PostMethod.class.getName());
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(PostMethod.class);
 
     /** The Content-Type header for www-form-urlcoded. */
     static final Header CONTENT_TYPE = new Header ("Content-Type","application/x-www-form-urlencoded");

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.8 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.9 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -79,8 +79,8 @@ import java.util.LinkedList;
 public class HttpConnectionManager
 {
     // -------------------------------------------------------- Class Variables
-    private static final Log log = LogFactory.getLog(
-        HttpConnectionManager.class);
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(HttpConnectionManager.class);
 
     // ----------------------------------------------------- Instance Variables
     private HashMap mapHosts = new HashMap();
@@ -92,8 +92,7 @@ public class HttpConnectionManager
     /**
      * No-args constructor
      */
-    public HttpConnectionManager()
-    {
+    public HttpConnectionManager() {
     }
 
     /**
@@ -101,8 +100,7 @@ public class HttpConnectionManager
      * 
      * @param proxyHost - the proxy host name
      */
-    public void setProxyHost(String proxyHost)
-    {
+    public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
 
@@ -111,8 +109,7 @@ public class HttpConnectionManager
      *
      * @return the proxy host name
      */
-    public String getProxyHost()
-    {
+    public String getProxyHost() {
         return proxyHost;
     }
 
@@ -121,8 +118,7 @@ public class HttpConnectionManager
      *
      * @param proxyPort - the proxy port number
      */
-    public void setProxyPort(int proxyPort)
-    {
+    public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
 
@@ -131,8 +127,7 @@ public class HttpConnectionManager
      *
      * @return the proxy port number
      */
-    public int getProxyPort()
-    {
+    public int getProxyPort() {
         return proxyPort;
     }
 
@@ -142,8 +137,7 @@ public class HttpConnectionManager
      *
      * @param maxConnections - number of connections allowed for each host:port
      */
-    public void setMaxConnectionsPerHost(int maxConnections)
-    {
+    public void setMaxConnectionsPerHost(int maxConnections) {
         this.maxConnections = maxConnections;
     }
 
@@ -152,8 +146,7 @@ public class HttpConnectionManager
      *
      * @return The maximum number of connections allowed for a given host:port.
      */
-    public int getMaxConnectionsPerHost()
-    {
+    public int getMaxConnectionsPerHost() {
         return maxConnections;
     }
 
@@ -168,9 +161,8 @@ public class HttpConnectionManager
      * @exception java.net.MalformedURLException
      * @exception org.apache.commons.HttpException - If no connection becomes availble before the timeout expires
      */
-    public HttpConnection getConnection(String sURL) throws HttpException,
-        MalformedURLException
-    {
+    public HttpConnection getConnection(String sURL)
+    throws HttpException, MalformedURLException {
         return getConnection(sURL, 0);
     }
 
@@ -186,6 +178,8 @@ public class HttpConnectionManager
      * @return the port for the specified port and protocol.
      */
     private static int getPort(String protocol, int port) {
+        log.trace("HttpConnectionManager.getPort(String, port)");
+
         // default to provided port
         int portForProtocol = port;
         if (portForProtocol == -1) {
@@ -215,8 +209,9 @@ public class HttpConnectionManager
      *      availble before the timeout expires
      */
     public HttpConnection getConnection(String sURL, long timeout) 
-    throws HttpException, MalformedURLException
-    {
+    throws HttpException, MalformedURLException {
+        log.trace("enter HttpConnectionManager.getConnection(String, long)");
+
         // FIXME: This method is too big
         if (sURL == null) {
             throw new MalformedURLException("URL is null");
@@ -269,6 +264,8 @@ public class HttpConnectionManager
      * @return a pool (list) of connections available for the given key
      */
     private LinkedList getConnections(String hostAndPort) {
+        log.trace("enter HttpConnectionManager.getConnections(String)");
+
         // Look for a list of connections for the given host:port
         LinkedList listConnections = null;
         synchronized (mapHosts) {
@@ -290,8 +287,10 @@ public class HttpConnectionManager
      * @return the number of connections in use for the given key
      */
     public Integer getConnectionsInUse(String hostAndPort) {
+        log.trace("enter HttpConnectionManager.getConnectionsInUse(String)");
         // FIXME: Shouldn't this be synchronized on mapNumConnections? or
         //        mapHosts?
+
         Integer numConnections = (Integer)mapNumConnections.get(hostAndPort);
         if (numConnections == null) {
             log.error("HttpConnectionManager.getConnection:  "
@@ -308,6 +307,8 @@ public class HttpConnectionManager
      */
     private HttpConnection waitForConnection(LinkedList pool, long timeout)
     throws HttpException {
+        log.trace("enter HttpConnectionManager.waitForConnection(LinkedList, long)");
+
         // No connections available, so wait
         // Start the timeout thread
         TimeoutThread threadTimeout = new TimeoutThread();
@@ -340,8 +341,9 @@ public class HttpConnectionManager
      * 
      * @param conn - The HttpConnection to make available.
      */
-    public void releaseConnection(HttpConnection conn)
-    {
+    public void releaseConnection(HttpConnection conn) {
+        log.trace("enter HttpConnectionManager.releaseConnection(HttpConnection)");
+
         String host = conn.getHost();
         int port = conn.getPort();
         String key = host + ":" + port;
@@ -377,8 +379,8 @@ public class HttpConnectionManager
      * an outside mechanism to interrupt the waiting thread after the specified
      * timeout interval.
      */
-    private static class TimeoutThread extends Thread
-    {
+    private static class TimeoutThread extends Thread {
+
         private long timeout = 0;
         private Thread thrdWakeup = null;
 
@@ -402,8 +404,8 @@ public class HttpConnectionManager
             return thrdWakeup;
         }
 
-        public void run()
-        {
+        public void run() {
+	    log.trace("TimeoutThread.run()");
             if(timeout == 0){
                 return;
             }
@@ -415,6 +417,7 @@ public class HttpConnectionManager
                 sleep(timeout);
                 thrdWakeup.interrupt();
             }catch(InterruptedException e){
+	        log.debug("InterruptedException caught as expected");
                 // This is expected
             }
         }

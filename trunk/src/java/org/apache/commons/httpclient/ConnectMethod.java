@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.1 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.1 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.2 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -70,7 +70,7 @@ import org.apache.commons.logging.LogFactory;
 /**
  * <p>Wraps another method to tunnel through a proxy.</p>
  * @author Ortwin Glück
- * @version $Revision: 1.1 $ $Date: 2002/07/23 14:38:31 $
+ * @version $Revision: 1.2 $ $Date: 2002/07/28 18:08:57 $
  */
 
 public class ConnectMethod extends HttpMethodBase {
@@ -80,6 +80,7 @@ public class ConnectMethod extends HttpMethodBase {
      * Create a connect method wrapping the existing method
      */
     public ConnectMethod(HttpMethod method) {
+        log.trace("enter ConnectMethod(HttpMethod)");
         this.method = method;
     }
 
@@ -87,7 +88,10 @@ public class ConnectMethod extends HttpMethodBase {
         return NAME;
     }
 
-    public int execute(HttpState state, HttpConnection connection) throws IOException, HttpException {
+    public int execute(HttpState state, HttpConnection connection) 
+    throws IOException, HttpException {
+
+        log.trace("enter ConnectMethod.execute(HttpState, HttpConnection)");
         int code = super.execute(state,  connection);
         log.debug("CONNECT status code "+ code);
         if ((code >= 200) && (code < 300)) {
@@ -100,7 +104,10 @@ public class ConnectMethod extends HttpMethodBase {
     /**
      * Writes a minimal set of headers to the proxy.
      */
-    protected void writeRequestHeaders(HttpState state, HttpConnection conn) throws HttpException, IOException {
+    protected void writeRequestHeaders(HttpState state, HttpConnection conn) 
+    throws HttpException, IOException {
+        log.trace("enter ConnectMethod.writeRequestHeaders(HttpState, HttpConnection)");
+
         if (method instanceof HttpMethodBase) {
             ((HttpMethodBase) method).addRequestHeaders(state, conn);
         }
@@ -122,8 +129,13 @@ public class ConnectMethod extends HttpMethodBase {
         conn.printLine(line);
     }
 
-    /** the log for output */
-    static private final Log log = LogFactory.getLog(ConnectMethod.class);
+
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(ConnectMethod.class);
+
+    /** Log for any wire messages. */
+    private static final Log wireLog = LogFactory.getLog("httpclient.wirelog");
+
     /** The wrapped method */
     private HttpMethod method;
 }

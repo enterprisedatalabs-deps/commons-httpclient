@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.52 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.52 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.53 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.53 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -81,7 +81,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.52 $ $Date: 2002/07/23 14:38:31 $
+ * @version $Revision: 1.53 $ $Date: 2002/07/28 18:08:57 $
  */
 
 public class HttpClient {
@@ -89,7 +89,7 @@ public class HttpClient {
 
     // -------------------------------------------------------------- Constants
 
-    /** <tt>org.apache.commons.httpclient.HttpClient</tt> log. */
+    /** Log object for this class. */
     private static final Log log = LogFactory.getLog(HttpClient.class);
 
     // ----------------------------------------------------------- Constructors
@@ -169,6 +169,7 @@ public class HttpClient {
      * @see #endSession()
      */
     public void startSession(String host, int port) {
+        log.trace("enter HttpClient.startSession(String, int)");
         startSession(host, port, false);
     }
 
@@ -183,6 +184,8 @@ public class HttpClient {
      *
      */
     public void startSession(String host, int port, boolean https) {
+        log.trace("enter HttpClient.startSession(String, int, boolean)");
+
         if (log.isDebugEnabled()) {
             log.debug("HttpClient.startSession(String,int,boolean): Host:"
                 + host + " Port:" + port + " HTTPS:" + https);
@@ -201,6 +204,7 @@ public class HttpClient {
      * @see #endSession()
      */
     public void startSession(String host, int port, Credentials creds) {
+        log.trace("enter HttpClient.startSession(String, int, Credentials)");
         startSession(host, port, creds, false);
     }
 
@@ -216,12 +220,14 @@ public class HttpClient {
      * @param https when <code>true</code>, create an HTTPS session
      * @see #endSession()
      */
-    public void startSession(String host, int port, Credentials creds,
-                             boolean https) {
+    public void startSession(String host, int port, Credentials creds, boolean https) {
+        log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
+
         if (log.isDebugEnabled()) {
             log.debug(
-                "HttpClient.startSession(String,int,Credentials,boolean): Host:"
-                + host + " Port:" + port + " Credentials:" + creds
+                "Starting HttpClient session" 
+		+ " Host:" + host
+	       	+ " Port:" + port + " Credentials:" + creds
                 + " HTTPS:" + https);
         }
         getState().setCredentials(null, creds);
@@ -243,16 +249,18 @@ public class HttpClient {
      *
      */
     public void startSession(URL url) {
-      if ("https".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 443
-                     : url.getPort(), true);
-      } else if ("http".equalsIgnoreCase(url.getProtocol())) {
-        startSession(url.getHost(), url.getPort() == -1 ? 80
-                     : url.getPort(), false);
-      } else {
-          throw new IllegalArgumentException("Protocol " + url.getProtocol()
-                                             + " not supported in URL " + url);
-      }
+        log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
+
+        if ("https".equalsIgnoreCase(url.getProtocol())) {
+	    startSession(url.getHost(), url.getPort() == -1 ? 443
+		  : url.getPort(), true);
+        } else if ("http".equalsIgnoreCase(url.getProtocol())) {
+            startSession(url.getHost(), url.getPort() == -1 ? 80
+		  : url.getPort(), false);
+        } else {
+            throw new IllegalArgumentException("Protocol " + url.getProtocol()
+		  + " not supported in URL " + url);
+        }
     }
 
     /**
@@ -271,6 +279,7 @@ public class HttpClient {
      *
      */
     public void startSession(URL url, Credentials creds) {
+        log.trace("enter HttpClient.startSession(URL, Credentials)");
         getState().setCredentials(null, creds);
         startSession(url);
     }
@@ -287,8 +296,8 @@ public class HttpClient {
      * @see #endSession()
      *
      */
-    public void startSession(String host, int port,
-                             String proxyhost, int proxyport) {
+    public void startSession(String host, int port, String proxyhost, int proxyport) {
+        log.trace("enter HttpClient.startSession(String, int, String, int)");
         startSession(host, port, proxyhost, proxyport, false);
     }
 
@@ -306,11 +315,9 @@ public class HttpClient {
      * @see #endSession()
      *
      */
-    public void startSession(String host, int port,
-                             String proxyhost, int proxyport,
-                             boolean secure) {
-        connection = new HttpConnection(proxyhost, proxyport, host, port, 
-            secure);
+    public void startSession(String host, int port, String proxyhost, int proxyport, boolean secure) {
+        log.trace("enter HttpClient.startSession(String, int, String, int, boolean)");
+        connection = new HttpConnection(proxyhost, proxyport, host, port, secure);
     }
 
     /**
@@ -324,8 +331,9 @@ public class HttpClient {
      * @throws HttpException if a protocol exception occurs
      * @throws IllegalStateException if the session has not been started
      */
-    public synchronized int executeMethod(HttpMethod method) throws IOException,
-    HttpException, IllegalStateException  {
+    public synchronized int executeMethod(HttpMethod method)
+        throws IOException, HttpException, IllegalStateException  {
+        log.trace("enter HttpClient.executeMethod(HttpMethod)");
 
         if (null == method) {
             throw new NullPointerException("HttpMethod parameter");
@@ -361,7 +369,7 @@ public class HttpClient {
      * @throws IOException when i/o errors occur closing the connection
      */
     public void endSession() throws IOException {
-        log.debug("HttpClient.endSession()");
+        log.trace("enter HttpClient.endSession()");
         if (null != connection) {
             connection.close();
             connection = null;

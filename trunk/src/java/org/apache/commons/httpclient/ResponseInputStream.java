@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.15 2002/07/21 04:12:45 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/07/21 04:12:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.16 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -65,18 +65,29 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.logging.LogFactory;
+import org.apache.commons.logging.Log;
 /**
  * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.15 $ $Date: 2002/07/21 04:12:45 $
+ * @version $Revision: 1.16 $ $Date: 2002/07/28 18:08:57 $
  *
  * @see RequestOutputStream
  *
  */
 public class ResponseInputStream extends InputStream {
+
+    // -------------------------------------------------------- Class Variables
+    
+    /** Log object for this class. */
+    public static final Log log = LogFactory.getLog(ResponseInputStream.class);
+
+    /** Log for wire messages. */
+    public static final Log wireLog = LogFactory.getLog("httpclient.wire");
+
 
     // ----------------------------------------------------------- Constructors
 
@@ -88,6 +99,8 @@ public class ResponseInputStream extends InputStream {
      *
      */
     public ResponseInputStream(InputStream stream, boolean chunked, int contentLength) {
+        log.trace("enter ResponseInputStream(InputStream, boolean, int)");
+
         if (null == stream) {
             throw new NullPointerException("InputStream parameter is null");
         }
@@ -107,6 +120,7 @@ public class ResponseInputStream extends InputStream {
      */
     public ResponseInputStream(InputStream stream, HttpMethod method) {
         super();
+        log.trace("enter ResponseInputStream(InputStream, HttpMethod)");
 
         if (null == stream) {
             throw new NullPointerException("InputStream parameter is null");
@@ -198,15 +212,16 @@ public class ResponseInputStream extends InputStream {
      * If a content length has been set but not all of the bytes have yet been
      * consumed, the remaining bytes will be swallowed.
      */
-    public void close()
-        throws IOException {
-/*
+    public void close() throws IOException {
+        log.trace("enter ResponseInputStream.close()");
+	/*
         // Xerces appears to doubly-close the input stream...
         if(closed) {
             throw new IOException("Stream is already closed");
         }
-*/
+	*/
 
+	//TODO: This close code is not very robust
         if (!closed) {
             try {
                 if (chunk) {
@@ -248,7 +263,9 @@ public class ResponseInputStream extends InputStream {
      *
      * @exception IOException if an input/output error occurs
      */
-    public int read(byte b[], int off, int len) throws IOException {
+    public int read(byte b[], int off, int len)
+    throws IOException {
+        log.trace("enter ResponseInputStream.read(byte, int, int)");
 
         int avail = length - pos;
         if ((avail == 0) && (!fillBuffer()))
@@ -269,7 +286,6 @@ public class ResponseInputStream extends InputStream {
         System.arraycopy(buffer, pos, b, off, toCopy);
         pos += toCopy;
         return toCopy;
-
     }
 
     /**
@@ -279,7 +295,8 @@ public class ResponseInputStream extends InputStream {
      * @exception IOException if an input/output error occurs
      */
     public int read()
-        throws IOException {
+    throws IOException {
+        log.trace("enter ResponseInputStream.read()");
 
         if (pos == length) {
             if (!fillBuffer())
@@ -297,6 +314,7 @@ public class ResponseInputStream extends InputStream {
      * Fill the chunk buffer.
      */
     private boolean fillBuffer() throws IOException {
+        log.trace("enter ResponseInputStream.fillBuffer()");
 
         // Has this stream been closed?
         if (closed)
@@ -400,8 +418,10 @@ public class ResponseInputStream extends InputStream {
      * @exception IOException   if an input or output exception has occurred
      */
     private String readLineFromStream()
-        throws IOException {
+    throws IOException {
+        log.trace("enter ResponseInputStream.ReadLineFromStream()");
 
+	//TODO: Reformat this code
         StringBuffer sb = new StringBuffer();
         while (true) {
             int ch = stream.read();

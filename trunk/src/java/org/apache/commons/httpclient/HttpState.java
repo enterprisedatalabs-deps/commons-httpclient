@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.8 2002/07/21 04:12:45 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/21 04:12:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.9 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -67,6 +67,9 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 /**
  * <p>
  * A container for HTTP attributes that may persist from request
@@ -76,7 +79,7 @@ import java.util.Iterator;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.8 $ $Date: 2002/07/21 04:12:45 $
+ * @version $Revision: 1.9 $ $Date: 2002/07/28 18:08:57 $
  */
 public class HttpState {
 
@@ -97,6 +100,11 @@ public class HttpState {
      */
     private ArrayList cookies = new ArrayList();
 
+    // -------------------------------------------------------- Class Variables
+
+    /** Log object for this class. */
+    public static final Log log = LogFactory.getLog(HttpState.class);
+
     // ------------------------------------------------------------- Properties
 
     /**
@@ -106,6 +114,8 @@ public class HttpState {
      * @param cookie the {@link Cookie} to add
      */
     public void addCookie(Cookie cookie) {
+        log.trace("enter HttpState.addCookie(Cookie)");
+
         if (cookie != null) {
             // first remove any old cookie that is equivalent
             for (Iterator it = cookies.iterator();it.hasNext(); ) {
@@ -128,6 +138,8 @@ public class HttpState {
      * @param newcookies the {@link Cookie}s to add
      */
     public void addCookies(Cookie[] newcookies) {
+        log.trace("enter HttpState.addCookies(Cookie[])");
+
         if (newcookies != null) {
             for (int i = 0; i < newcookies.length; i++) {
                 this.addCookie(newcookies[i]);
@@ -140,6 +152,7 @@ public class HttpState {
      * @return an array of my {@link Cookie}s.
      */
     public Cookie[] getCookies() {
+        log.trace("enter HttpState.getCookies()");
         return (Cookie[])(cookies.toArray(new Cookie[cookies.size()]));
     }
 
@@ -155,6 +168,8 @@ public class HttpState {
      * @see Cookie#matches
      */
     public Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now) {
+        log.trace("enter HttpState.getCookies(String, int, String, boolean, Date)");
+
         ArrayList list = new ArrayList(cookies.size());
         for(int i=0,m=cookies.size();i<m;i++) {
             Cookie c = (Cookie)(cookies.get(i));
@@ -173,6 +188,7 @@ public class HttpState {
      * @see #purgeExpiredCookies(java.util.Date)
      */
     public boolean purgeExpiredCookies() {
+        log.trace("enter HttpState.purgeExpiredCookies()");
         return purgeExpiredCookies(new Date());
     }
 
@@ -182,6 +198,7 @@ public class HttpState {
      * @see Cookie#isExpired(java.util.Date)
      */
     public boolean purgeExpiredCookies(Date date) {
+        log.trace("enter HttpState.purgeExpiredCookies(Date)");
         boolean removed = false;
         Iterator it = cookies.iterator();
         while(it.hasNext()) {
@@ -209,6 +226,7 @@ public class HttpState {
      * @param credentials the authentication credentials for the given realm
      */
     public void setCredentials(String realm, Credentials credentials) {
+        log.trace("enter HttpState.setCredentials(String, Credentials)");
         credMap.put(realm,credentials);
     }
 
@@ -225,6 +243,8 @@ public class HttpState {
      * @see #setCredentials
      */
     public Credentials getCredentials(String realm) {
+        log.trace("enter HttpState.getCredentials(String)");
+
         Credentials creds = (Credentials) credMap.get(realm);
 	if (creds == null) {
 	   creds = (Credentials) credMap.get(null);
@@ -249,6 +269,7 @@ public class HttpState {
      * @param credentials the authentication credentials for the given realm
      */
     public void setProxyCredentials(String realm, Credentials credentials) {
+        log.trace("enter HttpState.setProxyCredentials(String, credentials)");
         proxyCred.put(realm, credentials);
     }
 
@@ -265,6 +286,7 @@ public class HttpState {
      * @see #setProxyCredentials
      */
     public Credentials getProxyCredentials(String realm) {
+        log.trace("enter HttpState.getProxyCredentials(String)");
         Credentials creds = (Credentials) proxyCred.get(realm);
 	if (creds == null) {
 	   creds = (Credentials) proxyCred.get(null);

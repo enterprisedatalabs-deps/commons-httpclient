@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.10 2002/07/21 04:12:45 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2002/07/21 04:12:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.11 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -77,7 +77,7 @@ import java.io.OutputStream;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.10 $ $Date: 2002/07/21 04:12:45 $
+ * @version $Revision: 1.11 $ $Date: 2002/07/28 18:08:57 $
  *
  * @see ResponseInputStream
  *
@@ -114,6 +114,10 @@ public class RequestOutputStream
 
     // ------------------------------------------------------- Static Variables
 
+    /** Log object for this class. */
+    static private final Log log = LogFactory.getLog(RequestOutputStream.class);
+
+    /** Log for any wire messages. */
     static private final Log wireLog = LogFactory.getLog("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
@@ -195,6 +199,8 @@ public class RequestOutputStream
      * @exception IOException   if an input or output exception occurred
      */
     public void print(String s) throws IOException {
+        log.trace("enter RequestOutputStream.print(String)");
+
         if (s == null) {
             s = "null";
         }
@@ -236,6 +242,8 @@ public class RequestOutputStream
      * @exception IOException if an input/output error occurs
      */
     public void write(int b) throws IOException {
+
+        //TODO: If using chunking, the chunks are one byte long!
         if (useChunking) {
             stream.write(one, 0, one.length);
             stream.write(crlf, 0, crlf.length);
@@ -257,6 +265,8 @@ public class RequestOutputStream
      * Write the specified byte array.
      */
     public void write(byte[] b, int off, int len) throws IOException {
+        log.trace("enter RequestOutputStream.write(byte[], int, int)");
+
         if (useChunking) {
             byte chunkHeader[] =
                 (Integer.toHexString(len) + "\r\n").getBytes();
@@ -280,21 +290,23 @@ public class RequestOutputStream
      * any further output data to throw an IOException.
      */
     public void close() throws IOException {
+        log.trace("enter RequestOutputStream.close()");
 
         if (this.closed == false) {
             try {
-	        	if (useChunking) {
-       		     		// Write the final chunk.
-       		     		stream.write(zero, 0, zero.length);
-       		     		stream.write(crlf, 0, crlf.length);
-       		     		stream.write(endChunk, 0, endChunk.length);
-       		     		if(wireLog.isInfoEnabled()) {
-       		       		  wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
-       			     	}
-       			}
-        		super.close();
-            } catch (java.io.IOException ex) {
-                throw ex;
+	       if (useChunking) {
+		  // Write the final chunk.
+		  stream.write(zero, 0, zero.length);
+		  stream.write(crlf, 0, crlf.length);
+		  stream.write(endChunk, 0, endChunk.length);
+		  if(wireLog.isInfoEnabled()) {
+		     wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
+		  }
+	       }
+	       super.close();
+            } catch (IOException ioe) {
+	        log.debug("Unexpected exception caught when closing output stream", ioe);
+                throw ioe;
             } finally {
                 this.closed = true;
             }

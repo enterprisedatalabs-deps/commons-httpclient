@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.9 2002/07/10 05:09:16 dion Exp $
- * $Revision: 1.9 $
- * $Date: 2002/07/10 05:09:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.10 2002/07/28 18:08:57 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/28 18:08:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -73,7 +73,7 @@ package org.apache.commons.httpclient;
  * 1996. Available at: http://www.ietf.org/rfc/rfc2045.txt
  * </p>
  * @author Jeffrey Rodriguez
- * @version $Revision: 1.9 $ $Date: 2002/07/10 05:09:16 $
+ * @version $Revision: 1.10 $ $Date: 2002/07/28 18:08:57 $
  */
 public final class Base64 {
     static private final int  BASELENGTH         = 255;

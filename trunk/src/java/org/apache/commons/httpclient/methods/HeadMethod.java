@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.8 2002/07/21 04:12:46 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/21 04:12:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.9 2002/07/28 18:08:59 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/28 18:08:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -66,6 +66,7 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -128,14 +129,15 @@ public class HeadMethod
      * presence of a <tt>Content-Length</tt> or
      * <tt>Transfer-Encoding</tt> header.
      */
-    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
-        log.debug("HeadMethod.readResponseBody(HttpState,HttpConnection)");
+    protected void readResponseBody(HttpState state, HttpConnection conn)
+    throws IOException, HttpException {
+        log.trace("enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
         return; // despite the possible presence of a content-length header, HEAD returns no response body
     }
 
 
-    // -------------------------------------------------------------- Constants
+    // -------------------------------------------------------------- Class Variables
 
-    /** <tt>org.apache.commons.httpclient.methods.HeadMethod</tt> log. */
-    private static final Log log = LogFactory.getLog(HeadMethod.class.getName());
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(HeadMethod.class);
 }
