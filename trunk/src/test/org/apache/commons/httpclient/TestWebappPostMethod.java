@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.1 2003/02/01 06:33:05 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2003/02/01 06:33:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.2 2003/02/03 21:21:19 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/02/03 21:21:19 $
  *
  * ====================================================================
  *
@@ -71,7 +71,7 @@ import java.io.*;
  * Webapp tests specific to the PostMethod.
  *
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestWebappPostMethod.java,v 1.1 2003/02/01 06:33:05 jsdever Exp $
+ * @version $Id: TestWebappPostMethod.java,v 1.2 2003/02/03 21:21:19 olegk Exp $
  */
 public class TestWebappPostMethod extends TestWebappBase {
 
@@ -154,7 +154,7 @@ public class TestWebappPostMethod extends TestWebappBase {
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
         method.setRequestBody(stringBody);
-        method.setRequestHeader(PostMethod.URL_ENCODED_CONTENT_TYPE);
+        method.setRequestHeader("Content-Type", PostMethod.FORM_URL_ENCODED_CONTENT_TYPE);
         
         verifyParams(method);
     }
@@ -180,7 +180,7 @@ public class TestWebappPostMethod extends TestWebappBase {
             new ByteArrayInputStream("pname1=pvalue1&pname2=pvalue2".getBytes());
 
         method.setRequestBody(streamBody);
-        method.setRequestHeader(PostMethod.URL_ENCODED_CONTENT_TYPE);
+        method.setRequestHeader("Content-Type", PostMethod.FORM_URL_ENCODED_CONTENT_TYPE);
         
         verifyParams(method);
     }

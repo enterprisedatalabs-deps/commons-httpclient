@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.37 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.37 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.38 2003/02/03 21:21:19 olegk Exp $
+ * $Revision: 1.38 $
+ * $Date: 2003/02/03 21:21:19 $
  *
  * ====================================================================
  *
@@ -105,7 +105,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -123,9 +123,9 @@ public class PostMethod extends EntityEnclosingMethod {
     /** My content encoding. */
     private int contentEncoding = CUSTOM_CONTENT;
 
-    /** The Content-Type header for www-form-urlcoded. */
-    public static final Header URL_ENCODED_CONTENT_TYPE = new Header("Content-Type",
-        "application/x-www-form-urlencoded");
+    /** The Content-Type for www-form-urlcoded. */
+    public static final String FORM_URL_ENCODED_CONTENT_TYPE = 
+        "application/x-www-form-urlencoded";
 
     /** 
      * The buffered request body consisting of <code>NameValuePair</code>s. 
@@ -434,7 +434,7 @@ public class PostMethod extends EntityEnclosingMethod {
      *
      * @throws IllegalArgumentException if parameters is null
      */
-    protected static String generateRequestBody(NameValuePair[] parameters) 
+    protected static String generateRequestBody(NameValuePair[] parameters, final String charset) 
     throws IllegalArgumentException {
         LOG.trace("enter PostMethod.generateRequestBody(NameValuePair[])");
 
@@ -452,9 +452,11 @@ public class PostMethod extends EntityEnclosingMethod {
 
             String queryName = null;
             try {
-                queryName = URIUtil.encodeWithinQuery(parameter.getName());
-            } catch (URIException urie) {
-                LOG.error("encoding error within query name", urie);
+                queryName = URIUtil.encodeWithinQuery(parameter.getName(), charset);
+            } catch (URIException e) {
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Encosing error: " + e.toString());
+                }
                 queryName = parameter.getName();
             }
 
@@ -462,9 +464,11 @@ public class PostMethod extends EntityEnclosingMethod {
             String queryValue = null;
 
             try {
-                queryValue = URIUtil.encodeWithinQuery(parameter.getValue());
+                queryValue = URIUtil.encodeWithinQuery(parameter.getValue(), charset);
             } catch (URIException e) {
-                LOG.error("Encoding error within query value", e);
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Encosing error: " + e.toString());
+                }
                 queryValue = parameter.getValue();
             }
             buff.append(queryValue);
@@ -529,7 +533,7 @@ public class PostMethod extends EntityEnclosingMethod {
         if (parametersBody == null) {
             throw new IllegalArgumentException("Array of parameters may not be null");
         }
-        super.setRequestBody(generateRequestBody(parametersBody));
+        super.setRequestBody(generateRequestBody(parametersBody, getRequestCharSet()));
         this.contentEncoding = URL_ENCODED_CONTENT;
     }
 
@@ -551,7 +555,9 @@ public class PostMethod extends EntityEnclosingMethod {
 
         if (this.contentEncoding == URL_ENCODED_CONTENT) {
             //there are some parameters, so set the contentType header
-            setRequestHeader(URL_ENCODED_CONTENT_TYPE);
+            if (getRequestHeader("Content-Type") == null) {
+                setRequestHeader("Content-Type", FORM_URL_ENCODED_CONTENT_TYPE);
+            }
         }
     }
 

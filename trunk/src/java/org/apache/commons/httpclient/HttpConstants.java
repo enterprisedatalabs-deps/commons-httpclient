@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.4 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.5 2003/02/03 21:21:15 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/02/03 21:21:15 $
  *
  * ====================================================================
  *
@@ -81,7 +81,7 @@ public class HttpConstants {
     public static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
 
     /** Default content encoding chatset */
-    protected static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
+    public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpConstants.class);
