@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.7 2003/06/10 22:42:52 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/06/10 22:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.8 2003/06/20 13:33:09 adrian Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/06/20 13:33:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,8 @@ import junit.framework.TestSuite;
  *
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestResponseHeaders.java,v 1.7 2003/06/10 22:42:52 mbecke Exp $
+ * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
+ * @version $Id: TestResponseHeaders.java,v 1.8 2003/06/20 13:33:09 adrian Exp $
  */
 public class TestResponseHeaders extends TestCase {
 
@@ -153,6 +154,7 @@ public class TestResponseHeaders extends TestCase {
             "HTTP/1.1 200 OK\r\n"
             + "proxy-connection: close\r\n"
             + "proxy-connection: close\r\n"
+            + "Content-Length: 0\r\n"
             + "\r\n";
 
         conn.addResponse(headers, "");
@@ -169,6 +171,7 @@ public class TestResponseHeaders extends TestCase {
             "HTTP/1.0 200 OK\r\n"
             + "proxy-connection: keep-alive\r\n"
             + "proxy-connection: keep-alive\r\n"
+            + "Content-Length: 0\r\n"
             + "\r\n";
 
         conn.addResponse(headers, "");
@@ -202,6 +205,7 @@ public class TestResponseHeaders extends TestCase {
             "HTTP/1.0 200 OK\r\n"
             +"Connection: keep-alive\r\n"
             +"Connection: keep-alive\r\n"
+            + "Content-Length: 0\r\n"
             +"\r\n";
 
         conn.addResponse(headers, "");
@@ -210,6 +214,65 @@ public class TestResponseHeaders extends TestCase {
         method.getResponseBodyAsString();
         
         assertTrue(conn.isOpen());
+    }
+    
+    public void testNoContentLength() throws Exception {
+        // test with connection header
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = 
+            "HTTP/1.1 200 OK\r\n"
+            + "Connection: keep-alive\r\n"
+            + "\r\n";
+
+        conn.addResponse(headers, "12345");
+        GetMethod method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertFalse(conn.isOpen());
+        
+        // test without connection header
+        conn = new SimpleHttpConnection();
+        headers = "HTTP/1.1 200 OK\r\n\r\n";
+
+        // test with connection header
+        conn.addResponse(headers, "12345");
+        method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertFalse(conn.isOpen());
+    }
+
+    public void testProxyNoContentLength() throws Exception {
+        // test with proxy-connection header
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers =
+            "HTTP/1.1 200 OK\r\n"
+            + "proxy-connection: keep-alive\r\n"
+            + "\r\n";
+
+        conn.addResponse(headers, "12345");
+        conn.setProxyHost("proxy");
+        conn.setProxyPort(1);
+        GetMethod method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertFalse(conn.isOpen());
+
+        // test without proxy-connection header
+        conn = new SimpleHttpConnection();
+        headers = "HTTP/1.1 200 OK\r\n\r\n";
+
+        conn.addResponse(headers, "12345");
+        conn.setProxyHost("proxy");
+        conn.setProxyPort(1);
+        method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        method.getResponseBodyAsString();
+        
+        assertFalse(conn.isOpen());
     }
 
     public void testNullHeaders() throws Exception {
