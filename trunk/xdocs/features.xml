@@ -6,7 +6,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: features.xml,v 1.9 2003/02/08 01:41:49 jsdever Exp $</revision>
+    <revision>$Id: features.xml,v 1.10 2003/05/26 15:13:43 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -23,11 +23,20 @@
           </li>
           <li>Transparent connections through HTTP proxies.
           </li>
+          <li>Tunneled HTTPS connections through HTTP proxies, via the CONNECT method.
+          </li>
+          <li>Transparent connections through SOCKS proxies (version 4 &amp; 5) using native Java 
+              socket support.
+          </li>
           <li>Authentication using Basic, Digest and the encrypting NTLM (NT Lan Manager) methods.
           </li>
           <li>Multi-Part form POST for uploading large files.
           </li>
           <li>Pluggable secure sockets implementations, making it easier to use third party solutions
+          </li>
+          <li>Connection management support for use in multi-threaded applications.  Supports setting the
+              maximum total connections as well as the maximum connections per host.  Detects and closes 
+              stale connections.
           </li>
           <li>Automatic Cookie handling for reading Set-Cookie: headers from the server and sending
             them back out in a Cookie: header when appropriate.
@@ -88,10 +97,14 @@
         client side implementations written in Java.  The jdk has the HttpUrlConnection
         which is limited and in many ways flawed.  This is one reason why Jakarta, and
         others free and commercial vendors, have implemented independant HTTP clients.
-        One of those commercial vendors, nogoop, has a fair 
-        <a href="http://www.nogoop.com/product_16.html#compare">product comparison</a>
-        to help you choose the right solution.
-      </p>
+        To help you choose the right solution, one of those commercial vendors, nogoop, has a fair 
+        <a href="http://www.nogoop.com/product_16.html#compare">product comparison</a>,
+        noting the following recent additions to HttpClient:
+        <ul>
+        	<li>NTLM Authentication</li>
+        	<li>idle connection timeout</li>
+        </ul>
+      </p>      
     </section>
 
   </body>

@@ -6,7 +6,7 @@
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.5 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: navigation.xml,v 1.6 2003/05/26 15:13:43 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -23,6 +23,7 @@
         <item name="Logging Guide" href="/logging.html"/>
         <item name="Methods" href="/methods.html"/>
         <item name="Sample Code" href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/"/>
+        <item name="Threading" href="/threading.html"/>
         <item name="Trouble Shooting" href="/troubleshooting.html"/>
         <item name="Tutorial" href="/tutorial.html"/>
       </item>

@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.12 2003/04/06 18:57:52 jsdever Exp $</revision>
+    <revision>$Id: applications.xml,v 1.13 2003/05/26 15:13:43 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -93,7 +93,7 @@
         <dt><a href="http://www.xam.de/dev/de4d2c/">de4d2c</a></dt>
         <dd>
           de4d2c - development environment 4 documents 2 content -
-          is an in-browser web page wrapper develeopment system that returns
+          is an in-browser web page wrapper development system that returns
           it's extraction result as XML using XSLT generated from intuitive user input.
           Commons HttpClient is used as the robust base of the whole system.
         </dd>
@@ -104,6 +104,20 @@
             Each web site resource can be then tested against one of the pre-packaged tests from 
             Furies or you can easily write your own.
         </dd>
+
+		<dt><a href="http://www.reflexe.fr/products/highlight/">Term Highlighting for Verity Ultraseek search results</a></dt>
+		<dd>
+			Reflexe Technologies has developed a servlet-based application that works 
+			with Verity Ultraseek, formerly known as Inktomi
+			Enterprise Search, that highlights terms that match search query, by
+			intercepting HTTP communication between the browser and the original
+			document server.  It can highlight terms in HTML documents, as well as Word,
+			Excel, Powerpoint, and Acrobat PDF documents, and uses the Jakarta
+			HttpClient for better performance than that provided by the standard J2SE
+			platform, and in particular because it must be able to offer NTLM
+			authentification when required.
+		</dd>
+
 
       </dl>
 
