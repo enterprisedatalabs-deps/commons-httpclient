@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.54 2003/04/09 18:37:59 olegk Exp $
- * $Revision: 1.54 $
- * $Date: 2003/04/09 18:37:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.55 2003/04/10 23:36:36 mbecke Exp $
+ * $Revision: 1.55 $
+ * $Date: 2003/04/10 23:36:36 $
  *
  * ====================================================================
  *
@@ -107,7 +107,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.54 $ $Date: 2003/04/09 18:37:59 $
+ * @version   $Revision: 1.55 $ $Date: 2003/04/10 23:36:36 $
  */
 public class HttpConnection {
 
@@ -1090,13 +1090,16 @@ public class HttpConnection {
      * A wrapper for output streams that closes the connection and converts to recoverable
      * exceptions as appropriable when an IOException occurs.
      */
-    private class WrappedOutputStream extends FilterOutputStream {
+    private class WrappedOutputStream extends OutputStream {
+
+        /** the actual output stream */
+        private OutputStream out;
 
         /**
          * @param out the output stream to wrap
          */
         public WrappedOutputStream(OutputStream out) {
-            super(out);
+            this.out = out;
         }
 
         /**
@@ -1119,7 +1122,7 @@ public class HttpConnection {
 
         public void write(int b) throws IOException {
             try {
-                super.write(b);            
+                out.write(b);            
             } catch (IOException ioe) {
                 throw handleException(ioe);
             }
@@ -1127,7 +1130,31 @@ public class HttpConnection {
         
         public void flush() throws IOException {
             try {
-                super.flush();            
+                out.flush();            
+            } catch (IOException ioe) {
+                throw handleException(ioe);
+            }
+        }
+
+        public void close() throws IOException {
+            try {
+                out.close();            
+            } catch (IOException ioe) {
+                throw handleException(ioe);
+            }
+        }
+
+        public void write(byte[] b, int off, int len) throws IOException {
+            try {
+                out.write(b, off, len);
+            } catch (IOException ioe) {
+                throw handleException(ioe);
+            }
+        }
+
+        public void write(byte[] b) throws IOException {
+            try {
+                out.write(b);            
             } catch (IOException ioe) {
                 throw handleException(ioe);
             }
