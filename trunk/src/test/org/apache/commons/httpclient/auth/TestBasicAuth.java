@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.8 2004/11/09 04:25:05 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/09 04:25:05 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -44,6 +44,10 @@ import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.ProxyTestDecorator;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.HeadMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.PutMethod;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.server.HttpService;
 import org.apache.commons.httpclient.server.RequestLine;
 import org.apache.commons.httpclient.server.SimpleRequest;
@@ -55,7 +59,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * @version $Id: TestBasicAuth.java,v 1.8 2004/11/09 04:25:05 mbecke Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -119,11 +123,17 @@ public class TestBasicAuth extends HttpClientTestBase {
                 return true;
             }
             response.setStatusLine(ver, HttpStatus.SC_OK);
-            response.setBodyString("Authorization successful");
+            String requestBody = request.getBodyString();
+            if (requestBody != null && requestBody.length() > 0) {
+                // echo the body if there is one
+                response.setBodyString(requestBody);
+            } else {
+                response.setBodyString("Authorization successful");
+            }
             return true;
         }
     }
-
+    
     private class BasicAuthService2 implements HttpService {
 
         public BasicAuthService2() {
@@ -232,6 +242,32 @@ public class TestBasicAuth extends HttpClientTestBase {
         }
     }
 
+    public void testBasicAuthenticationWithNoCredsRetry() throws IOException {
+        this.server.setHttpService(new BasicAuthService());
+        GetMethod httpget = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget);
+            assertNotNull(httpget.getStatusLine());
+            assertEquals(HttpStatus.SC_UNAUTHORIZED, httpget.getStatusLine().getStatusCode());
+            AuthState authstate = httpget.getHostAuthState();
+            assertNotNull(authstate.getAuthScheme());
+            assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+            assertEquals("test", authstate.getRealm());
+        } finally {
+            httpget.releaseConnection();
+        }
+        // now try with credentials
+        httpget = new GetMethod("/test/");
+        try {
+            this.client.getState().setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "test"));
+            this.client.executeMethod(httpget);
+            assertNotNull(httpget.getStatusLine());
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+    
     public void testBasicAuthenticationWithNoRealm() {
         String challenge = "Basic";
         try {
@@ -470,7 +506,6 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertEquals(expected, auth.getValue());
     }
 
-
     public void testCustomAuthorizationHeader() throws Exception {
         String authResponse = "Basic " + EncodingUtil.getAsciiString(
             Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
@@ -485,4 +520,93 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertNotNull(httpget.getStatusLine());
         assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
     }
+    
+    public void testHeadBasicAuthentication() throws Exception {
+        HttpState state = new HttpState();
+        AuthScope authscope = new AuthScope(
+            this.server.getLocalAddress(), 
+            this.server.getLocalPort(),
+            "test");
+        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        this.client.setState(state);
+        this.server.setHttpService(new BasicAuthService());
+        HeadMethod head = new HeadMethod("/test/");
+        try {
+            this.client.executeMethod(head);
+        } finally {
+            head.releaseConnection();
+        }
+        assertNotNull(head.getStatusLine());
+        assertEquals(HttpStatus.SC_OK, head.getStatusLine().getStatusCode());
+        Header auth = head.getRequestHeader("Authorization");
+        assertNotNull(auth);
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+        assertEquals(expected, auth.getValue());
+        AuthState authstate = head.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
+    }
+    
+    public void testPostBasicAuthentication() throws Exception {
+        HttpState state = new HttpState();
+        AuthScope authscope = new AuthScope(
+            this.server.getLocalAddress(), 
+            this.server.getLocalPort(),
+            "test");
+        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        this.client.setState(state);
+        this.server.setHttpService(new BasicAuthService());
+        PostMethod post = new PostMethod("/test/");
+        post.setRequestEntity(new StringRequestEntity("Test body"));
+        try {
+            this.client.executeMethod(post);
+            assertEquals("Test body", post.getResponseBodyAsString());
+        } finally {
+            post.releaseConnection();
+        }
+        assertNotNull(post.getStatusLine());
+        assertEquals(HttpStatus.SC_OK, post.getStatusLine().getStatusCode());
+        Header auth = post.getRequestHeader("Authorization");
+        assertNotNull(auth);
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+        assertEquals(expected, auth.getValue());
+        AuthState authstate = post.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
+    }
+    
+    public void testPutBasicAuthentication() throws Exception {
+        HttpState state = new HttpState();
+        AuthScope authscope = new AuthScope(
+            this.server.getLocalAddress(), 
+            this.server.getLocalPort(),
+            "test");
+        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        this.client.setState(state);
+        this.server.setHttpService(new BasicAuthService());
+        PutMethod put = new PutMethod("/test/");
+        put.setRequestEntity(new StringRequestEntity("Test body"));
+        try {
+            this.client.executeMethod(put);
+            assertEquals("Test body", put.getResponseBodyAsString());
+        } finally {
+            put.releaseConnection();
+        }
+        assertNotNull(put.getStatusLine());
+        assertEquals(HttpStatus.SC_OK, put.getStatusLine().getStatusCode());
+        Header auth = put.getRequestHeader("Authorization");
+        assertNotNull(auth);
+        String expected = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+        assertEquals(expected, auth.getValue());
+        AuthState authstate = put.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
+    }
+    
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.6 2004/11/07 19:57:08 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/07 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.7 2004/11/09 04:25:05 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/11/09 04:25:05 $
  *
  * ====================================================================
  *
@@ -118,7 +118,11 @@ public class HttpServiceHandler implements HttpRequestHandler {
                 }
             }
         }
-        conn.writeResponse(response);
+        if ("HEAD".equalsIgnoreCase(request.getRequestLine().getMethod())) {
+            // this is a head request, we don't want to send the actualy content
+            response.setBodyEntity(null);
+        }
+         conn.writeResponse(response);
         return true;
     }
     
