@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.20 2003/04/19 22:29:32 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2003/04/19 22:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.21 2003/06/29 21:34:06 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/06/29 21:34:06 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.20 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.21 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -587,6 +587,8 @@ public class URIUtil {
      * @throws URIException if the default protocol charset is not supported
      * 
      * @see URI#getDefaultProtocolCharset
+     * 
+     * @deprecated Do not use. To be removed
      */
     public static String toProtocolCharset(String target) throws URIException {
         return toUsingCharset(
@@ -605,6 +607,8 @@ public class URIUtil {
      * @return the protocol character encoded string
      * 
      * @throws URIException if the charset is not supported
+     * 
+     * @deprecated Do not use. To be removed
      */
     public static String toProtocolCharset(String target, String charset)
         throws URIException {
@@ -623,6 +627,8 @@ public class URIUtil {
      * @throws URIException if the default protocol charset is not supported
      * 
      * @see URI#getDefaultDocumentCharset
+     * 
+     * @deprecated Do not use. To be removed
      */
     public static String toDocumentCharset(String target) throws URIException {
         return toUsingCharset(target, URI.getDefaultProtocolCharset(),
@@ -639,6 +645,8 @@ public class URIUtil {
      * @return the document character encoded string
      * 
      * @throws URIException if the charset is not supported
+     * 
+     * @deprecated Do not use. To be removed
      */
     public static String toDocumentCharset(String target, String charset)
         throws URIException {
@@ -662,6 +670,8 @@ public class URIUtil {
      * @return the document character encoded string
      * 
      * @throws URIException if either of the charsets are not supported
+     * 
+     * @deprecated Do not use. To be removed
      */
 
     public static String toUsingCharset(String target, String fromCharset,
