@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.10 2001/11/13 00:32:02 rwaldhoff Exp $
+        $Id: build.xml,v 1.11 2001/12/15 00:52:08 rwaldhoff Exp $
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -107,9 +107,6 @@
 
   <!-- HTTPS protocol handler, needed for HTTPS unit tests -->
   <property name="java.protocol.handler.pkgs" value="com.sun.net.ssl.internal.www.protocol"/>
-
-  <!-- log type to use -->
-  <property name="httpclient.log" value="org.apache.commons.httpclient.log.NoOpLog"/>
 
   <!-- The default context name for the test webapp -->
   <property name="httpclient.test.webappContext" value="httpclienttest"/>

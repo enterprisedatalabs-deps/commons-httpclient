@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/log/Attic/LogSource.java,v 1.5 2001/11/13 00:33:28 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/11/13 00:33:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/log/Attic/LogSource.java,v 1.6 2001/12/15 00:52:08 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/12/15 00:52:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ import java.util.Iterator;
 
 /**
  * @author Rod Waldhoff
- * @version $Id: LogSource.java,v 1.5 2001/11/13 00:33:28 rwaldhoff Exp $
+ * @version $Id: LogSource.java,v 1.6 2001/12/15 00:52:08 rwaldhoff Exp $
  */
 public class LogSource {
     static protected HashMap _logs = new HashMap();
@@ -127,7 +127,7 @@ public class LogSource {
     static public Log makeNewLogInstance(String name) {
         Log log = null;
         try {
-            String logclassname = System.getProperty("httpclient.log","org.apache.commons.httpclient.log.NoOpLog");
+            String logclassname = System.getProperty("httpclient.log");
             Class logclass = Class.forName(logclassname);
             Class[] argtypes = new Class[1];
             argtypes[0] = "".getClass();
