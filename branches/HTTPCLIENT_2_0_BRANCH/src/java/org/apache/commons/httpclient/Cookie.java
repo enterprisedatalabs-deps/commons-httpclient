@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.38 2003/02/04 21:22:07 olegk Exp $
- * $Revision: 1.38 $
- * $Date: 2003/02/04 21:22:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.38.2.1 2003/07/07 19:11:00 olegk Exp $
+ * $Revision: 1.38.2.1 $
+ * $Date: 2003/07/07 19:11:00 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.38 $ $Date: 2003/02/04 21:22:07 $
+ * @version $Revision: 1.38.2.1 $ $Date: 2003/07/07 19:11:00 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -705,6 +705,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * Header}
      * @throws HttpException if an exception occurs during parsing
      * @throws IllegalArgumentException if domain or path are null
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public static Cookie[] parse(
         String domain, int port, String path, Header setCookie) 
