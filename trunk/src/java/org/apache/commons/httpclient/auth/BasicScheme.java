@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.7 2003/11/14 02:28:49 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/11/14 02:28:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.8 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -91,12 +91,23 @@ public class BasicScheme extends RFC2617Scheme {
     private static final Log LOG = LogFactory.getLog(BasicScheme.class);
     
     /**
+     * Default constructor for the basic authetication scheme.
+     * 
+     */
+    public BasicScheme() {
+        super();
+    }
+
+    /**
      * Constructor for the basic authetication scheme.
      * 
      * @param challenge authentication challenge
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
+     * 
+     * @deprecated Use parameterless constructor and {@link AuthScheme#challenge(String)} 
+     *             method
      */
     public BasicScheme(final String challenge) throws MalformedChallengeException {
         super(challenge);
@@ -140,6 +151,15 @@ public class BasicScheme extends RFC2617Scheme {
               + credentials.getClass().getName());
         }
         return BasicScheme.authenticate(usernamepassword);
+    }
+
+    /**
+     * Returns <tt>false</tt>. Basic authentication scheme is request based.
+     * 
+     * @return <tt>false</tt>.
+     */
+    public boolean isConnectionBased() {
+        return false;    
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.22 2003/11/10 23:19:49 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2003/11/10 23:19:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.23 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.22 $ $Date: 2003/11/10 23:19:49 $
+ * @version $Revision: 1.23 $ $Date: 2003/12/10 21:04:13 $
  */
 public class ConnectMethod extends HttpMethodBase {
     
@@ -171,7 +171,6 @@ public class ConnectMethod extends HttpMethodBase {
             + "HttpConnection)");
         addUserAgentRequestHeader(state, conn);
         addHostRequestHeader(state, conn);
-        addProxyAuthorizationRequestHeader(state, conn);
         addProxyConnectionHeader(state, conn);
     }
 

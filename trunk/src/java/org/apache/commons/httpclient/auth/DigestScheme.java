@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.11 2003/10/03 20:57:36 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/10/03 20:57:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.12 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -120,6 +120,14 @@ public class DigestScheme extends RFC2617Scheme {
     private String cnonce;
 
     /**
+     * Default constructor for the digest authetication scheme.
+     * 
+     */
+    public DigestScheme() {
+        super();
+    }
+
+    /**
      * Gets an ID based upon the realm and the nonce value.  This ensures that requests
      * to the same realm with different nonce values will succeed.  This differentiation
      * allows servers to request re-authentication using a fresh nonce value.
@@ -136,16 +144,61 @@ public class DigestScheme extends RFC2617Scheme {
     }
 
     /**
-     * Constructor for the digest authentication scheme.
+     * Constructor for the digest authetication scheme.
      * 
-     * @param challenge The authentication challenge
+     * @param challenge authentication challenge
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
+     * 
+     * @deprecated Use parameterless constructor and {@link AuthScheme#challenge(String)} 
+     *             method
      */
     public DigestScheme(final String challenge) 
       throws MalformedChallengeException {
         super(challenge);
+        
+        if (getParameter("nonce") == null) {
+            throw new MalformedChallengeException("missing nonce in challange");   
+        }
+        
+        boolean unsupportedQop = false;
+        // qop parsing
+        String qop = getParameter("qop");
+        if (qop != null) {
+            StringTokenizer tok = new StringTokenizer(qop,",");
+            while (tok.hasMoreTokens()) {
+                String variant = tok.nextToken().trim();
+                if (variant.equals("auth")) {
+                    qopVariant = QOP_AUTH;
+                    break; //that's our favourite, because auth-int is unsupported
+                } else if (variant.equals("auth-int")) {
+                    qopVariant = QOP_AUTH_INT;               
+                } else {
+                    unsupportedQop = true;
+                    LOG.warn("Unsupported qop detected: "+ variant);   
+                }     
+            }
+        }        
+        
+        if (unsupportedQop && (qopVariant == QOP_MISSING)) {
+            throw new MalformedChallengeException("None of the qop methods is supported");   
+        }
+        
+        cnonce = createCnonce();   
+    }
+
+    /**
+     * Processes the Digest challenge.
+     *  
+     * @param the challenge string
+     * 
+     * @throws MalformedChallengeException is thrown if the authentication challenge
+     * is malformed
+     */
+    public void processChallenge(final String challenge) 
+      throws MalformedChallengeException {
+        super.processChallenge(challenge);
         
         if (getParameter("nonce") == null) {
             throw new MalformedChallengeException("missing nonce in challange");   
@@ -185,6 +238,15 @@ public class DigestScheme extends RFC2617Scheme {
      */
     public String getSchemeName() {
         return "digest";
+    }
+
+    /**
+     * Returns <tt>false</tt>. Digest authentication scheme is request based.
+     * 
+     * @return <tt>false</tt>.
+     */
+    public boolean isConnectionBased() {
+        return false;    
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.11 2003/08/16 00:41:24 adrian Exp $
- * $Revision: 1.11 $
- * $Date: 2003/08/16 00:41:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.12 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -81,13 +81,21 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  */
-public class NTLMScheme extends AuthSchemeBase {
+public class NTLMScheme implements AuthScheme {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(NTLMScheme.class);
 
     /** NTLM challenge string. */
     private String ntlmchallenge = null;
+
+    /**
+     * Default constructor for the NTLM authentication scheme.
+     * 
+     */
+    public NTLMScheme() {
+        super();
+    }
 
     /**
      * Constructor for the NTLM authentication scheme.
@@ -98,7 +106,19 @@ public class NTLMScheme extends AuthSchemeBase {
      * is malformed
      */
     public NTLMScheme(final String challenge) throws MalformedChallengeException {
-        super(challenge);
+        super();
+        processChallenge(challenge);
+    }
+
+    /**
+     * Processes the NTLM challenge.
+     *  
+     * @param the challenge string
+     * 
+     * @throws MalformedChallengeException is thrown if the authentication challenge
+     * is malformed
+     */
+    public void processChallenge(final String challenge) throws MalformedChallengeException {
         String s = AuthChallengeParser.extractScheme(challenge);
         if (!s.equalsIgnoreCase(getSchemeName())) {
             throw new MalformedChallengeException("Invalid NTLM challenge: " + challenge);
@@ -167,6 +187,15 @@ public class NTLMScheme extends AuthSchemeBase {
             throw new IllegalArgumentException("Parameter name may not be null"); 
         }
         return null;
+    }
+
+    /**
+     * Returns <tt>true</tt>. NTLM authentication scheme is connection based.
+     * 
+     * @return <tt>true</tt>.
+     */
+    public boolean isConnectionBased() {
+        return true;    
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.190 2003/11/13 22:24:46 olegk Exp $
- * $Revision: 1.190 $
- * $Date: 2003/11/13 22:24:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.191 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.191 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -68,12 +68,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.apache.commons.httpclient.auth.AuthScheme;
-import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
-import org.apache.commons.httpclient.params.*;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
@@ -123,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.190 $ $Date: 2003/11/13 22:24:46 $
+ * @version $Revision: 1.191 $ $Date: 2003/12/10 21:04:13 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -145,12 +143,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** Response trailer headers, if any. */
     private HeaderGroup responseTrailerHeaders = new HeaderGroup();
-
-    /** Actual authentication realm */
-    private String realm = null;
-
-    /** Actual proxy authentication realm */
-    private String proxyRealm = null;
 
     /** Path of the HTTP method. */
     private String path = null;
@@ -1027,8 +1019,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         path = null;
         followRedirects = false;
         doAuthentication = true;
-        realm = null;
-        proxyRealm = null;
         queryString = null;
         getRequestHeaderGroup().clear();
         getResponseHeaderGroup().clear();
@@ -1091,45 +1081,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public boolean validate() {
         return true;
-    }
-
-
-
-    /**
-     * Generates <tt>Authorization</tt> request header if needed, as long as no
-     * <tt>Authorization</tt> request header already exists.
-     *
-     * @param state the {@link HttpState state} information associated with this method
-     * @param conn the {@link HttpConnection connection} used to execute
-     *        this HTTP method
-     *
-     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
-     *                     can be recovered from.
-     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
-     *                    cannot be recovered from.
-     */
-    protected void addAuthorizationRequestHeader(HttpState state,
-                                                 HttpConnection conn)
-    throws IOException, HttpException {
-        LOG.trace("enter HttpMethodBase.addAuthorizationRequestHeader("
-                  + "HttpState, HttpConnection)");
-
-        // add authorization header, if needed
-        if (getRequestHeader(HttpAuthenticator.WWW_AUTH_RESP) == null) {
-            Header[] challenges = getResponseHeaderGroup().getHeaders(
-                                               HttpAuthenticator.WWW_AUTH);
-            if (challenges.length > 0) {
-                try {
-                    AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-                    HttpAuthenticator.authenticate(authscheme, this, conn, state);
-                } catch (HttpException e) {
-                    // log and move on
-                    if (LOG.isErrorEnabled()) {
-                        LOG.error(e.getMessage(), e);
-                    }
-                }
-            }
-        }
     }
 
 
@@ -1232,43 +1183,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Generates <tt>Proxy-Authorization</tt> request header if needed, as long as no
-     * <tt>Proxy-Authorization</tt> request header already exists.
-     *
-     * @param state the {@link HttpState state} information associated with this method
-     * @param conn the {@link HttpConnection connection} used to execute
-     *        this HTTP method
-     *
-     * @throws IOException if an I/O (transport) error occurs. Some transport exceptions
-     *                     can be recovered from.
-     * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
-     *                    cannot be recovered from.
-     */
-    protected void addProxyAuthorizationRequestHeader(HttpState state,
-                                                      HttpConnection conn)
-    throws IOException, HttpException {
-        LOG.trace("enter HttpMethodBase.addProxyAuthorizationRequestHeader("
-                  + "HttpState, HttpConnection)");
-
-        // add proxy authorization header, if needed
-        if (getRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP) == null) {
-            Header[] challenges = getResponseHeaderGroup().getHeaders(
-                                               HttpAuthenticator.PROXY_AUTH);
-            if (challenges.length > 0) {
-                try {
-                    AuthScheme authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-                    HttpAuthenticator.authenticateProxy(authscheme, this, conn, state);
-                } catch (HttpException e) {
-                    // log and move on
-                    if (LOG.isErrorEnabled()) {
-                        LOG.error(e.getMessage(), e);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * Generates <tt>Proxy-Connection: Keep-Alive</tt> request header when 
      * communicating via a proxy server.
      *
@@ -1326,8 +1240,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         addUserAgentRequestHeader(state, conn);
         addHostRequestHeader(state, conn);
         addCookieRequestHeader(state, conn);
-        addAuthorizationRequestHeader(state, conn);
-        addProxyAuthorizationRequestHeader(state, conn);
         addProxyConnectionHeader(state, conn);
     }
 
@@ -2155,7 +2067,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return proxy authentication realm
      */
     public String getProxyAuthenticationRealm() {
-        return this.proxyRealm;
+        return null;
     }
 
     /**
@@ -2167,7 +2079,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return authentication realm
      */
     public String getAuthenticationRealm() {
-        return this.realm;
+        return null;
     }
 
     /**

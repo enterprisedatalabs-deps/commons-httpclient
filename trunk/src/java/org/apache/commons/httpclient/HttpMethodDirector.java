@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.10 2003/11/19 21:11:16 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/11/19 21:11:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.11 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -64,15 +64,22 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import org.apache.commons.httpclient.auth.AuthChallengeParser;
+import org.apache.commons.httpclient.auth.AuthPolicy;
 import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
-import org.apache.commons.httpclient.params.*;
+import org.apache.commons.httpclient.params.HttpClientParams;
+import org.apache.commons.httpclient.params.HttpParams;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -107,11 +114,19 @@ class HttpMethodDirector {
     /** Proxy Realms that we tried to authenticate to */
     private Set proxyRealms = null;
 
-    /** Actual authentication realm */
-    private String realm = null;
+    /** Actual authentication scheme */
+    private AuthScheme authScheme = null;
 
-    /** Actual proxy authentication realm */
-    private String proxyRealm = null;
+    /** Actual proxy authentication scheme */
+    private AuthScheme proxyAuthScheme = null;
+
+    //TODO: to be parameterized
+    private static final List AUTH_PREFERENCES = new ArrayList(3);
+    static {
+        AUTH_PREFERENCES.add(AuthPolicy.NTLM);
+        AUTH_PREFERENCES.add(AuthPolicy.DIGEST);
+        AUTH_PREFERENCES.add(AuthPolicy.BASIC);
+    }
     
     public HttpMethodDirector(
         final HttpConnectionManager connectionManager,
@@ -484,7 +499,12 @@ class HttpMethodDirector {
 		//invalidate the list of authentication attempts
 		this.realms.clear();
 		//remove exisitng authentication headers
-		method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP); 
+        if ((this.proxyAuthScheme != null) && (this.proxyAuthScheme.isConnectionBased())) {
+            method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH);
+        }
+		method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+        //Invalidate present authentication scheme
+        this.authScheme = null; 
 		//update the current location with the redirect location.
 		//avoiding use of URL.getPath() and URL.getQuery() to keep
 		//jdk1.2 comliance.
@@ -514,109 +534,179 @@ class HttpMethodDirector {
 		LOG.trace("enter HttpMethodBase.processAuthenticationResponse("
 			+ "HttpState, HttpConnection)");
 
+        if ((this.proxyAuthScheme != null) && (this.proxyAuthScheme.isConnectionBased())) {
+            method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH);
+        }
+        if ((this.authScheme != null) && (this.authScheme.isConnectionBased())) {
+            method.removeRequestHeader(HttpAuthenticator.WWW_AUTH);
+        }
         boolean authenticated = false;
-		int statusCode = method.getStatusCode();
-		// handle authentication required
-		Header[] challenges = null;
-		Set realmsUsed = null;
-        String host = null;
-		switch (statusCode) {
-			case HttpStatus.SC_UNAUTHORIZED:
-				challenges = method.getResponseHeaders(HttpAuthenticator.WWW_AUTH);
-				realmsUsed = realms;
-                host = this.conn.getVirtualHost();
-                if (host == null) {
-                    host = this.conn.getHost();
-                }
-				break;
-			case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                challenges = method.getResponseHeaders(HttpAuthenticator.PROXY_AUTH);
-				realmsUsed = proxyRealms;
-                host = this.conn.getProxyHost();
-				break;
-		}
-		// if there was a header requesting authentication
-		if (challenges.length > 0) {
-			AuthScheme authscheme = null;
-			try {
-				authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-			} catch (MalformedChallengeException e) {
-				if (LOG.isErrorEnabled()) {
-					LOG.error(e.getMessage(), e);
-				}
-				return false;
-			} catch (UnsupportedOperationException e) {
-				if (LOG.isErrorEnabled()) {
-					LOG.error(e.getMessage(), e);
-				}
-				return false;
-			}
-        
-            StringBuffer buffer = new StringBuffer();
-            buffer.append(host);
-            buffer.append('#');
-            buffer.append(authscheme.getID());
-            String realm = buffer.toString();
-
-            if (realmsUsed.contains(realm)) {
-                if (LOG.isInfoEnabled()) {
-                    buffer = new StringBuffer();
-                    buffer.append("Already tried to authenticate with '");
-                    buffer.append(authscheme.getRealm());
-                    buffer.append("' authentication realm at ");
-                    buffer.append(host);
-                    buffer.append(", but still receiving: ");
-                    buffer.append(method.getStatusLine().toString());
-                    LOG.info(buffer.toString());
-                }
-                return false;
-            } else {
-                realmsUsed.add(realm);
+		try {
+            switch (method.getStatusCode()) {
+                case HttpStatus.SC_UNAUTHORIZED:
+                    Map challenges = AuthChallengeParser.parseChallenges(
+                        method.getResponseHeaders(HttpAuthenticator.WWW_AUTH));
+                    if (challenges.isEmpty()) {
+                        return false; 
+                    }
+                    if (this.authScheme != null) {
+                        processChallenge(this.authScheme, challenges);
+                    } else {
+                        this.authScheme = processChallenge(challenges);
+                        if (this.authScheme == null) {
+                            return false;
+                        }
+                    }
+                    String host = this.conn.getVirtualHost();
+                    if (host == null) {
+                        host = this.conn.getHost();
+                    }
+                    if (previousAttemptFailed(this.realms, host, 
+                        this.authScheme))  {
+                        return false;
+                    }
+                    method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+                    authenticated = HttpAuthenticator.authenticate(
+                        this.authScheme, method, this.conn, this.state);
+                    break;
+                case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
+                    Map proxyChallenges = AuthChallengeParser.parseChallenges(
+                        method.getResponseHeaders(HttpAuthenticator.PROXY_AUTH));
+                    if (proxyChallenges.isEmpty()) {
+                        return false; 
+                    }
+                    if (this.proxyAuthScheme != null) {
+                        processChallenge(this.proxyAuthScheme, proxyChallenges);
+                    } else {
+                        this.proxyAuthScheme = processChallenge(proxyChallenges);
+                        if (this.proxyAuthScheme == null) {
+                            return false;
+                        }
+                    }
+                    if (previousAttemptFailed(this.proxyRealms, this.conn.getProxyHost(), 
+                        this.proxyAuthScheme)) {
+                        return false;
+                    }
+                    method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
+                    authenticated = HttpAuthenticator.authenticateProxy(
+                        proxyAuthScheme, method, this.conn, this.state);
+                    break;
             }
-
-            method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
-            method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
-			try {
-				//remove preemptive header and reauthenticate
-				switch (statusCode) {
-					case HttpStatus.SC_UNAUTHORIZED:
-						authenticated = HttpAuthenticator.authenticate(
-							authscheme, method, this.conn, this.state);
-						this.realm = authscheme.getRealm();
-						break;
-					case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-						authenticated = HttpAuthenticator.authenticateProxy(
-							authscheme, method, this.conn, this.state);
-						this.proxyRealm = authscheme.getRealm();
-						break;
-				}
-            } catch (CredentialsNotAvailableException e) {
-                if (LOG.isWarnEnabled()) {
-                    LOG.warn(e.getMessage());
-                }
-                return false; // finished request
-			} catch (AuthenticationException e) {
-                if (LOG.isErrorEnabled()) {
-                    LOG.error(e.getMessage(), e);
-                }
-                return false; // finished request
-			}
-			if (!authenticated) {
-				// won't be able to authenticate to this challenge
-				// without additional information
-				LOG.debug("HttpMethodBase.execute(): Server demands "
-						  + "authentication credentials, but none are "
-						  + "available, so aborting.");
-			} else {
-				LOG.debug("HttpMethodBase.execute(): Server demanded "
-						  + "authentication credentials, will try again.");
-				// let's try it again, using the credentials
-			}
+        } catch (MalformedChallengeException e) {
+            if (LOG.isErrorEnabled()) {
+                LOG.error(e.getMessage(), e);
+            }
+            return false;
+        } catch (CredentialsNotAvailableException e) {
+            if (LOG.isWarnEnabled()) {
+                LOG.warn(e.getMessage());
+            }
+            return false;
+		} catch (AuthenticationException e) {
+            if (LOG.isErrorEnabled()) {
+                LOG.error(e.getMessage(), e);
+            }
+            return false;
 		}
-
+		if (!authenticated) {
+			// won't be able to authenticate to this challenge
+			// without additional information
+			LOG.debug("Credentials required to respond to authorization" + 
+                " challenge are not available");
+		} else {
+            LOG.debug("Credentials required to respond to authorization" + 
+                " challenge have been provided");
+			// let's try it again, using the credentials
+		}
 		return authenticated;
 	}
 
+    private void processChallenge(final AuthScheme authscheme, final Map challenges)
+        throws MalformedChallengeException, AuthenticationException
+    {    
+        String id = authscheme.getSchemeName();
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Using present authentication scheme: " + id);
+        }
+        String challenge = (String) challenges.get(id.toLowerCase());
+        if (challenge == null) {
+            throw new AuthenticationException(id + 
+                " authorization challenge expected, but not found");
+        }
+        authscheme.processChallenge(challenge);
+    }
+    
+    private AuthScheme processChallenge(final Map challenges)
+        throws MalformedChallengeException, AuthenticationException {    
+        AuthScheme authscheme = null;
+        String challenge = null;
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Supported authentication schemes in the order of preference: " 
+                + AUTH_PREFERENCES);
+        }
+        Iterator item = AUTH_PREFERENCES.iterator();
+        while (item.hasNext()) {
+            String id = (String) item.next();
+            challenge = (String) challenges.get(id.toLowerCase()); 
+            if (challenge != null) {
+                if (LOG.isInfoEnabled()) {
+                    LOG.info(id + " authentication scheme selected");
+                }
+                authscheme = AuthPolicy.getAuthScheme(id);
+                if (authscheme == null) {    
+                    throw new AuthenticationException("Requested authorization scheme " +
+                        id + " is not supported");
+                }
+                // Looks like we got something
+                break;
+            } else {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Challenge for " + id + " authentication scheme not available");
+                    // Try again
+                }
+            }
+        }
+        if (authscheme == null) {
+            // If none selected, something is wrong, warn and leave
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("None of the following challenges can be responsed to: "
+                    + challenges);
+            }
+        } else {
+            // Process the challenge
+            authscheme.processChallenge(challenge);
+        }
+        return authscheme;
+    }
+
+
+    private boolean previousAttemptFailed(final Set realms, final String host, final AuthScheme authscheme) {
+        // See if authentication against the given realm & host has
+        // already been attempted
+        StringBuffer buffer = new StringBuffer();
+        buffer.append(host);
+        buffer.append('#');
+        buffer.append(authscheme.getID());
+        String realm = buffer.toString();
+
+        if (realms.contains(realm)) {
+            // Already tried. Give up
+            if (LOG.isInfoEnabled()) {
+                buffer = new StringBuffer();
+                buffer.append("Attempt to authenticate with '");
+                buffer.append(authscheme.getRealm());
+                buffer.append("' authentication realm at ");
+                buffer.append(host);
+                buffer.append(" failed");
+                LOG.info(buffer.toString());
+            }
+            return true;
+        } else {
+            realms.add(realm);
+            return false;
+        }
+
+    }
     /**
      * Tests if the {@link HttpMethod method} requires a redirect to another location.
      * 

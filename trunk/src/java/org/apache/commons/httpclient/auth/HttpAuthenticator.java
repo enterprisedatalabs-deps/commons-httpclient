@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.13 2003/11/02 12:10:28 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/11/02 12:10:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.14 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -63,12 +63,13 @@
 
 package org.apache.commons.httpclient.auth;
 
-import java.util.Map;
 import java.util.HashMap;
+import java.util.Map;
+
+import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.logging.Log;
@@ -110,18 +111,15 @@ public final class HttpAuthenticator {
      */
     public static final String WWW_AUTH = "WWW-Authenticate";
 
-
     /**
      * The www authenticate response header.
      */
     public static final String WWW_AUTH_RESP = "Authorization";
 
-
     /**
      * The proxy authenticate challange header.
      */
     public static final String PROXY_AUTH = "Proxy-Authenticate";
-
 
     /**
      * The proxy authenticate response header.
@@ -145,6 +143,9 @@ public final class HttpAuthenticator {
      *  challenge is malformed
      * @throws UnsupportedOperationException when none of challenge types
      *  available is supported.
+     * 
+     * @deprecated Use {@link AuthChallengeParser#parseChallenges(Header[])} and 
+     *      {@link AuthPolicy#getAuthScheme(String)}
      */
     public static AuthScheme selectAuthScheme(final Header[] challenges)
       throws MalformedChallengeException {

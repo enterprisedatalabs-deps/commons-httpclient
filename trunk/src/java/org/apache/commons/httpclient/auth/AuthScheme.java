@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.4 2003/04/22 17:00:25 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/04/22 17:00:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.5 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -67,23 +67,31 @@ import org.apache.commons.httpclient.Credentials;
 
 /**
  * <p>
- * This interface represents an abstract authentication scheme.
+ * This interface represents an abstract challenge-response oriented 
+ * authentication scheme.
  * </p>
  * <p>
  * An authentication scheme should be able to support the following
  * functions:
  * <ul>
+ *   <li>Parse and process the challenge sent by the targer server
+ *       in response to request for a protected resource
  *   <li>Provide its textual designation
  *   <li>Provide its parameters, if available
  *   <li>Provide the realm this authentication scheme is applicable to,
  *       if available
  *   <li>Generate authorization string for the given set of credentials,
  *       request method and URI as specificed in the HTTP request line
+ *       in response to the actual authorization challenge
  * </ul>
  * </p>
  * <p>
  * Authentication schemes may ignore method name and URI parameters
- * if they are relevant for the given authentication mechanism
+ * if they are not relevant for the given authentication mechanism
+ * </p>
+ * <p>
+ * Authentication schemes may be stateful involving a series of 
+ * challenge-response exchanges
  * </p>
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -93,6 +101,15 @@ import org.apache.commons.httpclient.Credentials;
  */
 
 public interface AuthScheme {
+
+    /**
+     * Processes the given challenge token. Some authentication schemes
+     * may involve multiple challenge-response exchanges. Such schemes must be able 
+     * to maintain the state information when dealing with sequential challenges 
+     * 
+     * @param the challenge string
+     */
+    void processChallenge(final String challenge) throws MalformedChallengeException;
     
     /**
      * Returns textual designation of the given authentication scheme.
@@ -136,10 +153,20 @@ public interface AuthScheme {
      * returned value may be null.
      */
     String getID();
+
+    /**
+     * Tests if the authentication scheme is provides authorization on a per
+     * connection basis instead of usual per request basis
+     * 
+     * @return <tt>true</tt> if the scheme is connection based, <tt>false</tt>
+     * if the scheme is request based.
+     */
+    boolean isConnectionBased();    
     
     /**
      * Produces an authorization string for the given set of {@link Credentials},
-     * method name and URI using the given authentication scheme.
+     * method name and URI using the given authentication scheme in response to 
+     * the actual authorization challenge.
      * 
      * @param credentials The set of credentials to be used for athentication
      * @param method The name of the method that requires authorization. 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.6 2003/07/13 21:29:05 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2003/07/13 21:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.7 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -67,6 +67,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.util.ParameterParser;
 
@@ -139,4 +140,30 @@ public final class AuthChallengeParser {
         }
         return map;
     }
+
+    /** 
+     * Extracts a map of challenges ordered by authentication scheme name
+     *
+     * @param headers the array of authorization challenges
+     * @return a map of authorization challenges
+     * 
+     * @throws MalformedChallengeException if any of challenge strings
+     *  is malformed
+     * 
+     * @since 2.0beta1
+     */
+    public static Map parseChallenges(final Header[] headers)
+      throws MalformedChallengeException {
+        if (headers == null) {
+            throw new IllegalArgumentException("Array of challenges may not be null");
+        }
+        String challenge = null;
+        Map challengemap = new HashMap(headers.length); 
+        for (int i = 0; i < headers.length; i++) {
+            challenge = headers[i].getValue();
+            String s = AuthChallengeParser.extractScheme(challenge);
+            challengemap.put(s, challenge);
+        }
+        return challengemap;
+   }
 }

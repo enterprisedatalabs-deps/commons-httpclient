@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.4 2003/04/22 17:00:25 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/04/22 17:00:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.5 2003/12/10 21:04:13 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/12/10 21:04:13 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Map;
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
 */
-public abstract class RFC2617Scheme extends AuthSchemeBase {
+public abstract class RFC2617Scheme implements AuthScheme {
 
     /**
      * Authentication parameter map.
@@ -84,13 +84,38 @@ public abstract class RFC2617Scheme extends AuthSchemeBase {
     /**
      * Default constructor for RFC2617 compliant authetication schemes.
      * 
+     */
+    public RFC2617Scheme() {
+        super();
+    }
+
+    /**
+     * Default constructor for RFC2617 compliant authetication schemes.
+     * 
      * @param challenge authentication challenge
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
+     * 
+     * @deprecated Use parameterless constructor and {@link AuthScheme#challenge(String)} 
+     *             method
      */
     public RFC2617Scheme(final String challenge) throws MalformedChallengeException {
-        super(challenge);
+        super();
+        processChallenge(challenge);
+    }
+
+    /**
+     * Processes the given challenge token. Some authentication schemes
+     * may involve multiple challenge-response exchanges. Such schemes must be able 
+     * to maintain the state information when dealing with sequential challenges 
+     * 
+     * @param the challenge string
+     * 
+     * @throws MalformedChallengeException is thrown if the authentication challenge
+     * is malformed
+     */
+    public void processChallenge(final String challenge) throws MalformedChallengeException {
         String s = AuthChallengeParser.extractScheme(challenge);
         if (!s.equalsIgnoreCase(getSchemeName())) {
             throw new MalformedChallengeException(
