@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.5 2002/07/05 07:13:46 dion Exp $
- * $Revision: 1.5 $
- * $Date: 2002/07/05 07:13:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.6 2002/07/20 13:12:29 dion Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/07/20 13:12:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,7 +64,9 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 
-import org.apache.commons.httpclient.log.*;
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
+
 
 /**
  *
@@ -77,11 +79,11 @@ import org.apache.commons.httpclient.log.*;
  * @see HttpClient
  *
  */
-public class HttpMultiClient
-{
+public class HttpMultiClient {
     // -------------------------------------------------------- Class Variables
 
-    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMultiClient");
+    private static final Log log = LogSource.getInstance(
+        "org.apache.commons.httpclient.HttpMultiClient");
 
     // ----------------------------------------------------- Instance Variables
     private HttpSharedState state = null;
@@ -98,16 +100,14 @@ public class HttpMultiClient
      * HttpMultiClient objects will have strictMode enabled by default.
      *
      */
-    public HttpMultiClient()
-    {
+    public HttpMultiClient() {
     }
     
     /**
      * Constructor that uses proxy host and port. Strict mode is enabled by 
      * default.
      */
-    public HttpMultiClient(String proxyHost, int proxyPort)
-    {
+    public HttpMultiClient(String proxyHost, int proxyPort) {
         this();
         mgr.setProxyHost(proxyHost);
         mgr.setProxyPort(proxyPort);
@@ -296,7 +296,7 @@ public class HttpMultiClient
         {
             status = method.execute(getState(), connection);
         }
-        catch (java.io.IOException ex)
+        catch (IOException ex)
         {
             throw ex;
         }
@@ -310,14 +310,14 @@ public class HttpMultiClient
         }
 
         if (status == 301 || status == 302 || 
-            status == 303 || status == 307)
-        {
+            status == 303 || status == 307) {
             Header header = method.getResponseHeader("Location");
             String url = header.getValue();
-            if (url == null)
-            {
-                log.error("HttpMultiClient.executeMethod:  Received redirect without Location header.");
-                throw new HttpException("Received redirect without Location header.");
+            if (url == null) {
+                log.error("HttpMultiClient.executeMethod:  Received redirect "
+                    + "without Location header.");
+                throw new HttpException("Received redirect without Location "
+                    + "header.");
             }
 
             method.recycle();
