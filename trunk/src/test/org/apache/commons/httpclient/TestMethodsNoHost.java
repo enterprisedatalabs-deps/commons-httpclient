@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.19 2003/06/19 20:52:07 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/06/19 20:52:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.20 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/08/12 02:35:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,20 +67,20 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
+
 import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
 
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.19 $ $Date: 2003/06/19 20:52:07 $
+ * @version $Revision: 1.20 $ $Date: 2003/08/12 02:35:17 $
  */
-public class TestMethodsNoHost extends TestCase {
+public class TestMethodsNoHost extends TestNoHostBase {
 
     static final String NAME = "name", VALUE = "value";
     static final String NAME0 = "name0", VALUE0 = "value0";
@@ -186,7 +186,6 @@ public class TestMethodsNoHost extends TestCase {
     }
 
     public void testConnectionAutoClose() throws Exception {
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         String headers = "HTTP/1.1 200 OK\r\n"
                        +"Date: Wed, 28 Mar 2001 05:05:04 GMT\r\n"
                        +"Connection: close\r\n";
@@ -199,7 +198,7 @@ public class TestMethodsNoHost extends TestCase {
         conn.addResponse(headers, body);
         conn.open();
         HttpMethodBase method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         Reader response = new InputStreamReader(method.getResponseBodyAsStream());
         int c;
         while ((c = response.read()) != -1) {
@@ -214,7 +213,7 @@ public class TestMethodsNoHost extends TestCase {
         conn.addResponse(headers, "");
 
         try {
-            headMethod.execute(new HttpState(), conn);
+            client.executeMethod(headMethod);
             conn.assertNotOpen();
 
         } catch (Throwable t) {
@@ -250,7 +249,6 @@ public class TestMethodsNoHost extends TestCase {
      * Make sure that its OK to call releaseConnection if the connection has not been.
      */
     public void testReleaseConnection() {
-        HttpClient client = new HttpClient();
         HttpMethod method = new GetMethod("http://bogus.url/path/");
         method.releaseConnection();
     }

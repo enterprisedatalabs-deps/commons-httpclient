@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.26 2003/08/03 21:59:13 olegk Exp $
- * $Revision: 1.26 $
- * $Date: 2003/08/03 21:59:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.27 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.27 $
+ * $Date: 2003/08/12 02:35:17 $
  *
  * ====================================================================
  *
@@ -77,7 +77,7 @@ import java.io.InputStream;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.26 $ $Date: 2003/08/03 21:59:13 $
+ * @version $Revision: 1.27 $ $Date: 2003/08/12 02:35:17 $
  * 
  * @since 1.0
  */
@@ -254,6 +254,14 @@ public interface HttpMethod {
      */
     Header[] getRequestHeaders();
 
+    /**
+     * Returns the request headers with the given name. Note that header-name matching is
+     * case insensitive.
+     * @param headerName the name of the headers to be returned.
+     * @return an array of zero or more headers
+     */
+    Header[] getRequestHeaders(String headerName);
+
     // ---------------------------------------------------------------- Queries
 
     /**
@@ -293,6 +301,14 @@ public interface HttpMethod {
      * @return The specified response header.
      */
     Header getResponseHeader(String headerName);
+
+    /**
+     * Returns the response headers with the given name. Note that header-name matching is
+     * case insensitive.
+     * @param headerName the name of the headers to be returned.
+     * @return an array of zero or more headers
+     */
+    Header[] getResponseHeaders(String headerName);
 
     /**
      * Returns an array of the response footers that the HTTP method currently has

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.27 2003/08/08 06:47:43 olegk Exp $
- * $Revision: 1.27 $
- * $Date: 2003/08/08 06:47:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.28 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.28 $
+ * $Date: 2003/08/12 02:35:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,9 +76,9 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.27 2003/08/08 06:47:43 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.28 2003/08/12 02:35:17 mbecke Exp $
  */
-public class TestAuthenticator extends TestCase {
+public class TestAuthenticator extends TestNoHostBase {
 
     // ------------------------------------------------------------ Constructor
     public TestAuthenticator(String testName) {
@@ -484,10 +484,8 @@ public class TestAuthenticator extends TestCase {
     
     public void testNTLMAuthenticationRetry() throws Exception {
         NTCredentials cred = new NTCredentials("username", "password", "host", "domain");
-        HttpState state = new HttpState();
-        state.setCredentials(null, null, cred);
+        client.getState().setCredentials(null, null, cred);
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" +
             "WWW-Authenticate: NTLM\r\n" +
@@ -503,7 +501,7 @@ public class TestAuthenticator extends TestCase {
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n\r\n" +
             "stuff\r\n");
-        method.execute(state, conn);
+        client.executeMethod(method);
         assertNull(method.getResponseHeader("WWW-Authenticate"));
         assertEquals(200, method.getStatusCode());
     }
@@ -512,12 +510,10 @@ public class TestAuthenticator extends TestCase {
      * Test that the Unauthorized response is returned when doAuthentication is false.
      */
     public void testDoAuthenticateFalse() throws Exception {
-        HttpState state = new HttpState();
-        state.setCredentials(null, "Protected",
+        client.getState().setCredentials(null, "Protected",
                 new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         method.setDoAuthentication(false);
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
             "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
@@ -527,7 +523,7 @@ public class TestAuthenticator extends TestCase {
             "HTTP/1.1 200 OK\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"); 
-        method.execute(state, conn);
+        client.executeMethod(method);
         assertNotNull(method.getResponseHeader("WWW-Authenticate"));
         assertNull(method.getRequestHeader("Authorization"));
         assertEquals(401, method.getStatusCode());
@@ -538,18 +534,16 @@ public class TestAuthenticator extends TestCase {
     /** 
      */
     public void testInvalidCredentials() throws Exception {
-        HttpState state = new HttpState();
-        state.setCredentials(null, "Protected", new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(null, "Protected", new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         method.setDoAuthentication(false);
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
             "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
                 );
-        method.execute(state, conn);
+        client.executeMethod(method);
         assertEquals(401, method.getStatusCode());
     }
 
@@ -557,10 +551,8 @@ public class TestAuthenticator extends TestCase {
     // --------------------------------- Test Methods for Multiple Authentication
 
     public void testMultipleChallengeBasic() throws Exception {
-        HttpState state = new HttpState();
-        state.setCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
             "WWW-Authenticate: Unsupported\r\n" +
@@ -572,8 +564,8 @@ public class TestAuthenticator extends TestCase {
             "HTTP/1.1 200 OK\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
-                ); 
-        method.execute(state, conn);
+                );
+        client.executeMethod(method);
         Header authHeader = method.getRequestHeader("Authorization");
         assertNotNull(authHeader);
 
@@ -582,10 +574,8 @@ public class TestAuthenticator extends TestCase {
     }
 
     public void testMultipleChallengeBasicLongRealm() throws Exception {
-        HttpState state = new HttpState();
-        state.setCredentials(null, null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(null, null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
             "WWW-Authenticate: Unsupported\r\n" +
@@ -598,7 +588,7 @@ public class TestAuthenticator extends TestCase {
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
                 ); 
-        method.execute(state, conn);
+        client.executeMethod(method);
         Header authHeader = method.getRequestHeader("Authorization");
         assertNotNull(authHeader);
 
@@ -610,10 +600,8 @@ public class TestAuthenticator extends TestCase {
 
 
     public void testMultipleChallengeDigest() throws Exception {
-        HttpState state = new HttpState();
-        state.setCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
             "WWW-Authenticate: Unsupported\r\n" +
@@ -627,7 +615,7 @@ public class TestAuthenticator extends TestCase {
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
                 ); 
-        method.execute(state, conn);
+        client.executeMethod(method);
         Header authHeader = method.getRequestHeader("Authorization");
         assertNotNull(authHeader);
 
@@ -637,10 +625,8 @@ public class TestAuthenticator extends TestCase {
 
 
     public void testMultipleProxyChallengeBasic() throws Exception {
-        HttpState state = new HttpState();
-        state.setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
             "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
@@ -653,7 +639,7 @@ public class TestAuthenticator extends TestCase {
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
                 ); 
-        method.execute(state, conn);
+        client.executeMethod(method);
         Header authHeader = method.getRequestHeader("Proxy-Authorization");
         assertNotNull(authHeader);
 
@@ -663,10 +649,8 @@ public class TestAuthenticator extends TestCase {
 
 
     public void testMultipleProxyChallengeDigest() throws Exception {
-        HttpState state = new HttpState();
-        state.setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
             "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
@@ -680,7 +664,7 @@ public class TestAuthenticator extends TestCase {
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
                 ); 
-        method.execute(state, conn);
+        client.executeMethod(method);
         Header authHeader = method.getRequestHeader("Proxy-Authorization");
         assertNotNull(authHeader);
 

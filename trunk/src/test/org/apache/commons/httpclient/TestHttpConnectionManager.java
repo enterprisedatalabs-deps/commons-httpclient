@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.9 2003/07/16 20:48:28 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/07/16 20:48:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.10 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/08/12 02:35:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,17 +63,22 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.net.UnknownHostException;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 
 /**
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.9 2003/07/16 20:48:28 olegk Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.10 2003/08/12 02:35:17 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -116,19 +121,24 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         
         MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
         mgr.setMaxTotalConnections(1);
+        HttpClient client = createHttpClient(mgr);
         
         // we're going to execute a connect method against the localhost, assuming
         // that CONNECT is not supported.  This should test the fakeResponse()
         // code on HttpMethodBase.
-        HostConfiguration hostConfiguration = new HostConfiguration();
-        hostConfiguration.setHost(getHost(), getPort(), getProtocol());
+        client.getHostConfiguration().setProxy(getHost(), getPort());
+        // we must set the host to a secure destination or the CONNECT method
+        // will not be used
+        client.getHostConfiguration().setHost(
+            "notARealHost", 
+            1234, 
+            new Protocol("https", new FakeSecureProtocolSocketFactory(), 443)
+        );
         
         GetMethod get = new GetMethod("/");
         try {
-            HttpConnection connection = mgr.getConnection(hostConfiguration);
-            ConnectMethod connect = new ConnectMethod(get);
-            assertTrue(connect.execute(new HttpState(), connection) != 200);
-        } catch (Exception e) {
+            assertTrue(client.executeMethod(get) != 200);
+        } catch (IOException e) {
             e.printStackTrace();
             fail("Error executing connect: " + e);
         }
@@ -136,18 +146,16 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         // this should calling releaseConnection() releases the connection
         try {
             get.releaseConnection();
-            mgr.getConnectionWithTimeout(hostConfiguration, 1).releaseConnection();
-        } catch (Exception e1) {
+            mgr.getConnectionWithTimeout(client.getHostConfiguration(), 1).releaseConnection();
+        } catch (ConnectTimeoutException e1) {
             fail("Connection should have been available.");
         }
         
         get = new GetMethod("/");
         
         try {
-            HttpConnection connection = mgr.getConnection(hostConfiguration);
-            ConnectMethod connect = new ConnectMethod(get);                        
-            assertTrue(connect.execute(new HttpState(), connection) != 200);
-        } catch (Exception e) {
+            assertTrue(client.executeMethod(get) != 200);
+        } catch (IOException e) {
             e.printStackTrace();
             fail("Error executing connect: " + e);
         }
@@ -155,7 +163,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         // make sure reading the response fully releases the connection        
         try {
             get.getResponseBodyAsString();
-            mgr.getConnectionWithTimeout(hostConfiguration, 1).releaseConnection();
+            mgr.getConnectionWithTimeout(client.getHostConfiguration(), 1).releaseConnection();
         } catch (ConnectTimeoutException e1) {
             fail("Connection should have been available.");
         }     
@@ -163,10 +171,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         get = new GetMethod("/");
         
         try {
-            HttpConnection connection = mgr.getConnection(hostConfiguration);
-            ConnectMethod connect = new ConnectMethod(get);                        
-            assertTrue(connect.execute(new HttpState(), connection) != 200);
-        } catch (Exception e) {
+            assertTrue(client.executeMethod(get) != 200);
+        } catch (IOException e) {
             e.printStackTrace();
             fail("Error executing connect: " + e);
         }
@@ -174,7 +180,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         // make sure closing the output stream releases the connection        
         try {
             get.getResponseBodyAsStream().close();
-            mgr.getConnectionWithTimeout(hostConfiguration, 1).releaseConnection();
+            mgr.getConnectionWithTimeout(client.getHostConfiguration(), 1).releaseConnection();
         } catch (ConnectTimeoutException e) {
             fail("Connection should have been available.");
         } catch (IOException e) {
@@ -224,7 +230,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
 
         HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
-        client.setHttpConnectionFactoryTimeout( 1 );
+        client.setHttpConnectionFactoryTimeout(1);
 
         GetMethod getMethod = new GetMethod("/");
 
@@ -242,6 +248,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         } catch (HttpException e) {
             fail("error reading from server; " + e);
         } catch (IOException e) {
+            e.printStackTrace();
             fail("error reading from server; " + e);
         }
 
@@ -528,6 +535,25 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         }catch(ConnectTimeoutException e){
             //Expected result
         }
+    }
+    
+    static class FakeSecureProtocolSocketFactory implements SecureProtocolSocketFactory {
+        
+        public Socket createSocket(Socket socket, String host, int port, boolean autoClose)
+            throws IOException, UnknownHostException {
+            throw new IllegalStateException("createSocket() should never have been called.");
+        }
+        
+        public Socket createSocket(String host, int port)
+            throws IOException, UnknownHostException {
+            throw new IllegalStateException("createSocket() should never have been called.");
+        }
+        
+        public Socket createSocket(String host, int port, InetAddress clientHost, int clientPort)
+            throws IOException, UnknownHostException {
+            throw new IllegalStateException("createSocket() should never have been called.");
+        }
+        
     }
     
     static class GetConnectionThread extends Thread {

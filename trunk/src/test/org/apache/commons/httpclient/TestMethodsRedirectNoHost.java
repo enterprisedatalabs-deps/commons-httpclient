@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.6 2003/04/20 23:26:23 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2003/04/20 23:26:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.7 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/08/12 02:35:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,21 +63,17 @@
 package org.apache.commons.httpclient;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
-import org.apache.commons.httpclient.methods.*;
+import org.apache.commons.httpclient.methods.PostMethod;
 
 /**
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.6 $
+ * @version $Revision: 1.7 $
  */
-public class TestMethodsRedirectNoHost extends TestCase {
+public class TestMethodsRedirectNoHost extends TestNoHostBase {
 
     
-    SimpleHttpConnection conn;
- 
-
     // ------------------------------------------------------------ Constructor
 
     public TestMethodsRedirectNoHost(String testName) {
@@ -89,11 +85,6 @@ public class TestMethodsRedirectNoHost extends TestCase {
     public static Test suite() {
         return new TestSuite(TestMethodsRedirectNoHost.class);
     }
-
-    public void setUp() throws Exception{
-        conn = new SimpleHttpConnection();
-    }
-
 
     private void addRedirectResponse(String location) {
         String headers = "HTTP/1.1 302 Redirect\r\n"
@@ -118,9 +109,9 @@ public class TestMethodsRedirectNoHost extends TestCase {
         addOkResponse();
         conn.open();
 
-        HttpMethod method = new SimpleHttpMethod("/oldfile");
+        HttpMethod method = new SimpleHttpMethod("http://localhost/oldfile");
         method.setFollowRedirects(true);
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         Header locationHeader = method.getResponseHeader("Location");
         assertEquals(200, method.getStatusCode());
         assertEquals("/newfile", method.getPath());
@@ -135,7 +126,7 @@ public class TestMethodsRedirectNoHost extends TestCase {
 
         HttpMethod method = new SimpleHttpMethod("/oldfile");
         method.setFollowRedirects(true);
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         Header locationHeader = method.getResponseHeader("Location");
         assertEquals(200, method.getStatusCode());
         assertEquals("/newfile", method.getPath());
@@ -150,7 +141,7 @@ public class TestMethodsRedirectNoHost extends TestCase {
 
         PostMethod method = new PostMethod("/oldfile");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("name", "value") } );
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         Header locationHeader = method.getResponseHeader("Location");
         assertEquals(302, method.getStatusCode());
         assertEquals("/oldfile", method.getPath());
@@ -182,7 +173,7 @@ public class TestMethodsRedirectNoHost extends TestCase {
         HttpMethod method = new SimpleHttpMethod("/oldfile");
         method.setFollowRedirects(true);
         method.setStrictMode(false);
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         Header locationHeader = method.getResponseHeader("Location");
         assertEquals(200, method.getStatusCode());
         assertEquals("/newfile", method.getPath());
@@ -266,13 +257,11 @@ public class TestMethodsRedirectNoHost extends TestCase {
         addOkResponse();
         conn.open();
 
-        HttpState state = new HttpState();
-        state.addCookie(
-            new Cookie("localhost", "name", "value", "/", -1, false)); 
+        client.getState().addCookie(new Cookie("localhost", "name", "value", "/", -1, false)); 
 
         HttpMethod method = new SimpleHttpMethod("/oldfile");
         method.setFollowRedirects(true);
-        method.execute(state, conn);
+        client.executeMethod(method);
         Header locationHeader = method.getResponseHeader("Location");
         assertEquals(200, method.getStatusCode());
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.79 2003/07/16 20:48:27 olegk Exp $
- * $Revision: 1.79 $
- * $Date: 2003/07/16 20:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.80 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.80 $
+ * $Date: 2003/08/12 02:35:17 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sam Maloney
  * @author Laura Werner
  * 
- * @version $Revision: 1.79 $ $Date: 2003/07/16 20:48:27 $
+ * @version $Revision: 1.80 $ $Date: 2003/08/12 02:35:17 $
  */
 public class HttpClient {
 
@@ -98,6 +98,7 @@ public class HttpClient {
     private static final Log LOG = LogFactory.getLog(HttpClient.class);
 
     static {
+        
         if (LOG.isDebugEnabled()) {
             LOG.debug("Java version: " + System.getProperty("java.version"));
             LOG.debug("Java vendor: " + System.getProperty("java.vendor"));
@@ -319,29 +320,32 @@ public class HttpClient {
             throw new IllegalArgumentException("HttpMethod parameter may not be null");
         }
 
-        int soTimeout = 0;
-        boolean strictMode = false;
-        int connectionTimeout = 0;
-        long httpConnectionTimeout = 0;
+        if (hostConfiguration == null) {
+            hostConfiguration = (
+                method.getHostConfiguration() != null 
+                ? method.getHostConfiguration()
+                : getHostConfiguration()
+            );
+        }
+
         HostConfiguration defaultHostConfiguration = null;
+        HttpMethodDirector methodDirector = new HttpMethodDirector();
 
         /* access all synchronized data in a single block, this will keeps us
          * from accessing data asynchronously as well having to regain the lock
          * for each item.
          */
         synchronized (this) {
-            soTimeout = this.timeoutInMilliseconds;
-            strictMode = this.strictMode;
-            connectionTimeout = this.connectionTimeout;
-            httpConnectionTimeout = this.httpConnectionTimeout;
-            if (state == null) {
-                state = getState();
-            }
+            methodDirector.setSoTimeout(this.timeoutInMilliseconds);
+            methodDirector.setStrictMode(this.strictMode);
+            methodDirector.setConnectionTimeout(this.connectionTimeout);
+            methodDirector.setHttpConnectionFactoryTimeout(this.httpConnectionTimeout);
+            methodDirector.setState(state == null ? getState() : state);
+            methodDirector.setConnectionManager(this.httpConnectionManager);
             defaultHostConfiguration = getHostConfiguration();
         }
 
-        HostConfiguration methodConfiguration 
-            = new HostConfiguration(hostConfiguration);
+        HostConfiguration methodConfiguration = new HostConfiguration(hostConfiguration);
         
         if (hostConfiguration != defaultHostConfiguration) {
             // we may need to apply some defaults
@@ -368,38 +372,12 @@ public class HttpClient {
             }
         }
         
-        HttpConnectionManager connmanager = this.httpConnectionManager;
-
-        HttpConnection connection = connmanager.getConnectionWithTimeout(
-            methodConfiguration,
-            httpConnectionTimeout
-        );
-
-        try {
-            // Catch all possible exceptions to make sure to release the 
-            // connection, as although the user may call 
-            // Method->releaseConnection(), the method doesn't know about the
-            // connection until HttpMethod.execute() is called.
-            
-            method.setStrictMode(strictMode);
+        methodDirector.setHostConfiguration(methodConfiguration);
+        methodDirector.setMethod(method);
         
-            if (!connection.isOpen()) {
-                connection.setSoTimeout(soTimeout);
-                connection.setConnectionTimeout(connectionTimeout);
-                connection.open();
-                if (connection.isProxied() && connection.isSecure()) {
-                    method = new ConnectMethod(method);
-                }
-            }
-        } catch (IOException e) {
-            connection.releaseConnection();
-            throw e;
-        } catch (RuntimeException e) {
-            connection.releaseConnection();
-            throw e;
-        }
+        methodDirector.executeMethod();
         
-        return method.execute(state, connection);
+        return methodDirector.getMethod().getStatusCode();
     }
 
     /**

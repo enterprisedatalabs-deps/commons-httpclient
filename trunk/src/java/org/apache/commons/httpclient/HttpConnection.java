@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.72 2003/08/05 19:29:30 olegk Exp $
- * $Revision: 1.72 $
- * $Date: 2003/08/05 19:29:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.73 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.73 $
+ * $Date: 2003/08/12 02:35:17 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.72 $ $Date: 2003/08/05 19:29:30 $
+ * @version   $Revision: 1.73 $ $Date: 2003/08/12 02:35:17 $
  */
 public class HttpConnection {
 
@@ -1017,9 +1017,29 @@ public class HttpConnection {
 
         // we are assuming that the connection will only be released once used
         used = true;
-        if (httpConnectionManager != null) {
+        
+        if (locked) {
+            LOG.debug("Connection is locked.  Call to releaseConnection() ignored.");
+        } else if (httpConnectionManager != null) {
+            LOG.debug("Releasing connection back to connection manager.");
             httpConnectionManager.releaseConnection(this);
+        } else {
+            LOG.warn("HttpConnectionManager is null.  Connection cannot be released.");
         }
+    }
+
+    /**
+     * @return
+     */
+    boolean isLocked() {
+        return locked;
+    }
+
+    /**
+     * @param locked
+     */
+    void setLocked(boolean locked) {
+        this.locked = locked;
     }
 
     // ------------------------------------------------------ Protected Methods
@@ -1314,6 +1334,10 @@ public class HttpConnection {
     /** TCP_NODELAY socket value */
     private boolean soNodelay = true;
     
+    /** flag to indicate if this connection can be released, if locked the connection cannot be 
+     * released */
+    private boolean locked = false;
+    
     /** Whether or not the socket is a secure one. */
     private boolean usingSecureSocket = false;
     
@@ -1321,8 +1345,8 @@ public class HttpConnection {
     private boolean tunnelEstablished = false;
     
     /** Whether or not isStale() is used by isOpen() */
-    private boolean staleCheckingEnabled = true;
-    
+    private boolean staleCheckingEnabled = true;    
+
     /** Timeout until connection established (Socket created). 0 means no timeout. */
     private int connectTimeout = 0;
     

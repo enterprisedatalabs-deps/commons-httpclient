@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.14 2003/07/31 02:47:30 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/07/31 02:47:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.15 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/08/12 02:35:17 $
  *
  * ====================================================================
  *
@@ -132,6 +132,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
         if (httpConnection == null) {
             httpConnection = new HttpConnection(hostConfiguration);
+            httpConnection.setHttpConnectionManager(this);
             httpConnection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
         } else {
 
@@ -177,7 +178,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      */
     public void releaseConnection(HttpConnection conn) {
         if (conn != httpConnection) {
-            throw new IllegalStateException("Unexpected close on a different connection.");
+            throw new IllegalStateException("Unexpected release of an unknown connection.");
         }
 
         finishLastResponse(httpConnection);

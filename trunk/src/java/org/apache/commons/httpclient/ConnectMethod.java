@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.20 2003/07/25 18:29:31 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2003/07/25 18:29:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.21 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/08/12 02:35:17 $
  *
  * ====================================================================
  *
@@ -69,20 +69,30 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * <p>Wraps another method to tunnel through a proxy.</p>
+ * Establishes a tunneled HTTP connection via the CONNECT method.
  *
  * @author Ortwin Gl�ck
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.20 $ $Date: 2003/07/25 18:29:31 $
+ * @version $Revision: 1.21 $ $Date: 2003/08/12 02:35:17 $
  */
 public class ConnectMethod extends HttpMethodBase {
+    
     /** the name of this method */
     public static final String NAME = "CONNECT";
 
     /**
+     * Create a connect method.
+     */
+    public ConnectMethod() {
+        LOG.trace("enter ConnectMethod()");
+    }
+
+    /**
+     * @deprecated the wrapped method is no longer used
+     * 
      * Create a connect method wrapping the existing method
      *
      * @param method the {@link HttpMethod method} to execute after connecting
@@ -90,7 +100,6 @@ public class ConnectMethod extends HttpMethodBase {
      */
     public ConnectMethod(HttpMethod method) {
         LOG.trace("enter ConnectMethod(HttpMethod)");
-        this.method = method;
     }
 
     /**
@@ -101,7 +110,6 @@ public class ConnectMethod extends HttpMethodBase {
     public String getName() {
         return NAME;
     }
-
 
     /**
      * This method does nothing. <tt>CONNECT</tt> request is not supposed 
@@ -168,54 +176,30 @@ public class ConnectMethod extends HttpMethodBase {
     }
 
     /**
-     * Execute this method by tunnelling and then executing the wrapped method.
+     * Execute this method and create a tunneled HttpConnection.  If the method
+     * is successful (i.e. the status is a 2xx) tunnelCreated() will be called
+     * on the connection.
      *
      * @param state the current http state
      * @param conn the connection to write to
      * @return the http status code from execution
      * @throws HttpException when an error occurs writing the headers
      * @throws IOException when an error occurs writing the headers
+     * 
+     * @see HttpConnection#tunnelCreated()
      */
     public int execute(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
 
         LOG.trace("enter ConnectMethod.execute(HttpState, HttpConnection)");
         int code = super.execute(state, conn);
-        LOG.debug("CONNECT status code " + code);
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("CONNECT status code " + code);
+        }
         if ((code >= 200) && (code < 300)) {
             conn.tunnelCreated();
-            code = method.execute(state, conn);
-        } else {
-            // What is to follow is an ugly hack.
-            // I REALLY hate having to resort to such
-            // an appalling trick
-            // TODO: Connect method must be redesigned.
-            // The only feasible solution is to split monolithic
-            // HttpMethod into HttpRequest/HttpResponse pair.
-            // That would allow to execute CONNECT method 
-            // behind the scene and return CONNECT HttpResponse 
-            // object in response to the original request that 
-            // contains the correct status line, headers & 
-            // response body.
-            
-            LOG.debug("CONNECT failed, fake the response for the original method");
-            if (method instanceof HttpMethodBase) {
-                // Pass the status, headers and response stream to the wrapped
-                // method.
-                // To ensure that the connection is not released more than once
-                // this method is still responsible for releasing the connection. 
-                // This will happen when the response body is consumed, or when
-                // the wrapped method closes the response connection in 
-                // releaseConnection().
-                ((HttpMethodBase) method).fakeResponse(
-                    getStatusLine(), 
-                    getResponseHeaderGroup(),
-                    getResponseStream()
-                );
-            } else {
-                releaseConnection();
-            }
         }
+        
         return code;
     }
 
@@ -283,8 +267,5 @@ public class ConnectMethod extends HttpMethodBase {
     
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(ConnectMethod.class);
-
-    /** The wrapped method */
-    private HttpMethod method;
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.8 2003/06/20 13:33:09 adrian Exp $
- * $Revision: 1.8 $
- * $Date: 2003/06/20 13:33:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.9 2003/08/12 02:35:17 mbecke Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/08/12 02:35:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,9 +74,9 @@ import junit.framework.TestSuite;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.8 2003/06/20 13:33:09 adrian Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.9 2003/08/12 02:35:17 mbecke Exp $
  */
-public class TestResponseHeaders extends TestCase {
+public class TestResponseHeaders extends TestNoHostBase {
 
     // ------------------------------------------------------------ Constructor
     public TestResponseHeaders(String testName) {
@@ -94,20 +94,6 @@ public class TestResponseHeaders extends TestCase {
         return new TestSuite(TestResponseHeaders.class);
     }
 
-
-
-    /**
-     * Simple extension of HttpMethodBase.
-     */
-    private class SimpleHttpMethod extends HttpMethodBase {
-        public SimpleHttpMethod() {
-            super("");
-        }
-        public String getName() {
-            return "simple";
-        }
-    }
-
     // ----------------------------------------------------------- Test Methods
     public void testHeaders() throws Exception {
         String body = "XXX\r\nYYY\r\nZZZ";
@@ -118,10 +104,9 @@ public class TestResponseHeaders extends TestCase {
                 "Content-Type: text/xml; charset=utf-8\r\n" +
                 "Date: Wed, 28 Mar 2001 05:05:04 GMT\r\n" +
                 "Server: UserLand Frontier/7.0-WinNT\r\n";
-        HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
-        method.execute(state, conn);
+        conn.addResponse(headers, body);
+        client.executeMethod(method);
         assertEquals("close", method.getResponseHeader("Connection").getValue());
         assertEquals(body.length(), Integer.parseInt(method.getResponseHeader("Content-Length").getValue()));
         assertEquals("text/xml; charset=utf-8", method.getResponseHeader("Content-Type").getValue());
@@ -139,17 +124,15 @@ public class TestResponseHeaders extends TestCase {
                 "HTTP/1.1 200 OK\r\n" +
                 "Content-Length: " + body.length() + "\r\n" +
                 "Content-Length: " + body.length() + "\r\n";
-        HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
-        method.execute(state, conn);
+        conn.addResponse(headers, body);
+        client.executeMethod(method);
         assertNotNull( "Response body is null.", method.getResponseBodyAsStream() );
                 
     }
 
     public void testDuplicateProxyConnection() throws Exception {
         
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         String headers = 
             "HTTP/1.1 200 OK\r\n"
             + "proxy-connection: close\r\n"
@@ -161,12 +144,11 @@ public class TestResponseHeaders extends TestCase {
         conn.setProxyHost("proxy");
         conn.setProxyPort(1);
         GetMethod method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
         
-        conn = new SimpleHttpConnection();
         headers = 
             "HTTP/1.0 200 OK\r\n"
             + "proxy-connection: keep-alive\r\n"
@@ -178,7 +160,7 @@ public class TestResponseHeaders extends TestCase {
         conn.setProxyHost("proxy");
         conn.setProxyPort(1);
         method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertTrue(conn.isOpen());        
@@ -186,21 +168,19 @@ public class TestResponseHeaders extends TestCase {
 
     public void testDuplicateConnection() throws Exception {
         
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         String headers = 
             "HTTP/1.1 200 OK\r\n"
             + "Connection: close\r\n"
             + "Connection: close\r\n"
             + "\r\n";
 
-        conn.addResponse(headers, "");
         GetMethod method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        conn.addResponse(headers, "");
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
 
-        conn = new SimpleHttpConnection();
         headers = 
             "HTTP/1.0 200 OK\r\n"
             +"Connection: keep-alive\r\n"
@@ -208,9 +188,9 @@ public class TestResponseHeaders extends TestCase {
             + "Content-Length: 0\r\n"
             +"\r\n";
 
-        conn.addResponse(headers, "");
         method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        conn.addResponse(headers, "");
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertTrue(conn.isOpen());
@@ -218,27 +198,25 @@ public class TestResponseHeaders extends TestCase {
     
     public void testNoContentLength() throws Exception {
         // test with connection header
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         String headers = 
             "HTTP/1.1 200 OK\r\n"
             + "Connection: keep-alive\r\n"
             + "\r\n";
 
-        conn.addResponse(headers, "12345");
         GetMethod method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        conn.addResponse(headers, "12345");
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
         
         // test without connection header
-        conn = new SimpleHttpConnection();
         headers = "HTTP/1.1 200 OK\r\n\r\n";
 
         // test with connection header
-        conn.addResponse(headers, "12345");
         method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        conn.addResponse(headers, "12345");
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
@@ -246,30 +224,28 @@ public class TestResponseHeaders extends TestCase {
 
     public void testProxyNoContentLength() throws Exception {
         // test with proxy-connection header
-        SimpleHttpConnection conn = new SimpleHttpConnection();
         String headers =
             "HTTP/1.1 200 OK\r\n"
             + "proxy-connection: keep-alive\r\n"
             + "\r\n";
 
-        conn.addResponse(headers, "12345");
         conn.setProxyHost("proxy");
         conn.setProxyPort(1);
         GetMethod method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        conn.addResponse(headers, "12345");
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
 
         // test without proxy-connection header
-        conn = new SimpleHttpConnection();
         headers = "HTTP/1.1 200 OK\r\n\r\n";
 
-        conn.addResponse(headers, "12345");
         conn.setProxyHost("proxy");
         conn.setProxyPort(1);
         method = new GetMethod("/");
-        method.execute(new HttpState(), conn);
+        conn.addResponse(headers, "12345");
+        client.executeMethod(method);
         method.getResponseBodyAsString();
         
         assertFalse(conn.isOpen());
@@ -280,10 +256,9 @@ public class TestResponseHeaders extends TestCase {
         String headers =
                 "HTTP/1.1 200 OK\r\n" +
                 "Content-Length: " + body.length() + "\r\n";
-        HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
-        method.execute(state, conn);
+        conn.addResponse(headers, body);
+        client.executeMethod(method);
         assertEquals(null, method.getResponseHeader(null));
         assertEquals(null, method.getResponseHeader("bogus"));
     }
@@ -299,10 +274,9 @@ public class TestResponseHeaders extends TestCase {
                 "Date: Wed, 28 Mar 2001\r\n" + 
                 " 05:05:04 GMT\r\n" +
                 "Server: UserLand Frontier/7.0-WinNT\r\n";
-        HttpState state = new HttpState();
         HttpMethod method = new SimpleHttpMethod();
-        SimpleHttpConnection conn = new SimpleHttpConnection(headers, body);
-        method.execute(state, conn);
+        conn.addResponse(headers, body);
+        client.executeMethod(method);
         assertEquals("close", method.getResponseHeader("Connection").getValue());
         assertEquals(body.length(), Integer.parseInt(method.getResponseHeader("Content-Length").getValue()));
         assertEquals("text/xml; charset=utf-8 boundary=XXXX", method.getResponseHeader("Content-Type").getValue());
