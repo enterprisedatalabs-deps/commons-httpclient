@@ -3,7 +3,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.5 2002/10/03 08:57:21 dion Exp $</revision>
+      <revision>$Id: logging.xml,v 1.6 2002/10/03 09:11:49 dion Exp $</revision>
    </properties>
 
    <body>
@@ -37,7 +37,7 @@
             <code>org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient.Authenticator=trace</code><br />
             The default log level for all classes can be set to a default by
             using the following:<br />
-            <code>org.apache.commons.logging.simplelog.defaultlog=info</code><br \>
+            <code>org.apache.commons.logging.simplelog.defaultlog=info</code><br />
          </p><p>
             <u>wireLog</u><br />
             There is one log that cuts across several classes that is used for
