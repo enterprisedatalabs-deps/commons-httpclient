@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.2 2001/05/19 22:32:28 remm Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/19 22:32:28 $
  *
  * ====================================================================
  *
@@ -178,4 +178,14 @@ public class OptionsMethod
     }
     
     
+    /**
+     * Return true if the method needs a content-length header in the request.
+     *
+     * @return true if a content-length header will be expected by the server
+     */
+    public boolean needContentLength() {
+        return false;
+    }
+
+
 }
