@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.9 2003/02/20 01:03:56 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/20 01:03:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.10 2003/02/20 03:14:01 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/20 03:14:01 $
  *
  * ====================================================================
  *
@@ -105,13 +105,13 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     private int maxConnections = 2;   // Per RFC 2616 sec 8.1.4
 
     /** mapping from reference to hostConfiguration */
-    private final Map referenceToHostConfig;
+    private Map referenceToHostConfig;
 
     /**
      * the reference queue used to track when HttpConnections are lost to the
      * garbage collector
      */
-    private final ReferenceQueue referenceQueue;
+    private ReferenceQueue referenceQueue;
 
     /**
      * No-args constructor

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.1 2003/02/12 12:30:44 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/02/12 12:30:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.2 2003/02/20 03:14:01 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/02/20 03:14:01 $
  *
  * ====================================================================
  *
@@ -125,7 +125,7 @@ public class TestWebappMultiPostMethod extends TestWebappBase {
      */
     public void testPostFilePart() throws Exception {
         MultipartPostMethod method = new MultipartPostMethod(bodyUrl);
-        byte[] content = new byte[] {'H', 'e', 'l', 'l', 'o' };
+        byte[] content = "Hello".getBytes();
         method.addPart(
           new FilePart(
             "param1", 
