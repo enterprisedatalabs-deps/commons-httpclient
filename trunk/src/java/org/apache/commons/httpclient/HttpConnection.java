@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.79 2003/11/05 20:45:34 olegk Exp $
- * $Revision: 1.79 $
- * $Date: 2003/11/05 20:45:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.80 2003/11/08 21:26:03 olegk Exp $
+ * $Revision: 1.80 $
+ * $Date: 2003/11/08 21:26:03 $
  *
  * ====================================================================
  *
@@ -121,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.79 $ $Date: 2003/11/05 20:45:34 $
+ * @version   $Revision: 1.80 $ $Date: 2003/11/08 21:26:03 $
  */
 public class HttpConnection {
 
@@ -782,7 +782,8 @@ public class HttpConnection {
         if (rcvBufSize >= 0) {
             socket.setReceiveBufferSize(rcvBufSize);
         }        
-        inputStream = new PushbackInputStream(socket.getInputStream());
+        inputStream = new PushbackInputStream(
+            new WrappedInputStream(socket.getInputStream()));
         outputStream = new BufferedOutputStream(
             new WrappedOutputStream(socket.getOutputStream()),
             socket.getSendBufferSize()
