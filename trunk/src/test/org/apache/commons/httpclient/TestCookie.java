@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.10 2002/05/01 07:07:50 rwaldhoff Exp $
- * $Revision: 1.10 $
- * $Date: 2002/05/01 07:07:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.11 2002/10/21 14:39:22 oglueck Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/10/21 14:39:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import java.util.Iterator;
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 public class TestCookie extends TestCase {
 
@@ -632,6 +632,39 @@ public class TestCookie extends TestCase {
         }catch(Exception e){
             fail("Threw wrong type of exception.  Expected IllegalArgumentException.");
         }
+    }
+
+    /**
+     * Tests several date formats.
+     */
+    public void testDateFormats() throws Exception {
+        //comma, dashes
+        checkDate("Thu, 01-Jan-70 00:00:10 GMT");
+        checkDate("Thu, 01-Jan-2070 00:00:10 GMT");
+        //no comma, dashes
+        checkDate("Thu 01-Jan-70 00:00:10 GMT");
+        checkDate("Thu 01-Jan-2070 00:00:10 GMT");
+        //comma, spaces
+        checkDate("Thu, 01 Jan 70 00:00:10 GMT");
+        checkDate("Thu, 01 Jan 2070 00:00:10 GMT");
+        //no comma, spaces
+        checkDate("Thu 01 Jan 70 00:00:10 GMT");
+        checkDate("Thu 01 Jan 2070 00:00:10 GMT");
+        //weird stuff
+        checkDate("Wed, 20-Nov-2002 09-38-33 GMT");
+
+
+        try {
+            checkDate("this aint a date");
+            fail("Date check is bogous");
+        } catch(Exception e) {
+            /* must fail */
+        }
+    }
+
+    private void checkDate(String date) throws Exception {
+        Header setCookie = new Header("Set-Cookie", "custno=12345;Expires='"+date+"'");
+        Cookie.parse("localhost","/",setCookie);
     }
 }
 

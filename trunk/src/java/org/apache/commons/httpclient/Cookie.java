@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.23 2002/10/11 07:37:46 oglueck Exp $
- * $Revision: 1.23 $
- * $Date: 2002/10/11 07:37:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.24 2002/10/21 14:39:22 oglueck Exp $
+ * $Revision: 1.24 $
+ * $Date: 2002/10/21 14:39:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,7 +91,7 @@ import java.util.StringTokenizer;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.23 $ $Date: 2002/10/11 07:37:46 $
+ * @version $Revision: 1.24 $ $Date: 2002/10/21 14:39:22 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -1099,7 +1099,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
        new SimpleDateFormat("EEE dd MMM yy HH:mm:ss z", Locale.US),
        new SimpleDateFormat("EEE dd MMM yyyy HH:mm:ss z", Locale.US),
        new SimpleDateFormat("EEE, dd MMM yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US)
+       new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US),
+       new SimpleDateFormat("EEE, dd-MMM-yyyy HH-mm-ss z", Locale.US),
+       new SimpleDateFormat("EEE dd-MMM-yyyy HH-mm-ss z", Locale.US)
    };
 
    /** Collator for Cookie comparisons.  Could be replaced with references to specific Locales. */
