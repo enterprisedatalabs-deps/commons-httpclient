@@ -60,6 +60,13 @@
 
   </developers>
 
+  <contributors>
+    <contributor>
+    	<name>Ryan Lubke</name>
+    	<email>Ryan.Lubke@Sun.COM</email>
+    </contributor>
+  </contributors>
+  
   <dependencies>
 
     <dependency>
