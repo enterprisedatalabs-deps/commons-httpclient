@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.16 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.17 2003/03/08 21:30:02 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/03/08 21:30:02 $
  *
  * ====================================================================
  *
@@ -116,7 +116,7 @@ import java.util.Vector;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 1.0
- * @version $Revision: 1.16 $ $Date: 2003/01/31 00:33:36 $
+ * @version $Revision: 1.17 $ $Date: 2003/03/08 21:30:02 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -302,20 +302,21 @@ public class HeaderElement extends NameValuePair {
                  * For the general cases, rfc1123-date, rfc850-date.
                  */
                 if (tokenizer.hasMoreTokens()) {
-                    if (nextToken.endsWith("Mon") 
-                        || nextToken.endsWith("Tue")
-                        || nextToken.endsWith("Wed") 
-                        || nextToken.endsWith("Thu")
-                        || nextToken.endsWith("Fri")
-                        || nextToken.endsWith("Sat")
-                        || nextToken.endsWith("Sun")
-                        || nextToken.endsWith("Monday") 
-                        || nextToken.endsWith("Tuesday") 
-                        || nextToken.endsWith("Wednesday") 
-                        || nextToken.endsWith("Thursday") 
-                        || nextToken.endsWith("Friday") 
-                        || nextToken.endsWith("Saturday") 
-                        || nextToken.endsWith("Sunday")) {
+                    String s = nextToken.toLowerCase();
+                    if (nextToken.endsWith("mon") 
+                        || s.endsWith("tue")
+                        || s.endsWith("wed") 
+                        || s.endsWith("thu")
+                        || s.endsWith("fri")
+                        || s.endsWith("sat")
+                        || s.endsWith("sun")
+                        || s.endsWith("monday") 
+                        || s.endsWith("tuesday") 
+                        || s.endsWith("wednesday") 
+                        || s.endsWith("thursday") 
+                        || s.endsWith("friday") 
+                        || s.endsWith("saturday") 
+                        || s.endsWith("sunday")) {
 
                         nextToken += "," + tokenizer.nextToken();
                     }
