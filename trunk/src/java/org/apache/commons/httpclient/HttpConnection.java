@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.64 2003/05/07 03:30:36 mbecke Exp $
- * $Revision: 1.64 $
- * $Date: 2003/05/07 03:30:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.65 2003/05/08 17:33:51 olegk Exp $
+ * $Revision: 1.65 $
+ * $Date: 2003/05/08 17:33:51 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.64 $ $Date: 2003/05/07 03:30:36 $
+ * @version   $Revision: 1.65 $ $Date: 2003/05/08 17:33:51 $
  */
 public class HttpConnection {
 
@@ -826,7 +826,8 @@ public class HttpConnection {
     }
 
     /**
-     * Tests if input data avaialble.
+     * Tests if input data avaialble. This method returns immediately
+     * and does not perform any read operations on the input socket
      * 
      * @return boolean <tt>true</tt> if input data is availble, 
      *                 <tt>false</tt> otherwise.
@@ -836,8 +837,48 @@ public class HttpConnection {
      */
     public boolean isResponseAvailable() 
         throws IOException {
+        LOG.trace("enter HttpConnection.isResponseAvailable()");
         assertOpen();
         return this.inputStream.available() > 0;
+    }
+
+    /**
+     * Tests if input data becomes available within the given period time in milliseconds.
+     * 
+     * @param timeout The number milliseconds to wait for input data to become available 
+     * @return boolean <tt>true</tt> if input data is availble, 
+     *                 <tt>false</tt> otherwise.
+     * 
+     * @throws IOException If an IO problem occurs
+     * @throws IllegalStateException If the connection isn't open.
+     */
+    public boolean isResponseAvailable(int timeout) 
+        throws IOException {
+        LOG.trace("enter HttpConnection.isResponseAvailable(int)");
+        assertOpen();
+        boolean result = false;
+        if (this.inputStream.available() > 0) {
+            result = true;
+        } else {
+            try {
+                this.socket.setSoTimeout(timeout);
+                int byteRead = inputStream.read();
+                if (byteRead != -1) {
+                    inputStream.unread(byteRead);
+                    LOG.debug("Input data available");
+                    result = true;
+                } else {
+                    LOG.debug("Input data not available");
+                }
+            } catch (InterruptedIOException e) {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Input data not available after " + timeout + " ms");
+                }
+            } finally {
+                socket.setSoTimeout(soTimeout);
+            }
+        }
+        return result;
     }
 
     /**
@@ -977,10 +1018,9 @@ public class HttpConnection {
     }
 
     /**
-     * Read up to <tt>"\r\n"</tt> from my (unchunked) input stream.
+     * Read up to <tt>"\n"</tt> from my (unchunked) input stream.
      * If the stream ends before the line terminator is found,
      * the last part of the string will still be returned.
-     * '\r' and '\n' are allowed to appear individually in the stream.
      *
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
@@ -1354,5 +1394,4 @@ public class HttpConnection {
     
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;
-
 }

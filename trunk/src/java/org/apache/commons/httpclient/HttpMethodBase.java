@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.144 2003/05/02 22:06:10 mbecke Exp $
- * $Revision: 1.144 $
- * $Date: 2003/05/02 22:06:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.145 2003/05/08 17:33:51 olegk Exp $
+ * $Revision: 1.145 $
+ * $Date: 2003/05/08 17:33:51 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.144 $ $Date: 2003/05/02 22:06:10 $
+ * @version $Revision: 1.145 $ $Date: 2003/05/08 17:33:51 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1966,7 +1966,17 @@ public abstract class HttpMethodBase implements HttpMethod {
         // RFC2616, 4.4 item number 3
         if (transferEncodingHeader != null) {
             if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
-                result = new ChunkedInputStream(is, this);
+                // Some HTTP servers do not bother sending a closing chunk 
+                // if response body is empty
+                if (conn.isResponseAvailable(conn.getSoTimeout())) {
+                    result = new ChunkedInputStream(is, this);
+                } else {
+                    if (this.isStrictMode()) {
+                        throw new HttpException("Chunk-encoded body declared but not sent");
+                    } else {
+                        LOG.warn("Chunk-encoded body missing");
+                    }
+                }
             }
         } else {
             int expectedLength = getResponseContentLength();

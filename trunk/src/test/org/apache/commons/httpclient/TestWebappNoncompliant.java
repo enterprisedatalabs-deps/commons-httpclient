@@ -128,5 +128,39 @@ public class TestWebappNoncompliant extends TestWebappBase
     }
 
 
-    
+    /** 
+     * Test if a response to HEAD method from non-compliant server
+     * that contains an unexpected body content can be correctly redirected 
+     */ 
+
+    public void testNoncompliantHeadWithResponseBody() 
+      throws Exception {
+          HttpClient client = createHttpClient();
+          HeadMethod method = new NoncompliantHeadMethod("/" + getWebappContext() + "/redirect");
+          method.setBodyCheckTimeout(50);
+          client.executeMethod(method);
+          assertEquals(200,method.getStatusCode());
+          method.releaseConnection();
+    }
+
+    /** 
+     * Test if a response to HEAD method from non-compliant server
+     * causes an HttpException to be thrown 
+     */ 
+
+    public void testNoncompliantHeadStrictMode() 
+      throws Exception {
+          HttpClient client = createHttpClient();
+          client.setStrictMode(true);
+          HeadMethod method = new NoncompliantHeadMethod("/" + getWebappContext() + "/body");
+          method.setBodyCheckTimeout(50);
+          try {
+              client.executeMethod(method);
+              fail("HttpException should have been thrown"); 
+          } catch(HttpException e) {
+              // Expected
+          }
+          method.releaseConnection();
+    }
+
 }

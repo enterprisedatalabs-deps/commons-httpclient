@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.17 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.18 2003/05/08 17:33:52 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/05/08 17:33:52 $
  *
  * ====================================================================
  *
@@ -66,6 +66,7 @@ package org.apache.commons.httpclient.methods;
 import java.io.IOException;
 
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.logging.Log;
@@ -91,8 +92,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.17 $
+ * @version $Revision: 1.18 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -100,6 +102,8 @@ public class HeadMethod extends HttpMethodBase {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HeadMethod.class);
+
+    private int bodyCheckTimeout = -1; /* Disabled per default */
 
     //~ Constructors ···························································
 
@@ -163,10 +167,46 @@ public class HeadMethod extends HttpMethodBase {
     throws IOException {
         LOG.trace(
             "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
+        
+        if (this.bodyCheckTimeout < 0) {
+            responseBodyConsumed();
+        } else {
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Check for non-compliant response body. Timeout in " 
+                 + this.bodyCheckTimeout + " ms");    
+            }
+            if (conn.isResponseAvailable(this.bodyCheckTimeout)) {
+                if (isStrictMode()) {
+                    throw new HttpException(
+                        "Body content may not be sent in response to HTTP HEAD request");
+                } else {
+                    LOG.warn("Body content returned in response to HTTP HEAD");    
+                }
+                super.readResponseBody(state, conn);
+            }
+        }
 
-        // despite the possible presence of a content-length header,
-        // HEAD returns no response body
-        responseBodyConsumed();
-        return;
     }
+	/**
+     * Return non-compliant response body check timeout.
+     * 
+	 * @return The period of time in milliseconds to wait for a response 
+     *         body from a non-compliant server. <tt>-1</tt> returned when 
+     *         non-compliant response body check is disabled
+	 */
+    public int getBodyCheckTimeout() {
+        return this.bodyCheckTimeout;
+    }
+
+	/**
+     * Set non-compliant response body check timeout.
+     * 
+	 * @param timeout The period of time in milliseconds to wait for a response 
+     *         body from a non-compliant server. <tt>-1</tt> can be used to 
+     *         disable non-compliant response body check 
+	 */
+    public void setBodyCheckTimeout(int timeout) {
+        this.bodyCheckTimeout = timeout;
+    }
+
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.14 2003/04/27 19:43:42 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/04/27 19:43:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.15 2003/05/08 17:33:53 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/05/08 17:33:53 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,7 +91,7 @@ class SimpleHttpConnection extends HttpConnection {
     Vector headers = new Vector();
     Vector bodies = new Vector();
 
-    ByteArrayInputStream inputStream;
+    InputStream inputStream;
 
     ByteArrayOutputStream bodyOutputStream = null;
 
@@ -190,6 +190,15 @@ class SimpleHttpConnection extends HttpConnection {
         }
     }
 
+    public boolean isResponseAvailable() throws IOException {
+        assertOpen();
+        return inputStream.available() > 0;
+    }
+
+    public boolean isResponseAvailable(int timeout) throws IOException {
+        return isResponseAvailable();
+    }
+
     public void write(byte[] data)
     throws IOException, IllegalStateException, HttpRecoverableException {
     }
@@ -216,6 +225,5 @@ class SimpleHttpConnection extends HttpConnection {
     public void flushRequestOutputStream() throws IOException {
         assertOpen();
     }
-
 }
 

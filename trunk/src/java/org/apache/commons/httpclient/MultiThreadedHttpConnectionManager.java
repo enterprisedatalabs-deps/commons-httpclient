@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.15 2003/04/27 19:43:41 mbecke Exp $
- * $Revision: 1.15 $
- * $Date: 2003/04/27 19:43:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.16 2003/05/08 17:33:52 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/05/08 17:33:52 $
  *
  * ====================================================================
  *
@@ -826,6 +826,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         public boolean isResponseAvailable() throws IOException {
             if (hasConnection()) {
                 return  wrappedConnection.isResponseAvailable();
+            } else {
+                return false;
+            }
+        }
+
+        public boolean isResponseAvailable(int timeout) throws IOException {
+            if (hasConnection()) {
+                return  wrappedConnection.isResponseAvailable(timeout);
             } else {
                 return false;
             }

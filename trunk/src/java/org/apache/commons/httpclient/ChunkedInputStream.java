@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.15 2003/02/16 13:08:32 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/02/16 13:08:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.16 2003/05/08 17:33:51 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/05/08 17:33:51 $
  *
  * ====================================================================
  *
@@ -102,6 +102,9 @@ public class ChunkedInputStream extends InputStream {
     /** The current position within the current chunk */
     private int pos;
 
+    /** True if we'are at the beginning of stream */
+    private boolean bof = true;
+
     /** True if we've reached the end of stream */
     private boolean eof = false;
 
@@ -122,19 +125,14 @@ public class ChunkedInputStream extends InputStream {
     public ChunkedInputStream(
         final InputStream in, final HttpMethod method) throws IOException {
             
-      if (null == in) {
-        throw new NullPointerException("InputStream parameter");
+      if (in == null) {
+        throw new IllegalArgumentException("InputStream parameter may not be null");
       }
-      if (null == method) {
-        throw new NullPointerException("HttpMethod parameter");
+      if (method == null) {
+        throw new IllegalArgumentException("HttpMethod parameter may not be null");
       }
         this.in = in;
         this.method = method;
-        this.chunkSize = getChunkSizeFromInputStream(in, false);
-        if (chunkSize == 0) {
-            eof = true;
-            parseTrailerHeaders();
-        }
         this.pos = 0;
     }
 
@@ -215,17 +213,29 @@ public class ChunkedInputStream extends InputStream {
     }
 
     /**
-     * Read the next chunk.
+     * Read the CRLF terminator.
      * @throws IOException If an IO error occurs.
      */
-    private void nextChunk() throws IOException {
+    private void readCRLF() throws IOException {
         int cr = in.read();
         int lf = in.read();
         if ((cr != '\r') || (lf != '\n')) { 
             throw new IOException(
                 "CRLF expected at end of chunk: " + cr + "/" + lf);
         }
+    }
+
+
+    /**
+     * Read the next chunk.
+     * @throws IOException If an IO error occurs.
+     */
+    private void nextChunk() throws IOException {
+        if (!bof) {
+            readCRLF();
+        }
         chunkSize = getChunkSizeFromInputStream(in);
+        bof = false;
         pos = 0;
         if (chunkSize == 0) {
             eof = true;
@@ -246,8 +256,7 @@ public class ChunkedInputStream extends InputStream {
      * 
      * @throws IOException when the chunk size could not be parsed
      */
-    private static int getChunkSizeFromInputStream(
-      final InputStream in, boolean required) 
+    private static int getChunkSizeFromInputStream(final InputStream in) 
       throws IOException {
             
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -256,11 +265,7 @@ public class ChunkedInputStream extends InputStream {
         while (state != -1) {
         int b = in.read();
             if (b == -1) { 
-                if (required) {
-                    throw new IOException("chunked stream ended unexpectedly");
-                } else {
-                    return 0;
-                }
+                throw new IOException("chunked stream ended unexpectedly");
             }
             switch (state) {
                 case 0: 
@@ -319,21 +324,6 @@ public class ChunkedInputStream extends InputStream {
         return result;
     }
 
-    /**
-     * Expects the stream to start with a chunksize in hex with optional
-     * comments after a semicolon. The line must end with a CRLF: "a3; some
-     * comment\r\n" Positions the stream at the start of the next line.
-     *
-     * @param in The new input stream.
-     * 
-     * @return the chunk size as integer
-     * 
-     * @throws IOException when the chunk size could not be parsed
-     */
-    private static int getChunkSizeFromInputStream(final InputStream in) 
-      throws IOException {
-        return getChunkSizeFromInputStream(in, true);
-    }
     /**
      * Reads and stores the Trailer headers.
      * @throws IOException If an IO problem occurs
