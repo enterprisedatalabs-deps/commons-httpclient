@@ -1,3 +1,7 @@
+Changes since Release 2.0.1
+
+ * 21329 - Added input buffering to improve performance
+
 Release 2.0.1
 -------------------
 Changes since Release 2.0
