@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.17 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.17 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.18 2004/05/17 21:46:03 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/05/17 21:46:03 $
  *
  * ====================================================================
  *
@@ -475,7 +475,7 @@ public class HostConfiguration implements Cloneable {
      * 
      * @since 3.0
      * 
-     * @see HttpMethodParams
+     * @see HostParams
      */
     public void setParams(final HostParams params) {
         if (params == null) {

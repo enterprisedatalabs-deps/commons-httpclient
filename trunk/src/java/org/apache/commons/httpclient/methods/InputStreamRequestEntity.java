@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.3 2004/05/13 02:26:08 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2004/05/13 02:26:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.4 2004/05/17 21:46:03 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/17 21:46:03 $
  *
  * ====================================================================
  *
@@ -65,7 +65,7 @@ public class InputStreamRequestEntity implements RequestEntity {
 
     /**
      * Creates a new InputStreamRequestEntity with the given content and a content type of
-     * {@link RequestEntity#CONTENT_LENGTH_AUTO}.
+     * {@link #CONTENT_LENGTH_AUTO}.
      * @param content The content to set.
      */
     public InputStreamRequestEntity(InputStream content) {
@@ -74,7 +74,7 @@ public class InputStreamRequestEntity implements RequestEntity {
     
     /**
      * Creates a new InputStreamRequestEntity with the given content, content type, and a 
-     * content length of {@link RequestEntity#CONTENT_LENGTH_AUTO}.
+     * content length of {@link #CONTENT_LENGTH_AUTO}.
      * @param content The content to set.
      * @param contentType The type of the content, or <code>null</code>.
      */
@@ -156,7 +156,6 @@ public class InputStreamRequestEntity implements RequestEntity {
      * buffered.
      * 
      * @see #getContentLength()
-     * @see #setContentLength(long)
      */
     public boolean isRepeatable() {
         return content != null;
@@ -185,8 +184,6 @@ public class InputStreamRequestEntity implements RequestEntity {
     /**
      * Gets the content length.  If the content length has not been set, the content will be
      * buffered to determine the actual content length.
-     * 
-     * @see #setContentLength(long)
      */
     public long getContentLength() {
         if (contentLength == CONTENT_LENGTH_AUTO && buffer == null) {

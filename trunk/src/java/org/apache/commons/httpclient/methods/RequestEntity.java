@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/RequestEntity.java,v 1.3 2004/05/13 02:26:08 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2004/05/13 02:26:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/RequestEntity.java,v 1.4 2004/05/17 21:46:03 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/17 21:46:03 $
  *
  * ====================================================================
  *
@@ -39,7 +39,9 @@ public interface RequestEntity {
 
     /**
      * Tests if {@link #writeRequest(OutputStream)} can be called more than once.
-     * @return
+     * 
+     * @return <tt>true</tt> if the entity can be written to {@link OutputStream} more than once, 
+     * <tt>false</tt> otherwise.
      */
     boolean isRepeatable();
 
@@ -60,7 +62,7 @@ public interface RequestEntity {
     /**
      * Gets the entity's content type.  This content type will be used as the value for the
      * "Content-Type" header.
-     * @return
+     * @return the entity's content type
      * @see org.apache.commons.httpclient.HttpMethod#setRequestHeader(String, String)
      */
     String getContentType();
