@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67 2003/05/26 22:07:21 oglueck Exp $
- * $Revision: 1.67 $
- * $Date: 2003/05/26 22:07:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.1 2003/07/31 02:31:09 mbecke Exp $
+ * $Revision: 1.67.2.1 $
+ * $Date: 2003/07/31 02:31:09 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67 $ $Date: 2003/05/26 22:07:21 $
+ * @version   $Revision: 1.67.2.1 $ $Date: 2003/07/31 02:31:09 $
  */
 public class HttpConnection {
 
@@ -245,32 +245,6 @@ public class HttpConnection {
         }
         if (protocol == null) {
             throw new IllegalArgumentException("protocol is null");
-        }
-
-        if (LOG.isDebugEnabled()) {
-            StringBuffer buffer = new StringBuffer();
-            buffer.append("Creating connection for ");
-            buffer.append(host);
-            if (virtualHost != null) {
-                buffer.append("[");
-                buffer.append(virtualHost);
-                buffer.append("]");
-            }
-            if (port < 0) {
-                buffer.append(":");
-                buffer.append(port);
-            }
-            if (proxyHost != null) {
-                buffer.append(" via ");
-                buffer.append(proxyHost);
-                if (proxyPort < 0) {
-                    buffer.append(":");
-                    buffer.append(proxyPort);
-                }                
-            }
-            buffer.append(" using protocol ");
-            buffer.append(protocol.toString());
-            LOG.debug(buffer.toString());
         }
 
         proxyHostName = proxyHost;
@@ -476,7 +450,7 @@ public class HttpConnection {
      * @return <tt>true</tt> if I am connected
      */
     public boolean isOpen() {
-        if (used && isStale()) {
+        if (used && isStaleCheckingEnabled() && isStale()) {
             LOG.debug("Connection is stale, closing...");
             close();
         }
@@ -484,7 +458,30 @@ public class HttpConnection {
     }
 
     /**
-     * Determines whether a connection is "stale", which is to say that either
+     * Tests if stale checking is enabled.
+     * 
+     * @return <code>true</code> if enabled
+     * 
+     * @see #isStale()
+     */
+    public boolean isStaleCheckingEnabled() {
+        return staleCheckingEnabled;
+    }
+
+    /**
+     * Sets whether or not isStale() will be called when testing if this connection is open.
+     * 
+     * @param staleCheckingEnabled <code>true</code> to enable isStale()
+     * 
+     * @see #isStale()
+     * @see #isOpen()
+     */
+    public void setStaleCheckingEnabled(boolean staleCheckEnabled) {
+        this.staleCheckingEnabled = staleCheckEnabled;
+    }
+
+    /**
+     * Determines whether this connection is "stale", which is to say that either
      * it is no longer open, or an attempt to read the connection would fail.
      *
      * <p>Unfortunately, due to the limitations of the JREs prior to 1.4, it is
@@ -1415,11 +1412,14 @@ public class HttpConnection {
     /** TCP_NODELAY socket value */
     private boolean soNodelay = true;
     
-    /** Whether or not the _socket is a secure one. Note the difference to _ssl */
+    /** Whether or not the socket is a secure one. */
     private boolean usingSecureSocket = false;
     
     /** Whether I am tunneling a proxy or not */
     private boolean tunnelEstablished = false;
+    
+    /** Whether or not isStale() is used by isOpen() */
+    private boolean staleCheckingEnabled = true;
     
     /** Timeout until connection established (Socket created). 0 means no timeout. */
     private int connectTimeout = 0;

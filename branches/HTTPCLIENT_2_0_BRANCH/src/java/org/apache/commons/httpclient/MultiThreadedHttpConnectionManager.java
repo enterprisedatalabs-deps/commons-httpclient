@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.1 2003/07/23 01:47:20 mbecke Exp $
- * $Revision: 1.17.2.1 $
- * $Date: 2003/07/23 01:47:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.2 2003/07/31 02:31:09 mbecke Exp $
+ * $Revision: 1.17.2.2 $
+ * $Date: 2003/07/31 02:31:09 $
  *
  * ====================================================================
  *
@@ -69,6 +69,7 @@ import java.io.OutputStream;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
+import java.net.InetAddress;
 import java.net.SocketException;
 import java.util.Collections;
 import java.util.HashMap;
@@ -109,6 +110,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     /** Maximum number of connections allowed overall */
     private int maxTotalConnections = DEFAULT_MAX_TOTAL_CONNECTIONS;
 
+    /** The value to set when calling setStaleCheckingEnabled() on each connection */
+    private boolean connectionStaleCheckingEnabled = true;
+
     /** Connection Pool */
     private ConnectionPool connectionPool;
 
@@ -132,7 +136,29 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         this.referenceQueue = new ReferenceQueue();
 
         new ReferenceQueueThread().start();
+    }
 
+    /**
+     * Gets the staleCheckingEnabled value to be set on HttpConnections that are created.
+     * 
+     * @return <code>true</code> if stale checking will be enabled on HttpConections
+     * 
+     * @see HttpConnection#isStaleCheckingEnabled()
+     */
+    public boolean isConnectionStaleCheckingEnabled() {
+        return connectionStaleCheckingEnabled;
+    }
+
+    /**
+     * Sets the staleCheckingEnabled value to be set on HttpConnections that are created.
+     * 
+     * @param connectionStaleCheckingEnabled <code>true</code> if stale checking will be enabled 
+     * on HttpConections
+     * 
+     * @see HttpConnection#setStaleCheckingEnabled(boolean)
+     */
+    public void setConnectionStaleCheckingEnabled(boolean connectionStaleCheckingEnabled) {
+        this.connectionStaleCheckingEnabled = connectionStaleCheckingEnabled;
     }
 
     /**
@@ -279,7 +305,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 // become true
                 //
                 } else {
-                    // todo: keep track of which hostConfigurations have waiting
+                    // TODO: keep track of which hostConfigurations have waiting
                     // threads, so they avoid being sacrificed before necessary
 
                     try {
@@ -289,7 +315,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                         }
                         
                         if (LOG.isDebugEnabled()) {
-                            LOG.debug("Waiting for a connection ");
+                            LOG.debug("Unable to get a connection, waiting..., hostConfig=" + hostConfiguration);
                         }
                         
                         if (waitingThread == null) {
@@ -307,9 +333,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                         connectionPool.wait(timeToWait);
                         
                         // we have not been interrupted so we need to remove ourselves from the 
-                        // wait queue                      
-                        hostPool.waitingThreads.remove(waitingThread);            
-                        connectionPool.waitingThreads.remove(waitingThread);            
+                        // wait queue
+                        hostPool.waitingThreads.remove(waitingThread);
+                        connectionPool.waitingThreads.remove(waitingThread);
                     } catch (InterruptedException e) {
                         // do nothing
                     } finally {
@@ -380,11 +406,16 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     private HostConfiguration configurationForConnection(HttpConnection conn) {
 
         HostConfiguration connectionConfiguration = new HostConfiguration();
+        
         connectionConfiguration.setHost(
             conn.getHost(), 
             conn.getVirtualHost(), 
             conn.getPort(), 
-            conn.getProtocol());
+            conn.getProtocol()
+        );
+        if (conn.getLocalAddress() != null) {
+            connectionConfiguration.setLocalAddress(conn.getLocalAddress());
+        }
         if (conn.getProxyHost() != null) {
             connectionConfiguration.setProxy(conn.getProxyHost(), conn.getProxyPort());
         }
@@ -428,9 +459,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 && (numConnections < getMaxTotalConnections())) {
 
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Allocating new connection for hostConfig: " + hostConfiguration);
+                    LOG.debug("Allocating new connection, hostConfig=" + hostConfiguration);
                 }
                 connection = new HttpConnection(hostConfiguration);
+                connection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
                 connection.setHttpConnectionManager(MultiThreadedHttpConnectionManager.this);
                 numConnections++;
                 hostPool.numConnections++;
@@ -438,7 +470,17 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 // add a weak reference to this connection
                 referenceToHostConfig.put(new WeakReference(connection, referenceQueue),
                                           hostConfiguration);
+            } else if (LOG.isDebugEnabled()) {
+                if (hostPool.numConnections >= getMaxConnectionsPerHost()) {
+                    LOG.debug("No connection allocated, host pool has already reached "
+                        + "maxConnectionsPerHost, hostConfig=" + hostConfiguration
+                        + ", maxConnectionsPerhost=" + getMaxConnectionsPerHost());
+                } else {
+                    LOG.debug("No connection allocated, maxTotalConnections reached, "
+                        + "maxTotalConnections=" + getMaxTotalConnections());
+                }
             }
+            
             return connection;
         }
     
@@ -457,6 +499,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             if (listConnections == null) {
                 // First time for this config
                 listConnections = new HostConnectionPool();
+                listConnections.hostConfiguration = hostConfiguration;
                 mapHosts.put(hostConfiguration, listConnections);
             }
             
@@ -479,8 +522,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 connection = (HttpConnection) hostPool.freeConnections.removeFirst();
                 freeConnections.remove(connection);
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Getting connection for hostConfig: " + hostConfiguration);
+                    LOG.debug("Getting free connection, hostConfig=" + hostConfiguration);
                 }
+            } else if (LOG.isDebugEnabled()) {
+                LOG.debug("There were no free connections to get, hostConfig=" 
+                    + hostConfiguration);
             }
             return connection;
         }
@@ -496,7 +542,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 HostConfiguration connectionConfiguration = configurationForConnection(connection);
 
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Reclaiming unused connection for hostConfig: " 
+                    LOG.debug("Reclaiming unused connection, hostConfig=" 
                         + connectionConfiguration);
                 }
 
@@ -518,6 +564,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 hostPool.freeConnections.remove(connection);
                 hostPool.numConnections--;
                 numConnections--;
+            } else if (LOG.isDebugEnabled()) {
+                LOG.debug("Attempted to reclaim an unused connection but there were none.");
             }
         }
 
@@ -547,13 +595,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 
             if (hostPool.waitingThreads.size() > 0) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Notifying thread waiting on hostPool");
+                    LOG.debug("Notifying thread waiting on host pool, hostConfig=" 
+                        + hostPool.hostConfiguration);
                 }                
                 waitingThread = (WaitingThread) hostPool.waitingThreads.removeFirst();
                 waitingThreads.remove(waitingThread);
             } else if (waitingThreads.size() > 0) {
                 if (LOG.isDebugEnabled()) {
-                    LOG.debug("Notifying next waiting thread");
+                    LOG.debug("No-one waiting on host pool, notifying next waiting thread.");
                 }
                 waitingThread = (WaitingThread) waitingThreads.removeFirst();
                 waitingThread.hostConnectionPool.waitingThreads.remove(waitingThread);
@@ -575,7 +624,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             HostConfiguration connectionConfiguration = configurationForConnection(conn);
 
             if (LOG.isDebugEnabled()) {
-                LOG.debug("Freeing connection for hostConfig: " + connectionConfiguration);
+                LOG.debug("Freeing connection, hostConfig=" + connectionConfiguration);
             }
 
             synchronized (this) {
@@ -585,7 +634,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 hostPool.freeConnections.add(conn);
                 if (hostPool.numConnections == 0) {
                     // for some reason this connection pool didn't already exist
-                    LOG.error("host connection pool not found for: " 
+                    LOG.error("Host connection pool not found, hostConfig=" 
                               + connectionConfiguration);
                     hostPool.numConnections = 1;
                 }
@@ -593,14 +642,13 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 freeConnections.add(conn);
                 if (numConnections == 0) {
                     // for some reason this connection pool didn't already exist
-                    LOG.error("connection pool not found for: " 
+                    LOG.error("Host connection pool not found, hostConfig=" 
                               + connectionConfiguration);
                     numConnections = 1;
                 }
                 
                 notifyWaitingThread(hostPool);
             }
-
         }
     }
 
@@ -609,6 +657,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * of created connections.
      */
     private class HostConnectionPool {
+        /** The hostConfig this pool is for */
+        public HostConfiguration hostConfiguration;
+        
         /** The list of free connections */
         public LinkedList freeConnections = new LinkedList();
         
@@ -723,6 +774,38 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 wrappedConnection.close();
             } else {
                 // do nothing
+            }
+        }
+
+        public InetAddress getLocalAddress() {
+            if (hasConnection()) {
+                return wrappedConnection.getLocalAddress();
+            } else {
+                return null;
+            }
+        }
+
+        public boolean isStaleCheckingEnabled() {
+            if (hasConnection()) {
+                return wrappedConnection.isStaleCheckingEnabled();
+            } else {
+                return false;
+            }
+        }
+
+        public void setLocalAddress(InetAddress localAddress) {
+            if (hasConnection()) {
+                wrappedConnection.setLocalAddress(localAddress);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public void setStaleCheckingEnabled(boolean staleCheckEnabled) {
+            if (hasConnection()) {
+                wrappedConnection.setStaleCheckingEnabled(staleCheckEnabled);
+            } else {
+                throw new IllegalStateException("Connection has been released");
             }
         }
 
