@@ -12,7 +12,7 @@ you should add it to one (and only one) of the following files:
  * TestLocalHost.java
     - use this file if the test depends upon a local webserver
       (running on ${httpclient.test.localHost}/
-      ${httpclient.test.localPost})
+      ${httpclient.test.localPort})
 
  * TestWebapp.java
     - use this file if the test depends upon the test webapp
