@@ -10,7 +10,7 @@
   <shortDescription>Commons HttpClient</shortDescription>
 
   <description>
-    Embeddable Http Client
+    Embeddable HTTP Client
   </description>
 
   <developers>
@@ -56,16 +56,31 @@
       <organization>Independent consultant</organization>
       <roles><role>Java Developer</role></roles>
     </developer>
-
+    
+    <developer>
+      <name>Sung-Gu</name>
+      <id>jericho</id>
+      <email>jericho_at_pache_org</email>
+      <organization></organization>
+      <roles><role>Java Developer</role></roles>
+    </developer>
 
   </developers>
 
   <contributors>
+
     <contributor>
     	<name>Ryan Lubke</name>
     	<email>Ryan.Lubke@Sun.COM</email>
     </contributor>
+
+    <contributor>
+    	<name>Adrian Sutton</name>
+    	<email>adrian.sutton_at_ephox_com</email>
+    </contributor>
+
   </contributors>
+
   
   <dependencies>
 
@@ -76,11 +91,11 @@
 
     <dependency>
       <id>commons-logging</id>
-      <version>1.0.1</version>
+      <version>1.0.2</version>
     </dependency>
 
-
   </dependencies>
+
 
   <build>
 
