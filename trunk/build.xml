@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.18 2002/08/08 18:21:55 jsdever Exp $
+        $Id: build.xml,v 1.19 2002/09/07 17:16:13 sullis Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -361,7 +361,7 @@
              version      ="true"
              doctitle     ="&lt;h1&gt;${component.title}&lt;/h1&gt;"
              windowtitle  ="${component.title} (Version ${component.version})"
-             bottom       ="Copyright (c) 2001 - Apache Software Foundation">
+             bottom       ="Copyright (c) 2001-2002 - Apache Software Foundation">
       <classpath refid="test.classpath"/>
     </javadoc>
   </target>
