@@ -5,7 +5,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: contributors.xml,v 1.5 2002/07/19 22:32:45 jsdever Exp $</revision>
+      <revision>$Id: contributors.xml,v 1.6 2002/08/02 19:45:31 jsdever Exp $</revision>
    </properties>
 
    <body>
@@ -23,6 +23,7 @@
             <li>Joerg Gambihler</li>
             <li>Warren Gavin</li>
             <li>dIon Gillard</li>
+            <li>Ortwin Glück</li>
             <li>Xiaowei Jiang</li>
             <li>Rainer Klute</li>
             <li>Ryan Lubke</li>
