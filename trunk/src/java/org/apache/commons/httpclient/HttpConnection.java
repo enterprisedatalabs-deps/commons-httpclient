@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.47 2003/02/27 13:38:24 mbecke Exp $
- * $Revision: 1.47 $
- * $Date: 2003/02/27 13:38:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.48 2003/02/27 19:56:46 olegk Exp $
+ * $Revision: 1.48 $
+ * $Date: 2003/02/27 19:56:46 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.47 $ $Date: 2003/02/27 13:38:24 $
+ * @version   $Revision: 1.48 $ $Date: 2003/02/27 19:56:46 $
  */
 public class HttpConnection {
 
@@ -693,6 +693,12 @@ public class HttpConnection {
         while (System.currentTimeMillis() < overtime) {
             if (isResponseAvailable()) {
                 return true;
+            } else {
+                synchronized(this) {
+                    try {
+                        this.wait(50);
+                    } catch (InterruptedException e) {}
+                }
             }
         }
         LOG.debug("Waiting for response timeout");
