@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.62 2002/10/11 08:34:31 oglueck Exp $
- * $Revision: 1.62 $
- * $Date: 2002/10/11 08:34:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.63 2002/10/13 19:01:05 sullis Exp $
+ * $Revision: 1.63 $
+ * $Date: 2002/10/13 19:01:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.62 $ $Date: 2002/10/11 08:34:31 $
+ * @version $Revision: 1.63 $ $Date: 2002/10/13 19:01:05 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -181,13 +181,13 @@ public abstract class HttpMethodBase implements HttpMethod {
     //~ Instance variables ·····················································
 
     /** My request headers, if any. */
-    private HashMap requestHeaders = new HashMap();
+    private Map requestHeaders = new HashMap();
 
     /** The Status-Line from the response. */
     private StatusLine statusLine = null;
 
     /** My response headers, if any. */
-    private HashMap responseHeaders = new HashMap();
+    private Map responseHeaders = new HashMap();
 
     /** My response footers, if any. */
     private Map responseFooters = null;
