@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.16 2004/02/04 20:52:33 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/02/04 20:52:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.17 2004/02/09 18:01:07 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/02/09 18:01:07 $
  *
  * ====================================================================
  *
@@ -369,6 +369,9 @@ class HttpMethodDirector {
                         }
                     }
                 }
+                
+                this.conn.setSocketTimeout(this.conn.getParams().getSoTimeout());
+                
                 try {
                     method.execute(state, this.conn);
                     break;
