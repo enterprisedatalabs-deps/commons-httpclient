@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.116 2003/02/25 02:10:16 jsdever Exp $
- * $Revision: 1.116 $
- * $Date: 2003/02/25 02:10:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.117 2003/02/25 23:20:23 mbecke Exp $
+ * $Revision: 1.117 $
+ * $Date: 2003/02/25 23:20:23 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.116 $ $Date: 2003/02/25 02:10:16 $
+ * @version $Revision: 1.117 $ $Date: 2003/02/25 23:20:23 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1187,8 +1187,12 @@ public abstract class HttpMethodBase implements HttpMethod {
             } catch (IOException e) {
                 // attempting cleanup, don't care about exception.
             }
+        } else {
+            // Make sure the connection has been released. If the response 
+            // stream has not been set, this is the only way to release the 
+            // connection. 
+            ensureConnectionRelease();
         }
-
     }
 
     /**
