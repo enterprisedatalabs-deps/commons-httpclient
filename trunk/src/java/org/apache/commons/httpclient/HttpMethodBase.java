@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.19 2001/11/15 23:00:37 rwaldhoff Exp $
- * $Revision: 1.19 $
- * $Date: 2001/11/15 23:00:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.20 2001/12/04 21:47:57 rwaldhoff Exp $
+ * $Revision: 1.20 $
+ * $Date: 2001/12/04 21:47:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.19 $ $Date: 2001/11/15 23:00:37 $
+ * @version $Revision: 1.20 $ $Date: 2001/12/04 21:47:57 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -870,7 +870,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             statusLine = conn.readLine();
         }
         if(statusLine == null) {
-            throw new HttpException("Error in parsing the status line from the response: null");
+            throw new HttpException("Error in parsing the status line from the response: unable to find line starting with \"HTTP/\"");
         }
 
         if((!statusLine.startsWith("HTTP/1.1") &&
