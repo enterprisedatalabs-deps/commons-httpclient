@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.14 2004/09/14 20:11:32 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/09/14 20:11:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.15 2004/09/17 08:00:51 oglueck Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/09/17 08:00:51 $
  *
  * ====================================================================
  *
@@ -45,7 +45,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.14 $
+ * @version $Revision: 1.15 $
  * 
  * @since 3.0
  */
@@ -247,6 +247,15 @@ public class HttpMethodParams extends DefaultHttpParams {
      * </p>
      */ 
     public static final String RETRY_HANDLER = "http.method.retry-handler";
+    
+    /**
+     * Sets the maximum buffered response size (in bytes) that triggers no warning. Buffered
+     * responses exceeding this size will trigger a warning in the log.
+     * <p>
+     * This parameter expects a value if type {@link Integer}.
+     * </p>
+     */
+    public static final String BUFFER_WARN_TRIGGER_LIMIT = "http.method.response.buffer.warnlimit";
     
     /**
      * Creates a new collection of parameters with the collection returned

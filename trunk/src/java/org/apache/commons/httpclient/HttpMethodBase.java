@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.214 2004/09/16 06:46:30 olegk Exp $
- * $Revision: 1.214 $
- * $Date: 2004/09/16 06:46:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.215 2004/09/17 08:00:51 oglueck Exp $
+ * $Revision: 1.215 $
+ * $Date: 2004/09/17 08:00:51 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.214 $ $Date: 2004/09/16 06:46:30 $
+ * @version $Revision: 1.215 $ $Date: 2004/09/17 08:00:51 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -181,6 +181,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     
     /** Actual cookie policy */
     private CookieSpec cookiespec = null;
+
+    /** Default initial size of the response buffer if content length is unknown. */
+    private static final int DEFAULT_INITIAL_BUFFER_SIZE = 4*1024; // 4 kB
     
     // ----------------------------------------------------------- Constructors
 
@@ -667,6 +670,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Returns the response body of the HTTP method, if any, as an array of bytes.
      * If response body is not available or cannot be read, returns <tt>null</tt>
      * 
+     * Note: This will cause the entire response body to be buffered in memory. A
+     * malicious server may easily exhaust all the VM memory. It is strongly
+     * recommended, to use getResponseAsStream if the content length of the response
+     * is unknown or resonably large.
+     *  
      * @return The response body.
      * 
      * @throws IOException If an I/O (transport) problem occurs while obtaining the 
@@ -676,8 +684,18 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (this.responseBody == null) {
             InputStream instream = getResponseBodyAsStream();
             if (instream != null) {
+                long contentLength = getResponseContentLength();
+                if (contentLength > Integer.MAX_VALUE) { //guard below cast from overflow
+                    throw new IOException("Content too large to be buffered: "+ contentLength +" bytes");
+                }
+                int limit = getParams().getIntParameter(HttpMethodParams.BUFFER_WARN_TRIGGER_LIMIT, 1024*1024);
+                if ((contentLength == -1) || (contentLength > limit)) {
+                    LOG.warn("Going to buffer response body of large or unknown size. "
+                            +"Using getResponseAsStream instead is recommended.");
+                }
                 LOG.debug("Buffering response body");
-                ByteArrayOutputStream outstream = new ByteArrayOutputStream();
+                ByteArrayOutputStream outstream = new ByteArrayOutputStream(
+                        contentLength > 0 ? (int) contentLength : DEFAULT_INITIAL_BUFFER_SIZE);
                 byte[] buffer = new byte[4096];
                 int len;
                 while ((len = instream.read(buffer)) > 0) {
@@ -717,7 +735,12 @@ public abstract class HttpMethodBase implements HttpMethod {
      * If response body is not available or cannot be read, returns <tt>null</tt>
      * The string conversion on the data is done using the character encoding specified
      * in <tt>Content-Type</tt> header.
-     *
+     * 
+     * Note: This will cause the entire response body to be buffered in memory. A
+     * malicious server may easily exhaust all the VM memory. It is strongly
+     * recommended, to use getResponseAsStream if the content length of the response
+     * is unknown or resonably large.
+     * 
      * @return The response body.
      * 
      * @throws IOException If an I/O (transport) problem occurs while obtaining the 
