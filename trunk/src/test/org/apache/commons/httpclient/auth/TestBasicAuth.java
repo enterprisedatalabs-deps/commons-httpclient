@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.8 2004/11/09 04:25:05 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2004/11/09 04:25:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.9 2004/11/20 17:56:40 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/11/20 17:56:40 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -24,8 +24,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.auth;
@@ -36,11 +34,12 @@ import junit.framework.Test;
 import junit.framework.TestSuite;
 
 import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.httpclient.EchoService;
+import org.apache.commons.httpclient.FeedbackService;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpClientTestBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.ProxyTestDecorator;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.methods.GetMethod;
@@ -48,10 +47,9 @@ import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
-import org.apache.commons.httpclient.server.HttpService;
-import org.apache.commons.httpclient.server.RequestLine;
-import org.apache.commons.httpclient.server.SimpleRequest;
-import org.apache.commons.httpclient.server.SimpleResponse;
+import org.apache.commons.httpclient.server.AuthRequestHandler;
+import org.apache.commons.httpclient.server.HttpRequestHandlerChain;
+import org.apache.commons.httpclient.server.HttpServiceHandler;
 import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
@@ -59,7 +57,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.8 2004/11/09 04:25:05 mbecke Exp $
+ * @version $Id: TestBasicAuth.java,v 1.9 2004/11/20 17:56:40 olegk Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -82,152 +80,16 @@ public class TestBasicAuth extends HttpClientTestBase {
         return suite;
     }
 
-    private class BasicAuthService implements HttpService {
-
-        public BasicAuthService() {
-            super();
-        }
-
-        public boolean process(final SimpleRequest request, final SimpleResponse response)
-            throws IOException
-        {
-            Header challenge = new Header("WWW-Authenticate", "Basic realm=\"test\"");
-            RequestLine requestLine = request.getRequestLine();
-        	HttpVersion ver = requestLine.getHttpVersion();
-            Header auth = request.getFirstHeader("Authorization");
-            if (auth == null) { 
-                response.setStatusLine(ver, HttpStatus.SC_UNAUTHORIZED);
-                response.addHeader(challenge);
-                response.setBodyString("Authorization required");
-                return true;
-            }
-            boolean pass = false;
-            String s = auth.getValue();
-            int i = s.indexOf(" ");
-            if (i != -1) {
-                String authtype = s.substring(0, i);
-                if ("BASIC".equalsIgnoreCase(authtype)) {
-                    String creds = s.substring(i + 1, s.length());
-                    creds = EncodingUtil.getAsciiString(
-                        Base64.decodeBase64(
-                            EncodingUtil.getAsciiBytes(creds)));
-                    if (creds.equals("test:test")) {
-                        pass = true;    
-                    }
-                }
-            }
-            if (!pass) {
-                response.setStatusLine(ver, HttpStatus.SC_FORBIDDEN);
-                response.addHeader(challenge);
-                response.setBodyString("Access forbidden");
-                return true;
-            }
-            response.setStatusLine(ver, HttpStatus.SC_OK);
-            String requestBody = request.getBodyString();
-            if (requestBody != null && requestBody.length() > 0) {
-                // echo the body if there is one
-                response.setBodyString(requestBody);
-            } else {
-                response.setBodyString("Authorization successful");
-            }
-            return true;
-        }
-    }
-    
-    private class BasicAuthService2 implements HttpService {
-
-        public BasicAuthService2() {
-            super();
-        }
-
-        public boolean process(final SimpleRequest request, final SimpleResponse response)
-            throws IOException
-        {
-            Header challenge = new Header("WWW-Authenticate", "Basic realm=\"test2\"");
-            RequestLine requestLine = request.getRequestLine();
-        	HttpVersion ver = requestLine.getHttpVersion();
-            Header auth = request.getFirstHeader("Authorization");
-            if (auth == null) { 
-                response.setStatusLine(ver, HttpStatus.SC_UNAUTHORIZED);
-                response.addHeader(challenge);
-                response.setBodyString("Authorization required");
-                return true;
-            }
-            boolean pass = false;
-            String s = auth.getValue();
-            int i = s.indexOf(" ");
-            if (i != -1) {
-                String authtype = s.substring(0, i);
-                if ("BASIC".equalsIgnoreCase(authtype)) {
-                    String creds = s.substring(i + 1, s.length());
-                    creds = EncodingUtil.getAsciiString(
-                        Base64.decodeBase64(
-                            EncodingUtil.getAsciiBytes(creds)));
-                    if (creds.equals("test2:test2")) {
-                        pass = true;    
-                    }
-                }
-            }
-            if (!pass) {
-                response.setStatusLine(ver, HttpStatus.SC_FORBIDDEN);
-                response.addHeader(challenge);
-                response.setBodyString("Access forbidden");
-                return true;
-            }
-            response.setStatusLine(ver, HttpStatus.SC_OK);
-            response.setBodyString("Authorization successful");
-            return true;
-        }
-    }
-
-    private class BasicAuthService3 implements HttpService {
-
-        public BasicAuthService3() {
-            super();
-        }
-
-        public boolean process(final SimpleRequest request, final SimpleResponse response)
-            throws IOException
-        {
-            Header challenge = new Header("WwW-AuThEnTiCaTe", "bAsIc ReAlM=\"test\"");
-            RequestLine requestLine = request.getRequestLine();
-        	HttpVersion ver = requestLine.getHttpVersion();
-            Header auth = request.getFirstHeader("Authorization");
-            if (auth == null) { 
-                response.setStatusLine(ver, HttpStatus.SC_UNAUTHORIZED);
-                response.addHeader(challenge);
-                response.setBodyString("Authorization required");
-                return true;
-            }
-            boolean pass = false;
-            String s = auth.getValue();
-            int i = s.indexOf(" ");
-            if (i != -1) {
-                String authtype = s.substring(0, i);
-                if ("BASIC".equalsIgnoreCase(authtype)) {
-                    String creds = s.substring(i + 1, s.length());
-                    creds = EncodingUtil.getAsciiString(
-                        Base64.decodeBase64(
-                            EncodingUtil.getAsciiBytes(creds)));
-                    if (creds.equals("test:test")) {
-                        pass = true;    
-                    }
-                }
-            }
-            if (!pass) {
-                response.setStatusLine(ver, HttpStatus.SC_FORBIDDEN);
-                response.addHeader(challenge);
-                response.setBodyString("Access forbidden");
-                return true;
-            }
-            response.setStatusLine(ver, HttpStatus.SC_OK);
-            response.setBodyString("Authorization successful");
-            return true;
-        }
-    }
-
     public void testBasicAuthenticationWithNoCreds() throws IOException {
-        this.server.setHttpService(new BasicAuthService());
+
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+        
+        this.server.setRequestHandler(handlerchain);
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -243,7 +105,15 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testBasicAuthenticationWithNoCredsRetry() throws IOException {
-        this.server.setHttpService(new BasicAuthService());
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+        
+        this.server.setRequestHandler(handlerchain);
+
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -259,7 +129,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         // now try with credentials
         httpget = new GetMethod("/test/");
         try {
-            this.client.getState().setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "test"));
+            this.client.getState().setCredentials(AuthScope.ANY, creds);
             this.client.executeMethod(httpget);
             assertNotNull(httpget.getStatusLine());
             assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
@@ -292,10 +162,19 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
     
     public void testBasicAuthenticationWithDefaultCreds() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
-        state.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(AuthScope.ANY, creds);
         this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService());
+        
+        this.server.setRequestHandler(handlerchain);
+
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -307,7 +186,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = httpget.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = httpget.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
@@ -316,14 +195,23 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testBasicAuthentication() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
         AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(authscope, creds);
         this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService());
+
+        this.server.setRequestHandler(handlerchain);
+
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -335,7 +223,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = httpget.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = httpget.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
@@ -344,6 +232,13 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testBasicAuthenticationWithInvalidCredentials() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
         AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
@@ -351,7 +246,9 @@ public class TestBasicAuth extends HttpClientTestBase {
             "test");
         state.setCredentials(authscope, new UsernamePasswordCredentials("test", "stuff"));
         this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService());
+
+        this.server.setRequestHandler(handlerchain);
+        
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -359,7 +256,7 @@ public class TestBasicAuth extends HttpClientTestBase {
             httpget.releaseConnection();
         }
         assertNotNull(httpget.getStatusLine());
-        assertEquals(HttpStatus.SC_FORBIDDEN, httpget.getStatusLine().getStatusCode());
+        assertEquals(HttpStatus.SC_UNAUTHORIZED, httpget.getStatusLine().getStatusCode());
         AuthState authstate = httpget.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
         assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
@@ -367,6 +264,13 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testBasicAuthenticationWithMutlipleRealms1() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
         AuthScope realm1 = new AuthScope(
             this.server.getLocalAddress(), 
@@ -376,11 +280,12 @@ public class TestBasicAuth extends HttpClientTestBase {
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test2");
-        state.setCredentials(realm1, new UsernamePasswordCredentials("test","test"));
-        state.setCredentials(realm2, new UsernamePasswordCredentials("test2","test2"));
+        state.setCredentials(realm1, new UsernamePasswordCredentials("testuser","testpass"));
+        state.setCredentials(realm2, new UsernamePasswordCredentials("testuser2","testpass2"));
         this.client.setState(state);
 
-        this.server.setHttpService(new BasicAuthService());
+        this.server.setRequestHandler(handlerchain);
+        
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -392,7 +297,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = httpget.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = httpget.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
@@ -401,6 +306,13 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testBasicAuthenticationWithMutlipleRealms2() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser2", "testpass2");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds, "test2"));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
         AuthScope realm1 = new AuthScope(
             this.server.getLocalAddress(), 
@@ -410,11 +322,12 @@ public class TestBasicAuth extends HttpClientTestBase {
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test2");
-        state.setCredentials(realm1, new UsernamePasswordCredentials("test","test"));
-        state.setCredentials(realm2, new UsernamePasswordCredentials("test2","test2"));
+        state.setCredentials(realm1, new UsernamePasswordCredentials("testuser","testpass"));
+        state.setCredentials(realm2, new UsernamePasswordCredentials("testuser2","testpass2"));
         this.client.setState(state);
 
-        this.server.setHttpService(new BasicAuthService2());
+        this.server.setRequestHandler(handlerchain);
+        
         GetMethod httpget = new GetMethod("/test2/");
         try {
             this.client.executeMethod(httpget);
@@ -426,7 +339,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = httpget.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test2:test2")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser2:testpass2")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = httpget.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
@@ -435,11 +348,20 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testPreemptiveAuthorizationTrueWithCreds() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
-        state.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(AuthScope.ANY, creds);
         this.client.setState(state);
         this.client.getParams().setAuthenticationPreemptive(true);
-        this.server.setHttpService(new BasicAuthService());
+        
+        this.server.setRequestHandler(handlerchain);
+
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -451,7 +373,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = httpget.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = httpget.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
@@ -461,10 +383,19 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testPreemptiveAuthorizationTrueWithoutCreds() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
         this.client.setState(state);
         this.client.getParams().setAuthenticationPreemptive(true);
-        this.server.setHttpService(new BasicAuthService());
+        
+        this.server.setRequestHandler(handlerchain);
+
         GetMethod httpget = new GetMethod("/test/");
         try {
             this.client.executeMethod(httpget);
@@ -482,35 +413,19 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertFalse(authstate.isPreemptive());
     }
 
-    public void testBasicAuthenticationCaseInsensitivity() throws Exception {
-        HttpState state = new HttpState();
-        AuthScope authscope = new AuthScope(
-            this.server.getLocalAddress(), 
-            this.server.getLocalPort(),
-            "test");
-        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
-        this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService3());
-        GetMethod httpget = new GetMethod("/test/");
-        try {
-            this.client.executeMethod(httpget);
-        } finally {
-            httpget.releaseConnection();
-        }
-        assertNotNull(httpget.getStatusLine());
-        assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
-        Header auth = httpget.getRequestHeader("Authorization");
-        assertNotNull(auth);
-        String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
-        assertEquals(expected, auth.getValue());
-    }
-
     public void testCustomAuthorizationHeader() throws Exception {
-        String authResponse = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
-        this.server.setHttpService(new BasicAuthService());
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
+        this.server.setRequestHandler(handlerchain);
+
         GetMethod httpget = new GetMethod("/test/");
+        String authResponse = "Basic " + EncodingUtil.getAsciiString(
+                Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         httpget.addRequestHeader(new Header("Authorization", authResponse));
         try {
             this.client.executeMethod(httpget);
@@ -522,14 +437,23 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
     
     public void testHeadBasicAuthentication() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
         HttpState state = new HttpState();
         AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(authscope, creds);
         this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService());
+
+        this.server.setRequestHandler(handlerchain);
+
         HeadMethod head = new HeadMethod("/test/");
         try {
             this.client.executeMethod(head);
@@ -541,23 +465,32 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = head.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = head.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
         assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
         assertEquals("test", authstate.getRealm());
     }
-    
+
     public void testPostBasicAuthentication() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new EchoService()));
+
         HttpState state = new HttpState();
         AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(authscope, creds);
         this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService());
+
+        this.server.setRequestHandler(handlerchain);
+
         PostMethod post = new PostMethod("/test/");
         post.setRequestEntity(new StringRequestEntity("Test body"));
         try {
@@ -571,7 +504,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = post.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = post.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
@@ -580,14 +513,23 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
     
     public void testPutBasicAuthentication() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new EchoService()));
+
         HttpState state = new HttpState();
         AuthScope authscope = new AuthScope(
             this.server.getLocalAddress(), 
             this.server.getLocalPort(),
             "test");
-        state.setCredentials(authscope, new UsernamePasswordCredentials("test", "test"));
+        state.setCredentials(authscope, creds);
         this.client.setState(state);
-        this.server.setHttpService(new BasicAuthService());
+
+        this.server.setRequestHandler(handlerchain);
+
         PutMethod put = new PutMethod("/test/");
         put.setRequestEntity(new StringRequestEntity("Test body"));
         try {
@@ -601,12 +543,12 @@ public class TestBasicAuth extends HttpClientTestBase {
         Header auth = put.getRequestHeader("Authorization");
         assertNotNull(auth);
         String expected = "Basic " + EncodingUtil.getAsciiString(
-            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("testuser:testpass")));
         assertEquals(expected, auth.getValue());
         AuthState authstate = put.getHostAuthState();
         assertNotNull(authstate.getAuthScheme());
         assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
         assertEquals("test", authstate.getRealm());
     }
-    
+
 }

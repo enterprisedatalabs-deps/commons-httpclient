@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/EchoService.java,v 1.1 2004/10/06 03:39:58 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/06 03:39:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/EchoService.java,v 1.2 2004/11/20 17:56:39 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/11/20 17:56:39 $
  *
  * ====================================================================
  *
@@ -38,7 +38,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
 /**
  * A service that echos the request body.
  */
-class EchoService implements HttpService {
+public class EchoService implements HttpService {
 
     public EchoService() {
         super();

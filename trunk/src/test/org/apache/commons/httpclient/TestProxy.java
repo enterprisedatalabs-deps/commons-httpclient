@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.7 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.8 2004/11/20 17:56:39 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/20 17:56:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -32,6 +32,10 @@ import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.server.AuthRequestHandler;
+import org.apache.commons.httpclient.server.HttpRequestHandlerChain;
+import org.apache.commons.httpclient.server.HttpServiceHandler;
+import org.apache.commons.httpclient.server.SimpleHttpServer;
 import org.apache.commons.httpclient.server.SimpleProxy;
 
 import junit.framework.Test;
@@ -45,8 +49,9 @@ import junit.framework.TestSuite;
  */
 public class TestProxy extends TestCase {
 
-    private static String TARGET_HOST = null;
-    private static int TARGET_PORT = -1;
+    private SimpleProxy proxy = null;
+    private SimpleHttpServer httpserver = null;
+    private HttpClient httpclient = null;
 
     public TestProxy(String testName) {
         super(testName);
@@ -58,75 +63,94 @@ public class TestProxy extends TestCase {
 
     protected void setUp() throws Exception {
         super.setUp();
-        TARGET_HOST = System.getProperty("httpclient.test.localHost", "localhost");
-        TARGET_PORT = Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")); 
+        this.proxy = new SimpleProxy();
+        this.httpserver = new SimpleHttpServer();
+        this.httpclient = new HttpClient();
+        this.httpclient.getHostConfiguration().setHost(
+                this.httpserver.getLocalAddress(), 
+                this.httpserver.getLocalPort(),
+                Protocol.getProtocol("http"));
+        this.httpclient.getHostConfiguration().setProxy(
+                this.proxy.getLocalAddress(), 
+                this.proxy.getLocalPort());                
     }
 
+    protected void tearDown() throws Exception {
+        this.httpclient = null;
+        this.proxy.destroy();
+        this.proxy = null;
+        this.httpserver.destroy();
+        this.httpserver = null;
+        super.tearDown();
+    }
+    
     public void testSimpleGet() throws Exception {
-        SimpleProxy proxy = new SimpleProxy();
-
-        HttpClient client = new HttpClient();
-        HostConfiguration hc = new HostConfiguration();
-        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
-        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
-        client.setHostConfiguration(hc);
-
+        this.httpserver.setHttpService(new FeedbackService());
         GetMethod get = new GetMethod("/");
-        client.executeMethod(get);
-        assertEquals(200, get.getStatusCode());
-        get.releaseConnection();
+        try {
+            this.httpclient.executeMethod(get);
+            assertEquals(200, get.getStatusCode());
+        } finally {
+            get.releaseConnection();
+        }
     }
 
-    public void testAuthGet() throws Exception {
-        Credentials creds = new UsernamePasswordCredentials("user", "password");
-        SimpleProxy proxy = new SimpleProxy();
-        proxy.requireCredentials(creds);
+    public void testAuthHostGet() throws Exception {
 
-        HttpClient client = new HttpClient();
-        HostConfiguration hc = new HostConfiguration();
-        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
-        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
-        client.setHostConfiguration(hc);
-        client.getState().setProxyCredentials(AuthScope.ANY, creds);
-
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+        
+        this.httpserver.setRequestHandler(handlerchain);
+        
         GetMethod get = new GetMethod("/");
-        client.executeMethod(get);
-        assertEquals(200, get.getStatusCode());
-        get.releaseConnection();
+        try {
+            this.httpclient.executeMethod(get);
+            assertEquals(200, get.getStatusCode());
+        } finally {
+            get.releaseConnection();
+        }
     }
-
-        public void testSimplePost() throws Exception {
-        SimpleProxy proxy = new SimpleProxy();
-
-        HttpClient client = new HttpClient();
-        HostConfiguration hc = new HostConfiguration();
-        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
-        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
-        client.setHostConfiguration(hc);
-
-        PostMethod post = new PostMethod("/httpclienttest/body");
+    
+    public void testSimplePost() throws Exception {
+        this.httpserver.setHttpService(new FeedbackService());
+        PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
-        client.executeMethod(post);
-        assertEquals(200, post.getStatusCode());
-        post.releaseConnection();
+        try {
+            this.httpclient.executeMethod(post);
+            assertEquals(200, post.getStatusCode());
+            assertNotNull(post.getResponseBodyAsString());
+        } finally {
+            post.releaseConnection();
+        }
     }
 
     public void testAuthPost() throws Exception {
-        Credentials creds = new UsernamePasswordCredentials("user", "password");
-        SimpleProxy proxy = new SimpleProxy();
-        proxy.requireCredentials(creds);
-
-        HttpClient client = new HttpClient();
-        HostConfiguration hc = new HostConfiguration();
-        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
-        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
-        client.setHostConfiguration(hc);
-        client.getState().setProxyCredentials(AuthScope.ANY, creds);
-
-        PostMethod post = new PostMethod("/httpclienttest/body");
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+        
+        this.httpserver.setRequestHandler(handlerchain);
+        
+        PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
-        client.executeMethod(post);
-        assertEquals(200, post.getStatusCode());
-        post.releaseConnection();
+        try {
+            this.httpclient.executeMethod(post);
+            assertEquals(200, post.getStatusCode());
+            assertNotNull(post.getResponseBodyAsString());
+        } finally {
+            post.releaseConnection();
+        }
     }
+
 }

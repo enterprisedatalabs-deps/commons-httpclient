@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.47 2004/11/20 11:16:48 olegk Exp $
- * $Revision: 1.47 $
- * $Date: 2004/11/20 11:16:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.48 2004/11/20 17:56:39 olegk Exp $
+ * $Revision: 1.48 $
+ * $Date: 2004/11/20 17:56:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -43,7 +43,7 @@ import org.apache.commons.httpclient.params.TestHttpParams;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.47 $ $Date: 2004/11/20 11:16:48 $
+ * @version $Revision: 1.48 $ $Date: 2004/11/20 17:56:39 $
  */
 public class TestNoHost extends TestCase {
 
@@ -97,8 +97,10 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestPostMethod.suite());
         suite.addTest(TestPartsNoHost.suite());
         suite.addTest(TestMultipartPost.suite());
-        
+        // Non compliant behaviour
         suite.addTest(TestNoncompliant.suite());
+        // Proxy
+        suite.addTest(TestProxy.suite());
         return suite;
     }
 

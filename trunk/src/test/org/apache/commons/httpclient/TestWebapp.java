@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.14 2004/11/14 23:38:00 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2004/11/14 23:38:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.15 2004/11/20 17:56:39 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/11/20 17:56:39 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -51,7 +51,7 @@ import junit.framework.TestSuite;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebapp.java,v 1.14 2004/11/14 23:38:00 mbecke Exp $
+ * @version $Id: TestWebapp.java,v 1.15 2004/11/20 17:56:39 olegk Exp $
  */
 public class TestWebapp extends TestCase {
 
@@ -65,7 +65,6 @@ public class TestWebapp extends TestCase {
         suite.addTest(TestWebappParameters.suite());
         suite.addTest(TestWebappHeaders.suite());
         suite.addTest(TestWebappPostMethod.suite());
-        suite.addTest(TestProxy.suite());
         return suite;
     }
 

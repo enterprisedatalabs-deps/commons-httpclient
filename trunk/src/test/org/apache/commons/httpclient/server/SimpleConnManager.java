@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnManager.java,v 1.1 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnManager.java,v 1.2 2004/11/20 17:56:40 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/11/20 17:56:40 $
  *
  * ====================================================================
  *
@@ -62,7 +62,7 @@ public class SimpleConnManager {
         SimpleConnList connlist = (SimpleConnList)this.connsets.get(host);
         if (connlist != null) {
             conn = connlist.removeFirst();
-            if (!conn.isOpen()) {
+            if (conn != null && !conn.isOpen()) {
                 conn = null;
             }
         }
