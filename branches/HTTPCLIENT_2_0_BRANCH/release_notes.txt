@@ -1,3 +1,5 @@
+Release 2.0.2
+-------------------
 Changes since Release 2.0.1
 
  * ContentLengthInputStream no longer supports mark() & reset() methods. 

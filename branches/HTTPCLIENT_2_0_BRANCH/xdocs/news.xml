@@ -6,10 +6,22 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.20.2.13 2004/09/20 02:33:23 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.14 2004/10/10 00:00:35 mbecke Exp $</revision>
   </properties>
 
   <body>
+        <section name="11 October 2004 - HttpClient 2.0.2 released">
+            <p>
+                We are pleased to announce the latest stable release of HttpClient, 
+                version 2.0.2.  This release adds buffering for all reads.  In particular this 
+                change greatly improves the performance of reading responses with little or no content.  
+                Please see the <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
+                >release notes</a> for more detail.
+            </p>
+            <p>
+                Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+        </section>
         <section name="19 September 2004 - HttpClient 3.0 alpha2 released">
             <p>
                 We are pleased to announce the final alpha release of HttpClient 3.0.
