@@ -6,7 +6,7 @@
     <title>HttpClient Cookie Guide</title>
     <author email="adrian@intencha.com">Adrian Sutton</author>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: cookies.xml,v 1.4 2003/11/04 02:14:04 mbecke Exp $</revision>
+    <revision>$Id: cookies.xml,v 1.5 2005/01/22 22:28:45 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -61,6 +61,11 @@
         many different servers as possible even if they are not completely
         standards compliant. If you are encountering problems with parsing
         cookies, you should probably try using this specification.</p>
+        <p>There are many web sites with badly written CGI scripts that only work 
+        when all cookies are put into one request header. It is advisable to 
+        set <a href="preference-api.html">http.protocol.single-cookie-header</a>
+        parameter to <code>true</code> for maximum compatibility.
+        </p>
       </subsection>
 
       <subsection name="Ignore Cookies">
