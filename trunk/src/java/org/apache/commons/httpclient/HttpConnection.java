@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.35 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.35 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.36 2003/01/25 04:46:39 jsdever Exp $
+ * $Revision: 1.36 $
+ * $Date: 2003/01/25 04:46:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -103,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sean C. Sullivan
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Revision: 1.35 $ $Date: 2003/01/23 22:47:46 $
+ * @version $Revision: 1.36 $ $Date: 2003/01/25 04:46:39 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -124,6 +124,11 @@ public class HttpConnection {
      * @param host the host I should connect to
      * @param port the port I should connect to
      * @param secure when <tt>true</tt>, connect via HTTPS (SSL)
+     * 
+     * @deprecated use HttpConnection(String, int, Protocol)
+     * 
+     * @see #HttpConnection(String,int,Protocol)
+     *
      */
     public HttpConnection(String host, int port, boolean secure) {
         this(null, -1, host, port, secure);
@@ -160,6 +165,11 @@ public class HttpConnection {
      * @param host the host I should connect to. Parameter value must be non-null.
      * @param port the port I should connect to
      * @param secure when <tt>true</tt>, connect via HTTPS (SSL)
+     * 
+     * @deprecated use HttpConnection(String, int, String, int, Protocol)
+     * 
+     * @see #HttpConnection(String, int, String, int, Protocol)
+     *  
      */
     public HttpConnection(String proxyHost, int proxyPort, String host,
     int port, boolean secure) {
