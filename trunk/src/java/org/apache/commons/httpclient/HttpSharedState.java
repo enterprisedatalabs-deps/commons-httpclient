@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpSharedState.java,v 1.2 2002/03/14 22:16:29 marcsaeg Exp $
- * $Revision: 1.2 $
- * $Date: 2002/03/14 22:16:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpSharedState.java,v 1.3 2002/07/28 11:42:05 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/07/28 11:42:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,13 +71,11 @@ import java.util.Date;
  *
  * @author Marc A. Saegesser
  */
-public class HttpSharedState extends HttpState
-{
+public class HttpSharedState extends HttpState {
     /**
      * No-args constructor.
      */
-    public HttpSharedState()
-    {
+    public HttpSharedState() {
         super();
     }
 
@@ -86,8 +84,7 @@ public class HttpSharedState extends HttpState
      *
      * @param cookie - the Cookie to add.
      */
-    public synchronized void addCookie(Cookie cookie)
-    {
+    public synchronized void addCookie(Cookie cookie) {
         super.addCookie(cookie);
     }
 
@@ -96,8 +93,7 @@ public class HttpSharedState extends HttpState
      *
      * @param newCookies - an array of cookies to add.
      */
-    public synchronized void addCookies(Cookie[] newCookies)
-    {
+    public synchronized void addCookies(Cookie[] newCookies) {
         super.addCookies(newCookies);
     }
 
@@ -106,8 +102,7 @@ public class HttpSharedState extends HttpState
      *
      * @return an array containing all the cookies
      */
-    public synchronized Cookie[] getCookies()
-    {
+    public synchronized Cookie[] getCookies() {
         return super.getCookies();
     }
 
@@ -116,8 +111,8 @@ public class HttpSharedState extends HttpState
      *
      * @return all cookies matching the given parameters.
      */
-    public synchronized Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now)
-    {
+    public synchronized Cookie[] getCookies(String domain, int port, 
+        String path, boolean secure, Date now) {
         return super.getCookies(domain, port, path, secure, now);
     }
 
@@ -127,8 +122,7 @@ public class HttpSharedState extends HttpState
      * @param date - purge cookies prior to this date.
      * @return true if at least one cookie was purged.
      */
-    public synchronized boolean purgeExpiredCookies(Date date)
-    {
+    public synchronized boolean purgeExpiredCookies(Date date) {
         return super.purgeExpiredCookies(date);
     }
 
@@ -138,8 +132,8 @@ public class HttpSharedState extends HttpState
      * @param realm - the authentication realm
      * @param credentials - the authentication credentials
      */
-    public synchronized void setCredentials(String realm, Credentials credentials)
-    {
+    public synchronized void setCredentials(String realm, 
+        Credentials credentials) {
         super.setCredentials(realm, credentials);
     }
 
@@ -150,8 +144,7 @@ public class HttpSharedState extends HttpState
      * @param realm - the authorization realm.
      * @return the authorizations credentials for the given realm
      */
-    public synchronized Credentials getCredentials(String realm)
-    {
+    public synchronized Credentials getCredentials(String realm) {
         return super.getCredentials(realm);
     }
 
