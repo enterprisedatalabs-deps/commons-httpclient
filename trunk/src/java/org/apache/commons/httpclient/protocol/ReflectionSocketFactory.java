@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ReflectionSocketFactory.java,v 1.3 2004/06/10 18:25:24 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/06/10 18:25:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ReflectionSocketFactory.java,v 1.4 2004/12/21 23:15:21 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/12/21 23:15:21 $
  *
  * ====================================================================
  *
@@ -53,6 +53,7 @@ public final class ReflectionSocketFactory {
     
     private static Constructor INETSOCKETADDRESS_CONSTRUCTOR = null;
     private static Method SOCKETCONNECT_METHOD = null;
+    private static Method SOCKETBIND_METHOD = null;
     private static Class SOCKETTIMEOUTEXCEPTION_CLASS = null;
 
     private ReflectionSocketFactory() {
@@ -98,8 +99,10 @@ public final class ReflectionSocketFactory {
         //
         //  SocketFactory socketFactory = Class.forName(socketfactoryName).getDefault();
         //  Socket socket = socketFactory.createSocket();
-        //  SocketAddress addr = new InetSocketAddress(host, port);
-        //  socket.connect(addr, timeout);
+        //  SocketAddress localaddr = new InetSocketAddress(localAddress, localPort);
+        //  SocketAddress remoteaddr = new InetSocketAddress(host, port);
+        //  socket.bind(localaddr);
+        //  socket.connect(remoteaddr, timeout);
         //  return socket;
         try {
             Class socketfactoryClass = Class.forName(socketfactoryName);
@@ -114,20 +117,26 @@ public final class ReflectionSocketFactory {
             if (INETSOCKETADDRESS_CONSTRUCTOR == null) {
                 Class addressClass = Class.forName("java.net.InetSocketAddress");
                 INETSOCKETADDRESS_CONSTRUCTOR = addressClass.getConstructor(
-                    new Class[] { String.class, Integer.TYPE });
+                    new Class[] { InetAddress.class, Integer.TYPE });
             }
                 
-            Object addr = INETSOCKETADDRESS_CONSTRUCTOR.newInstance(
-                new Object[] { host, new Integer(port)});
+            Object remoteaddr = INETSOCKETADDRESS_CONSTRUCTOR.newInstance(
+                new Object[] { InetAddress.getByName(host), new Integer(port)});
+
+            Object localaddr = INETSOCKETADDRESS_CONSTRUCTOR.newInstance(
+                    new Object[] { localAddress, new Integer(localPort)});
 
             if (SOCKETCONNECT_METHOD == null) {
                 SOCKETCONNECT_METHOD = Socket.class.getMethod("connect", 
                     new Class[] {Class.forName("java.net.SocketAddress"), Integer.TYPE});
             }
 
-            SOCKETCONNECT_METHOD.invoke(socket, 
-                new Object[] { addr, new Integer(timeout)});
-
+            if (SOCKETBIND_METHOD == null) {
+                SOCKETBIND_METHOD = Socket.class.getMethod("bind", 
+                    new Class[] {Class.forName("java.net.SocketAddress")});
+            }
+            SOCKETBIND_METHOD.invoke(socket, new Object[] { localaddr});
+            SOCKETCONNECT_METHOD.invoke(socket, new Object[] { remoteaddr, new Integer(timeout)});
             return socket;
         }
         catch (InvocationTargetException e) {
