@@ -2,6 +2,8 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 29897 - Connection output buffer is set to a value not greater than 2k
+
  * 29636 - MultiThreadedHttpConnectionManager now support configuring the maximum
            number of connections on a per host basis.
            Contributed by Michael Becke <mbecke at apache.org>
