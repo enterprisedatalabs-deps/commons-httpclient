@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6 2001/08/08 20:37:28 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2001/08/08 20:37:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.1 2001/08/13 15:50:13 rwaldhoff Exp $
+ * $Revision: 1.6.2.1 $
+ * $Date: 2001/08/13 15:50:13 $
  *
  * ====================================================================
  *
@@ -141,7 +141,7 @@ public class Authenticator {
             // XXX FIX ME XXX
             // Note that this won't work if there is more than one
             // realm within the challenge
-            // We could probably make it a bit more flexiable in
+            // We could probably make it a bit more flexible in
             // parsing as well.
             if(challenge.length() < space + 1) {
                 throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
