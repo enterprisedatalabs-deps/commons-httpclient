@@ -61,9 +61,7 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.Cookie;
 
 /**
- * <p>
- * RFC 2109 specific cookie management functions
- * </p>
+ * <p>RFC 2109 specific cookie management functions
  *
  * @author  B.C. Holmes
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
@@ -88,6 +86,16 @@ public class RFC2109Spec extends CookieSpecBase
         super();
     }
 
+    /**
+      * Performs RFC 2109 compliant {@link Cookie} validation
+      *
+      * @param host the host from which the {@link Cookie} was received
+      * @param port the port from which the {@link Cookie} was received
+      * @param path the path from which the {@link Cookie} was received
+      * @param secure <tt>true</tt> when the {@link Cookie} was received using a secure connection
+      * @throws MalformedCookieException if an exception occurs during validation
+      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      */
 
     public void validate(String host, int port, String path, boolean secure, final Cookie cookie) throws MalformedCookieException
     {
@@ -120,9 +128,9 @@ public class RFC2109Spec extends CookieSpecBase
 
 
     /**
-     * Return a string suitable for sending in a Cookie header
-     * @param cookie {@link Cookie} to be formatted as string
-     * @return a string suitable for sending in a Cookie header.
+     * Return a string suitable for sending in a <tt>"Cookie"</tt> header as defined in RFC 2109
+     * @param a {@link Cookie} to be formatted as string
+     * @return a string suitable for sending in a <tt>"Cookie"</tt> header.
      */
 
     public String formatCookie(Cookie cookie)
@@ -152,9 +160,9 @@ public class RFC2109Spec extends CookieSpecBase
 
 
     /**
-     * Creates a RFC 2109 compliant <tt>Cookie</tt> header value containing all cookies 
-     * in <i>cookies</i> suitable for sending in a Cookie header
-     * @param an array of <tt>Cookie</tt>s to be formatted
+     * Create a RFC 2109 compliant <tt>"Cookie"</tt> header value containing all 
+     * {@link Cookie}s in <i>cookies</i> suitable for sending in a <tt>"Cookie"</tt> header
+     * @param an array of {@link Cookie}s to be formatted
      * @return a string suitable for sending in a Cookie header.
      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
      */
@@ -183,7 +191,7 @@ public class RFC2109Spec extends CookieSpecBase
     
     
     /**
-     * Creates a <tt>Cookie</tt> header containing the <i>cookie</i>,
+     * Create a RFC 2109 compliant <tt>"Cookie"</tt> {@link Header} containing the {@link Cookie}.
      * @param <tt>Cookie</tt>s to be formatted as a <tt>Cookie</tt> header
      * @return a Cookie header.
      * @throws java.lang.IllegalArgumentException if an input parameter is illegal

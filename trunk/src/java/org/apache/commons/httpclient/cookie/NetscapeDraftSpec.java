@@ -61,9 +61,7 @@ import java.util.StringTokenizer;
 import org.apache.commons.httpclient.Cookie;
 
 /**
- * <p>
- * Netscape draft specific cookie management functions
- * </p>
+ * <P>Netscape cookie draft specific cookie management functions
  *
  * @author  B.C. Holmes
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
@@ -90,12 +88,12 @@ public class NetscapeDraftSpec extends CookieSpecBase
 
 
     /**
-      * Performs Netscape draft spesific cookie {@link Cookie} validation
+      * Performs Netscape draft compliant {@link Cookie} validation
       *
       * @param host the host from which the {@link Cookie} was received
       * @param port the port from which the {@link Cookie} was received
       * @param path the path from which the {@link Cookie} was received
-      * @param secure <tt>true</tt> when the {@link Cookie} was received over HTTPS
+      * @param secure <tt>true</tt> when the {@link Cookie} was received using a secure connection
       * @throws MalformedCookieException if an exception occurs during validation
       * @throws java.lang.IllegalArgumentException if an input parameter is illegal
       */

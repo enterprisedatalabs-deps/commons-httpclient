@@ -58,26 +58,20 @@
 package org.apache.commons.httpclient.cookie;
 
 /**
- * <p>
- *  Cookie management policy class. The cookie policy provides corresponding cookie 
+ * <p>Cookie management policy class. The cookie policy provides corresponding cookie 
  *  management interfrace for a given type or version of cookie. 
- * </p>
- * <p>
- *  RFC 2109 specification is used per default. Other supported specification can be 
+ * <p>RFC 2109 specification is used per default. Other supported specification can be 
  *  chosen when appropriate or set default when desired
- * </p>
- * <p>
- *  The following specifications are provided:
- *  <tt>COMPATIBILITY</tt>: compatible with the common cookie management practices 
+ * <p>The following specifications are provided:
+ *  <ul>
+ *   <li><tt>COMPATIBILITY</tt>: compatible with the common cookie management practices 
  *  (even if they are not 100% standards compliant
- *  <tt>NETSCAPE_DRAFT</tt>: Netscape cookie draft compliant
- *  <tt>RFC2109</tt>: RFC2109 compliant (default)
- * </p>
- * <p>
- *  Default policy can be set on JVM start-up through the system property 
- *  "apache.commons.httpclient.cookiespec". Recognized values: 
- *  COMPATIBILITY, NETSCAPE_DRAFT, RFC2109.
- * </p>
+ *   <li><tt>NETSCAPE_DRAFT</tt>: Netscape cookie draft compliant
+ *   <li><tt>RFC2109</tt>: RFC2109 compliant (default)
+ *  </ul>
+ * <p>Default policy can be set on JVM start-up through the system property 
+ *  <tt>"apache.commons.httpclient.cookiespec"</tt>. Recognized values: 
+ *  <tt>COMPATIBILITY</tt>, <tt>NETSCAPE_DRAFT</tt>, <tt>RFC2109</tt>.
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
@@ -124,7 +118,7 @@ public abstract class CookiePolicy
     }
 
     /**
-     * @return default cookie policy (COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)
+     * @return default cookie policy <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      */
     
     public static int getDefaultPolicy()
@@ -134,7 +128,7 @@ public abstract class CookiePolicy
     
 
     /**
-     * @param new default cookie policy (COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)
+     * @param new default cookie policy <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      */
     
     public static void setDefaultPolicy(int policy)
@@ -145,7 +139,7 @@ public abstract class CookiePolicy
 
     /**
      * @return cookie specification interface for the given policy
-     * (COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)
+     * <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      */
     
     public static CookieSpec getSpecByPolicy(int policy)
@@ -179,10 +173,12 @@ public abstract class CookiePolicy
      * cookies with the given version 
      * 
      * Supported versions:
-     * <tt>version 0</tt> corresponds to the NETSCAPE_DRAFT
-     * <tt>version 1</tt> corresponds to the RFC2109
-     * Any unsupported cookie version number corresponds to 
+     * <ul>
+     *  <li><tt>version 0</tt> corresponds to the NETSCAPE_DRAFT
+     *  <li><tt>version 1</tt> corresponds to the RFC2109
+     *  <li>Any unsupported cookie version number corresponds to 
      * the current default cookie specification
+     * <ul>
      */
     
     public static CookieSpec getSpecByVersion(int ver)
