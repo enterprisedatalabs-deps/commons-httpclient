@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.8 2002/09/03 01:36:26 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2002/09/03 01:36:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.9 2002/09/22 05:19:50 jericho Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/09/22 05:19:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,12 +63,15 @@
 package org.apache.commons.httpclient;
 
 /**
- * <p>
  * Signals that an HTTP or HttpClient exception has occurred.
- * </p>
- * @version $Revision: 1.8 $ $Date: 2002/09/03 01:36:26 $
+ * <p>
+ * Why is it from URIException?
+ * To simplify the programming style for the inherited exception instances.
+ * <p>
+ *
+ * @version $Revision: 1.9 $ $Date: 2002/09/22 05:19:50 $
  */
-public class HttpException extends Exception {
+public class HttpException extends URIException {
 
     /**
      * Creates a new HttpException.
