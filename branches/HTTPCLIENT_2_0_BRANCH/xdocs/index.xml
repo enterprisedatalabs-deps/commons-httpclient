@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: index.xml,v 1.9 2003/02/08 01:41:49 jsdever Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
@@ -44,8 +44,8 @@
         Some of these are open source with project pages you can find on the web
         while others are closed source that you would never see or hear about.
         The Apache Source License provides maximum flexibility for source and binary
-        reuse.  Please see the <a href="applications.html">Applications</a> page
-        for projects using <em>HttpClient</em>.
+        reuse.  Please see the <a href="http://wiki.apache.org/jakarta-httpclient/HttpClientPowered">
+        Applications</a> page for projects using <em>HttpClient</em>.
       </p>
     </section>
 
