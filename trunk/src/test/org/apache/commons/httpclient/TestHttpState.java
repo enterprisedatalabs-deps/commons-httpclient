@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpState.java,v 1.6 2004/06/13 12:13:08 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/06/13 12:13:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpState.java,v 1.7 2004/06/23 06:50:25 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/06/23 06:50:25 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -30,6 +30,8 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.auth.AuthScope;
+
 import junit.framework.*;
 
 /**
@@ -39,17 +41,26 @@ import junit.framework.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Sean C. Sullivan
+ * @author Oleg Kalnichevski
  * 
- * @version $Id: TestHttpState.java,v 1.6 2004/06/13 12:13:08 olegk Exp $
+ * @version $Id: TestHttpState.java,v 1.7 2004/06/23 06:50:25 olegk Exp $
  * 
  */
 public class TestHttpState extends TestCase {
 
-    public final Credentials creds1 = new UsernamePasswordCredentials("user1", "pass1");
-    public final Credentials creds2 = new UsernamePasswordCredentials("user2", "pass2");
+    public final static Credentials CREDS1 = 
+        new UsernamePasswordCredentials("user1", "pass1");
+    public final static Credentials CREDS2 = 
+        new UsernamePasswordCredentials("user2", "pass2");
 
-    public final String realm1 = "realm1";
-    public final String realm2 = "realm2";
+    public final static AuthScope SCOPE1 = 
+        new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "realm1");
+    public final static AuthScope SCOPE2 = 
+        new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "realm2");
+    public final static AuthScope BOGUS = 
+        new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "bogus");
+    public final static AuthScope DEFSCOPE = 
+        new AuthScope("host", AuthScope.ANY_PORT, "realm");
 
 
     // ------------------------------------------------------------ Constructor
@@ -74,10 +85,10 @@ public class TestHttpState extends TestCase {
 
     public void testHttpStateCredentials() {
         HttpState state = new HttpState();
-        state.setCredentials(realm1, null, creds1);
-        state.setCredentials(realm2, null, creds2);
-        assertEquals(creds1, state.getCredentials(realm1, null));
-        assertEquals(creds2, state.getCredentials(realm2, null));
+        state.setCredentials(SCOPE1, CREDS1);
+        state.setCredentials(SCOPE2, CREDS2);
+        assertEquals(CREDS1, state.getCredentials(SCOPE1));
+        assertEquals(CREDS2, state.getCredentials(SCOPE2));
     }
 
 	public void testToString()
@@ -91,44 +102,43 @@ public class TestHttpState extends TestCase {
         state.addCookie(new Cookie("flub", "duck", "yuck"));
         assertNotNull(state.toString());
 
-		state.setCredentials(realm1, null, creds1);
+		state.setCredentials(SCOPE1, CREDS1);
         assertNotNull(state.toString());
         
-		state.setProxyCredentials(realm2, null, creds2);
+		state.setProxyCredentials(SCOPE2, CREDS2);
         assertNotNull(state.toString());
 	}
 
     public void testHttpStateNoCredentials() {
         HttpState state = new HttpState();
-        assertEquals(null, state.getCredentials("bogus", null));
+        assertEquals(null, state.getCredentials(BOGUS));
     }
 
     public void testHttpStateDefaultCredentials() {
         HttpState state = new HttpState();
-	state.setCredentials(null, null, creds1);
-	state.setCredentials(realm2, null, creds2);
-        assertEquals(creds1, state.getCredentials("bogus", null));
+	    state.setCredentials(AuthScope.ANY, CREDS1);
+	    state.setCredentials(SCOPE2, CREDS2);
+        assertEquals(CREDS1, state.getCredentials(BOGUS));
     }
-
 
     public void testHttpStateProxyCredentials() {
         HttpState state = new HttpState();
-	state.setProxyCredentials(realm1, null, creds1);
-	state.setProxyCredentials(realm2, null, creds2);
-        assertEquals(creds1, state.getProxyCredentials(realm1, null));
-        assertEquals(creds2, state.getProxyCredentials(realm2, null));
+        state.setProxyCredentials(SCOPE1, CREDS1);
+        state.setProxyCredentials(SCOPE2, CREDS2);
+        assertEquals(CREDS1, state.getProxyCredentials(SCOPE1));
+        assertEquals(CREDS2, state.getProxyCredentials(SCOPE2));
     }
 
     public void testHttpStateProxyNoCredentials() {
         HttpState state = new HttpState();
-        assertEquals(null, state.getProxyCredentials("bogus", null));
+        assertEquals(null, state.getProxyCredentials(BOGUS));
     }
 
     public void testHttpStateProxyDefaultCredentials() {
         HttpState state = new HttpState();
-	state.setProxyCredentials(null, null, creds1);
-	state.setProxyCredentials(realm2, null, creds2);
-        assertEquals(creds1, state.getProxyCredentials("bogus", null));
+	    state.setProxyCredentials(AuthScope.ANY, CREDS1);
+	    state.setProxyCredentials(SCOPE2, CREDS2);
+        assertEquals(CREDS1, state.getProxyCredentials(BOGUS));
     }
 
     // --------------------------------- Test Methods for Selecting Credentials
@@ -136,65 +146,112 @@ public class TestHttpState extends TestCase {
     public void testDefaultCredentials() throws Exception {
         HttpState state = new HttpState();
         Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, null, expected);
-        Credentials got = state.getCredentials("realm", "host");
+        state.setCredentials(AuthScope.ANY, expected);
+        Credentials got = state.getCredentials(DEFSCOPE);
         assertEquals(got, expected);
     }
     
     public void testRealmCredentials() throws Exception {
         HttpState state = new HttpState();
         Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials("realm", "host", expected);
-        Credentials got = state.getCredentials("realm", "host");
+        state.setCredentials(DEFSCOPE, expected);
+        Credentials got = state.getCredentials(DEFSCOPE);
         assertEquals(expected, got);
     }
     
     public void testHostCredentials() throws Exception {
         HttpState state = new HttpState();
         Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "host", expected);
-        Credentials got = state.getCredentials("realm", "host");
-        assertEquals(expected, got);
-    }
-    
-    public void testBothCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials("realm", "host", expected);
-        Credentials got = state.getCredentials("realm", "host");
+        state.setCredentials(
+            new AuthScope("host", AuthScope.ANY_PORT, AuthScope.ANY_REALM), expected);
+        Credentials got = state.getCredentials(DEFSCOPE);
         assertEquals(expected, got);
     }
     
     public void testWrongHostCredentials() throws Exception {
         HttpState state = new HttpState();
         Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "host1", expected);
-        Credentials got = state.getCredentials("realm", "host2");
+        state.setCredentials(
+            new AuthScope("host1", AuthScope.ANY_PORT, "realm"), expected);
+        Credentials got = state.getCredentials(
+            new AuthScope("host2", AuthScope.ANY_PORT, "realm"));
         assertNotSame(expected, got);
     }
     
     public void testWrongRealmCredentials() throws Exception {
         HttpState state = new HttpState();
         Credentials cred = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials("realm1", "host", cred);
-        Credentials got = state.getCredentials("realm2", "host");
-        assertNotSame(cred, got);
-    }
-    
-    public void testRealmSpoof() throws Exception {
-        HttpState state = new HttpState();
-        Credentials cred = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "admin.apache.org", cred);
-        Credentials got = state.getCredentials("admin.apache.org", "myhost");
-        assertNotSame(cred, got);
-    }
-    
-    public void testRealmSpoof2() throws Exception {
-        HttpState state = new HttpState();
-        Credentials cred = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "whatever", cred);
-        Credentials got = state.getCredentials("nullwhatever", null);
+        state.setCredentials(
+            new AuthScope("host", AuthScope.ANY_PORT, "realm1"), cred);
+        Credentials got = state.getCredentials(
+            new AuthScope("host", AuthScope.ANY_PORT, "realm2"));
         assertNotSame(cred, got);
     }
 
+    // ------------------------------- Test Methods for matching Credentials
+    
+    public void testScopeMatching() {
+        AuthScope authscope1 = new AuthScope("somehost", 80, "somerealm", "somescheme");
+        AuthScope authscope2 = new AuthScope("someotherhost", 80, "somerealm", "somescheme");
+        assertTrue(authscope1.match(authscope2) < 0);
+
+        int m1 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, "somescheme"));
+        int m2 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm", AuthScope.ANY_SCHEME));
+        assertTrue(m2 > m1);
+
+        m1 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, "somescheme"));
+        m2 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm", AuthScope.ANY_SCHEME));
+        assertTrue(m2 > m1);
+
+        m1 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm", "somescheme"));
+        m2 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, 80, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME));
+        assertTrue(m2 > m1);
+
+        m1 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, 80, "somerealm", "somescheme"));
+        m2 = authscope1.match(
+            new AuthScope("somehost", AuthScope.ANY_PORT, AuthScope.ANY_REALM, AuthScope.ANY_SCHEME));
+        assertTrue(m2 > m1);
+
+        m1 = authscope1.match(AuthScope.ANY);
+        m2 = authscope1.match(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM, "somescheme"));
+        assertTrue(m2 > m1);
+    }
+    
+    public void testCredentialsMatching() {
+        Credentials creds1 = new UsernamePasswordCredentials("name1", "pass1");
+        Credentials creds2 = new UsernamePasswordCredentials("name2", "pass2");
+        Credentials creds3 = new UsernamePasswordCredentials("name3", "pass3");
+        
+        AuthScope scope1 = new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, AuthScope.ANY_REALM);
+        AuthScope scope2 = new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "somerealm");
+        AuthScope scope3 = new AuthScope("somehost", AuthScope.ANY_PORT, AuthScope.ANY_REALM);
+        
+        HttpState state = new HttpState();
+        state.setCredentials(scope1, creds1);
+        state.setCredentials(scope2, creds2);
+        state.setCredentials(scope3, creds3);
+
+        Credentials got = state.getCredentials(
+            new AuthScope("someotherhost", 80, "someotherrealm", "basic"));
+        Credentials expected = creds1;
+        assertEquals(expected, got);
+
+        got = state.getCredentials(
+            new AuthScope("someotherhost", 80, "somerealm", "basic"));
+        expected = creds2;
+        assertEquals(expected, got);
+
+        got = state.getCredentials(
+            new AuthScope("somehost", 80, "someotherrealm", "basic"));
+        expected = creds3;
+        assertEquals(expected, got);
+    }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScope.java,v 1.1 2004/06/12 22:47:23 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/06/12 22:47:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScope.java,v 1.2 2004/06/23 06:50:25 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/06/23 06:50:25 $
  *
  * ====================================================================
  *
@@ -32,7 +32,7 @@ package org.apache.commons.httpclient.auth;
 /** 
  * The class represents an authentication scope consisting of a host name,
  * a port number, a realm name and an authentication scheme name which 
- * {@link Credentials} apply to.
+ * {@link org.apache.commons.httpclient.Credentials} apply to.
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
@@ -103,10 +103,10 @@ public class AuthScope {
     public AuthScope(final String host, int port, 
         final String realm, final String scheme)
     {
-        this.host = host;
-        this.port = port;
-        this.realm = realm;
-        this.scheme = scheme;
+        this.host =   (host == null)   ? ANY_HOST: host.toLowerCase();
+        this.port =   (port < 0)       ? ANY_PORT: port;
+        this.realm =  (realm == null)  ? ANY_REALM: realm;
+        this.scheme = (scheme == null) ? ANY_SCHEME: scheme.toUpperCase();;
     }
     
     /** Creates a new credentials scope for the given 
@@ -198,37 +198,70 @@ public class AuthScope {
         return this.scheme;
     }
 
-    /** Determines if the given parameters match.  Note that <tt>null</tt> acts as a
-     * wildcard so if either of the parameters are <tt>null</tt>, it is considered a match.
+    /** Determines if the given parameters are equal.
      * 
      * @param p1 the parameter
      * @param p2 the other parameter
-     * @return boolean true if the parameters match, otherwise false.
+     * @return boolean true if the parameters are equal, otherwise false.
      */
-    private static boolean paramsMatchIgnoreCase(final String p1, final String p2) {
-        return p1 == null || p2 == null || p1.equalsIgnoreCase(p2);
+    private static boolean paramsEqual(final String p1, final String p2) {
+        if (p1 == null) {
+            return p1 == p2;
+        } else {
+            return p1.equals(p2);
+        }
     }
 
-    /** Determines if the given parameters match.  Note that <tt>null</tt> acts as a
-     * wildcard so if either of the parameters are <tt>null</tt>, it is considered a match.
+    /** Determines if the given parameters are equal.  
      * 
      * @param p1 the parameter
      * @param p2 the other parameter
-     * @return boolean true if the parameters match, otherwise false.
+     * @return boolean true if the parameters are equal, otherwise false.
      */
-    private static boolean paramsMatch(final String p1, final String p2) {
-        return p1 == null || p2 == null || p1.equals(p2);
+    private static boolean paramsEqual(int p1, int p2) {
+        return p1 == p2;
     }
 
-    /** Determines if the given parameters match.  Note that negative value acts as a
-     * wildcard so if either of the parameters are negative, it is considered a match.
+    /**
+     * Tests if the authentication scopes match. 
      * 
-     * @param p1 the parameter
-     * @param p2 the other parameter
-     * @return boolean true if the parameters match, otherwise false.
+     * @return the match factor. Negative value signifies no match. 
+     *    Non-negative signifies a match. The greater the returned value 
+     *    the closer the match.
+     * 
+     * @since 3.0
      */
-    private static boolean paramsMatch(int p1, int p2) {
-        return p1 < 0 || p2 < 0 || p1 == p2;
+    public int match(final AuthScope that) {
+        int factor = 0;
+        if (paramsEqual(this.scheme, that.scheme)) {
+            factor += 1;
+        } else {
+            if (this.scheme != ANY_SCHEME && that.scheme != ANY_SCHEME) {
+                return -1;
+            }
+        }
+        if (paramsEqual(this.realm, that.realm)) {
+            factor += 2;
+        } else {
+            if (this.realm != ANY_REALM && that.realm != ANY_REALM) {
+                return -1;
+            }
+        }
+        if (paramsEqual(this.port, that.port)) {
+            factor += 4;
+        } else {
+            if (this.port != ANY_PORT && that.port != ANY_PORT) {
+                return -1;
+            }
+        }
+        if (paramsEqual(this.host, that.host)) {
+            factor += 8;
+        } else {
+            if (this.host != ANY_HOST && that.host != ANY_HOST) {
+                return -1;
+            }
+        }
+        return factor;
     }
 
     /**
@@ -246,10 +279,10 @@ public class AuthScope {
         }
         AuthScope that = (AuthScope) o;
         return 
-        paramsMatchIgnoreCase(this.host, that.host) 
-          && paramsMatch(this.port, that.port)
-          && paramsMatch(this.realm, that.realm)
-          && paramsMatchIgnoreCase(this.scheme, that.scheme);
+        paramsEqual(this.host, that.host) 
+          && paramsEqual(this.port, that.port)
+          && paramsEqual(this.realm, that.realm)
+          && paramsEqual(this.scheme, that.scheme);
     }
 
     /**
@@ -278,6 +311,7 @@ public class AuthScope {
         }
         return buffer.toString();
     }
+    
     /**
      * @see java.lang.Object#hashCode()
      */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.34 2004/06/12 22:47:23 olegk Exp $
- * $Revision: 1.34 $
- * $Date: 2004/06/12 22:47:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.35 2004/06/23 06:50:25 olegk Exp $
+ * $Revision: 1.35 $
+ * $Date: 2004/06/23 06:50:25 $
  *
  * ====================================================================
  *
@@ -57,7 +57,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.34 $ $Date: 2004/06/12 22:47:23 $
+ * @version $Revision: 1.35 $ $Date: 2004/06/23 06:50:25 $
  * 
  */
 public class HttpState {
@@ -310,7 +310,7 @@ public class HttpState {
      * have been explictly supplied for the challenging host. Any previous 
      * credentials for the given realm on the given host will be overwritten.
      * 
-     * @param scope the authentication scope
+     * @param realm the authentication realm
      * @param host the host the realm belongs to
      * @param credentials the authentication {@link Credentials credentials} 
      * for the given realm.
@@ -330,7 +330,7 @@ public class HttpState {
      * Sets the {@link Credentials credentials} for the given authentication 
      * scope. Any previous credentials for the given scope will be overwritten.
      * 
-     * @param scope the {@link AuthScope authentication scope}
+     * @param authscope the {@link AuthScope authentication scope}
      * @param credentials the authentication {@link Credentials credentials} 
      * for the given scope.
      * 
@@ -355,24 +355,26 @@ public class HttpState {
      * @return the credentials 
      * 
      */
-    private static Credentials matchCredentials(HashMap map, AuthScope authscope) {
-        AuthScope key = authscope;
-        Credentials creds = (Credentials) map.get(key);
-        if (creds == null && authscope.getScheme() != null) {
-            key = new AuthScope(authscope.getHost(), authscope.getPort(), authscope.getRealm());
-            creds = (Credentials) map.get(key);
-        }
-        if (creds == null && authscope.getRealm() != null) {
-            key = new AuthScope(authscope.getHost(), authscope.getPort());
-            creds = (Credentials) map.get(key);
-        }
-        if (creds == null && authscope.getPort() >= 0) {
-            key = new AuthScope(authscope.getHost(), -1);
-            creds = (Credentials) map.get(key);
-        }
-        if (creds == null && authscope.getHost() != null) {
-            key = AuthScope.ANY;
-            creds = (Credentials) map.get(key);
+    private static Credentials matchCredentials(final HashMap map, final AuthScope authscope) {
+        // see if we get a direct hit
+        Credentials creds = (Credentials)map.get(authscope);
+        if (creds == null) {
+            // Nope.
+            // Do a full scan
+            int bestMatchFactor  = -1;
+            AuthScope bestMatch  = null;
+            Iterator items = map.keySet().iterator();
+            while (items.hasNext()) {
+                AuthScope current = (AuthScope)items.next();
+                int factor = authscope.match(current);
+                if (factor > bestMatchFactor) {
+                    bestMatchFactor = factor;
+                    bestMatch = current;
+                }
+            }
+            if (bestMatch != null) {
+                creds = (Credentials)map.get(bestMatch);
+            }
         }
         return creds;
     }
@@ -389,7 +391,7 @@ public class HttpState {
      * the default Credentials.  If there are no default credentials, return
      * <code>null</code>.
      *
-     * @param scope the authentication scope
+     * @param realm the authentication realm
      * @param host the host the realm is on
      * @return the credentials 
      * 
@@ -407,7 +409,7 @@ public class HttpState {
     /**
      * Get the {@link Credentials credentials} for the given authentication scope.
      *
-     * @param scope the {@link AuthScope authentication scope}
+     * @param authscope the {@link AuthScope authentication scope}
      * @return the credentials 
      * 
      * @see #setCredentials(AuthScope, Credentials)
@@ -433,7 +435,7 @@ public class HttpState {
      * credentials for the given proxy realm on the given proxy host will be 
      * overwritten.
      *
-     * @param scope the authentication scope
+     * @param realm the authentication realm
      * @param proxyHost the proxy host
      * @param credentials the authentication credentials for the given realm
      * 
@@ -455,7 +457,7 @@ public class HttpState {
      * Sets the {@link Credentials proxy credentials} for the given authentication 
      * realm. Any previous credentials for the given realm will be overwritten.
      * 
-     * @param scope the {@link AuthScope authentication scope}
+     * @param authscope the {@link AuthScope authentication scope}
      * @param credentials the authentication {@link Credentials credentials} 
      * for the given realm.
      * 
@@ -486,7 +488,7 @@ public class HttpState {
      * the default Credentials.  If there are no default credentials, return
      * <code>null</code>.
      * 
-     * @param scope the authentication scope
+     * @param realm the authentication realm
      * @param proxyHost the proxy host the realm is on
      * @return the credentials 
      * @see #setProxyCredentials(String, String, Credentials)
@@ -502,7 +504,7 @@ public class HttpState {
     /**
      * Get the {@link Credentials proxy credentials} for the given authentication scope.
      *
-     * @param scope the {@link AuthScope authentication scope}
+     * @param authscope the {@link AuthScope authentication scope}
      * @return the credentials 
      * 
      * @see #setProxyCredentials(AuthScope, Credentials)
