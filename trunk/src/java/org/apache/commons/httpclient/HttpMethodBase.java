@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.216 2004/09/30 18:15:22 olegk Exp $
- * $Revision: 1.216 $
- * $Date: 2004/09/30 18:15:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.217 2004/10/06 17:32:03 olegk Exp $
+ * $Revision: 1.217 $
+ * $Date: 2004/10/06 17:32:03 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.216 $ $Date: 2004/09/30 18:15:22 $
+ * @version $Revision: 1.217 $ $Date: 2004/10/06 17:32:03 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -153,8 +153,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     * a recoverable exception. */
     private int recoverableExceptionCount = 0;
 
-    /** the host configuration for this HTTP method, can be null */
-    private HostConfiguration hostConfiguration;
+    /** the host for this HTTP method, can be null */
+    private HttpHost httphost = null;
 
     /**
      * Handles method retries
@@ -242,7 +242,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public URI getURI() throws URIException {
 
-        if (hostConfiguration == null) {
+        if (this.httphost == null) {
             // just use a relative URI, the host hasn't been set
             URI tmpUri = new URI(null, null, path, null, null);
             tmpUri.setEscapedQuery(queryString);
@@ -250,15 +250,14 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
 
             // we only want to include the port if it's not the default
-            int port = hostConfiguration.getPort();
-            if (port == hostConfiguration.getProtocol().getDefaultPort()) {
+            int port = this.httphost.getPort();
+            if (port == this.httphost.getProtocol().getDefaultPort()) {
                 port = -1;
             }
-
             URI tmpUri = new URI(
-                hostConfiguration.getProtocol().getScheme(),
+                this.httphost.getProtocol().getScheme(),
                 null,
-                hostConfiguration.getHost(),
+                this.httphost.getHostName(),
                 port,
                 path,
                 null // to set an escaped form
@@ -282,16 +281,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     public void setURI(URI uri) throws URIException {
         // only set the host if specified by the URI
         if (uri.isAbsoluteURI()) {
-            if (this.hostConfiguration == null) {
-                this.hostConfiguration = new HostConfiguration();
-            }
-            this.hostConfiguration.setHost(
-                uri.getHost(),
-                uri.getPort(),
-                uri.getScheme()
-            ); 
+            this.httphost = new HttpHost(uri);
         }
-        
         // set the path, defaulting to root
         setPath(
             uri.getPath() == null
@@ -1227,7 +1218,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         // applications to send the Host request-header.
         // TODO: Add the ability to disable the sending of this header for
         //       HTTP/1.0 requests.
-        String host = conn.getVirtualHost();
+        String host = this.params.getVirtualHost();
         if (host != null) {
             LOG.debug("Using virtual host name: " + host);
         } else {
@@ -2286,22 +2277,38 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
     }
 
+    public HttpHost getHost() {
+        return this.httphost;
+    }
+    
     /**
      * Returns the {@link HostConfiguration host configuration}.
      * 
      * @return the host configuration
+     * 
+     * @deprecated no longer applicable
      */
     public HostConfiguration getHostConfiguration() {
-        return hostConfiguration;
+        HostConfiguration hostconfig = new HostConfiguration();
+        hostconfig.setHost(this.httphost);
+        return hostconfig;
     }
-
     /**
      * Sets the {@link HostConfiguration host configuration}.
      * 
      * @param hostConfiguration The hostConfiguration to set
+     * 
+     * @deprecated no longer applicable
      */
-    public void setHostConfiguration(HostConfiguration hostConfiguration) {
-        this.hostConfiguration = hostConfiguration;
+    public void setHostConfiguration(final HostConfiguration hostconfig) {
+        if (hostconfig != null) {
+            this.httphost = new HttpHost(
+                    hostconfig.getHost(),
+                    hostconfig.getPort(),
+                    hostconfig.getProtocol());
+        } else {
+            this.httphost = null;
+        }
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.41 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.41 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.42 2004/10/06 17:32:03 olegk Exp $
+ * $Revision: 1.42 $
+ * $Date: 2004/10/06 17:32:03 $
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.41 $ $Date: 2004/07/05 22:46:58 $
+ * @version $Revision: 1.42 $ $Date: 2004/10/06 17:32:03 $
  * 
  * @since 1.0
  */
@@ -65,11 +65,20 @@ public interface HttpMethod {
     /**
      * Gets the host configuration for this method.  The configuration specifies
      * the server, port, protocol, and proxy server via which this method will
-     * send its HTTP request. 
+     * send its HTTP request.
+     * 
+     * @deprecated no longer applicable 
      * 
      * @return the HostConfiguration or <code>null</code> if none is set
      */
     HostConfiguration getHostConfiguration();
+
+    /**
+     * Gets the target host for this method. 
+     * 
+     * @return the {@link HttpHost} or <code>null</code> if none is set
+     */
+    HttpHost getHost();
 
     /**
      * Sets the path of the HTTP method.

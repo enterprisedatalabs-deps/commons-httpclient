@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.21 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.22 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -144,7 +144,6 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 }
 
                 httpConnection.setHost(hostConfiguration.getHost());
-                httpConnection.setVirtualHost(hostConfiguration.getVirtualHost());
                 httpConnection.setPort(hostConfiguration.getPort());
                 httpConnection.setProtocol(hostConfiguration.getProtocol());
                 httpConnection.setLocalAddress(hostConfiguration.getLocalAddress());

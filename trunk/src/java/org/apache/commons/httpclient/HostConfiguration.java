@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.19 2004/07/17 18:58:33 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2004/07/17 18:58:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.20 2004/10/06 17:32:03 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/10/06 17:32:03 $
  *
  * ====================================================================
  *
@@ -55,51 +55,22 @@ public class HostConfiguration implements Cloneable {
     public static final HostConfiguration ANY_HOST_CONFIGURATION = new HostConfiguration();
 
     /** The host to use. */
-    private String host;
-
-    /** The virtual host to use. */
-    private String virtualHost;
-
-    /** The port to use. */
-    private int port;
-
-    /** The protocol */
-    private Protocol protocol;
-
-    /** True if a host has been set */
-    private boolean hostSet;
+    private HttpHost host = null;
 
     /** The host name of the proxy server */
-    private String proxyHost;
+    private ProxyHost proxyHost = null;
 
-    /** The port number of the proxy server */
-    private int proxyPort;
-
-    /** True if a proxy server has been set */
-    private boolean proxySet;
-    
     /** The local address to use when creating the socket, or null to use the default */
-    private InetAddress localAddress;
+    private InetAddress localAddress = null;
 
     /** Parameters specific to this host */
-    private HostParams params;
+    private HostParams params = new HostParams();
 
     /**
      * Constructor for HostConfiguration.
      */
     public HostConfiguration() {
-        
-        this.host = null;
-        this.virtualHost = null;
-        this.port = -1;
-        this.protocol = null;
-        this.hostSet = false;
-        
-        this.proxyHost = null;
-        this.proxyPort = -1;
-        this.proxySet = false;
-        this.localAddress = null;
-        this.params = new HostParams();
+        super();
     }
     
     /**
@@ -107,28 +78,27 @@ public class HostConfiguration implements Cloneable {
      * 
      * @param hostConfiguration the hostConfiguration to copy
      */
-    public HostConfiguration (HostConfiguration hostConfiguration) {
-        
+    public HostConfiguration (final HostConfiguration hostConfiguration) {
         // wrap all of the assignments in a synchronized block to avoid
         // having to negotiate the monitor for each method call
-        synchronized (hostConfiguration) {            
-            this.host = hostConfiguration.getHost();
-            this.virtualHost = hostConfiguration.getVirtualHost();
-            this.port = hostConfiguration.getPort();
-            this.protocol = hostConfiguration.getProtocol();
-            this.hostSet = hostConfiguration.isHostSet();
-            
-            this.proxyHost = hostConfiguration.getProxyHost();
-            this.proxyPort = hostConfiguration.getProxyPort();
-            this.proxySet = hostConfiguration.isProxySet();
-            this.localAddress = hostConfiguration.getLocalAddress();
+        synchronized (hostConfiguration) {
             try {
+                if (hostConfiguration.host != null) {
+                    this.host = (HttpHost) hostConfiguration.host.clone();
+                } else {
+                    this.host = null;
+                }
+                if (hostConfiguration.proxyHost != null) {
+                    this.proxyHost = (ProxyHost) hostConfiguration.proxyHost.clone();
+                } else {
+                    this.proxyHost = null;
+                }
+                this.localAddress = hostConfiguration.getLocalAddress();
                 this.params = (HostParams)hostConfiguration.getParams().clone();
             } catch (CloneNotSupportedException e) {
-                this.params = new HostParams();
+                throw new IllegalArgumentException("Host configuration could not be cloned");
             }
-        }
-        
+        }        
     }
 
     /**
@@ -144,37 +114,35 @@ public class HostConfiguration implements Cloneable {
     public synchronized String toString() {
         
         boolean appendComma = false;
-        
         StringBuffer b = new StringBuffer(50);        
         b.append("HostConfiguration[");
         
-        if (isHostSet()) {
+        if (this.host != null) {
             appendComma = true;
-            b.append("host=").append(host);
-            b.append(", protocol=").append(protocol);
-            b.append(", port=").append(port);
-            if (virtualHost != null) {
-                b.append(", virtualHost=").append(virtualHost);
-            }
+            b.append("host=").append(this.host);
         }
-        if (isProxySet()) {
+        if (this.proxyHost != null) {
             if (appendComma) {
                 b.append(", ");
             } else {
                 appendComma = true;
             }
-            b.append("proxyHost=").append(proxyHost);
-            b.append(", proxyPort=").append(proxyPort);
+            b.append("proxyHost=").append(this.proxyHost);
         }
-        if (localAddress != null) {
+        if (this.localAddress != null) {
             if (appendComma) {
                 b.append(", ");
             } else {
                 appendComma = true;
             }
-            b.append("localAddress=").append(localAddress);
+            b.append("localAddress=").append(this.localAddress);
+            if (appendComma) {
+                b.append(", ");
+            } else {
+                appendComma = true;
+            }
+            b.append("params=").append(this.params);
         }
-        
         b.append("]");
         return b.toString();
     }    
@@ -189,27 +157,19 @@ public class HostConfiguration implements Cloneable {
      * configuration
      * 
      * @see #proxyEquals(HttpConnection)
-     * @see #isHostSet()
      */
-    public synchronized boolean hostEquals(HttpConnection connection) {
-        
-        if (hostSet) {
-            if (!this.host.equalsIgnoreCase(connection.getHost())) {
+    public synchronized boolean hostEquals(final HttpConnection connection) {
+        if (connection == null) {
+            throw new IllegalArgumentException("Connection may not be null");
+        }
+        if (this.host != null) {
+            if (!this.host.getHostName().equalsIgnoreCase(connection.getHost())) {
                 return false;
             }
-            if (this.virtualHost != null) {
-                if (!this.virtualHost.equalsIgnoreCase(connection.getVirtualHost())) {
-                    return false;
-                }
-            } else {
-                if (connection.getVirtualHost() != null) {
-                    return false; 
-                }
-            }
-            if (this.port != connection.getPort()) {
+            if (this.host.getPort() != connection.getPort()) {
                 return false;
             }
-            if (!this.protocol.equals(connection.getProtocol())) {
+            if (!this.host.getProtocol().equals(connection.getProtocol())) {
                 return false;
             }
             if (this.localAddress != null) {
@@ -225,7 +185,6 @@ public class HostConfiguration implements Cloneable {
         } else {
             return false;   
         }
-        
     }
 
     /**
@@ -238,15 +197,16 @@ public class HostConfiguration implements Cloneable {
      *
      * @see #hostEquals(HttpConnection)
      */
-    public synchronized boolean proxyEquals(HttpConnection connection) {
-        
-        if (proxyHost == null) {
-            return connection.getProxyHost() == null;   
+    public synchronized boolean proxyEquals(final HttpConnection connection) {
+        if (connection == null) {
+            throw new IllegalArgumentException("Connection may not be null");
+        }
+        if (this.proxyHost != null) {
+            return
+                this.proxyHost.getHostName().equalsIgnoreCase(connection.getProxyHost())
+                && this.proxyHost.getPort() == connection.getProxyPort();
         } else {
-            return (
-                proxyHost.equalsIgnoreCase(connection.getProxyHost())
-                && proxyPort == connection.getProxyPort()
-            );
+            return connection.getProxyHost() == null;
         }
     }    
     
@@ -255,9 +215,18 @@ public class HostConfiguration implements Cloneable {
      * @return <code>true</code> if the host is set.
      */
     public synchronized boolean isHostSet() {
-        return hostSet;
+        return this.host != null;
     }
 
+    /**
+     * Sets the given host
+     * 
+     * @param host the host
+     */
+    public synchronized void setHost(final HttpHost host) {
+        this.host = host;
+    }
+    
     /**
      * Sets the given host, port and protocol
      * 
@@ -265,8 +234,8 @@ public class HostConfiguration implements Cloneable {
      * @param port The port
      * @param protocol The protocol.
      */
-    public synchronized void setHost(String host, int port, String protocol) {
-        setHost(host, null, port, Protocol.getProtocol(protocol));
+    public synchronized void setHost(final String host, int port, final String protocol) {
+        this.host = new HttpHost(host, port, Protocol.getProtocol(protocol));
     }
     
     /**
@@ -276,23 +245,13 @@ public class HostConfiguration implements Cloneable {
      * @param virtualHost the virtual host name or <code>null</code>
      * @param port the host port or -1 to use protocol default
      * @param protocol the protocol
+     * 
+     * @deprecated #setHost(String, int, Protocol)
      */
-    public synchronized void setHost(String host, String virtualHost, int port, 
-        Protocol protocol) {
-            
-        if (host == null) {
-            throw new IllegalArgumentException("host must not be null");   
-        }
-        if (protocol == null) {
-            throw new IllegalArgumentException("protocol must not be null");   
-        }
-        
-        this.host = host;
-        this.virtualHost = virtualHost;
-        this.port = port == -1 ? protocol.getDefaultPort() : port;
-        this.protocol = protocol;
-        
-        this.hostSet = true;
+    public synchronized void setHost(final String host, final String virtualHost, int port, 
+        final Protocol protocol) {
+        setHost(host, port, protocol);
+        this.params.setVirtualHost(virtualHost);
     }
 
     /**
@@ -302,8 +261,14 @@ public class HostConfiguration implements Cloneable {
      * @param port The port
      * @param protocol the protocol
      */
-    public synchronized void setHost(String host, int port, Protocol protocol) {
-        setHost(host, null, port, protocol);
+    public synchronized void setHost(final String host, int port, final Protocol protocol) {
+        if (host == null) {
+            throw new IllegalArgumentException("host must not be null");   
+        }
+        if (protocol == null) {
+            throw new IllegalArgumentException("protocol must not be null");   
+        }
+        this.host = new HttpHost(host, port, protocol);
     }
 
     /**
@@ -312,8 +277,8 @@ public class HostConfiguration implements Cloneable {
      * @param host the host(IP or DNS name)
      * @param port The port
      */
-    public synchronized void setHost(String host, int port) {
-        setHost(host, null, port, Protocol.getProtocol("http"));
+    public synchronized void setHost(final String host, int port) {
+        setHost(host, port, Protocol.getProtocol("http"));
     }
     
     /**
@@ -321,7 +286,7 @@ public class HostConfiguration implements Cloneable {
      * 
      * @param host The host(IP or DNS name).
      */
-    public synchronized void setHost(String host) {
+    public synchronized void setHost(final String host) {
         Protocol defaultProtocol = Protocol.getProtocol("http"); 
         setHost(host, null, defaultProtocol.getDefaultPort(), defaultProtocol);
     }
@@ -330,7 +295,7 @@ public class HostConfiguration implements Cloneable {
      * Sets the protocol, host and port from the given URI.
      * @param uri the URI.
      */
-    public synchronized void setHost(URI uri) {
+    public synchronized void setHost(final URI uri) {
         try {
             setHost(uri.getHost(), uri.getPort(), uri.getScheme());
         } catch (URIException e) {
@@ -344,20 +309,11 @@ public class HostConfiguration implements Cloneable {
      * @return The host url.
      */
     public synchronized String getHostURL() {
-        
-        if (!hostSet) {
-            throw new IllegalStateException("a default host must be set to "
-                + "create a host URL" 
-            );   
+        if (this.host == null) {
+            throw new IllegalStateException("Host must be set to create a host URL");   
+        } else {
+            return this.host.toURI();
         }
-        
-        String url = protocol.getScheme() + "://" + host;
-        
-        if (port != -1 && port != protocol.getDefaultPort()) {
-            url += ":" + port;
-        }
-        
-        return url;
     }
 
     /**
@@ -368,16 +324,22 @@ public class HostConfiguration implements Cloneable {
      * @see #isHostSet()
      */
     public synchronized String getHost() {
-        return host;
+        if (this.host != null) {
+            return this.host.getHostName();
+        } else {
+            return null;
+        }
     }
 
     /**
      * Returns the virtual host.
      * 
      * @return the virtual host name, or <code>null</code> if not set
+     * 
+     * @deprecated use HostParams
      */
     public synchronized String getVirtualHost() {
-        return virtualHost;
+    	return this.params.getVirtualHost();
     }
 
     /**
@@ -388,7 +350,11 @@ public class HostConfiguration implements Cloneable {
      * @see #isHostSet()
      */
     public synchronized int getPort() {
-        return port;
+        if (this.host != null) {
+            return this.host.getPort();
+        } else {
+            return -1;
+        }
     }
 
     /**
@@ -396,7 +362,11 @@ public class HostConfiguration implements Cloneable {
      * @return The protocol.
      */
     public synchronized Protocol getProtocol() {
-        return protocol;
+        if (this.host != null) {
+            return this.host.getProtocol();
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -407,20 +377,25 @@ public class HostConfiguration implements Cloneable {
      * @see #setProxy(String, int)
      */    
     public synchronized boolean isProxySet() {
-        return proxySet;   
+        return this.proxyHost != null;   
     }
 
+    /**
+     * Sets the given proxy host
+     * 
+     * @param host the proxy host
+     */
+    public synchronized void setProxyHost(final ProxyHost proxyHost) {
+        this.proxyHost = proxyHost;
+    }
+    
     /**
      * Set the proxy settings.
      * @param proxyHost The proxy host
      * @param proxyPort The proxy port
      */
-    public synchronized void setProxy(String proxyHost, int proxyPort) {
-        
-        this.proxyHost = proxyHost;
-        this.proxyPort = proxyPort;
-        
-        this.proxySet = true;
+    public synchronized void setProxy(final String proxyHost, int proxyPort) {
+        this.proxyHost = new ProxyHost(proxyHost, proxyPort); 
     }
 
     /**
@@ -431,7 +406,11 @@ public class HostConfiguration implements Cloneable {
      * @see #isProxySet()
      */
     public synchronized String getProxyHost() {
-        return proxyHost;
+        if (this.proxyHost != null) {
+            return this.proxyHost.getHostName();
+        } else {
+            return null;
+        }
     }
 
     /**
@@ -442,7 +421,11 @@ public class HostConfiguration implements Cloneable {
      * @see #isProxySet()
      */
     public synchronized int getProxyPort() {
-        return proxyPort;
+        if (this.proxyHost != null) {
+            return this.proxyHost.getPort();
+        } else {
+            return -1;
+        }
     }
 
     /**
@@ -452,6 +435,7 @@ public class HostConfiguration implements Cloneable {
      * 
      * @param localAddress the local address to use
      */
+    
     public synchronized void setLocalAddress(InetAddress localAddress) {
         this.localAddress = localAddress;
     }
@@ -462,6 +446,7 @@ public class HostConfiguration implements Cloneable {
      * 
      * @return the local address to be used when creating Sockets, or <code>null</code>
      */
+    
     public synchronized InetAddress getLocalAddress() {
         return this.localAddress;
     }
@@ -494,7 +479,7 @@ public class HostConfiguration implements Cloneable {
     /**
      * @see java.lang.Object#equals(java.lang.Object)
      */
-    public synchronized boolean equals(Object o) {
+    public synchronized boolean equals(final Object o) {
         
         if (o instanceof HostConfiguration) {
             
@@ -503,52 +488,37 @@ public class HostConfiguration implements Cloneable {
                 return true;
             }
             
-            HostConfiguration config = (HostConfiguration) o;
+            HostConfiguration that = (HostConfiguration) o;
             
-            if (hostSet) {
-                if (!host.equalsIgnoreCase(config.getHost())) {
-                    return false;
-                }
-                if (virtualHost != null) {
-                    if (!virtualHost.equalsIgnoreCase(config.getVirtualHost())) {
-                        return false;
-                    }
-                } else {
-                    if (config.getVirtualHost() != null) {
-                        return false;
-                    }
-                }
-                if (port != config.getPort()) {
-                    return false;
-                }
-                if (!protocol.equals(config.getProtocol())) {
-                    return false;
-                }
-            } else if (config.isHostSet()) {
-                return false;
-            }
-            if (proxyHost != null) {
-                if (!proxyHost.equalsIgnoreCase (config.getProxyHost())
-                    || proxyPort != config.getProxyPort()) {
-                    // either proxyHost or proxyPort don't match
-                    return false;
-                }
-            } else if (config.getProxyHost() != null) {
-                return false;
-            }            
-            if (localAddress != null) {
-                if (!localAddress.equals(config.getLocalAddress())) {
+            if (this.host != null) {
+                if (!this.host.equals(that.host)) {
                     return false;
                 }
             } else {
-                if (config.getLocalAddress() != null) {
+                if (that.host != null) {
+                    return false;
+                }
+            }
+            if (this.proxyHost != null) {
+                if (!this.proxyHost.equals(that.proxyHost)) {
+                    return false;
+                }
+            } else {
+                if (that.proxyHost != null) {
+                    return false;
+                }
+            }
+            if (localAddress != null) {
+                if (!localAddress.equals(that.getLocalAddress())) {
+                    return false;
+                }
+            } else {
+                if (that.getLocalAddress() != null) {
                     return false; 
                 }
             }
-
             // everything matches
             return true;
-
         } else {
             return false;
         }
@@ -559,7 +529,6 @@ public class HostConfiguration implements Cloneable {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        
         if (host != null) {
             return host.hashCode();
         } else if (proxyHost != null) {

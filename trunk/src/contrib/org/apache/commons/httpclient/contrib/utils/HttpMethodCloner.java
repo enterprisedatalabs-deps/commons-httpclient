@@ -28,7 +28,6 @@
 package org.apache.commons.httpclient.contrib.utils;
 
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HostConfiguration;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.methods.EntityEnclosingMethod;
@@ -58,10 +57,6 @@ public class HttpMethodCloner {
  
     private static void copyHttpMethodBase(
       HttpMethodBase m, HttpMethodBase copy) {
-        if (m.getHostConfiguration() != null) {
-            copy.setHostConfiguration(
-              new HostConfiguration(m.getHostConfiguration()));
-        }
         try {
             copy.setParams((HttpMethodParams)m.getParams().clone());
         } catch (CloneNotSupportedException e) {

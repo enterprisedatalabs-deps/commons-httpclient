@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.44 2004/09/30 18:15:22 olegk Exp $
- * $Revision: 1.44 $
- * $Date: 2004/09/30 18:15:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.45 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.45 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -622,7 +622,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         
         connectionConfiguration.setHost(
             conn.getHost(), 
-            conn.getVirtualHost(), 
             conn.getPort(), 
             conn.getProtocol()
         );
@@ -1546,6 +1545,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public String getVirtualHost() {
             if (hasConnection()) {
                 return wrappedConnection.getVirtualHost();
@@ -1554,6 +1556,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public void setVirtualHost(String host) throws IllegalStateException {
             if (hasConnection()) {
                 wrappedConnection.setVirtualHost(host);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/params/TestHttpParams.java,v 1.2 2004/09/15 20:45:48 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/09/15 20:45:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/params/TestHttpParams.java,v 1.3 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/10/06 17:32:04 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -53,7 +53,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestHttpParams extends HttpClientTestBase {
 
@@ -129,5 +129,31 @@ public class TestHttpParams extends HttpClientTestBase {
         Header[] thatheader = httpget.getRequestHeaders("that-header");
         assertEquals(2, thatheader.length);
         assertEquals("test", httpget.getRequestHeader("User-Agent").getValue());
+    }
+
+    public void testDefaults() throws IOException {
+        this.server.setHttpService(new SimpleService());
+
+        this.client.getParams().setParameter(HttpMethodParams.USER_AGENT, "test");
+        HostConfiguration hostconfig = new HostConfiguration();
+        hostconfig.setHost(
+                this.server.getLocalAddress(), 
+                this.server.getLocalPort(),
+                Protocol.getProtocol("http"));
+        
+        GetMethod httpget = new GetMethod("/miss/");
+        try {
+            this.client.executeMethod(hostconfig, httpget);
+        } finally {
+            httpget.releaseConnection();
+        }
+        assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+        assertEquals("test", httpget.getRequestHeader("User-Agent").getValue());
+        assertEquals("test", httpget.getParams().
+                getParameter(HttpMethodParams.USER_AGENT));
+        assertEquals("test", hostconfig.getParams().
+                getParameter(HttpMethodParams.USER_AGENT));
+        assertEquals("test", client.getParams().
+                getParameter(HttpMethodParams.USER_AGENT));
     }
 }

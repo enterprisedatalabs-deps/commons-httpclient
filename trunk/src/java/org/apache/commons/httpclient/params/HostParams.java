@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HostParams.java,v 1.4 2004/09/19 19:07:21 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/09/19 19:07:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HostParams.java,v 1.5 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -41,7 +41,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  * 
  * @since 3.0
  */
@@ -85,4 +85,23 @@ public class HostParams extends DefaultHttpParams {
     public HostParams(HttpParams defaults) {
         super(defaults);
     }
+    
+    /**
+     * Sets the virtual host name.
+     * 
+     * @param hostname The host name
+     */
+    public void setVirtualHost(final String hostname) {
+        setParameter(HttpMethodParams.VIRTUAL_HOST, hostname);
+    }
+
+    /**
+     * Returns the virtual host name.
+     * 
+     * @return The virtual host name
+     */
+    public String getVirtualHost() {
+        return (String) getParameter(HttpMethodParams.VIRTUAL_HOST);
+    }
+        
 }

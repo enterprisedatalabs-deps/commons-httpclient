@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.16 2004/10/06 03:39:59 mbecke Exp $
- * $Revision: 1.16 $
- * $Date: 2004/10/06 03:39:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.17 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -45,7 +45,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.16 $
+ * @version $Revision: 1.17 $
  * 
  * @since 3.0
  */
@@ -258,6 +258,14 @@ public class HttpMethodParams extends DefaultHttpParams {
     public static final String BUFFER_WARN_TRIGGER_LIMIT = "http.method.response.buffer.warnlimit";
     
     /**
+     * Defines the virtual host name.
+     * <p>
+     * This parameter expects a value of type {@link java.lang.String}. 
+     * </p>
+     */
+    public static final String VIRTUAL_HOST = "http.virtual-host"; 
+
+    /**
      * Sets the value to use as the multipart boundary.
      * <p>
      * This parameter expects a value if type {@link String}.
@@ -434,6 +442,24 @@ public class HttpMethodParams extends DefaultHttpParams {
         setIntParameter(SO_TIMEOUT, timeout);
     }
 
+    /**
+     * Sets the virtual host name.
+     * 
+     * @param hostname The host name
+     */
+    public void setVirtualHost(final String hostname) {
+        setParameter(VIRTUAL_HOST, hostname);
+    }
+
+    /**
+     * Returns the virtual host name.
+     * 
+     * @return The virtual host name
+     */
+    public String getVirtualHost() {
+        return (String) getParameter(VIRTUAL_HOST);
+    }
+    
     private static final String[] PROTOCOL_STRICTNESS_PARAMETERS = {
         UNAMBIGUOUS_STATUS_LINE,
         SINGLE_COOKIE_HEADER,

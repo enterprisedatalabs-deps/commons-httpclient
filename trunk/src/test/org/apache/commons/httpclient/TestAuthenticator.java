@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.43 2004/06/13 12:13:08 olegk Exp $
- * $Revision: 1.43 $
- * $Date: 2004/06/13 12:13:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.44 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2004/10/06 17:32:04 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.auth.NTLMScheme;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.43 2004/06/13 12:13:08 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.44 2004/10/06 17:32:04 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -97,7 +97,7 @@ public class TestAuthenticator extends TestNoHostBase {
                 host = conn.getProxyHost();
                 port = conn.getProxyPort();
             } else {
-                host = conn.getVirtualHost();
+                host = method.getParams().getVirtualHost();
                 if (host == null) {
                     host = conn.getHost();
                 }

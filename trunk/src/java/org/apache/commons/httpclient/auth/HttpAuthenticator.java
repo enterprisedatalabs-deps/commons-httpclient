@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.18 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.19 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -61,7 +61,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -273,7 +273,7 @@ public final class HttpAuthenticator {
             if (proxy) {
                 host = conn.getProxyHost();
             } else {
-                host = conn.getVirtualHost();
+                host = method.getParams().getVirtualHost();
                 if (host == null) {
                     host = conn.getHost();
                 }

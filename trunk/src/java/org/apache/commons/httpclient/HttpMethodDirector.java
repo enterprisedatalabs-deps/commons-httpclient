@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.30 2004/09/15 20:42:17 olegk Exp $
- * $Revision: 1.30 $
- * $Date: 2004/09/15 20:42:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.31 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.31 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -270,7 +270,7 @@ class HttpMethodDirector {
             return;
         }
         if ((this.authProcess == AUTH_WWW_REQUIRED) || (!authscheme.isConnectionBased())) {
-            String host = conn.getVirtualHost();
+            String host = method.getParams().getVirtualHost();
             if (host == null) {
                 host = conn.getHost();
             }
@@ -672,7 +672,7 @@ class HttpMethodDirector {
         if (authscheme == null) {
             return false;
         }
-        String host = conn.getVirtualHost();
+        String host = method.getParams().getVirtualHost();
         if (host == null) {
             host = conn.getHost();
         }

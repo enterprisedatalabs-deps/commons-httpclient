@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.100 2004/09/15 20:32:21 olegk Exp $
- * $Revision: 1.100 $
- * $Date: 2004/09/15 20:32:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.101 2004/10/06 17:32:03 olegk Exp $
+ * $Revision: 1.101 $
+ * $Date: 2004/10/06 17:32:03 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.100 $ $Date: 2004/09/15 20:32:21 $
+ * @version   $Revision: 1.101 $ $Date: 2004/10/06 17:32:03 $
  */
 public class HttpConnection {
 
@@ -154,10 +154,33 @@ public class HttpConnection {
         this(hostConfiguration.getProxyHost(),
              hostConfiguration.getProxyPort(),
              hostConfiguration.getHost(),
-             hostConfiguration.getVirtualHost(),
              hostConfiguration.getPort(),
              hostConfiguration.getProtocol());
         this.localAddress = hostConfiguration.getLocalAddress();
+    }
+
+    /**
+     * Creates a new HTTP connection for the given host with the virtual 
+     * alias and port via the given proxy host and port using the given 
+     * protocol.
+     * 
+     * @param proxyHost the host to proxy via
+     * @param proxyPort the port to proxy via
+     * @param host the host to connect to. Parameter value must be non-null.
+     * @param virtualHost No longer applicable. 
+     * @param port the port to connect to
+     * @param protocol The protocol to use. Parameter value must be non-null.
+     * 
+     * @deprecated use #HttpConnection(String, int, String, int, Protocol)
+     */
+    public HttpConnection(
+        String proxyHost,
+        int proxyPort,
+        String host,
+        String virtualHost,
+        int port,
+        Protocol protocol) {
+    	this(proxyHost, proxyPort, host, port, protocol);
     }
 
     /**
@@ -176,7 +199,6 @@ public class HttpConnection {
         String proxyHost,
         int proxyPort,
         String host,
-        String virtualHost,
         int port,
         Protocol protocol) {
 
@@ -190,7 +212,6 @@ public class HttpConnection {
         proxyHostName = proxyHost;
         proxyPortNumber = proxyPort;
         hostName = host;
-        virtualName = virtualHost;
         portNumber = protocol.resolvePort(port);
         protocolInUse = protocol;
     }
@@ -235,9 +256,12 @@ public class HttpConnection {
      * Returns the target virtual host.
      *
      * @return the virtual host.
+     * 
+     * @deprecated no longer applicable
      */
+
     public String getVirtualHost() {
-        return virtualName;
+        return this.hostName;
     }
 
     /**
@@ -249,10 +273,12 @@ public class HttpConnection {
      *        to be used
      * 
      * @throws IllegalStateException if the connection is already open
+     * 
+     * @deprecated no longer applicable
      */
+
     public void setVirtualHost(String host) throws IllegalStateException {
         assertNotOpen();
-        virtualName = host;
     }
 
     /**
@@ -1268,9 +1294,6 @@ public class HttpConnection {
     
     /** My host. */
     private String hostName = null;
-    
-    /** My virtual host. */
-    private String virtualName = null;
     
     /** My port. */
     private int portNumber = -1;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/NoHostHttpConnectionManager.java,v 1.7 2004/07/05 22:46:59 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/07/05 22:46:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/NoHostHttpConnectionManager.java,v 1.8 2004/10/06 17:32:04 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/10/06 17:32:04 $
  *
  * ====================================================================
  *
@@ -84,7 +84,6 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
             }
 
             connection.setHost(hostConfiguration.getHost());
-            connection.setVirtualHost(hostConfiguration.getVirtualHost());
             connection.setPort(hostConfiguration.getPort());
             connection.setProtocol(hostConfiguration.getProtocol());
             connection.setLocalAddress(hostConfiguration.getLocalAddress());

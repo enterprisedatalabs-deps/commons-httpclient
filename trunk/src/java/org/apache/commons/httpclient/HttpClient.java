@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.96 2004/06/14 21:25:38 olegk Exp $
- * $Revision: 1.96 $
- * $Date: 2004/06/14 21:25:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.97 2004/10/06 17:32:03 olegk Exp $
+ * $Revision: 1.97 $
+ * $Date: 2004/10/06 17:32:03 $
  *
  * ====================================================================
  *
@@ -54,7 +54,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.96 $ $Date: 2004/06/14 21:25:38 $
+ * @version $Revision: 1.97 $ $Date: 2004/10/06 17:32:03 $
  */
 public class HttpClient {
 
@@ -321,14 +321,7 @@ public class HttpClient {
             
         LOG.trace("enter HttpClient.executeMethod(HttpMethod)");
         // execute this method and use its host configuration, if it has one
-        return executeMethod(
-            method.getHostConfiguration() != null 
-            ? method.getHostConfiguration()
-            : getHostConfiguration(), 
-            method,
-            null
-        );
-        
+        return executeMethod(null, method, null);
     }
 
     /**
@@ -345,11 +338,11 @@ public class HttpClient {
     *                    cannot be recovered from.
     * @since 2.0
     */
-    public int executeMethod(HostConfiguration hostConfiguration, HttpMethod method)
+    public int executeMethod(final HostConfiguration hostConfiguration, final HttpMethod method)
         throws IOException, HttpException {
     
         LOG.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod)");
-    
+
         return executeMethod(hostConfiguration, method, null); 
     }
     
@@ -374,7 +367,7 @@ public class HttpClient {
      * @since 2.0
      */
     public int executeMethod(HostConfiguration hostConfiguration, 
-        HttpMethod method, HttpState state)
+        final HttpMethod method, final HttpState state)
         throws IOException, HttpException  {
             
         LOG.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod,HttpState)");
@@ -382,58 +375,20 @@ public class HttpClient {
         if (method == null) {
             throw new IllegalArgumentException("HttpMethod parameter may not be null");
         }
-
-        if (hostConfiguration == null) {
-            hostConfiguration = (
-                method.getHostConfiguration() != null 
-                ? method.getHostConfiguration()
-                : getHostConfiguration()
-            );
-        }
-
-        HostConfiguration defaultHostConfiguration = null;
-        synchronized (this) {
-            defaultHostConfiguration = getHostConfiguration();
-        }
-        HostConfiguration methodConfiguration = new HostConfiguration(hostConfiguration);
-        if (hostConfiguration != defaultHostConfiguration) {
-            // we may need to apply some defaults
-            if (!methodConfiguration.isHostSet()) {
-                methodConfiguration.setHost(
-                    defaultHostConfiguration.getHost(),
-                    defaultHostConfiguration.getVirtualHost(),
-                    defaultHostConfiguration.getPort(),
-                    defaultHostConfiguration.getProtocol()
-                );
-            }
-            if (!methodConfiguration.isProxySet() 
-                && defaultHostConfiguration.isProxySet()) {
-                    
-                methodConfiguration.setProxy(
-                    defaultHostConfiguration.getProxyHost(),
-                    defaultHostConfiguration.getProxyPort() 
-                );   
-            }
-            if (methodConfiguration.getLocalAddress() == null
-                && defaultHostConfiguration.getLocalAddress() != null) {
-                    
-                methodConfiguration.setLocalAddress(defaultHostConfiguration.getLocalAddress());
+        HostConfiguration defaulthostconfig = getHostConfiguration();
+        if (hostConfiguration == null || hostConfiguration == defaulthostconfig) {
+            // make a deep copy of the host defaults
+            hostConfiguration = new HostConfiguration(defaulthostconfig);
+            if (method.getHost() != null) {
+                hostConfiguration.setHost(method.getHost());
             }
         }
         
-        /* access all synchronized data in a single block, this will keeps us
-         * from accessing data asynchronously as well having to regain the lock
-         * for each item.
-         */
-        HttpMethodDirector methodDirector = null;
-        synchronized (this) {
-            methodDirector = new HttpMethodDirector(
+        HttpMethodDirector methodDirector = new HttpMethodDirector(
                 this.httpConnectionManager,
-                methodConfiguration,
+                hostConfiguration,
                 this.params,
                 (state == null ? getState() : state));
-            defaultHostConfiguration = getHostConfiguration();
-        }
         methodDirector.executeMethod(method);
         return method.getStatusCode();
     }
