@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.8 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.9 2003/04/09 18:37:59 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/04/09 18:37:59 $
  *
  * ====================================================================
  *
@@ -69,12 +69,16 @@ import org.apache.commons.httpclient.protocol.Protocol;
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0 
  */
 public class HostConfiguration implements Cloneable {
 
     /** The host to use. */
     private String host;
+
+    /** The virtual host to use. */
+    private String virtualHost;
 
     /** The port to use. */
     private int port;
@@ -100,6 +104,7 @@ public class HostConfiguration implements Cloneable {
     public HostConfiguration() {
         
         this.host = null;
+        this.virtualHost = null;
         this.port = -1;
         this.protocol = null;
         this.hostSet = false;
@@ -121,6 +126,7 @@ public class HostConfiguration implements Cloneable {
         // having to negotiate the monitor for each method call
         synchronized (hostConfiguration) {            
             this.host = hostConfiguration.getHost();
+            this.virtualHost = hostConfiguration.getVirtualHost();
             this.port = hostConfiguration.getPort();
             this.protocol = hostConfiguration.getProtocol();
             this.hostSet = hostConfiguration.isHostSet();
@@ -153,10 +159,25 @@ public class HostConfiguration implements Cloneable {
     public synchronized boolean hostEquals(HttpConnection connection) {
         
         if (hostSet) {
-            return (host.equalsIgnoreCase(connection.getHost())
-                && port == connection.getPort()
-                && protocol.equals(connection.getProtocol()));
-            
+            if (!this.host.equalsIgnoreCase(connection.getHost())) {
+                return false;
+            }
+            if (this.virtualHost != null) {
+                if (!this.virtualHost.equalsIgnoreCase(connection.getVirtualHost())) {
+                    return false;
+                }
+            } else {
+                if (connection.getVirtualHost() != null) {
+                    return false; 
+                }
+            }
+            if (this.port != connection.getPort()) {
+                return false;
+            }
+            if (!this.protocol.equals(connection.getProtocol())) {
+                return false;
+            }
+            return true;
         } else {
             return false;   
         }
@@ -195,23 +216,25 @@ public class HostConfiguration implements Cloneable {
     }
 
     /**
-     *  Set the host
-     * @param host The host.
+     *  Set the given host, port and protocol
+     * 
+     * @param host the host, IP or DNS name
      * @param port The port
      * @param protocol The protocol.
      */
     public synchronized void setHost(String host, int port, String protocol) {
-        setHost(host, port, Protocol.getProtocol(protocol));
+        setHost(host, null, port, Protocol.getProtocol(protocol));
     }
     
     /**
-     * Sets this configuration's host infomation.
+     * Set the given host, virtual host, port and protocol.
      * 
      * @param host the host, IP or DNS name
+     * @param virtualHost the virtual host name
      * @param port the host port or -1 to use protocol default
      * @param protocol the protocol
      */
-    public synchronized void setHost(String host, int port, 
+    public synchronized void setHost(String host, String virtualHost, int port, 
         Protocol protocol) {
             
         if (host == null) {
@@ -222,6 +245,7 @@ public class HostConfiguration implements Cloneable {
         }
         
         this.host = host;
+        this.virtualHost = virtualHost;
         this.port = port == -1 ? protocol.getDefaultPort() : port;
         this.protocol = protocol;
         
@@ -229,6 +253,39 @@ public class HostConfiguration implements Cloneable {
         
     }
 
+    /**
+     *  Set the given host, port and protocol.
+     *   
+     * @param host the host, IP or DNS name
+     * @param port The port
+     * @param protocol the protocol
+     */
+    public synchronized void setHost(String host, int port, Protocol protocol) {
+        setHost(host, null, port, protocol);
+    }
+    
+
+    /**
+     *  Set the given host and port. Select default protocol. 
+     * @param host the host, IP or DNS name
+     * @param port The port
+     */
+    public synchronized void setHost(String host, int port) {
+        setHost(host, null, port, Protocol.getProtocol("http"));
+    }
+    
+
+    /**
+     *  Set the given host. Select default protocol and port. 
+     * @param host The host.
+     * @param port The port
+     */
+    public synchronized void setHost(String host) {
+        Protocol defaultProtocol = Protocol.getProtocol("http"); 
+        setHost(host, null, defaultProtocol.getDefaultPort(), defaultProtocol);
+    }
+    
+    
     /**
      * Sets the protocol, host and port from the given URI.
      * @param uri the URI.
@@ -270,6 +327,14 @@ public class HostConfiguration implements Cloneable {
      */
     public synchronized String getHost() {
         return host;
+    }
+
+    /**
+     * Returns the virtual host.
+     * @return String
+     */
+    public synchronized String getVirtualHost() {
+        return virtualHost;
     }
 
     /**
@@ -339,10 +404,22 @@ public class HostConfiguration implements Cloneable {
             HostConfiguration config = (HostConfiguration) o;
             
             if (hostSet) {
-                if (!host.equalsIgnoreCase(config.getHost())
-                    || port != config.getPort()
-                    || !protocol.equals(config.getProtocol())) {
-                    // either host, port or protocol don't match
+                if (!host.equalsIgnoreCase(config.getHost())) {
+                    return false;
+                }
+                if (virtualHost != null) {
+                    if (!virtualHost.equalsIgnoreCase(config.getVirtualHost())) {
+                        return false;
+                    }
+                } else {
+                    if (config.getVirtualHost() != null) {
+                        return false;
+                    }
+                }
+                if (port != config.getPort()) {
+                    return false;
+                }
+                if (!protocol.equals(config.getProtocol())) {
                     return false;
                 }
             } else if (config.isHostSet()) {

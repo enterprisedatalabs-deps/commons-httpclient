@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.12 2003/03/06 07:49:03 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/03/06 07:49:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.13 2003/04/09 18:37:59 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/04/09 18:37:59 $
  *
  * ====================================================================
  *
@@ -324,8 +324,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         SimpleHttpConnectionManager.finishLastResponse(conn);
 
         HostConfiguration connectionConfiguration = new HostConfiguration();
-        connectionConfiguration.setHost(conn.getHost(), 
-            conn.getPort(), conn.getProtocol());
+        connectionConfiguration.setHost(
+            conn.getHost(), 
+            conn.getVirtualHost(), 
+            conn.getPort(), 
+            conn.getProtocol());
         if (conn.getProxyHost() != null) {
             connectionConfiguration.setProxy(conn.getProxyHost(), conn.getProxyPort());
         }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.11 2003/03/13 17:51:28 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/03/13 17:51:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.12 2003/04/09 18:38:00 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/04/09 18:38:00 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,16 +111,17 @@ class SimpleHttpConnection extends HttpConnection {
     }
 
     public SimpleHttpConnection() {
-        super(null, -1, "localhost", 80, Protocol.getProtocol("http"));
+        super(null, -1, "localhost", null, 80, Protocol.getProtocol("http"));
     }
 
     public SimpleHttpConnection(
         String proxyHost,
         int proxyPort,
         String host,
+        String virtualHost,
         int port,
         Protocol protocol) {
-        super(proxyHost, proxyPort, host, port, protocol);
+        super(proxyHost, proxyPort, host, virtualHost, port, protocol);
     }
 
     public SimpleHttpConnection(String host, int port){

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.131 2003/04/07 19:23:36 olegk Exp $
- * $Revision: 1.131 $
- * $Date: 2003/04/07 19:23:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.132 2003/04/09 18:37:59 olegk Exp $
+ * $Revision: 1.132 $
+ * $Date: 2003/04/09 18:37:59 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.131 $ $Date: 2003/04/07 19:23:36 $
+ * @version $Revision: 1.132 $ $Date: 2003/04/09 18:37:59 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1431,7 +1431,12 @@ public abstract class HttpMethodBase implements HttpMethod {
         // applications to send the Host request-header.
         // TODO: Add the ability to disable the sending of this header for
         //       HTTP/1.0 requests.
-        String host = conn.getHost();
+        String host = conn.getVirtualHost();
+        if (host != null) {
+            LOG.debug("Using virtual host name: " + host);
+        } else {
+            host = conn.getHost();
+        }
         int port = conn.getPort();
 
         if (getRequestHeader("host") != null) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.71 2003/02/25 09:13:55 oglueck Exp $
- * $Revision: 1.71 $
- * $Date: 2003/02/25 09:13:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.72 2003/04/09 18:37:59 olegk Exp $
+ * $Revision: 1.72 $
+ * $Date: 2003/04/09 18:37:59 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * 
- * @version $Revision: 1.71 $ $Date: 2003/02/25 09:13:55 $
+ * @version $Revision: 1.72 $ $Date: 2003/04/09 18:37:59 $
  */
 
 public class HttpClient {
@@ -366,7 +366,7 @@ public class HttpClient {
             throw new IllegalStateException
                 ("HttpURL or HttpsURL instance required");
         }
-        this.hostConfiguration.setHost(host, port, protocol);
+        this.hostConfiguration.setHost(host, null, port, protocol);
     }
 
     /**
@@ -390,7 +390,7 @@ public class HttpClient {
         int port = url.getPort();
         Protocol protocol = Protocol.getProtocol(url.getProtocol());
 
-        hostConfiguration.setHost(url.getHost(), port, protocol);
+        hostConfiguration.setHost(url.getHost(), null, port, protocol);
     }
 
     /**
@@ -532,6 +532,7 @@ public class HttpClient {
             if (!methodConfiguration.isHostSet()) {
                 methodConfiguration.setHost(
                     defaultHostConfiguration.getHost(),
+                    defaultHostConfiguration.getVirtualHost(),
                     defaultHostConfiguration.getPort(),
                     defaultHostConfiguration.getProtocol()
                 );

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.53 2003/04/04 02:37:02 mbecke Exp $
- * $Revision: 1.53 $
- * $Date: 2003/04/04 02:37:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.54 2003/04/09 18:37:59 olegk Exp $
+ * $Revision: 1.54 $
+ * $Date: 2003/04/09 18:37:59 $
  *
  * ====================================================================
  *
@@ -107,7 +107,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.53 $ $Date: 2003/04/04 02:37:02 $
+ * @version   $Revision: 1.54 $ $Date: 2003/04/09 18:37:59 $
  */
 public class HttpConnection {
 
@@ -147,7 +147,18 @@ public class HttpConnection {
      * @param protocol the protocol to use
      */
     public HttpConnection(String host, int port, Protocol protocol) {
-        this(null, -1, host, port, protocol);
+        this(null, -1, host, null, port, protocol);
+    }
+
+    /**
+     * Constructor.
+     *
+     * @param host the host I should connect to
+     * @param port the port I should connect to
+     * @param protocol the protocol to use
+     */
+    public HttpConnection(String host, String virtualHost, int port, Protocol protocol) {
+        this(null, -1, host, virtualHost, port, protocol);
     }
 
     /**
@@ -186,7 +197,7 @@ public class HttpConnection {
         String host,
         int port,
         boolean secure) {
-        this(proxyHost, proxyPort, host, port,
+        this(proxyHost, proxyPort, host, null, port,
             Protocol.getProtocol(secure ? "https" : "http"));
     }
 
@@ -199,6 +210,7 @@ public class HttpConnection {
         this(hostConfiguration.getProxyHost(),
              hostConfiguration.getProxyPort(),
              hostConfiguration.getHost(),
+             hostConfiguration.getVirtualHost(),
              hostConfiguration.getPort(),
              hostConfiguration.getProtocol());
     }
@@ -209,22 +221,17 @@ public class HttpConnection {
      * @param proxyHost the host I should proxy via
      * @param proxyPort the port I should proxy via
      * @param host the host I should connect to. Parameter value must be non-null.
+     * @param virtualHost the virtual host I will be sending requests to
      * @param port the port I should connect to
-     * @param protocol The protocol to use.
+     * @param protocol The protocol to use. Parameter value must be non-null.
      */
     public HttpConnection(
         String proxyHost,
         int proxyPort,
         String host,
+        String virtualHost,
         int port,
         Protocol protocol) {
-
-        if (LOG.isDebugEnabled()) {
-            LOG.debug(
-                "creating  connection for " + host + ":" + port + " via "
-                 + proxyHost + ":" + proxyPort + " using protocol: " + protocol
-            );
-        }
 
         if (host == null) {
             throw new IllegalArgumentException("host parameter is null");
@@ -233,18 +240,44 @@ public class HttpConnection {
             throw new IllegalArgumentException("protocol is null");
         }
 
+        if (LOG.isDebugEnabled()) {
+            StringBuffer buffer = new StringBuffer();
+            buffer.append("Creating connection for ");
+            buffer.append(host);
+            if (virtualHost != null) {
+                buffer.append("[");
+                buffer.append(virtualHost);
+                buffer.append("]");
+            }
+            if (port < 0) {
+                buffer.append(":");
+                buffer.append(port);
+            }
+            if (proxyHost != null) {
+                buffer.append(" via ");
+                buffer.append(proxyHost);
+                if (proxyPort < 0) {
+                    buffer.append(":");
+                    buffer.append(proxyPort);
+                }                
+            }
+            buffer.append(" using protocol ");
+            buffer.append(protocol.toString());
+            LOG.debug(buffer.toString());
+        }
+
         proxyHostName = proxyHost;
         proxyPortNumber = proxyPort;
         hostName = host;
+        virtualName = virtualHost;
         portNumber = protocol.resolvePort(port);
         protocolInUse = protocol;
-
     }
 
     // ------------------------------------------ Attribute Setters and Getters
 
     /**
-     * Return my host.
+     * Return my host name.
      *
      * @return my host.
      */
@@ -253,17 +286,40 @@ public class HttpConnection {
     }
 
     /**
-     * Set my host.
+     * Set my host name.
      *
      * @param host the host I should connect to. Parameter value must be non-null.
      * @throws IllegalStateException if I am already connected
      */
     public void setHost(String host) throws IllegalStateException {
         if (host == null) {
-            throw new NullPointerException("host parameter is null");
+            throw new IllegalArgumentException("host parameter is null");
         }
         assertNotOpen();
         hostName = host;
+    }
+
+    /**
+     * Return my virtual host name.
+     *
+     * @return my virtual host.
+     */
+    public String getVirtualHost() {
+        return virtualName;
+    }
+
+    /**
+     * Set my virtual host name.
+     *
+     * @param host the virtual host name that should be used instead of 
+     *        physical host name when sending HTTP requests. Virtual host 
+     *        name can be set to <tt> null</tt> if virtual host name is not
+     *        to be used
+     * @throws IllegalStateException if I am already connected
+     */
+    public void setVirtualHost(String host) throws IllegalStateException {
+        assertNotOpen();
+        virtualName = host;
     }
 
     /**
@@ -1094,6 +1150,9 @@ public class HttpConnection {
     
     /** My host. */
     private String hostName = null;
+    
+    /** My virtual host. */
+    private String virtualName = null;
     
     /** My port. */
     private int portNumber = -1;

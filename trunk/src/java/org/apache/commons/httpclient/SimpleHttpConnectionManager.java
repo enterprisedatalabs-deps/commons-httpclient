@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.10 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.11 2003/04/09 18:37:59 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/04/09 18:37:59 $
  *
  * ====================================================================
  *
@@ -77,6 +77,7 @@ import org.apache.commons.httpclient.protocol.Protocol;
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0
  */
@@ -107,6 +108,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
         Protocol protocol = hostConfiguration.getProtocol();
         String host = hostConfiguration.getHost();
+        String virtualHost = hostConfiguration.getVirtualHost();
         int port = hostConfiguration.getPort();
 
         if (httpConnection == null) {
@@ -116,11 +118,16 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                     hostConfiguration.getProxyHost(),
                     hostConfiguration.getProxyPort(),
                     host,
+                    virtualHost,
                     port,
                     protocol
                 );
             } else {
-                httpConnection = new HttpConnection(host, port, protocol);
+                httpConnection = new HttpConnection(
+                    host, 
+                    virtualHost, 
+                    port, 
+                    protocol);
             }
 
         } else {
@@ -135,6 +142,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 }
 
                 httpConnection.setHost(host);
+                httpConnection.setVirtualHost(virtualHost);
                 httpConnection.setPort(port);
                 httpConnection.setProtocol(protocol);
 
