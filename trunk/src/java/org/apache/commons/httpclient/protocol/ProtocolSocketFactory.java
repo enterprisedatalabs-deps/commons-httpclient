@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.9 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.10 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -92,6 +92,8 @@ public interface ProtocolSocketFactory {
      * determined
      * @throws ConnectTimeoutException if socket cannot be connected within the
      *  given time limit
+     * 
+     * @since 3.0
      */
     Socket createSocket(
         String host, 

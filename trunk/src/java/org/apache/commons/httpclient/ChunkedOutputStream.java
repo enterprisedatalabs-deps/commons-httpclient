@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.15 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.16 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -66,6 +66,8 @@ public class ChunkedOutputStream extends OutputStream {
      * @param stream to wrap
      * @param bufferSize minimum chunk size (excluding last chunk)
      * @throws IOException
+     * 
+     * @since 3.0
      */
     public ChunkedOutputStream(OutputStream stream, int bufferSize) throws IOException {
         this.cache = new byte[bufferSize];
@@ -86,6 +88,8 @@ public class ChunkedOutputStream extends OutputStream {
     /**
      * Writes the cache out onto the underlying stream
      * @throws IOException
+     * 
+     * @since 3.0
      */
     protected void flushCache() throws IOException {
         if (cachePosition > 0) {
@@ -105,6 +109,8 @@ public class ChunkedOutputStream extends OutputStream {
      * @param off
      * @param len
      * @throws IOException
+     * 
+     * @since 3.0
      */
     protected void flushCacheWithAppend(byte bufferToAppend[], int off, int len) throws IOException {
         byte chunkHeader[] = EncodingUtil.getAsciiBytes(
@@ -128,6 +134,8 @@ public class ChunkedOutputStream extends OutputStream {
     /**
      * Must be called to ensure the internal cache is flushed and the closing chunk is written.
      * @throws IOException
+     * 
+     * @since 3.0
      */
     public void finish() throws IOException {
         if (!wroteLastChunk) {
@@ -149,6 +157,8 @@ public class ChunkedOutputStream extends OutputStream {
      * not split, but rather written out as one large chunk.
      * @param b
      * @throws IOException
+     * 
+     * @since 3.0
      */
     public void write(byte b[]) throws IOException {
         this.write(b, 0, b.length);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthPolicy.java,v 1.5 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthPolicy.java,v 1.6 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -51,8 +51,8 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.5 $
- * @since 2.1
+ * @version $Revision: 1.6 $
+ * @since 3.0
  */
 public abstract class AuthPolicy {
 

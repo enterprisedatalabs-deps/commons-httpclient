@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsNotAvailableException.java,v 1.3 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsNotAvailableException.java,v 1.4 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -35,7 +35,7 @@ package org.apache.commons.httpclient.auth;
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @since 2.1
+ * @since 3.0
  */
 public class CredentialsNotAvailableException extends AuthenticationException {
     /**

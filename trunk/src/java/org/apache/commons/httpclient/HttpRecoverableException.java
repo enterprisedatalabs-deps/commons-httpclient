@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.13 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.14 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -41,7 +41,7 @@ import org.apache.commons.httpclient.util.ExceptionUtil;
  * error via the inherited {@link HttpException#getCause()} method.
  * </p>
  * @author Unascribed
- * @version $Revision: 1.13 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision: 1.14 $ $Date: 2004/05/13 04:03:25 $
  */
 public class HttpRecoverableException extends IOException {
 
@@ -67,6 +67,8 @@ public class HttpRecoverableException extends IOException {
      * @param message the exception detail message
      * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
      * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     * 
+     * @since 3.0
      */
     public HttpRecoverableException(String message, Throwable cause) {
         super(message);

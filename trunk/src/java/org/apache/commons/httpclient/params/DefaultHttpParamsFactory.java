@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.8 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.9 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -39,6 +39,8 @@ import org.apache.commons.httpclient.util.DateParser;
 
 /**
  * TODO: comment type
+ * 
+ * @since 3.0
  */
 public class DefaultHttpParamsFactory implements HttpParamsFactory {
 

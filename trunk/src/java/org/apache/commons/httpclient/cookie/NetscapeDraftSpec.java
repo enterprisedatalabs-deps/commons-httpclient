@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.10 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.11 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -96,6 +96,8 @@ public class NetscapeDraftSpec extends CookieSpecBase {
       * @param header the <tt>Set-Cookie</tt> received from the server
       * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie value
       * @throws MalformedCookieException if an exception occurs during parsing
+      * 
+      * @since 3.0
       */
     public Cookie[] parse(String host, int port, String path, 
         boolean secure, final String header) 

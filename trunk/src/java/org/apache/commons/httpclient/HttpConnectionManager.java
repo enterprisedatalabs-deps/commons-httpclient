@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.21 2004/05/13 02:40:36 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2004/05/13 02:40:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.22 2004/05/13 04:03:24 mbecke Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/05/13 04:03:24 $
  *
  * ====================================================================
  *
@@ -105,6 +105,8 @@ public interface HttpConnectionManager {
 	 * timeout expires
 	 * 
 	 * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
+     * 
+     * @since 3.0
 	 */
 	HttpConnection getConnectionWithTimeout(HostConfiguration hostConfiguration, long timeout)
 		throws ConnectTimeoutException;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.20 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.20 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.21 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -42,7 +42,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Gl�ck
+ * @author Ortwin Gl???ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -65,9 +65,11 @@ public class NTLMScheme implements AuthScheme {
 
     /** Authentication process state */
     private int state;
+    
     /**
      * Default constructor for the NTLM authentication scheme.
      * 
+     * @since 3.0
      */
     public NTLMScheme() {
         super();
@@ -94,6 +96,8 @@ public class NTLMScheme implements AuthScheme {
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
+     * 
+     * @since 3.0
      */
     public void processChallenge(final String challenge) throws MalformedChallengeException {
         String s = AuthChallengeParser.extractScheme(challenge);
@@ -120,6 +124,8 @@ public class NTLMScheme implements AuthScheme {
      * 
      * @return <tt>true</tt> if Basic authorization has been processed,
      *   <tt>false</tt> otherwise.
+     * 
+     * @since 3.0
      */
     public boolean isComplete() {
         return this.state == TYPE3_MSG_GENERATED || this.state == FAILED;
@@ -187,6 +193,8 @@ public class NTLMScheme implements AuthScheme {
      * Returns <tt>true</tt>. NTLM authentication scheme is connection based.
      * 
      * @return <tt>true</tt>.
+     * 
+     * @since 3.0
      */
     public boolean isConnectionBased() {
         return true;    
@@ -233,6 +241,8 @@ public class NTLMScheme implements AuthScheme {
      * @throws AuthenticationException is thrown if authentication fails
      * 
      * @deprecated Use non-static {@link #authenticate(Credentials, HttpMethod)}
+     * 
+     * @since 3.0
      */
     public static String authenticate(
         final NTCredentials credentials, 
@@ -301,6 +311,8 @@ public class NTLMScheme implements AuthScheme {
      *   be generated due to an authentication failure
      * 
      * @return an NTLM authorization string
+     * 
+     * @since 3.0
      */
     public String authenticate(
         Credentials credentials, 

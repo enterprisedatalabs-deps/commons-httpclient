@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.32 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.32 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.33 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.33 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -62,7 +62,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.32 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision: 1.33 $ $Date: 2004/05/13 04:03:25 $
  * 
  */
 public class HttpState {
@@ -339,6 +339,8 @@ public class HttpState {
      * 
      * @see #getCredentials(HttpAuthRealm)
      * @see #setProxyCredentials(HttpAuthRealm, Credentials) 
+     * 
+     * @since 3.0
      */
     public synchronized void setCredentials(final HttpAuthRealm realm, Credentials credentials) {
         if (realm == null) {
@@ -409,8 +411,9 @@ public class HttpState {
      * @return the credentials 
      * 
      * @see #setCredentials(HttpAuthRealm, Credentials)
+     * 
+     * @since 3.0
      */
-    
     public synchronized Credentials getCredentials(HttpAuthRealm realm) {
         if (realm == null) {
             throw new IllegalArgumentException("Authentication realm token may not be null");
@@ -456,6 +459,8 @@ public class HttpState {
      * 
      * @see #getProxyCredentials(HttpAuthRealm)
      * @see #setCredentials(HttpAuthRealm, Credentials) 
+     * 
+     * @since 3.0
      */
     public synchronized void setProxyCredentials(final HttpAuthRealm realm, 
         Credentials credentials)
@@ -496,6 +501,8 @@ public class HttpState {
      * @return the credentials 
      * 
      * @see #setProxyCredentials(HttpAuthRealm, Credentials)
+     * 
+     * @since 3.0
      */
     public synchronized Credentials getProxyCredentials(HttpAuthRealm realm) {
         if (realm == null) {

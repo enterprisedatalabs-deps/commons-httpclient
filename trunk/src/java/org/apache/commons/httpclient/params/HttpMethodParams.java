@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.12 2004/05/08 10:26:44 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/05/08 10:26:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.13 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -44,7 +44,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
+ * 
+ * @since 3.0
  */
 public class HttpMethodParams extends DefaultHttpParams {
 

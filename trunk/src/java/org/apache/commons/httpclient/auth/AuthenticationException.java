@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthenticationException.java,v 1.5 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthenticationException.java,v 1.6 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -62,6 +62,8 @@ public class AuthenticationException extends ProtocolException {
      * @param message the exception detail message
      * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
      * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     * 
+     * @since 3.0
      */
     public AuthenticationException(String message, Throwable cause) {
         super(message, cause);

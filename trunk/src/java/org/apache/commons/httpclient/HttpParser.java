@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.11 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.12 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -96,8 +96,9 @@ public class HttpParser {
      *
      * @throws IOException if an I/O problem occurs
      * @return a line from the stream
+     * 
+     * @since 3.0
      */
-
     public static String readLine(InputStream inputStream, String charset) throws IOException {
         LOG.trace("enter HttpParser.readLine(InputStream, String)");
         byte[] rawdata = readRawLine(inputStream);
@@ -149,6 +150,8 @@ public class HttpParser {
      * 
      * @throws IOException if an IO error occurs while reading from the stream
      * @throws HttpException if there is an error parsing a header value
+     * 
+     * @since 3.0
      */
     public static Header[] parseHeaders(InputStream is, String charset) throws IOException, HttpException {
         LOG.trace("enter HeaderParser.parseHeaders(InputStream, String)");

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.9 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/RFC2617Scheme.java,v 1.10 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -50,6 +50,7 @@ public abstract class RFC2617Scheme implements AuthScheme {
     /**
      * Default constructor for RFC2617 compliant authetication schemes.
      * 
+     * @since 3.0
      */
     public RFC2617Scheme() {
         super();
@@ -80,6 +81,8 @@ public abstract class RFC2617Scheme implements AuthScheme {
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
+     * 
+     * @since 3.0
      */
     public void processChallenge(final String challenge) throws MalformedChallengeException {
         String s = AuthChallengeParser.extractScheme(challenge);

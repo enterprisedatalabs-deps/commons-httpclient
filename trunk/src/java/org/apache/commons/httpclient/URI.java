@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.46 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.46 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.47 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.47 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.46 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.47 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -136,6 +136,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @throws NullPointerException if input string is <code>null</code>
      * 
      * @see #getProtocolCharset
+     * 
+     * @since 3.0
      */
     public URI(String s, boolean escaped, String charset)
         throws URIException, NullPointerException {
@@ -155,6 +157,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @throws NullPointerException if input string is <code>null</code>
      * 
      * @see #getProtocolCharset
+     * 
+     * @since 3.0
      */
     public URI(String s, boolean escaped)
         throws URIException, NullPointerException {
@@ -443,6 +447,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      *                <tt>false</tt> otherwise.
      *  
      * @throws URIException If the new URI cannot be created.
+     * 
+     * @since 3.0
      */
     public URI(URI base, String relative, boolean escaped) throws URIException {
         this(base, new URI(relative, escaped));
@@ -1747,6 +1753,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @return original character sequence
      * @throws URIException incomplete trailing escape pattern or unsupported
      * character encoding
+     * 
+     * @since 3.0
      */
     protected static String decode(String component, String charset) 
         throws URIException {

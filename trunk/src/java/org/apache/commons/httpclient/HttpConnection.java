@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.90 2004/05/11 20:43:54 olegk Exp $
- * $Revision: 1.90 $
- * $Date: 2004/05/11 20:43:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.91 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.91 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.90 $ $Date: 2004/05/11 20:43:54 $
+ * @version   $Revision: 1.91 $ $Date: 2004/05/13 04:03:25 $
  */
 public class HttpConnection {
 
@@ -201,6 +201,8 @@ public class HttpConnection {
      * Returns the connection socket.
      *
      * @return the socket.
+     * 
+     * @since 3.0
      */
     protected Socket getSocket() {
         return this.socket;
@@ -534,7 +536,7 @@ public class HttpConnection {
      *
      * @return HTTP parameters.
      *
-     * @since 2.1
+     * @since 3.0
      */
     public HttpConnectionParams getParams() {
         return this.params;
@@ -543,7 +545,7 @@ public class HttpConnection {
     /**
      * Assigns {@link HttpConnectionParams HTTP protocol parameters} for this method.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpConnectionParams
      */
@@ -585,6 +587,8 @@ public class HttpConnection {
      * @throws SocketException - if there is an error in the underlying
      * protocol, such as a TCP error.
      * @throws IllegalStateException if not connected
+     * 
+     * @since 3.0
      */
     public void setSocketTimeout(int timeout)
         throws SocketException, IllegalStateException {
@@ -946,6 +950,8 @@ public class HttpConnection {
      * @param charset the charset to use for writing the data
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
+     * 
+     * @since 3.0
      */
     public void print(String data, String charset)
     	throws IOException, IllegalStateException {
@@ -977,6 +983,8 @@ public class HttpConnection {
      * @param charset the charset to use for writing the data
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
+     * 
+     * @since 3.0
      */
     public void printLine(String data, String charset)
     	throws IOException, IllegalStateException {
@@ -1024,6 +1032,8 @@ public class HttpConnection {
      * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      * @return a line from the response
+     * 
+     * @since 3.0
      */
     public String readLine(final String charset) throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.readLine()");
@@ -1098,6 +1108,8 @@ public class HttpConnection {
 
     /**
      * @return
+     * 
+     * @since 3.0
      */
     boolean isLocked() {
         return locked;
@@ -1105,6 +1117,8 @@ public class HttpConnection {
 
     /**
      * @param locked
+     * 
+     * @since 3.0
      */
     void setLocked(boolean locked) {
         this.locked = locked;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.16 2004/05/08 10:12:07 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2004/05/08 10:12:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.17 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.17 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -464,7 +464,7 @@ public class HostConfiguration implements Cloneable {
      *
      * @return HTTP parameters.
      *
-     * @since 2.1
+     * @since 3.0
      */
     public HostParams getParams() {
         return this.params;
@@ -473,7 +473,7 @@ public class HostConfiguration implements Cloneable {
     /**
      * Assigns {@link HostParams HTTP protocol parameters} specific to this host.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpMethodParams
      */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParamsFactory.java,v 1.4 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParamsFactory.java,v 1.5 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -34,6 +34,8 @@ package org.apache.commons.httpclient.params;
  * <code>HttpParams</code>.
  * 
  * @see org.apache.commons.httpclient.params.DefaultHttpParams#setHttpParamsFactory(HttpParamsFactory)
+ * 
+ * @since 3.0
  */
 public interface HttpParamsFactory {
 

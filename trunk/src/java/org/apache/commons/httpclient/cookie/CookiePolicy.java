@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.13 2004/04/25 12:25:09 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/04/25 12:25:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.14 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -61,26 +61,36 @@ public abstract class CookiePolicy {
     /**
      * The policy that provides high degree of compatibilty 
      * with common cookie management of popular HTTP agents.
+     * 
+     * @since 3.0
      */
     public static final String BROWSER_COMPATIBILITY = "compatibility";
     
     /** 
      * The Netscape cookie draft compliant policy. 
+     * 
+     * @since 3.0
      */
     public static final String NETSCAPE = "netscape";
 
     /** 
      * The RFC 2109 compliant policy. 
+     * 
+     * @since 3.0
      */
     public static final String RFC_2109 = "rfc2109";
     
     /** 
      * The policy that ignores cookies. 
+     * 
+     * @since 3.0
      */
     public static final String IGNORE_COOKIES = "ignoreCookies";
     
     /** 
      * The default cookie policy. 
+     * 
+     * @since 3.0
      */
     public static final String DEFAULT = "default";
     
@@ -134,6 +144,8 @@ public abstract class CookiePolicy {
      * @param spec the {@link CookieSpec cookie specification} to register
      * 
      * @see #getCookieSpec(String)
+     * 
+     * @since 3.0
      */
     public static void registerCookieSpec(final String id, final CookieSpec spec) {
          if (id == null) {
@@ -149,6 +161,8 @@ public abstract class CookiePolicy {
      * Unregisters the {@link CookieSpec cookie specification} with the given ID.
      * 
      * @param id the ID of the {@link CookieSpec cookie specification} to unregister
+     * 
+     * @since 3.0
      */
     public static void unregisterCookieSpec(final String id) {
          if (id == null) {
@@ -165,6 +179,8 @@ public abstract class CookiePolicy {
      * @return {@link CookieSpec cookie specification}
      * 
      * @throws IllegalStateException if a policy with the ID cannot be found
+     * 
+     * @since 3.0
      */
     public static CookieSpec getCookieSpec(final String id) 
         throws IllegalStateException {

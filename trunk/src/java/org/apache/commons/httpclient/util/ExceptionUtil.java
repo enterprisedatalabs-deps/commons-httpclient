@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/ExceptionUtil.java,v 1.3 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/ExceptionUtil.java,v 1.4 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:laura@lwerner.org">Laura Werner</a>
  * 
- * @since 2.1
+ * @since 3.0
  */
 public class ExceptionUtil {
 

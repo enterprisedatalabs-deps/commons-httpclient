@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.17 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.18 2004/05/13 04:03:24 mbecke Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/05/13 04:03:24 $
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import java.lang.reflect.Method;
  * 
  * @author Laura Werner
  * 
- * @version $Revision: 1.17 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision: 1.18 $ $Date: 2004/05/13 04:03:24 $
  */
 public class HttpException extends IOException {
 
@@ -67,6 +67,8 @@ public class HttpException extends IOException {
      * @param message the exception detail message
      * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
      * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     * 
+     * @since 3.0
      */
     public HttpException(String message, Throwable cause) {
         super(message);
@@ -88,6 +90,8 @@ public class HttpException extends IOException {
      * 
      * @return the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
      *         if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     * 
+     * @since 3.0
      */
     public Throwable getCause() {
         return cause;
@@ -95,6 +99,8 @@ public class HttpException extends IOException {
 
     /**
      * Print this HttpException and its stack trace to the standard error stream.
+     * 
+     * @since 3.0
      */
     public void printStackTrace() {
         printStackTrace(System.err);
@@ -105,6 +111,8 @@ public class HttpException extends IOException {
      * 
      * @param s the <tt>PrintStream</tt> to which the exception and its stack trace
      * should be written
+     * 
+     * @since 3.0
      */
     public void printStackTrace(PrintStream s) {
         try {
@@ -132,6 +140,8 @@ public class HttpException extends IOException {
      * 
      * @param s the <tt>PrintWriter</tt> to which the exception and its stack trace
      * should be written
+     * 
+     * @since 3.0
      */
     public void printStackTrace(PrintWriter s) {
         try {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.5 2004/05/08 10:12:08 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/08 10:12:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.6 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -37,8 +37,9 @@ package org.apache.commons.httpclient.params;
  *   
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  *
+ * @since 3.0
  */
 public interface HttpParams {
 

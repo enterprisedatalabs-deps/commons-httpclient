@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.9 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.10 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -36,7 +36,7 @@ import java.io.InputStream;
 /**
  * Cuts the wrapped InputStream off after a specified number of bytes.
  *
- * @author Ortwin Gl�ck
+ * @author Ortwin Gl???ck
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
@@ -75,6 +75,8 @@ public class ContentLengthInputStream extends FilterInputStream {
      * @param in The stream to wrap
      * @param contentLength The maximum number of bytes that can be read from
      * the stream. Subsequent read operations will return -1.
+     * 
+     * @since 3.0
      */
     public ContentLengthInputStream(InputStream in, long contentLength) {
         super(in);

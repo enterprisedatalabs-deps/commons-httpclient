@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.36 2004/05/13 02:26:08 mbecke Exp $
- * $Revision: 1.36 $
- * $Date: 2004/05/13 02:26:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.37 2004/05/13 04:02:01 mbecke Exp $
+ * $Revision: 1.37 $
+ * $Date: 2004/05/13 04:02:01 $
  *
  * ====================================================================
  *
@@ -51,7 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.36 $
+ * @version $Revision: 1.37 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -293,6 +293,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * Sets whether or not the content should be chunked.
      * 
      * @param chunked <code>true</code> if the content should be chunked
+     * 
+     * @since 3.0
      */
     public void setContentChunked(boolean chunked) {
         this.requestContentLength = chunked ? CONTENT_LENGTH_CHUNKED : CONTENT_LENGTH_AUTO;
@@ -346,6 +348,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      *                    cannot be recovered from.
      *
      * @see #writeRequestHeaders
+     * 
+     * @since 3.0
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {

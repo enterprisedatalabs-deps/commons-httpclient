@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.94 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.94 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.95 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.95 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -47,14 +47,14 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @author Ortwin Glück
+ * @author Ortwin Gl?ck
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.94 $ $Date: 2004/04/18 23:51:34 $
+ * @version $Revision: 1.95 $ $Date: 2004/05/13 04:03:25 $
  */
 public class HttpClient {
 
@@ -104,7 +104,7 @@ public class HttpClient {
      * 
      * @see HttpClientParams
      * 
-     * @since 2.1
+     * @since 3.0
      */
     public HttpClient(HttpClientParams params) {
         super();
@@ -140,7 +140,7 @@ public class HttpClient {
      * @param httpConnectionManager The {@link HttpConnectionManager connection manager}
      * to use.
      * 
-     * @since 2.1
+     * @since 3.0
      */
     public HttpClient(HttpClientParams params, HttpConnectionManager httpConnectionManager) {
         super();
@@ -517,7 +517,7 @@ public class HttpClient {
     /**
      * Returns {@link HttpClientParams HTTP protocol parameters} associated with this HttpClient.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpClientParams
      */
@@ -528,7 +528,7 @@ public class HttpClient {
     /**
      * Assigns {@link HttpClientParams HTTP protocol parameters} for this HttpClient.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpClientParams
      */

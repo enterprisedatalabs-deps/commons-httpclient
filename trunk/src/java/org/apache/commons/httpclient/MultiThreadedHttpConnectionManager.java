@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.38 2004/05/13 02:40:36 mbecke Exp $
- * $Revision: 1.38 $
- * $Date: 2004/05/13 02:40:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.39 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.39 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -370,6 +370,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
     /**
      * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
+     * 
+     * @since 3.0
      */
     public HttpConnection getConnectionWithTimeout(HostConfiguration hostConfiguration, 
         long timeout) throws ConnectTimeoutException {
@@ -608,7 +610,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * Returns {@link HttpConnectionManagerParams parameters} associated 
      * with this connection manager.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpConnectionManagerParams
      */
@@ -620,7 +622,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * Assigns {@link HttpConnectionManagerParams parameters} for this 
      * connection manager.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpConnectionManagerParams
      */

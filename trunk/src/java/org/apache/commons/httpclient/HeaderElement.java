@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.22 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.23 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -81,7 +81,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.com">Oleg Kalnichevski</a>
  * 
  * @since 1.0
- * @version $Revision: 1.22 $ $Date: 2004/04/18 23:51:34 $
+ * @version $Revision: 1.23 $ $Date: 2004/05/13 04:03:25 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -122,6 +122,8 @@ public class HeaderElement extends NameValuePair {
      * @param chars the array of characters
      * @param offset - the initial offset.
      * @param length - the length.
+     * 
+     * @since 3.0
      */
     public HeaderElement(char[] chars, int offset, int length) {
         this();
@@ -145,6 +147,8 @@ public class HeaderElement extends NameValuePair {
      * Constructor with array of characters.
      *
      * @param chars the array of characters
+     * 
+     * @since 3.0
      */
     public HeaderElement(char[] chars) {
         this(chars, 0, chars.length);
@@ -181,6 +185,8 @@ public class HeaderElement extends NameValuePair {
      * @param headerValue  the array of char representation of the header value
      *                     (as received from the web server).
      * @return array of {@link HeaderElement}s.
+     * 
+     * @since 3.0
      */
     public static final HeaderElement[] parseElements(char[] headerValue) {
             
@@ -223,6 +229,8 @@ public class HeaderElement extends NameValuePair {
      * @param headerValue  the string representation of the header value
      *                     (as received from the web server).
      * @return array of {@link HeaderElement}s.
+     * 
+     * @since 3.0
      */
     public static final HeaderElement[] parseElements(String headerValue) {
             

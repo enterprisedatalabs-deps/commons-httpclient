@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionParams.java,v 1.4 2004/05/08 10:26:44 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/05/08 10:26:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionParams.java,v 1.5 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -38,7 +38,9 @@ package org.apache.commons.httpclient.params;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
+ * 
+ * @since 3.0
  */
 public class HttpConnectionParams extends DefaultHttpParams {
 

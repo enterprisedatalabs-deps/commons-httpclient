@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.9 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.10 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -116,7 +116,7 @@ public final class AuthChallengeParser {
      * @throws MalformedChallengeException if any of challenge strings
      *  is malformed
      * 
-     * @since 2.0beta1
+     * @since 3.0
      */
     public static Map parseChallenges(final Header[] headers)
       throws MalformedChallengeException {

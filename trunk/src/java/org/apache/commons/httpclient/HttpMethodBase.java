@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.206 2004/05/11 20:43:54 olegk Exp $
- * $Revision: 1.206 $
- * $Date: 2004/05/11 20:43:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.207 2004/05/13 04:03:24 mbecke Exp $
+ * $Revision: 1.207 $
+ * $Date: 2004/05/13 04:03:24 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.206 $ $Date: 2004/05/11 20:43:54 $
+ * @version $Revision: 1.207 $ $Date: 2004/05/13 04:03:24 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -262,6 +262,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param uri URI to be set 
      * 
      * @throws URIException if a URI cannot be set
+     * 
+     * @since 3.0
      */
     public void setURI(URI uri) throws URIException {
         // only set the host if specified by the URI
@@ -488,6 +490,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param headerName The name of the header to be returned.
      *
      * @return The specified request header.
+     * 
+     * @since 3.0
      */
     public Header getRequestHeader(String headerName) {
         if (headerName == null) {
@@ -549,6 +553,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     
     /**
      * @see org.apache.commons.httpclient.HttpMethod#getResponseHeaders(java.lang.String)
+     * 
+     * @since 3.0
      */
     public Header[] getResponseHeaders(String headerName) {
         return getResponseHeaderGroup().getHeaders(headerName);
@@ -977,8 +983,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Aborts the execution of this method.
+     * 
+     * @since 3.0
      */
-
     public void abort() {
         if (this.aborted) {
             return;
@@ -2029,7 +2036,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @return HTTP parameters.
      *
-     * @since 2.1
+     * @since 3.0
      */
     public HttpMethodParams getParams() {
         return this.params;
@@ -2038,7 +2045,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Assigns {@link HttpMethodParams HTTP protocol parameters} for this method.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpMethodParams
      */

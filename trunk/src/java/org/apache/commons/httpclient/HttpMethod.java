@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.37 2004/05/11 20:43:54 olegk Exp $
- * $Revision: 1.37 $
- * $Date: 2004/05/11 20:43:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.38 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.38 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.37 $ $Date: 2004/05/11 20:43:54 $
+ * @version $Revision: 1.38 $ $Date: 2004/05/13 04:03:25 $
  * 
  * @since 1.0
  */
@@ -108,6 +108,8 @@ public interface HttpMethod {
      * @param uri URI to be set 
      * 
      * @throws URIException if a URI cannot be set
+     * 
+     * @since 3.0
      */
     void setURI(URI uri) throws URIException;
 
@@ -212,6 +214,8 @@ public interface HttpMethod {
      * Removes the given request header.
      * 
      * @param header the header
+     * 
+     * @since 3.0
      */
     void removeRequestHeader(Header header);
 
@@ -288,6 +292,8 @@ public interface HttpMethod {
      * case insensitive.
      * @param headerName the name of the headers to be returned.
      * @return an array of zero or more headers
+     * 
+     * @since 3.0
      */
     Header[] getRequestHeaders(String headerName);
 
@@ -342,6 +348,8 @@ public interface HttpMethod {
      * case insensitive.
      * @param headerName the name of the headers to be returned.
      * @return an array of zero or more headers
+     * 
+     * @since 3.0
      */
     Header[] getResponseHeaders(String headerName);
 
@@ -438,6 +446,8 @@ public interface HttpMethod {
      * Aborts the execution of the HTTP method.
      * 
      * @see #execute(HttpState, HttpConnection)
+     * 
+     * @since 3.0
      */
     void abort();
 
@@ -515,7 +525,7 @@ public interface HttpMethod {
     /**
      * Returns {@link HttpMethodParams HTTP protocol parameters} associated with this method.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpMethodParams
      */
@@ -524,7 +534,7 @@ public interface HttpMethod {
     /**
      * Assigns {@link HttpMethodParams HTTP protocol parameters} for this method.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpMethodParams
      */
@@ -534,6 +544,8 @@ public interface HttpMethod {
      * Returns the {@link MethodRetryHandler retry handler} for this HTTP method
      * 
      * @return the methodRetryHandler
+     * 
+     * @since 3.0
      */
     public MethodRetryHandler getMethodRetryHandler();
 
@@ -541,6 +553,8 @@ public interface HttpMethod {
      * Sets the {@link MethodRetryHandler retry handler} for this HTTP method
      * 
      * @param handler the methodRetryHandler to use when this method executed
+     * 
+     * @since 3.0
      */
     public void setMethodRetryHandler(MethodRetryHandler handler);
 

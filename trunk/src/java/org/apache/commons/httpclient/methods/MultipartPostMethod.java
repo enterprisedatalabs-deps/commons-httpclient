@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.24 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.24 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.25 2004/05/13 04:02:01 mbecke Exp $
+ * $Revision: 1.25 $
+ * $Date: 2004/05/13 04:02:01 $
  *
  * ====================================================================
  *
@@ -192,6 +192,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      *                     can be recovered from.
      * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
      *                    cannot be recovered from.
+     * 
+     * @since 3.0
      */
     protected void addContentLengthRequestHeader(HttpState state,
                                                  HttpConnection conn)
@@ -216,6 +218,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      *                     can be recovered from.
      * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
      *                    cannot be recovered from.
+     * 
+     * @since 3.0
      */
     protected void addContentTypeRequestHeader(HttpState state,
                                                  HttpConnection conn)

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthRealm.java,v 1.7 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthRealm.java,v 1.8 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -64,6 +64,8 @@ public class HttpAuthRealm {
      * @param scheme the authentication scheme the credentials apply to. 
      *   May be set to <tt>null</tt> if credenticals are applicable to
      *   any authentication scheme. 
+     * 
+     * @since 3.0
      */
     public HttpAuthRealm(final String host, int port, 
         final String realm, final String scheme)
@@ -87,6 +89,8 @@ public class HttpAuthRealm {
      * @param realm the realm the credentials apply to. May be set 
      *   to <tt>null</tt> if credenticals are applicable to
      *   any realm. 
+     * 
+     * @since 3.0
      */
     public HttpAuthRealm(final String host, int port, final String realm) {
         this(host, port, realm, null);
@@ -102,6 +106,8 @@ public class HttpAuthRealm {
      * @param port the port the credentials apply to. May be set
      *   to negative value if credenticals are applicable to
      *   any port. 
+     * 
+     * @since 3.0
      */
     public HttpAuthRealm(final String host, int port) {
         this(host, port, null, null);
@@ -125,6 +131,8 @@ public class HttpAuthRealm {
     /** 
      * Creates a new authentication realm token that matches any 
      * authentication realm.
+     * 
+     * @since 3.0
      */
     public HttpAuthRealm() {
         this(null, -1, null, null);
@@ -132,6 +140,8 @@ public class HttpAuthRealm {
     
     /** 
      * Creates a copy of the given authentication realm token.
+     * 
+     * @since 3.0
      */
     public HttpAuthRealm(final HttpAuthRealm token) {
         this(token.host, token.port, token.realm, token.scheme);
@@ -139,6 +149,8 @@ public class HttpAuthRealm {
     
     /**
      * @return the host
+     * 
+     * @since 3.0
      */
     public String getHost() {
         return this.host;
@@ -146,6 +158,8 @@ public class HttpAuthRealm {
 
     /**
      * @return the port
+     * 
+     * @since 3.0
      */
     public int getPort() {
         return this.port;
@@ -153,6 +167,8 @@ public class HttpAuthRealm {
 
     /**
      * @return the realm name
+     * 
+     * @since 3.0
      */
     public String getRealm() {
         return this.realm;
@@ -160,6 +176,8 @@ public class HttpAuthRealm {
 
     /**
      * @return the scheme type
+     * 
+     * @since 3.0
      */
     public String getScheme() {
         return this.scheme;

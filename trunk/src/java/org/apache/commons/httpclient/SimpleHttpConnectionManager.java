@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.20 2004/05/13 02:40:36 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2004/05/13 02:40:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.21 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -122,6 +122,8 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     
     /**
      * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
+     * 
+     * @since 3.0
      */
     public HttpConnection getConnectionWithTimeout(
         HostConfiguration hostConfiguration, long timeout) {

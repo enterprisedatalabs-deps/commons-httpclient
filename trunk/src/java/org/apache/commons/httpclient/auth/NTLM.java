@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.10 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.11 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -60,8 +60,8 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.10 $ $Date: 2004/04/18 23:51:36 $
- * @since 2.0alpha2
+ * @version $Revision: 1.11 $ $Date: 2004/05/13 04:02:00 $
+ * @since 3.0
  */
 final class NTLM {
 

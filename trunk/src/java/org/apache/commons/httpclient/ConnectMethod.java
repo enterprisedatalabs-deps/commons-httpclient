@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.27 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.27 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.28 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.28 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -37,12 +37,12 @@ import org.apache.commons.logging.LogFactory;
 /**
  * Establishes a tunneled HTTP connection via the CONNECT method.
  *
- * @author Ortwin Gl�ck
+ * @author Ortwin Gl???ck
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.27 $ $Date: 2004/04/18 23:51:34 $
+ * @version $Revision: 1.28 $ $Date: 2004/05/13 04:03:25 $
  */
 public class ConnectMethod extends HttpMethodBase {
     
@@ -51,6 +51,8 @@ public class ConnectMethod extends HttpMethodBase {
 
     /**
      * Create a connect method.
+     * 
+     * @since 3.0
      */
     public ConnectMethod() {
         LOG.trace("enter ConnectMethod()");

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.11 2004/04/18 23:51:36 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2004/04/18 23:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.12 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -75,6 +75,8 @@ public interface AuthScheme {
      * to maintain the state information when dealing with sequential challenges 
      * 
      * @param challenge the challenge string
+     * 
+     * @since 3.0
      */
     void processChallenge(final String challenge) throws MalformedChallengeException;
     
@@ -129,6 +131,8 @@ public interface AuthScheme {
      * 
      * @return <tt>true</tt> if the scheme is connection based, <tt>false</tt>
      * if the scheme is request based.
+     * 
+     * @since 3.0
      */
     boolean isConnectionBased();    
     
@@ -140,6 +144,8 @@ public interface AuthScheme {
      * 
      * @return <tt>true</tt> if the authentication process has been completed, 
      * <tt>false</tt> otherwise.
+     * 
+     * @since 3.0
      */
     boolean isComplete();    
     /**
@@ -176,6 +182,8 @@ public interface AuthScheme {
      *   be generated due to an authentication failure
      * 
      * @return the authorization string
+     * 
+     * @since 3.0
      */
     String authenticate(Credentials credentials, HttpMethod method) throws AuthenticationException;
     

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.9 2004/04/27 22:35:21 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/27 22:35:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.10 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -155,6 +155,8 @@ public interface CookieSpec {
      * @param host The target host.
      * @param domain The cookie domain attribute.
      * @return true if the specified host matches the given domain.
+     * 
+     * @since 3.0
      */
     boolean domainMatch(final String host, final String domain);
 
@@ -163,6 +165,8 @@ public interface CookieSpec {
      * @param path The target path.
      * @param topmostPath The cookie path attribute.
      * @return true if the paths match
+     * 
+     * @since 3.0
      */
     boolean pathMatch(final String path, final String topmostPath);
 

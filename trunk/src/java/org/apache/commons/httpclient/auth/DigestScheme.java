@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.20 2004/04/29 14:28:29 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2004/04/29 14:28:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.21 2004/05/13 04:02:00 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/05/13 04:02:00 $
  *
  * ====================================================================
  *
@@ -62,7 +62,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Gl?ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -100,6 +100,7 @@ public class DigestScheme extends RFC2617Scheme {
     /**
      * Default constructor for the digest authetication scheme.
      * 
+     * @since 3.0
      */
     public DigestScheme() {
         super();
@@ -148,6 +149,8 @@ public class DigestScheme extends RFC2617Scheme {
      * 
      * @throws MalformedChallengeException is thrown if the authentication challenge
      * is malformed
+     * 
+     * @since 3.0
      */
     public void processChallenge(final String challenge) 
       throws MalformedChallengeException {
@@ -192,6 +195,8 @@ public class DigestScheme extends RFC2617Scheme {
      * 
      * @return <tt>true</tt> if Digest authorization has been processed,
      *   <tt>false</tt> otherwise.
+     * 
+     * @since 3.0
      */
     public boolean isComplete() {
         String s = getParameter("stale");
@@ -215,6 +220,8 @@ public class DigestScheme extends RFC2617Scheme {
      * Returns <tt>false</tt>. Digest authentication scheme is request based.
      * 
      * @return <tt>false</tt>.
+     * 
+     * @since 3.0
      */
     public boolean isConnectionBased() {
         return false;    
@@ -276,6 +283,8 @@ public class DigestScheme extends RFC2617Scheme {
      *   be generated due to an authentication failure
      * 
      * @return a digest authorization string
+     * 
+     * @since 3.0
      */
     public String authenticate(Credentials credentials, HttpMethod method)
     throws AuthenticationException {

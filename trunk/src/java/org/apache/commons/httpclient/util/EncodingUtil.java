@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.7 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.8 2004/05/13 04:01:22 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/05/13 04:01:22 $
  *
  * ====================================================================
  *
@@ -141,6 +141,8 @@ public class EncodingUtil {
      * @param length the number of bytes to encode 
      * @param charset the desired character encoding
      * @return The result of the conversion.
+     * 
+     * @since 3.0
      */
     public static String getString(
         final byte[] data, 
@@ -177,6 +179,8 @@ public class EncodingUtil {
      * @param data the byte array to be encoded
      * @param charset the desired character encoding
      * @return The result of the conversion.
+     * 
+     * @since 3.0
      */
     public static String getString(final byte[] data, String charset) {
         return getString(data, 0, data.length, charset);
@@ -189,6 +193,8 @@ public class EncodingUtil {
      * @param data the string to be encoded
      * @param charset the desired character encoding
      * @return The resulting byte array.
+     * 
+     * @since 3.0
      */
     public static byte[] getBytes(final String data, String charset) {
 
@@ -217,6 +223,8 @@ public class EncodingUtil {
      *
      * @param data the string to be encoded
      * @return The string as a byte array.
+     * 
+     * @since 3.0
      */
     public static byte[] getAsciiBytes(final String data) {
 
@@ -240,6 +248,8 @@ public class EncodingUtil {
      * @param offset the index of the first byte to encode
      * @param length the number of bytes to encode 
      * @return The string representation of the byte array
+     * 
+     * @since 3.0
      */
     public static String getAsciiString(final byte[] data, int offset, int length) {
 
@@ -261,6 +271,8 @@ public class EncodingUtil {
      *
      * @param data the byte array to be encoded
      * @return The string representation of the byte array
+     * 
+     * @since 3.0
      */
     public static String getAsciiString(final byte[] data) {
         return getAsciiString(data, 0, data.length);

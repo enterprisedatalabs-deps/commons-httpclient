@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClientError.java,v 1.3 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClientError.java,v 1.4 2004/05/13 04:03:25 mbecke Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/13 04:03:25 $
  *
  * ====================================================================
  *
@@ -32,9 +32,9 @@ package org.apache.commons.httpclient;
 /**
  * Signals that an error has occurred.
  * 
- * @author Ortwin Glück
- * @version $Revision: 1.3 $ $Date: 2004/04/18 23:51:34 $
- * @since 2.1
+ * @author Ortwin Gl?ck
+ * @version $Revision: 1.4 $ $Date: 2004/05/13 04:03:25 $
+ * @since 3.0
  */
 public class HttpClientError extends Error {
 
