@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.6 2002/01/05 11:15:59 vmassol Exp $
- * $Revision: 1.6 $
- * $Date: 2002/01/05 11:15:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.7 2002/07/14 02:57:48 dion Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/14 02:57:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,7 +66,8 @@ import java.util.BitSet;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.Vector;
-import org.apache.commons.httpclient.log.*;
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * <p>One element of an HTTP header's value.</p>
@@ -109,7 +110,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.6 $ $Date: 2002/01/05 11:15:59 $
+ * @version $Revision: 1.7 $ $Date: 2002/07/14 02:57:48 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -132,11 +133,12 @@ public class HeaderElement extends NameValuePair {
     }
 
     /**
-      * Constructor.
-      * @param name my name
-      * @param value my (possibly <tt>null</tt>) value
-      * @param parameter my (possibly <tt>null</tt>) parameters
-      */
+     * Constructor with name, value and parameters.
+     *
+     * @param name my name
+     * @param value my (possibly <tt>null</tt>) value
+     * @param parameters my (possibly <tt>null</tt>) parameters
+     */
     public HeaderElement(String name, String value,
             NameValuePair[] parameters) {
         super(name, value);
@@ -229,7 +231,11 @@ public class HeaderElement extends NameValuePair {
 
     // ------------------------------------------------------------- Properties
 
-    /** Get parameters, if any. */
+    /**
+     * Get parameters, if any.
+     *
+     * @return parameters as an array of {@link NameValuePair}s
+     */
     public NameValuePair[] getParameters() {
         return this.parameters;
     }
@@ -248,10 +254,11 @@ public class HeaderElement extends NameValuePair {
     public final static HeaderElement[] parse(String headerValue)
             throws HttpException
     {
-        if (headerValue == null)
+        if (headerValue == null) {
             return null;
+        }
+        
         Vector elements = new Vector();
-
         StringTokenizer tokenizer =
             new StringTokenizer(headerValue.trim(), ",");
 
@@ -353,6 +360,10 @@ public class HeaderElement extends NameValuePair {
     /**
      * Return <tt>true</tt> if <i>string</i> has
      * an odd number of <tt>"</tt> characters.
+     *
+     * @param string the string to test
+     * @return true if there are an odd number of quotation marks, false 
+     *      otherwise
      */
     private final static boolean hasOddNumberOfQuotationMarks(String string) {
         boolean odd = false;
@@ -363,9 +374,16 @@ public class HeaderElement extends NameValuePair {
         return odd;
     }
 
-    private final static NameValuePair parsePair(
-            char[] header, int start, int end)
-            throws HttpException {
+    /**
+     * Parse a header character array into a {@link NameValuePair}
+     *
+     * @param header the character array to parse
+     * @param start the starting position of the text within the array
+     * @param end the end position of the text within the array
+     * @return a {@link NameValuePair} representing the header
+     */
+    private final static NameValuePair parsePair(char[] header, int start, 
+        int end) {
 
         boolean done = false;
         NameValuePair pair = null;
