@@ -1,3 +1,9 @@
+Changes since Beta 1:
+
+ * 32742 - Fixed the problem with SO_TIMEOUT parameter having no effect
+           on the method level.
+           Contributed by Ilya Kharmatsky <ilyak at mainsoft.com>
+
 Release 3.0 Beta 1
 -------------------
 Changes since Alpha 2:
