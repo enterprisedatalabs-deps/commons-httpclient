@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.11 2003/05/12 02:42:42 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2003/05/12 02:42:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.12 2003/07/31 02:47:30 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/07/31 02:47:30 $
  *
  * ====================================================================
  *
@@ -104,7 +104,7 @@ public class HostConfiguration implements Cloneable {
     
     /** The local address to use when creating the socket, or null to use the default */
     private InetAddress localAddress;
-    
+
     /**
      * Constructor for HostConfiguration.
      */
@@ -152,6 +152,48 @@ public class HostConfiguration implements Cloneable {
     public Object clone() {
         return new HostConfiguration(this);
     }
+    
+    
+    /**
+     * @see java.lang.Object#toString()
+     */
+    public synchronized String toString() {
+        
+        boolean appendComma = false;
+        
+        StringBuffer b = new StringBuffer(50);        
+        b.append("HostConfiguration[");
+        
+        if (isHostSet()) {
+            appendComma = true;
+            b.append("host=").append(host);
+            b.append(", protocol=").append(protocol);
+            b.append(", port=").append(port);
+            if (virtualHost != null) {
+                b.append(", virtualHost=").append(virtualHost);
+            }
+        }
+        if (isProxySet()) {
+            if (appendComma) {
+                b.append(", ");
+            } else {
+                appendComma = true;
+            }
+            b.append("proxyHost=").append(proxyHost);
+            b.append(", proxyPort=").append(proxyPort);
+        }
+        if (localAddress != null) {
+            if (appendComma) {
+                b.append(", ");
+            } else {
+                appendComma = true;
+            }
+            b.append("localAddress=").append(localAddress);
+        }
+        
+        b.append("]");
+        return b.toString();
+    }    
     
     /**
      * Tests if the host configuration equals the configuraiton set on the

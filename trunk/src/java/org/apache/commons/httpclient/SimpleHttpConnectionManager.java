@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.13 2003/07/16 20:48:27 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/07/16 20:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.14 2003/07/31 02:47:30 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/07/31 02:47:30 $
  *
  * ====================================================================
  *
@@ -84,6 +84,9 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     /** The http connection */
     private HttpConnection httpConnection;
 
+    /** The value to set when calling setStaleCheckingEnabled() on connections */
+    private boolean connectionStaleCheckingEnabled = true;
+
     /**
      * Constructor for SimpleHttpConnectionManager.
      */
@@ -99,6 +102,29 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     }
 
     /**
+     * Gets the staleCheckingEnabled value to be set on HttpConnections that are created.
+     * 
+     * @return <code>true</code> if stale checking will be enabled on HttpConections
+     * 
+     * @see HttpConnection#isStaleCheckingEnabled()
+     */
+    public boolean isConnectionStaleCheckingEnabled() {
+        return connectionStaleCheckingEnabled;
+    }
+
+    /**
+     * Sets the staleCheckingEnabled value to be set on HttpConnections that are created.
+     * 
+     * @param connectionStaleCheckingEnabled <code>true</code> if stale checking will be enabled 
+     * on HttpConections
+     * 
+     * @see HttpConnection#setStaleCheckingEnabled(boolean)
+     */
+    public void setConnectionStaleCheckingEnabled(boolean connectionStaleCheckingEnabled) {
+        this.connectionStaleCheckingEnabled = connectionStaleCheckingEnabled;
+    }
+    
+    /**
      * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
      */
     public HttpConnection getConnectionWithTimeout(
@@ -106,6 +132,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
         if (httpConnection == null) {
             httpConnection = new HttpConnection(hostConfiguration);
+            httpConnection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
         } else {
 
             // make sure the host and proxy are correct for this connection
@@ -116,6 +143,8 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 if (httpConnection.isOpen()) {
                     httpConnection.close();
                 }
+
+                httpConnection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
 
                 httpConnection.setHost(hostConfiguration.getHost());
                 httpConnection.setVirtualHost(hostConfiguration.getVirtualHost());
@@ -131,7 +160,6 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         }
 
         return httpConnection;
-
     }
 
 	/**
