@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.21 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.22 2004/12/30 11:01:27 oglueck Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/12/30 11:01:27 $
  *
  * ====================================================================
  *
@@ -406,7 +406,9 @@ public class DigestScheme extends RFC2617Scheme {
             tmp2.append(md5a2);
             serverDigestValue = tmp2.toString();
         } else {
-            LOG.debug("Using qop method " + qop);
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Using qop method " + qop);
+            }
             String qopOption = getQopVariantString();
             StringBuffer tmp2 = new StringBuffer(md5a1.length() + nonce.length()
                 + NC.length() + cnonce.length() + qopOption.length() + md5a2.length() + 5);
