@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.16 2002/12/18 02:17:05 jericho Exp $
- * $Revision: 1.16 $
- * $Date: 2002/12/18 02:17:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.17 2003/01/04 17:44:04 dion Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/01/04 17:44:04 $
  *
  * ====================================================================
  *
@@ -71,8 +71,6 @@ import java.util.BitSet;
 import java.util.Hashtable;
 import java.net.URL;
 import java.security.AccessController;
-import java.security.PrivilegedAction;
-import sun.security.action.GetBooleanAction;
 import sun.security.action.GetPropertyAction;
 
 /**
@@ -145,7 +143,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.16 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.17 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -220,7 +218,7 @@ public class URI implements Cloneable, Comparable, Serializable {
            throw new URIException(URIException.PARSING, "scheme required");
         }
         char[] s = scheme.toLowerCase().toCharArray();
-        if (validate(s, this.scheme)) {
+        if (validate(s, URI.scheme)) {
             _scheme = s; // is_absoluteURI
         } else {
             throw new URIException(URIException.PARSING, "incorrect scheme");
