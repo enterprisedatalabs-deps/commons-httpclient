@@ -6,10 +6,23 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.13 2003/01/26 16:36:24 jsdever Exp $</revision>
+    <revision>$Id: news.xml,v 1.14 2003/01/26 22:31:30 jsdever Exp $</revision>
   </properties>
 
   <body>
+
+    <section name="26 January 2003 - new mailing list archives">
+      <p>There are two new mailing list archives of the commons-httpclient-dev
+        mailing list.  It looks like someone up there is starting to like us!
+        <ul>
+          <li><a href="http://archives.apache.org/eyebrowse/SummarizeList?listId=128">
+              http://archives.apache.org/eyebrowse/SummarizeList?listId=128</a></li>
+          <li><a href="http://www.mail-archive.com/commons-httpclient-dev%40jakarta.apache.org/">
+              http://www.mail-archive.com/commons-httpclient-dev%40jakarta.apache.org/</a></li>
+        </ul>
+      </p>
+    </section>
+
 
     <section name="25 January 2003 - HttpClient 2.0 Alpha 2 released">
       <p>After many months and a great resurgence of developers, the new build
@@ -19,14 +32,12 @@
         expect that the beta builds will come quickly and that the 
         final release of 2.0 is not far away!</p>
 
-      <p>Also check out the new <em>HttpClient</em> logo on the maven generated
-        <a href="http://jakarta.apache.org/commons/httpclient/">website</a>!
-      </p>
+      <p>Also check out the new <em>HttpClient</em> logo!</p>
     </section>
 
-    <section name="21 December, 2002 - Welcome new committer Oleg (Olegolas) Kalnichevski">
+    <section name="21 December, 2002 - Welcome new committer Oleg Kalnichevski">
       <p>Oleg is the first committer to be voted in on the dedicated httpclient 
-        mailing list.  Welcome to the fellowship Oleg!
+        mailing list.  Welcome to the fellowship Olegolas!
       </p>
     </section>
 
@@ -45,13 +56,6 @@
         If you wish to subscribe to this new mailing list, you can send mail to
         <a href="mailto:commons-httpclient-dev-subscribe@jakarta.apache.org">
           commons-httpclient-dev-subscribe@jakarta.apache.org</a>
-      </p>
-    </section>
-
-    <section name="2 October, 2002 - httpclient-dev mailing list created">
-      <p>There has been so much traffic on the commons-dev mailing list
-        specific to HttpClient, that a new mailing list was created
-        to partition the traffic.  
       </p>
     </section>
 

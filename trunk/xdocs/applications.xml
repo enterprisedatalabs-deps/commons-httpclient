@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.6 2003/01/26 16:36:24 jsdever Exp $</revision>
+    <revision>$Id: applications.xml,v 1.7 2003/01/26 22:31:30 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -46,10 +46,10 @@
         </dd>
 
       </dl>
-
+      <hr width="50%"/>
       <p>
         To have your application listed, write to
-        <a href="mailto:commons-httpclient-dev@jakarta.apache.org?subject=[httpclient]%20HTTP%20Client%20Powered">commons-httpclient-dev@jakarta.apache.org</a>.
+        <a href="mailto:commons-httpclient-dev@jakarta.apache.org?subject=%20HttpClient%20Powered">commons-httpclient-dev@jakarta.apache.org</a>.
       </p>
     </section>
 

@@ -51,8 +51,7 @@
       <name>HttpClient Mailing List</name>
       <subscribe> commons-httpclient-dev-subscribe@jakarta.apache.org </subscribe>
       <unsubscribe> commons-httpclient-dev-unsubscribe@jakarta.apache.org </unsubscribe>
-      <archive> http://archives.apache.org/eyebrowse/ViewLists </archive>
-      <archive> http://marc.theaimsgroup.com/?l=httpclient-commons-dev </archive>
+      <archive>http://archives.apache.org/eyebrowse/SummarizeList?listId=128</archive>
     </mailingList>
     <mailingList>
       <name>Commons Developer List</name>
