@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.58 2002/10/20 14:14:04 jericho Exp $
- * $Revision: 1.58 $
- * $Date: 2002/10/20 14:14:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.59 2002/10/21 14:15:38 oglueck Exp $
+ * $Revision: 1.59 $
+ * $Date: 2002/10/21 14:15:38 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.58 $ $Date: 2002/10/20 14:14:04 $
+ * @version $Revision: 1.59 $ $Date: 2002/10/21 14:15:38 $
  */
 
 public class HttpClient {
@@ -464,4 +464,24 @@ public class HttpClient {
             connection = null;
         }
     }
+
+    /**
+      * Return the host that the client is accessing.
+      *
+      * @return The host that the client is accessing, or <code>null</code> if
+      * the session has not been started via startSession.
+      */
+     public String getHost() {
+         return connection != null ? connection.getHost() : null;
+     }
+
+     /**
+      * Return the port that the client is accessing.
+      *
+      * @return The port that the client is accessing, or -1 if the session
+      * has not been started via startSession().
+      */
+     public int getPort() {
+         return connection != null ? connection.getPort() : -1;
+     }
 }
