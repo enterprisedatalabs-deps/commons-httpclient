@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.5 2003/07/22 18:10:24 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2003/07/22 18:10:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.6 2003/08/13 19:57:10 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/08/13 19:57:10 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ public class BasicScheme extends RFC2617Scheme {
         } catch (ClassCastException e) {
             throw new InvalidCredentialsException(
              "Credentials cannot be used for basic authentication: " 
-              + credentials.toString());
+              + credentials.getClass().getName());
         }
         return BasicScheme.authenticate(usernamepassword);
     }
