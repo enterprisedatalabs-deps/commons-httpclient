@@ -3,7 +3,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.1 2002/08/02 19:45:31 jsdever Exp $</revision>
+      <revision>$Id: logging.xml,v 1.2 2002/08/04 11:53:30 dion Exp $</revision>
    </properties>
 
    <body>
@@ -26,20 +26,20 @@
             to write log messages.  All the following examples are shown with
             SimpleLog to highlight the utility withing <em>HttpClient</em>
          </p><p>
-            <u>log</u><br>
+            <u>log</u><br />
             The logging output can be configured on a class by class basis if
             desired.  This is accomplished by setting a system property for
             each class.  For example, if you wanted to see extremely detailed 
             information on authentication routines, you could turn up the 
             logging level for the Authenticator by setting the following 
-            property:<br>
+            property:<br />
             org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient.Authenticator=trace
          </p><p>
-            <u>wireLog</u><br>
+            <u>wireLog</u><br />
             There is one log that cuts across several classes that is used for
             logging wire messages.  <i>Careful when turning this on as 
             potentially a huge volume of data may be written, some of it in 
-            binary format.</i><br>
+            binary format.</i><br />
             org.apache.commons.logging.simplelog.log.httpclient.wire=debug
          </p><p>
             TODO: put the logging guidelines here
