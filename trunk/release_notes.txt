@@ -1,5 +1,8 @@
 Changes since Release 2.0 Beta 1:
 
+ * POST method correctly applies 'application/x-www-form-urlencoded'
+   encoding
+
  * Cookies with null path attribute are no longer rejected in the
    browser compatibility mode.
 
