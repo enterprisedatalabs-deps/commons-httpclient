@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.11 2002/09/05 04:45:36 sullis Exp $
- * $Revision: 1.11 $
- * $Date: 2002/09/05 04:45:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.12 2002/09/05 04:57:00 sullis Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/09/05 04:57:00 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Sean C. Sullivan
  * 
- * @version $Revision: 1.11 $ $Date: 2002/09/05 04:45:36 $
+ * @version $Revision: 1.12 $ $Date: 2002/09/05 04:57:00 $
  * 
  */
 public class HttpState {
@@ -147,7 +147,7 @@ public class HttpState {
      * 
      * @param newcookies the {@link Cookie}s to add
      * 
-     * @see #addCookies(Cookie)
+     * @see #addCookie(Cookie)
      * 
      * 
      */
@@ -163,7 +163,11 @@ public class HttpState {
 
     /**
      * Obtain an array of my {@link Cookie}s.
+     * 
      * @return an array of my {@link Cookie}s.
+     * 
+     * @see #getCookies(String, int, String, boolean, java.util.Date)
+     * 
      */
     public Cookie[] getCookies() {
         log.trace("enter HttpState.getCookies()");
@@ -173,13 +177,17 @@ public class HttpState {
     /**
      * Obtain an array of my {@link Cookie}s that
      * match the given request parameters.
+     * 
      * @param domain the request domain
      * @param port the request port
      * @param path the request path
      * @param secure <code>true</code> when using HTTPS
      * @param now the {@link Date} by which expiration is determined
      * @return an array of my {@link Cookie}s.
+     * 
      * @see Cookie#matches
+     * @see #getCookies()
+     * 
      */
     public Cookie[] getCookies(String domain, int port, String path, boolean secure, Date now) {
         log.trace("enter HttpState.getCookies(String, int, String, boolean, Date)");
@@ -244,7 +252,8 @@ public class HttpState {
      * @param realm the authentication realm
      * @param credentials the authentication credentials for the given realm
      * 
-     * @see #getCredentials()
+     * @see #getCredentials(String)
+     * @see #setProxyCredentials(String, Credentials)
      * 
      */
     public void setCredentials(String realm, Credentials credentials) {
@@ -293,6 +302,7 @@ public class HttpState {
      * @param credentials the authentication credentials for the given realm
      * 
      * @see #getProxyCredentials(String)
+     * @see #setCredentials(String, Credentials)
      * 
      */
     public void setProxyCredentials(String realm, Credentials credentials) {
