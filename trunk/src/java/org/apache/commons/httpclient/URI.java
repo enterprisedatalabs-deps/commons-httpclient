@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.41 2003/09/23 13:08:42 mbecke Exp $
- * $Revision: 1.41 $
- * $Date: 2003/09/23 13:08:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.42 2003/10/11 19:46:51 olegk Exp $
+ * $Revision: 1.42 $
+ * $Date: 2003/10/11 19:46:51 $
  *
  * ====================================================================
  *
@@ -143,7 +143,7 @@ import java.util.Hashtable;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.41 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.42 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -666,7 +666,10 @@ public class URI implements Cloneable, Comparable, Serializable {
             defaultDocumentCharset = defaultDocumentCharsetByLocale;
         }
         // in order to support platform encoding
-        defaultDocumentCharsetByPlatform = System.getProperty("file.encoding");
+        try {
+            defaultDocumentCharsetByPlatform = System.getProperty("file.encoding");
+        } catch (SecurityException ignore) {
+        }
         if (defaultDocumentCharset == null) {
             // set the default document charset
             defaultDocumentCharset = defaultDocumentCharsetByPlatform;

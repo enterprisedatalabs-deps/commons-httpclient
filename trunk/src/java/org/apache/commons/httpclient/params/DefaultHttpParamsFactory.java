@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.2 2003/09/17 23:29:05 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2003/09/17 23:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.3 2003/10/11 19:46:51 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/10/11 19:46:51 $
  *
  * ====================================================================
  *
@@ -125,14 +125,21 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         params.setParameter(DateParser.KEY_DATE_PATTERNS, datePatterns);
             
         // TODO: To be removed. Provided for backward compatibility
-        String agent = System.getProperties().getProperty("httpclient.useragent");
+        String agent = null;
+        try {
+            agent = System.getProperty("httpclient.useragent");
+        } catch (SecurityException ignore) {
+        }
         if (agent != null) {        
             params.setParameter(HttpMethodParams.USER_AGENT, agent);
         }
         
         // TODO: To be removed. Provided for backward compatibility
-        String preemptiveDefault = System.getProperties()
-            .getProperty("httpclient.authentication.preemptive");
+        String preemptiveDefault = null;
+        try {
+            preemptiveDefault = System.getProperty("httpclient.authentication.preemptive");
+        } catch (SecurityException ignore) {
+        }
         if (preemptiveDefault != null) {
             preemptiveDefault = preemptiveDefault.trim().toLowerCase();
             if (preemptiveDefault.equals("true")) {
