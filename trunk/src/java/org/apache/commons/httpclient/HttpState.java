@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.9 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.10 2002/08/02 02:15:44 dion Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/08/02 02:15:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.9 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.10 $ $Date: 2002/08/02 02:15:44 $
  */
 public class HttpState {
 
@@ -246,10 +246,10 @@ public class HttpState {
         log.trace("enter HttpState.getCredentials(String)");
 
         Credentials creds = (Credentials) credMap.get(realm);
-	if (creds == null) {
-	   creds = (Credentials) credMap.get(null);
-	}
-	return creds;
+        if (creds == null) {
+            creds = (Credentials) credMap.get(null);
+        }
+        return creds;
     }
 
 
@@ -288,10 +288,10 @@ public class HttpState {
     public Credentials getProxyCredentials(String realm) {
         log.trace("enter HttpState.getProxyCredentials(String)");
         Credentials creds = (Credentials) proxyCred.get(realm);
-	if (creds == null) {
-	   creds = (Credentials) proxyCred.get(null);
-	}
-	return creds;
+        if (creds == null) {
+            creds = (Credentials) proxyCred.get(null);
+        }
+        return creds;
     }
 
 }
