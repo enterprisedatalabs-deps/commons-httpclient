@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.8 2002/02/12 00:46:58 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2002/02/12 00:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.9 2002/02/22 19:22:07 marcsaeg Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/02/22 19:22:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -384,41 +384,7 @@ public class GetMethod extends HttpMethodBase {
             out = new ByteArrayOutputStream();
         }
 
-        int expectedLength = -1;
-        int foundLength = 0;
-        {
-            Header lengthHeader = getResponseHeader("Content-Length");
-            if(null != lengthHeader) {
-                try {
-                    expectedLength = Integer.parseInt(lengthHeader.getValue());
-                } catch(NumberFormatException e) {
-                    // ignored
-                }
-            }
-        }
-        InputStream is = conn.getResponseInputStream(this);
-        byte[] buffer = new byte[4096];
-        int nb = 0;
-        while (true) {
-            nb = is.read(buffer);
-            if (nb == -1)
-                break;
-            if (out == null)
-                throw new IOException("Unable to buffer data");
-            if(wireLog.isInfoEnabled()) {
-                wireLog.info("<< \"" + new String(buffer,0,nb) + "\"");
-            }
-            out.write(buffer, 0, nb);
-            foundLength += nb;
-            if(expectedLength > -1) {
-                if(foundLength == expectedLength) {
-                    break;
-                } else if(foundLength > expectedLength) {
-                    log.warn("GetMethod.readResponseBody(): expected length (" + expectedLength + ") exceeded.  Found " + foundLength + " bytes.");
-                    break;
-                }
-            }
-        }
+        readResponseBody(state, conn, out);
 
         if (!useDisk) {
             memoryData = ((ByteArrayOutputStream) out).toByteArray();
@@ -426,5 +392,4 @@ public class GetMethod extends HttpMethodBase {
 
         out.close();
     }
-
 }
