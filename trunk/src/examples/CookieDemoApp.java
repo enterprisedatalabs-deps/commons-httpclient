@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.8 2003/02/19 14:23:08 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/19 14:23:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.9 2003/02/19 14:53:02 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/19 14:53:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -61,6 +61,7 @@
  */
 
 import org.apache.commons.httpclient.*;
+import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.methods.*;
 import java.io.*;
 import java.net.URL;
@@ -107,6 +108,20 @@ public class CookieDemoApp {
         Cookie mycookie = new Cookie(".foobar.com", "mycookie", "stuff", "/", null, false);
         // and then added to your HTTP state instance
         initialState.addCookie(mycookie);
+        // RFC 2101 cookie management spec is used per default
+        // to parse, validate, format & match cookies
+        initialState.setCookiePolicy(CookiePolicy.RFC2109);
+        // A different cookie management spec can be selected
+        // when desired
+
+//      initialState.setCookiePolicy(CookiePolicy.NETSCAPE_DRAFT);
+        // Netscape Cookie Draft spec is provided for completeness
+        // You would hardly want to use this spec in real life situations
+//      initialState.setCookiePolicy(CookiePolicy.COMPATIBILITY);
+        // Compatibility policy is provided in order to mimic cookie
+        // management of popular web browsers that is in some areas 
+        // not 100% standards compliant
+
         // Get HTTP client instance
         HttpClient httpclient = new HttpClient();
         httpclient.setConnectionTimeout(30000);
@@ -122,7 +137,7 @@ public class CookieDemoApp {
         // Display the cookies
         System.out.println("Present cookies: ");
         for (int i = 0; i < cookies.length; i++) {
-            System.out.println(cookies[i].toExternalForm());
+            System.out.println(" - " + cookies[i].toExternalForm());
         }
         // Release current connection to the connection pool once you are done
         httpget.releaseConnection();
