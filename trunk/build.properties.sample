@@ -4,7 +4,7 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.9 2002/07/21 04:12:44 jsdever Exp $
+# $Id: build.properties.sample,v 1.10 2002/09/02 21:43:49 sullis Exp $
 # ===================================================================
 
 # ===================================================================
@@ -18,7 +18,7 @@ lib.dir=./lib
 # Required to compile and run.
 commons-logging.jar=${lib.dir}/commons-logging.jar
 
-# JUnit Version 3.7(+?) (See http://junit.org)
+# JUnit Version 3.8(+?) (see http://www.junit.org/ )
 # Required to compile and run the unit tests.
 junit.jar=${lib.dir}/junit.jar
 

@@ -1,4 +1,4 @@
-$Id: TESTING.txt,v 1.5 2002/08/08 18:21:55 jsdever Exp $
+$Id: TESTING.txt,v 1.6 2002/09/02 21:43:49 sullis Exp $
 ================================================================
 Testing HttpClient
 ================================================================
@@ -6,7 +6,7 @@ Testing HttpClient
 DEPENDENCIES:
 
 For testing changes to the component, you will need JUnit
-(version 3.7 or later), which can be obtained from:
+(version 3.8 or later), which can be obtained from:
 
   http://www.junit.org/
 
