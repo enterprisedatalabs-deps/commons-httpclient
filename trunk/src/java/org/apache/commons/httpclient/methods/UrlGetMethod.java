@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.7 2002/09/03 01:36:26 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/09/03 01:36:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.8 2002/10/20 13:38:34 jericho Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/10/20 13:38:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,7 +63,7 @@
 package org.apache.commons.httpclient.methods;
 
 import org.apache.commons.httpclient.HttpUrlMethod;
-import org.apache.commons.httpclient.URIUtil;
+import org.apache.commons.httpclient.util.URIUtil;
 
 import java.io.File;
 import java.net.MalformedURLException;
@@ -139,7 +139,7 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
     {
         super.setPath(URIUtil.getPath(url));
         this.url = url;
-        String query = URIUtil.getQueryString(url);
+        String query = URIUtil.getQuery(url);
         if(query != null && query.length() > 0){
             super.setQueryString(query);
         }
