@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.4 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.5 2002/07/23 14:39:14 dion Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/07/23 14:39:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,13 +78,18 @@ import org.apache.commons.httpclient.methods.*;
  *    (see build.xml)
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttps.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * @author Ortwin Glück
+ * @version $Id: TestHttps.java,v 1.5 2002/07/23 14:39:14 dion Exp $
  */
 public class TestHttps extends TestCase {
 
     // ---------------------------------------------------------------- Members
     private URL _urlWithPort = null;
     private URL _urlWithoutPort = null;
+    private final String PROXY_HOST = System.getProperty("httpclient.test.proxyHost");
+    private final String PROXY_PORT = System.getProperty("httpclient.test.proxyPort");
+    private final String PROXY_USER = System.getProperty("httpclient.test.proxyUser");
+    private final String PROXY_PASS = System.getProperty("httpclient.test.proxyPass");
 
     // ------------------------------------------------------------ Constructor
     public TestHttps(String testName) {
@@ -109,7 +114,19 @@ public class TestHttps extends TestCase {
 
     public void testHttpsGet() {
         HttpClient client = new HttpClient();
+        if (PROXY_HOST == null) {
         client.startSession(_urlWithPort);
+        } else {
+            if (PROXY_USER != null) {
+                HttpState state = client.getState();
+                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                    PROXY_USER, PROXY_PASS));
+            }
+            client.startSession(_urlWithPort.getHost(), _urlWithPort.getPort(),
+             PROXY_HOST,
+             Integer.parseInt(PROXY_PORT),
+             true);
+        }
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
         try {
@@ -131,7 +148,19 @@ public class TestHttps extends TestCase {
 
     public void testHttpsGetNoPort() {
         HttpClient client = new HttpClient();
+        if (PROXY_HOST == null) {
         client.startSession(_urlWithoutPort);
+        } else {
+            if (PROXY_USER != null) {
+                HttpState state = client.getState();
+                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                    PROXY_USER, PROXY_PASS));
+            }
+            client.startSession(_urlWithoutPort.getHost(), 443,
+             PROXY_HOST,
+             Integer.parseInt(PROXY_PORT),
+             true);
+        }
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
         try {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestExternalHost.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestExternalHost.java,v 1.3 2002/07/23 14:39:14 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/07/23 14:39:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,8 +68,18 @@ import junit.framework.*;
  * A suite composed of only those tests which
  * require an external Internet connection.
  *
+ * Optionally this test can be run using a proxy. If the proxy is not
+ * authenticating do not set user / password.
+ *
+ * System properties:
+ * httpclient.test.proxyHost - proxy host name
+ * httpclient.test.proxyPort - proxy port
+ * httpclient.test.proxyUser - proxy auth username
+ * httpclient.test.proxyPass - proxy auth password
+ *
  * @author Rodney Waldhoff
- * @version $Id: TestExternalHost.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @author Ortwin Glück
+ * @version $Id: TestExternalHost.java,v 1.3 2002/07/23 14:39:14 dion Exp $
  */
 public class TestExternalHost extends TestCase {
 

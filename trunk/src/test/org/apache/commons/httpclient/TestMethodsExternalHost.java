@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.4 2002/07/23 14:39:14 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/07/23 14:39:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,8 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsExternalHost.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @author Ortwin Glück
+ * @version $Id: TestMethodsExternalHost.java,v 1.4 2002/07/23 14:39:14 dion Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -85,6 +86,10 @@ public class TestMethodsExternalHost extends TestCase {
     private static final String externalHost = "java.sun.com";
     private static final int externalPort = 80;
     private static final String externalPath = "/index.html";
+    private final String PROXY_HOST = System.getProperty("httpclient.test.proxyHost");
+    private final String PROXY_PORT = System.getProperty("httpclient.test.proxyPort");
+    private final String PROXY_USER = System.getProperty("httpclient.test.proxyUser");
+    private final String PROXY_PASS = System.getProperty("httpclient.test.proxyPass");
 
     // ------------------------------------------------------------ Constructor
 
@@ -113,6 +118,17 @@ public class TestMethodsExternalHost extends TestCase {
 
         try {
             client.startSession(externalHost, externalPort);
+            if (PROXY_HOST == null) {
+                client.startSession(externalHost, externalPort);
+            } else {
+                if (PROXY_USER != null) {
+                    HttpState state = client.getState();
+                    state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                        PROXY_USER, PROXY_PASS));
+                }
+                client.startSession(externalHost, externalPort,
+                 PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+            }
             client.executeMethod(method);
         } catch (Throwable t) {
             t.printStackTrace();
@@ -133,8 +149,17 @@ public class TestMethodsExternalHost extends TestCase {
     public void testMethodsGetExternal() {
 
         HttpClient client = new HttpClient();
+        if (PROXY_HOST == null) {
         client.startSession(externalHost, externalPort);
-
+        } else {
+            if (PROXY_USER != null) {
+                HttpState state = client.getState();
+                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                    PROXY_USER, PROXY_PASS));
+            }
+            client.startSession(externalHost, externalPort,
+             PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+        }
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
 
@@ -184,8 +209,17 @@ public class TestMethodsExternalHost extends TestCase {
     public void testMethodsHeadExternal() {
 
         HttpClient client = new HttpClient();
+        if (PROXY_HOST == null) {
         client.startSession(externalHost, externalPort);
-
+        } else {
+            if (PROXY_USER != null) {
+                HttpState state = client.getState();
+                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                    PROXY_USER, PROXY_PASS));
+            }
+            client.startSession(externalHost, externalPort,
+             PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+        }
         HeadMethod method = new HeadMethod(externalPath);
 
         try {
@@ -207,12 +241,24 @@ public class TestMethodsExternalHost extends TestCase {
     public void testIOException() {
 
         HttpClient client = new HttpClient();
-        client.startSession("http://whaturl.com.org", externalPort);
-
+        String host = "whaturl.com.org";
+        int port = 80;
+        if (PROXY_HOST == null) {
+            client.startSession(host, port);
+        } else {
+            if (PROXY_USER != null) {
+                HttpState state = client.getState();
+                state.setProxyCredentials(null, new UsernamePasswordCredentials(
+                    PROXY_USER, PROXY_PASS));
+            }
+            client.startSession(host, port,
+             PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+        }
         GetMethod method = new GetMethod("");
 
         try {
             client.executeMethod(method);
+            if ((PROXY_HOST != null) && (method.getStatusCode() >= 400)) return;
         } catch (IOException e) {
             return; // good
         } catch (HttpException e) {

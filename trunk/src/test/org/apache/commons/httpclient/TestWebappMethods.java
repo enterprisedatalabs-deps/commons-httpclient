@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.4 2002/04/24 14:44:50 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2002/04/24 14:44:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.5 2002/07/23 14:39:14 dion Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/07/23 14:39:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,7 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.ByteArrayInputStream;
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
 
@@ -82,7 +83,8 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappMethods.java,v 1.4 2002/04/24 14:44:50 rwaldhoff Exp $
+ * @author Ortwin Glück
+ * @version $Id: TestWebappMethods.java,v 1.5 2002/07/23 14:39:14 dion Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -322,6 +324,66 @@ public class TestWebappMethods extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
+
+
+    public void testPostBodyCustomLength() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PostMethod method = new PostMethod("/" + context + "/body");
+        method.setUseDisk(false);
+        String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
+        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
+        method.setRequestContentLength(body.length());
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
+        assertEquals(200,method.getStatusCode());
+    }
+
+
+    public void testPostBodyAutoLength() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PostMethod method = new PostMethod("/" + context + "/body");
+        method.setUseDisk(false);
+        String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
+        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
+        method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
+        assertEquals(200,method.getStatusCode());
+    }
+
+    /*
+    //enable this when chunked requests are properly implemented
+    //note: only few servers support this
+    public void testPostBodyChunked() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PostMethod method = new PostMethod("/" + context + "/body");
+        method.setUseDisk(false);
+        String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
+        method.setRequestBody(new ByteArrayInputStream(body.getBytes()));
+        method.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
+        assertEquals(200,method.getStatusCode());
+    }
+    */
 
     public void testPutBody() throws Exception {
         HttpClient client = new HttpClient();

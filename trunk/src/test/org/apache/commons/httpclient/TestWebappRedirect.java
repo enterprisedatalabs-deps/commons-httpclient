@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.4 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.5 2002/07/23 14:39:14 dion Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/07/23 14:39:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.5 2002/07/23 14:39:14 dion Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
 
@@ -206,11 +206,7 @@ public class TestWebappRedirect extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assertEquals(200,method.getStatusCode());
-        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
-        assertTrue(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
-        assertTrue(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
-        assertTrue(method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
+        assertEquals(HttpStatus.SC_MOVED_TEMPORARILY,method.getStatusCode());
     }
 
     public void testPutRedirect() throws Exception {
@@ -226,8 +222,7 @@ public class TestWebappRedirect extends TestWebappBase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
-        assertEquals(200,method.getStatusCode());
+        assertEquals(HttpStatus.SC_MOVED_TEMPORARILY,method.getStatusCode());
     }
 }
 

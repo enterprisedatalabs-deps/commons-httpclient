@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.3 2002/07/10 11:33:40 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/07/10 11:33:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.4 2002/07/23 14:39:14 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/07/23 14:39:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,13 +62,16 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
+import java.io.IOException;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.*;
 
 /**
  * @author <a href="mailto:jsdever@sympatico.ca">Jeffrey Dever</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.3 $ $Date: 2002/07/10 11:33:40 $
+ * @version $Revision: 1.4 $ $Date: 2002/07/23 14:39:14 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -182,16 +185,18 @@ public class TestMethodsNoHost extends TestCase {
         assertEquals(pairs[0], pairs[1]);
     }
 
-    public void testPostParametersEncoding(){
+    public void testPostParametersEncoding() throws IOException {
         PostMethod post = new PostMethod();
         post.addParameter(PAIR);
-        assertEquals("name=value", post.getRequestBody());
+        assertEquals("name=value", post.getRequestBodyAsString());
 
         post.addParameters(new NameValuePair[]{ PAIR1, PAIR2 });
-        assertEquals("name=value&name1=value1&name2=value2", post.getRequestBody());
+        assertEquals("name=value&name1=value1&name2=value2", 
+            post.getRequestBodyAsString());
 
         post.addParameter("hasSpace", "a b c d");
-        assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d", post.getRequestBody());
+        assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d", 
+            post.getRequestBodyAsString());
 
     }
 
@@ -199,7 +204,7 @@ public class TestMethodsNoHost extends TestCase {
         PostMethod post = new PostMethod("/foo");
         String body = "this+is+the+body";
         post.setRequestBody(body);
-        assertEquals(body, post.getRequestBody());
+        assertEquals(body, post.getRequestBodyAsString());
     }
 
 
