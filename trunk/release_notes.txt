@@ -1,4 +1,15 @@
 Changes since Beta 1:
+
+ * 32409 - HttpState now has new methods for clearing all cookies and credentials.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * 32558 - Fixed retry count bug in DefaultMethodRetryHandler
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * 32333 - Connection is now closed upon "Connection: close" request,
+           if the server does not include an explicit connection 
+           directive in the response.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
  
  * 32765 - Fixed NullPointerException in HostConfiguration.setHost(Sting)
            Contributed by Stuart Herring <apache -at- stuartherring.com>
