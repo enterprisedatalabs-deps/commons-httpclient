@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.8 2002/10/11 08:34:32 oglueck Exp $
- * $Revision: 1.8 $
- * $Date: 2002/10/11 08:34:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.9 2002/10/11 13:03:34 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/10/11 13:03:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,15 +63,20 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
-import org.apache.commons.httpclient.methods.*;
+import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
 
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.8 $ $Date: 2002/10/11 08:34:32 $
+ * @author Ortwin Glück
+ * @version $Revision: 1.9 $ $Date: 2002/10/11 13:03:34 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -273,6 +278,29 @@ public class TestMethodsNoHost extends TestCase {
         String responseBody = method.getResponseBodyAsString();
         conn.close();
         assertEquals("1234567890123", responseBody);
+    }
+
+    public void testConnectionAutoClose() throws Exception {
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = "HTTP/1.1 200 OK\r\n"
+                       +"Date: Wed, 28 Mar 2001 05:05:04 GMT\r\n"
+                       +"Connection: close\r\n";
+        StringBuffer buffer = new StringBuffer(8200);
+        for (int i = 0; i < 8200; i++) {
+            buffer.append('A');
+        }
+        String body = buffer.toString();
+
+        conn.addResponse(headers, body);
+        conn.open();
+        HttpMethodBase method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        Reader response = new InputStreamReader(method.getResponseBodyAsStream());
+        int c;
+        while ((c = response.read()) != -1) {
+           assertEquals((int) 'A', c);
+        }
+        assertTrue(!conn.isOpen());
     }
 
 
