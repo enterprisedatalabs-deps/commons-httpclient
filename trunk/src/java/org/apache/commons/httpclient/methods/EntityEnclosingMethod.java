@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.9 2003/02/13 21:31:53 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/13 21:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.10 2003/02/25 23:33:48 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/25 23:33:48 $
  *
  * ====================================================================
  *
@@ -63,23 +63,22 @@
 
 package org.apache.commons.httpclient.methods;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.ByteArrayInputStream;
-import java.io.Reader;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.io.Reader;
 import java.io.UnsupportedEncodingException;
-import java.io.ByteArrayOutputStream;
 
-import org.apache.commons.httpclient.HttpConstants;
+import org.apache.commons.httpclient.ChunkedOutputStream;
+import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.ChunkedOutputStream;
-import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -91,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.9 $
+ * @version $Revision: 1.10 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 

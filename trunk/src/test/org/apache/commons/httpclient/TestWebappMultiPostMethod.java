@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.2 2003/02/20 03:14:01 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2003/02/20 03:14:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.3 2003/02/25 23:33:48 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/02/25 23:33:48 $
  *
  * ====================================================================
  *
@@ -63,10 +63,13 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
-import org.apache.commons.httpclient.methods.multipart.*;
-import java.io.*;
+import junit.framework.Test;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.MultipartPostMethod;
+import org.apache.commons.httpclient.methods.multipart.ByteArrayPartSource;
+import org.apache.commons.httpclient.methods.multipart.FilePart;
+import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
  * Webapp tests specific to the MultiPostMethod.

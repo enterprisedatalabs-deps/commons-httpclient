@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/WriteCookieServlet.java,v 1.4 2003/01/23 22:48:49 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/WriteCookieServlet.java,v 1.5 2003/02/25 23:33:44 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/02/25 23:33:44 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,11 +62,13 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.*;
-import javax.servlet.*;
-import javax.servlet.http.*;
+import java.io.IOException;
+import java.io.PrintWriter;
+
+import javax.servlet.ServletException;
 import javax.servlet.http.Cookie;
-import java.util.*;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 public class WriteCookieServlet extends MultiMethodServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.6 2003/02/01 20:40:03 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/02/01 20:40:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.7 2003/02/25 23:33:44 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/02/25 23:33:44 $
  *
  * ====================================================================
  *
@@ -63,10 +63,12 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.*;
-import javax.servlet.*;
-import javax.servlet.http.*;
-import java.util.*;
+import java.io.IOException;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpUtils;
 
 public class RedirectServlet extends MultiMethodServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.8 2003/02/12 12:30:44 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/12 12:30:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.9 2003/02/25 23:33:48 mbecke Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/25 23:33:48 $
  *
  * ====================================================================
  *
@@ -63,10 +63,9 @@
 
 package org.apache.commons.httpclient.methods.multipart;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.logging.Log;

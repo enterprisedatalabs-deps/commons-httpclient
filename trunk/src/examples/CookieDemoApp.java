@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.9 2003/02/19 14:53:02 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/19 14:53:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.10 2003/02/25 23:33:48 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/25 23:33:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,11 +60,11 @@
  *
  */
 
-import org.apache.commons.httpclient.*;
+import org.apache.commons.httpclient.Cookie;
+import org.apache.commons.httpclient.HttpClient;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
-import org.apache.commons.httpclient.methods.*;
-import java.io.*;
-import java.net.URL;
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
  *

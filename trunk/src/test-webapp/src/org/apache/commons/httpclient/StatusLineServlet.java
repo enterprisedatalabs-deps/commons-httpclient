@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/StatusLineServlet.java,v 1.1 2003/02/07 04:50:03 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2003/02/07 04:50:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/StatusLineServlet.java,v 1.2 2003/02/25 23:33:45 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/02/25 23:33:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,10 +62,11 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.*;
-import javax.servlet.*;
-import javax.servlet.http.*;
-import java.util.*;
+import java.io.IOException;
+
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 
 public class StatusLineServlet extends MultiMethodServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) 

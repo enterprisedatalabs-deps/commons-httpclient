@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.38 2003/02/03 21:21:19 olegk Exp $
- * $Revision: 1.38 $
- * $Date: 2003/02/03 21:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.39 2003/02/25 23:33:46 mbecke Exp $
+ * $Revision: 1.39 $
+ * $Date: 2003/02/25 23:33:46 $
  *
  * ====================================================================
  *
@@ -64,14 +64,13 @@ package org.apache.commons.httpclient.methods;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Vector;
 import java.util.Iterator;
+import java.util.Vector;
 
-import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.URIException;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
@@ -105,7 +104,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.38 $
+ * @version $Revision: 1.39 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
