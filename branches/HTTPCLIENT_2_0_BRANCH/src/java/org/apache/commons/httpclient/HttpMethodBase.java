@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.4 2003/07/15 12:56:33 mbecke Exp $
- * $Revision: 1.159.2.4 $
- * $Date: 2003/07/15 12:56:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.5 2003/07/26 14:07:34 olegk Exp $
+ * $Revision: 1.159.2.5 $
+ * $Date: 2003/07/26 14:07:34 $
  *
  * ====================================================================
  *
@@ -130,14 +130,14 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @author Ortwin Glück
+ * @author Ortwin GlÃ¼ck
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.4 $ $Date: 2003/07/15 12:56:33 $
+ * @version $Revision: 1.159.2.5 $ $Date: 2003/07/26 14:07:34 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -155,7 +155,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     static {
         String agent = System.getProperties()
                              .getProperty("httpclient.useragent",
-                                          "Jakarta Commons-HttpClient/2.0beta2");
+                                          "Jakarta Commons-HttpClient/2.0rc1");
         USER_AGENT = new Header("User-Agent", agent);
     }
 

@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.12 2003/07/02 01:28:50 mbecke Exp $</revision>
+    <revision>$Id: releases.xml,v 1.12.2.1 2003/07/26 14:07:35 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -42,6 +42,10 @@
 
         <li>Check out and thoroughly test the package code that you plan to
           release.<br/><br/></li>
+
+        <li>Verify and if needed update <code>release_nodes.txt</code> to reflect
+          all important changes and bug fixes made in the course of the development
+          preceding the release.<br/><br/></li>
 
         <li>Update the project version number in the <code>build.xml</code>, 
           <code>project.xml</code>, <code>status.xml</code>, <code>downloads.xml</code>, 

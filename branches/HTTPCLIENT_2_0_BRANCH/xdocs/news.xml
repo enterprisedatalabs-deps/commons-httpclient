@@ -6,10 +6,18 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.20 2003/07/02 01:28:50 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.1 2003/07/26 14:07:35 olegk Exp $</revision>
   </properties>
 
   <body>
+
+    <section name="28 July 2003 - HttpClient 2.0 Release Candidate 1 released">
+      <p>With this release the <em>HttpClient 2.0 BETA</em> development phase has been
+        concluded. The number of bugs discovered in the course of the BETA development
+        has been surprisingly low. We are growing confident that <em>HttpClient 
+        2.0</em> has reached the required level of maturity, and we hope to have a final 2.0
+        release by the end of the Summer or the mid Autumn the latest.</p>
+    </section>
 
     <section name="02 July 2003 - HttpClient 2.0 Beta 2 released">
       <p>This release contains some minor bug fixes and documentation enhancements.
