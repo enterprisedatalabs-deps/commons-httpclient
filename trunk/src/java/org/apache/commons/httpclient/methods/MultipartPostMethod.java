@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.15 2003/04/01 19:04:19 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/04/01 19:04:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.16 2003/04/04 02:37:03 mbecke Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/04/04 02:37:03 $
  *
  * ====================================================================
  *
@@ -179,7 +179,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      */
     public void addParameter(String parameterName, File parameterFile) 
     throws FileNotFoundException {
-        LOG.trace("enter MultipartPostMethod.addParameter(String parameterName, File parameterFile)");
+        LOG.trace("enter MultipartPostMethod.addParameter(String parameterName, "
+            + "File parameterFile)");
         Part param = new FilePart(parameterName, parameterFile);
         parameters.add(param);
     }
@@ -194,7 +195,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      */
     public void addParameter(String parameterName, String fileName, File parameterFile) 
     throws FileNotFoundException {
-        LOG.trace("enter MultipartPostMethod.addParameter(String parameterName, String fileName, File parameterFile)");
+        LOG.trace("enter MultipartPostMethod.addParameter(String parameterName, "
+            + "String fileName, File parameterFile)");
         Part param = new FilePart(parameterName, fileName, parameterFile);
         parameters.add(param);
     }
@@ -214,7 +216,7 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * @return an array of containing all parts
      */
     public Part[] getParts() {
-        return (Part[])parameters.toArray(new Part[parameters.size()]);
+        return (Part[]) parameters.toArray(new Part[parameters.size()]);
     }
     /**
      * Add content type header and set the <tt>Expect</tt> header 
@@ -230,7 +232,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
-        LOG.trace("enter MultipartPostMethod.addRequestHeaders(HttpState state, HttpConnection conn)");
+        LOG.trace("enter MultipartPostMethod.addRequestHeaders(HttpState state, "
+            + "HttpConnection conn)");
         super.addRequestHeaders(state, conn);
         
         if (!parameters.isEmpty()) {
@@ -255,7 +258,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
-        LOG.trace("enter MultipartPostMethod.writeRequestBody(HttpState state, HttpConnection conn)");
+        LOG.trace("enter MultipartPostMethod.writeRequestBody(HttpState state, "
+            + "HttpConnection conn)");
         OutputStream out = conn.getRequestOutputStream();
         Part.sendParts(out, getParts());
         return true;
@@ -275,7 +279,7 @@ public class MultipartPostMethod extends ExpectContinueMethod {
             long len = Part.getLengthOfParts(getParts());
             // Chop the length to the max int value.
             if (len <= Integer.MAX_VALUE) {
-                return (int)len;
+                return (int) len;
             } else {
                 return (Integer.MAX_VALUE);
             }

@@ -24,7 +24,7 @@ public class HttpParser {
     /**
      * Constructor for HttpParser.
      */
-    private HttpParser() {}
+    private HttpParser() { }
 
     /**
      * Return byte array from an (unchunked) input stream.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.20 2003/02/12 13:21:27 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2003/02/12 13:21:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.21 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import java.io.OutputStream;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.20 $ $Date: 2003/02/12 13:21:27 $
+ * @version $Revision: 1.21 $ $Date: 2003/04/04 02:37:02 $
  *
  * @deprecated Use new ChunkedOutputStream(HttpConnecion#getRequestOutputStream());
  *
@@ -132,9 +132,6 @@ public class RequestOutputStream
 
     /** True if chunking is allowed */
     private boolean useChunking = false;
-
-    /** True if printing a chunk */
-    private boolean writingChunk = false;
 
     /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte CRLF[] = new byte[] {(byte) 13, (byte) 10};

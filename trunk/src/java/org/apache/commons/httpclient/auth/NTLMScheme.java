@@ -74,7 +74,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -171,7 +171,7 @@ public class NTLMScheme extends AuthSchemeBase {
             s = ntlm.getResponseFor(challenge,
               credentials.getUserName(), credentials.getPassword(),
               credentials.getHost(), credentials.getDomain());
-        } catch(HttpException e) {
+        } catch (HttpException e) {
             throw new AuthenticationException(e.getMessage());
         }
         return "NTLM " + s;
@@ -195,8 +195,8 @@ public class NTLMScheme extends AuthSchemeBase {
 
         NTCredentials ntcredentials = null;
         try {
-            ntcredentials = (NTCredentials)credentials;
-        } catch(ClassCastException e ) {
+            ntcredentials = (NTCredentials) credentials;
+        } catch (ClassCastException e) {
             throw new AuthenticationException(
              "Credentials cannot be used for basic authentication: " 
               + credentials.toString());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.41 2003/03/28 16:37:49 olegk Exp $
- * $Revision: 1.41 $
- * $Date: 2003/03/28 16:37:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.42 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.42 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -186,11 +186,11 @@ public class Authenticator {
      * null, the default authentication credentials will be sent.
      * 
      * @param method the http method to add the authentication header to
-     * @param authenticateHeader the array of headers the web server created to challenge
-     *        the credentials
      * @param state the http state object providing {@link Credentials}
-     * @param responseHeader the response header to add (e.g. proxy or standard)
+     * @param proxy a flag indicating if the authentication is against a proxy
+     * 
      * @return true if a response header was added
+     * 
      * @throws HttpException when an error occurs parsing the challenge
      * @throws UnsupportedOperationException when the given challenge type is
      *         not supported
@@ -212,13 +212,13 @@ public class Authenticator {
         // does not provide this kind of functionality
         Header[] headers = method.getResponseHeaders();
         ArrayList headerlist = new ArrayList();
-        for (int i = 0; i < headers.length; i++ ) {
+        for (int i = 0; i < headers.length; i++) {
             Header header = headers[i];
             if (header.getName().equalsIgnoreCase(challengeheader)) {
                 headerlist.add(header);
             }
         }        
-        headers = (Header [])headerlist.toArray(new Header[headerlist.size()]);        
+        headers = (Header[]) headerlist.toArray(new Header[headerlist.size()]);        
         headerlist = null;
 
         //if there is no challenge, attempt to use preemptive authorization

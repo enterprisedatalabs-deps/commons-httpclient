@@ -94,7 +94,7 @@ class Wire {
         while ((ch = reader.read()) != -1) {
             if (ch == 13) {
                 buffer.append("[\\r]");
-            } else if (ch == 10){
+            } else if (ch == 10) {
                     buffer.append("[\\n]\"");
                     buffer.insert(0, "\"");
                     buffer.insert(0, header);
@@ -105,7 +105,7 @@ class Wire {
                 buffer.append(Integer.toHexString(ch));
                 buffer.append("]");
             } else {
-                buffer.append((char)ch);
+                buffer.append((char) ch);
             }
         } 
         if (buffer.length() > 0) {
@@ -171,12 +171,12 @@ class Wire {
 
     public static final void output(int b)
       throws IOException {
-        output(new byte[] {(byte)b});
+        output(new byte[] {(byte) b});
     }
 
     public static final void input(int b)
       throws IOException {
-        input(new byte[] {(byte)b});
+        input(new byte[] {(byte) b});
     }
 
     public static final void output(final String s)

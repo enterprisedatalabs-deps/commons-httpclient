@@ -94,7 +94,7 @@ public abstract class AuthSchemeBase implements AuthScheme {
      */
     public boolean equals(Object obj) {
         if (obj instanceof AuthSchemeBase) {
-            return this.challenge.equals(((AuthSchemeBase)obj).challenge);
+            return this.challenge.equals(((AuthSchemeBase) obj).challenge);
         } else {
             return super.equals(obj);
         }

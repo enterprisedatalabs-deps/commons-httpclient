@@ -83,8 +83,8 @@ import org.apache.commons.logging.LogFactory;
  * @since 2.0beta1
  */
 
-public abstract class ExpectContinueMethod extends GetMethod
-{
+public abstract class ExpectContinueMethod extends GetMethod {
+    
     /** This flag specifies whether "expect: 100-continue" handshake is
      * to be used prior to sending the request body */
     private boolean useExpectHeader = false;

@@ -74,15 +74,15 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  */
 
-public class BasicScheme extends RFC2617Scheme
-{
+public class BasicScheme extends RFC2617Scheme {
+    
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(BasicScheme.class);
     
@@ -127,8 +127,8 @@ public class BasicScheme extends RFC2617Scheme
 
         UsernamePasswordCredentials usernamepassword = null;
         try {
-            usernamepassword = (UsernamePasswordCredentials)credentials;
-        } catch(ClassCastException e) {
+            usernamepassword = (UsernamePasswordCredentials) credentials;
+        } catch (ClassCastException e) {
             throw new AuthenticationException(
              "Credentials cannot be used for basic authentication: " 
               + credentials.toString());

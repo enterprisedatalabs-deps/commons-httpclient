@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.9 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.10 2003/04/04 02:37:03 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/04/04 02:37:03 $
  *
  * ====================================================================
  *
@@ -353,6 +353,8 @@ public abstract class Part {
      * Return the total sum of all parts and that of the last boundary
      * 
      * @param parts The array of parts
+     * 
+     * @return the total length
      * 
      * @throws IOException If an IO problem occurs.
      */

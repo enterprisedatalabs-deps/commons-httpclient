@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -157,15 +157,15 @@ public final class HttpAuthenticator {
             String s = AuthChallengeParser.extractScheme(challenge);
             challengemap.put(s, challenge);
         }
-        challenge = (String)challengemap.get("ntlm");
+        challenge = (String) challengemap.get("ntlm");
         if (challenge != null) {
             return new NTLMScheme(challenge);
         }
-        challenge = (String)challengemap.get("digest");
+        challenge = (String) challengemap.get("digest");
         if (challenge != null) {
             return new DigestScheme(challenge);
         }
-        challenge = (String)challengemap.get("basic");
+        challenge = (String) challengemap.get("basic");
         if (challenge != null) {
             return new BasicScheme(challenge);
         }
@@ -182,8 +182,8 @@ public final class HttpAuthenticator {
         if (state == null) {
             throw new IllegalArgumentException("HTTP state may not be null");
         }
-        Credentials credentials = proxy ? 
-              state.getProxyCredentials(null) : state.getCredentials(null);
+        Credentials credentials = proxy 
+            ? state.getProxyCredentials(null) : state.getCredentials(null);
         if (credentials == null) {
             return false;
         }
@@ -192,7 +192,7 @@ public final class HttpAuthenticator {
              "Credentials cannot be used for basic authentication: " 
               + credentials.toString());
         }
-        String auth = BasicScheme.authenticate((UsernamePasswordCredentials)credentials);
+        String auth = BasicScheme.authenticate((UsernamePasswordCredentials) credentials);
         if (auth != null) {
             String s = proxy ? PROXY_AUTH_RESP : WWW_AUTH_RESP;
             method.addRequestHeader(s, auth);
@@ -247,9 +247,12 @@ public final class HttpAuthenticator {
     }
 
 
-    private static boolean doAuthenticate(AuthScheme authscheme, HttpMethod method, HttpState state, 
-      boolean proxy)
-      throws AuthenticationException {
+    private static boolean doAuthenticate(
+        AuthScheme authscheme, 
+        HttpMethod method, 
+        HttpState state, 
+        boolean proxy
+    ) throws AuthenticationException {
         if (authscheme == null) {
             throw new IllegalArgumentException("Authentication scheme may not be null");
         }
@@ -273,12 +276,12 @@ public final class HttpAuthenticator {
                 LOG.debug("Using '" + realm + "' authentication realm");
             }
         }
-        Credentials credentials = proxy ? 
-              state.getProxyCredentials(realm) : state.getCredentials(realm);
+        Credentials credentials = proxy 
+            ? state.getProxyCredentials(realm) : state.getCredentials(realm);
         if (credentials == null) {
             throw new AuthenticationException(
-             "No credentials available for the " + authscheme.getSchemeName() +
-             "authentication realm '" + realm + "'");
+                "No credentials available for the " + authscheme.getSchemeName() 
+                + "authentication realm '" + realm + "'");
         }
         String auth = authscheme.authenticate(credentials, method.getName(), method.getPath());
         if (auth != null) {
@@ -329,8 +332,11 @@ public final class HttpAuthenticator {
 
      * @see HttpState#setCredentials(String,Credentials)
      */
-    public static boolean authenticateProxy(AuthScheme authscheme, HttpMethod method, HttpState state)
-      throws AuthenticationException {
+    public static boolean authenticateProxy(
+        AuthScheme authscheme, 
+        HttpMethod method, 
+        HttpState state
+    ) throws AuthenticationException {
        LOG.trace("enter HttpAuthenticator.authenticateProxy(AuthScheme, HttpMethod, HttpState)");
        return doAuthenticate(authscheme, method, state, true);
     }

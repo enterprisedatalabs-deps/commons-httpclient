@@ -15,6 +15,7 @@ import java.util.List;
  */
 public class HeaderGroup {
 
+    /** The list of headers for this group, in the order in which they were added */
     private List headers;
 
     /**

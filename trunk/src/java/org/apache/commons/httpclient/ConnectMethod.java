@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.10 2003/03/27 20:58:27 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/03/27 20:58:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.11 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -72,11 +72,11 @@ import org.apache.commons.logging.LogFactory;
 /**
  * <p>Wraps another method to tunnel through a proxy.</p>
  *
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
- * @version $Revision: 1.10 $ $Date: 2003/03/27 20:58:27 $
+ * @version $Revision: 1.11 $ $Date: 2003/04/04 02:37:02 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -194,6 +194,8 @@ public class ConnectMethod extends HttpMethodBase {
      * 
      * @see HttpMethodBase#shouldCloseConnection()
      * @see HttpStatus#SC_OK
+     * 
+     * @return <code>true</code> if the connection should be closed
      */
     protected boolean shouldCloseConnection() {
         return (getStatusCode() != HttpStatus.SC_OK);

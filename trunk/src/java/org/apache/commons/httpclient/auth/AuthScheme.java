@@ -94,7 +94,7 @@ public interface AuthScheme {
      * 
      * @return the name of the given authentication scheme
      */
-    public String getSchemeName();
+    String getSchemeName();
 
     /**
      * Returns authentication parameter with the given name, if available.
@@ -103,7 +103,7 @@ public interface AuthScheme {
      * 
      * @return the parameter with the given name
      */
-    public String getParameter(final String name);
+    String getParameter(final String name);
 
     /**
      * Returns authentication realm. If the concept of an authentication
@@ -112,7 +112,7 @@ public interface AuthScheme {
      * 
      * @return the authentication realm
      */
-    public String getRealm();
+    String getRealm();
     
     /**
      * Produces an authorization string for the given set of {@link Credentials},
@@ -133,7 +133,7 @@ public interface AuthScheme {
      * @see org.apache.commons.httpclient.HttpMethod#getName()
      * @see org.apache.commons.httpclient.HttpMethod#getPath()
      */
-    public String authenticate(Credentials credentials, String method, String uri) 
+    String authenticate(Credentials credentials, String method, String uri) 
       throws AuthenticationException;
        
 }

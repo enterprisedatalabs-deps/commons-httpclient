@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.52 2003/04/01 02:13:09 mbecke Exp $
- * $Revision: 1.52 $
- * $Date: 2003/04/01 02:13:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.53 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.53 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -107,7 +107,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.52 $ $Date: 2003/04/01 02:13:09 $
+ * @version   $Revision: 1.53 $ $Date: 2003/04/04 02:37:02 $
  */
 public class HttpConnection {
 
@@ -469,8 +469,7 @@ public class HttpConnection {
      *
      * @return the timeout value
      */
-    public int getSoTimeout()
-        throws SocketException, IllegalStateException {
+    public int getSoTimeout() throws SocketException {
         LOG.debug("HttpConnection.getSoTimeout()");
         if (this.socket != null) {
             return this.socket.getSoTimeout();
@@ -553,7 +552,7 @@ public class HttpConnection {
             throw e;
         } catch (TimeoutController.TimeoutException e) {
             if (LOG.isWarnEnabled()) {
-                LOG.warn( "The host " + hostName + ":" + portNumber
+                LOG.warn("The host " + hostName + ":" + portNumber
                         + " (or proxy " + proxyHostName + ":" + proxyPortNumber
                         + ") did not accept the connection within timeout of "
                         + connectTimeout + " milliseconds");
@@ -732,7 +731,7 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.write(byte[], int, int)");
 
         if (offset + length > data.length) {
-            throw new HttpRecoverableException( "Unable to write:"
+            throw new HttpRecoverableException("Unable to write:"
                     + " offset=" + offset + " length=" + length
                     + " data.length=" + data.length);
         } else if (data.length <= 0) {

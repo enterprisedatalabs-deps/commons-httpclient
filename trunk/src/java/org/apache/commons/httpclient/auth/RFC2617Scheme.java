@@ -88,7 +88,7 @@ public abstract class RFC2617Scheme extends AuthSchemeBase {
         String s = AuthChallengeParser.extractScheme(challenge);
         if (!s.equalsIgnoreCase(getSchemeName())) {
             throw new MalformedChallengeException(
-              "Invalid " + getSchemeName() +" challenge: " + challenge); 
+              "Invalid " + getSchemeName() + " challenge: " + challenge); 
         }
         this.params = AuthChallengeParser.extractParams(challenge);
     }
@@ -113,7 +113,7 @@ public abstract class RFC2617Scheme extends AuthSchemeBase {
         if (name == null) {
             throw new IllegalArgumentException("Parameter name may not be null"); 
         }
-        return (String)this.params.get(name.toLowerCase());
+        return (String) this.params.get(name.toLowerCase());
     }
 
     /**

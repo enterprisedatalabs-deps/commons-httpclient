@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.11 2003/02/17 04:15:33 jericho Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/17 04:15:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.12 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -532,8 +532,9 @@ public class HttpURL extends URI {
         // set the charset to do escape encoding
         String charset = getProtocolCharset();
         setRawUserinfo(encode(user, within_userinfo, charset),
-                (password == null) ? null :
-                encode(password, within_userinfo, charset));
+                (password == null) 
+                ? null 
+                : encode(password, within_userinfo, charset));
     }
 
 

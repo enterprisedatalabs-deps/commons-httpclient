@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.9 2003/02/28 12:48:58 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/28 12:48:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.10 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -66,13 +66,11 @@ package org.apache.commons.httpclient;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 /**
  * Logs all data read to the wire LOG.
  *
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
@@ -80,13 +78,7 @@ import org.apache.commons.logging.LogFactory;
  */
 
 class WireLogInputStream extends FilterInputStream {
- 
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
-
-    /** Content encoding. */
-    private String charset = "US-ASCII";
-    
+     
     /** Original input stream. */
     private InputStream in;    
 

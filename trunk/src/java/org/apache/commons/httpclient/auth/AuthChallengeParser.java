@@ -70,8 +70,7 @@ import java.util.HashMap;
  * 
  * @since 2.0beta1
  */
-public final class AuthChallengeParser
-{
+public final class AuthChallengeParser {
     /** 
      * Extracts authentication scheme from the given authentication 
      * challenge.
@@ -97,7 +96,7 @@ public final class AuthChallengeParser
             s = challengeStr.substring(0, i);
         }
         if (s.equals("")) {
-            throw new MalformedChallengeException( "Invalid challenge: " + challengeStr);
+            throw new MalformedChallengeException("Invalid challenge: " + challengeStr);
         }
         return s.toLowerCase();
     }
@@ -120,7 +119,7 @@ public final class AuthChallengeParser
         }
         int i = challengeStr.indexOf(' ');
         if (i == -1) {
-            throw new MalformedChallengeException( "Invalid challenge: " + challengeStr );
+            throw new MalformedChallengeException("Invalid challenge: " + challengeStr);
         }
 
         Map elements = new HashMap();

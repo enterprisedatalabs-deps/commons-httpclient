@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.128 2003/04/01 19:04:18 olegk Exp $
- * $Revision: 1.128 $
- * $Date: 2003/04/01 19:04:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.129 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.129 $
+ * $Date: 2003/04/04 02:37:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -134,7 +134,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.128 $ $Date: 2003/04/01 19:04:18 $
+ * @version $Revision: 1.129 $ $Date: 2003/04/04 02:37:02 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -227,7 +227,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     private boolean doneWithConnection = false;
 
     /** Number of milliseconds to wait for 100-contunue response */
-    private static int RESPONSE_WAIT_TIME_MS = 3000;
+    private static final int RESPONSE_WAIT_TIME_MS = 3000;
 
     // ----------------------------------------------------------- Constructors
 
@@ -688,8 +688,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 } else {
                     lengthValue = header.getValue();
                 }
-            }
-            catch(HttpException e) {
+            } catch (HttpException e) {
                 if (LOG.isWarnEnabled()) {
                     LOG.warn("Invalid content-length value: " + e.getMessage());
                 }
@@ -698,7 +697,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (lengthValue != null) {
                 try {
                     return Integer.parseInt(lengthValue);
-                } catch(NumberFormatException e) {
+                } catch (NumberFormatException e) {
                     if (LOG.isWarnEnabled()) {
                         LOG.warn("Invalid content-length value: " + e.getMessage());
                     }
@@ -1000,7 +999,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                             LOG.debug("Default basic proxy credentials applied");
                         }
                     }
-                } catch(AuthenticationException e) {
+                } catch (AuthenticationException e) {
                     // Log error and move on
                     LOG.error(e.getMessage(), e);
                 }
@@ -1604,7 +1603,9 @@ public abstract class HttpMethodBase implements HttpMethod {
             buf.append(protocol.getScheme().toLowerCase());
             buf.append("://");
             buf.append(connection.getHost());
-            if ((connection.getPort() != -1) && (connection.getPort() != protocol.getDefaultPort())) {
+            if ((connection.getPort() != -1) 
+                && (connection.getPort() != protocol.getDefaultPort())
+            ) {
                 buf.append(":");
                 buf.append(connection.getPort());
             }
@@ -1723,11 +1724,10 @@ public abstract class HttpMethodBase implements HttpMethod {
                             LOG.debug("Cookie accepted: \"" 
                                 + parser.formatCookie(cookie) + "\"");
                         }
-                    } catch(MalformedCookieException e) {
+                    } catch (MalformedCookieException e) {
                         if (LOG.isWarnEnabled()) {
-                            LOG.warn("Cookie rejected: \"" 
-                                + parser.formatCookie(cookie) + 
-                                "\". " + e.getMessage());
+                            LOG.warn("Cookie rejected: \"" + parser.formatCookie(cookie) 
+                                + "\". " + e.getMessage());
                         }
                     }
                 }
@@ -1906,8 +1906,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
             int expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
-                if (canResponseHaveBody(statusLine.getStatusCode()) && 
-                !getName().equalsIgnoreCase("connect")) {
+                if (canResponseHaveBody(statusLine.getStatusCode()) 
+                    && !getName().equalsIgnoreCase("connect")
+                ) {
                     result = is;            
                 }
             } else {
@@ -2108,7 +2109,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     } else {
                         return;
                     }
-                } catch(InterruptedIOException e) {
+                } catch (InterruptedIOException e) {
                     // Most probably Expect header is not recongnized
                     // Remove the header to signal the method 
                     // that it's okay to go ahead with sending data
@@ -2120,7 +2121,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                 
             } else {
                 removeRequestHeader("Expect");
-                LOG.info("'Expect: 100-continue' handshake is only supported by HTTP/1.1 or higher");
+                LOG.info("'Expect: 100-continue' handshake is only supported by "
+                    + "HTTP/1.1 or higher");
             }
         }
 
@@ -2300,7 +2302,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             AuthScheme authscheme = null;
             try {
                 authscheme = HttpAuthenticator.selectAuthScheme(challenges);
-            } catch(MalformedChallengeException e) {
+            } catch (MalformedChallengeException e) {
                 if (LOG.isErrorEnabled()) {
                     LOG.error(e.getMessage(), e);
                 }
@@ -2343,7 +2345,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                         break;
                     case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
                         removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
-                        authenticated = HttpAuthenticator.authenticateProxy(authscheme, this, state);
+                        authenticated = HttpAuthenticator.authenticateProxy(
+                            authscheme, 
+                            this, 
+                            state
+                        );
                         break;
                 }
             } catch (AuthenticationException e) {

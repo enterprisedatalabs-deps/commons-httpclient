@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.39 2003/02/25 23:33:46 mbecke Exp $
- * $Revision: 1.39 $
- * $Date: 2003/02/25 23:33:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.40 2003/04/04 02:37:03 mbecke Exp $
+ * $Revision: 1.40 $
+ * $Date: 2003/04/04 02:37:03 $
  *
  * ====================================================================
  *
@@ -100,11 +100,11 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.39 $
+ * @version $Revision: 1.40 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -129,7 +129,7 @@ public class PostMethod extends EntityEnclosingMethod {
     /** 
      * The buffered request body consisting of <code>NameValuePair</code>s. 
      * @deprecated Parameters will not be buffered in the future but converted
-     * into an InputStream immeadiately.
+     * into an InputStream immediately.
      */
     private Vector deprecated_parameters = new Vector();
 
@@ -428,6 +428,7 @@ public class PostMethod extends EntityEnclosingMethod {
      * Encode the list of parameters into a query string.
      *
      * @param parameters the list of query name and value
+     * @param charset the charset to use for encoding the parameters
      *
      * @return url encoded form of the parameters
      *

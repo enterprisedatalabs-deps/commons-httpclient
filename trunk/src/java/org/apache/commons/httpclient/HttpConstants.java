@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.7 2003/02/12 12:54:24 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/12 12:54:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.8 2003/04/04 02:37:02 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/04/04 02:37:02 $
  *
  * ====================================================================
  *
@@ -212,7 +212,12 @@ public class HttpConstants {
      * @param charset the desired character encoding
      * @return The result of the conversion.
      */
-    public static String getContentString(final byte[] data, int offset, int length, String charset) {
+    public static String getContentString(
+        final byte[] data, 
+        int offset, 
+        int length, 
+        String charset
+    ) {
 
         if (data == null) {
             throw new IllegalArgumentException("Parameter may not be null");

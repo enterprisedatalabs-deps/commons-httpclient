@@ -62,8 +62,6 @@ package org.apache.commons.httpclient;
 import java.io.FilterOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory; 
 
 /**
  * Logs all data written to the wire LOG.
@@ -74,9 +72,6 @@ import org.apache.commons.logging.LogFactory;
  */
 
 class WireLogOutputStream extends FilterOutputStream {
-
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     /** Original input stream. */
     private OutputStream out;    
