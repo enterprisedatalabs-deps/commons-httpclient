@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.5 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.6 2004/02/25 22:33:59 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/02/25 22:33:59 $
  *
  * ====================================================================
  *
@@ -173,6 +173,19 @@ public class SimpleHttpServerConnection implements Runnable {
         Header[] copy = new Header[headers.length];
         System.arraycopy(headers, 0, copy, 0, headers.length);
         return copy;
+    }
+
+    public Header getHeader(final String name) {
+        if (name == null) {
+            throw new IllegalArgumentException("Header name may not be null");
+        }
+        for (int i = 0; i < this.headers.length; i++) {
+            Header header = this.headers[i];
+            if (name.equalsIgnoreCase(header.getName())) {
+                return header;
+            }
+        }
+        return null;
     }
 
     public RequestLine getRequestLine() {
