@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.18 2003/03/27 20:58:27 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/03/27 20:58:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.19 2003/04/01 19:04:19 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/04/01 19:04:19 $
  *
  * ====================================================================
  *
@@ -64,7 +64,6 @@
 package org.apache.commons.httpclient;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -96,7 +95,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.18 $ $Date: 2003/03/27 20:58:27 $
+ * @version $Revision: 1.19 $ $Date: 2003/04/01 19:04:19 $
  * 
  */
 public class HttpState {

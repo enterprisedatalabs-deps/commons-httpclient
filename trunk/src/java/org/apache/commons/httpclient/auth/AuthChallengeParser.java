@@ -61,7 +61,6 @@ package org.apache.commons.httpclient.auth;
 
 import java.util.Map;
 import java.util.HashMap;
-import java.util.StringTokenizer;
 
 /**
  * This class provides utility methods for parsing HTTP www and proxy authentication 

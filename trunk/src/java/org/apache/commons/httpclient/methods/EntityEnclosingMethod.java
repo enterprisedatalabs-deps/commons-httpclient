@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.13 2003/03/12 22:13:15 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/03/12 22:13:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.14 2003/04/01 19:04:19 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/04/01 19:04:19 $
  *
  * ====================================================================
  *
@@ -78,7 +78,6 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -90,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.13 $
+ * @version $Revision: 1.14 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.127 2003/04/01 00:25:24 mbecke Exp $
- * $Revision: 1.127 $
- * $Date: 2003/04/01 00:25:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.128 2003/04/01 19:04:18 olegk Exp $
+ * $Revision: 1.128 $
+ * $Date: 2003/04/01 19:04:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,6 @@ import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
-import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
@@ -135,7 +134,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.127 $ $Date: 2003/04/01 00:25:24 $
+ * @version $Revision: 1.128 $ $Date: 2003/04/01 19:04:18 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
