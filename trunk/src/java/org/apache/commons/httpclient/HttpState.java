@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.22 2003/05/08 18:39:07 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2003/05/08 18:39:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.23 2003/07/05 18:51:24 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/07/05 18:51:24 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.22 $ $Date: 2003/05/08 18:39:07 $
+ * @version $Revision: 1.23 $ $Date: 2003/07/05 18:51:24 $
  * 
  */
 public class HttpState {
@@ -699,33 +699,5 @@ public class HttpState {
             sbResult.append(ck.toExternalForm());
         }
         return sbResult;
-    }
-    
-    /**
-     * Returns the httpConnectionManager.
-     * @return HttpConnectionManager
-     * 
-     * @deprecated Connection manager is controlled by the HttpClient class.
-     * Use {@link HttpClient#getHttpConnectionManager()} instead.
-     * 
-     * @since 2.0
-     */
-    public synchronized HttpConnectionManager getHttpConnectionManager() {
-        return httpConnectionManager;
-    }
-
-    /**
-     * Sets the httpConnectionManager.
-     * @param httpConnectionManager The httpConnectionManager to set
-     * 
-     * @deprecated Connection manager is controlled by the HttpClient class.
-     * Use {@link HttpClient#setHttpConnectionManager(HttpConnectionManager)} instead.
-     *
-     * @since 2.0
-     */
-    public synchronized void setHttpConnectionManager(
-        HttpConnectionManager httpConnectionManager
-    ) {
-        this.httpConnectionManager = httpConnectionManager;
     }
 }
