@@ -8,7 +8,7 @@
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.8.2.4 2004/09/20 02:33:23 mbecke Exp $</revision>
+    <revision>$Id: navigation.xml,v 1.8.2.5 2005/01/08 11:41:48 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -18,7 +18,7 @@
       <item name="News" href="/news.html"/>
       <item name="Status" href="/status.html"/>
       <item name="Download" href="/downloads.html"/>
-      <item name="Applications" href="/applications.html"/>
+      <item name="Applications" href="http://wiki.apache.org/jakarta-httpclient/HttpClientPowered"/>
       <item name="User Guide" href="/userguide.html">
         <item name="Authentication Guide" href="/authentication.html"/>
         <item name="Character Encodings" href="/charencodings.html"/>
