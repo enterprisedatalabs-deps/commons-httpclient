@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.156 2003/06/23 23:41:39 mbecke Exp $
- * $Revision: 1.156 $
- * $Date: 2003/06/23 23:41:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.157 2003/06/27 21:17:36 olegk Exp $
+ * $Revision: 1.157 $
+ * $Date: 2003/06/27 21:17:36 $
  *
  * ====================================================================
  *
@@ -135,8 +135,9 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.156 $ $Date: 2003/06/23 23:41:39 $
+ * @version $Revision: 1.157 $ $Date: 2003/06/27 21:17:36 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -231,10 +232,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Whether or not I should automatically process authentication. */
     private boolean doAuthentication = true;
 
-    /** Whether or not I should use the HTTP/1.1 protocol. */
+    /** Whether or not I should use the HTTP/1.1 protocol. The default is <tt>true</tt>. */
     private boolean http11 = true;
 
-    /** True if we're in strict mode. */
+    /** True if we're in strict mode. The default is <tt>false</tt>. */
     private boolean strictMode = false;
 
     /** Whether or not I have been executed. */
@@ -257,7 +258,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** true if we are finished with the connection */
     private boolean doneWithConnection = false;
 
-    /** Number of milliseconds to wait for 100-contunue response */
+    /** Number of milliseconds to wait for 100-contunue response. */
     private static final int RESPONSE_WAIT_TIME_MS = 3000;
 
     // ----------------------------------------------------------- Constructors
@@ -416,7 +417,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Access to flag to determine if client should use
-     * HTTP/1.1 protocol.
+     * HTTP/1.1 protocol. The default is <tt>true</tt>. 
      *
      * @return <tt>true</tt> if I should use the HTTP/1.1 protocol
      */
@@ -809,13 +810,12 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Turns strict mode on or off.  In strict mode (the default) we following
-     * the letter of RFC 2616, the Http 1.1 specification. If strict mode is
-     * turned off we attempt to violate the specification in the same way that
-     * most Http user agent's do (and many HTTP servers expect. NOTE:
-     * StrictMode is currently experimental and its functionlaity may change
-     * in the future.
-     *
+     * Defines how strictly HttpClient follows the HTTP protocol specification  
+     * (RFC 2616 and other relevant RFCs). In the strict mode HttpClient precisely
+     * implements the requirements of the specification, whereas in non-strict mode 
+     * it attempts to mimic the exact behaviour of commonly used HTTP agents, 
+     * which many HTTP servers expect.
+     * 
      * @param strictMode true for strict mode, false otherwise
      */
     public void setStrictMode(boolean strictMode) {
@@ -823,9 +823,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Returns the value of strictMode. NOTE:  StrictMode is currently
-     * experimental and its functionlaity may  change in the future.
-     *
+     * Returns the value of strictMode.
+     * 
      * @return true if strict mode is enabled.
      */
     public boolean isStrictMode() {
