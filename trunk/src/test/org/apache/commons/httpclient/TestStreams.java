@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.17 2004/08/09 01:25:54 mbecke Exp $
- * $Revision: 1.17 $
- * $Date: 2004/08/09 01:25:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.18 2004/09/19 19:07:21 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/09/19 19:07:21 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -139,16 +139,16 @@ public class TestStreams extends TestCase {
     }
 
     public void testContentLengthInputStreamSkip() throws IOException {
-        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 10);
+        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 10L);
         assertEquals(10, in.skip(10));
         assertTrue(in.read() == -1);
 
-        in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 10);
+        in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 10L);
         in.read();
         assertEquals(9, in.skip(10));
         assertTrue(in.read() == -1);
 
-        in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 2);
+        in = new ContentLengthInputStream(new ByteArrayInputStream(new byte[20]), 2L);
         in.read();
         in.read();
         assertTrue(in.skip(10) <= 0);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HostParams.java,v 1.3 2004/09/15 20:42:17 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/09/15 20:42:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HostParams.java,v 1.4 2004/09/19 19:07:21 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/09/19 19:07:21 $
  *
  * ====================================================================
  *
@@ -41,7 +41,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  * 
  * @since 3.0
  */
@@ -54,7 +54,7 @@ public class HostParams extends DefaultHttpParams {
      * Defines the request headers to be sent per default with each request.
      * <p>
      * This parameter expects a value of type {@link java.util.Collection}. The 
-     * collection is expected to contain {@link Header}s. 
+     * collection is expected to contain {@link org.apache.commons.httpclient.Header}s. 
      * </p>
      */
     public static final String DEFAULT_HEADERS = "http.default-headers"; 
