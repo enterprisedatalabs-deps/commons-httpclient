@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/WriteCookieServlet.java,v 1.2 2001/10/04 17:49:14 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/WriteCookieServlet.java,v 1.3 2002/03/15 23:32:40 marcsaeg Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/03/15 23:32:40 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,6 +73,7 @@ public class WriteCookieServlet extends MultiMethodServlet {
         StringBuffer html = new StringBuffer();
 
         Cookie simple = new Cookie("simplecookie","value");
+        simple.setVersion(1);
         if("set".equalsIgnoreCase(request.getParameter("simple"))) {
             response.addCookie(simple);
             html.append("Wrote simplecookie.<br>");
@@ -84,6 +85,7 @@ public class WriteCookieServlet extends MultiMethodServlet {
 
         Cookie domain = new Cookie("domaincookie","value");
         domain.setDomain(request.getServerName());
+        domain.setVersion(1);
         if("set".equalsIgnoreCase(request.getParameter("domain"))) {
             response.addCookie(domain);
             html.append("Wrote domaincookie.<br>");
@@ -95,6 +97,7 @@ public class WriteCookieServlet extends MultiMethodServlet {
 
         Cookie path = new Cookie("pathcookie","value");
         path.setPath(request.getParameter("path"));
+        path.setVersion(1);
         if(null != request.getParameter("path")) {
             path.setPath(request.getParameter("path"));
             response.addCookie(path);
