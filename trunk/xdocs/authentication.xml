@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.4 2003/06/04 02:28:14 mbecke Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.5 2003/06/21 08:25:47 adrian Exp $</revision>
   </properties>
 
   <body>
@@ -139,6 +139,10 @@
 			support HTTP keep-alives.</li>
         </ol>
       </p>
+	  
+      <p>For a detailed explanation of how NTLM authentication works, please see
+      <a href="http://davenport.sourceforge.net/ntlm.html">
+      http://davenport.sourceforge.net/ntlm.html</a>.</p>
     </subsection>
 	</section>
 
