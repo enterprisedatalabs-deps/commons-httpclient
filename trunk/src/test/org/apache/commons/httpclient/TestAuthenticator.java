@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.32 2003/10/03 20:57:36 olegk Exp $
- * $Revision: 1.32 $
- * $Date: 2003/10/03 20:57:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.33 2003/11/14 02:28:49 mbecke Exp $
+ * $Revision: 1.33 $
+ * $Date: 2003/11/14 02:28:49 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.32 2003/10/03 20:57:36 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.33 2003/11/14 02:28:49 mbecke Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -195,8 +195,18 @@ public class TestAuthenticator extends TestNoHostBase {
         String expected = "Basic " + HttpConstants.getString(Base64.encode(HttpConstants.getBytes("username:password")));
         assertEquals(expected,method.getRequestHeader("Authorization").getValue());
     }
-
-
+    
+    public void testBasicAuthenticationWith88591Chars() throws Exception {
+        int[] germanChars = { 0xE4, 0x2D, 0xF6, 0x2D, 0xFc };
+        StringBuffer buffer = new StringBuffer();
+        for (int i = 0; i < germanChars.length; i++) {
+            buffer.append((char)germanChars[i]); 
+        }
+        
+        UsernamePasswordCredentials credentials = new UsernamePasswordCredentials("dh", buffer.toString());
+        assertEquals("Basic ZGg65C32Lfw=", BasicScheme.authenticate(credentials));
+    }
+    
     public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
         String challenge1 = "Basic realm=\"realm1\"";
         String challenge2 = "Basic realm=\"realm2\"";
