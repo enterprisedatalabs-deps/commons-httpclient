@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.17 2002/07/30 03:01:47 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2002/07/30 03:01:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.18 2002/08/09 11:38:58 jsdever Exp $
+ * $Revision: 1.18 $
+ * $Date: 2002/08/09 11:38:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.logging.Log;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.17 $ $Date: 2002/07/30 03:01:47 $
+ * @version $Revision: 1.18 $ $Date: 2002/08/09 11:38:58 $
  *
  * @see RequestOutputStream
  *
@@ -397,7 +397,7 @@ public class ResponseInputStream extends InputStream {
                 count += length;
             } catch (Throwable t) {
                 log.debug("Exception thrown reading from response", t);
-                throw new IOException();
+                throw new IOException(t.getMessage());
             }
 
         }
