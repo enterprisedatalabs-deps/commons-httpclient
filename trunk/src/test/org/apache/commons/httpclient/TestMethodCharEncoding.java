@@ -146,7 +146,7 @@ public class TestMethodCharEncoding extends TestCase {
         
     }
 
-    public void testResponseCharEncoding() throws IOException {
+    public void testResponseCharEncoding() throws Exception {
         
         SimpleHttpConnection conn = new SimpleHttpConnection();
         String body = "stuff";
@@ -240,7 +240,7 @@ public class TestMethodCharEncoding extends TestCase {
 
     }
 
-    public void testQueryParams() throws IOException {
+    public void testQueryParams() throws Exception {
 
         GetMethod get = new GetMethod("/");
 
@@ -268,7 +268,7 @@ public class TestMethodCharEncoding extends TestCase {
         assertEquals(ch_msg, params.get("ch"));
     }
 
-    public void testUrlEncodedRequestBody() throws IOException {
+    public void testUrlEncodedRequestBody() throws Exception {
 
         PostMethod httppost = new PostMethod("/");
 

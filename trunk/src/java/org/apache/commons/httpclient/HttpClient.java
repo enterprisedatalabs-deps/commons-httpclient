@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.78 2003/07/05 22:31:20 olegk Exp $
- * $Revision: 1.78 $
- * $Date: 2003/07/05 22:31:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.79 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.79 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sam Maloney
  * @author Laura Werner
  * 
- * @version $Revision: 1.78 $ $Date: 2003/07/05 22:31:20 $
+ * @version $Revision: 1.79 $ $Date: 2003/07/16 20:48:27 $
  */
 public class HttpClient {
 
@@ -370,7 +370,7 @@ public class HttpClient {
         
         HttpConnectionManager connmanager = this.httpConnectionManager;
 
-        HttpConnection connection = connmanager.getConnection(
+        HttpConnection connection = connmanager.getConnectionWithTimeout(
             methodConfiguration,
             httpConnectionTimeout
         );

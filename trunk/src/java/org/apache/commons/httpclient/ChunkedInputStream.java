@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.17 2003/07/13 13:54:50 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/07/13 13:54:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.18 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -67,6 +67,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 
 /**
  * <p>Transparently coalesces chunks of a HTTP stream that uses
@@ -112,6 +115,8 @@ public class ChunkedInputStream extends InputStream {
     /** The method that this stream came from */
     private HttpMethod method;
 
+    /** Log object for this class. */
+    private static final Log LOG = LogFactory.getLog(ChunkedInputStream.class);
     /**
      *
      *
@@ -327,7 +332,13 @@ public class ChunkedInputStream extends InputStream {
      * @throws IOException If an IO problem occurs
      */
     private void parseTrailerHeaders() throws IOException {
-        Header[] footers = HttpParser.parseHeaders(in);
+        Header[] footers = null;
+        try {
+            footers = HttpParser.parseHeaders(in);
+        } catch(HttpException e) {
+            LOG.error("Error parsing trailer headers", e);
+            throw new IOException(e.getMessage());
+        }
         
         for (int i = 0; i < footers.length; i++) {
             method.addResponseFooter(footers[i]);

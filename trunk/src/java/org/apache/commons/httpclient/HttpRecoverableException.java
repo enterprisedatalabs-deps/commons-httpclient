@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.8 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.9 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -63,6 +63,8 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
+
 /**
  * <p>
  * Signals that an HTTP or HttpClient exception has occurred.  This
@@ -71,9 +73,9 @@ package org.apache.commons.httpclient;
  * error via the inherited {@link TransportException#getCause()} method.
  * </p>
  * @author Unascribed
- * @version $Revision: 1.8 $ $Date: 2003/07/15 02:19:58 $
+ * @version $Revision: 1.9 $ $Date: 2003/07/16 20:48:27 $
  */
-public class HttpRecoverableException extends TransportException {
+public class HttpRecoverableException extends IOException {
 
     /**
      * Creates a new HttpRecoverableException with a <tt>null</tt> detail message.

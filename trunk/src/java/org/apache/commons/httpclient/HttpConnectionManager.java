@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.15 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.16 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -69,8 +69,9 @@ package org.apache.commons.httpclient;
  * @see org.apache.commons.httpclient.HttpConnection
  * @see org.apache.commons.httpclient.HttpClient#HttpClient(HttpConnectionManager)
  *
- * @author Unascribed
+ * @author Michael Becke
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
  * @since 2.0
  */
@@ -111,9 +112,34 @@ public interface HttpConnectionManager {
      * timeout expires
      * 
      * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
+     * 
+     * @deprecated Use #getConnectionWithTimeout(HostConfiguration, long) 
      */
     HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
         throws HttpException;
+
+	/**
+	 * Gets an HttpConnection for a given host configuration. If a connection is
+	 * not available, this method will block for at most the specified number of
+	 * milliseconds or until a connection becomes available.
+	 *
+	 * The connection manager should be registered with any HttpConnection that
+	 * is created.
+	 *
+	 * @param hostConfiguration the host configuration to use to configure the
+	 * connection
+	 * @param timeout - the time (in milliseconds) to wait for a connection to
+	 * become available, 0 to specify an infinite timeout
+	 * 
+	 * @return an HttpConnection for the given configuraiton
+	 * 
+	 * @throws ConnectTimeoutException if no connection becomes available before the
+	 * timeout expires
+	 * 
+	 * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
+	 */
+	HttpConnection getConnectionWithTimeout(HostConfiguration hostConfiguration, long timeout)
+		throws ConnectTimeoutException;
 
     /**
      * Releases the given HttpConnection for use by other requests.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.168 2003/07/15 12:46:32 mbecke Exp $
- * $Revision: 1.168 $
- * $Date: 2003/07/15 12:46:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.169 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.169 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.168 $ $Date: 2003/07/15 12:46:32 $
+ * @version $Revision: 1.169 $ $Date: 2003/07/16 20:48:27 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -954,11 +954,11 @@ public abstract class HttpMethodBase implements HttpMethod {
     private void checkExecuteConditions(HttpState state, HttpConnection conn)
     throws HttpException {
 
-        if (null == state) {
-            throw new NullPointerException("HttpState parameter");
+        if (state == null) {
+            throw new IllegalArgumentException("HttpState parameter may not be null");
         }
-        if (null == conn) {
-            throw new NullPointerException("HttpConnection parameter");
+        if (conn == null) {
+            throw new IllegalArgumentException("HttpConnection parameter may not be null");
         }
         if (hasBeenUsed()) {
             throw new IllegalStateException("Already used, but not recycled.");
@@ -995,8 +995,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws NullPointerException if the state is null
      */
     public int execute(HttpState state, HttpConnection conn)
-        throws HttpException, HttpRecoverableException, 
-            IOException, NullPointerException {
+        throws HttpException, HttpRecoverableException, IOException {
                 
         LOG.trace("enter HttpMethodBase.execute(HttpState, HttpConnection)");
 
@@ -1062,7 +1061,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             if (forwardCount >= MAX_FORWARDS) {
                 LOG.error("Narrowly avoided an infinite loop in execute");
-                throw new HttpRecoverableException("Maximum redirects ("
+                throw new ProtocolException("Maximum redirects ("
                     + MAX_FORWARDS + ") exceeded");
             }
 
@@ -1185,19 +1184,12 @@ public abstract class HttpMethodBase implements HttpMethod {
                     + " to " + newProtocol + " is not supported");
         }
 
-        try {
-            String oldHost = currentUri.getHost();
-            String newHost = redirectUri.getHost();
-            if (!oldHost.equalsIgnoreCase(newHost)) {
-                // TODO: Add an HttpNotImplementedException or some such?
-                throw new ProtocolException("Redirect from host " + oldHost
-                        + " to " + newHost + " is not supported");
-            }
-        } catch (URIException e) {
-            LOG.warn("Error getting URI host", e);
-            throw new ProtocolException("Invalid Redirect URI from: " 
-                + currentUri.getEscapedURI() + " to: " + redirectUri.getEscapedURI()
-            );
+        String oldHost = currentUri.getHost();
+        String newHost = redirectUri.getHost();
+        if (!oldHost.equalsIgnoreCase(newHost)) {
+            // TODO: Add an HttpNotImplementedException or some such?
+            throw new ProtocolException("Redirect from host " + oldHost
+                    + " to " + newHost + " is not supported");
         }
 
         int oldPort = currentUri.getPort();
@@ -1867,31 +1859,27 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws HttpException when a protocol or i/o error occurs or state is invalid
      */
     protected void readResponse(HttpState state, HttpConnection conn)
-    throws HttpException {
+    throws IOException, HttpException {
         LOG.trace(
-            "enter HttpMethodBase.readResponse(HttpState, HttpConnection)");
-        try {
-            // Status line & line may have already been received
-            // if 'expect - continue' handshake has been used
-            while (this.statusLine == null) {
-                readStatusLine(state, conn);
-                processStatusLine(state, conn);
-                readResponseHeaders(state, conn);
-                processResponseHeaders(state, conn);
-                
-                int status = this.statusLine.getStatusCode();
-                if ((status >= 100) && (status < 200)) {
-                    if (LOG.isInfoEnabled()) {
-                        LOG.info("Discarding unexpected response: " + this.statusLine.toString()); 
-                    }
-                    this.statusLine = null;
+        "enter HttpMethodBase.readResponse(HttpState, HttpConnection)");
+        // Status line & line may have already been received
+        // if 'expect - continue' handshake has been used
+        while (this.statusLine == null) {
+            readStatusLine(state, conn);
+            processStatusLine(state, conn);
+            readResponseHeaders(state, conn);
+            processResponseHeaders(state, conn);
+            
+            int status = this.statusLine.getStatusCode();
+            if ((status >= 100) && (status < 200)) {
+                if (LOG.isInfoEnabled()) {
+                    LOG.info("Discarding unexpected response: " + this.statusLine.toString()); 
                 }
+                this.statusLine = null;
             }
-            readResponseBody(state, conn);
-            processResponseBody(state, conn);
-        } catch (IOException e) {
-            throw new HttpRecoverableException(e.toString());
         }
+        readResponseBody(state, conn);
+        processResponseBody(state, conn);
     }
 
     /**
@@ -1951,7 +1939,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws IOException if an IO problem occurs.
      */
     private InputStream readResponseBody(HttpConnection conn)
-        throws IOException {
+        throws HttpException, IOException {
 
         LOG.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.8 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.9 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -63,19 +63,14 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-
 /**
  * The URI parsing and escape encoding exception.
- * <p>
- * Why is it from IOException?
- * To simplify the programming style for the inherited exception instances.
- * <p>
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
- * @version $Revision: 1.8 $ $Date: 2002/03/14 15:14:01 
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @version $Revision: 1.9 $ $Date: 2002/03/14 15:14:01 
  */
-public class URIException extends IOException {
+public class URIException extends HttpException {
 
     // ----------------------------------------------------------- constructors
 

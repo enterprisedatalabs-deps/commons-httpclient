@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/03/05 04:02:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.11 2003/07/16 20:48:28 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/07/16 20:48:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Simple tests of {@link GetMethod}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.11 2003/07/16 20:48:28 olegk Exp $
  */
 public class TestGetMethodLocal extends TestLocalHostBase {
 
@@ -210,7 +210,7 @@ public class TestGetMethodLocal extends TestLocalHostBase {
             client.executeMethod(method2);
             assertEquals(0, method2.getRecoverableExceptionCount() );
         }
-        catch (IOException ioe) {
+        catch (Exception ioe) {
 
             fail("Problem executing method : " + ioe.toString() );
         }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8 2003/04/28 23:19:58 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2003/04/28 23:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.9 2003/07/16 20:48:28 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/07/16 20:48:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.8 2003/04/28 23:19:58 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.9 2003/07/16 20:48:28 olegk Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -128,7 +128,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             HttpConnection connection = mgr.getConnection(hostConfiguration);
             ConnectMethod connect = new ConnectMethod(get);
             assertTrue(connect.execute(new HttpState(), connection) != 200);
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             fail("Error executing connect: " + e);
         }
@@ -136,8 +136,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         // this should calling releaseConnection() releases the connection
         try {
             get.releaseConnection();
-            mgr.getConnection(hostConfiguration, 1).releaseConnection();
-        } catch (HttpException e1) {
+            mgr.getConnectionWithTimeout(hostConfiguration, 1).releaseConnection();
+        } catch (Exception e1) {
             fail("Connection should have been available.");
         }
         
@@ -147,7 +147,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             HttpConnection connection = mgr.getConnection(hostConfiguration);
             ConnectMethod connect = new ConnectMethod(get);                        
             assertTrue(connect.execute(new HttpState(), connection) != 200);
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             fail("Error executing connect: " + e);
         }
@@ -155,8 +155,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         // make sure reading the response fully releases the connection        
         try {
             get.getResponseBodyAsString();
-            mgr.getConnection(hostConfiguration, 1).releaseConnection();
-        } catch (HttpException e1) {
+            mgr.getConnectionWithTimeout(hostConfiguration, 1).releaseConnection();
+        } catch (ConnectTimeoutException e1) {
             fail("Connection should have been available.");
         }     
         
@@ -166,7 +166,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             HttpConnection connection = mgr.getConnection(hostConfiguration);
             ConnectMethod connect = new ConnectMethod(get);                        
             assertTrue(connect.execute(new HttpState(), connection) != 200);
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             fail("Error executing connect: " + e);
         }
@@ -174,8 +174,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         // make sure closing the output stream releases the connection        
         try {
             get.getResponseBodyAsStream().close();
-            mgr.getConnection(hostConfiguration, 1).releaseConnection();
-        } catch (HttpException e) {
+            mgr.getConnectionWithTimeout(hostConfiguration, 1).releaseConnection();
+        } catch (ConnectTimeoutException e) {
             fail("Connection should have been available.");
         } catch (IOException e) {
             e.printStackTrace();
@@ -238,7 +238,9 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             // this should fail quickly since the connection has not been released
             client.executeMethod(getMethod);
             fail("a httpConnection should not be available");
-        } catch (HttpException e) {            
+        } catch (ConnectTimeoutException e) {            
+        } catch (HttpException e) {
+            fail("error reading from server; " + e);
         } catch (IOException e) {
             fail("error reading from server; " + e);
         }
@@ -319,8 +321,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         
         try {
             // the connection from host1 should be reclaimed
-            connection = connectionManager.getConnection(host2, 100);
-        } catch (HttpException e) {
+            connection = connectionManager.getConnectionWithTimeout(host2, 100);
+        } catch (ConnectTimeoutException e) {
             e.printStackTrace();
             fail("a httpConnection should have been available: " + e);
         }        
@@ -347,9 +349,9 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     
         try {
             // this should fail quickly since the connection has not been released
-            connectionManager.getConnection(host2, 100);
+            connectionManager.getConnectionWithTimeout(host2, 100);
             fail("a httpConnection should not be available");
-        } catch (HttpException e) {
+        } catch (ConnectTimeoutException e) {
             // this should throw an exception
         }
         
@@ -359,8 +361,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         
         try {
             // there should be a connection available now
-            connection2 = connectionManager.getConnection(host2, 100);
-        } catch (HttpException e) {
+            connection2 = connectionManager.getConnectionWithTimeout(host2, 100);
+        } catch (ConnectTimeoutException e) {
             e.printStackTrace();
             fail("a httpConnection should have been available: " + e);
         }
@@ -437,7 +439,9 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             // this should fail quickly since the connection has not been released
             client.executeMethod(getMethod2);
             fail("a httpConnection should not be available");
+        } catch (ConnectTimeoutException e) {
         } catch (HttpException e) {
+            fail("error reading from server; " + e);
         } catch (IOException e) {
             fail("error reading from server; " + e);
         }
@@ -518,10 +522,10 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             HttpConnection conn1 = mgr.getConnection(hostConfig);
             HttpConnection conn2 = mgr.getConnection(hostConfig);
             
-            HttpConnection conn3 = mgr.getConnection(hostConfig, 1000);
+            HttpConnection conn3 = mgr.getConnectionWithTimeout(hostConfig, 1000);
             fail("Expected an HttpException.");
             
-        }catch(HttpException e){
+        }catch(ConnectTimeoutException e){
             //Expected result
         }
     }
@@ -545,8 +549,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         
         public void run() {
             try {
-                connection = connectionManager.getConnection(hostConfiguration, timeout);
-            } catch (HttpException e) {
+                connection = connectionManager.getConnectionWithTimeout(hostConfiguration, timeout);
+            } catch (ConnectTimeoutException e) {
             }            
         }
         

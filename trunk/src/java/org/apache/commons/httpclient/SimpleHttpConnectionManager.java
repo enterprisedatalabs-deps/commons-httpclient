@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.12 2003/05/12 02:42:42 mbecke Exp $
- * $Revision: 1.12 $
- * $Date: 2003/05/12 02:42:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.13 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -99,9 +99,9 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     }
 
     /**
-     * @see HttpConnectionManager#getConnection(HostConfiguration, long)
+     * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
      */
-    public HttpConnection getConnection(
+    public HttpConnection getConnectionWithTimeout(
         HostConfiguration hostConfiguration, long timeout) {
 
         if (httpConnection == null) {
@@ -133,6 +133,16 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         return httpConnection;
 
     }
+
+	/**
+	 * @see HttpConnectionManager#getConnection(HostConfiguration, long)
+	 * 
+	 * @deprecated Use #getConnectionWithTimeout(HostConfiguration, long)
+	 */
+	public HttpConnection getConnection(
+		HostConfiguration hostConfiguration, long timeout) {
+        return getConnectionWithTimeout(hostConfiguration, timeout);
+	}
 
     /**
      * @see HttpConnectionManager#releaseConnection(org.apache.commons.httpclient.HttpConnection)

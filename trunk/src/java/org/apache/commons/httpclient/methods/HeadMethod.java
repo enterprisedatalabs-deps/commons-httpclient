@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.21 2003/07/15 12:30:16 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2003/07/15 12:30:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.22 2003/07/16 20:48:28 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/07/16 20:48:28 $
  *
  * ====================================================================
  *
@@ -66,6 +66,7 @@ package org.apache.commons.httpclient.methods;
 import java.io.IOException;
 
 import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.ProtocolException;
 import org.apache.commons.httpclient.HttpState;
@@ -94,7 +95,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -164,7 +165,7 @@ public class HeadMethod extends HttpMethodBase {
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
-    throws IOException {
+    throws HttpException, IOException {
         LOG.trace(
             "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
         

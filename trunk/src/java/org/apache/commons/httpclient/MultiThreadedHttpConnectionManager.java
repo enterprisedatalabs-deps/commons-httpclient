@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.19 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.20 2003/07/16 20:48:27 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/07/16 20:48:27 $
  *
  * ====================================================================
  *
@@ -182,8 +182,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
         while (true) {
             try {
-                return getConnection(hostConfiguration, 0);
-            } catch (HttpException e) {
+                return getConnectionWithTimeout(hostConfiguration, 0);
+            } catch (ConnectTimeoutException e) {
                 // we'll go ahead and log this, but it should never happen. HttpExceptions
                 // are only thrown when the timeout occurs and since we have no timeout
                 // it should never happen.
@@ -196,12 +196,12 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * @see HttpConnectionManager#getConnection(HostConfiguration, long)
+     * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration, 
-        long timeout) throws HttpException {
+    public HttpConnection getConnectionWithTimeout(HostConfiguration hostConfiguration, 
+        long timeout) throws ConnectTimeoutException {
 
-        LOG.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
+        LOG.trace("enter HttpConnectionManager.getConnectionWithTimeout(HostConfiguration, long)");
 
         if (hostConfiguration == null) {
             throw new IllegalArgumentException("hostConfiguration is null");
@@ -219,6 +219,22 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         return new HttpConnectionAdapter(conn);
     }
 
+	/**
+	 * @see HttpConnectionManager#getConnection(HostConfiguration, long)
+	 * 
+	 * @deprecated Use #getConnectionWithTimeout(HostConfiguration, long)
+	 */
+	public HttpConnection getConnection(HostConfiguration hostConfiguration, 
+		long timeout) throws HttpException {
+
+		LOG.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
+		try {
+			return getConnectionWithTimeout(hostConfiguration, timeout);
+		} catch(ConnectTimeoutException e) {
+			throw new HttpException(e.getMessage());
+		}
+	}
+
     /**
      * Gets a connection or waits if one is not available.  A connection is
      * available if one exists that is not being used or if fewer than
@@ -235,7 +251,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * 'timeout' milliseconds
      */
     private HttpConnection doGetConnection(HostConfiguration hostConfiguration, 
-        long timeout) throws HttpException {
+        long timeout) throws ConnectTimeoutException {
 
         HttpConnection connection = null;
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.10 2003/07/05 22:31:21 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/07/05 22:31:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.11 2003/07/16 20:48:28 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/07/16 20:48:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Id: TestMethodsExternalHost.java,v 1.10 2003/07/05 22:31:21 olegk Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.11 2003/07/16 20:48:28 olegk Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -219,7 +219,6 @@ public class TestMethodsExternalHost extends TestCase {
         } catch (IOException e) {
             return; // IOException and HttpException are ok
         }
-
         fail("Should have thrown an exception");
 
     }
