@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.40 2003/08/01 23:18:47 mbecke Exp $
- * $Revision: 1.40 $
- * $Date: 2003/08/01 23:18:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.41 2003/09/23 13:08:42 mbecke Exp $
+ * $Revision: 1.41 $
+ * $Date: 2003/09/23 13:08:42 $
  *
  * ====================================================================
  *
@@ -143,7 +143,7 @@ import java.util.Hashtable;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.40 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.41 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -611,6 +611,9 @@ public class URI implements Cloneable, Comparable, Serializable {
             this._fragment = relative._fragment;
         }
         this.setURI();
+        // reparse the newly built URI, this will ensure that all flags are set correctly.
+        // TODO there must be a better way to do this
+        parseUriReference(new String(_uri), true);
     }
 
     // --------------------------------------------------- Instance Variables
