@@ -5,29 +5,36 @@
   <properties>
     <title>Character Encodings</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: charencodings.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <author email="jsdever@apache.org">Jeff Dever</author>
+    <revision>$Id: charencodings.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
   </properties>
 
   <body>
     <section name="Introduction">
       <p>This document provides an overview of how HttpClient handles character
       encodings and how to use HttpClient in an encoding safe way.  There are
-      three main sections, HTTP headers, request/response body and URLs.</p>
+      three main sections: 
+      <a href="#HTTP Headers">HTTP Headers</a>, 
+      <a href="#Request/Response Body">Request/Response Body</a> and 
+      <a href="#URLs">URLs</a>.
+      </p>
     </section>
 
     <section name="HTTP Headers">
-      <p>The headers of a HTTP request or response must be in US-ASCII format.
-      It is not possible to use non US-ASCII characters in the header of a
-      request or response.  Generally this is not an issue however, because the
-      HTTP headers are designed to facilite the transfer of data rather than to
-      actually transfer the data itself.</p>
+      <p>The headers of a HTTP request or response must be in <tt>US-ASCII</tt> format.
+        It is not possible to use non <tt>US-ASCII</tt> characters in the header of a
+        request or response.  Generally this is not an issue however, because the
+        HTTP headers are designed to facilite the transfer of data rather than to
+        actually transfer the data itself.
+      </p>
     </section>
 
     <section name="Request/Response Body">
       <p>The request or response body can be any encoding, but by default is
-      ISO-8859-1.  The encoding may be specified in the Content-Type header,
-      for example:</p>
-      <blockquote>Content-Type: text/html; charset=UTF-8</blockquote>
+        <tt>ISO-8859-1</tt>.  The encoding may be specified in the 
+        <tt>Content-Type</tt> header, for example:
+        <blockquote>Content-Type: text/html; charset=UTF-8</blockquote>
+      </p>
 
       <p>In this case the application should be careful to use UTF-8 encoding
       when converting the body to a String or some characters may be corrupt.
@@ -38,8 +45,8 @@
 
       <p>If the response is known to be a String, you can use the
       <code>getResponseBodyAsString</code> method which will automatically use
-      the encoding specified in the Content-Type header or ISO-8859-1 if no
-      charset is specified.</p>
+      the encoding specified in the <tt>Content-Type</tt> header or 
+      <tt>ISO-8859-1</tt> if no charset is specified.</p>
 
       <p>Note that some document types, such as HTML and XML allow the author
       to specify the content type of the file.  In this case, you should
@@ -49,11 +56,11 @@
 
     <section name="URLs">
       <p>The standard for URLs (<a
-      href="http://www.w3c.org/Addressing/rfc1738.txt">RFC1738</a>) explictly
+      href="http://www.ietf.org/rfc/rfc1738.txt">RFC1738</a>) explictly
       states that URLs may only contain graphic printable characters of the
-      US-ASCII coded character set and is defined in terms of octets.
-      The octets 80-FF hexadecimal are not used in US-ASCII and the octets
-      OO-1F hexadecimal represent control characters; characters in these
+      <tt>US-ASCII</tt> coded character set and is defined in terms of octets.
+      The octets <code>80-FF</code> hexadecimal are not used in <tt>US-ASCII</tt> and the octets
+      <code>OO-1F</code> hexadecimal represent control characters; characters in these
       ranges must be encoded.</p>
       
       <p>Characters which cannot be represented by an 8-bit ASCII code, can not

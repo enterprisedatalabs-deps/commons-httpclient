@@ -5,18 +5,18 @@
   <properties>
     <title>Cross Host Redirects</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: redirects.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: redirects.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
   </properties>
 
   <body>
 
     <section name="Introduction">
       <p>This document provides a brief guide to handling cross host redirects
-      with HttpClient.  In future versions of HttpClient it is anticipated that
-      this will be handled by HttpClient automatically, however due to
-      technical constraints and the desire to stabilise the API for a 2.0
-      release sooner rather than later, this ability is yet to be implemented.
-      Redirects to a different URL on the same host is supported however.</p>
+        with <em>HttpClient</em>.  In future versions, it is anticipated that
+        this will be handled by the <code>HttpClient</code> class automatically.  
+        However due to technical constraints and the desire to stabilise the API for a 2.0
+        release sooner rather than later, this ability is yet to be implemented.
+        Redirects to a different URL on the same host, port and protocol is supported.</p>
     </section>
 
     <section name="Handling Redirects">
@@ -37,12 +37,12 @@
         <code>HttpStatus.SC_TEMPORARY_REDIRECT</code></li>
       </ul>
 
-      <p>When your application receives one of these codes it should extract
-      the new URL to use and retry downloading from that URL.  Additionally, it
-      is usually a good idea to limit the number of redirects that will be
-      followed in the redirects point to each other.</p>
+      <p>When your application receives one of these codes, it should extract
+        the new URL from the HttpMethod object and retry downloading from that URL.  
+        Additionally, it is usually a good idea to limit the number of redirects that will be
+        followed in the redirects point to each other.</p>
 
-      <p>The URL to connect to can be extracted from the <code>Location</code>
+      <p>The URL to connect to can be extracted from the <tt>Location</tt>
       header.</p>
 
       <source><![CDATA[

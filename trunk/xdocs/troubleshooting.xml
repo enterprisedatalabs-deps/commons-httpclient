@@ -5,17 +5,17 @@
   <properties>
     <title>Trouble Shooting HttpClient</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: troubleshooting.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: troubleshooting.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
   </properties>
 
   <body>
 
     <section name="Introduction">
       <p>This document outlines some of the techniques that often help when
-      trying to track down a problem in HttpClient.  Please try the suggestions
-      on this page before emailing the user or dev lists with questions.  If
-      none of these things help, please provide the information they provide to
-      help the developers track down the problem.</p>
+        trying to track down a problem in <em>HttpClient</em>.  Please try the suggestions
+        on this page before emailing the user or dev lists with questions.  If
+        none of these things help, please provide the information they provide to
+        help the developers track down the problem.</p>
     </section>
 
     <section name="Things To Try">
@@ -29,7 +29,7 @@
         different server software).</li>
 
         <li>Check that your code matches the general pattern for using
-        HttpClient as described in the <a
+          <em>HttpClient</em> as described in the <a
         href="tutorial.html">tutorial</a>.</li>
 
         <li>Set the <a href="logging.html">logging level</a> to debug and check
@@ -41,13 +41,13 @@
 
         <li>Use telnet or netcat to manually send the request to the server.
         This is particularly useful once you think you know what the problem is
-        and you want to easily test that changing what HttpClient sends will
+        and you want to easily test that changing what <em>HttpClient</em> sends will
         fix it.</li>
 
         <li>Use netcat in listen mode to act as the server and check how
-        HttpClient handles various responses.</li>
+          <em>HttpClient</em> handles various responses.</li>
 
-        <li>Try updating to the latest nightly build of HttpClient.  Bugs
+        <li>Try updating to the latest nightly build of <em>HttpClient</em>.  Bugs
         happen and they are generally fixed pretty quickly so testing against
         the latest build is often worthwhile.</li>
       </ol>
@@ -59,7 +59,7 @@
       href="mail-lists.html">mailing lists</a> for support.  Which list to
       contact depends on exactly where you think the problem lies.  If you
       think you've just got an error in your code somewhere, probably the
-      commons-user list is the best place, but if you think that HttpClient is
+      commons-user list is the best place, but if you think that <em>HttpClient</em> is
       at fault, the commons-httpclient-dev list is probably a better choice.</p>
 
       <p style="color: red">Please do not cross-post to both lists.</p>
@@ -73,8 +73,8 @@
     </section>
 
     <section name="Reporting Bugs">
-      <p>If you're fairly certain that the problem is a bug in HttpClient or
-      something that HttpClient doesn't currently support but probably should,
+      <p>If you're fairly certain that the problem is a bug in <em>HttpClient</em> or
+        something that <em>HttpClient</em> doesn't currently support but probably should,
       log it in <a href="http://nagoya.apache.org/bugzilla/">Bugzilla</a>.
       Make sure you spend some time searching the existing bugs to make sure it
       hasn't already been logged.  If you're unsure about whether or not to log

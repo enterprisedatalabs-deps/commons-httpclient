@@ -5,42 +5,42 @@
   <properties>
     <title>HttpClient Tutorial</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: tutorial.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: tutorial.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
   </properties>
 
   <body>
     <section name="Overview">
       <p>This tutorial is designed to provide a basic overview of how to use
-      HttpClient.  When you have completed the tutorial you will have written
-      a simple application that downloads a page using HttpClient.</p>
+        <em>HttpClient</em>.  When you have completed the tutorial you will have written
+        a simple application that downloads a page using <em>HttpClient</em>.</p>
 
       <p>It is assumed that you have an understanding of how to program in
       Java and are familiar with the development environment you are using.</p>
     </section>
 
     <section name="Getting Ready">
-      <p>The first thing you need to do is get a copy of HttpClient and it's
+      <p>The first thing you need to do is get a copy of <em>HttpClient</em> and it's
       dependencies.  Currently the only required dependency is
       <a href="/commons/logging/">commons-logging</a>.  This tutorial was
-      written for HttpClient 2.0 and at a minimum requires HttpClient 2.0 Alpha
+      written for <em>HttpClient</em> 2.0 and at a minimum requires 2.0 Alpha
       2.  You will also need JDK 1.2.2 or above.</p>
 
-      <p>Once you've downloaded HttpClient and commons-logging you'll need to
+    <p>Once you've downloaded <em>HttpClient</em> and commons-logging you'll need to
       put them on your classpath.  There is also an optional dependency on JSSE
       which is required for HTTPS connections;  this is not required for this
       tutorial.</p>
     </section>
 
     <section name="Concepts">
-      <p>The general process for using HttpClient consists of a number of
+      <p>The general process for using <em>HttpClient</em> consists of a number of
       steps:</p>
 
       <ol>
-        <li>Create an instance of HttpClient.</li>
+        <li>Create an instance of <code>HttpClient</code>.</li>
         <li>Create an instance of one of the methods (GetMethod in this
         case).  The URL to connect to is passed in to the the method
         constructor.</li>
-        <li>Tell HttpClient to execute the message.</li>
+        <li>Tell <code>HttpClient</code> to execute the message.</li>
         <li>Read the response.</li>
         <li>Release the connection.</li>
         <li>Deal with the response.</li>
@@ -52,7 +52,7 @@
       requests to use the same connection by simply sending the requests one
       after the other.  Obviously, if we don't read the entire response to
       the first request, the left over data will get in the way of the second
-      response.  HttpClient tries to handle this but to avoid problems it is
+      response.  <em>HttpClient</em> tries to handle this but to avoid problems it is
       important to always read the entire response and release the connection.</p>
 
       <div style="font-style: italic; border: 1px solid #888; margin-left: 7px; margin-right: 7px; margin-top: 1em; margin-bottom: 1px;">
@@ -65,7 +65,7 @@
     </section>
 
     <section name="Instantiating HttpClient">
-      <p>The no argument constructor for HttpClient provides a good set of
+      <p>The no argument constructor for <code>HttpClient</code> provides a good set of
       defaults for most situations so that is what we'll use.</p>
 
       <source>HttpClient client = new HttpClient();</source>
@@ -73,14 +73,14 @@
 
     <section name="Creating a Method">
       <p>The various methods defined by the HTTP specification correspond to
-      the various classes in HttpClient which implement the HttpMethod
+        the various classes in <em>HttpClient</em> which implement the HttpMethod
       interface.  These classes are all found in the package
       <code>org.apache.commons.httpclient.methods</code>.</p>
 
       <p>We will be using the Get method which is a simple method that simply
       takes a URL and gets the document the URL points to.</p>
 
-      <source>HttpMethod method = new GetMethod(url);</source>
+      <source>HttpMethod method = new GetMethod("http://www.apache.org/");</source>
     </section>
 
     <section name="Execute the Method">
@@ -159,22 +159,22 @@
         always read the entirety of the data and call close on the stream.</li>
       </ul>
 
-      <p>For this tutorial we will use getResponseBody() for simplicity.</p>
+      <p>For this tutorial we will use <code>getResponseBody()</code> for simplicity.</p>
 
       <source>byte[] responseBody = method.getResponseBody();</source>
     </section>
 
     <section name="Release the Connection">
       <p>This is a crucial step to keep things flowing.  We must tell
-      HttpClient that we are done with the connection and that it can now be
-      reused.  Without doing this HttpClient will wait indefinitely for a
-      connection to free up so that it can be reused.</p>
+        <em>HttpClient</em> that we are done with the connection and that it can now be
+        reused.  Without doing this <em>HttpClient</em> will wait indefinitely for a
+        connection to free up so that it can be reused.</p>
 
       <source>method.releaseConnection();</source>
     </section>
 
     <section name="Deal with the Repsonse">
-      <p>We've now completed our interaction with HttpClient and can just
+      <p>We've now completed our interaction with <em>HttpClient</em> and can just
       concentrate on doing what we need to do with the data.  In our case,
       we'll just print it out to the console.</p>
 
@@ -240,6 +240,7 @@
             method.releaseConnection();
 
             // Deal with the response.
+            // Use caution: ensure correct character encoding and is not binary data
             System.err.println(new String(responseBody));
           }
         }
