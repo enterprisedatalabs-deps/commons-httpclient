@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/24 19:39:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.2 2004/04/24 23:28:04 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/24 23:28:04 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,6 +37,7 @@ import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.NameValuePair;
 
 
 /**
@@ -48,7 +49,7 @@ import org.apache.commons.httpclient.HttpState;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 
@@ -68,6 +69,165 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         return new TestSuite(TestCookieCompatibilitySpec.class);
     }
 
+    public void testParseAttributeInvalidAttrib() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            cookiespec.parseAttribute(null, null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testParseAttributeInvalidCookie() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("name", "value"), null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testParseAttributeNullPath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        cookiespec.parseAttribute(new NameValuePair("path", null), cookie);
+        assertEquals("/", cookie.getPath());
+    }
+
+    public void testParseAttributeBlankPath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        cookiespec.parseAttribute(new NameValuePair("path", "   "), cookie);
+        assertEquals("/", cookie.getPath());
+    }
+
+    public void testParseAttributeNullDomain() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("domain", null), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeBlankDomain() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("domain", "   "), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeNullMaxAge() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("max-age", null), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeInvalidMaxAge() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("max-age", "crap"), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeNullExpires() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("expires", null), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseAttributeUnknownValue() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        cookiespec.parseAttribute(new NameValuePair("nonsense", null), cookie);
+    }
+    
+    public void testValidateNullHost() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.validate(null, 80, "/", false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testValidateBlankHost() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.validate("   ", 80, "/", false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testValidateNullPath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.validate("host", 80, null, false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testValidateBlankPath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/", null, false);
+        cookiespec.validate("host", 80, "   ", false, cookie);
+    }
+
+    public void testValidateInvalidPort() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.validate("host", -80, "/", false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testValidateInvalidCookieVersion() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        cookie.setVersion(-1);
+        try {
+            cookiespec.validate("host", 80, "/", false, cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    /**
+     * Tests whether domain attribute check is case-insensitive.
+     */
+    public void testDomainCaseInsensitivity() throws Exception {
+        Header header = new Header("Set-Cookie", 
+            "name=value; path=/; domain=.whatever.com");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] parsed = cookieParse(cookiespec, "www.WhatEver.com", 80, "/", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        assertEquals(".whatever.com", parsed[0].getDomain());
+    }
+    
     /**
      * Test basic parse (with various spacings
      */
@@ -392,6 +552,17 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         assertEquals("Value","value2",cookies[0].getValue());
     }
 
+    public void testParseRelativePath() throws Exception {
+        Header header = new Header("Set-Cookie", "name1=value1;Path=whatever");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] parsed = cookieParse(cookiespec, ".apache.org", 80, "whatever", true, header);
+        assertEquals("Found 1 cookies.",1,parsed.length);
+        assertEquals("Name","name1",parsed[0].getName());
+        assertEquals("Value","value1",parsed[0].getValue());
+        assertEquals("Path","whatever",parsed[0].getPath());
+    }
+
     public void testParseWithWrongDomain() throws Exception {
         Header header = new Header("Set-Cookie",
             "cookie-name=cookie-value; domain=127.0.0.1; version=1");
@@ -405,13 +576,26 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         }
     }
 
-    public void testParseWithNullDomain() throws Exception {
+    public void testParseWithNullHost() throws Exception {
         Header header = new Header("Set-Cookie",
             "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
 
         CookieSpec cookiespec = new CookieSpecBase();
         try {
             Cookie[] parsed = cookieParse(cookiespec, null, 80, "/", false, header);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithBlankHost() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "  ", 80, "/", false, header);
             fail("IllegalArgumentException should have been thrown");
         } catch (IllegalArgumentException e) {
             // expected
@@ -431,7 +615,31 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         }
     }
 
-    public void testParseWithNullDomainAndPath() throws Exception {
+    public void testParseWithBlankPath() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "  ", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        assertEquals("/", parsed[0].getPath());
+    }
+
+    public void testParseWithNegativePort() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", -80, null, false, header);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithNullHostAndPath() throws Exception {
         Header header = new Header("Set-Cookie",
             "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
 
@@ -451,8 +659,8 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         CookieSpec cookiespec = new CookieSpecBase();
         try {
             Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "/path", false, header);
-            fail("HttpException should have been thrown.");
-        } catch (HttpException e) {
+            fail("MalformedCookieException should have been thrown.");
+        } catch (MalformedCookieException e) {
             // expected
         }
     }
@@ -464,82 +672,33 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         CookieSpec cookiespec = new CookieSpecBase();
         try {
             Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "/foo", false, header);
-            fail("HttpException should have been thrown.");
-        } catch (HttpException e) {
+            fail("MalformedCookieException should have been thrown.");
+        } catch (MalformedCookieException e) {
             // expected
         }
     }
 
 
-    /** Call CookieSpec#match providing null for domain to match on
-     */
-    public void testCreateCookieHeaderWithNullDomain() throws Exception {
-        Header header = new Header("Set-Cookie",
-            "cookie-name=cookie-value; Expires=Thu, 01-Jan-1970 00:00:10 GMT");
-
+    public void testParseWithInvalidHeader1() throws Exception {
         CookieSpec cookiespec = new CookieSpecBase();
-        Cookie[] parsed = cookieParse(cookiespec, "www.apache.org", 80, "/", true, header);
-
         try {
-            Cookie[] matched = cookiespec.match(null, 80, "/", true, parsed);
-            header = cookiespec.formatCookieHeader(matched);
+            Cookie[] parsed = cookiespec.parse("127.0.0.1", 80, "/foo", false, (Header)null);
             fail("IllegalArgumentException should have been thrown.");
-        } catch(IllegalArgumentException e){
-            // Expected
-        }
-    }
-    
-    /** Call CookieSpec#match providing null for path to match on
-     */
-    public void testCreateCookieHeaderWithNullPath() throws Exception{
-        Header header = new Header("Set-Cookie",
-            "cookie-name=cookie-value; Expires=Thu, 01-Jan-1970 00:00:10 GMT");
-
-        CookieSpec cookiespec = new CookieSpecBase();
-        Cookie[] parsed = cookieParse(cookiespec, "www.apache.org", 80, "/", true, header);
-
-        try {
-            Cookie[] matched = cookiespec.match("www.apache.org", 80, null, true, parsed);
-            header = cookiespec.formatCookieHeader(matched);
-            fail("IllegalArgumentException should have been thrown.");
-        } catch(IllegalArgumentException e){
-            // Expected
+        } catch (IllegalArgumentException e) {
+            // expected
         }
     }
 
-    /** Call CookieSpec#match providing null for domain and path to
-     * match on
-     */
-    public void testCreateCookieHeaderWithNullDomainAndPath() throws Exception {
-        Header header = new Header("Set-Cookie",
-            "cookie-name=cookie-value; Expires=Thu, 01-Jan-1970 00:00:10 GMT");
-
+    public void testParseWithInvalidHeader2() throws Exception {
         CookieSpec cookiespec = new CookieSpecBase();
-        Cookie[] parsed = cookieParse(cookiespec, "www.apache.org", 80, "/", true, header);
-
         try {
-            Cookie[] matched = cookiespec.match(null, 80, null, true, parsed);
-            header = cookiespec.formatCookieHeader(matched);
+            Cookie[] parsed = cookiespec.parse("127.0.0.1", 80, "/foo", false, (String)null);
             fail("IllegalArgumentException should have been thrown.");
-        } catch(IllegalArgumentException e){
-            // Expected
+        } catch (IllegalArgumentException e) {
+            // expected
         }
     }
 
-    /**
-     * Tests whether domain attribute check is case-insensitive.
-     */
-    public void testDomainCaseInsensitivity() throws Exception {
-        Header header = new Header("Set-Cookie", 
-            "name=value; path=/; domain=.whatever.com");
-
-        CookieSpec cookiespec = new CookieSpecBase();
-        Cookie[] parsed = cookieParse(cookiespec, "www.WhatEver.com", 80, "/", false, header);
-        assertNotNull(parsed);
-        assertEquals(1, parsed.length);
-        assertEquals(".whatever.com", parsed[0].getDomain());
-    }
-    
     /**
      * Tests if cookie constructor rejects cookie name containing blanks.
      */
@@ -570,6 +729,21 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
     }
 
     /**
+     * Tests if malformatted expires attribute is parsed correctly.
+     */
+    public void testCookieWithComma() throws Exception {
+        Header header = new Header("Set-Cookie", "name=value; expires=\"Thu, 01-Jan-1970 00:00:00 GMT");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            Cookie[] cookies = cookiespec.parse("localhost", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+    
+
+    /**
      * Tests several date formats.
      */
     public void testDateFormats() throws Exception {
@@ -598,47 +772,9 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
     }
 
     private void checkDate(String date) throws Exception {
-        Header header = new Header("Set-Cookie", "custno=12345;Expires='"+date+"'");
+        Header header = new Header("Set-Cookie", "custno=12345;Expires='"+date+"';");
         CookieSpec cookiespec = new CookieSpecBase();
         cookieParse(cookiespec, "localhost", 80, "/", false, header);
-    }
-
-    /**
-     * Makes sure that a cookie matches with a path of the same value.
-     */
-    public void testMatchWithEqualPaths() {
-        
-        Cookie cookie = new Cookie(".test.com", "test", "1", "/test", null, false);
-        
-        CookieSpec cookiespec = new CookieSpecBase();
-        boolean match = cookiespec.match("test.test.com", 80, "/test", false, cookie);
-        assertTrue("Cookie paths did not match", match);
-    }
-
-    /**
-     * Tests generic cookie formatting.
-     */
-    public void testGenericCookieFormatting() throws Exception {
-        Header header = new Header("Set-Cookie", 
-            "name=value; path=/; domain=.mydomain.com");
-        CookieSpec cookiespec = new CookieSpecBase();
-        Cookie[] cookies = cookiespec.parse("myhost.mydomain.com", 80, "/", false, header);
-        cookiespec.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
-        String s = cookiespec.formatCookie(cookies[0]);
-        assertEquals("name=value", s);
-    }    
-
-    /**
-     * Tests if null cookie values are handled correctly.
-     */
-    public void testNullCookieValueFormatting() {
-        Cookie cookie = new Cookie(".whatever.com", "name", null, "/", null, false); 
-        cookie.setDomainAttributeSpecified(true);
-        cookie.setPathAttributeSpecified(true);
-
-        CookieSpec cookiespec = new CookieSpecBase();
-        String s = cookiespec.formatCookie(cookie);
-        assertEquals("name=", s);
     }
 
     /**
@@ -654,6 +790,241 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         CookieSpec cookiespec = new CookieSpecBase();
         cookiespec.validate("sourceforge.net", 80, "/", false, cookie);
     }
+
+    public void testMatchNullHost() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.match(null, 80, "/", false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testMatchBlankHost() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.match("   ", 80, "/", false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testMatchInvalidPort() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.match("host", -80, "/", false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testMatchNullPath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.match("host", 80, null, false, cookie);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testMatchBlankPath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/", null, false);
+        assertTrue(cookiespec.match("host", 80, "  ", false, cookie));
+    }
+
+    public void testMatchNullCookie() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            cookiespec.match("host", 80, "/", false, (Cookie)null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testMatchNullCookieDomain() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie(null, "name", "value", "/", null, false);
+        assertFalse(cookiespec.match("host", 80, "/", false, cookie));
+    }
+
+    public void testMatchNullCookiePath() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", null, null, false);
+        assertFalse(cookiespec.match("host", 80, "/", false, cookie));
+    }
+    
+    public void testCookieMatch1() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/", null, false);
+        assertTrue(cookiespec.match("host", 80, "/", false, cookie));
+    }
+    
+    public void testCookieMatch2() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie(".whatever.com", "name", "value", "/", null, false);
+        assertTrue(cookiespec.match(".whatever.com", 80, "/", false, cookie));
+    }
+    
+    public void testCookieMatch3() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie(".whatever.com", "name", "value", "/", null, false);
+        assertTrue(cookiespec.match(".really.whatever.com", 80, "/", false, cookie));
+    }
+    
+    public void testCookieMatch4() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/foobar/r", null, false);
+        assertTrue(cookiespec.match("host", 80, "/foobar/", false, cookie));
+    }
+    
+    public void testCookieMismatch1() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host1", "name", "value", "/", null, false);
+        assertFalse(cookiespec.match("host2", 80, "/", false, cookie));
+    }
+    
+    public void testCookieMismatch2() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie(".aaaaaaaaa.com", "name", "value", "/", null, false);
+        assertFalse(cookiespec.match(".bbbbbbbb.com", 80, "/", false, cookie));
+    }
+    
+    public void testCookieMismatch3() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/foobar", null, false);
+        assertFalse(cookiespec.match("host", 80, "/foo", false, cookie));
+    }
+    
+    public void testCookieMismatch4() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/foobar", null, true);
+        assertFalse(cookiespec.match("host", 80, "/foobar/", false, cookie));
+    }
+    
+    public void testCookieMismatch5() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie cookie = new Cookie("host", "name", "value", "/foobar", null, true);
+        assertFalse(cookiespec.match("host", 80, "/foobar", false, cookie));
+    }
+    
+    public void testMatchNullCookies() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] matched = cookiespec.match("host", 80, "/foobar", false, (Cookie[])null);
+        assertNull(matched);
+    }
+    
+    public void testMatchedCookiesOrder() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] cookies = {
+            new Cookie("host", "nomatch", "value", "/noway", null, false),
+            new Cookie("host", "name2", "value", "/foobar/yada", null, false),
+            new Cookie("host", "name3", "value", "/foobar", null, false),
+            new Cookie("host", "name1", "value", "/foobar/yada/yada", null, false)};
+        Cookie[] matched = cookiespec.match("host", 80, "/foobar", false, cookies);
+        assertNotNull(matched);
+        assertEquals(3, matched.length);
+        assertEquals("name1", matched[0].getName());
+        assertEquals("name2", matched[1].getName());
+        assertEquals("name3", matched[2].getName());
+    }
+
+    public void testFormatInvalidCookie() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            String s = cookiespec.formatCookie(null);
+            fail("IllegalArgumentException nust have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }    
+
+    /**
+     * Tests generic cookie formatting.
+     */
+    public void testGenericCookieFormatting() throws Exception {
+        Header header = new Header("Set-Cookie", 
+            "name=value; path=/; domain=.mydomain.com");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] cookies = cookiespec.parse("myhost.mydomain.com", 80, "/", false, header);
+        cookiespec.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+        String s = cookiespec.formatCookie(cookies[0]);
+        assertEquals("name=value", s);
+    }    
+
+    public void testGenericCookieFormattingAsHeader() throws Exception {
+        Header header = new Header("Set-Cookie", 
+            "name=value; path=/; domain=.mydomain.com");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] cookies = cookiespec.parse("myhost.mydomain.com", 80, "/", false, header);
+        cookiespec.validate("myhost.mydomain.com", 80, "/", false, cookies[0]);
+        Header cookieheader = cookiespec.formatCookieHeader(cookies[0]);
+        assertEquals("name=value", cookieheader.getValue());
+    }    
+
+    /**
+     * Tests if null cookie values are handled correctly.
+     */
+    public void testNullCookieValueFormatting() {
+        Cookie cookie = new Cookie(".whatever.com", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        String s = cookiespec.formatCookie(cookie);
+        assertEquals("name=", s);
+    }
+
+    public void testFormatInvalidCookies() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            String s = cookiespec.formatCookies(null);
+            fail("IllegalArgumentException nust have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }    
+
+    public void testFormatZeroCookies() throws Exception {
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            String s = cookiespec.formatCookies(new Cookie[] {});
+            fail("IllegalArgumentException nust have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }    
+
+    /**
+     * Tests generic cookie formatting.
+     */
+    public void testFormatSeveralCookies() throws Exception {
+        Header header = new Header("Set-Cookie", 
+            "name1=value1; path=/; domain=.mydomain.com, name2 = value2 ; path=/; domain=.mydomain.com");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] cookies = cookiespec.parse("myhost.mydomain.com", 80, "/", false, header);
+        String s = cookiespec.formatCookies(cookies);
+        assertEquals("name1=value1; name2=value2", s);
+    }    
+
+    public void testFormatOneCookie() throws Exception {
+        Header header = new Header("Set-Cookie", 
+            "name1=value1; path=/; domain=.mydomain.com;");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] cookies = cookiespec.parse("myhost.mydomain.com", 80, "/", false, header);
+        String s = cookiespec.formatCookies(cookies);
+        assertEquals("name1=value1", s);
+    }    
+
+    public void testFormatSeveralCookiesAsHeader() throws Exception {
+        Header header = new Header("Set-Cookie", 
+            "name1=value1; path=/; domain=.mydomain.com, name2 = value2 ; path=/; domain=.mydomain.com");
+        CookieSpec cookiespec = new CookieSpecBase();
+        Cookie[] cookies = cookiespec.parse("myhost.mydomain.com", 80, "/", false, header);
+        Header cookieheader = cookiespec.formatCookieHeader(cookies);
+        assertEquals("name1=value1; name2=value2", cookieheader.getValue());
+    }    
 
 }
 

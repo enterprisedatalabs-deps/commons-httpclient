@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieNetscapeDraft.java,v 1.1 2004/04/24 19:39:24 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/04/24 19:39:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieNetscapeDraft.java,v 1.2 2004/04/24 23:28:04 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/04/24 23:28:04 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -34,6 +34,7 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.NameValuePair;
 
 
 /**
@@ -41,7 +42,7 @@ import org.apache.commons.httpclient.HttpException;
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestCookieNetscapeDraft extends TestCookieBase {
 
@@ -57,6 +58,143 @@ public class TestCookieNetscapeDraft extends TestCookieBase {
 
     public static Test suite() {
         return new TestSuite(TestCookieNetscapeDraft.class);
+    }
+
+    public void testParseAttributeInvalidAttrib() throws Exception {
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            cookiespec.parseAttribute(null, null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testParseAttributeInvalidCookie() throws Exception {
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("name", "value"), null);
+            fail("IllegalArgumentException must have been thrown");
+        } catch (IllegalArgumentException expected) {
+        }
+    }
+
+    public void testParseAttributeInvalidCookieExpires() throws Exception {
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        Cookie cookie = new Cookie();
+        try {
+            cookiespec.parseAttribute(new NameValuePair("expires", null), cookie);
+            fail("MalformedCookieException must have been thrown");
+        } catch (MalformedCookieException expected) {
+        }
+    }
+
+    public void testParseWithNullHost() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, null, 80, "/", false, header);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithBlankHost() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "  ", 80, "/", false, header);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithNullPath() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, null, false, header);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithBlankPath() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "  ", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        assertEquals("/", parsed[0].getPath());
+    }
+
+    public void testParseWithNegativePort() throws Exception {
+        Header header = new Header("Set-Cookie",
+            "cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", -80, null, false, header);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithInvalidHeader1() throws Exception {
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        try {
+            Cookie[] parsed = cookiespec.parse("127.0.0.1", 80, "/foo", false, (String)null);
+            fail("IllegalArgumentException should have been thrown.");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
+    public void testParseAbsPath() throws Exception {
+        Header header = new Header("Set-Cookie", "name1=value1;Path=/path/");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        Cookie[] parsed = cookieParse(cookiespec, "host", 80, "/path/", true, header);
+        assertEquals("Found 1 cookies.",1,parsed.length);
+        assertEquals("Name","name1",parsed[0].getName());
+        assertEquals("Value","value1",parsed[0].getValue());
+        assertEquals("Domain","host",parsed[0].getDomain());
+        assertEquals("Path","/path/",parsed[0].getPath());
+    }
+
+    public void testParseAbsPath2() throws Exception {
+        Header header = new Header("Set-Cookie", "name1=value1;Path=/");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        Cookie[] parsed = cookieParse(cookiespec, "host", 80, "/", true, header);
+        assertEquals("Found 1 cookies.",1,parsed.length);
+        assertEquals("Name","name1",parsed[0].getName());
+        assertEquals("Value","value1",parsed[0].getValue());
+        assertEquals("Domain","host",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+    }
+
+    public void testParseRelativePath() throws Exception {
+        Header header = new Header("Set-Cookie", "name1=value1;Path=whatever");
+
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        Cookie[] parsed = cookieParse(cookiespec, "host", 80, "whatever", true, header);
+        assertEquals("Found 1 cookies.",1,parsed.length);
+        assertEquals("Name","name1",parsed[0].getName());
+        assertEquals("Value","value1",parsed[0].getValue());
+        assertEquals("Domain","host",parsed[0].getDomain());
+        assertEquals("Path","whatever",parsed[0].getPath());
     }
 
     public void testParseWithIllegalNetscapeDomain1() throws Exception {

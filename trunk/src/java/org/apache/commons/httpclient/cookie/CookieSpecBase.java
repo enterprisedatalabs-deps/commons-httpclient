@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.23 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.23 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.24 2004/04/24 23:28:04 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2004/04/24 23:28:04 $
  *
  * ====================================================================
  *
@@ -505,7 +505,7 @@ public class CookieSpecBase implements CookieSpec {
      * @return true if the paths match
      */
     private static boolean pathMatch(
-        final String path, final String topmostPath) {
+        final String topmostPath, final String path) {
             
         boolean match = path.startsWith (topmostPath);
         
@@ -537,30 +537,7 @@ public class CookieSpecBase implements CookieSpec {
         LOG.trace("enter CookieSpecBase.match("
             + "String, int, String, boolean, Cookie[])");
 
-        if (host == null) {
-            throw new IllegalArgumentException(
-                "Host of origin may not be null");
-        }
-        if (host.trim().equals("")) {
-            throw new IllegalArgumentException(
-                "Host of origin may not be blank");
-        }
-        if (port < 0) {
-            throw new IllegalArgumentException("Invalid port: " + port);
-        }
-        if (path == null) {
-            throw new IllegalArgumentException(
-                "Path of origin may not be null.");
-        }
         if (cookies == null) {
-            throw new IllegalArgumentException("Cookie array may not be null");
-        }
-        if (path.trim().equals("")) {
-            path = PATH_DELIM;
-        }
-        host = host.toLowerCase();
-
-        if (cookies.length <= 0) {
             return null;
         }
         List matching = new LinkedList();
