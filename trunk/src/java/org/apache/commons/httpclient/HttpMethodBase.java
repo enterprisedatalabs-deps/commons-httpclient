@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.99 2003/01/25 22:52:16 olegk Exp $
- * $Revision: 1.99 $
- * $Date: 2003/01/25 22:52:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.100 2003/01/27 04:44:30 jericho Exp $
+ * $Revision: 1.100 $
+ * $Date: 2003/01/27 04:44:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,7 +148,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.99 $ $Date: 2003/01/25 22:52:16 $
+ * @version $Revision: 1.100 $ $Date: 2003/01/27 04:44:30 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -277,7 +277,15 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (uri == null || uri.equals( "" )) {
                 uri = "/";
             }
-            URI parsedURI = new URI( uri );
+
+            URI parsedURI;
+            try {
+                // for an escaped form on communication functions
+                parsedURI = new URI(uri.toCharArray());
+            } catch (URIException urie) {
+                // it is supposed that an URI is sent not to be escaped
+                parsedURI = new URI(uri);
+            }
 
             // only set the host if specified by the URI
             if ( parsedURI.isAbsoluteURI() ) {
