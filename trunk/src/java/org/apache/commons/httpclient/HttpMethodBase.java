@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.137 2003/04/25 18:03:28 olegk Exp $
- * $Revision: 1.137 $
- * $Date: 2003/04/25 18:03:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.138 2003/04/26 10:26:05 olegk Exp $
+ * $Revision: 1.138 $
+ * $Date: 2003/04/26 10:26:05 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.137 $ $Date: 2003/04/25 18:03:28 $
+ * @version $Revision: 1.138 $ $Date: 2003/04/26 10:26:05 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -868,10 +868,16 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected boolean shouldCloseConnection(HttpConnection conn) {
 
         Header connectionHeader = null;
-        if (conn.isTransparent()) {
-            connectionHeader = getResponseHeader("connection");
-        } else {
+        // In case being connected via a proxy server
+        if (!conn.isTransparent()) {
+            // Check for 'proxy-connection' directive
             connectionHeader = getResponseHeader("proxy-connection");
+        }
+        // In all cases Check for 'connection' directive
+        // some non-complaint proxy servers send it instread of
+        // expected 'proxy-connection' directive
+        if (connectionHeader == null) {
+            connectionHeader = getResponseHeader("connection");
         }
         if (connectionHeader != null) {
             if (connectionHeader.getValue().equalsIgnoreCase("close")) {
