@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.61 2003/05/01 01:25:28 mbecke Exp $
- * $Revision: 1.61 $
- * $Date: 2003/05/01 01:25:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.62 2003/05/01 23:12:34 mbecke Exp $
+ * $Revision: 1.62 $
+ * $Date: 2003/05/01 23:12:34 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.61 $ $Date: 2003/05/01 01:25:28 $
+ * @version   $Revision: 1.62 $ $Date: 2003/05/01 23:12:34 $
  */
 public class HttpConnection {
 
@@ -1069,33 +1069,36 @@ public class HttpConnection {
         lastResponseInputStream = null;
 
         if (null != inputStream) {
+            InputStream temp = inputStream;
+            inputStream = null;
             try {
-                inputStream.close();
+                temp.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing input", ex);
                 // ignored
             }
-            inputStream = null;
         }
 
         if (null != outputStream) {
+            OutputStream temp = outputStream;
+            outputStream = null;
             try {
-                outputStream.close();
+                temp.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing output", ex);
                 // ignored
             }
-            outputStream = null;
         }
 
         if (null != socket) {
+            Socket temp = socket;
+            socket = null;
             try {
-                socket.close();
+                temp.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing socket", ex);
                 // ignored
             }
-            socket = null;
         }
         isOpen = false;
         tunnelEstablished = false;
