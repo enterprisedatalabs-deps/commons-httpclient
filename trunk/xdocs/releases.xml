@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.7 2003/02/08 01:41:49 jsdever Exp $</revision>
+    <revision>$Id: releases.xml,v 1.8 2003/02/09 16:17:34 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -29,7 +29,7 @@
 
       <p>The following steps are required to create and deploy a release version
         of a Commons library package.  The <code>example text</code> consistently
-        assumes that we are releasing version <em>1.2</em> of the <em>httpclient</em>
+        assumes that we are releasing version <em>2.0</em> of the <em>httpclient</em>
         package.</p>
 
       <ol>
@@ -40,21 +40,13 @@
           committers on the particular package in question (as listed in the
           <code>project.xml</code> file) are binding.<br/><br/></li>
 
-        <li>SSH to daedalus (aka jakarta.apache.org) and create a new subdirectory for the
-          release you are about to create.  For example:
-          <pre>
-            cd /www/jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/
-            mkdir v1.2
-          </pre>
-          NOTE: Make sure that the directory you create is group writable.</li>
-
         <li>Check out and thoroughly test the package code that you plan to
           release.<br/><br/></li>
 
-      <li>Update the project version number in the <code>build.xml</code>, 
+        <li>Update the project version number in the <code>build.xml</code>, 
           <code>project.xml</code>, and the HttpMethodBase useragent string.
           There is an Ant property named <code>component.version</code> that would be
-          updated to <code>1.2</code>.  Check in any files you have
+          updated to <code>2.0</code>.  Check in any files you have
           modified.<br/><br/></li>
 
         <li>In your local repository (or on cvs.apache.org) tag <strong>only</strong> the 
@@ -62,7 +54,7 @@
           and version number for the package you are creating.  For example,
           <pre>
             cd $JAKARTA_COMMONS_HOME/httpclient
-            cvs tag HTTPCLIENT_1_2
+            cvs tag HTTPCLIENT_2_0_BETA1
           </pre>
         </li>
 
@@ -79,16 +71,24 @@
         <li>Run <code>maven site:generate</code> to generate the website documentation.  Browse
           the generated docs in the target directory to ensure that they
           are correct and complete.  Modify the xdocs as required and when
-          satisfied run <code>maven site:deploy</code> to deploy the site to 
-          daedalus.<br/><br/></li>
+          satisfied run <code>maven -Dmaven.username=your.apache.id@ site:deploy</code>
+          to deploy the site to daedalus.<br/><br/></li>
+
+        <li>SSH to daedalus (aka jakarta.apache.org) and create a new subdirectory for the
+          release you are about to create.  For example:
+          <pre>
+            cd /www/jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/
+            mkdir v2.0
+          </pre>
+          NOTE: Make sure that the directory you create is group writable.</li>
 
         <li>Upload the binary and source distribution files to the newly created directory
           on daedalus.
           <pre>
             cd $JAKARTA_COMMONS_HOME/httpclient/target
             scp distributions/* \
-                your_apache_id@jakarta.apache.org: \
-                /www/jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v1.2/
+            your_apache_id@jakarta.apache.org:\
+            /www/jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/
           </pre>
           NOTE: Make sure that the files you copy are group writable.</li>
 
@@ -125,24 +125,15 @@
                 cd /www/jakarta.apache.org
                 cvs update index.html site
             </pre></li>
-            <li>You can also update the API docs and Release notes link:
-              <pre>
-                cd /www/jakarta.apache.org/commons/httpclient
-                rm RELEASE-NOTES.txt
-                rm api
-                rm -rf commons-httpclient-1.1
-                tar zxf ../../builds/jakarta-commons/release/commons-httpclient/v1.2/commons-httpclient-1.2.tar.gz
-                ln -s commons-httpclient-1.2/RELEASE-NOTES.txt RELEASE-NOTES.txt
-                ln -s commons-httpclient-1.2/docs/api api
-            </pre></li>
           </ul>
-          <br/>
         </li>
 
-        <li>Update the pertinent documents in the jakarta-commons/xdocs CVS and then build the docs by running ant.  These pages will probably include components.xml and httpclient.xml.  CVS commit, then if you have an account on daedalus, update the commons website with a cvs udpate in /www/jakarta.apache.org/commons.<br/></li>
+        <li>Update the pertinent documents in the jakarta-commons/xdocs CVS and then build the 
+          docs by running ant.  These pages will probably include components.xml and httpclient.xml.
+          CVS commit, then if you have an account on daedalus, update the commons website with a 
+          cvs udpate in /www/jakarta.apache.org/commons.<br/></li>
 
-        <li>Announce the availability of the new package on (at least) the
-          following mailing lists:
+        <li>Announce the availability of the new package on the following mailing lists:
           <ul>
             <li>announcements@jakarta.apache.org</li>
             <li>commons-dev@jakarta.apache.org</li>
@@ -150,8 +141,8 @@
             <li>commons-httpclient-dev@jakarta.apache.org</li>
         </ul><br/></li>
 
-        <li>Ensure that the pertinent documents in the component's home directory are updated to reflect the new release.
-          In particular :
+        <li>Ensure that the pertinent documents in the component's home directory are updated 
+          to reflect the new release.  In particular :
           <ul>
             <li>In <strong>status.xml</strong>:
               <ul>
@@ -163,7 +154,9 @@
             <li>Update build with new current version</li>
           </ul>
           <br/></li>
-        <li>Check in bugzilla for all bugs which have been marked <code>LATER</code> and update their status appropriately. If you need to have some changes made to bugzilla you can contact <a href="mailto:mvdb@apache.org">mvdb@apache.org</a><br/><br/></li>
+        <li>Check in bugzilla for all bugs which have been marked <code>LATER</code> 
+          and update their status appropriately. If you need to have some changes made 
+          to bugzilla you can contact <a href="mailto:mvdb@apache.org">mvdb@apache.org</a><br/><br/></li>
 
         <li>Deploy the jar file to the ibiblio repository.
           <ul>

@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.8 2003/02/08 01:41:49 jsdever Exp $</revision>
+    <revision>$Id: applications.xml,v 1.9 2003/02/09 16:17:34 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -72,8 +72,16 @@
           Design-a-Course, a quick, easy, and inexpensive e-learning software tool allows novice users to 
           create sophisticated web-based training (WBT) courses within minutes.
         </dd>
+        
+        <dt><a href="http://www.contactoffice.com/">ContactOffice</a></dt>
+        <dd>
+            ContactOffice is a complete groupware solution ('Virtual office') combining mail, 
+            calendar, storage, contacts, and more.  HttpClient is used for back-end tasks
+            such as inter-server communication and SMS transmission.
+        </dd>
 
       </dl>
+
       <hr width="50%"/>
       <p>
         To have your application listed, write to
