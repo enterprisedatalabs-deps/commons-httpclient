@@ -50,6 +50,8 @@ New features:
 Changes on the CVS trunk:
 -------------------------
 
+ * 29265 - HttpConnection.isOpen() no longer logs closed connections as stale.
+
  * 28645 - Moved/added content type handling to the RequestEntity.
            Contributed by Michael Becke <mbecke at apache.org>, Oleg Kalnichevski <olegk at apache.org>
 
