@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.2.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.2 2001/08/11 00:03:08 rwaldhoff Exp $
+ * $Revision: 1.2.2.2 $
+ * $Date: 2001/08/11 00:03:08 $
  *
  * ====================================================================
  *
@@ -347,6 +347,7 @@ public class GetMethod extends HttpMethodBase {
     // ----------------------------------------------------- HttpMethod Methods
 
     public void readResponseBody(State state, HttpConnection conn) throws IOException {
+        log.debug("GetMethod.readResponseBody(State,HttpConnection)");
         OutputStream out = null;
         if (useDisk) {
             if (fileData == null) {
@@ -373,6 +374,18 @@ public class GetMethod extends HttpMethodBase {
             out = new ByteArrayOutputStream();
         }
 
+        int expectedLength = -1;
+        int foundLength = 0;
+        {
+            Header lengthHeader = getResponseHeader("Content-Length");
+            if(null != lengthHeader) {
+                try {
+                    expectedLength = Integer.parseInt(lengthHeader.getValue());
+                } catch(NumberFormatException e) {
+                    // ignored
+                }
+            }
+        }
         InputStream is = conn.getResponseInputStream();
         byte[] buffer = new byte[4096];
         int nb = 0;
@@ -382,7 +395,19 @@ public class GetMethod extends HttpMethodBase {
                 break;
             if (out == null)
                 throw new IOException("Unable to buffer data");
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info("<< \"" + new String(buffer,0,nb) + "\"");
+            }
             out.write(buffer, 0, nb);
+            foundLength += nb;
+            if(expectedLength > -1) {
+                if(foundLength == expectedLength) {
+                    break;
+                } else if(foundLength > expectedLength) {
+                    log.warn("GetMethod.readResponseBody(): expected length (" + expectedLength + ") exceeded.  Found " + foundLength + " bytes.");
+                    break;
+                }
+            }
         }
 
         if (!useDisk) {
