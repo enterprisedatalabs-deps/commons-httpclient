@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.77 2003/10/28 01:58:17 mbecke Exp $
- * $Revision: 1.77 $
- * $Date: 2003/10/28 01:58:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.78 2003/11/01 21:17:25 olegk Exp $
+ * $Revision: 1.78 $
+ * $Date: 2003/11/01 21:17:25 $
  *
  * ====================================================================
  *
@@ -121,27 +121,28 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.77 $ $Date: 2003/10/28 01:58:17 $
+ * @version   $Revision: 1.78 $ $Date: 2003/11/01 21:17:25 $
  */
 public class HttpConnection {
 
     // ----------------------------------------------------------- Constructors
 
     /**
-     * Constructor.
+     * Creates a new HTTP connection for the given host and port.
      *
-     * @param host the host I should connect to
-     * @param port the port I should connect to
+     * @param host the host to connect to
+     * @param port the port to connect to
      */
     public HttpConnection(String host, int port) {
         this(null, -1, host, null, port, Protocol.getProtocol("http"));
     }
 
     /**
-     * Constructor.
+     * Creates a new HTTP connection for the given host and port
+     * using the given protocol.
      *
-     * @param host the host I should connect to
-     * @param port the port I should connect to
+     * @param host the host to connect to
+     * @param port the port to connect to
      * @param protocol the protocol to use
      */
     public HttpConnection(String host, int port, Protocol protocol) {
@@ -149,11 +150,12 @@ public class HttpConnection {
     }
 
     /**
-     * Constructor.
+     * Creates a new HTTP connection for the given host with the virtual 
+     * alias and port using given protocol.
      *
-     * @param host the host I should connect to
-     * @param virtualHost the virtual host I will be sending requests to
-     * @param port the port I should connect to
+     * @param host the host to connect to
+     * @param virtualHost the virtual host requests will be sent to
+     * @param port the port to connect to
      * @param protocol the protocol to use
      */
     public HttpConnection(String host, String virtualHost, int port, Protocol protocol) {
@@ -161,12 +163,13 @@ public class HttpConnection {
     }
 
     /**
-     * Constructor.
+     * Creates a new HTTP connection for the given host and port via the 
+     * given proxy host and port using the default protocol.
      *
-     * @param proxyHost the host I should proxy via
-     * @param proxyPort the port I should proxy via
-     * @param host the host I should connect to
-     * @param port the port I should connect to
+     * @param proxyHost the host to proxy via
+     * @param proxyPort the port to proxy via
+     * @param host the host to connect to
+     * @param port the port to connect to
      */
     public HttpConnection(
         String proxyHost,
@@ -177,7 +180,7 @@ public class HttpConnection {
     }
 
     /**
-     * Creates a new HttpConnection.
+     * Creates a new HTTP connection for the given host configuration.
      * 
      * @param hostConfiguration the host/proxy/protocol to use
      */
@@ -192,13 +195,15 @@ public class HttpConnection {
     }
 
     /**
-     * Create an instance
+     * Creates a new HTTP connection for the given host with the virtual 
+     * alias and port via the given proxy host and port using the given 
+     * protocol.
      * 
-     * @param proxyHost the host I should proxy via
-     * @param proxyPort the port I should proxy via
-     * @param host the host I should connect to. Parameter value must be non-null.
-     * @param virtualHost the virtual host I will be sending requests to
-     * @param port the port I should connect to
+     * @param proxyHost the host to proxy via
+     * @param proxyPort the port to proxy via
+     * @param host the host to connect to. Parameter value must be non-null.
+     * @param virtualHost the virtual host requests will be sent to
+     * @param port the port to connect to
      * @param protocol The protocol to use. Parameter value must be non-null.
      */
     public HttpConnection(
@@ -227,19 +232,19 @@ public class HttpConnection {
     // ------------------------------------------ Attribute Setters and Getters
 
     /**
-     * Return my host name.
+     * Returns the host.
      *
-     * @return my host.
+     * @return the host.
      */
     public String getHost() {
         return hostName;
     }
 
     /**
-     * Set my host name.
+     * Sets the host to connect to.
      *
-     * @param host the host I should connect to. Parameter value must be non-null.
-     * @throws IllegalStateException if I am already connected
+     * @param host the host to connect to. Parameter value must be non-null.
+     * @throws IllegalStateException if the connection is already open
      */
     public void setHost(String host) throws IllegalStateException {
         if (host == null) {
@@ -250,22 +255,23 @@ public class HttpConnection {
     }
 
     /**
-     * Return my virtual host name.
+     * Returns the target virtual host.
      *
-     * @return my virtual host.
+     * @return the virtual host.
      */
     public String getVirtualHost() {
         return virtualName;
     }
 
     /**
-     * Set my virtual host name.
+     * Sets the virtual host to target.
      *
      * @param host the virtual host name that should be used instead of 
      *        physical host name when sending HTTP requests. Virtual host 
      *        name can be set to <tt> null</tt> if virtual host name is not
      *        to be used
-     * @throws IllegalStateException if I am already connected
+     * 
+     * @throws IllegalStateException if the connection is already open
      */
     public void setVirtualHost(String host) throws IllegalStateException {
         assertNotOpen();
@@ -273,12 +279,12 @@ public class HttpConnection {
     }
 
     /**
-     * Return my port.
+     * Returns the port of the host.
      *
      * If the port is -1 (or less than 0) the default port for
      * the current protocol is returned.
      *
-     * @return my port.
+     * @return the port.
      */
     public int getPort() {
         if (portNumber < 0) {
@@ -289,10 +295,11 @@ public class HttpConnection {
     }
 
     /**
-     * Set my port.
+     * Sets the port to connect to.
      *
-     * @param port the port I should connect to
-     * @throws IllegalStateException if I am already connected
+     * @param port the port to connect to
+     * 
+     * @throws IllegalStateException if the connection is already open
      */
     public void setPort(int port) throws IllegalStateException {
         assertNotOpen();
@@ -300,19 +307,20 @@ public class HttpConnection {
     }
 
     /**
-     * Return my proxy host.
+     * Returns the proxy host.
      *
-     * @return my proxy host.
+     * @return the proxy host.
      */
     public String getProxyHost() {
         return proxyHostName;
     }
 
     /**
-     * Set the host I should proxy through.
+     * Sets the host to proxy through.
      *
-     * @param host the host I should proxy through.
-     * @throws IllegalStateException if I am already connected
+     * @param host the host to proxy through.
+     * 
+     * @throws IllegalStateException if the connection is already open
      */
     public void setProxyHost(String host) throws IllegalStateException {
         assertNotOpen();
@@ -320,19 +328,20 @@ public class HttpConnection {
     }
 
     /**
-     * Return my proxy port.
+     * Returns the port of the proxy host.
      *
-     * @return my proxy port.
+     * @return the proxy port.
      */
     public int getProxyPort() {
         return proxyPortNumber;
     }
 
     /**
-     * Set the port I should proxy through.
+     * Sets the port of the host to proxy through.
      *
-     * @param port the host I should proxy through.
-     * @throws IllegalStateException if I am already connected
+     * @param port the port of the host to proxy through.
+     * 
+     * @throws IllegalStateException if the connection is already open
      */
     public void setProxyPort(int port) throws IllegalStateException {
         assertNotOpen();
@@ -340,28 +349,29 @@ public class HttpConnection {
     }
 
     /**
-     * Return <tt>true</tt> if I will (or I am) connected over a
-     * secure (HTTPS/SSL) protocol.
+     * Returns <tt>true</tt> if the connection is established over 
+     * a secure protocol.
      *
-     * @return <tt>true</tt> if I will (or I am) connected over a
-     *         secure (HTTPS/SSL) protocol.
+     * @return <tt>true</tt> if connected over a secure protocol.
      */
     public boolean isSecure() {
         return protocolInUse.isSecure();
     }
 
     /**
-     * Get the protocol.
-     * @return HTTPS if secure, HTTP otherwise
+     * Returns the protocol used to establish the connection.
+     * @return The protocol
      */
     public Protocol getProtocol() {
         return protocolInUse;
     }
 
     /**
-     * Sets the protocol used by this connection.
+     * Sets the protocol used to establish the connection
      * 
-     * @param protocol The new protocol.
+     * @param protocol The protocol to use.
+     * 
+     * @throws IllegalStateException if the connection is already open
      */
     public void setProtocol(Protocol protocol) {
         assertNotOpen();
@@ -396,10 +406,10 @@ public class HttpConnection {
     }
 
     /**
-     * Return <tt>true</tt> if I am connected,
+     * Returns <tt>true</tt> if the connection is open,
      * <tt>false</tt> otherwise.
      *
-     * @return <tt>true</tt> if I am connected
+     * @return <tt>true</tt> if the connection is open
      */
     public boolean isOpen() {
         if (used && this.params.isStaleCheckingEnabled() && isStale()) {
@@ -501,11 +511,11 @@ public class HttpConnection {
     }
 
     /**
-     * Return <tt>true</tt> if I am (or I will be)
-     * connected via a proxy, <tt>false</tt> otherwise.
+     * Returns <tt>true</tt> if the connection is established via a proxy,
+     * <tt>false</tt> otherwise.
      *
-     * @return <tt>true</tt> if I am (or I will be)
-     *         connected via a proxy, <tt>false</tt> otherwise.
+     * @return <tt>true</tt> if a proxy is used to establish the connection, 
+     * <tt>false</tt> otherwise.
      */
     public boolean isProxied() {
         return (!(null == proxyHostName || 0 >= proxyPortNumber));
@@ -570,7 +580,7 @@ public class HttpConnection {
     }
 
     /**
-     * Set my {@link Socket}'s timeout, via {@link Socket#setSoTimeout}.  If the
+     * Set the {@link Socket}'s timeout, via {@link Socket#setSoTimeout}.  If the
      * connection is already open, the SO_TIMEOUT is changed.  If no connection
      * is open, then subsequent connections will use the timeout value.
      * <p>
@@ -579,7 +589,6 @@ public class HttpConnection {
      * @param timeout the timeout value
      * @throws SocketException - if there is an error in the underlying
      * protocol, such as a TCP error.
-     * @throws IllegalStateException if I am not connected
      * 
      * @deprecated Use {@link HttpConnectionParams#setSoTimeout(int)},
      * {@link HttpConnection#getParams()}.
@@ -600,7 +609,7 @@ public class HttpConnection {
      * @param timeout the timeout value
      * @throws SocketException - if there is an error in the underlying
      * protocol, such as a TCP error.
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if not connected
      */
     public void setSocketTimeout(int timeout)
         throws SocketException, IllegalStateException {
@@ -611,7 +620,7 @@ public class HttpConnection {
     }
 
     /**
-     * Return my {@link Socket}'s timeout, via {@link Socket#setSoTimeout}, if the
+     * Returns the {@link Socket}'s timeout, via {@link Socket#getSoTimeout}, if the
      * connection is already open. If no connection is open, return the value subsequent 
      * connection will use.
      * <p>
@@ -640,16 +649,17 @@ public class HttpConnection {
     }
 
     /**
-     * Open this connection to the current host and port
-     * (via a proxy if so configured).
+     * Establishes a connection to the specified host and port
+     * (via a proxy if specified).
      * The underlying socket is created from the {@link ProtocolSocketFactory}.
      *
-     * @throws IOException when there are errors opening the connection
+     * @throws IOException if an attempt to establish the connection results in an
+     *   I/O error.
      */
     public void open() throws IOException {
         LOG.trace("enter HttpConnection.open()");
 
-        assertNotOpen(); // ??? is this worth doing?
+        assertNotOpen();
         try {
             if (null == socket) {
 
@@ -741,14 +751,14 @@ public class HttpConnection {
     }
 
     /**
-     * Calling this method indicates that the proxy has successfully created the
-     * tunnel to the host. The socket will be switched to the secure socket.
-     * Subsequent communication is done via the secure socket. The method can
-     * only be called once on a proxied secure connection.
+     * Instructs the proxy to establish a secure tunnel to the host. The socket will 
+     * be switched to the secure socket. Subsequent communication is done via the secure 
+     * socket. The method can only be called once on a proxied secure connection.
      *
      * @throws IllegalStateException if connection is not secure and proxied or
      * if the socket is already secure.
-     * @throws IOException if an error occured creating the secure socket
+     * @throws IOException if an attempt to establish the secure tunnel results in an
+     *   I/O error.
      */
     public void tunnelCreated() throws IllegalStateException, IOException {
         LOG.trace("enter HttpConnection.tunnelCreated()");
@@ -808,10 +818,9 @@ public class HttpConnection {
     }
 
     /**
-     * Return a {@link OutputStream} suitable for writing (possibly
-     * chunked) bytes to my {@link OutputStream}.
+     * Returns an {@link OutputStream} suitable for writing the request.
      *
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      * @return a stream to write the request to
      */
@@ -827,7 +836,7 @@ public class HttpConnection {
     }
 
     /**
-     * Return the response input stream
+     * Return a {@link InputStream} suitable for reading the response.
      * @return InputStream The response input stream.
      * @throws IOException If an IO problem occurs
      * @throws IllegalStateException If the connection isn't open.
@@ -843,7 +852,7 @@ public class HttpConnection {
      * Tests if input data avaialble. This method returns immediately
      * and does not perform any read operations on the input socket
      * 
-     * @return boolean <tt>true</tt> if input data is availble, 
+     * @return boolean <tt>true</tt> if input data is available, 
      *                 <tt>false</tt> otherwise.
      * 
      * @throws IOException If an IO problem occurs
@@ -903,7 +912,7 @@ public class HttpConnection {
     }
 
     /**
-     * Write the specified bytes to my output stream.
+     * Writes the specified bytes to the output stream.
      *
      * @param data the data to be written
      * @throws HttpRecoverableException if a SocketException occurs
@@ -918,8 +927,8 @@ public class HttpConnection {
     }
 
     /**
-     * Write <i>length</i> bytes in <i>data</i> starting at
-     * <i>offset</i> to my output stream.
+     * Writes <i>length</i> bytes in <i>data</i> starting at
+     * <i>offset</i> to the output stream.
      *
      * The general contract for
      * write(b, off, len) is that some of the bytes in the array b are written
@@ -964,12 +973,12 @@ public class HttpConnection {
     }
 
     /**
-     * Write the specified bytes, followed by <tt>"\r\n".getBytes()</tt> to my
+     * Writes the specified bytes, followed by <tt>"\r\n".getBytes()</tt> to the
      * output stream.
      *
      * @param data the bytes to be written
      * @throws HttpRecoverableException when socket exceptions occur writing data
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
     public void writeLine(byte[] data)
@@ -980,11 +989,11 @@ public class HttpConnection {
     }
 
     /**
-     * Write <tt>"\r\n".getBytes()</tt> to my output stream.
+     * Writes <tt>"\r\n".getBytes()</tt> to the output stream.
      *
      * @throws HttpRecoverableException when socket exceptions occur writing
      *      data
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
     public void writeLine()
@@ -994,12 +1003,12 @@ public class HttpConnection {
     }
 
     /**
-     * Write the specified String (as bytes) to my output stream.
+     * Writes the specified String (as bytes) to the output stream.
      *
      * @param data the string to be written
      * @throws HttpRecoverableException when socket exceptions occur writing
      *      data
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
     public void print(String data)
@@ -1009,13 +1018,13 @@ public class HttpConnection {
     }
 
     /**
-     * Write the specified String (as bytes), followed by
-     * <tt>"\r\n".getBytes()</tt> to my output stream.
+     * Writes the specified String (as bytes), followed by
+     * <tt>"\r\n".getBytes()</tt> to the output stream.
      *
      * @param data the data to be written
      * @throws HttpRecoverableException when socket exceptions occur writing
      *      data
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
     public void printLine(String data)
@@ -1025,11 +1034,11 @@ public class HttpConnection {
     }
 
     /**
-     * Write <tt>"\r\n".getBytes()</tt> to my output stream.
+     * Writes <tt>"\r\n".getBytes()</tt> to the output stream.
      *
      * @throws HttpRecoverableException when socket exceptions occur writing
      *      data
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      */
     public void printLine()
@@ -1039,11 +1048,11 @@ public class HttpConnection {
     }
 
     /**
-     * Read up to <tt>"\n"</tt> from my (unchunked) input stream.
+     * Reads up to <tt>"\n"</tt> from the (unchunked) input stream.
      * If the stream ends before the line terminator is found,
      * the last part of the string will still be returned.
      *
-     * @throws IllegalStateException if I am not connected
+     * @throws IllegalStateException if the connection is not open
      * @throws IOException if an I/O problem occurs
      * @return a line from the response
      */
@@ -1055,7 +1064,7 @@ public class HttpConnection {
     }
 
     /**
-     * Shutdown my {@link Socket}'s output, via Socket.shutdownOutput()
+     * Attempts to shutdown the {@link Socket}'s output, via Socket.shutdownOutput()
      * when running on JVM 1.3 or higher.
      */
     public void shutdownOutput() {
@@ -1078,7 +1087,7 @@ public class HttpConnection {
     }
 
     /**
-     * Close my socket and streams.
+     * Closes the socket and streams.
      */
     public void close() {
         LOG.trace("enter HttpConnection.close()");
@@ -1137,7 +1146,7 @@ public class HttpConnection {
     // ------------------------------------------------------ Protected Methods
 
     /**
-     * Close everything out.
+     * Closes everything out.
      */
     protected void closeSocketAndStreams() {
         LOG.trace("enter HttpConnection.closeSockedAndStreams()");
@@ -1184,7 +1193,7 @@ public class HttpConnection {
     }
 
     /**
-     * Throw an {@link IllegalStateException} if I am connected.
+     * Throws an {@link IllegalStateException} if the connection is already open.
      *
      * @throws IllegalStateException if connected
      */
@@ -1195,7 +1204,7 @@ public class HttpConnection {
     }
 
     /**
-     * Throw an {@link IllegalStateException} if I am not connected.
+     * Throws an {@link IllegalStateException} if the connection is not open.
      *
      * @throws IllegalStateException if not connected
      */
@@ -1411,7 +1420,7 @@ public class HttpConnection {
     /** An {@link InputStream} for the response to an individual request. */
     private InputStream lastResponseInputStream = null;
     
-    /** Whether or not I am connected. */
+    /** Whether or not the connection is connected. */
     protected boolean isOpen = false;
     
     /** the protocol being used */
@@ -1427,7 +1436,7 @@ public class HttpConnection {
     /** Whether or not the socket is a secure one. */
     private boolean usingSecureSocket = false;
     
-    /** Whether I am tunneling a proxy or not */
+    /** Whether the connection is open via a secure tunnel or not */
     private boolean tunnelEstablished = false;
     
     /** the connection manager that created this connection or null */

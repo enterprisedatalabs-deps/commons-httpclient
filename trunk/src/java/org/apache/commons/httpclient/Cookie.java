@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.40 2003/10/20 22:17:11 olegk Exp $
- * $Revision: 1.40 $
- * $Date: 2003/10/20 22:17:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.41 2003/11/01 21:17:25 olegk Exp $
+ * $Revision: 1.41 $
+ * $Date: 2003/11/01 21:17:25 $
  *
  * ====================================================================
  *
@@ -76,7 +76,11 @@ import org.apache.commons.logging.LogFactory;
 
 
 /**
- * <p>An HTTP "magic-cookie", as specified in RFC 2109.</p>
+ * <p>
+ * HTTP "magic-cookie" represents a piece of state information
+ * that the HTTP agent and the target server can exchange to maintain 
+ * a session.
+ * </p>
  * 
  * @author B.C. Holmes
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
@@ -89,7 +93,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.40 $ $Date: 2003/10/20 22:17:11 $
+ * @version $Revision: 1.41 $ $Date: 2003/11/01 21:17:25 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -97,9 +101,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     // ----------------------------------------------------------- Constructors
 
     /**
-     * Create a cookie. Default constructor 
-     * 
-     * The new cookie is assigned 
+     * Default constructor. Creates a blank cookie 
      */
 
     public Cookie() {
@@ -107,28 +109,32 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Create a cookie.
+     * Creates a cookie with the given name, value and domain attribute.
      *
      * @param name    the cookie name
      * @param value   the cookie value
-     * @param domain  the host this cookie will be sent to
+     * @param domain  the domain this cookie can be sent to
      */
     public Cookie(String domain, String name, String value) {
         this(domain, name, value, null, null, false);
     }
 
     /**
-     * Create a cookie.
+     * Creates a cookie with the given name, value, domain attribute,
+     * path attribute, expiration attribute, and secure attribute 
      *
      * @param name    the cookie name
      * @param value   the cookie value
-     * @param domain  the host this cookie will be sent to
-     * @param path    the path prefix for which this cookie will be sent
+     * @param domain  the domain this cookie can be sent to
+     * @param path    the path prefix for which this cookie can be sent
      * @param expires the {@link Date} at which this cookie expires,
      *                or <tt>null</tt> if the cookie expires at the end
      *                of the session
-     * @param secure if true this cookie will only be sent over secure
+     * @param secure if true this cookie can only be sent over secure
      * connections
+     * @throws IllegalArgumentException If cookie name is null or blank,
+     *   cookie name contains a blank, or cookie name starts with character $
+     *   
      */
     public Cookie(String domain, String name, String value, 
         String path, Date expires, boolean secure) {
@@ -154,16 +160,17 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Create a cookie.
+     * Creates a cookie with the given name, value, domain attribute,
+     * path attribute, maximum age attribute, and secure attribute 
      *
      * @param name   the cookie name
      * @param value  the cookie value
-     * @param domain the host this cookie will be sent to
-     * @param path   the path prefix for which this cookie will be sent
+     * @param domain the domain this cookie can be sent to
+     * @param path   the path prefix for which this cookie can be sent
      * @param maxAge the number of seconds for which this cookie is valid.
      *               maxAge is expected to be a non-negative number. 
      *               <tt>-1</tt> signifies that the cookie should never expire.
-     * @param secure if <tt>true</tt> this cookie will only be sent over secure
+     * @param secure if <tt>true</tt> this cookie can only be sent over secure
      * connections
      */
     public Cookie(String domain, String name, String value, String path, 
@@ -181,6 +188,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     /**
      * Returns the comment describing the purpose of this cookie, or
      * <tt>null</tt> if no such comment has been defined.
+     * 
+     * @return comment 
      *
      * @see #setComment(String)
      */
@@ -191,7 +200,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     /**
      * If a user agent (web browser) presents this cookie to a user, the
      * cookie's purpose will be described using this comment.
-     *
+     * 
+     * @param comment
+     *  
      * @see #getComment()
      */
     public void setComment(String comment) {
@@ -199,12 +210,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Returns my expiration {@link Date}, or <tt>null</tt>
+     * Returns the expiration {@link Date} of the cookie, or <tt>null</tt>
      * if none exists.
      * <p><strong>Note:</strong> the object returned by this method is 
      * considered immutable. Changing it (e.g. using setTime()) could result
      * in undefined behaviour. Do so at your peril. </p>
-     * @return my expiration {@link Date}, or <tt>null</tt>.
+     * @return Expiration {@link Date}, or <tt>null</tt>.
      *
      * @see #setExpiryDate(java.util.Date)
      *
@@ -214,18 +225,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Expiration setter.
-     * <p>
-     * Netscape's original proposal defined an Expires header that took
-     * a date value in a fixed-length variant format in place of Max-Age:
-     * <br>
-     * <tt>Wdy, DD-Mon-YY HH:MM:SS GMT</tt>
-     * <br>
-     * Note that the Expires date format contains embedded spaces, and that
-     * "old" cookies did not have quotes around values.  Clients that
-     * implement to this specification should be aware of "old" cookies and
-     * Expires.
-     * </p>
+     * Sets expiration date.
      * <p><strong>Note:</strong> the object returned by this method is considered
      * immutable. Changing it (e.g. using setTime()) could result in undefined 
      * behaviour. Do so at your peril.</p>
@@ -241,10 +241,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
 
     /**
-     * Returns <tt>false</tt> if I should be discarded at the end
+     * Returns <tt>false</tt> if the cookie should be discarded at the end
      * of the "session"; <tt>true</tt> otherwise.
      *
-     * @return <tt>false</tt> if I should be discarded at the end
+     * @return <tt>false</tt> if the cookie should be discarded at the end
      *         of the "session"; <tt>true</tt> otherwise
      */
     public boolean isPersistent() {
@@ -253,7 +253,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
 
     /**
-     * Returns my domain.
+     * Returns domain attribute of the cookie.
+     * 
+     * @return the value of the domain attribute
      *
      * @see #setDomain(java.lang.String)
      */
@@ -262,14 +264,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Sets my domain.
-     * <p>
-     * I should be presented only to hosts satisfying this domain
-     * name pattern.  Read RFC 2109 for specific details of the syntax.
-     * Briefly, a domain name name begins with a dot (".foo.com") and means
-     * that hosts in that DNS zone ("www.foo.com", but not "a.b.foo.com")
-     * should see the cookie.  By default, cookies are only returned to
-     * the host which saved them.
+     * Sets the domain attribute.
+     * 
+     * @param domain The value of the domain attribute
      *
      * @see #getDomain
      */
@@ -285,7 +282,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
 
     /**
-     * @return my path.
+     * Returns the path attribute of the cookie
+     * 
+     * @return The value of the path attribute.
+     * 
      * @see #setPath(java.lang.String)
      */
     public String getPath() {
@@ -293,12 +293,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Sets my path.
-     * <p>
-     * I should be presented only with requests beginning with this path.
-     * See RFC 2109 for a specification of the default behaviour. Basically, URLs
-     * in the same "directory" as the one which set the cookie, and in subdirectories,
-     * can all see the cookie unless a different path is set.</p>
+     * Sets the path attribute.
+     *
+     * @param path The value of the path attribute
      *
      * @see #getPath
      *
@@ -316,13 +313,15 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Set my secure flag.
+     * Sets the secure attribute of the cookie.
      * <p>
      * When <tt>true</tt> the cookie should only be sent
      * using a secure protocol (https).  This should only be set when
      * the cookie's originating server used a secure protocol to set the
      * cookie's value.
      *
+     * @param secure The value of the secure attribute
+     * 
      * @see #getSecure()
      */
     public void setSecure (boolean secure) {
@@ -330,8 +329,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
+     * Returns the version of the cookie specification to which this
+     * cookie conforms.
      *
-     * @return the version of the HTTP cookie specification that I use.
+     * @return the version of the cookie.
      * 
      * @see #setVersion(int)
      *
@@ -341,21 +342,21 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Set the version of the HTTP cookie specification I report.
-     * <p>
-     * The current implementation only sends version 1 cookies.
-     * (See RFC 2109 for details.)</p>
+     * Sets the version of the cookie specification to which this
+     * cookie conforms. 
      *
+     * @param version the version of the cookie.
+     * 
      * @see #getVersion
-     *
      */
     public void setVersion(int version) {
         cookieVersion = version;
     }
 
     /**
-     * Return true if this cookie has expired.
-     * @return <tt>true</tt> if I have expired.
+     * Returns true if this cookie has expired.
+     * 
+     * @return <tt>true</tt> if the cookie has expired.
      */
     public boolean isExpired() {
         return (cookieExpiryDate != null  
@@ -363,9 +364,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Return true if this cookie has expired according to the time passed in.
+     * Returns true if this cookie has expired according to the time passed in.
+     * 
      * @param now The current time.
-     * @return <tt>true</tt> if I have expired.
+     * 
+     * @return <tt>true</tt> if the cookie expired.
      */
     public boolean isExpired(Date now) {
         return (cookieExpiryDate != null  
@@ -375,25 +378,29 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
     /**
      * Indicates whether the cookie had a path specified in a 
-     * Path attribute in the set-cookie header.  This value
-     * is important for generating the cookie header because 
-     * RFC 2109 sec. 4.3.4 says that the cookie header should only 
-     * include a $Path attribute if the cookie's path was specified
-     * in the set-cookie header.
+     * path attribute of the <tt>Set-Cookie</tt> header. This value
+     * is important for generating the <tt>Cookie</tt> header because 
+     * some cookie specifications require that the <tt>Cookie</tt> header 
+     * should only include a path attribute if the cookie's path 
+     * was specified in the <tt>Set-Cookie</tt> header.
      *
+     * @param value <tt>true</tt> if the cookie's path was explicitly 
+     * set, <tt>false</tt> otherwise.
+     * 
      * @see #isPathAttributeSpecified
-     * @param value True if the cookie's path came from a Path attribute.
      */
     public void setPathAttributeSpecified(boolean value) {
         hasPathAttribute = value;
     }
 
     /**
-     * Returns true if cookie's path was set via a Path attribute in the
-     * set-cookie header.
+     * Returns <tt>true</tt> if cookie's path was set via a path attribute
+     * in the <tt>Set-Cookie</tt> header.
      *
+     * @return value <tt>true</tt> if the cookie's path was explicitly 
+     * set, <tt>false</tt> otherwise.
+     * 
      * @see #setPathAttributeSpecified
-     * @return True if cookie's path was specified in the set-cookie header.
      */
     public boolean isPathAttributeSpecified() {
         return hasPathAttribute;
@@ -401,25 +408,29 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
     /**
      * Indicates whether the cookie had a domain specified in a 
-     * Domain attribute in the set-cookie header.  This value
-     * is important for generating the cookie header because 
-     * RFC 2109 sec. 4.3.4 says that the cookie header should only 
-     * include a $Domain attribute if the cookie's domain was specified
-     * in the set-cookie header.
+     * domain attribute of the <tt>Set-Cookie</tt> header. This value
+     * is important for generating the <tt>Cookie</tt> header because 
+     * some cookie specifications require that the <tt>Cookie</tt> header 
+     * should only include a domain attribute if the cookie's domain 
+     * was specified in the <tt>Set-Cookie</tt> header.
+     *
+     * @param value <tt>true</tt> if the cookie's domain was explicitly 
+     * set, <tt>false</tt> otherwise.
      *
      * @see #isDomainAttributeSpecified
-     * @param value True if the cookie's domain came from a Domain attribute.
      */
     public void setDomainAttributeSpecified(boolean value) {
         hasDomainAttribute = value;
     }
 
     /**
-     * Returns true if cookie's domain was set via a Domain attribute in the
-     * set-cookie header.
+     * Returns <tt>true</tt> if cookie's domain was set via a domain 
+     * attribute in the <tt>Set-Cookie</tt> header.
+     *
+     * @return value <tt>true</tt> if the cookie's domain was explicitly 
+     * set, <tt>false</tt> otherwise.
      *
      * @see #setDomainAttributeSpecified
-     * @return True if cookie's domain was specified in the set-cookie header.
      */
     public boolean isDomainAttributeSpecified() {
         return hasDomainAttribute;
@@ -464,8 +475,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
 
     /**
-     * Return a string suitable for sending in a Cookie header.
-     * @return a string suitable for sending in a Cookie header.
+     * Return a textual representation of the cookie.
+     * 
+     * @return string.
      */
     public String toExternalForm() {
         CookieSpec spec = null;
@@ -483,8 +495,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <p>This method is implemented so a cookie can be used as a comparator for
      * a SortedSet of cookies. Specifically it's used above in the 
      * createCookieHeader method.</p>
-     * <p>The compare only compares the path of the cookie, see section 4.3.4 
-     * of RFC2109</p>
      * @param o1 The first object to be compared
      * @param o2 The second object to be compared
      * @return See {@link java.util.Comparator#compare(Object,Object)}
@@ -522,7 +532,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Return a {@link String} representation of me.
+     * Return a textual representation of the cookie.
+     * 
+     * @return string.
+     * 
      * @see #toExternalForm
      */
     public String toString() {
@@ -531,16 +544,16 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
    // ----------------------------------------------------- Instance Variables
 
-   /** My comment. */
+   /** Comment attribute. */
    private String  cookieComment;
 
-   /** My domain. */
+   /** Domain attribute. */
    private String  cookieDomain;
 
-   /** My expiration {@link Date}. */
+   /** Expiration {@link Date}. */
    private Date    cookieExpiryDate;
 
-   /** My path. */
+   /** Path attribute. */
    private String  cookiePath;
 
    /** My secure flag. */
