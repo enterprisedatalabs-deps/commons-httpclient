@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.4 2003/04/06 22:31:53 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/04/06 22:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.5 2003/08/27 14:08:16 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/08/27 14:08:16 $
  *
  * ====================================================================
  *
@@ -186,7 +186,7 @@ class Wire {
     public static final void output(final String s)
       throws IOException {
         if (s == null) {
-            throw new IllegalArgumentException("Output may noy be null"); 
+            throw new IllegalArgumentException("Output may not be null"); 
         }
         output(s.getBytes());
     }
@@ -194,7 +194,7 @@ class Wire {
     public static final void input(final String s)
       throws IOException {
         if (s == null) {
-            throw new IllegalArgumentException("Input may noy be null"); 
+            throw new IllegalArgumentException("Input may not be null"); 
         }
         input(s.getBytes());
     }
