@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7.2.1 2003/08/08 06:38:06 olegk Exp $
- * $Revision: 1.7.2.1 $
- * $Date: 2003/08/08 06:38:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7.2.2 2003/08/09 18:20:34 olegk Exp $
+ * $Revision: 1.7.2.2 $
+ * $Date: 2003/08/09 18:20:34 $
  *
  * ====================================================================
  *
@@ -301,10 +301,6 @@ public final class HttpAuthenticator {
             }
         }
         String realm = authscheme.getRealm();
-        // TODO: To be removed in the future. Required for backward compatibility
-        if (realm == null) {
-            realm = host;
-        }
         if (LOG.isDebugEnabled()) {
             StringBuffer buffer = new StringBuffer();
             buffer.append("Authenticating with the "); 
@@ -312,12 +308,16 @@ public final class HttpAuthenticator {
                 buffer.append("default");
             } else {
                 buffer.append('\'');
-                buffer.append(authscheme.getRealm());
+                buffer.append(realm);
                 buffer.append('\'');
             }
             buffer.append(" authentication realm at "); 
             buffer.append(host); 
             LOG.debug(buffer.toString());
+        }
+        // TODO: To be removed in the future. Required for backward compatibility
+        if (realm == null) {
+            realm = host;
         }
         Credentials credentials = proxy 
             ? state.getProxyCredentials(realm, host) 
