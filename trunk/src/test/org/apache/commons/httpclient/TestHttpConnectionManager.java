@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.19 2004/03/28 21:26:50 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2004/03/28 21:26:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.20 2004/04/08 22:25:11 olegk Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/04/08 22:25:11 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.19 2004/03/28 21:26:50 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.20 2004/04/08 22:25:11 olegk Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -372,8 +372,10 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testShutdownAll() {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.setMaxConnectionsPerHost(1);
-        connectionManager.setMaxTotalConnections(1);
+        connectionManager.getParams().setIntParameter(
+            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
+        connectionManager.getParams().setIntParameter(
+            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
 
         HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
@@ -416,8 +418,10 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testShutdown() {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.setMaxConnectionsPerHost(1);
-        connectionManager.setMaxTotalConnections(1);
+        connectionManager.getParams().setIntParameter(
+            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
+        connectionManager.getParams().setIntParameter(
+            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
 
         HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
