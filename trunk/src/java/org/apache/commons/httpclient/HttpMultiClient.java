@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.10 2002/07/22 15:36:18 dion Exp $
- * $Revision: 1.10 $
- * $Date: 2002/07/22 15:36:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.11 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,8 +90,11 @@ public class HttpMultiClient {
     private HttpSharedState state = null;
     /** manager of http connections on a host:port basis */
     private HttpConnectionManager mgr = new HttpConnectionManager();
+    /** specifies strict HTTP compliance */
     private boolean strictMode = true;
+    /** how long to wait for a connection to become available */
     private int timeoutConnection = 0;
+    /** how long to wait for a request to complete */
     private int timeoutRequest = 0;
 
     // ----------------------------------------------------------- Constructors
@@ -108,6 +111,9 @@ public class HttpMultiClient {
     /**
      * Constructor that uses proxy host and port. Strict mode is enabled by 
      * default.
+     *
+     * @param proxyHost host name of the proxy server to use
+     * @param proxyPort port number of the proxy server to use
      */
     public HttpMultiClient(String proxyHost, int proxyPort) {
         this();
@@ -291,8 +297,12 @@ public class HttpMultiClient {
             mgr.releaseConnection(connection);
         }
 
-        if (status == 301 || status == 302
-            || status == 303 || status == 307) {
+        // FIXME: Why is this different from the redirect processing in
+        //        HttpMethodBase
+        if (status == HttpStatus.SC_MOVED_PERMANENTLY 
+            || status == HttpStatus.SC_MOVED_TEMPORARILY
+            || status == HttpStatus.SC_SEE_OTHER
+            || status == HttpStatus.SC_TEMPORARY_REDIRECT) {
             Header header = method.getResponseHeader("Location");
             String url = header.getValue();
             if (url == null) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.12 2002/07/21 04:12:46 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2002/07/21 04:12:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.13 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,6 +71,10 @@ import org.apache.commons.httpclient.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import java.util.Vector;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.List;
@@ -96,9 +100,21 @@ import java.util.Vector;
  * @author <a href="mailto:jsdever@sympatico.ca">Jeffrey Dever</a>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
+ * @author Ortwin Glück
  */
 public class PostMethod extends GetMethod {
+    /**
+     * The content length will be calculated automatically. This implies buffering
+     * of the content.
+     */
+    public static final int CONTENT_LENGTH_AUTO = -2;
 
+    /**
+     * The request will use chunked transfer encoding. Content length is not
+     * calculated and the content is not buffered.<br>
+     * Note: Chunked requests are not supported at the moment.
+     */
+    public static final int CONTENT_LENGTH_CHUNKED = -1;
 
     // ----------------------------------------------------------- Constructors
 
@@ -107,6 +123,7 @@ public class PostMethod extends GetMethod {
      */
     public PostMethod() {
         super();
+        setFollowRedirects(false);
     }
 
     /**
@@ -115,6 +132,7 @@ public class PostMethod extends GetMethod {
      */
     public PostMethod(String path) {
         super(path);
+        setFollowRedirects(false);
     }
 
     /**
@@ -124,6 +142,7 @@ public class PostMethod extends GetMethod {
      */
     public PostMethod(String path, String tempDir) {
         super(path, tempDir);
+        setFollowRedirects(false);
     }
 
     /**
@@ -134,6 +153,7 @@ public class PostMethod extends GetMethod {
      */
     public PostMethod(String path, String tempDir, String tempFile) {
         super(path, tempDir, tempFile);
+        setFollowRedirects(false);
     }
 
 
@@ -148,12 +168,26 @@ public class PostMethod extends GetMethod {
     }
 
     /**
+     * A POST request can only be redirected if input is buffered.
+     * Overrides method of {@link HttpMethodBase}.
+     * @return true if request is buffered and <code>setFollowRedirects</code>
+     * was set to <code>true</code>.
+     */
+    public boolean getFollowRedirects() {
+        if (!super.getFollowRedirects()) return false;
+        return (buffer == null);
+    }
+
+
+    /**
      * Override method of {@link HttpMethodBase}
      * to clear my request body.
      */
     public void recycle() {
         super.recycle();
         requestBody = null;
+        requestContentLength = CONTENT_LENGTH_AUTO;
+        buffer = null;
         parameters.clear();
     }
 
@@ -170,6 +204,30 @@ public class PostMethod extends GetMethod {
         }
         removeParameter(parameterName, parameterValue);
         addParameter(parameterName, parameterValue);
+    }
+
+    /**
+     * Sets length information about the request body.
+     * <p>Note: If you specify a content length the request is unbuffered. This
+     * prevents automatic retry if a request fails the first time. This means
+     * that the HttpClient can not perform authorization automatically but will
+     * throw an Exception. You will have to set the necessary 'Authorization' or
+     * 'Proxy-Authorization' headers manually.</p>
+     *
+     * @param length size in bytes or any of CONTENT_LENGTH_AUTO,
+     * CONTENT_LENGTH_CHUNKED. If number of bytes is specified the content will
+     * not be buffered internally and the Content-Length header of the request
+     * will be used. In this case the user is responsible to supply the correct
+     * content length.
+     *
+     *
+     *
+     */
+    public void setRequestContentLength(int length) {
+        if ((length == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
+            throw new RuntimeException("Chunked transfer encoding not allowed for HTTP/1.0");
+        }
+        requestContentLength = length;
     }
 
     /**
@@ -237,6 +295,7 @@ public class PostMethod extends GetMethod {
 
     /**
      * Gets the parameter of the specified name.
+     *
      * If there exists more than one parameter with the name paramName,
      * then only the first one is returned.
      * 
@@ -260,6 +319,7 @@ public class PostMethod extends GetMethod {
 
     /**
      * Gets the parameters currently added to the PostMethod.
+     *
      * If there are no parameters, a valid array is returned with
      * zero elements.
      * The returned array object contains an array of pointers to 
@@ -344,8 +404,17 @@ public class PostMethod extends GetMethod {
      * cannot be altered until I am {@link #recycle recycled}.
      * 
      * @throws IllegalStateException if request params have been added
+     * @deprecated This method converts characters to bytes in a platform dependent
+     * encoding. Use setRequestBody(InputStream) instead.
      */
     public void setRequestBody(String body) {
+        if(!parameters.isEmpty()) {
+            throw new IllegalStateException("Request parameters have already been added.");
+        }
+        requestBody = new ByteArrayInputStream(body.getBytes());
+    }
+
+    public void setRequestBody(InputStream body) {
         if(!parameters.isEmpty()) {
             throw new IllegalStateException("Request parameters have already been added.");
         }
@@ -359,14 +428,28 @@ public class PostMethod extends GetMethod {
      * request body from the paramters if they exist.  Null otherwise.
      * @since 2.0
      */
-    public String getRequestBody() {
-        if(requestBody != null){
+    public InputStream getRequestBody() {
+        if (requestBody != null) {
             return requestBody;
-        }else if (!parameters.isEmpty()){
+        } else if (!parameters.isEmpty()) {
             return generateRequestBody(parameters);
-        }else{
+        } else {
             return null;
         }
+    }
+    
+    /**
+     *@return the request body as a string
+     */
+    public String getRequestBodyAsString() throws IOException{
+        StringBuffer buffer = new StringBuffer();
+        InputStream requestBody = getRequestBody();
+        int data = requestBody.read();
+        while (data != -1) {
+            buffer.append((char) data);
+            data = requestBody.read();
+        }
+        return buffer.toString();
     }
 
 
@@ -385,6 +468,9 @@ public class PostMethod extends GetMethod {
      * Override method of {@link HttpMethodBase}
      * to write request parameters as the request body.
      * 
+     * The input stream will be truncated after the specified content length.
+     * @throws IOException if the stream ends before the specified content length.
+     *
      * <p>Once this method has been invoked,  the request parameters 
      * cannot be altered until I am {@link #recycle recycled}.
      *
@@ -395,7 +481,31 @@ public class PostMethod extends GetMethod {
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
         }
-        conn.print(requestBody);
+        if ((repeatCount > 0) && (buffer == null)) {
+            throw new HttpException("Sorry, unbuffered POST request can not be repeated.");
+        }
+        repeatCount++;
+
+        byte[] data = new byte[10000];
+        int l = requestBody.read(data);
+        int total = 0;
+        while (l > 0) {
+            if ((requestContentLength > 0) && (total + l > requestContentLength)) {
+                l = requestContentLength - total;
+                conn.write(data, 0, l);
+                break;
+            }
+            conn.write(data, 0, l);
+            total += l;
+            l = requestBody.read(data);
+        }
+        if ((requestContentLength > 0) && (total < requestContentLength)) {
+            throw new IOException("unexpected end of input stream");
+        }
+        if (buffer != null) {
+            //restore buffered content for repeated requests
+            requestBody = new ByteArrayInputStream(buffer.toByteArray());
+        }
         return true;
     }
 
@@ -408,10 +518,41 @@ public class PostMethod extends GetMethod {
     protected int getRequestContentLength() {
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
+            bufferContent();
         }
-        return requestBody.getBytes().length;
+
+        if (requestContentLength != CONTENT_LENGTH_AUTO) {
+            return requestContentLength;
+        }
+
+        bufferContent();
+
+        return requestContentLength;
     }
 
+    /**
+     * Buffers the request body and calculates the content length.
+     * If the method was called earlier it returns immediately.
+     */
+    private void bufferContent() {
+        if (buffer != null) return;
+        try {
+            buffer = new ByteArrayOutputStream();
+            byte[] data = new byte[10000];
+            int l = requestBody.read(data);
+            int total = 0;
+            while (l > 0) {
+                buffer.write(data, 0, l);
+                total += l;
+                l = requestBody.read(data);
+            }
+            requestBody = new ByteArrayInputStream(buffer.toByteArray());
+            requestContentLength = total;
+        } catch(IOException e) {
+            requestBody = null;
+            requestContentLength = 0;
+        }
+    }
 
     // -------------------------------------------------------------- Class Methods
 
@@ -421,7 +562,7 @@ public class PostMethod extends GetMethod {
      * TODO: consider moving this out into URIUtil.
      * @return urlencoded string
      */
-    static String generateRequestBody(List params) {
+    static InputStream generateRequestBody(List params) {
         Iterator it = params.iterator();
         StringBuffer sb = new StringBuffer();
         while(it.hasNext()) {
@@ -434,15 +575,16 @@ public class PostMethod extends GetMethod {
                 sb.append("&");
             }
         }
-        return sb.toString();
+        return new ByteArrayInputStream(sb.toString().getBytes());
     }
-
 
     // -------------------------------------------------------------- Instance Variables 
 
-    private String requestBody = null;
+    private InputStream requestBody = null;
     private Vector parameters = new Vector();
-
+    private int requestContentLength = CONTENT_LENGTH_AUTO;
+    private ByteArrayOutputStream buffer = null;
+    private int repeatCount = 0;
 
     // -------------------------------------------------------------- Constants
 

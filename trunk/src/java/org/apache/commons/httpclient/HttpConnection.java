@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.11 2002/07/21 04:12:44 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/21 04:12:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.12 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,6 +72,8 @@ import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.net.Socket;
 import java.net.SocketException;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.SocketFactory;
 
 
 
@@ -82,7 +84,8 @@ import java.net.SocketException;
  * </p>
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @version $Revision: 1.11 $ $Date: 2002/07/21 04:12:44 $
+ * @author Ortwin Glück
+ * @version $Revision: 1.12 $ $Date: 2002/07/23 14:38:31 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -131,7 +134,12 @@ public class HttpConnection {
      */
     public HttpConnection(String proxyHost, int proxyPort, String host, 
     int port, boolean secure) {
-        log.debug("HttpConnection.HttpConnection");
+        if  (log.isDebugEnabled()){
+            log.debug("HttpConnectionManager.getConnection:  creating "
+                + " connection for " + host + ":" + port + " via " + proxyHost
+                + ":" + proxyPort);
+        }
+
         if (host == null) {
             throw new NullPointerException("host parameter is null");
         }
@@ -143,6 +151,18 @@ public class HttpConnection {
     }
 
     // ------------------------------------------ Attribute Setters and Getters
+
+    /**
+     * Specifies an alternative factory for SSL sockets. If <code>factory</code>
+     * is <code>null</code> the default implementation is used.
+     *
+     * @param factory An instance of a SSLSocketFactory or <code>null</code>.
+     * @throws IllegalStateException If called after the connection was opened
+     */
+    public void setSSLSocketFactory(SSLSocketFactory factory) {
+        assertNotOpen();
+        sslSocketFactory = factory;
+    }
 
     /**
      * Return my host.
@@ -284,7 +304,7 @@ public class HttpConnection {
      */
     public void setSoTimeout(int timeout) throws SocketException, 
     IllegalStateException {
-        log.debug("HttpConnection.setSoTimeout()");
+        log.debug("HttpConnection.setSoTimeout("+ timeout +")");
         _so_timeout = timeout;
         if(_socket != null){
             _socket.setSoTimeout(timeout);
@@ -304,10 +324,15 @@ public class HttpConnection {
             if (null == _socket) {
                 String host = (null == _proxyHost) ? _host : _proxyHost;
                 int port = (null == _proxyHost) ? _port : _proxyPort;
-                if (_ssl) {
-                    _socket = SSLSocketFactory.getDefault().createSocket(host,port);
+                if (isSecure() && !isProxied()) {
+                    if (sslSocketFactory == null) {
+                        sslSocketFactory = SSLSocketFactory.getDefault();
+                    }
+                    _socket = sslSocketFactory.createSocket(host,port);
+                    _usingSecureSocket = true;
                 } else {
                     _socket = new Socket(host,port);
+                    _usingSecureSocket = false;
                 }
             }
             _socket.setSoTimeout(_so_timeout);
@@ -320,6 +345,42 @@ public class HttpConnection {
             closeSocketAndStreams();
             throw e;
         }
+    }
+
+    /**
+     * Calling this method indicates that the proxy has successfully created
+     * the tunnel to the host. The socket will be switched to the secure socket.
+     * Subsequent communication is done via the secure socket. The method can only
+     * be called once on a proxied secure connection.
+     *
+     * @throws IllegalStateException if connection is not secure and proxied or
+     * if the socket is already secure.
+     * @throws IOException if an error occured creating the secure socket
+     */
+    public void tunnelCreated() throws IllegalStateException, IOException {
+        if (!isSecure() || !isProxied()) throw new IllegalStateException("Connection must be secure and proxied to use this feature");
+        if (_usingSecureSocket) throw new IllegalStateException("Already using a secure socket");
+
+        if (sslSocketFactory == null) {
+            sslSocketFactory = SSLSocketFactory.getDefault();
+        }
+        _socket = ((SSLSocketFactory) sslSocketFactory).createSocket(_socket, _host, _port, true);
+        _input = _socket.getInputStream();
+        _output = _socket.getOutputStream();
+        _usingSecureSocket = true;
+        _tunnelEstablished = true;
+        log.debug("Secure tunnel created");
+    }
+
+
+    /**
+     * Indicates if the connection is completely transparent from end to end.
+     *
+     * @return true if conncetion is not proxied or tunneled through a transparent
+     * proxy; false otherwise.
+     */
+    public boolean isTransparent() {
+        return !isProxied() || _tunnelEstablished;
     }
 
     /**
@@ -405,6 +466,19 @@ public class HttpConnection {
         }
     }
 
+    /**
+     * Write the specified bytes to my output stream. The general contract for
+     * write(b, off, len) is that some of the bytes in the array b are written
+     * to the output stream in order; element b[off] is the first byte written
+     * and b[off+len-1] is the last byte written by this operation.
+     *
+     * @param data array containing the data to be written.
+     * @param off the start offset in the data.
+     * @param len the number of bytes to write.
+     */
+    public void write(byte[] data, int off, int len) throws IOException {
+        _output.write(data, off, len);
+    }
 
     /**
      * Write the specified bytes, followed by <tt>"\r\n".getBytes()</tt> to my
@@ -597,6 +671,8 @@ public class HttpConnection {
         }
         _socket = null;
         _open = false;
+        _tunnelEstablished = false;
+        _usingSecureSocket = false;
     }
 
     /** 
@@ -649,5 +725,10 @@ public class HttpConnection {
     private static final byte[] CRLF = "\r\n".getBytes();
     /** SO_TIMEOUT value */
     private int _so_timeout = 0;
-
+    /** An alternative factory for SSL sockets to use */
+    private SocketFactory sslSocketFactory = null;
+    /** Whether or not the _socket is a secure one. Note the difference to _ssl */
+    private boolean _usingSecureSocket = false;
+    /** Whether I am tunneling a proxy or not */
+    private boolean _tunnelEstablished = false;
 }

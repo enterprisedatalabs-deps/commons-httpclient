@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.11 2002/07/21 04:12:46 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/21 04:12:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.12 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -195,9 +195,10 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Use disk setter.
+     * Buffer the response in a file or not. The default is false.
      *
-     * @param useDisk New value of useDisk
+     * @param useDisk If true the entire response will be buffered in a
+     * temporary file.
      */
     public void setUseDisk(boolean useDisk) {
         checkNotUsed();
@@ -206,9 +207,10 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Use disk getter.
+     * Tells if the response will be buffered in a file.
      *
-     * @param boolean useDisk value
+     * @param boolean If true the entire response will be buffered in a
+     * temporary file.
      */
     public boolean getUseDisk() {
         return useDisk;

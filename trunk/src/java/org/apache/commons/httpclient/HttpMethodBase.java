@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.34 2002/07/21 04:12:45 jsdever Exp $
- * $Revision: 1.34 $
- * $Date: 2002/07/21 04:12:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.35 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.35 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -113,7 +113,8 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @version $Revision: 1.34 $ $Date: 2002/07/21 04:12:45 $
+ * @author Ortwin Glück
+ * @version $Revision: 1.35 $ $Date: 2002/07/23 14:38:31 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -280,7 +281,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Remove the request header associated with the given name.
      * Note that header-name matching is case insensitive.
      * @param headerName the header name
-     * @return the header
      */
     public void removeRequestHeader(String headerName) {
         requestHeaders.remove(headerName.toLowerCase());
@@ -441,6 +441,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
     public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException {
+        // FIXME: This method is too large
         if (log.isDebugEnabled()) {
         	log.debug("enter HttpMethodBase.execute(HttpState, HttpConnection)");
         }
@@ -463,9 +464,11 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         //pre-emptively add the authorization header, if required.
         Authenticator.authenticate(this, state);
+        if (connection.isProxied()) Authenticator.authenticateProxy(this, state);
 
         Set visited = new HashSet();
         Set realms = new HashSet();
+        Set proxyRealms = new HashSet();
         int retryCount = 0;
         for(;;) {
             visited.add(connection.getHost() + ":" + connection.getPort() + "|" + HttpMethodBase.generateRequestLine(connection, getName(),getPath(),getQueryString(),(http11 ? "HTTP/1.1" : "HTTP/1.0")));
@@ -508,10 +511,14 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
 
             if (!http11) {
+                if (getName().equals(ConnectMethod.NAME) && (statusCode == HttpStatus.SC_OK)) {
+                    log.debug("HttpMethodBase.execute(): leaving connection open for tunneling");
+                } else {
                 if (log.isDebugEnabled()) {
                 	log.debug("HttpMethodBase.execute(): closing connection since we're using HTTP/1.0");
                 }
                 connection.close();
+                }
             } else {
                 Header connectionHeader = getResponseHeader("connection");
                 if (null != connectionHeader && "close".equalsIgnoreCase(connectionHeader.getValue())) {
@@ -522,23 +529,46 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
             }
 
-            if (HttpStatus.SC_UNAUTHORIZED == statusCode) {
-                Header wwwauth = getResponseHeader("WWW-Authenticate");
+            if ((HttpStatus.SC_UNAUTHORIZED == statusCode)
+                || (HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED == statusCode)) {
+
+                Header wwwauth = null;
+                Set realmsUsed = null;
+                switch (statusCode) {
+                    case HttpStatus.SC_UNAUTHORIZED:
+                        wwwauth = getResponseHeader(Authenticator.WWW_AUTH);
+                        realmsUsed = realms;
+                        break;
+
+                    case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
+                        wwwauth = getResponseHeader(Authenticator.PROXY_AUTH);
+                        realmsUsed = proxyRealms;
+                        break;
+                }
                 if (null != wwwauth) {
                     String pathAndCreds = getPath() + ":" + wwwauth.getValue();
-                    if (realms.contains(pathAndCreds)) {
+                    if (realmsUsed.contains(pathAndCreds)) {
                         if (log.isInfoEnabled()) {
-                            log.info("Already tried to authenticate to \"" + wwwauth.getValue() + "\" but still receiving " + HttpStatus.SC_UNAUTHORIZED + ".");
+                            log.info("Already tried to authenticate to \"" + wwwauth.getValue() + "\" but still receiving " + statusCode + ".");
                         }
                         break;
                     } else {
-                        realms.add(pathAndCreds);
+                        realmsUsed.add(pathAndCreds);
                     }
 
-                    removeRequestHeader(Authenticator.WWW_AUTH_RESP); //remove preemptively header
                     boolean authenticated = false;
                     try {
+                        switch (statusCode) {
+                            case HttpStatus.SC_UNAUTHORIZED:
+                                removeRequestHeader(Authenticator.WWW_AUTH_RESP); //remove preemptively header
                         authenticated = Authenticator.authenticate(this, state);
+                                break;
+
+                            case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
+                                removeRequestHeader(Authenticator.PROXY_AUTH_RESP); //remove preemptively header
+                                authenticated = Authenticator.authenticateProxy(this,state);
+                                break;
+                        }
                     } catch (HttpException httpe) {
                         log.warn(httpe.getMessage());
                     } catch (UnsupportedOperationException uoe) {
@@ -800,6 +830,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         addHostRequestHeader(state,conn);
         addCookieRequestHeader(state,conn);
         addAuthorizationRequestHeader(state,conn);
+        addProxyAuthorizationRequestHeader(state, conn);
         addContentLengthRequestHeader(state,conn);
     }
 
@@ -857,11 +888,30 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void addAuthorizationRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
         // add authorization header, if needed
-        if (!requestHeaders.containsKey("authorization")) {
-            Header wwwAuthenticateHeader = (Header)(responseHeaders.get("www-authenticate"));
+        if (!requestHeaders.containsKey(Authenticator.WWW_AUTH_RESP.toLowerCase())) {
+            Header wwwAuthenticateHeader = (Header)(responseHeaders.get(Authenticator.WWW_AUTH.toLowerCase()));
             if (null != wwwAuthenticateHeader) {
                 try {
                     Authenticator.authenticate(this,state);
+                } catch(HttpException e) {
+                    // ignored
+                }
+            }
+        }
+    }
+
+    /**
+     * Adds a <tt>Proxy-Authorization</tt> request if needed,
+     * as long as no <tt>Proxy-Authorization</tt> request header
+     * already exists.
+     */
+    protected void addProxyAuthorizationRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        // add authorization header, if needed
+        if (!requestHeaders.containsKey(Authenticator.PROXY_AUTH_RESP.toLowerCase())) {
+            Header wwwAuthenticateHeader = (Header)(responseHeaders.get(Authenticator.PROXY_AUTH.toLowerCase()));
+            if (null != wwwAuthenticateHeader) {
+                try {
+                    Authenticator.authenticateProxy(this,state);
                 } catch(HttpException e) {
                     // ignored
                 }
@@ -1239,13 +1289,14 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
                     expectedLength = -1;
                 }
-            } else if(canResponseHaveBody(statusCode)){
+            } else if(canResponseHaveBody(statusCode) && !getName().equals(ConnectMethod.NAME)){
                 /*
                  * According to the specification, a response with neither Content-Length
                  * nor Transfer-Encoding indicates that the response has no body.  In
                  * the real world, this usually means that the server just didn't know
                  * the content-length when it sent the response.  FIXME:  Should we do
                  * this only in non-strict mode?
+                 * If we do this we will hang forever waiting for a body!
                  */
                 expectedLength = -1;
             }
@@ -1368,7 +1419,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             buf.append(qString);
         }
 
-        if (!connection.isProxied()) {
+        if (!connection.isProxied() || connection.isTransparent()) {
             return (name + " " + buf.toString() + " " + protocol + "\r\n");
         } else {
             if (connection.isSecure()) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.7 2002/07/22 15:38:36 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/22 15:38:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.8 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -176,7 +176,9 @@ public class HttpConnectionManager
 
     /**
      * Return the port provided if not -1 (default), return 443 if the
-     * protocol is HTTPS, otherwise 80
+     * protocol is HTTPS, otherwise 80. 
+     *
+     * This functionality is a URLUtil and may be better off in URIUtils
      *
      * @param protocol the protocol to use to get the port for, e.g. http or
      *      https
@@ -217,7 +219,7 @@ public class HttpConnectionManager
     {
         // FIXME: This method is too big
         if (sURL == null) {
-            throw new MalformedURLException("sURL = null");
+            throw new MalformedURLException("URL is null");
         }
 
         URL url = new URL(sURL);
@@ -225,7 +227,7 @@ public class HttpConnectionManager
         String protocol = url.getProtocol();
         String host = url.getHost();
         int port = HttpConnectionManager.getPort(protocol, url.getPort());
-        String hostAndPort = host + ":" + port;
+        final String hostAndPort = host + ":" + port;
 
         if (log.isDebugEnabled()) {
             log.debug("HttpConnectionManager.getConnection:  key = "
@@ -236,54 +238,23 @@ public class HttpConnectionManager
         LinkedList listConnections = getConnections(hostAndPort);
         
         HttpConnection conn = null;
-        // get a connection from the 'pool', waiting for 'timeout' if none
-        // are currently available
+        // get a connection from the 'pool', waiting for 'timeout' if no
+        // connections are currently available
         synchronized(listConnections) {
             if (listConnections.size() > 0) {
                 conn = (HttpConnection)listConnections.removeFirst();
             } else {
                 // get number of connections to host:port
-                Integer numConnections = (Integer)mapNumConnections.get(hostAndPort);
-                if (numConnections == null) {
-                    log.error("HttpConnectionManager.getConnection:  "
-                        + "No connection count for " + hostAndPort);
-                    // This should never happen, but just in case we'll try to recover.
-                    numConnections = new Integer(0);
-                    mapNumConnections.put(hostAndPort, numConnections);
-                }
-                
+                Integer numConnections =  getConnectionsInUse(hostAndPort);
                 if (numConnections.intValue() < maxConnections) {
                     // Create a new connection
-                    if(log.isDebugEnabled()){
-                        log.debug("HttpConnectionManager.getConnection:  "
-                            + "creating connection for " + hostAndPort 
-                            + " via " + proxyHost + ":" + proxyPort);
-                    }
                     boolean isSecure = protocol.equalsIgnoreCase("HTTPS");
-                    conn = new HttpConnection(proxyHost, proxyPort, host, port, isSecure);
-                    numConnections = new Integer(numConnections.intValue()+1);
+                    conn = new HttpConnection(proxyHost, proxyPort, host, port,
+                        isSecure);
+                    numConnections = new Integer(numConnections.intValue() + 1);
                     mapNumConnections.put(hostAndPort, numConnections);
                 } else {
-                    // No connections available, so wait
-                    // Start the timeout thread
-                    TimeoutThread threadTimeout = new TimeoutThread();
-                    threadTimeout.setTimeout(timeout);
-                    threadTimeout.setWakeupThread(Thread.currentThread());
-                    threadTimeout.start();
-
-                    // wait for the connection to be available
-                    while(conn == null){    // spin lock
-                        try {
-                            log.debug("HttpConnectionManager.getConnection:  waiting for connection for " + host + ":" + port);
-                            listConnections.wait();
-                        } catch (InterruptedException e) {
-                            throw new HttpException("Timeout waiting for connection.");
-                        }
-                        if (listConnections.size() > 0) {
-                            conn = (HttpConnection)listConnections.removeFirst();
-                            threadTimeout.interrupt();
-                        }
-                    }
+                    conn = waitForConnection(listConnections, timeout);
                 }
             }
         }
@@ -292,7 +263,10 @@ public class HttpConnectionManager
     }
 
     /**
-     * Get the list of connections available for the given host and port
+     * Get the pool (list) of connections available for the given host and port
+     *
+     * @param hostAndPort the key for the connection pool
+     * @return a pool (list) of connections available for the given key
      */
     private LinkedList getConnections(String hostAndPort) {
         // Look for a list of connections for the given host:port
@@ -307,6 +281,56 @@ public class HttpConnectionManager
             }
         }
         return listConnections;
+    }
+    
+    /**
+     * Get the number of connections in use for the key
+     *
+     * @param hostAndPort the key that connections are tracked on
+     * @return the number of connections in use for the given key
+     */
+    public Integer getConnectionsInUse(String hostAndPort) {
+        // FIXME: Shouldn't this be synchronized on mapNumConnections? or
+        //        mapHosts?
+        Integer numConnections = (Integer)mapNumConnections.get(hostAndPort);
+        if (numConnections == null) {
+            log.error("HttpConnectionManager.getConnection:  "
+                + "No connection count for " + hostAndPort);
+            // This should never happen, but just in case we'll try to recover.
+            numConnections = new Integer(0);
+            mapNumConnections.put(hostAndPort, numConnections);
+        }
+        return numConnections;
+    }
+    
+    /**
+     * wait for a connection from the pool
+     */
+    private HttpConnection waitForConnection(LinkedList pool, long timeout)
+    throws HttpException {
+        // No connections available, so wait
+        // Start the timeout thread
+        TimeoutThread threadTimeout = new TimeoutThread();
+        threadTimeout.setTimeout(timeout);
+        threadTimeout.setWakeupThread(Thread.currentThread());
+        threadTimeout.start();
+
+        HttpConnection conn = null;
+        // wait for the connection to be available
+        while(conn == null){    // spin lock
+            try {
+                log.debug("HttpConnectionManager.getConnection:  waiting for "
+                    + "connection from " + pool);
+                pool.wait();
+            } catch (InterruptedException e) {
+                throw new HttpException("Timeout waiting for connection.");
+            }
+            if (pool.size() > 0) {
+                conn = (HttpConnection)pool.removeFirst();
+                threadTimeout.interrupt();
+            }
+        }
+        return conn;
     }
     
     /**
@@ -353,7 +377,7 @@ public class HttpConnectionManager
      * an outside mechanism to interrupt the waiting thread after the specified
      * timeout interval.
      */
-    private class TimeoutThread extends Thread
+    private static class TimeoutThread extends Thread
     {
         private long timeout = 0;
         private Thread thrdWakeup = null;

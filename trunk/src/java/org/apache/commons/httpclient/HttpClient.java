@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.51 2002/07/21 05:20:13 dion Exp $
- * $Revision: 1.51 $
- * $Date: 2002/07/21 05:20:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.52 2002/07/23 14:38:31 dion Exp $
+ * $Revision: 1.52 $
+ * $Date: 2002/07/23 14:38:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,6 +67,7 @@ import org.apache.commons.logging.LogFactory;
 
 import java.io.IOException;
 import java.net.URL;
+import javax.net.ssl.SSLSocketFactory;
 
 
 /**
@@ -79,8 +80,10 @@ import java.net.URL;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.51 $ $Date: 2002/07/21 05:20:13 $
+ * @author Ortwin Glück
+ * @version $Revision: 1.52 $ $Date: 2002/07/23 14:38:31 $
  */
+
 public class HttpClient {
 
 
@@ -109,6 +112,10 @@ public class HttpClient {
      */
     private HttpState state;
 
+    private SSLSocketFactory sslSocketFactory = null;
+
+    private int timeout = 0;
+
     // ------------------------------------------------------------- Properties
 
     /**
@@ -132,6 +139,23 @@ public class HttpClient {
      */
     public void setState(HttpState state) {
         this.state = state;
+    }
+
+    /**
+     * Specifies an alternative factory for SSL sockets.
+     * @see HttpConnection#setSSLSocketFactory(SSLSocketFactory) HttpConnection.setSSLSocketFactory
+     * @param sslSocketFactory a living instance of the alternative SSLSocketFactory
+     */
+    public void setSSLSocketFactory(SSLSocketFactory sslSocketFactory) {
+        this.sslSocketFactory = sslSocketFactory;
+    }
+
+    /**
+     * Sets the SO_TIMEOUT which is the timeout for waiting for data.
+     * @param timeout Timeout in milliseconds
+     */
+    public void setTimeout(int timeout) {
+        this.timeout = timeout;
     }
 
     // --------------------------------------------------------- Public Methods
@@ -313,7 +337,12 @@ public class HttpClient {
         }
 
         if (!connection.isOpen()) {
+            connection.setSSLSocketFactory(sslSocketFactory);
+            connection.setSoTimeout(timeout);
             connection.open();
+            if (connection.isProxied() && connection.isSecure()) {
+                method = new ConnectMethod(method);
+            }
         }
         return method.execute(getState(), connection);
     }
@@ -332,9 +361,7 @@ public class HttpClient {
      * @throws IOException when i/o errors occur closing the connection
      */
     public void endSession() throws IOException {
-        if (log.isDebugEnabled()) {
-            log.debug("HttpClient.endSession()");
-        }
+        log.debug("HttpClient.endSession()");
         if (null != connection) {
             connection.close();
             connection = null;
