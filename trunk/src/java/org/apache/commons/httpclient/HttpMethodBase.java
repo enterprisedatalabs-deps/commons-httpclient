@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.122 2003/03/11 22:20:09 olegk Exp $
- * $Revision: 1.122 $
- * $Date: 2003/03/11 22:20:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.123 2003/03/13 17:51:28 olegk Exp $
+ * $Revision: 1.123 $
+ * $Date: 2003/03/13 17:51:28 $
  *
  * ====================================================================
  *
@@ -76,6 +76,7 @@ import java.util.Set;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -133,7 +134,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.122 $ $Date: 2003/03/11 22:20:09 $
+ * @version $Revision: 1.123 $ $Date: 2003/03/13 17:51:28 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -238,8 +239,11 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Constructor specifying a URI.
+     * It is responsibility of the caller to ensure that URI elements
+     * (path & query parameters) are properly encoded (URL safe).
      *
-     * @param uri either an absolute or relative URI
+     * @param uri either an absolute or relative URI. The URI is expected
+     *            to be URL-encoded
      * 
      * @throws IllegalArgumentException when URI is invalid
      * @throws IllegalStateException when protocol of the absolute URI is not recognised
@@ -253,15 +257,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (uri == null || uri.equals("")) {
                 uri = "/";
             }
-
-            URI parsedURI;
-            try {
-                // for an escaped form on communication functions
-                parsedURI = new URI(uri.toCharArray());
-            } catch (URIException urie) {
-                // it is supposed that an URI is sent not to be escaped
-                parsedURI = new URI(uri);
-            }
+            URI parsedURI = new URI(uri);
 
             // only set the host if specified by the URI
             if (parsedURI.isAbsoluteURI()) {
@@ -400,8 +396,11 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Set the path part of my request.
+     * It is responsibility of the caller to ensure that the path is
+     * properly encoded (URL safe).
      *
-     * @param path the path to request
+     * @param path the path to request. The path is expected
+     *        to be URL-encoded
      */
     public void setPath(String path) {
         this.path = path;
@@ -458,7 +457,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Set my query string.
      *
      * @param params an array of {@link NameValuePair}s to add as query string
-     *        parameterss
+     *        parameters. The name/value pairs will be automcatically 
+     *        URL encoded
      */
     public void setQueryString(NameValuePair[] params) {
         LOG.trace("enter HttpMethodBase.setQueryString(NameValuePair[])");
@@ -1555,50 +1555,52 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param name the method name generate a request for
      * @param requestPath the path string for the request
      * @param query the query string for the request
-     * @param protocol the protocol to use (e.g. HTTP/1.0)
+     * @param version the protocol version to use (e.g. HTTP/1.0)
      *
      * @return a line to send to the server that will fulfil the request
      */
     protected static String generateRequestLine(HttpConnection connection,
-        String name, String requestPath, String query, String protocol) {
+        String name, String requestPath, String query, String version) {
         LOG.trace("enter HttpMethodBase.generateRequestLine(HttpConnection, "
             + "String, String, String, String)");
 
         StringBuffer buf = new StringBuffer();
-        String path = null;
-        try {
-            path = (requestPath == null) ? "/" : URIUtil.encodePath(requestPath);
-        } catch (URIException urie) {
-            LOG.error("URI path encoding error");
-            path = requestPath;
+        // Append method name
+        buf.append(name);
+        buf.append(" ");
+        // Absolute or relative URL?
+        if (!connection.isTransparent()) {
+            Protocol protocol = connection.getProtocol();
+            buf.append(protocol.getScheme().toLowerCase());
+            buf.append("://");
+            buf.append(connection.getHost());
+            if ((connection.getPort() != -1) && (connection.getPort() != protocol.getDefaultPort())) {
+                buf.append(":");
+                buf.append(connection.getPort());
+            }
         }
-        buf.append(path);
+        // Append path, if any
+        if (requestPath == null) {
+            buf.append("/");
+        } else {
+            if (!connection.isTransparent() && !requestPath.startsWith("/")) {
+                buf.append("/");
+            }
+            buf.append(requestPath);
+        }
+        // Append query, if any
         if (query != null) {
             if (query.indexOf("?") != 0) {
                 buf.append("?");
             }
-            String queryString = null;
-            queryString = (query == null) ? "/" : query;
-            buf.append(queryString);
+            buf.append(query);
         }
-
-        if (!connection.isProxied() || connection.isTransparent()) {
-            return (name + " " + buf.toString() + " " + protocol + "\r\n");
-        } else {
-            if (connection.isSecure()) {
-                return (name + " https://" + connection.getHost()
-                       + ((443 == connection.getPort()
-                               || -1 == connection.getPort())
-                          ? "" : (":" + connection.getPort())) + buf.toString()
-                       + " " + protocol + "\r\n");
-            } else {
-                return (name + " http://" + connection.getHost()
-                       + ((80 == connection.getPort()
-                               || -1 == connection.getPort())
-                          ? "" : (":" + connection.getPort())) + buf.toString()
-                       + " " + protocol + "\r\n");
-            }
-        }
+        // Append protocol
+        buf.append(" ");
+        buf.append(version);
+        buf.append("\r\n");
+        
+        return buf.toString();
     }
 
     /**

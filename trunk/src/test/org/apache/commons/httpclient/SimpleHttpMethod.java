@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.5 2003/02/11 03:23:05 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/02/11 03:23:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.6 2003/03/13 17:51:28 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/03/13 17:51:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -139,5 +139,10 @@ class SimpleHttpMethod extends HttpMethodBase{
         ensureResponseHeaderIsSet();
         return super.getResponseHeaders();
     }
-
+    
+    
+    public String getTestRequestLine(HttpConnection connection) {
+        return HttpMethodBase.generateRequestLine(connection, 
+          this.getName(), this.getPath(), this.getQueryString(), "HTTP/1.1");
+    }
 }

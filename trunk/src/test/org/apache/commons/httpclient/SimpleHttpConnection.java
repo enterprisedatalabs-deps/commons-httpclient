@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.10 2003/02/16 13:08:34 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/02/16 13:08:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.11 2003/03/13 17:51:28 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/03/13 17:51:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,6 +114,15 @@ class SimpleHttpConnection extends HttpConnection {
         super(null, -1, "localhost", 80, Protocol.getProtocol("http"));
     }
 
+    public SimpleHttpConnection(
+        String proxyHost,
+        int proxyPort,
+        String host,
+        int port,
+        Protocol protocol) {
+        super(proxyHost, proxyPort, host, port, protocol);
+    }
+
     public SimpleHttpConnection(String host, int port){
         super(host, port, Protocol.getProtocol("http"));
     }
@@ -191,12 +200,6 @@ class SimpleHttpConnection extends HttpConnection {
         return str;
     }
 
-    public boolean waitForResponse(long timeout_ms)
-        throws IOException, IllegalStateException {
-        return true;
-    }
-
-    
     public InputStream getResponseInputStream() {
         return inputStream;
     }
