@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.15 2002/08/06 19:47:29 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/08/06 19:47:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.16 2002/08/07 02:13:22 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/08/07 02:13:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import javax.net.SocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.15 $ $Date: 2002/08/06 19:47:29 $
+ * @version $Revision: 1.16 $ $Date: 2002/08/07 02:13:22 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -190,10 +190,17 @@ public class HttpConnection {
     /**
      * Return my port.
      *
+     * If the port is -1 (or less than 0) the default port for
+     * the current protocol is returned.
+     *
      * @return my port.
      */
     public int getPort() {
-        return _port;
+        if (_port < 0) {
+            return isSecure() ? 443 : 80;
+        } else {
+            return _port;
+        }
     }
 
     /**
@@ -470,15 +477,16 @@ public class HttpConnection {
 
         assertOpen();
         if(wireLog.isDebugEnabled() && (data.length > 0)) {
-            wireLog.debug(">> \"" + new String(data) + "\"");
+            String data_str =  new String(data);
+            wireLog.debug(">> \"" + data_str.trim() + "\" [\\r\\n]" );
         }
         try {
             _output.write(data);
         } catch(SocketException se){
-	    log.debug("HttpConnection: Socket exception while writing data", se);
+            log.debug("HttpConnection: Socket exception while writing data", se);
             throw new HttpRecoverableException(se.toString());
         } catch(IOException ioe) {
-	    log.debug("HttpConnection: Exception while writing data", ioe);
+            log.debug("HttpConnection: Exception while writing data", ioe);
             throw ioe;
         }
     }
@@ -513,16 +521,17 @@ public class HttpConnection {
 
         assertOpen();
         if(wireLog.isDebugEnabled() && (data.length > 0)) {
-            wireLog.debug(">> \"" + new String(data) + "\"");
+	    String data_str =  new String(data);
+            wireLog.debug(">> \"" + data_str.trim() + "\" [\\r\\n]" );
         }
         try{
             _output.write(data);
             writeLine();
         } catch(SocketException se){
-	    log.info("SocketException while writing data to output", se);
+            log.info("SocketException while writing data to output", se);
             throw new HttpRecoverableException(se.toString());
         } catch(IOException ioe){
-	    log.info("IOException while writing data to output", ioe);
+            log.info("IOException while writing data to output", ioe);
             throw ioe;
         }
     }
@@ -539,14 +548,14 @@ public class HttpConnection {
     throws IOException, IllegalStateException, HttpRecoverableException {
         log.trace("enter HttpConnection.writeLine()");
 
-        wireLog.debug(">> \\r\\n");
+        wireLog.debug(">> [\\r\\n]");
         try{
             _output.write(CRLF);
         } catch(SocketException se){
-	    log.warn("HttpConnection: Socket exception while writing data", se);
+            log.warn("HttpConnection: Socket exception while writing data", se);
             throw new HttpRecoverableException(se.toString());
         } catch(IOException ioe){
-	    log.warn("HttpConnection: IO exception while writing data", ioe);
+            log.warn("HttpConnection: IO exception while writing data", ioe);
             throw ioe;
         }
     }
@@ -648,7 +657,7 @@ public class HttpConnection {
             Object[] params = new Object[0];
             shutdownOutput.invoke(_socket, params);
         } catch (Exception ex) {
-	    log.debug("Unexpected Exception caught", ex);
+            log.debug("Unexpected Exception caught", ex);
             // Ignore, and hope everything goes right
         }
         // close output stream?

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.10 2002/07/30 03:01:47 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2002/07/30 03:01:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.11 2002/08/07 02:13:22 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/08/07 02:13:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -89,7 +89,7 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.10 $ $Date: 2002/07/30 03:01:47 $
+ * @version $Revision: 1.11 $ $Date: 2002/08/07 02:13:22 $
  */
 
 public class URIUtil {
@@ -536,7 +536,6 @@ public class URIUtil {
             return encode(str.getBytes(enc), safe, spaceAsPlus);
         } catch (UnsupportedEncodingException e) {
 	    log.warn("Unsupported encoding " + enc + " requested, using default");
-            e.printStackTrace();
             return encode(str.getBytes(), safe, spaceAsPlus);
         }
     }
