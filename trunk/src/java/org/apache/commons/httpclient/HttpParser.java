@@ -118,8 +118,10 @@ public class HttpParser {
             if ((line.charAt(0) == ' ') || (line.charAt(0) == '\t')) {
                 // we have continuation folded header
                 // so append value
-                value.append(' ');
-                value.append(line.trim());
+                if (value != null) {
+                    value.append(' ');
+                    value.append(line.trim());
+                }
             } else {
                 // make sure we save the previous name,value pair if present
                 if (name != null) {
