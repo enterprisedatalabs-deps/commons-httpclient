@@ -105,6 +105,14 @@ public class ClientApp
 	public static class HttpClientPanel
 		extends JPanel
 	{
+		private static final String strTenSpaces = "          ";
+		private static final String strFortySpaces = strTenSpaces
+			+ strTenSpaces
+			+ strTenSpaces
+			+ strTenSpaces;
+		private static final String strEightySpaces = strFortySpaces
+			+ strFortySpaces;
+			
 		public HttpClientPanel()
 		{
 			final JPanel panInput = new JPanel();
@@ -112,9 +120,20 @@ public class ClientApp
 			
 			final JPanel panDisplay = new JPanel();
 			panDisplay.setLayout(new BorderLayout());
-			
-			final JTextField tfURL = new JTextField(40);
-			tfURL.setText("http://www.yahoo.com/");
+
+			String[] aURLs = 
+					{
+						"http://www.apache.org/",
+						"http://www.google.com/",
+						"http://www.opensource.org/",
+						"http://www.yahoo.com/"
+					};
+					
+			final JComboBox cmbURL = new JComboBox(aURLs);
+			cmbURL.setToolTipText("Enter a URL");
+			cmbURL.setPrototypeDisplayValue(strEightySpaces);
+			cmbURL.setEditable(true);
+			cmbURL.setSelectedIndex(0);
 			
 			final JTextArea taResponse = new JTextArea();
 			taResponse.setEditable(false);
@@ -124,7 +143,7 @@ public class ClientApp
 			
 			final JButton btnGET = new JButton("GET");
 
-			tfURL.addActionListener(new ActionListener()
+			cmbURL.addActionListener(new ActionListener()
 				{
 					public void actionPerformed(ActionEvent ae)
 					{
@@ -136,13 +155,13 @@ public class ClientApp
 				{
 					public void actionPerformed(ActionEvent ae)
 					{
-						String strRawURL = tfURL.getText();
+						String strRawURL = (String) cmbURL.getSelectedItem();
 						if (strRawURL.length() > 0)
 						{
 							URL u = null;
 							try
 							{
-								u = new URL(strRawURL);
+								u = new URL(strRawURL.trim());
 								HttpClient client = new HttpClient();
 								GetMethod get = new GetMethod();
 								client.startSession(u);
@@ -176,7 +195,7 @@ public class ClientApp
 				});
 				
 			panInput.add(lblURL);
-			panInput.add(tfURL);
+			panInput.add(cmbURL);
 			panInput.add(btnGET);
 			
 			JScrollPane scroll = new JScrollPane(taResponse);
