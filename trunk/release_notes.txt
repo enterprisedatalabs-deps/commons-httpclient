@@ -1,5 +1,11 @@
 Changes since Release Candidate 1:
+
+ * 33988 - All classes overriding Object#hashCode & Object#equals methods have been reviewed 
+           regarding their hashCode/equals contract compliance
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 33947 - Exception in HttpConnection because of unchecked buffer size
+           Contributed by Ortwin Glueck <oglueck at apache.org>
  
  * 33856 - Fixed the problem with the credential-charset parameter not having an effect on
            the encoding of the NTLM credentials
