@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.2 2001/04/30 22:12:25 morgand Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/04/30 22:12:25 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import java.util.Hashtable;
  * Socket input stream wrapper.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.1 $ $Date: 2001/04/25 18:42:52 $
+ * @version $Revision: 1.2 $ $Date: 2001/04/30 22:12:25 $
  */
 
 public class ResponseInputStream
@@ -314,8 +314,12 @@ public class ResponseInputStream
         if (chunk) {
             
             try {
-                String numberValue = readLineFromStream().trim();
-                length = Integer.parseInt(numberValue, 16);
+                String numberValue = readLineFromStream();
+                if (numberValue == null) {
+                  throw new NumberFormatException();
+                }
+
+                length = Integer.parseInt(numberValue.trim(), 16);
             } catch (NumberFormatException e) {
                 // Critical error, unable to parse the chunk length
                 length = 0;
