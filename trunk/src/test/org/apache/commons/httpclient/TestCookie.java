@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22 2003/06/12 19:12:16 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2003/06/12 19:12:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.23 2003/07/19 08:46:59 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/07/19 08:46:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,6 +65,7 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
+
 import java.util.Date;
 import java.util.Vector;
 import java.util.SortedSet;
@@ -82,7 +83,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  */
 public class TestCookie extends TestCase {
 
@@ -999,6 +1000,29 @@ public class TestCookie extends TestCase {
         assertEquals("$Version=0; name=; $Domain=.whatever.com; $Path=/", s);
     }
     
+
+    /**
+     * Tests if cookie values with embedded comma are handled correctly.
+     */
+    public void testCookieWithComma() throws Exception {
+        CookieSpec parser = null;
+        Cookie[] cookies = null;
+        Header header = new Header("Set-Cookie", "a=b,c");
+
+        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.RFC2109);
+        cookies = parser.parse("localhost", 80, "/", false, header);
+        assertEquals("number of cookies", 2, cookies.length);
+        assertEquals("a", cookies[0].getName());
+        assertEquals("b", cookies[0].getValue());
+        assertEquals("c", cookies[1].getName());
+        assertEquals(null, cookies[1].getValue());
+
+        parser = CookiePolicy.getSpecByPolicy(CookiePolicy.NETSCAPE_DRAFT);
+        cookies = parser.parse("localhost", 80, "/", false, header);
+        assertEquals("number of cookies", 1, cookies.length);
+        assertEquals("a", cookies[0].getName());
+        assertEquals("b,c", cookies[0].getValue());
+    }
 
 }
 

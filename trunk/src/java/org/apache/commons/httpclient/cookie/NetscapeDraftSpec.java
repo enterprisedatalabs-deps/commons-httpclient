@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.7 2003/01/28 04:40:23 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 04:40:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.8 2003/07/19 08:46:59 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/07/19 08:46:59 $
  *
  * ====================================================================
  *
@@ -69,6 +69,8 @@ import java.util.Locale;
 import java.text.DateFormat; 
 import java.text.SimpleDateFormat;  
 import java.text.ParseException; 
+
+import org.apache.commons.httpclient.HeaderElement;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Cookie;
 
@@ -94,6 +96,93 @@ public class NetscapeDraftSpec extends CookieSpecBase {
     /** Default constructor */
     public NetscapeDraftSpec() {
         super();
+    }
+
+    /**
+      * Parses the Set-Cookie value into an array of <tt>Cookie</tt>s.
+      *
+      * <p>Syntax of the Set-Cookie HTTP Response Header:</p>
+      * 
+      * <p>This is the format a CGI script would use to add to 
+      * the HTTP headers a new piece of data which is to be stored by 
+      * the client for later retrieval.</p>
+      *  
+      * <PRE>
+      *  Set-Cookie: NAME=VALUE; expires=DATE; path=PATH; domain=DOMAIN_NAME; secure
+      * </PRE>
+      *
+      * <p>Please note that Netscape draft specification does not fully 
+      * conform to the HTTP header format. Netscape draft does not specify 
+      * whether multiple cookies may be sent in one header. Hence, comma 
+      * character may be present in unquoted cookie value or unquoted 
+      * parameter value.</p>
+      * 
+      * @link http://wp.netscape.com/newsref/std/cookie_spec.html
+      * 
+      * @param host the host from which the <tt>Set-Cookie</tt> value was
+      * received
+      * @param port the port from which the <tt>Set-Cookie</tt> value was
+      * received
+      * @param path the path from which the <tt>Set-Cookie</tt> value was
+      * received
+      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> value was
+      * received over secure conection
+      * @param header the <tt>Set-Cookie</tt> received from the server
+      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie value
+      * @throws MalformedCookieException if an exception occurs during parsing
+      */
+    public Cookie[] parse(String host, int port, String path, 
+        boolean secure, final String header) 
+        throws MalformedCookieException {
+            
+        LOG.trace("enter NetscapeDraftSpec.parse(String, port, path, boolean, Header)");
+
+        if (host == null) {
+            throw new IllegalArgumentException("Host of origin may not be null");
+        }
+        if (host.trim().equals("")) {
+            throw new IllegalArgumentException("Host of origin may not be blank");
+        }
+        if (port < 0) {
+            throw new IllegalArgumentException("Invalid port: " + port);
+        }
+        if (path == null) {
+            throw new IllegalArgumentException("Path of origin may not be null.");
+        }
+        if (header == null) {
+            throw new IllegalArgumentException("Header may not be null.");
+        }
+
+        if (path.trim().equals("")) {
+            path = PATH_DELIM;
+        }
+        host = host.toLowerCase();
+
+        String defaultPath = path;    
+        int lastSlashIndex = defaultPath.lastIndexOf(PATH_DELIM);
+        if (lastSlashIndex >= 0) {
+            if (lastSlashIndex == 0) {
+                //Do not remove the very first slash
+                lastSlashIndex = 1;
+            }
+            defaultPath = defaultPath.substring(0, lastSlashIndex);
+        }
+        HeaderElement headerelement = new HeaderElement(header.toCharArray());
+        Cookie cookie = new Cookie(host,
+                       headerelement.getName(),
+                       headerelement.getValue(),
+                       defaultPath, 
+                       null,
+                       false);
+        // cycle through the parameters
+        NameValuePair[] parameters = headerelement.getParameters();
+        // could be null. In case only a header element and no parameters.
+        if (parameters != null) {
+            for (int j = 0; j < parameters.length; j++) {
+                parseAttribute(parameters[j], cookie);
+            }
+        }
+        return new Cookie[] {cookie};
     }
 
 
