@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.53 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.53 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.54 2004/04/28 02:23:17 mbecke Exp $
+ * $Revision: 1.54 $
+ * $Date: 2004/04/28 02:23:17 $
  *
  * ====================================================================
  *
@@ -65,11 +65,11 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Gl�ck
+ * @author Ortwin Gl???ck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.53 $
+ * @version $Revision: 1.54 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -157,29 +157,20 @@ public class PostMethod extends EntityEnclosingMethod {
         super.clearRequestBody();
     }
 
-    /**
-     * Generates the request body.
-     * 
-     * <p>This method must be overwritten by sub-classes that implement
-     * alternative request content input methods
-     * </p>   
-     * 
-     * @return request body as an array of bytes. If the request content 
-     *          has not been set, returns <tt>null</tt>.
-     * 
-     * @since 2.0beta1
+    /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.methods.EntityEnclosingMethod#generateRequestEntity()
      */
-    protected byte[] generateRequestBody() {
-        LOG.trace("enter PostMethod.renerateRequestBody()");
+    protected RequestEntity generateRequestEntity() {
         if (!this.params.isEmpty()) {
             String content = EncodingUtil.formUrlEncode(getParameters(), getRequestCharSet());
-            return EncodingUtil.getAsciiBytes(content);
+            ByteArrayRequestEntity entity = new ByteArrayRequestEntity();
+            entity.setContent(EncodingUtil.getAsciiBytes(content));
+            return entity;
         } else {
-            return super.generateRequestBody();
+            return super.generateRequestEntity();
         }
     }
-
-
+    
     /**
      * Sets the value of parameter with parameterName to parameterValue. This method
      * does not preserve the initial insertion order.
@@ -438,5 +429,4 @@ public class PostMethod extends EntityEnclosingMethod {
             }
         }
     }
-
 }

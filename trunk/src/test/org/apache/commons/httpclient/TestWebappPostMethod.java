@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.5 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.6 2004/04/28 02:23:16 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/04/28 02:23:16 $
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import java.io.*;
  * Webapp tests specific to the PostMethod.
  *
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestWebappPostMethod.java,v 1.5 2004/02/22 18:08:50 olegk Exp $
+ * @version $Id: TestWebappPostMethod.java,v 1.6 2004/04/28 02:23:16 mbecke Exp $
  */
 public class TestWebappPostMethod extends TestWebappBase {
 
@@ -203,6 +203,12 @@ public class TestWebappPostMethod extends TestWebappBase {
         assertFalse("Return value of the method is expected to be false", method.removeParameter("param"));
     }
 
+    private String getRequestAsString(RequestEntity entity) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        entity.writeRequest(bos);
+        return new String(bos.toByteArray(), "UTF-8");
+    }
+    
     /**
      * Test if setParameter overwrites existing parameter values.
      */
@@ -212,9 +218,9 @@ public class TestWebappPostMethod extends TestWebappBase {
         method.addParameter("param", "a");
         method.addParameter("param", "b");
         method.addParameter("param", "c");
-        assertEquals("param=a&param=b&param=c", method.getRequestBodyAsString());
+        assertEquals("param=a&param=b&param=c", getRequestAsString(method.getRequestEntity()));
         method.setParameter("param", "a");
-        assertEquals("param=a", method.getRequestBodyAsString());
+        assertEquals("param=a", getRequestAsString(method.getRequestEntity()));
     }
 
 }

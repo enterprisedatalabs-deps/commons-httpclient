@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.21 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.22 2004/04/28 02:23:16 mbecke Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/04/28 02:23:16 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -30,7 +30,7 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 
@@ -40,13 +40,14 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.RequestEntity;
 
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Gl?ck
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.21 $ $Date: 2004/02/22 18:08:49 $
+ * @version $Revision: 1.22 $ $Date: 2004/04/28 02:23:16 $
  */
 public class TestMethodsNoHost extends TestNoHostBase {
 
@@ -74,18 +75,24 @@ public class TestMethodsNoHost extends TestNoHostBase {
 
     // ----------------------------------------------------------------- Tests
 
-    public void testPostParametersEncoding() throws IOException {
+    private String getRequestAsString(RequestEntity entity) throws Exception {
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        entity.writeRequest(bos);
+        return new String(bos.toByteArray(), "UTF-8");
+    }
+    
+    public void testPostParametersEncoding() throws Exception {
         PostMethod post = new PostMethod();
         post.setRequestBody(new NameValuePair[] { PAIR });
-        assertEquals("name=value", post.getRequestBodyAsString());
+        assertEquals("name=value", getRequestAsString(post.getRequestEntity()));
 
         post.setRequestBody(new NameValuePair[]{ PAIR, PAIR1, PAIR2 });
         assertEquals("name=value&name1=value1&name2=value2", 
-            post.getRequestBodyAsString());
+            getRequestAsString(post.getRequestEntity()));
 
         post.setRequestBody(new NameValuePair[]{ PAIR, PAIR1, PAIR2, new NameValuePair("hasSpace", "a b c d") });
         assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d",
-            post.getRequestBodyAsString());
+            getRequestAsString(post.getRequestEntity()));
 
     }
 
@@ -93,7 +100,7 @@ public class TestMethodsNoHost extends TestNoHostBase {
         PostMethod post = new PostMethod("/foo");
         String body = "this+is+the+body";
         post.setRequestBody(body);
-        assertEquals(body, post.getRequestBodyAsString());
+        assertEquals(body, getRequestAsString(post.getRequestEntity()));
     }
 
 

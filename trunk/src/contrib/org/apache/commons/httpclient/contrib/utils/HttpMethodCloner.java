@@ -51,7 +51,7 @@ public class HttpMethodCloner {
       EntityEnclosingMethod m, EntityEnclosingMethod copy )
         throws java.io.IOException
      {
-         copy.setRequestBody(m.getRequestBodyAsString());
+         copy.setRequestEntity(m.getRequestEntity());
      }
  
     private static void copyHttpMethodBase(

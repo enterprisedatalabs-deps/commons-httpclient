@@ -30,6 +30,9 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
@@ -38,6 +41,7 @@ import java.util.StringTokenizer;
 
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.httpclient.util.URIUtil;
 
 /**
@@ -160,10 +164,15 @@ public class TestMethodCharEncoding extends TestCase {
     }
 
 
-    private void verifyEncoding(final InputStream instream, final int[] sample)
+    private void verifyEncoding(RequestEntity entity, int[] sample)
      throws IOException  {
-        assertNotNull("Request body", instream);
         
+        assertNotNull("Request body", entity);
+
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        entity.writeRequest(bos);
+        
+        InputStream instream = new ByteArrayInputStream(bos.toByteArray());
         for (int i = 0; i < sample.length; i++) {
             int b = instream.read();
             assertTrue("Unexpected end of stream", b != -1);
@@ -174,16 +183,15 @@ public class TestMethodCharEncoding extends TestCase {
         assertTrue("End of stream expected", instream.read() == -1);
     }
     
-    
     public void testLatinAccentInRequestBody() throws IOException {
 
         PostMethod httppost = new PostMethod("/");
         httppost.setRequestBody(constructString(SWISS_GERMAN_STUFF_UNICODE));
         // Test default encoding ISO-8859-1
-        verifyEncoding(httppost.getRequestBody(), SWISS_GERMAN_STUFF_ISO8859_1);
+        verifyEncoding(httppost.getRequestEntity(), SWISS_GERMAN_STUFF_ISO8859_1);
         // Test UTF-8 encoding
         httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_UTF8);
-        verifyEncoding(httppost.getRequestBody(), SWISS_GERMAN_STUFF_UTF8);
+        verifyEncoding(httppost.getRequestEntity(), SWISS_GERMAN_STUFF_UTF8);
 
     }
     
@@ -194,13 +202,13 @@ public class TestMethodCharEncoding extends TestCase {
 
         // Test UTF-8 encoding
         httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_UTF8);
-        verifyEncoding(httppost.getRequestBody(), RUSSIAN_STUFF_UTF8);
+        verifyEncoding(httppost.getRequestEntity(), RUSSIAN_STUFF_UTF8);
         // Test KOI8-R
         httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_KOI8_R);
-        verifyEncoding(httppost.getRequestBody(), RUSSIAN_STUFF_KOI8R);
+        verifyEncoding(httppost.getRequestEntity(), RUSSIAN_STUFF_KOI8R);
         // Test WIN1251
         httppost.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_WIN1251);
-        verifyEncoding(httppost.getRequestBody(), RUSSIAN_STUFF_WIN1251);
+        verifyEncoding(httppost.getRequestEntity(), RUSSIAN_STUFF_WIN1251);
 
     }
 
@@ -247,9 +255,12 @@ public class TestMethodCharEncoding extends TestCase {
         httppost.setRequestHeader("Content-Type", PostMethod.FORM_URL_ENCODED_CONTENT_TYPE 
             + "; charset=" + CHARSET_UTF8);
 
+        ByteArrayOutputStream bos = new ByteArrayOutputStream();
+        httppost.getRequestEntity().writeRequest(bos);
+        
         Map params = new HashMap();
         StringTokenizer tokenizer = new StringTokenizer(
-        httppost.getRequestBodyAsString(), "&");
+            new String(bos.toByteArray(), CHARSET_UTF8), "&");
         while (tokenizer.hasMoreTokens()) {
             String s = tokenizer.nextToken();
             int i = s.indexOf('=');
