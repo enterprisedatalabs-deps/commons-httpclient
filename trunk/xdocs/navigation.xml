@@ -6,11 +6,12 @@
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.13 2004/09/16 06:24:43 olegk Exp $</revision>
+    <revision>$Id: navigation.xml,v 1.14 2004/09/20 02:33:14 mbecke Exp $</revision>
   </properties>
 
   <body>
     <menu name="Overview">
+      <item name="HttpClient 2.0" href="../index.html"/>
       <item name="Features" href="/features.html"/>
       <item name="News" href="/news.html"/>
       <item name="Status" href="/status.html"/>
