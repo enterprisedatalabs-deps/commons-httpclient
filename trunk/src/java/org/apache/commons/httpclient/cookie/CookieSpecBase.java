@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.13 2003/03/07 18:23:45 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/03/07 18:23:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.14 2003/04/17 03:00:31 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/04/17 03:00:31 $
  *
  * ====================================================================
  *
@@ -63,18 +63,17 @@
 
 package org.apache.commons.httpclient.cookie;
 
-import java.util.List;
-import java.util.LinkedList;
 import java.util.Date;
-import java.util.Locale;   
-import java.text.DateFormat; 
-import java.text.ParseException; 
-import java.text.SimpleDateFormat;  
-import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.HttpException;
+import java.util.LinkedList;
+import java.util.List;
+
+import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderElement;
-import org.apache.commons.httpclient.Cookie;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.util.DateParseException;
+import org.apache.commons.httpclient.util.DateParser;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -95,25 +94,10 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @since 2.0 
  */
-
 public class CookieSpecBase implements CookieSpec {
+    
     /** Log object */
     protected static final Log LOG = LogFactory.getLog(CookieSpec.class);
-
-    /** List of valid date formats for the "expires" cookie attribute. */
-    private static final DateFormat[] EXPIRY_FORMATS = {
-       // RFC 1123, 822, Date and time specification is English.
-       new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd-MMM-yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd-MMM-yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd MMM yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE dd MMM yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd MMM yy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss z", Locale.US),
-       new SimpleDateFormat("EEE, dd-MMM-yyyy HH-mm-ss z", Locale.US),
-       new SimpleDateFormat("EEE dd-MMM-yyyy HH-mm-ss z", Locale.US)
-    };
 
     /** Default constructor */
     public CookieSpecBase() {
@@ -348,7 +332,6 @@ public class CookieSpecBase implements CookieSpec {
                 throw new MalformedCookieException(
                     "Missing value for expires attribute");
             }
-            boolean set = false;
             // trim single quotes around expiry if present
             // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
             if (paramValue.length() > 1 
@@ -358,18 +341,10 @@ public class CookieSpecBase implements CookieSpec {
                     = paramValue.substring (1, paramValue.length() - 1);
             }
 
-            for (int k = 0; k < EXPIRY_FORMATS.length; k++) {
-
-                try {
-                    Date date = EXPIRY_FORMATS[k].parse(paramValue);
-                    cookie.setExpiryDate(date);
-                    set = true;
-                    break;
-                } catch (ParseException e) {
-                    //Ignore and move on
-                }
-            }
-            if (!set) {
+            try {
+                cookie.setExpiryDate(DateParser.parseDate(paramValue));
+            } catch (DateParseException dpe) {
+                LOG.debug("Error parsing cookie date", dpe);
                 throw new MalformedCookieException(
                     "Unable to parse expiration date parameter: " 
                     + paramValue);
