@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4 2003/06/19 23:28:20 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2003/06/19 23:28:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.5 2003/07/19 09:41:38 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/07/19 09:41:38 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ public class TestURI extends TestNoHost {
         URI baseURI = null;
         
         try {
-            baseURI = new URI( "http://a/b/c/d;p?q" );
+            baseURI = new URI("http://a/b/c/d;p?q", false);
         } catch ( URIException e ) {
             fail( "unable to create base URI: " + e );
         }
@@ -153,7 +153,7 @@ public class TestURI extends TestNoHost {
             URI testURI = null;
             
             try {
-                testURI = new URI( baseURI, testRelativeURIs[i][0] );
+                testURI = new URI( baseURI, testRelativeURIs[i][0], false );
             } catch ( URIException e ) {
                 e.printStackTrace();
                 fail( 

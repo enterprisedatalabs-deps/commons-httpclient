@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.38 2003/07/11 21:55:09 mbecke Exp $
- * $Revision: 1.38 $
- * $Date: 2003/07/11 21:55:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.39 2003/07/19 09:41:38 olegk Exp $
+ * $Revision: 1.39 $
+ * $Date: 2003/07/19 09:41:38 $
  *
  * ====================================================================
  *
@@ -143,7 +143,7 @@ import java.util.Hashtable;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.38 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.39 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -154,6 +154,43 @@ public class URI implements Cloneable, Comparable, Serializable {
     protected URI() {
     }
 
+    /**
+     * Construct a URI from a string with the given charset. The input string can 
+     * be either in escaped or unescaped form. 
+     *
+     * @param s URI character sequence
+     * @param escaped <tt>true</tt> if URI character sequence is in escaped form. 
+     *                <tt>false</tt> otherwise. 
+     * @param charset the charset string to do escape encoding, if required
+     * 
+     * @throws URIException If the URI cannot be created.
+     * @throws NullPointerException if input string is <code>null</code>
+     * 
+     * @see #getProtocolCharset
+     */
+    public URI(String s, boolean escaped, String charset)
+        throws URIException, NullPointerException {
+        protocolCharset = charset;
+        parseUriReference(s, escaped);
+    }
+
+    /**
+     * Construct a URI from a string with the given charset. The input string can 
+     * be either in escaped or unescaped form. 
+     *
+     * @param s URI character sequence
+     * @param escaped <tt>true</tt> if URI character sequence is in escaped form. 
+     *                <tt>false</tt> otherwise. 
+     * 
+     * @throws URIException If the URI cannot be created.
+     * @throws NullPointerException if input string is <code>null</code>
+     * 
+     * @see #getProtocolCharset
+     */
+    public URI(String s, boolean escaped)
+        throws URIException, NullPointerException {
+        parseUriReference(s, escaped);
+    }
 
     /**
      * Construct a URI as an escaped form of a character array with the given
@@ -164,6 +201,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @throws URIException If the URI cannot be created.
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
      * @see #getProtocolCharset
+     * 
+     * @deprecated Use #URI(String, boolean, String)
      */
     public URI(char[] escaped, String charset) 
         throws URIException, NullPointerException {
@@ -181,6 +220,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @throws URIException If the URI cannot be created.
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
      * @see #getDefaultProtocolCharset
+     * 
+     * @deprecated Use #URI(String, boolean)
      */
     public URI(char[] escaped) 
         throws URIException, NullPointerException {
@@ -196,6 +237,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param charset the charset string to do escape encoding
      * @throws URIException If the URI cannot be created.
      * @see #getProtocolCharset
+     * 
+     * @deprecated Use #URI(String, boolean, String)
      */
     public URI(String original, String charset) throws URIException {
         protocolCharset = charset;
@@ -215,6 +258,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * It is one of absoluteURI and relativeURI.
      * @throws URIException If the URI cannot be created.
      * @see #getDefaultProtocolCharset
+     * 
+     * @deprecated Use #URI(String, boolean)
      */
     public URI(String original) throws URIException {
         parseUriReference(original, false);
@@ -412,9 +457,26 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param base the base URI
      * @param relative the relative URI string
      * @throws URIException If the new URI cannot be created.
+     * 
+     * @deprecated Use #URI(URI, String, boolean)
      */
     public URI(URI base, String relative) throws URIException {
         this(base, new URI(relative));
+    }
+
+
+    /**
+     * Construct a general URI with the given relative URI string.
+     *
+     * @param base the base URI
+     * @param relative the relative URI string
+     * @param escaped <tt>true</tt> if URI character sequence is in escaped form. 
+     *                <tt>false</tt> otherwise.
+     *  
+     * @throws URIException If the new URI cannot be created.
+     */
+    public URI(URI base, String relative, boolean escaped) throws URIException {
+        this(base, new URI(relative, escaped));
     }
 
 

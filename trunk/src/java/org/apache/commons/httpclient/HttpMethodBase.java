@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.169 2003/07/16 20:48:27 olegk Exp $
- * $Revision: 1.169 $
- * $Date: 2003/07/16 20:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.170 2003/07/19 09:41:37 olegk Exp $
+ * $Revision: 1.170 $
+ * $Date: 2003/07/19 09:41:37 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.169 $ $Date: 2003/07/16 20:48:27 $
+ * @version $Revision: 1.170 $ $Date: 2003/07/19 09:41:37 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -266,7 +266,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (uri == null || uri.equals("")) {
                 uri = "/";
             }
-            URI parsedURI = new URI(uri.toCharArray());
+            URI parsedURI = new URI(uri, true);
             
             // only set the host if specified by the URI
             if (parsedURI.isAbsoluteURI()) {
@@ -1120,7 +1120,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 conn.getPort(), 
                 this.getPath()
             );
-            redirectUri = new URI(location.toCharArray());
+            redirectUri = new URI(location, true);
             if (redirectUri.isRelativeURI()) {
                 if (isStrictMode()) {
                     LOG.warn("Redirected location '" + location 
