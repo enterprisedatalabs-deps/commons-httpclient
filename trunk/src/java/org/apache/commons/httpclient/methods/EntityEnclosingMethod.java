@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.18 2003/06/19 07:54:33 oglueck Exp $
- * $Revision: 1.18 $
- * $Date: 2003/06/19 07:54:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.19 2003/07/05 18:43:04 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/07/05 18:43:04 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.18 $
+ * @version $Revision: 1.19 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -150,35 +150,6 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      */
     public EntityEnclosingMethod(String uri) {
         super(uri);
-        setFollowRedirects(false);
-    }
-
-    /**
-     * Constructor specifying a URI and a tempDir.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     *
-     * @deprecated the client is responsible for disk I/O
-     * @since 2.0
-     */
-    public EntityEnclosingMethod(String uri, String tempDir) {
-        super(uri, tempDir);
-        setFollowRedirects(false);
-    }
-
-    /**
-     * Constructor specifying a URI, tempDir and tempFile.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     * @param tempFile file to store temporary data in
-     *
-     * @deprecated the client is responsible for disk I/O
-     * @since 2.0
-     */
-    public EntityEnclosingMethod(String uri, String tempDir, String tempFile) {
-        super(uri, tempDir, tempFile);
         setFollowRedirects(false);
     }
 

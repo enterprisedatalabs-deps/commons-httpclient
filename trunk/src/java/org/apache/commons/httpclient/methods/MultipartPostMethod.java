@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.17 2003/04/07 19:23:36 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/04/07 19:23:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.18 2003/07/05 18:43:04 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/07/05 18:43:04 $
  *
  * ====================================================================
  *
@@ -116,27 +116,6 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      */
     public MultipartPostMethod(String uri) {
         super(uri);
-    }
-
-    /**
-     * Constructor specifying a URI and tempDir.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     */
-    public MultipartPostMethod(String uri, String tempDir) {
-        super(uri, tempDir);
-    }
-
-    /**
-     * Constructor specifying a URI, tempDir and tempFile.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     * @param tempFile file to store temporary data in
-     */
-    public MultipartPostMethod(String uri, String tempDir, String tempFile) {
-        super(uri, tempDir, tempFile);
     }
 
     /**

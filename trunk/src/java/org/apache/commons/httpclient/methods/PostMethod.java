@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45 2003/06/23 23:41:40 mbecke Exp $
- * $Revision: 1.45 $
- * $Date: 2003/06/23 23:41:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.46 2003/07/05 18:43:04 olegk Exp $
+ * $Revision: 1.46 $
+ * $Date: 2003/07/05 18:43:04 $
  *
  * ====================================================================
  *
@@ -102,7 +102,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.45 $
+ * @version $Revision: 1.46 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -140,33 +140,6 @@ public class PostMethod extends EntityEnclosingMethod {
      */
     public PostMethod(String uri) {
         super(uri);
-    }
-
-    /**
-     * Constructor specifying a URI and a tempDir.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     *
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public PostMethod(String uri, String tempDir) {
-        super(uri, tempDir);
-    }
-
-    /**
-     * Constructor specifying a URI, tempDir and tempFile.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     * @param tempFile file to store temporary data in
-     *
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public PostMethod(String uri, String tempDir, String tempFile) {
-        super(uri, tempDir, tempFile);
     }
 
     // ----------------------------------------------------- Instance Methods

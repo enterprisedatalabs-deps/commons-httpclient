@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.24 2003/04/29 22:18:08 olegk Exp $
- * $Revision: 1.24 $
- * $Date: 2003/04/29 22:18:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.25 2003/07/05 18:43:04 olegk Exp $
+ * $Revision: 1.25 $
+ * $Date: 2003/07/05 18:43:04 $
  *
  * ====================================================================
  *
@@ -63,18 +63,7 @@
 
 package org.apache.commons.httpclient.methods;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URLEncoder;
-
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -117,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * 
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
@@ -126,40 +115,6 @@ public class GetMethod extends HttpMethodBase {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(GetMethod.class);
-
-    /** 
-     * Temporary directory.
-     * @deprecated the client is responsible for disk I/O
-     */
-    private static final String TEMP_DIR = "temp/";
-
-
-    // ----------------------------------------------------- Instance Variables
-
-    /** 
-     * File which contains the buffered data.
-     * @deprecated the client is responsible for disk I/O
-     */
-    private File fileData;
-
-    /** 
-     * Temporary directory to use.
-     * @deprecated the client is responsible for disk I/O
-     */
-    private String tempDir = TEMP_DIR;
-
-    /** 
-     * Temporary file to use.
-     * @deprecated the client is responsible for disk I/O
-     */
-    private String tempFile = null;
-
-    /** 
-     * By default, the get method will buffer read data to the memory.
-     * @deprecated the client is responsible for disk I/O
-     */
-    private boolean useDisk = false;
-
 
     // ----------------------------------------------------------- Constructors
 
@@ -185,86 +140,6 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
-    /**
-     * Constructor.
-     * 
-     * @param path the path to request
-     * @param tempDir the directory in which to store temporary files
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public GetMethod(String path, String tempDir) {
-        super(path);
-        LOG.trace("enter GetMethod(String, String)");
-        setUseDisk(true);
-        setTempDir(tempDir);
-        setFollowRedirects(true);
-    }
-
-    /**
-     * Constructor.
-     * 
-     * @param path the path to request
-     * @param tempDir the directory in which to store temporary files
-     * @param tempFile the file (under tempDir) to buffer contents to
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public GetMethod(String path, String tempDir, String tempFile) {
-        super(path);
-        LOG.trace("enter GetMethod(String, String, String)");
-        setUseDisk(true);
-        setTempDir(tempDir);
-        setTempFile(tempFile);
-        setFollowRedirects(true);
-    }
-
-    /**
-     * Constructor.
-     * 
-     * @param path the path to request
-     * @param fileData the file to buffer contents to
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public GetMethod(String path, File fileData) {
-        this(path);
-        LOG.trace("enter GetMethod(String, File)");
-        useDisk = true;
-        this.fileData = fileData;
-        setFollowRedirects(true);
-    }
-
-    //~ Methods ································································
-
-    /**
-     * File data setter.
-     * 
-     * @param fileData the file to buffer data to
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public void setFileData(File fileData) {
-        checkNotUsed();
-        this.fileData = fileData;
-    }
-
-    /**
-     * File data getter.
-     * 
-     * @return the file being used for buffering data
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public File getFileData() {
-        return fileData;
-    }
-
     // --------------------------------------------------------- Public Methods
 
     /**
@@ -278,84 +153,7 @@ public class GetMethod extends HttpMethodBase {
         return "GET";
     }
 
-    /**
-     * Temporary directory setter.
-     * 
-     * @param tempDir New value of tempDir
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public void setTempDir(String tempDir) {
-        checkNotUsed();
-        this.tempDir = tempDir;
-        setUseDisk(true);
-    }
-
-    /**
-     * Temporary directory getter.
-     * 
-     * @return the current temporary directory
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public String getTempDir() {
-        return tempDir;
-    }
-
-    /**
-     * Temporary file setter.
-     * 
-     * @param tempFile New value of tempFile
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public void setTempFile(String tempFile) {
-        checkNotUsed();
-        this.tempFile = tempFile;
-    }
-
-    /**
-     * Temporary file getter.
-     * 
-     * @return the current temporary file
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public String getTempFile() {
-        return tempFile;
-    }
-
     // ------------------------------------------------------------- Properties
-
-    /**
-     * Buffer the response in a file or not. The default is false.
-     * 
-     * @param useDisk If true the entire response will be buffered in a
-     *        temporary file.
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public void setUseDisk(boolean useDisk) {
-        checkNotUsed();
-        this.useDisk = useDisk;
-    }
-
-    /**
-     * Tells if the response will be buffered in a file.
-     * 
-     * @return true if the response will be buffered
-     * 
-     * @deprecated the client is responsible for disk I/O
-     * @since 1.0
-     */
-    public boolean getUseDisk() {
-        return useDisk;
-    }
 
     /**
      * Override recycle to reset redirects default.
@@ -366,75 +164,7 @@ public class GetMethod extends HttpMethodBase {
         LOG.trace("enter GetMethod.recycle()");
 
         super.recycle();
-        this.fileData = null;
         setFollowRedirects(true);
     }
 
-    // ----------------------------------------------------- HttpMethod Methods
-
-    /**
-     * Overrides method in {@link HttpMethodBase} to write data to the
-     * appropriate buffer.
-     * 
-     * @param state the shared http state
-     * @param conn the connection to read data from
-     * 
-     * @throws IOException when there are problems reading from the connection
-     * @throws HttpException when a protocol error occurs or state is invalid
-     * @since 2.0
-     */
-    protected void readResponseBody(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        LOG.trace("enter GetMethod.readResponseBody(HttpState, HttpConnection)");
-
-        super.readResponseBody(state, conn);
-
-        OutputStream out = null;
-        if (useDisk) {
-            out = new FileOutputStream(createTempFile());
-            InputStream in = getResponseBodyAsStream();
-            byte[] buffer = new byte[10000];
-            int len ;
-            while ((len = in.read(buffer)) > 0) {
-                out.write(buffer, 0, len);
-            }
-            in.close();
-            out.close();
-            setResponseStream(new FileInputStream(createTempFile()));
-        }
-    }
-
-    /**
-     * Returns the file buffer, creating it if necessary. The created file is
-     * deleted when the VM exits.
-     * @return Temporary file to hold the data buffer.
-     *
-     * @deprecated the client is responsible for disk I/O
-     */
-    private File createTempFile() {
-        if (fileData == null) {
-            // Create a temporary file on the HD
-            File dir = new File(tempDir);
-            dir.deleteOnExit();
-            dir.mkdirs();
-            String tempFileName = null;
-            if (tempFile == null) {
-                String encodedPath = URLEncoder.encode(getPath());
-                int length = encodedPath.length();
-                if (length > 200) {
-                    encodedPath =
-                        encodedPath.substring(length - 190, length);
-                }
-                tempFileName = System.currentTimeMillis() + "-"
-                    + encodedPath + ".tmp";
-            } else {
-                tempFileName = tempFile;
-            }
-            fileData = new File(tempDir, tempFileName);
- 
-            fileData = new File(tempDir, tempFileName);
-            fileData.deleteOnExit();
-        }
-        return fileData;
-    }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.5 2003/04/06 22:31:54 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/04/06 22:31:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.6 2003/07/05 18:43:04 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/07/05 18:43:04 $
  *
  * ====================================================================
  *
@@ -66,6 +66,7 @@ package org.apache.commons.httpclient.methods;
 import java.io.IOException;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -87,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @since 2.0beta1
  */
 
-public abstract class ExpectContinueMethod extends GetMethod {
+public abstract class ExpectContinueMethod extends HttpMethodBase {
     
     /** This flag specifies whether "expect: 100-continue" handshake is
      * to be used prior to sending the request body */
@@ -114,33 +115,6 @@ public abstract class ExpectContinueMethod extends GetMethod {
      */
     public ExpectContinueMethod(String uri) {
         super(uri);
-    }
-
-    /**
-     * Constructor specifying a URI and a tempDir.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     *
-     * @deprecated the client is responsible for disk I/O
-     * @since 2.0
-     */
-    public ExpectContinueMethod(String uri, String tempDir) {
-        super(uri, tempDir);
-    }
-
-    /**
-     * Constructor specifying a URI, tempDir and tempFile.
-     *
-     * @param uri either an absolute or relative URI
-     * @param tempDir directory to store temp files in
-     * @param tempFile file to store temporary data in
-     *
-     * @deprecated the client is responsible for disk I/O
-     * @since 2.0
-     */
-    public ExpectContinueMethod(String uri, String tempDir, String tempFile) {
-        super(uri, tempDir, tempFile);
     }
 
     /**
