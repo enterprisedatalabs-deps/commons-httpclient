@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.5 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.5 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/HeaderServlet.java,v 1.2 2001/10/04 17:49:14 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/10/04 17:49:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +14,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +22,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,97 +58,38 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
+ */
 
 package org.apache.commons.httpclient;
 
-import java.util.Hashtable;
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.util.*;
 
-/**
- * The connection interceptor.
- * 
- * @author Remy Maucherat
- */
+public class HeaderServlet extends MultiMethodServlet {
+    protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        response.setHeader("HeaderSetByServlet","Yes");
 
-public interface ConnectionInterceptor {
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+        out.println("<html>");
+        out.println("<head><title>Header Serlvet: " + request.getMethod() + "</title></head>");
+        out.println("<body>");
 
+        out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
+        out.println("<p>Request Headers:</p>");
 
-    // --------------------------------------------------------- Public Methods
-
-
-    /**
-     * Connect.
-     */
-    public void connect();
-
-
-    /**
-     * Disconnect.
-     */
-    public void disconnect();
-
-
-    /**
-     * Retry.
-     * 
-     * @return boolean true if a retry should be attempted
-     */
-    public boolean retry(int status);
-
-
-    /**
-     * Recieved an informational status code.
-     * 
-     * @return boolean true if a retry should be attempted
-     */
-    public boolean info(int status, Hashtable headers);
-
-
-    /**
-     * Unexpected error.
-     * 
-     * @param status Status code; can be equal to -1 if status code is not 
-     * known
-     * @param e Underlying exception; can be null
-     * @return boolean true if processing of the request should be stopped
-     */
-    public boolean error(int status, Exception e);
-
-
-    /**
-     * Sent request.
-     * 
-     * @param requestLine Request line sent
-     * @param headers Headers sent
-     */
-    public void sentRequest();
-
-
-    /**
-     * Received response.
-     * 
-     * @param responseLine Response line recieved
-     * @param headers Headers recieved
-     */
-    public void receivedResponse();
-
-
-    /**
-     * Received expectation.
-     */
-    public void receivedExpectation();
-
-
-    /**
-     * Required authentication.
-     */
-    public void requiredAuthentication();
-
-
-    /**
-     * Authenticate.
-     */
-    public void authenticate();
-
-
+        Enumeration names = request.getHeaderNames();
+        while(names.hasMoreElements()) {
+            String name = (String)(names.nextElement());
+            Enumeration values = request.getHeaders(name);
+            while(values.hasMoreElements()) {
+                out.println("name=\"" + name + "\";value=\"" + values.nextElement() + "\"<br>");
+            }
+        }
+        out.println("</body>");
+        out.println("</html>");
+    }
 }
+

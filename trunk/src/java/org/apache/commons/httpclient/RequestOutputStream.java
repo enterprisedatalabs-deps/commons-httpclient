@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.3 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.4 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -61,52 +60,51 @@
  *
  */
 
-
 package org.apache.commons.httpclient;
 
 
 import java.io.OutputStream;
 import java.io.IOException;
 import java.util.Hashtable;
+import org.apache.commons.httpclient.log.*;
 
 
 /**
- * Socket output stream wrapper.
- *
+ * <p>
+ * {@link OutputStream} wrapper supporting the chunked transfer encoding.
+ * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.3 $ $Date: 2001/09/01 21:40:45 $
+ * @version $Revision: 1.4 $ $Date: 2001/10/04 17:49:12 $
  */
-
 public class RequestOutputStream
     extends OutputStream {
 
-
     // ----------------------------------------------------------- Constructors
 
-
     /**
-     * Construct an output stream associated with the specified headers.
+     * Construct an output stream wrapping the given stream.
      *
      * @param stream Wrapped input stream
      */
-    public RequestOutputStream(OutputStream stream, HttpMethod method) {
-
-        super();
-
+    public RequestOutputStream(OutputStream stream) {
         this.stream = stream;
-        this.method = method;
-
     }
 
+    /**
+     * Construct an output stream wrapping the given stream.
+     *
+     * @param stream Wrapped input stream
+     */
+    public RequestOutputStream(OutputStream stream, boolean useChunking) {
+        this.stream = stream;
+        this.useChunking = useChunking;
+    }
+
+    // ------------------------------------------------------- Static Variables
+
+    static private final Log wireLog = LogSource.getInstance("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
-
-
-    /**
-     * Stream interceptors.
-     */
-    protected StreamInterceptor interceptor = null;
-
 
     /**
      * Has this stream been closed?
@@ -156,12 +154,6 @@ public class RequestOutputStream
     private byte one[] = "1".getBytes();
 
 
-    /**
-     * The associated method.
-     */
-    protected HttpMethod method = null;
-
-
     // ------------------------------------------------------------- Properties
 
 
@@ -180,17 +172,7 @@ public class RequestOutputStream
         return useChunking;
     }
 
-
-    /**
-     * Get stream interceptor.
-     */
-    public void setInterceptor(StreamInterceptor interceptor) {
-        this.interceptor = interceptor;
-    }
-
-
     // --------------------------------------------------------- Public Methods
-
 
     /**
      * Writes a <code>String</code> to the client,
@@ -209,7 +191,6 @@ public class RequestOutputStream
         }
     }
 
-
     /**
      * Writes a carriage return-line feed (CRLF)
      * to the client.
@@ -219,8 +200,6 @@ public class RequestOutputStream
     public void println() throws IOException {
         print("\r\n");
     }
-
-
 
     /**
      * Writes a <code>String</code> to the client,
@@ -234,9 +213,7 @@ public class RequestOutputStream
         println();
     }
 
-
     // -------------------------------------------- ServletOutputStream Methods
-
 
     /**
      * Write the specified byte to our output stream.
@@ -245,47 +222,45 @@ public class RequestOutputStream
      *
      * @exception IOException if an input/output error occurs
      */
-    public void write(int b)
-        throws IOException {
-
-        // Invoke interceptor
-        if (interceptor != null) {
-            interceptor.bytesWrite(null, b, 1);
-        }
-
+    public void write(int b) throws IOException {
         if (useChunking) {
             stream.write(one, 0, one.length);
             stream.write(crlf, 0, crlf.length);
             stream.write(b);
             stream.write(endChunk, 0, endChunk.length);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte 1 \\r\\n (chunk length \"header\")");
+                wireLog.info(">> byte " + b + "\\r\\n (chunked byte)");
+            }
         } else {
             stream.write(b);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte " + b);
+            }
         }
     }
-
 
     /**
      * Write the specified byte array.
      */
-    public void write(byte[] b, int off, int len)
-        throws IOException {
-
-        // Invoke interceptor
-        if (interceptor != null) {
-            interceptor.bytesWrite(b, off, len);
-        }
-
+    public void write(byte[] b, int off, int len) throws IOException {
         if (useChunking) {
             byte chunkHeader[] =
                 (Integer.toHexString(len) + "\r\n").getBytes();
             stream.write(chunkHeader, 0, chunkHeader.length);
             stream.write(b, off, len);
             stream.write(endChunk, 0, endChunk.length);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte(s)" + len + " \\r\\n (chunk length \"header\")");
+                wireLog.info(">> \"" + new String(b,off,len)+ "\"\\r\\n (chunked bytes)");
+            }
         } else {
             stream.write(b, off, len);
+            if(wireLog.isInfoEnabled() && len > 0) {
+                wireLog.info(">> \"" + new String(b,off,len) + "\"");
+            }
         }
     }
-
 
     /**
      * Close this output stream, causing any buffered data to be flushed and
@@ -298,10 +273,11 @@ public class RequestOutputStream
             stream.write(zero, 0, zero.length);
             stream.write(crlf, 0, crlf.length);
             stream.write(endChunk, 0, endChunk.length);
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
+            }
         }
         super.close();
-
     }
-
 
 }

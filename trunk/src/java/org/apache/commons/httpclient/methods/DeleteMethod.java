@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.2 2001/09/01 21:40:46 remm Exp $
- * $Revision: 1.2 $
- * $Date: 2001/09/01 21:40:46 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.3 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,20 +59,21 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.InputStream;
 import java.io.IOException;
 
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
 
 
 /**
  * DELETE Method.
+ * Implements an HTTP DELETE request.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:bcholmes@apache.org">B.C. Holmes</a>
@@ -86,33 +86,30 @@ public class DeleteMethod
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public DeleteMethod() {
-        name = "DELETE";
     }
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public DeleteMethod(String path) {
         super(path);
-        name = "DELETE";
     }
 
 
     // ----------------------------------------------------- HttpMethod Methods
 
-
     /**
-     * Parse response.
-     *
-     * @param is Input stream
+     * Returns <tt>"DELETE"</tt>.
+     * @return <tt>"DELETE"</tt>
      */
-    public void parseResponse(InputStream is)
-        throws IOException {
+    public String getName() {
+        return "DELETE";
     }
-    
-    
+
+
 }

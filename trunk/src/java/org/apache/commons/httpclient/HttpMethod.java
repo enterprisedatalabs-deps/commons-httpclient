@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.7 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.7 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.8 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.8 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,299 +63,203 @@
 package org.apache.commons.httpclient;
 
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.IOException;
-import java.util.Enumeration;
-import java.util.Hashtable;
+
+import org.apache.commons.httpclient.log.*;
 
 /**
- * HTTP method.
- *
+ * <p>
+ * A request to be applied to an {@link HttpConnection},
+ * and a container for the associated response.
+ * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @author Rod Waldhoff
+ * @version $Revision: 1.8 $ $Date: 2001/10/04 17:49:12 $
  */
 public interface HttpMethod {
 
-
-    // -------------------------------------------------------------- Constants
-
+    // ------------------------------------------- Property Setters and Getters
 
     /**
-     * Protocol version.
-     */
-    public static final String PROTOCOL = "HTTP/1.1";
-
-
-    // ------------------------------------------------------------- Properties
-
-
-    /**
-     * Debug property setter.
-     *
-     * @param int Debug
-     */
-    public void setDebug(int debug);
-
-
-    /**
-     * Set the method as used.
-     */
-    public void setUsed();
-
-
-    /**
-     * Status code property setter.
-     *
-     * @param int Status code
-     */
-    public void setStatusCode(int statusCode);
-
-
-    /**
-     * Status code property getter.
-     *
-     * @return int Status code
-     */
-    public int getStatusCode();
-
-
-    /**
-     * Status text property setter.
-     *
-     * @param statusText Status text
-     */
-    public void setStatusText(String statusText);
-
-
-    /**
-     * Status text property getter.
-     *
-     * @return String status text
-     */
-    public String getStatusText();
-
-
-    /**
-     * Path property setter.
-     *
-     * @param path Absolute path
-     */
-    public void setPath(String path);
-
-
-    /**
-     * Path property getter.
-     *
-     * @return String path
-     */
-    public String getPath();
-
-
-    /**
-     * Name property getter.
-     *
-     * @return String name
+     * Obtain the name of this method, suitable for use in the "request line",
+     * for example <tt>"GET"</tt> or <tt>"POST"</tt>.
+     * @return the name of this method
      */
     public String getName();
 
-
     /**
-     * Set header.
-     *
-     * @param headerName Header name
-     * @param headerValue Header value
+     * Set the path part of my request.
+     * @param path the path to request
      */
-    public void setHeader(String headerName, String headerValue);
-
+    public void setPath(String path);
 
     /**
-     * Get header.
-     *
-     * @param headerName Header name
-     * @return String header value (null if the header doesn't exist)
+     * Get the path part of my request.
+     * @return the path to request
      */
-    public Header getHeader(String headerName);
-
+    public String getPath();
 
     /**
-     * Remove header.
-     *
-     * @param headerName Header name
+     * Set the specified request header, overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param headerName the header's name
+     * @param headerValue the header's value
      */
-    public void removeHeader(String headerName);
-
+    public void setRequestHeader(String headerName, String headerValue);
 
     /**
-     * Checks if this method's instance has already been used, and has not been
-     * recycled.
-     *
-     * @return boolean True if the method's instance has already been used
+     * Set the specified request header, overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param header the header
      */
-    public boolean hasBeenUsed();
-
+    public void setRequestHeader(Header header);
 
     /**
-     * True if this methods should automatically follow redirects.
-     *
-     * @return boolean True if auto redirect should be used for this method
+     * Adds the specified request header, NOT overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param headerName the header's name
+     * @param headerValue the header's value
+     */
+    public void addRequestHeader(String headerName, String headerValue);
+
+    /**
+     * Adds the specified request header, NOT overwriting any
+     * previous value.
+     * Note that header-name matching is case insensitive.
+     * @param header the header
+     */
+    public void addRequestHeader(Header header);
+
+    /**
+     * Get the request header associated with the given name.
+     * Note that header-name matching is case insensitive.
+     * @param headerName the header name
+     * @return the header
+     */
+    public Header getRequestHeader(String headerName);
+
+    /**
+     * Remove all request headers associated with the given name.
+     * Note that header-name matching is case insensitive.
+     * @param headerName the header name
+     * @return the header
+     */
+    public void removeRequestHeader(String headerName);
+
+    /**
+     * Whether or not I should automatically follow
+     * HTTP redirects (status code 302, etc.)
+     * @return <tt>true</tt> if I will automatically follow HTTP redirects
      */
     public boolean followRedirects();
 
     /**
-     * Set whether or not I should automatically follow redirects.
-     *
-     * @param followRedirects <tt>true</tt> if auto redirect should be used for this method
+     * Set whether or not I should automatically follow
+     * HTTP redirects (status code 302, etc.)
      */
     public void setFollowRedirects(boolean followRedirects);
 
     /**
-     * Set the state token.
-     */
-    public void setState(State state);
-
-
-    /**
-     * Set URL parameter.
-     *
-     * @param parameterName Parameter name
-     * @param parameterValue Parameter value
-     */
-    public void setParameter(String parameterName, String parameterValue);
-
-
-    /**
-     * Set query string.
-     *
-     * @param queryString Query string
+     * Set my query string.
+     * @param queryString the query string
      */
     public void setQueryString(String queryString);
 
-
-    // ------------------------------------------------------ Interface Methods
-
+    /**
+     * Set my query string.
+     * @param params an array of {@link NameValuePair}s
+     *               to add as query string parameterss
+     */
+    public void setQueryString(NameValuePair[] params);
 
     /**
-     * Ensures the correctness of the request according to criterions which are
-     * method dependent.
-     *
-     * @return boolean True if the method is valid
+     * Get my query string.
+     * @return my query string
+     */
+    public String getQueryString();
+
+    /**
+     * Return an array of my request headers.
+     */
+    public Header[] getRequestHeaders();
+
+    // ---------------------------------------------------------------- Queries
+
+    /**
+     * Confirm that I am ready to execute.
      */
     public boolean validate();
 
+    /**
+     * Return the status code associated with the latest response.
+     */
+    public int getStatusCode();
 
     /**
-     * Recycle the method object, so that it can be reused again. Any attempt
-     * to reuse an object without recycling it will throw a HttpException.
+     * Return the status text (or "reason phrase") associated with the latest response.
+     */
+    public String getStatusText();
+
+    /**
+     * Return an array of my response headers.
+     */
+    public Header[] getResponseHeaders();
+
+    /**
+     * Return the specified response header.
+     * Note that header-name matching is case insensitive.
+     */
+    public Header getResponseHeader(String headerName);
+
+    /**
+     * Return my response body, if any,
+     * as a byte array.
+     * Otherwise return <tt>null</tt>.
+     */
+    public byte[] getResponseBody();
+
+    /**
+     * Return my response body, if any,
+     * as a {@link String}.
+     * Otherwise return <tt>null</tt>.
+     */
+    public String getResponseBodyAsString();
+
+    /**
+     * Return my response body, if any,
+     * as an {@link InputStream}.
+     * Otherwise return <tt>null</tt>.
+     */
+    public InputStream getResponseBodyAsStream() throws IOException;
+
+    /**
+     * Return <tt>true</tt> if I have been {@link #execute executed}
+     * but not recycled.
+     */
+    public boolean hasBeenUsed();
+
+    // --------------------------------------------------------- Action Methods
+
+    /**
+     * Execute this method.
+     *
+     * @param state state information to associate with this request
+     * @param connection the {@link HttpConnection} to write to/read from
+     *
+     * @throws IOException if an I/O error occurs
+     * @throws HttpException  if an protocol exception occurs
+     *
+     * @return the integer status code if one was obtained, or <tt>-1</tt>
+     */
+    public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException;
+
+    /**
+     * Recycle this method so that it can be used again.
+     * Note that all of my instance variables will be reset
+     * once this method has been called.
      */
     public void recycle();
-
-
-    /**
-     * Get headers.
-     *
-     * @return Enumeration
-     */
-    public Enumeration getHeaders();
-
-
-    /**
-     * Generate additional headers needed by the request.
-     *
-     * @param state State token
-     */
-    public void generateHeaders(String host, State state);
-
-
-    /**
-     * Is the query body submitted through an InputStream of with a String.
-     * If an InputStream is available, it's used.
-     *
-     * @return boolean True if the content is avalable in an InputStream
-     */
-    public boolean isStreamedQuery();
-
-
-    /**
-     * Generate the query.
-     *
-     * @return String query
-     */
-    public String generateQuery();
-
-
-    /**
-     * Set the query String as a XML document.
-     * If the query string is already given as an XML document
-     * this low level function will set the query string directly.
-     * This method make only sense in the context of lock, propFind,
-     * and propPatch. In all other cases this method call is ignored.
-     */
-    public void setQuery(String query);
-
-
-    /**
-     * Stream the body of the query. This function should be used to send large
-     * request bodies.
-     */
-    public void streamQuery(OutputStream out)
-        throws IOException ;
-
-
-    /**
-     * Process response headers. The contract of this method is that it only
-     * parses the response headers.
-     *
-     * @param headers Headers list
-     */
-    public void processResponseHeaders(Hashtable headers);
-
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException, HttpException;
-
-
-    /**
-     * Generate the HTTP request line.
-     *
-     * @return String request line
-     */
-    public String generateRequestLine();
-
-
-    /**
-     * Generate the HTTP request line, using a proxy server.
-     *
-     * @return String request line
-     */
-    public String generateRequestLine(String phost, int pport);
-
-
-    /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
-     */
-    public boolean needContentLength();
-
-
-    /**
-     * Return true if the method's response is expected to have a body.
-     * 
-     * @return true if a response body should be expected by the client
-     */
-    public boolean hasResponseBody();
-
-
-    /**
-     * Return true if the method should ask for an expectation.
-     *
-     * @return true if an expectation will be sent
-     */
-    public boolean needExpectation();
-
-
 }

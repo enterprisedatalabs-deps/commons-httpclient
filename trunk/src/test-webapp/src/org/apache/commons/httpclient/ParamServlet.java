@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/MD5Encoder.java,v 1.2 2001/09/01 21:40:45 remm Exp $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/ParamServlet.java,v 1.2 2001/10/04 17:49:14 rwaldhoff Exp $
  * $Revision: 1.2 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Date: 2001/10/04 17:49:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +14,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +22,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,61 +58,54 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
-
+ */
 
 package org.apache.commons.httpclient;
 
+import java.io.*;
+import javax.servlet.*;
+import javax.servlet.http.*;
+import java.util.*;
 
-/**
- * Encode an MD5 digest into a String.
- * <p>
- * The 128 bit MD5 hash is converted into a 32 character long String.
- * Each character of the String is the hexadecimal representation of 4 bits
- * of the digest.
- *
- * @author Remy Maucherat
- * @version $Revision: 1.2 $ $Date: 2001/09/01 21:40:45 $
- */
+public class ParamServlet extends MultiMethodServlet {
+    protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
+        response.setContentType("text/html");
+        PrintWriter out = response.getWriter();
+        out.println("<html>");
+        out.println("<head><title>Param Servlet: " + request.getMethod() + "</title></head>");
+        out.println("<body>");
 
-public final class MD5Encoder {
+        out.println("<p>This is a response to an HTTP " + request.getMethod() + " request.</p>");
 
+        out.print("<p>QueryString=");
+        if(null == request.getQueryString()) {
+            out.print("null");
+        } else {
+            out.print("\"" + request.getQueryString() + "\"");
+        }
+        out.println("</p>");
 
-    // ----------------------------------------------------- Instance Variables
+        out.println("<p>Parameters</p>");
+        Enumeration enum = request.getParameterNames();
+        while(enum.hasMoreElements()) {
+            String name = (String)(enum.nextElement());
+            String[] values = request.getParameterValues(name);
+            if(null == values || values.length < 1) {
+                out.println("name=\"" + name + "\";value=null<br>");
+            } else {
+                for(int i=0;i<values.length;i++) {
+                    if(null == values[i]) {
+                        out.println("name=\"" + name + "\";value=null<br>");
+                    } else {
+                        out.println("name=\"" + name + "\";value=\"" + values[i] + "\"<br>");
+                    }
+                }
+            }
 
-
-    private static final char[] hexadecimal = 
-    {'0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 
-     'a', 'b', 'c', 'd', 'e', 'f'};
-
-
-    // --------------------------------------------------------- Public Methods
-
-
-    /**
-     * Encodes the 128 bit (16 bytes) MD5 into a 32 character String.
-     *
-     * @param binaryData Array containing the digest
-     * @return Encoded MD5, or null if encoding failed
-     */
-    public String encode( byte[] binaryData ) {
-        
-        if (binaryData.length != 16)
-            return null;
-
-        char[] buffer = new char[32];
-        
-        for (int i=0; i<16; i++) {
-            int low = (int) (binaryData[i] & 0x0f);
-            int high = (int) ((binaryData[i] & 0xf0) >> 4);
-            buffer[i*2] = hexadecimal[high];
-            buffer[i*2 + 1] = hexadecimal[low];
         }
 
-        return new String(buffer);
-
+        out.println("</body>");
+        out.println("</html>");
     }
-
-
 }
 

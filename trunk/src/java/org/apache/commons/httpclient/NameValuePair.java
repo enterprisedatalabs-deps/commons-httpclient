@@ -1,9 +1,12 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.5 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -11,7 +14,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -19,15 +22,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -55,112 +58,143 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
+ */
 
 package org.apache.commons.httpclient;
 
 import java.io.Serializable;
 
 /**
- * Simple Name Value Pair class.
- * 
+ * <p>A simple class encapsulating a name/value pair.</p>
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
+ * @version $Revision: 1.5 $ $Date: 2001/10/04 17:49:12 $
  */
 public class NameValuePair implements Serializable {
-    
-    
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
     /**
      * Default constructor.
      */
     public NameValuePair() {
+        this(null,null);
     }
 
     /**
      * Constructor.
      */
     public NameValuePair(String name, String value) {
-        
+
         this.name = name;
         this.value = value;
-        
+
     }
-    
+
     // ----------------------------------------------------- Instance Variables
 
     /**
      * Name.
      */
     protected String name = null;
-    
+
     /**
      * Value.
      */
     protected String value = null;
-    
-    
+
     // ------------------------------------------------------------- Properties
-    
+
     /**
      * Name property setter.
-     * 
-     * @param name 
+     *
+     * @param name
      */
     public void setName(String name) {
         this.name = name;
     }
-    
-    
+
+
     /**
      * Name property getter.
-     * 
+     *
      * @return String name
      */
     public String getName() {
         return name;
     }
-    
-    
+
+
     /**
      * Value property setter.
-     * 
-     * @param value 
+     *
+     * @param value
      */
     public void setValue(String value) {
         this.value = value;
     }
-    
-    
+
+
     /**
      * Value property getter.
-     * 
+     *
      * @return String value
      */
     public String getValue() {
         return value;
     }
-    
-    
+
     // --------------------------------------------------------- Public Methods
-    
+
     /**
-     * Get a String representation of the header.
+     * Get a String representation of this pair.
      */
     public String toString() {
         return ("name=" + name + ", " + "value=" + value);
     }
 
+    /**
+     * Test if the given <i>object</i> is equal to me.
+     * In this implementation, an <i>object</i> is
+     * equal to me iff it has the same runtime
+     * type and the <i>name</i> and <i>value</i> attributes
+     * are both <tt>equal</tt> (or <tt>==</tt>).
+     *
+     * @param object the {@link Object} to compare to
+     */
     public boolean equals(Object object) {
         if (this == object) {
             return true;
         } else if (this.getClass().equals(object.getClass())) {
             NameValuePair pair = (NameValuePair) object;
-            return (this.name.equals(pair.name) && 
-                    this.value.equals(pair.value));
+            return ((null == name ? null == pair.name : name.equals(pair.name))
+                   && (null == value ? null == pair.value : value.equals(pair.value)));
         } else {
             return false;
         }
     }
+
+    /**
+     * Returns a hash code for this object such that
+     * if <tt>a.{@link #equals equals}(b)</tt> then
+     * <tt>a.hashCode() == b.hashCode()</tt>.
+     */
+    public int hashCode() {
+        return (this.getClass().hashCode() ^
+               (null == name ? 0 : name.hashCode()) ^
+               (null == value ? 0 : value.hashCode()));
+    }
+
+    /*
+    public Object clone() {
+        try {
+            NameValuePair that = (NameValuePair)(super.clone());
+            that.setName(this.getName());
+            that.setValue(this.getValue());
+            return that;
+        } catch(CloneNotSupportedException e) {
+            // this should never happen
+            throw new RuntimeException("Panic. super.clone not supported in NameValuePair.");
+        }
+    }
+    */
 }

@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.5 2001/09/01 21:40:46 remm Exp $
- * $Revision: 1.5 $
- * $Date: 2001/09/01 21:40:46 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.6 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,7 +59,7 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.IOException;
@@ -69,144 +68,200 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.net.URL;
 import java.net.URLConnection;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpStatus;
 
 
 /**
  * PUT Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author Dirk Verbeeck
  */
 public class PutMethod
     extends HttpMethodBase {
-    
-    
+
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
+
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public PutMethod() {
-        name = "PUT";
     }
-    
-    
+
+
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public PutMethod(String path) {
         super(path);
-        name = "PUT";
     }
-    
-    
+
+
     // ------------------------------------------------------- Instance Methods
-    
-    
+
+
     /**
-     * Send byte buffer.
+     * Request body content to be sent.
      */
     private byte[] data = null;
-    
-    
+
+
     /**
-     * Send file contents.
+    * Request body content to be sent.
      */
     private File file = null;
-    
-    
+
+
     /**
-     * Set content from URL.
+     * Request body content to be sent.
      */
     private URL url = null;
-    
-    
+
+
     // --------------------------------------------------------- Public Methods
-    
-    
+
     /**
-     * Send the contents of a file.
+     * Return <tt>"PUT"</tt>.
+     * @return <tt>"PUT"</tt>
      */
-    public void sendData(File file)
-        throws IOException {
+    public String getName() {
+        return "PUT";
+    }
+
+    /**
+     * Set my request body content to the contents of a file.
+     */
+    public void setRequestBody(File file) throws IOException {
         checkNotUsed();
         this.file = file;
     }
-    
-    
+
     /**
-     * Send the contents of the resource at the specified URL.
+     * Set my request body content to the resource at the specified URL.
      */
-    public void sendData(URL url)
-        throws IOException {
+    public void setRequestBody(URL url) throws IOException {
         checkNotUsed();
         this.url = url;
     }
-    
-    
+
     /**
-     * Send the contents of a byte array.
+     * Set my request body content to the contents of a byte array.
      */
-    public void sendData(byte[] data) {
+    public void setRequestBody(byte[] bodydata) {
         checkNotUsed();
-        this.data = data;
+        this.data = bodydata;
     }
-    
-    
+
     /**
-     * Send the contents of a string.
+     * Set my request body content to the contents of a string.
      */
-    public void sendData(String data) {
+    public void setRequestBody(String bodydata) {
         checkNotUsed();
-        sendData(data.getBytes());
+        setRequestBody(bodydata.getBytes());
     }
-    
-    
+
     /**
-     * Send the contents of an input stream. The contents will be buffered into
+     * Set my request body content to the contents of an input stream.
+     * The contents will be buffered into
      * memory. To upload large entities, it is recommended to first buffer the
      * data into a temporary file, and then send that file.
      */
-    public void sendData(InputStream is)
-        throws IOException {
+    public void setRequestBody(InputStream is) throws IOException {
         checkNotUsed();
         byte[] buffer = new byte[4096];
         ByteArrayOutputStream os = new ByteArrayOutputStream();
         int nb = 0;
         while (true) {
             nb = is.read(buffer);
-            if (nb == -1)
+            if (nb == -1) {
                 break;
+            }
             os.write(buffer, 0, nb);
         }
         data = os.toByteArray();
     }
-    
-    
-    // ----------------------------------------------------- HttpMethod Methods
-    
-    
+
+
+    // ------------------------------------------------- HttpMethodBase Methods
+
     /**
-     * Is the query body streamed to the server.
-     * For this method this is always true.
-     *
-     * @return boolean true
+     * Override the method of {@link HttpMethodBase}
+     * to set the <tt>Expect</tt> header if it has
+     * not already been set, in addition to the "standard"
+     * set of headers.
      */
-    public boolean isStreamedQuery() {
-        return data != null || url != null || file != null;
+    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        super.addRequestHeaders(state,conn);
+        // Send expectation header
+        if(isHttp11() && null == getRequestHeader("expect")) {
+            setRequestHeader("Expect","100-continue");
+        }
     }
-    
-    
+
     /**
-     * Recycle the method object, so that it can be reused again. Any attempt
-     * to reuse an object without recycling it will throw a WebdavException.
+     * Override the method of {@link HttpMethodBase}
+     * to not send any data until
+     * the <tt>100 Continue</tt> status has not be
+     * read.
+     */
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        if(null != getRequestHeader("expect") && getStatusCode() != HttpStatus.SC_CONTINUE) {
+            return false;
+        }
+        OutputStream out = conn.getRequestOutputStream((isHttp11() && (null == getRequestHeader("Content-Length"))));
+
+        InputStream inputStream = null;
+        if (file != null) {
+            inputStream = new FileInputStream(file);
+        } else if (url != null) {
+            inputStream = url.openConnection().getInputStream();
+        } else if(data != null){
+            inputStream = new ByteArrayInputStream(data);
+        } else {
+            return true;
+        }
+
+        byte[] buffer = new byte[4096];
+        int nb = 0;
+        while (true) {
+            nb = inputStream.read(buffer);
+            if (nb == -1) {
+                break;
+            }
+            out.write(buffer, 0, nb);
+        }
+        inputStream.close();
+        out.close();
+        return true;
+    }
+
+    /**
+     * Override the method of {@link HttpMethodBase}
+     * to return the appropriate content length.
+     */
+    protected int getRequestContentLength() {
+        if(null != data) {
+            return data.length;
+        } else if(null != file) {
+            return (int)(file.length());
+        } else if(url != null) {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
+
+    /**
      */
     public void recycle() {
         super.recycle();
@@ -214,70 +269,4 @@ public class PutMethod
         url = null;
         file = null;
     }
-    
-    
-    /**
-     * Generate the query body.
-     * Not used, always stream the content to the server
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        return query;
-    }
-    
-    
-    /**
-     * Stream the body of the query. This function should be used to send large
-     * request bodies.
-     */
-    public void streamQuery(OutputStream out)
-        throws IOException {
-        
-        InputStream inputStream = null;
-        if (data != null) {
-            out.write(data,0,data.length);
-            return;
-        } else if (file != null) {
-            inputStream = new FileInputStream(file);
-        } else if (url != null) {
-            inputStream = url.openConnection().getInputStream();
-        } else {
-            return;
-        }
-
-        byte[] buffer = new byte[4096];
-        int nb = 0;
-        while (true) {
-            nb = inputStream.read(buffer);
-            if (nb == -1)
-                break;
-            out.write(buffer, 0, nb);
-        }
-        
-        inputStream.close();
-        
-    }
-    
-    
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException {
-    }
-    
-    
-    /**
-     * Return true if the method should ask for an expectation.
-     *
-     * @return true if an expectation will be sent
-     */
-    public boolean needExpectation() {
-        return true;
-    }
-
-
 }

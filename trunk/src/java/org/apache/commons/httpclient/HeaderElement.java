@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.4 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.4 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.5 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,13 +66,16 @@ import java.util.BitSet;
 import java.util.NoSuchElementException;
 import java.util.StringTokenizer;
 import java.util.Vector;
+import org.apache.commons.httpclient.log.*;
 
 /**
+ * <p>One element of an HTTP header's value.</p>
+ * <p>
  * Some HTTP headers (such as the set-cookie header) have values that
  * can be decomposed into multiple elements.  Such headers must be in the
  * following form:
- *
- * <PRE>
+ * </p>
+ * <pre>
  * header  = [ element ] *( "," [ element ] )
  * element = name [ "=" [ value ] ] *( ";" [ param ] )
  * param   = name [ "=" [ value ] ]
@@ -86,22 +88,30 @@ import java.util.Vector;
  * quoted-string = &lt;"&gt; *( text | quoted-char ) &lt;"&gt;
  * text          = any char except &lt;"&gt;
  * quoted-char   = "\" char
- * </PRE>
- *
- * <P>   Any amount of white space is allowed between any part of the
+ * </pre>
+ * <p>
+ * Any amount of white space is allowed between any part of the
  * header, element or param and is ignored. A missing value in any
- * element or param will be stored as the empty string; if the "="
- * is also missing <var>null</var> will be stored instead.
+ * element or param will be stored as the empty {@link String};
+ * if the "=" is also missing <var>null</var> will be stored instead.
+ * </p>
+ * <p>
+ * This class represents an individual header element, containing
+ * both a name/value pair (value may be <tt>null</tt>) and optionally
+ * a set of additional parameters.
+ * </p>
+ * <p>
+ * This class also exposes a {@link #parse} method for parsing a
+ * {@link Header} value into an array of elements.
+ * </p>
  *
- * <P>   This class represents an individual header element.  This
- * class also has a <CODE>parse()</CODE> method for parsing a header
- * value into an array of elements.
+ * @see Header
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
+ * @version $Revision: 1.5 $ $Date: 2001/10/04 17:49:12 $
  */
 public class HeaderElement extends NameValuePair {
-
 
     // ----------------------------------------------------------- Constructors
 
@@ -109,19 +119,23 @@ public class HeaderElement extends NameValuePair {
      * Default constructor.
      */
     public HeaderElement() {
-        super();
+        this(null,null,null);
     }
-
 
     /**
       * Constructor.
+      * @param name my name
+      * @param value my (possibly <tt>null</tt>) value
       */
     public HeaderElement(String name, String value) {
-        super(name, value);
+        this(name,value,null);
     }
 
     /**
       * Constructor.
+      * @param name my name
+      * @param value my (possibly <tt>null</tt>) value
+      * @param parameter my (possibly <tt>null</tt>) parameters
       */
     public HeaderElement(String name, String value,
             NameValuePair[] parameters) {
@@ -129,12 +143,36 @@ public class HeaderElement extends NameValuePair {
         this.parameters = parameters;
     }
 
-    // -------------------------------------------------------- Class Variables
+    // -------------------------------------------------------- Constants
 
+    /** <tt>org.apache.commons.httpclient.HeaderElement</tt> log. */
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HeaderElement");
+
+    /**
+     * Map of numeric values to whether or not the
+     * corresponding character is a "separator
+     * character" (tspecial).
+     */
     private static final BitSet SEPARATORS = new BitSet(128);
+
+    /**
+     * Map of numeric values to whether or not the
+     * corresponding character is a "token
+     * character".
+     */
     private static final BitSet TOKEN_CHAR = new BitSet(128);
+
+    /**
+     * Map of numeric values to whether or not the
+     * corresponding character is an "unsafe
+     * character".
+     */
     private static final BitSet UNSAFE_CHAR = new BitSet(128);
 
+    /**
+     * Static initializer for {@link #SEPARATORS},
+     * {@link #TOKEN_CHAR}, and {@link #UNSAFE_CHAR}.
+     */
     static {
         // rfc-2068 tspecial
         SEPARATORS.set('(');
@@ -186,14 +224,12 @@ public class HeaderElement extends NameValuePair {
 
     // ----------------------------------------------------- Instance Variables
 
-
-    /**
-     * Name.
-     */
+    /** My parameters, if any. */
     protected NameValuePair[] parameters = null;
 
     // ------------------------------------------------------------- Properties
 
+    /** Get parameters, if any. */
     public NameValuePair[] getParameters() {
         return this.parameters;
     }
@@ -274,7 +310,7 @@ public class HeaderElement extends NameValuePair {
             boolean inAString = false;
             int startPos = 0;
             HeaderElement element = new HeaderElement();
-            Vector parameters = new Vector();
+            Vector paramlist = new Vector();
             for (int i = 0 ; i < header.length ; i++) {
                 if (header[i] == ';' && !inAString) {
                     NameValuePair pair = parsePair(header, startPos, i);
@@ -288,7 +324,7 @@ public class HeaderElement extends NameValuePair {
                         element.setName(pair.getName());
                         element.setValue(pair.getValue());
                     } else {
-                        parameters.addElement(pair);
+                        paramlist.addElement(pair);
                     }
                     startPos = i + 1;
                 } else if (header[i] == '"' &&
@@ -298,11 +334,11 @@ public class HeaderElement extends NameValuePair {
             }
 
             // now let's add all the parameters into the header element
-            if (parameters.size() > 0) {
-                NameValuePair[] tmp2 = new NameValuePair[parameters.size()];
-                parameters.copyInto((NameValuePair[]) tmp2);
+            if (paramlist.size() > 0) {
+                NameValuePair[] tmp2 = new NameValuePair[paramlist.size()];
+                paramlist.copyInto((NameValuePair[]) tmp2);
                 element.parameters = tmp2;
-                parameters.removeAllElements();
+                paramlist.removeAllElements();
             }
 
             // and save the header element into the list of header elements
@@ -314,6 +350,10 @@ public class HeaderElement extends NameValuePair {
         return headerElements;
     }
 
+    /**
+     * Return <tt>true</tt> if <i>string</i> has
+     * an odd number of <tt>"</tt> characters.
+     */
     private final static boolean hasOddNumberOfQuotationMarks(String string) {
         boolean odd = false;
         int start = -1;
@@ -336,46 +376,18 @@ public class HeaderElement extends NameValuePair {
         if (index >= 0) {
             if ((index + 1) < name.length()) {
                 value = name.substring(index+1).trim();
-
                 // strip quotation marks
                 if (value.startsWith("\"") && value.endsWith("\"")) {
                     value = value.substring(1,value.length()-1);
-                }
-
-                // is there anything left?
-                if (value.length() == 0) {
-                    value = null;
                 }
             }
             name = name.substring(0,index).trim();
         }
 
-        if (name != null && name.length() > 0) {
-            pair = new NameValuePair(name, value);
-        }
+        pair = new NameValuePair(name, value);
 
         return pair;
     }
 
-    public static void main(String[] args) {
-        // let's test this class
-        try {
-            String headerValue = "name1 = value1; name2; name3=\"value3\" , name4=value4; " +
-                "name5=value5, name6= ; name7 = value7; name8 = \" name8\"";
-            HeaderElement[] elements = HeaderElement.parse(headerValue);
-            for (int i = 0; i < elements.length; i++) {
-                System.out.println("name =>" + elements[i].getName());
-                System.out.println("value=>" + elements[i].getValue());
-                if (elements[i].parameters != null) {
-                    for (int j = 0; j < elements[i].parameters.length; j++) {
-                        System.out.println("parameter name =>" + elements[i].parameters[j].getName());
-                        System.out.println("parameter value=>" + elements[i].parameters[j].getValue());
-                    }
-                }
-            }
-        } catch (Exception exception) {
-            System.out.println(exception);
-        }
-    }
 }
 

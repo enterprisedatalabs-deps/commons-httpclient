@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.3 2001/09/01 21:40:46 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/09/01 21:40:46 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.4 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,15 +59,16 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.*;
 import java.util.*;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpConnection;
 
 
 /**
@@ -78,43 +78,45 @@ import org.apache.commons.httpclient.HttpMethodBase;
  */
 public class OptionsMethod
     extends HttpMethodBase {
-    
-    
+
+
     // -------------------------------------------------------------- Constants
-    
-    
+
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
+
     /**
      * Method constructor.
      */
     public OptionsMethod() {
-        name = "OPTIONS";
     }
-    
-    
+
+
     /**
      * Method constructor.
      */
     public OptionsMethod(String path) {
         super(path);
-        name = "OPTIONS";
     }
-    
-    
+
+
     // ----------------------------------------------------- Instance Variables
-    
-    
+
+
     /**
      * Methods allowed.
      */
     private Vector methodsAllowed = new Vector();
-    
-    
+
+
     // --------------------------------------------------------- Public Methods
-    
-    
+
+    public String getName() {
+        return "OPTIONS";
+    }
+
+
     /**
      * Is the specified method allowed ?
      */
@@ -122,8 +124,8 @@ public class OptionsMethod
         checkUsed();
         return methodsAllowed.contains(method);
     }
-    
-    
+
+
     /**
      * Get a list of allowed methods.
      */
@@ -131,40 +133,12 @@ public class OptionsMethod
         checkUsed();
         return methodsAllowed.elements();
     }
-    
-    
+
+
     // ----------------------------------------------------- HttpMethod Methods
-    
-    
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        return null;
-    }
-    
-    
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException {
-    }
-    
-    
-    /**
-     * Process response headers. The contract of this method is that it only
-     * parses the response headers.
-     *
-     * @param headers Headers list
-     */
-    public void processResponseHeaders(Hashtable headers) {
-        
-        Header allowHeader = (Header) headers.get("allow");
+
+    protected void processResponseHeaders(HttpState state, HttpConnection conn) {
+        Header allowHeader = getResponseHeader("allow");
         if (allowHeader != null) {
             String allowHeaderValue = allowHeader.getValue();
             StringTokenizer tokenizer =
@@ -176,8 +150,7 @@ public class OptionsMethod
             }
         }
     }
-    
-    
+
     /**
      * Return true if the method needs a content-length header in the request.
      *

@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.3 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.4 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +14,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +22,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,7 +58,7 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
+ */
 
 package org.apache.commons.httpclient;
 
@@ -72,48 +71,59 @@ import java.net.Socket;
 import java.net.UnknownHostException;
 
 /**
- * Header class.
- * 
+ * <p>An HTTP header.</p>
+ *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ * @version $Revision: 1.4 $ $Date: 2001/10/04 17:49:12 $
  */
 public class Header extends NameValuePair {
-    
-    
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
     /**
      * Default constructor.
      */
     public Header() {
+        this(null,null);
     }
-    
-    
+
     /**
      * Constructor.
+     * @param name the header name
+     * @param name the header value
      */
     public Header(String name, String value) {
-        
         super(name, value);
-        
     }
-    
-    
-    // ----------------------------------------------------- Instance Variables
-    
-    
-    // ------------------------------------------------------------- Properties
-    
-    
+
     // --------------------------------------------------------- Public Methods
-    
-    
+
     /**
-     * Get a String representation of the header.
+     * Get a {@link String} representation of me, suitable
+     * for use in an HTTP head.
+     */
+    public String toExternalForm() {
+        return ((null == name ? "" : name) +
+                ": " +
+                (null == value ? "" : value) +
+                "\r\n");
+    }
+
+    /**
+     * Returns a {@link String} representation of me.
+     * @see #toExternalForm
      */
     public String toString() {
-        return (name + ": " + value + "\r\n");
+        return toExternalForm();
     }
-    
-    
+
+    /**
+     * Returns an array of {@link HeaderElement}s
+     * constructed from my value.
+     * @see HeaderElement#parse
+     */
+    public HeaderElement[] getValues() throws HttpException {
+        return HeaderElement.parse(getValue());
+    }
+
 }

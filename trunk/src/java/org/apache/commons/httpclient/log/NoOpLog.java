@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/StreamInterceptor.java,v 1.3 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/log/Attic/NoOpLog.java,v 1.7 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +14,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +22,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,46 +58,29 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
-
-package org.apache.commons.httpclient;
-
-/**
- * The stream interceptor.
- * 
- * @author Remy Maucherat
  */
 
-public interface StreamInterceptor {
+package org.apache.commons.httpclient.log;
 
-
-    // --------------------------------------------------------- Public Methods
-
-
-    /**
-     * Notification for bytes sent.
-     * 
-     * @param b Array containing the bytes which are about to be written; this
-     * parameter can be null when writing a single byte
-     * @param data If b is not null, contains the offset from which the bytes
-     * will be read in the array; otherwise, if a single byte is written, 
-     * data will have the byte's value
-     * @param count Number of bytes written, or 1 if a single byte is written
-     */
-    public void bytesWrite(byte[] b, int data, int count);
-
-
-    /**
-     * Notification for bytes read, which can be used for filtering.
-     * 
-     * @param b Array containing the bytes which are were read; this
-     * parameter can be null when a single byte was read
-     * @param data If b is not null, contains the offset from which the bytes
-     * will be read in the array; otherwise, if a single byte is read, 
-     * data will have the byte's value
-     * @param count Number of bytes read, or 1 if a single byte was read
-     */
-    public void bytesRead(byte[] b, int data, int count);
-
-
+/**
+ * @author Rod Waldhoff
+ * @version $Id: NoOpLog.java,v 1.7 2001/10/04 17:49:15 rwaldhoff Exp $
+ */
+public final class NoOpLog implements Log {
+    public NoOpLog() { }
+    public NoOpLog(String name) { }
+    public void debug(Object message) { }
+    public void debug(Object message, Throwable t) { }
+    public void info(Object message) { }
+    public void info(Object message, Throwable t) { }
+    public void warn(Object message) { }
+    public void warn(Object message, Throwable t) { }
+    public void error(Object message) { }
+    public void error(Object message, Throwable t) { }
+    public void fatal(Object message) { }
+    public void fatal(Object message, Throwable t) { }
+    public final boolean isDebugEnabled() { return false; }
+    public final boolean isInfoEnabled() { return false; }
+    public final void setLevel(int level) { }
+    public final int getLevel() { return Log.OFF; }
 }

@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.5 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.5 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.6 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights 
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -15,7 +14,7 @@
  * are met:
  *
  * 1. Redistributions of source code must retain the above copyright
- *    notice, this list of conditions and the following disclaimer. 
+ *    notice, this list of conditions and the following disclaimer.
  *
  * 2. Redistributions in binary form must reproduce the above copyright
  *    notice, this list of conditions and the following disclaimer in
@@ -23,15 +22,15 @@
  *    distribution.
  *
  * 3. The end-user documentation included with the redistribution, if
- *    any, must include the following acknowlegement:  
- *       "This product includes software developed by the 
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
  *        Apache Software Foundation (http://www.apache.org/)."
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
  * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
- *    from this software without prior written permission. For written 
+ *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
  *
  * 5. Products derived from this software may not be called "Apache"
@@ -59,26 +58,25 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */ 
-
+ */
 
 package org.apache.commons.httpclient;
 
-
 /**
- * This class provides encode/decode for RFC 2045 Base64 as
- * defined by RFC 2045, N. Freed and N. Borenstein. 
+ * <p>Base64 encoder and decoder.</p>
+ * <p>
+ * This class provides encoding/decoding methods for
+ * the Base64 encoding as defined by RFC 2045,
+ * N. Freed and N. Borenstein.
  * RFC 2045: Multipurpose Internet Mail Extensions (MIME)
  * Part One: Format of Internet Message Bodies. Reference
- * 1996 Available at: http://www.ietf.org/rfc/rfc2045.txt 
- * This class is used by XML Schema binary format validation
- *
+ * 1996. Available at: http://www.ietf.org/rfc/rfc2045.txt
+ * </p>
  * @author Jeffrey Rodriguez
- * @version     $Id: Base64.java,v 1.5 2001/09/01 21:40:45 remm Exp $
+ * @version $Revision: 1.6 $ $Date: 2001/10/04 17:49:12 $
  */
-
 public final class  Base64 {
-    static private final int  BASELENGTH         = 255;       
+    static private final int  BASELENGTH         = 255;
     static private final int  LOOKUPLENGTH       = 64;
     static private final int  TWENTYFOURBITGROUP = 24;
     static private final int  EIGHTBIT           = 8;
@@ -87,15 +85,13 @@ public final class  Base64 {
     static private final int  FOURBYTE           = 4;
     static private final int  SIGN               = -128;
     static private final byte PAD                = ( byte ) '=';
-    static private final boolean fDebug          = false;
-    static private byte [] base64Alphabet       = new byte[BASELENGTH]; 
+    static private byte [] base64Alphabet       = new byte[BASELENGTH];
     static private byte [] lookUpBase64Alphabet = new byte[LOOKUPLENGTH];
-
 
     static {
 
         for (int i = 0; i<BASELENGTH; i++ ) {
-            base64Alphabet[i] = -1; 
+            base64Alphabet[i] = -1;
         }
         for ( int i = 'Z'; i >= 'A'; i-- ) {
             base64Alphabet[i] = (byte) (i-'A');
@@ -108,7 +104,7 @@ public final class  Base64 {
             base64Alphabet[i] = (byte) (i-'0' + 52);
         }
 
-        base64Alphabet['+']  = 62; 
+        base64Alphabet['+']  = 62;
         base64Alphabet['/']  = 63;
 
         for (int i = 0; i<=25; i++ )
@@ -130,15 +126,16 @@ public final class  Base64 {
 
 
     public static boolean isBase64( byte octect ) {
-        //shall we ignore white space? JEFF??
-        return(octect == PAD || base64Alphabet[octect] != -1 ); 
+        // Should we ignore white space?
+        return(octect == PAD || base64Alphabet[octect] != -1 );
     }
 
 
     public static boolean isArrayByteBase64( byte[] arrayOctect ) {
         int length = arrayOctect.length;
-        if ( length == 0 )
-            return false;
+        if ( length == 0 ) {
+            return true;
+        }
         for ( int i=0; i < length; i++ ) {
             if ( Base64.isBase64( arrayOctect[i] ) == false)
                 return false;
@@ -148,13 +145,14 @@ public final class  Base64 {
 
     /**
      * Encodes hex octects into Base64
-     * 
+     *
      * @param binaryData Array containing binaryData
-     * @return Encoded Base64 array
+     * @return Base64-encoded array
      */
     public static byte[] encode( byte[] binaryData ) {
+
         int      lengthDataBits    = binaryData.length*EIGHTBIT;
-        int      fewerThan24bits   = lengthDataBits%TWENTYFOURBITGROUP; 
+        int      fewerThan24bits   = lengthDataBits%TWENTYFOURBITGROUP;
         int      numberTriplets    = lengthDataBits/TWENTYFOURBITGROUP;
         byte     encodedData[]     = null;
 
@@ -169,19 +167,12 @@ public final class  Base64 {
         int encodedIndex = 0;
         int dataIndex   = 0;
         int i           = 0;
-        if (fDebug ) {
-            System.out.println("number of triplets = " + numberTriplets );
-        }
         for ( i = 0; i<numberTriplets; i++ ) {
 
             dataIndex = i*3;
-            b1 = binaryData[dataIndex]; 
+            b1 = binaryData[dataIndex];
             b2 = binaryData[dataIndex + 1];
             b3 = binaryData[dataIndex + 2];
-
-            if (fDebug) {
-                System.out.println( "b1= " + b1 +", b2= " + b2 + ", b3= " + b3 );
-            }
 
             l  = (byte)(b2 & 0x0f);
             k  = (byte)(b1 & 0x03);
@@ -189,18 +180,12 @@ public final class  Base64 {
             encodedIndex = i*4;
             byte val1 = ((b1 & SIGN)==0)?(byte)(b1>>2):(byte)((b1)>>2^0xc0);
 
-            byte val2 = ((b2 & SIGN)==0)?(byte)(b2>>4):(byte)((b2)>>4^0xf0); 
+            byte val2 = ((b2 & SIGN)==0)?(byte)(b2>>4):(byte)((b2)>>4^0xf0);
             byte val3 = ((b3 & SIGN)==0)?(byte)(b3>>6):(byte)((b3)>>6^0xfc);
 
-            encodedData[encodedIndex]   = lookUpBase64Alphabet[ val1 ]; 
-            if (fDebug) {
-                System.out.println( "val2 = " + val2 );
-                System.out.println( "k4   = " + (k<<4));
-                System.out.println( "vak  = " + (val2 | (k<<4)));
-            }
-
+            encodedData[encodedIndex]   = lookUpBase64Alphabet[ val1 ];
             encodedData[encodedIndex+1] = lookUpBase64Alphabet[ val2 | ( k<<4 )];
-            encodedData[encodedIndex+2] = lookUpBase64Alphabet[ (l <<2 ) | val3 ]; 
+            encodedData[encodedIndex+2] = lookUpBase64Alphabet[ (l <<2 ) | val3 ];
             encodedData[encodedIndex+3] = lookUpBase64Alphabet[ b3 & 0x3f ];
         }
 
@@ -210,28 +195,23 @@ public final class  Base64 {
         if (fewerThan24bits == EIGHTBIT ) {
             b1 = binaryData[dataIndex];
             k = (byte) ( b1 &0x03 );
-            if (fDebug ) {
-                System.out.println("b1=" + b1);
-                System.out.println("b1<<2 = " + (b1>>2) );
-            }
             byte val1 = ((b1 & SIGN)==0)?(byte)(b1>>2):(byte)((b1)>>2^0xc0);
             encodedData[encodedIndex]     = lookUpBase64Alphabet[ val1 ];
-            encodedData[encodedIndex + 1] = lookUpBase64Alphabet[ k<<4 ]; 
+            encodedData[encodedIndex + 1] = lookUpBase64Alphabet[ k<<4 ];
             encodedData[encodedIndex + 2] = PAD;
             encodedData[encodedIndex + 3] = PAD;
         } else if ( fewerThan24bits == SIXTEENBIT ) {
-
             b1 = binaryData[dataIndex];
             b2 = binaryData[dataIndex +1 ];
             l = ( byte ) ( b2 &0x0f );
             k = ( byte ) ( b1 &0x03 );
 
             byte val1 = ((b1 & SIGN)==0)?(byte)(b1>>2):(byte)((b1)>>2^0xc0);
-            byte val2 = ((b2 & SIGN)==0)?(byte)(b2>>4):(byte)((b2)>>4^0xf0); 
+            byte val2 = ((b2 & SIGN)==0)?(byte)(b2>>4):(byte)((b2)>>4^0xf0);
 
             encodedData[encodedIndex]     = lookUpBase64Alphabet[ val1 ];
             encodedData[encodedIndex + 1] = lookUpBase64Alphabet[ val2 | ( k<<4 )];
-            encodedData[encodedIndex + 2] = lookUpBase64Alphabet[ l<<2 ]; 
+            encodedData[encodedIndex + 2] = lookUpBase64Alphabet[ l<<2 ];
             encodedData[encodedIndex + 3] = PAD;
         }
         return encodedData;
@@ -240,28 +220,38 @@ public final class  Base64 {
 
     /**
      * Decodes Base64 data into octects
-     * 
+     *
      * @param binaryData Byte array containing Base64 data
-     * @return Array containind decoded data.
+     * @return Array containing decoded data.
      */
     public static byte[] decode( byte[] base64Data ) {
+        // Should we throw away anything not in base64Data ?
+
+        // handle the edge case, so we don't have to worry about it later
+        if(base64Data.length == 0) { return new byte[0]; }
+
         int      numberQuadruple    = base64Data.length/FOURBYTE;
         byte     decodedData[]      = null;
         byte     b1=0,b2=0,b3=0, b4=0, marker0=0, marker1=0;
 
-        // Throw away anything not in base64Data
-        // Adjust size
-
         int encodedIndex = 0;
         int dataIndex    = 0;
-        decodedData      = new byte[ numberQuadruple*3 + 1 ];
+        {
+            // this block sizes the output array properly - rlw
+            int lastData = base64Data.length;
+            // ignore the '=' padding
+            while(base64Data[lastData-1] == PAD) {
+                if(--lastData == 0) { return new byte[0]; }
+            }
+            decodedData = new byte[ lastData - numberQuadruple ];
+        }
 
         for (int i = 0; i<numberQuadruple; i++ ) {
             dataIndex = i*4;
-            marker0   = base64Data[dataIndex +2]; 
-            marker1   = base64Data[dataIndex +3]; 
+            marker0   = base64Data[dataIndex +2];
+            marker1   = base64Data[dataIndex +3];
 
-            b1 = base64Alphabet[base64Data[dataIndex]]; 
+            b1 = base64Alphabet[base64Data[dataIndex]];
             b2 = base64Alphabet[base64Data[dataIndex +1]];
 
             if ( marker0 != PAD && marker1 != PAD ) {     //No PAD e.g 3cQl
@@ -270,22 +260,18 @@ public final class  Base64 {
 
                 decodedData[encodedIndex]   = (byte)(  b1 <<2 | b2>>4 ) ;
                 decodedData[encodedIndex+1] = (byte)(((b2 & 0xf)<<4 ) |( (b3>>2) & 0xf) );
-                decodedData[encodedIndex+2] = (byte)( b3<<6 | b4 ); 
+                decodedData[encodedIndex+2] = (byte)( b3<<6 | b4 );
             } else if ( marker0 == PAD ) {               //Two PAD e.g. 3c[Pad][Pad]
-                decodedData[encodedIndex]   = (byte)(  b1 <<2 | b2>>4 ) ; 
-                decodedData[encodedIndex+1] = (byte)((b2 & 0xf)<<4 );  
-                decodedData[encodedIndex+2] = (byte) 0; 
+                decodedData[encodedIndex]   = (byte)(  b1 <<2 | b2>>4 ) ;
             } else if ( marker1 == PAD ) {              //One PAD e.g. 3cQ[Pad]
                 b3 = base64Alphabet[ marker0 ];
 
                 decodedData[encodedIndex]   = (byte)(  b1 <<2 | b2>>4 );
                 decodedData[encodedIndex+1] = (byte)(((b2 & 0xf)<<4 ) |( (b3>>2) & 0xf) );
-                decodedData[encodedIndex+2] = (byte)( b3<<6); 
             }
             encodedIndex += 3;
         }
         return decodedData;
-
     }
-}
 
+}

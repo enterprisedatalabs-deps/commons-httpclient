@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.1 2001/07/27 22:52:25 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2001/07/27 22:52:25 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/10/04 17:49:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2001 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -29,7 +28,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Commons", and "Apache Software
+ * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -57,6 +56,8 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
+ * [Additional notices, if required by prior licensing conditions]
+ *
  */
 
 package org.apache.commons.httpclient;
@@ -74,7 +75,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsExternalHost.java,v 1.1 2001/07/27 22:52:25 rwaldhoff Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -145,7 +146,7 @@ public class TestMethodsExternalHost extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
             assert("No data returned.",
                    (data.length() > 0));
@@ -166,7 +167,7 @@ public class TestMethodsExternalHost extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
             assert("No data returned.",
                    (data.length() > 0));

@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.4 2001/09/01 21:40:46 remm Exp $
- * $Revision: 1.4 $
- * $Date: 2001/09/01 21:40:46 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.5 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -60,16 +59,19 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
- 
+
 package org.apache.commons.httpclient.methods;
 
 import java.io.*;
 import java.util.*;
-import java.net.URLEncoder;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
-import org.apache.commons.httpclient.Header;
-
+import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.URIUtil;
+import java.util.Iterator;
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * POST Method.
@@ -77,160 +79,228 @@ import org.apache.commons.httpclient.Header;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  */
-public class PostMethod
-    extends GetMethod {
-    
-    
-    // -------------------------------------------------------------- Constants
-    
-    
-    protected static final String POST = "POST";
-    
-    
+public class PostMethod extends GetMethod {
+
+
     // ----------------------------------------------------------- Constructors
-    
-    
+
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public PostMethod() {
         super();
-        name = POST;
-    }
-    
-    
-    /**
-     * Method constructor.
-     */
-    public PostMethod(String path) {
-        super(path);
-        name = POST;
-    }
-    
-    
-    /**
-     * Method constructor.
-     */
-    public PostMethod(String path, String tempDir) {
-        super(path, tempDir);
-        name = POST;
-    }
-    
-    
-    
-    
-    /**
-     * Method constructor.
-     */
-    public PostMethod(String path, boolean useDisk, String tempDir) {
-        super(path, useDisk, tempDir);
-        name = POST;
-    }
-    
-    
-    /**
-     * Method constructor.
-     */
-    public PostMethod(String path, boolean useDisk, String tempDir,
-                      String tempFile) {
-        super(path, useDisk, tempDir, tempFile);
-        name = POST;
-    }
-    
-    
-    // ----------------------------------------------------- Instance Variables
-    
-    
-    /**
-     * Parameters hashtable.
-     */
-    Hashtable parameters = new Hashtable();
-    
-    
-    // --------------------------------------------------------- Public Methods
-    
-    
-    /**
-     * Add parameter.
-     */
-    public void addParameter(String name, String value) {
-        checkNotUsed();
-        parameters.put(name, value);
-    }
-    
-    
-    // ----------------------------------------------------- HttpMethod Methods
-    
-    
-    public void recycle() {
-        super.recycle();
-        parameters.clear();
-    }
-    
-    
-    /**
-     * Generate additional headers needed by the request.
-     *
-     * @param host the host
-     * @param state State token
-     */
-    public void generateHeaders(String host, State state) {
-        
-        super.generateHeaders(host, state);
-        
-        if (!parameters.isEmpty()) {
-            super.setHeader("Content-Type", 
-                            "application/x-www-form-urlencoded");
-        }
-        
-    }
-    
-    
-    /**
-     * Generate the query body.
-     *
-     * @return String query
-     */
-    public String generateQuery() {
-        if (!parameters.isEmpty()) {
-            StringBuffer sb = new StringBuffer();
-            Enumeration names = parameters.keys();
-            while (names.hasMoreElements()) {
-                String name = (String) names.nextElement();
-                String value = (String) parameters.get(name);
-                sb.append(URLEncoder.encode(name));
-                sb.append("=");
-                sb.append(URLEncoder.encode(value));
-                if (names.hasMoreElements())
-                    sb.append("&");
-            }
-            return sb.toString();
-        } else {
-            return null;
-        }
-    }
-    
-    
-    /**
-     * from RFC1945:<BR>
-     *   A valid Content-Length is required on all HTTP/1.0 POST requests. An
-     *   HTTP/1.0 server should respond with a 400 (bad request) message if it
-     *   cannot determine the length of the request message's content.
-     * 
-     * @return true
-     */
-    public boolean needContentLength() {
-      return true;
     }
 
     /**
-     * Parse response.
-     *
-     * @param is Input stream
+     * Path-setting constructor.
+     * @param path the path to request
      */
-    /*
-    public void parseResponse(InputStream is)
-        throws IOException {
+    public PostMethod(String path) {
+        super(path);
     }
-    */
+
+    /**
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir directory to store temp files in
+     */
+    public PostMethod(String path, String tempDir) {
+        super(path, tempDir);
+    }
+
+    /**
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir directory to store temp files in
+     * @param tempFile file to store temporary data in
+     */
+    public PostMethod(String path, String tempDir, String tempFile) {
+        super(path, tempDir, tempFile);
+    }
+
+    // ----------------------------------------------------- HttpMethod Methods
+
+    /**
+     * Returns <tt>"POST"</tt>.
+     * @return <tt>"POST"</tt>
+     */
+    public String getName() {
+        return "POST";
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to clear my request body.
+     */
+    public void recycle() {
+        super.recycle();
+        requestBody = null;
+        parameters.clear();
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
+    public void setParameter(String parameterName, String parameterValue) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        parameters.put(parameterName,parameterValue);
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
+    public void addParameter(String parameterName, String parameterValue) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        Object old = parameters.put(parameterName,parameterValue);
+        if(null != old) {
+            List v = null;
+            if(old instanceof String) {
+                v = new ArrayList();
+                v.add(old);
+            } else if(old instanceof List) {
+                v = (List)old;
+            } else {
+                throw new ClassCastException("Didn't expect to find " +
+                                             old.getClass().getName() +
+                                             " as parameter value for \"" +
+                                             parameterName + "\"");
+            }
+            v.add(parameterValue);
+            parameters.put(parameterName,v);
+        }
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
+    public void removeParameter(String paramName) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        parameters.remove(paramName);
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
+    public void removeParameter(String paramName, String paramValue) {
+        if(null != requestBody) {
+            throw new IllegalStateException("Request body already generated.");
+        }
+        Object old = parameters.get(paramName);
+        if(null != old) {
+            if(paramValue.equals(old)) {
+                parameters.remove(paramName);
+            } else if(old instanceof List) {
+                List list = (List)old;
+                if(list.remove(paramValue)) {
+                    if(list.isEmpty()) {
+                        parameters.remove(paramName);
+                    } else if(list.size() == 1) {
+                        parameters.put(paramName,list.get(0));
+                    } else {
+                        parameters.put(paramValue,list);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to also add <tt>Content-Type</tt> header
+     * when appropriate.
+     */
+    protected void addRequestHeaders(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        super.addRequestHeaders(state,conn);
+        if(!parameters.isEmpty()) {
+            setRequestHeader("Content-Type","application/x-www-form-urlencoded");
+        }
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to write request parameters as the
+     * request body.
+     */
+    protected boolean writeRequestBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("PostMethod.writeRequestBody(HttpState,HttpConnection)");
+        if(null == requestBody) {
+            requestBody = generateRequestBody(parameters);
+        }
+        conn.print(requestBody);
+        return true;
+    }
+
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to return the length of the request body.
+     *
+     * Once this method has been invoked,
+     * the request parameters cannot be altered
+     * until I am {@link #recycle recycled}.
+     */
+    protected int getRequestContentLength() {
+        if(null == requestBody) {
+            requestBody = generateRequestBody(parameters);
+        }
+        return requestBody.getBytes().length;
+    }
+
+    protected String generateRequestBody(HashMap params) {
+        if (!params.isEmpty()) {
+            StringBuffer sb = new StringBuffer();
+            Iterator it = parameters.keySet().iterator();
+            while(it.hasNext()) {
+                String name = (String)(it.next());
+                Object value = parameters.get(name);
+                if(value instanceof List) {
+                    List list = (List)value;
+                    Iterator valit = list.iterator();
+                    while(valit.hasNext()) {
+                        if(sb.length() > 0) { sb.append("&"); }
+                        sb.append(URIUtil.encode(name,URIUtil.queryStringValueSafe(),true));
+                        Object val2 = valit.next();
+                        if(null != val2) {
+                            sb.append("=");
+                            sb.append(URIUtil.encode(String.valueOf(val2),URIUtil.queryStringValueSafe(),true));
+                        }
+                    }
+                } else {
+                    if(sb.length() > 0) { sb.append("&"); }
+                    sb.append(URIUtil.encode(name,URIUtil.queryStringValueSafe()));
+                    if(null != value) {
+                        sb.append("=");
+                        sb.append(URIUtil.encode(String.valueOf(value),URIUtil.queryStringValueSafe(),true));
+                    }
+                }
+            }
+            return sb.toString();
+        } else {
+            return "";
+        }
+    }
+
+    protected String requestBody = null;
+    protected HashMap parameters = new HashMap();
 }

@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.7 2001/09/01 21:40:45 remm Exp $
- * $Revision: 1.7 $
- * $Date: 2001/09/01 21:40:45 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.8 2001/10/04 17:49:12 rwaldhoff Exp $
+ * $Revision: 1.8 $
+ * $Date: 2001/10/04 17:49:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -61,115 +60,95 @@
  *
  */
 
-
 package org.apache.commons.httpclient;
-
 
 import java.io.InputStream;
 import java.io.IOException;
 import java.util.Hashtable;
 
-
 /**
- * Socket input stream wrapper.
+ * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.7 $ $Date: 2001/09/01 21:40:45 $
+ * @version $Revision: 1.8 $ $Date: 2001/10/04 17:49:12 $
  */
-
-public class ResponseInputStream
-    extends InputStream {
-
+public class ResponseInputStream extends InputStream {
 
     // ----------------------------------------------------------- Constructors
 
+    public ResponseInputStream(InputStream stream, boolean chunked, int contentLength) {
+        closed = false;
+        count = 0;
+        this.chunk = chunked;
+        this.contentLength = contentLength;
+    }
 
     /**
      * Construct a servlet input stream associated with the specified Request.
      *
      * @param request The associated request
      */
-    public ResponseInputStream(InputStream stream, HttpMethod method, 
-                               Hashtable responseHeaders) {
-
+    public ResponseInputStream(InputStream stream, HttpMethod method) {
         super();
         closed = false;
         count = 0;
 
         // Retrieving transfer encoding header
-        Header transferEncoding =
-            (Header) responseHeaders.get("transfer-encoding");
-        if ((transferEncoding != null)
+        Header transferEncoding = method.getResponseHeader("transfer-encoding");
+        if((null != transferEncoding)
             && (transferEncoding.getValue().indexOf("chunked") != -1))
             chunk = true;
 
         // Retrieving content length header
-        Header contentLength =
-            (Header) responseHeaders.get("content-length");
-        if (contentLength != null) {
+        Header contentLengthHeader = method.getResponseHeader("content-length");
+        if(null != contentLengthHeader) {
             try {
-                this.contentLength = 
-                    Integer.parseInt(contentLength.getValue());
+                this.contentLength =
+                    Integer.parseInt(contentLengthHeader.getValue());
             } catch (NumberFormatException e) {
             }
         }
 
         this.stream = stream;
-        this.method = method;
-
     }
 
 
     // ----------------------------------------------------- Instance Variables
-
-
-    /**
-     * Stream interceptor.
-     */
-    protected StreamInterceptor interceptor = null;
-
 
     /**
      * Has this stream been closed?
      */
     protected boolean closed = false;
 
-
     /**
      * Use chunking ?
      */
     protected boolean chunk = false;
-
 
     /**
      * True if the final chunk was found.
      */
     protected boolean endChunk = false;
 
-
     /**
      * Chunk buffer.
      */
     protected byte[] buffer = null;
-
 
     /**
      * Chunk length.
      */
     protected int length = 0;
 
-
     /**
      * Chunk buffer position.
      */
     protected int pos = 0;
 
-
     /**
      * The number of bytes which have already been returned by this stream.
      */
     protected int count = 0;
-
 
     /**
      * The content length past which we will not read, or -1 if there is
@@ -177,32 +156,12 @@ public class ResponseInputStream
      */
     protected int contentLength = -1;
 
-
     /**
      * The underlying input stream from which we should read data.
      */
     protected InputStream stream = null;
 
-
-    /**
-     * The associated method.
-     */
-    protected HttpMethod method = null;
-
-
-    // ------------------------------------------------------------- Properties
-
-
-    /**
-     * Get stream interceptor.
-     */
-    public void setInterceptor(StreamInterceptor interceptor) {
-        this.interceptor = interceptor;
-    }
-
-
     // --------------------------------------------------------- Public Methods
-
 
     /**
      * Close this input stream.  No physical level I-O is performed, but
@@ -214,8 +173,9 @@ public class ResponseInputStream
         throws IOException {
 /*
         // Xerces appears to doubly-close the input stream...
-        if (closed)
+        if(closed) {
             throw new IOException("Stream is already closed");
+        }
 */
 
         if (!closed) {
@@ -267,7 +227,7 @@ public class ResponseInputStream
         avail = length - pos;
         if (avail == 0)
             return (-1);
-        
+
         int toCopy = avail;
 
         if (toCopy < 0) {
@@ -281,7 +241,6 @@ public class ResponseInputStream
         return toCopy;
 
     }
-
 
     /**
      * Read and return a single byte from this input stream, or -1 if end of
@@ -298,9 +257,8 @@ public class ResponseInputStream
         }
 
         return (buffer[pos++] & 0xff);
-        
-    }
 
+    }
 
     // -------------------------------------------------------- Private Methods
 
@@ -308,9 +266,9 @@ public class ResponseInputStream
     /**
      * Fill the chunk buffer.
      */
-    private boolean fillBuffer() 
+    private boolean fillBuffer()
         throws IOException {
-        
+
         // Has this stream been closed?
         if (closed)
             return false;
@@ -320,18 +278,14 @@ public class ResponseInputStream
             return false;
 
         // Have we read the specified content length already?
-        if ((contentLength >= 0) && (count >= contentLength))
+        if ((contentLength >= 0) && (count >= contentLength)) {
             return false;    // End of file indicator
-
-        // If method doesn't have a body
-        if (!method.hasResponseBody()) {
-            return false;
         }
 
         pos = 0;
-        
+
         if (chunk) {
-            
+
             try {
                 String numberValue = readLineFromStream();
                 if (numberValue == null) {
@@ -347,31 +301,31 @@ public class ResponseInputStream
                 closed = true;
                 return false;
             }
-            
+
             if (length == 0) {
-                
+
                 // Skipping trailing headers, if any
                 String trailingLine = readLineFromStream();
                 while (!trailingLine.equals(""))
                     trailingLine = readLineFromStream();
                 endChunk = true;
                 return false;
-                
+
             } else {
-                
+
                 if ((buffer == null)
                     || (length > buffer.length))
                     buffer = new byte[length];
-                
+
                 // Now read the whole chunk into the buffer
-                
+
                 int nbRead = 0;
                 int currentRead = 0;
-                
+
                 while (nbRead < length) {
                     try {
-                        currentRead = 
-                            stream.read(buffer, nbRead, 
+                        currentRead =
+                            stream.read(buffer, nbRead,
                                         length - nbRead);
                     } catch (Throwable t) {
                         t.printStackTrace();
@@ -382,10 +336,10 @@ public class ResponseInputStream
                     }
                     nbRead += currentRead;
                 }
-                
+
                 // Skipping the CRLF
                 String blank = readLineFromStream();
-                
+
             }
 
         } else {
@@ -401,15 +355,10 @@ public class ResponseInputStream
             }
 
         }
-        
-        if (interceptor != null) {
-            interceptor.bytesRead(buffer, 0, length);
-        }
 
         return true;
-        
-    }
 
+    }
 
     /**
      * Reads the input stream, one line at a time. Reads bytes into an array,
@@ -443,6 +392,5 @@ public class ResponseInputStream
         return (sb.toString());
 
     }
-
 
 }

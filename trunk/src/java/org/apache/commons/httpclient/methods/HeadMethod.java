@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.4 2001/09/01 21:40:46 remm Exp $
- * $Revision: 1.4 $
- * $Date: 2001/09/01 21:40:46 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.5 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,9 +65,11 @@ package org.apache.commons.httpclient.methods;
 import java.io.*;
 import java.util.*;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpConnection;
 
 /**
  * HEAD Method.
@@ -83,20 +84,19 @@ public class HeadMethod
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public HeadMethod() {
-        name = "HEAD";
         setFollowRedirects(true);
     }
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public HeadMethod(String path) {
         super(path);
-        name = "HEAD";
         setFollowRedirects(true);
     }
 
@@ -113,45 +113,23 @@ public class HeadMethod
 
     // --------------------------------------------------- WebdavMethod Methods
 
-
     /**
-     * Generate the query body.
-     *
-     * @return String query
+     * Returns <tt>"HEAD"</tt>.
+     * @return <tt>"HEAD"</tt>
      */
-    public String generateQuery() {
-        return null;
+    public String getName() {
+        return "HEAD";
     }
 
-
     /**
-     * Parse response.
-     *
-     * @param is Input stream
+     * Overrides {@link HttpMethodBase} method to
+     * <i>not</i> read a response body, despite the
+     * presence of a <tt>Content-Length</tt> or
+     * <tt>Transfer-Encoding</tt> header.
      */
-    public void parseResponse(InputStream is)
-        throws IOException {
+    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("HeadMethod.readResponseBody(HttpState,HttpConnection)");
+        return; // despite the possible presence of a content-length header, HEAD returns no response body
     }
-
-
-    /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
-     */
-    public boolean needContentLength() {
-        return false;
-    }
-
-
-    /**
-     * Return true if the method's response is expected to have a body.
-     * 
-     * @return true if a response body should be expected by the client
-     */
-    public boolean hasResponseBody() {
-        return false;
-    }
-
 
 }

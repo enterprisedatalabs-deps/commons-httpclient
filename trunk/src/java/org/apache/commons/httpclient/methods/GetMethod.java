@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.3 2001/09/01 21:40:46 remm Exp $
- * $Revision: 1.3 $
- * $Date: 2001/09/01 21:40:46 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.4 2001/10/04 17:49:15 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/10/04 17:49:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,22 +66,22 @@ import java.io.*;
 import java.util.*;
 import java.net.URLEncoder;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.State;
+import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpMethodBase;
+import org.apache.commons.httpclient.HttpConnection;
+import org.apache.commons.httpclient.ResponseInputStream;
 
 /**
  * GET Method.
+ * Implements an HTTP GET request.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
  */
-public class GetMethod
-    extends HttpMethodBase {
-
+public class GetMethod extends HttpMethodBase {
 
     // -------------------------------------------------------------- Constants
-
 
     /**
      * Temporary directory.
@@ -93,75 +92,53 @@ public class GetMethod
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public GetMethod() {
-        name = "GET";
         setFollowRedirects(true);
     }
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public GetMethod(String path) {
         super(path);
-        name = "GET";
         setFollowRedirects(true);
     }
 
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir the directory in which to store temporary files
      */
     public GetMethod(String path, String tempDir) {
-        this(path);
-        useDisk = true;
+        super(path);
+        setUseDisk(true);
         setTempDir(tempDir);
         setFollowRedirects(true);
     }
 
-
     /**
-     * Method constructor.
-     */
-    public GetMethod(String path, boolean useDisk, String tempDir) {
-        this(path);
-        setUseDisk(useDisk);
-        if (useDisk)
-            setTempDir(tempDir);
-        setFollowRedirects(true);
-    }
-
-
-    /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir the directory in which to store temporary files
+     * @param tempFile the file (under tempDir) to buffer contents to
      */
     public GetMethod(String path, String tempDir, String tempFile) {
-        this(path);
-        useDisk = true;
+        super(path);
+        setUseDisk(true);
         setTempDir(tempDir);
         setTempFile(tempFile);
         setFollowRedirects(true);
     }
 
     /**
-     * Method constructor.
-     */
-    public GetMethod(String path, boolean useDisk, String tempDir,
-                     String tempFile) {
-        this(path);
-        setUseDisk(useDisk);
-        if (useDisk) {
-            setTempDir(tempDir);
-            setTempFile(tempFile);
-        }
-        setFollowRedirects(true);
-    }
-
-
-    /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempFile the file to buffer contents to
      */
     public GetMethod(String path, File fileData) {
         this(path);
@@ -175,9 +152,9 @@ public class GetMethod
 
 
     /**
-     * By default, the get method will buffer read data to the disk.
+     * By default, the get method will buffer read data to the memory.
      */
-    protected boolean useDisk = true;
+    protected boolean useDisk = false;
 
 
     /**
@@ -235,6 +212,7 @@ public class GetMethod
     public void setTempDir(String tempDir) {
         checkNotUsed();
         this.tempDir = tempDir;
+        setUseDisk(true);
     }
 
 
@@ -284,94 +262,100 @@ public class GetMethod
 
     // --------------------------------------------------------- Public Methods
 
+    /**
+     * Returns <tt>"GET"</tt>.
+     * @return <tt>"GET"</tt>
+     */
+    public String getName() {
+        return "GET";
+    }
+
+
    // override recycle to reset redirects default
    public void recycle() {
         super.recycle();
         setFollowRedirects(true);
     }
 
+   /**
+    * Return my response body, if any,
+    * as a byte array.
+    * Otherwise return <tt>null</tt>.
+    */
+   public byte[] getResponseBody() {
+       checkUsed();
+       if(useDisk) {
+           try {
+               InputStream is = new FileInputStream(fileData);
+               byte[] buffer = new byte[4096];
+               ByteArrayOutputStream os = new ByteArrayOutputStream();
+               int nb = 0;
+               while (true) {
+                   nb = is.read(buffer);
+                   if (nb == -1)
+                       break;
+                   os.write(buffer, 0, nb);
+               }
+               is.close();
+               return os.toByteArray();
+           } catch(IOException e) {
+               log.error("Exception in GetMethod.getResponseBody() while retrieving data from file \"" + fileData + "\".",e);
+               return null;
+           }
+       } else {
+           return memoryData;
+       }
+   }
+
+   /**
+    * Return my response body, if any,
+    * as a {@link String}.
+    * Otherwise return <tt>null</tt>.
+    */
+   public String getResponseBodyAsString() {
+       byte[] data = getResponseBody();
+       if(null == data) {
+           return null;
+       } else {
+           return new String(data);
+       }
+   }
+
 
     /**
-     * Get read data.
+     * Return my response body, if any,
+     * as an {@link InputStream}.
+     * Otherwise return <tt>null</tt>.
      */
-    public InputStream getData()
-        throws IOException {
-
+    public InputStream getResponseBodyAsStream() throws IOException {
         checkUsed();
-
         if (useDisk) {
             return new FileInputStream(fileData);
         } else {
-            if (memoryData == null)
-                throw new IOException("Data not found");
-            return new ByteArrayInputStream(memoryData);
-        }
-
-    }
-
-
-    /**
-     * Get read data as a String.
-     */
-    public String getDataAsString()
-        throws IOException {
-
-        checkUsed();
-
-        if (useDisk) {
-            InputStream is = new FileInputStream(fileData);
-            byte[] buffer = new byte[4096];
-            ByteArrayOutputStream os = new ByteArrayOutputStream();
-            int nb = 0;
-            while (true) {
-                nb = is.read(buffer);
-                if (nb == -1)
-                    break;
-                os.write(buffer, 0, nb);
+            if(null == memoryData) {
+                return null;
+            } else {
+                return new ByteArrayInputStream(memoryData);
             }
-            is.close();
-            return os.toString();
-        } else {
-            if (memoryData != null)
-                return new String(memoryData);
-            else
-                return "";
         }
-
     }
 
 
     // ----------------------------------------------------- HttpMethod Methods
 
-
     /**
-     * Generate the query body.
-     *
-     * @return String query
+     * Overrides method in {@link HttpMethodBase} to
+     * write data to the appropriate buffer.
      */
-    public String generateQuery() {
-        return null;
-    }
-
-
-    /**
-     * Parse response.
-     *
-     * @param is Input stream
-     */
-    public void parseResponse(InputStream is)
-        throws IOException {
-
+    protected void readResponseBody(HttpState state, HttpConnection conn) throws IOException {
+        log.debug("GetMethod.readResponseBody(HttpState,HttpConnection)");
         OutputStream out = null;
-
         if (useDisk) {
-
             if (fileData == null) {
-
                 // Create a temporary file on the HD
                 File dir = new File(tempDir);
+                dir.deleteOnExit();
                 dir.mkdirs();
-
                 String tempFileName = null;
                 if (tempFile == null) {
                     String encodedPath = URLEncoder.encode(getPath());
@@ -385,17 +369,27 @@ public class GetMethod
                 } else {
                     tempFileName = tempFile;
                 }
-
                 fileData = new File(tempDir, tempFileName);
-
+                fileData.deleteOnExit();
             }
-
             out = new FileOutputStream(fileData);
-
         } else {
             out = new ByteArrayOutputStream();
         }
 
+        int expectedLength = -1;
+        int foundLength = 0;
+        {
+            Header lengthHeader = getResponseHeader("Content-Length");
+            if(null != lengthHeader) {
+                try {
+                    expectedLength = Integer.parseInt(lengthHeader.getValue());
+                } catch(NumberFormatException e) {
+                    // ignored
+                }
+            }
+        }
+        InputStream is = conn.getResponseInputStream(this);
         byte[] buffer = new byte[4096];
         int nb = 0;
         while (true) {
@@ -404,25 +398,26 @@ public class GetMethod
                 break;
             if (out == null)
                 throw new IOException("Unable to buffer data");
+            if(wireLog.isInfoEnabled()) {
+                wireLog.info("<< \"" + new String(buffer,0,nb) + "\"");
+            }
             out.write(buffer, 0, nb);
+            foundLength += nb;
+            if(expectedLength > -1) {
+                if(foundLength == expectedLength) {
+                    break;
+                } else if(foundLength > expectedLength) {
+                    log.warn("GetMethod.readResponseBody(): expected length (" + expectedLength + ") exceeded.  Found " + foundLength + " bytes.");
+                    break;
+                }
+            }
         }
 
-        if (!useDisk)
+        if (!useDisk) {
             memoryData = ((ByteArrayOutputStream) out).toByteArray();
+        }
 
         out.close();
-
     }
-
-
-    /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
-     */
-    public boolean needContentLength() {
-        return false;
-    }
-
 
 }
