@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.11 2003/01/30 05:01:55 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/30 05:01:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.12 2003/02/18 15:54:30 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/02/18 15:54:30 $
  *
  * ====================================================================
  *
@@ -375,8 +375,8 @@ public class CookieSpecBase implements CookieSpec {
                     + paramValue);
             }
         } else {
-            if (LOG.isWarnEnabled()) {
-                LOG.warn("Unrecognized cookie attribute: " 
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Unrecognized cookie attribute: " 
                     + attribute.toString());
             }
         }

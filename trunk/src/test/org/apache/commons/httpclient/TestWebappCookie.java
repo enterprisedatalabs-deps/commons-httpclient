@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/02 11:05:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.10 2003/02/18 15:54:30 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/02/18 15:54:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Id: TestWebappCookie.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
+ * @version $Id: TestWebappCookie.java,v 1.10 2003/02/18 15:54:30 olegk Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -109,6 +109,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetCookieGet() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
@@ -129,6 +130,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetCookiePost() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/cookie/write");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("simple","set") } );
@@ -149,6 +151,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetCookiePut() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
@@ -169,6 +172,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetExpiredCookieGet() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=unset");
@@ -187,6 +191,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetExpiredCookiePut() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=unset");
@@ -205,6 +210,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSetUnsetCookieGet() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
@@ -238,8 +244,9 @@ public class TestWebappCookie extends TestWebappBase {
         assertEquals(0,client.getState().getCookies().length);
     }
 
-    public void testSetMultiCookieGet() throws Exception {
+    public void testSetMultiCookieGetStrict() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
@@ -261,8 +268,48 @@ public class TestWebappCookie extends TestWebappBase {
         assertEquals("value",((Cookie)(client.getState().getCookies()[1])).getValue());
     }
 
+
+    public void testMultiSendCookieGetNonstrict() throws Exception {
+        HttpClient client = new HttpClient();
+        client.getHostConfiguration().setHost(host, port, "http");
+        GetMethod method = new GetMethod("/" + context + "/cookie/write");
+        method.setQueryString("simple=set&domain=set");
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>WriteCookieServlet: GET</title>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote simplecookie.<br>") >= 0);
+        assertTrue(method.getResponseBodyAsString().indexOf("Wrote domaincookie.<br>") >= 0);
+        assertEquals(2,client.getState().getCookies().length);
+        assertEquals("simplecookie", ((Cookie)(client.getState().getCookies()[0])).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
+        assertEquals("domaincookie", ((Cookie)(client.getState().getCookies()[1])).getName());
+        assertEquals("value",((Cookie)(client.getState().getCookies()[1])).getValue());
+
+        GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
+        try {
+            client.executeMethod(method2);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method2.getStatusCode());
+        String s = method2.getResponseBodyAsString();
+        assertTrue(s, s.indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
+        assertTrue(s, s.indexOf("<p><tt>Cookie: $Version=\"1\"; simplecookie=\"value\"</tt></p>") >= 0);
+        assertTrue(s, s.indexOf("<p><tt>Cookie: $Version=\"1\"; domaincookie=\"value\"; $Domain=\"" + host + "\"</tt></p>") >= 0);
+        assertTrue(s, s.indexOf("<tt>simplecookie=\"value\"</tt><br>") >= 0);
+        assertTrue(s, s.indexOf("<tt>domaincookie=\"value\"</tt><br>") >= 0);
+    }
+
+
     public void testSetMultiCookiePut() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
@@ -286,6 +333,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testSendCookieGet() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
@@ -320,6 +368,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testMultiSendCookieGet() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
@@ -358,6 +407,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testDeleteCookieGet() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
 
         {
@@ -435,6 +485,7 @@ public class TestWebappCookie extends TestWebappBase {
 
     public void testDeleteCookiePut() throws Exception {
         HttpClient client = new HttpClient();
+        client.setStrictMode(true);
         client.getHostConfiguration().setHost(host, port, "http");
 
         {
@@ -655,7 +706,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method.getStatusCode());
             assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<p><tt>Cookie: null</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<p><tt>Cookie: ") == -1);
             assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") == -1);
         }
     }

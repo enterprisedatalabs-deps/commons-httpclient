@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.113 2003/02/16 17:56:17 olegk Exp $
- * $Revision: 1.113 $
- * $Date: 2003/02/16 17:56:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.114 2003/02/18 15:54:29 olegk Exp $
+ * $Revision: 1.114 $
+ * $Date: 2003/02/18 15:54:29 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.113 $ $Date: 2003/02/16 17:56:17 $
+ * @version $Revision: 1.114 $ $Date: 2003/02/18 15:54:29 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1317,7 +1317,17 @@ public abstract class HttpMethodBase implements HttpMethod {
         Cookie[] cookies = matcher.match(conn.getHost(), conn.getPort(),
             getPath(), conn.isSecure(), state.getCookies());
         if ((cookies != null) && (cookies.length > 0)) {
-            setRequestHeader(matcher.formatCookieHeader(cookies));
+            if (this.isStrictMode()) {
+                // In strict mode put all cookies on the same header
+                getRequestHeaderGroup().addHeader(
+                  matcher.formatCookieHeader(cookies));
+            } else {
+                // In non-strict mode put each cookie on a separate header
+                for (int i = 0; i < cookies.length; i++) {
+                    getRequestHeaderGroup().addHeader(
+                      matcher.formatCookieHeader(cookies[i]));
+                }
+            }
         }
     }
 
