@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.16 2002/07/16 03:46:53 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2002/07/16 03:46:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.17 2002/07/16 13:52:57 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/07/16 13:52:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.security.MessageDigest;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
- * @version $Revision: 1.16 $ $Date: 2002/07/16 03:46:53 $
+ * @version $Revision: 1.17 $ $Date: 2002/07/16 13:52:57 $
  */
 class Authenticator {
     
@@ -334,8 +334,7 @@ class Authenticator {
             method.addRequestHeader(new Header("cnonce","\""+createCnonce()+"\""));
             method.addRequestHeader(new Header("nc", "00000001"));
             Hashtable headers = getHTTPDigestCredentials(method);
-            String digest = createDigest(cred.getUserName(), cred.getPassword(), headers);
-            return new Header(respHeader, Authenticator.digest(cred, headers, digest));
+            return new Header(respHeader, Authenticator.digest(cred, headers));
         }
     }
 
@@ -343,7 +342,8 @@ class Authenticator {
      * Return a Digest <tt>Authorization</tt> header value for the
      * given {@link UsernamePasswordCredentials}.
      */
-    static String digest(UsernamePasswordCredentials cred, Hashtable headers, String digest) throws HttpException {
+    static String digest(UsernamePasswordCredentials cred, Hashtable headers) throws HttpException {
+        String digest = createDigest(cred.getUserName(), cred.getPassword(), headers);
         return "Digest " + createDigestHeader(cred.getUserName(), headers, digest);
     }
 
@@ -359,7 +359,7 @@ class Authenticator {
      * @return The created digest as string. This will be the response tag's
      * value in the Authentication HTTP header.
      */
-    private static String createDigest(String uname, String pwd, Hashtable dCreds) throws HttpException {
+    public static String createDigest(String uname, String pwd, Hashtable dCreds) throws HttpException {
         String digAlg = "MD5";
         String method = "POST";
 

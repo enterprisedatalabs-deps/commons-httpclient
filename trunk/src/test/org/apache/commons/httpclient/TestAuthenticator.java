@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.8 2002/07/16 12:41:16 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2002/07/16 12:41:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.9 2002/07/16 13:52:57 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/16 13:52:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,14 +62,19 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+
+import java.util.Hashtable;
+import java.util.StringTokenizer;
 
 /**
  * Unit tests for {@link Authenticator}.
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.8 2002/07/16 12:41:16 jsdever Exp $
+ * @version $Id: TestAuthenticator.java,v 1.9 2002/07/16 13:52:57 jsdever Exp $
  */
 public class TestAuthenticator extends TestCase {
 
@@ -115,7 +120,7 @@ public class TestAuthenticator extends TestCase {
         }
     }
 
-    // ----------------------------------------------------------- Test Methods
+    // ---------------------------------- Test Methods for Basic Authentication
 
     public void testBasicAuthenticationWithNoCreds() {
         HttpState state = new HttpState();
@@ -239,5 +244,119 @@ public class TestAuthenticator extends TestCase {
             String expected = "Basic " + new String(Base64.encode("uname2:password2".getBytes()));
             assertEquals(expected,method.getRequestHeader("Authorization").getValue());
         }
+    }
+
+    // --------------------------------- Test Methods for Digest Authentication
+
+    public void testDigestAuthenticationWithNoCreds() {
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
+        try {
+            Authenticator.authenticate(method,state);
+            fail("Should have thrown HttpException");
+        } catch(HttpException e) {
+            // expected
+        }
+    }
+
+    public void testDigestAuthenticationWithNoRealm() {
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest"));
+        try {
+            Authenticator.authenticate(method,state);
+            fail("Should have thrown HttpException");
+        } catch(HttpException e) {
+            // expected
+        }
+    }
+
+    public void testDigestAuthenticationWithNoRealm2() {
+        HttpState state = new HttpState();
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest "));
+        try {
+            Authenticator.authenticate(method,state);
+            fail("Should have thrown HttpException");
+        } catch(HttpException e) {
+            // expected
+        }
+    }
+
+    public void testDigestAuthenticationWithNullHttpState() throws Exception {
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
+        try {
+            Authenticator.authenticate(method,(HttpState)null);
+            fail("Should have thrown NullPointerException");
+        } catch(NullPointerException e) {
+            // expected
+        }
+    }
+
+    public void testDigestAuthenticationCaseInsensitivity() throws Exception {
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
+        state.setCredentials(null, cred);
+        HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe","dIgEsT ReAlM=\"realm1\""));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+    }
+
+
+    public void testDigestAuthenticationWithDefaultCreds() throws Exception {
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
+        state.setCredentials(null, cred);
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        checkAuthorization(cred, method.getRequestHeader("Authorization").getValue());
+    }
+
+    public void testDigestAuthentication() throws Exception {
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
+        state.setCredentials(null, cred);
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        checkAuthorization(cred, method.getRequestHeader("Authorization").getValue());
+    }
+
+    public void testDigestAuthenticationWithMutlipleRealms() throws Exception {
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
+        state.setCredentials("realm1", cred);
+        UsernamePasswordCredentials cred2 = new UsernamePasswordCredentials("uname2","password2");
+        state.setCredentials("realm2", cred2);
+        {
+            HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
+            assertTrue(Authenticator.authenticate(method,state));
+            assertTrue(null != method.getRequestHeader("Authorization"));
+            checkAuthorization(cred, method.getRequestHeader("Authorization").getValue());
+        }
+        {
+            HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm2\""));
+            assertTrue(Authenticator.authenticate(method,state));
+            assertTrue(null != method.getRequestHeader("Authorization"));
+            checkAuthorization(cred2, method.getRequestHeader("Authorization").getValue());
+        }
+    }
+
+    private void checkAuthorization(UsernamePasswordCredentials cred, String auth) throws Exception {
+        Hashtable table = new Hashtable();
+        StringTokenizer tokenizer = new StringTokenizer(auth, ",=\"");
+        while(tokenizer.hasMoreTokens()){
+            String key = null;
+            String value = null;
+            if(tokenizer.hasMoreTokens())
+                key = tokenizer.nextToken();
+            if(tokenizer.hasMoreTokens())
+                value = tokenizer.nextToken();
+            if(key != null && value != null){
+                table.put(key.trim(),value.trim());
+            }
+        }
+        String response = (String) table.get("response");
+        String digest = Authenticator.createDigest(cred.getUserName(),cred.getPassword(), table);
+        assertEquals(response, digest);
     }
 }
