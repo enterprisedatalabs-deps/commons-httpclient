@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.9 2001/08/13 23:35:30 rwaldhoff Exp $
- * $Revision: 1.10.2.9 $
- * $Date: 2001/08/13 23:35:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.10 2001/08/13 23:55:35 rwaldhoff Exp $
+ * $Revision: 1.10.2.10 $
+ * $Date: 2001/08/13 23:55:35 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -65,7 +65,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.9 2001/08/13 23:35:30 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.10 2001/08/13 23:55:35 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -87,6 +87,23 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     // ------------------------------------------- Property Setters and Getters
+
+    /**
+     * Set debug level.
+     * @see org.apache.commons.httpclient.log
+     */
+    public void setDebug(int debug) {
+        log.setLevel(debug);
+    }
+
+    /**
+     * Get debug level.
+     * @see org.apache.commons.httpclient.log
+     */
+    public int getDebug() {
+        return log.getLevel();
+    }
+
 
     /**
      * Obtain the name of this method, suitable for use in the "request line",
