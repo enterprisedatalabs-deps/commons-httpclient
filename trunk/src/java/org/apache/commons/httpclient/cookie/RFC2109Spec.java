@@ -92,7 +92,7 @@ public class RFC2109Spec extends CookieSpecBase
       * Parse RFC 2109 specific cookie attribute and update the corresponsing {@link Cookie}
       * properties.
       *
-      * @param attribute {@link HeaderElement} cookie attribute from the <tt>Set-Cookie</tt>
+      * @param attribute {@link NameValuePair} cookie attribute from the <tt>Set-Cookie</tt>
       * @param cookie {@link Cookie} to be updated
       * @throws MalformedCookieException if an exception occurs during parsing
       * @throws java.lang.IllegalArgumentException if an input parameter is illegal
