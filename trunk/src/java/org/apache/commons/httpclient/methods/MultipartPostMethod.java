@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.13 2003/03/06 07:49:03 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/03/06 07:49:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.14 2003/03/12 22:13:15 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/03/12 22:13:15 $
  *
  * ====================================================================
  *
@@ -93,7 +93,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @since 2.0
  */
-public class MultipartPostMethod extends GetMethod {
+public class MultipartPostMethod extends ExpectContinueMethod {
 
     /** The Content-Type for multipart/form-data. */
     public static final String MULTIPART_FORM_CONTENT_TYPE = 
@@ -104,10 +104,6 @@ public class MultipartPostMethod extends GetMethod {
 
     /** The parameters for this method */
     private final List parameters = new ArrayList();
-
-    /** This flag specifies whether "expect: 100-continue" handshake is
-     * to be used prior to sending the request body */
-    private boolean useExpectHeader = true;
 
     /**
      * No-arg constructor.
@@ -147,27 +143,22 @@ public class MultipartPostMethod extends GetMethod {
     }
 
     /**
+     * Returns <tt>true</tt> 
+     * 
+     * @return <tt>true</tt>
+     * 
+     * @since 2.0beta1
+     */
+    protected boolean hasRequestContent() {
+        return true;
+    }
+
+    /**
      * Returns <tt>"POST"</tt>.
      * @return <tt>"POST"</tt>
      */
     public String getName() {
         return "POST";
-    }
-
-    /**
-     * Returns the useExpectHeader.
-     * @return boolean
-     */
-    public boolean getUseExpectHeader() {
-        return this.useExpectHeader;
-    }
-
-    /**
-     * Sets the useExpectHeader.
-     * @param value The useExpectHeader to set
-     */
-    public void setUseExpectHeader(boolean value) {
-        this.useExpectHeader = value;
     }
 
     /**
@@ -251,16 +242,6 @@ public class MultipartPostMethod extends GetMethod {
             }
             setRequestHeader("Content-Type", buffer.toString());
         }
-        boolean headerPresent = (getRequestHeader("Expect") != null);
-        if (getUseExpectHeader() && isHttp11()) { 
-            if (!headerPresent) {
-                setRequestHeader("Expect", "100-continue");
-            }
-        } else {
-            if (headerPresent) {
-                removeRequestHeader("Expect");
-            }
-        }
     }
 
     /**
@@ -314,5 +295,4 @@ public class MultipartPostMethod extends GetMethod {
         super.recycle();
         parameters.clear();
     }
-
 }

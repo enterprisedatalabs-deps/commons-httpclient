@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.12 2003/03/06 07:49:03 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/03/06 07:49:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.13 2003/03/12 22:13:15 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/03/12 22:13:15 $
  *
  * ====================================================================
  *
@@ -90,9 +90,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.13 $
  */
-public abstract class EntityEnclosingMethod extends GetMethod {
+public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
     // ----------------------------------------- Static variables/initializers
 
@@ -125,10 +125,6 @@ public abstract class EntityEnclosingMethod extends GetMethod {
      */
     private int requestContentLength = CONTENT_LENGTH_AUTO;
 
-    /** This flag specifies whether "expect: 100-continue" handshake is
-     * to be used prior to sending the requesst body */
-    private boolean useExpectHeader = true;
-    
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -182,6 +178,18 @@ public abstract class EntityEnclosingMethod extends GetMethod {
         setFollowRedirects(false);
     }
 
+    /**
+     * Returns <tt>true</tt> if there is a request body to be sent.
+     * 'Expect: 100-continue' handshake may not be used if request
+     * body is not present
+     * 
+     * @return boolean
+     * 
+     * @since 2.0beta1
+     */
+    protected boolean hasRequestContent() {
+        return (this.requestBodyStream != null) || (this.buffer != null);
+    }
 
     /**
      * Entity enclosing requests cannot be redirected without user intervention
@@ -210,23 +218,6 @@ public abstract class EntityEnclosingMethod extends GetMethod {
             //  "Entity enclosing requests cannot be redirected without user intervention");
         }
         super.setFollowRedirects(false);
-    }
-
-
-    /**
-     * Returns the useExpectHeader.
-     * @return boolean
-     */
-    public boolean getUseExpectHeader() {
-        return this.useExpectHeader;
-    }
-
-    /**
-     * Sets the useExpectHeader.
-     * @param value The useExpectHeader to set
-     */
-    public void setUseExpectHeader(boolean value) {
-        this.useExpectHeader = value;
     }
 
     /**
@@ -342,38 +333,6 @@ public abstract class EntityEnclosingMethod extends GetMethod {
         return buffer.toString();
     }
 
-
-    /**
-     * Set the <tt>Expect</tt> header if it has not already been set, 
-     * in addition to the "standard" set of headers.
-     *
-     * @param state the client state
-     * @param conn the connection to write to
-     *
-     * @throws HttpException when a protocol error occurs or state is invalid
-     * @throws IOException when i/o errors occur reading the response
-     */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        LOG.trace("enter EntityEnclosingMethod.addRequestHeaders(HttpState, HttpConnection)");
-        
-        super.addRequestHeaders(state, conn);
-        // If the request is being retried, the header may already be present
-        boolean headerPresent = (getRequestHeader("Expect") != null);
-        // See if the expect header should be sent
-        // = HTTP/1.1 or higher
-        // = request body present
-        if (getUseExpectHeader() && isHttp11() 
-                && ((this.requestBodyStream != null) || this.buffer != null)) {
-            if (!headerPresent) {
-                setRequestHeader("Expect", "100-continue");
-            }
-        } else {
-            if (headerPresent) {
-                removeRequestHeader("Expect");
-            }
-        }
-    }
 
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}

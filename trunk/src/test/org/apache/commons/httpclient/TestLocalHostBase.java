@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.3 2003/03/05 04:02:56 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2003/03/05 04:02:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.4 2003/03/12 22:13:15 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/03/12 22:13:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,6 +77,8 @@ public abstract class TestLocalHostBase extends TestCase {
     );
     private final String host = System.getProperty("httpclient.test.localHost","localhost");
     private final int port;
+    private final String proxyHost = System.getProperty("httpclient.test.proxy.host");
+    private final int proxyPort;
     
     /**
      * Constructor for TestLocalHostBase.
@@ -92,6 +94,14 @@ public abstract class TestLocalHostBase extends TestCase {
             tempPort = 8080;
         }
         port = tempPort;
+        String proxyPortString = System.getProperty("httpclient.test.proxy.port","3128");
+        int tempProxyPort = 3128;
+        try {
+            tempProxyPort = Integer.parseInt(proxyPortString);
+        } catch(Exception e) {
+            tempProxyPort = 3128;
+        }
+        proxyPort = tempProxyPort;
     }
 
     /**
@@ -123,6 +133,9 @@ public abstract class TestLocalHostBase extends TestCase {
         }
         
         client.getHostConfiguration().setHost(host, port, protocol);
+        if (proxyHost != null) {
+            client.getHostConfiguration().setProxy(proxyHost, proxyPort);
+        }
 
         return client;
     }
