@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.15 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.16 2002/08/08 21:51:36 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/08/08 21:51:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -97,10 +97,12 @@ import java.util.Vector;
  * </ul>
  * </blockquote>
  *
- * @author <a href="mailto:jsdever@sympatico.ca">Jeffrey Dever</a>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
+ * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
+ *
+ * @since 1.0
  */
 public class PostMethod extends GetMethod {
     /**
@@ -120,6 +122,8 @@ public class PostMethod extends GetMethod {
 
     /**
      * No-arg constructor.
+     *
+     * @since 1.0
      */
     public PostMethod() {
         super();
@@ -129,6 +133,8 @@ public class PostMethod extends GetMethod {
     /**
      * Path-setting constructor.
      * @param path the path to request
+     *
+     * @since 1.0
      */
     public PostMethod(String path) {
         super(path);
@@ -139,6 +145,8 @@ public class PostMethod extends GetMethod {
      * Path and temp directory constructor.
      * @param path the path to request
      * @param tempDir directory to store temp files in
+     *
+     * @since 1.0
      */
     public PostMethod(String path, String tempDir) {
         super(path, tempDir);
@@ -150,6 +158,8 @@ public class PostMethod extends GetMethod {
      * @param path the path to request
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
+     *
+     * @since 1.0
      */
     public PostMethod(String path, String tempDir, String tempFile) {
         super(path, tempDir, tempFile);
@@ -162,6 +172,8 @@ public class PostMethod extends GetMethod {
     /**
      * Returns <tt>"POST"</tt>.
      * @return <tt>"POST"</tt>
+     *
+     * @since 2.0
      */
     public String getName() {
         return "POST";
@@ -172,6 +184,8 @@ public class PostMethod extends GetMethod {
      * Overrides method of {@link org.apache.commons.httpclient.HttpMethodBase}.
      * @return true if request is buffered and <code>setFollowRedirects</code>
      * was set to <code>true</code>.
+     *
+     * @since 2.0
      */
     public boolean getFollowRedirects() {
         if (!super.getFollowRedirects()) return false;
@@ -182,6 +196,8 @@ public class PostMethod extends GetMethod {
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to clear my request body.
+     *
+     * @since 1.0
      */
     public void recycle() {
         log.trace("enter PostMethod.recycle()");
@@ -197,7 +213,10 @@ public class PostMethod extends GetMethod {
      * Does not preserve the initial insertion order.
      *
      * @throws IllegalStateException if my request body has already been generated.
-     * @deprecated use #removeParameter followed by #setParameter
+     * @deprecated use {@link #removeParameter(String,String)} followed by 
+     * {@link #addParameter(String,String)}.
+     *
+     * @since 2.0
      */
     public void setParameter(String parameterName, String parameterValue) {
         log.trace("enter PostMethod.setParameter(String, String)");
@@ -223,8 +242,7 @@ public class PostMethod extends GetMethod {
      * will be used. In this case the user is responsible to supply the correct
      * content length.
      *
-     *
-     *
+     * @since 2.0
      */
     public void setRequestContentLength(int length) {
         log.trace("enter PostMethod.setRequestContentLength(int)");
@@ -242,6 +260,8 @@ public class PostMethod extends GetMethod {
      * @param paramValue The parameter value to add.
      * @throws IllegalStateException if my request body has already been generated.
      * @throws IllegalArgumentException if either argument is null
+     *
+     * @since 1.0
      */
     public void addParameter(String paramName, String paramValue) {
         log.trace("enter PostMethod.addParameter(String, String)");
@@ -264,6 +284,7 @@ public class PostMethod extends GetMethod {
      * @throws IllegalStateException if my request body has already been generated.
      * @throws IllegalArgumentException if the argument is null or contains null values
      * @see #addParameter(String,String)
+     *
      * @since 2.0
      */
     public void addParameter(NameValuePair param) {
@@ -286,6 +307,7 @@ public class PostMethod extends GetMethod {
      * @param parameter The array of parameters to add.
      * @throws IllegalStateException if my request body has already been generated.
      * @see #addParameter(org.apache.commons.httpclient.NameValuePair)
+     *
      * @since 2.0
      */
     public void addParameters(NameValuePair[] parameters) {
@@ -312,6 +334,7 @@ public class PostMethod extends GetMethod {
      * 
      * @return If a parameter exists with the name argument, the coresponding
      * NameValuePair is returned.  Otherwise null.
+     *
      * @since 2.0
      */
     public NameValuePair getParameter(String paramName){
@@ -341,6 +364,7 @@ public class PostMethod extends GetMethod {
      * 
      * @return An array of the current parameters
      * @see #getParameter(java.lang.String)
+     *
      * @since 2.0
      */
     public NameValuePair[] getParameters(){
@@ -364,6 +388,8 @@ public class PostMethod extends GetMethod {
      * @param paramName The parameter name to remove.
      * @return true if at least one parameter was removed
      * @throws IllegalStateException if my request body has already been generated.
+     *
+     * @since 2.0
      */
     public boolean removeParameter(String paramName) {
         log.trace("enter PostMethod.removeParameter(String)");
@@ -395,6 +421,8 @@ public class PostMethod extends GetMethod {
      * @param paramValue The parameter value to remove.
      * @return true if a parameter was removed.
      * @throws IllegalStateException if my request body has already been generated.
+     *
+     * @since 2.0
      */
     public boolean removeParameter(String paramName, String paramValue) {
         log.trace("enter PostMethod.removeParameter(String, String)");
@@ -424,7 +452,9 @@ public class PostMethod extends GetMethod {
      * 
      * @throws IllegalStateException if request params have been added
      * @deprecated This method converts characters to bytes in a platform dependent
-     * encoding. Use setRequestBody(InputStream) instead.
+     * encoding. Use {@link #setRequestBody(java.io.InputStream)} instead.
+     *
+     * @since 2.0
      */
     public void setRequestBody(String body) {
         log.trace("enter PostMethod.setRequestBody(String)");
@@ -435,6 +465,16 @@ public class PostMethod extends GetMethod {
         requestBody = new ByteArrayInputStream(body.getBytes());
     }
 
+    /** 
+     * Sets the request body to be the specified inputstream.
+     * 
+     * <p>Once this method has been invoked,  the request parameters 
+     * cannot be altered until I am {@link #recycle recycled}.
+     * 
+     * @throws IllegalStateException if request params have been added
+     *
+     * @since 2.0
+     */
     public void setRequestBody(InputStream body) {
         log.trace("enter PostMethod.getRequestBody(InputStream)");
 	
@@ -449,6 +489,7 @@ public class PostMethod extends GetMethod {
      *
      * @return The request body if it has been set.  The generated 
      * request body from the paramters if they exist.  Null otherwise.
+     *
      * @since 2.0
      */
     public InputStream getRequestBody() {
@@ -464,7 +505,9 @@ public class PostMethod extends GetMethod {
     }
     
     /**
-     *@return the request body as a string
+     * @return the request body as a string
+     *
+     * @since 2.0
      */
     public String getRequestBodyAsString() throws IOException{
         log.trace("enter PostMethod.getRequestBodyAsString()");
@@ -484,6 +527,8 @@ public class PostMethod extends GetMethod {
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase} to 
      * also add <tt>Content-Type</tt> header
      * when appropriate.
+     *
+     * @since 2.0
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
@@ -493,6 +538,7 @@ public class PostMethod extends GetMethod {
         }
     }
 
+    
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to write request parameters as the request body.
@@ -504,6 +550,8 @@ public class PostMethod extends GetMethod {
      * cannot be altered until I am {@link #recycle recycled}.
      *
      * @return always returns true
+     *
+     * @since 2.0
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
@@ -540,11 +588,14 @@ public class PostMethod extends GetMethod {
         return true;
     }
 
+
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to return the length of the request body.
      *
-     @return number of bytes in the request body
+     * @return number of bytes in the request body
+     *
+     * @since 2.0
      */
     protected int getRequestContentLength() {
         log.trace("enter PostMethod.getRequestContentLength()");
@@ -566,6 +617,8 @@ public class PostMethod extends GetMethod {
     /**
      * Buffers the request body and calculates the content length.
      * If the method was called earlier it returns immediately.
+     *
+     * @since 1.0
      */
     private void bufferContent() {
         log.trace("enter PostMethod.bufferContent()");
@@ -596,6 +649,8 @@ public class PostMethod extends GetMethod {
      *
      * TODO: consider moving this out into URIUtil.
      * @return urlencoded string
+     *
+     * @since 1.0
      */
     static InputStream generateRequestBody(List params) {
         log.trace("enter PostMethod.generateRequestBody(List)");

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.14 2002/07/30 03:01:47 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2002/07/30 03:01:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.15 2002/08/08 21:51:36 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/08/08 21:51:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,6 +86,8 @@ import java.net.URLEncoder;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
  * @author Sean C. Sullivan
+ *
+ * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
 
@@ -102,6 +104,8 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * No-arg constructor.
+     *
+     * @since 1.0
      */
     public GetMethod() {
         setFollowRedirects(true);
@@ -111,6 +115,8 @@ public class GetMethod extends HttpMethodBase {
     /**
      * Path-setting constructor.
      * @param path the path to request
+     *
+     * @since 1.0
      */
     public GetMethod(String path) {
         super(path);
@@ -123,6 +129,8 @@ public class GetMethod extends HttpMethodBase {
      * Constructor.
      * @param path the path to request
      * @param tempDir the directory in which to store temporary files
+     *
+     * @since 1.0
      */
     public GetMethod(String path, String tempDir) {
         super(path);
@@ -137,6 +145,8 @@ public class GetMethod extends HttpMethodBase {
      * @param path the path to request
      * @param tempDir the directory in which to store temporary files
      * @param tempFile the file (under tempDir) to buffer contents to
+     *
+     * @since 1.0
      */
     public GetMethod(String path, String tempDir, String tempFile) {
         super(path);
@@ -151,6 +161,8 @@ public class GetMethod extends HttpMethodBase {
      * Constructor.
      * @param path the path to request
      * @param tempFile the file to buffer contents to
+     *
+     * @since 1.0
      */
     public GetMethod(String path, File fileData) {
         this(path);
@@ -200,6 +212,8 @@ public class GetMethod extends HttpMethodBase {
      *
      * @param useDisk If true the entire response will be buffered in a
      * temporary file.
+     *
+     * @since 1.0
      */
     public void setUseDisk(boolean useDisk) {
         checkNotUsed();
@@ -212,6 +226,8 @@ public class GetMethod extends HttpMethodBase {
      *
      * @param boolean If true the entire response will be buffered in a
      * temporary file.
+     *
+     * @since 1.0
      */
     public boolean getUseDisk() {
         return useDisk;
@@ -221,6 +237,8 @@ public class GetMethod extends HttpMethodBase {
      * Temporary directory setter.
      *
      * @param tempDir New value of tempDir
+     *
+     * @since 1.0
      */
     public void setTempDir(String tempDir) {
         checkNotUsed();
@@ -231,6 +249,8 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * Temporary directory getter.
+     *
+     * @since 1.0
      */
     public String getTempDir() {
         return tempDir;
@@ -241,6 +261,8 @@ public class GetMethod extends HttpMethodBase {
      * Temporary file setter.
      *
      * @param tempFile New value of tempFile
+     *
+     * @since 1.0
      */
     public void setTempFile(String tempFile) {
         checkNotUsed();
@@ -250,6 +272,8 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * Temporary file getter.
+     *
+     * @since 1.0
      */
     public String getTempFile() {
         return tempFile;
@@ -258,6 +282,8 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * File data getter.
+     *
+     * @since 1.0
      */
     public File getFileData() {
         return fileData;
@@ -266,6 +292,8 @@ public class GetMethod extends HttpMethodBase {
 
     /**
      * File data setter.
+     *
+     * @since 1.0
      */
     public void setFileData(File fileData) {
         checkNotUsed();
@@ -278,13 +306,19 @@ public class GetMethod extends HttpMethodBase {
     /**
      * Returns <tt>"GET"</tt>.
      * @return <tt>"GET"</tt>
+     *
+     * @since 2.0
      */
     public String getName() {
         return "GET";
     }
 
 
-   // override recycle to reset redirects default
+   /** 
+     * Override recycle to reset redirects default.
+     *
+     * @since 1.0
+     */
    public void recycle() {
         log.trace("enter GetMethod.recycle()");
 
@@ -295,10 +329,12 @@ public class GetMethod extends HttpMethodBase {
     }
 
    /**
-    * Return my response body, if any,
-    * as a byte array.
-    * Otherwise return <tt>null</tt>.
-    */
+     * Return my response body, if any,
+     * as a byte array.
+     * Otherwise return <tt>null</tt>.
+     *
+     * @since 2.0
+     */
    public byte[] getResponseBody() {
        log.trace("enter GetMethod.getResponseBody()");
 
@@ -330,6 +366,8 @@ public class GetMethod extends HttpMethodBase {
     * Return my response body, if any,
     * as a {@link String}.
     * Otherwise return <tt>null</tt>.
+     *
+     * @since 2.0
     */
    public String getResponseBodyAsString() {
        log.trace("enter GetMethod.getResponseBodyAsString()");
@@ -347,6 +385,8 @@ public class GetMethod extends HttpMethodBase {
      * Return my response body, if any,
      * as an {@link InputStream}.
      * Otherwise return <tt>null</tt>.
+     *
+     * @since 2.0
      */
     public InputStream getResponseBodyAsStream()
     throws IOException {
@@ -370,6 +410,8 @@ public class GetMethod extends HttpMethodBase {
     /**
      * Overrides method in {@link HttpMethodBase} to
      * write data to the appropriate buffer.
+     *
+     * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
     throws IOException {

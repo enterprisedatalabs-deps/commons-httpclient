@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.9 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.10 2002/08/08 21:51:36 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/08/08 21:51:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,6 +77,8 @@ import java.io.IOException;
  * HEAD Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ *
+ * @since 1.0
  */
 public class HeadMethod
     extends HttpMethodBase {
@@ -87,6 +89,8 @@ public class HeadMethod
 
     /**
      * No-arg constructor.
+     *
+     * @since 1.0
      */
     public HeadMethod() {
         setFollowRedirects(true);
@@ -96,6 +100,8 @@ public class HeadMethod
     /**
      * Path-setting constructor.
      * @param path the path to request
+     *
+     * @since 1.0
      */
     public HeadMethod(String path) {
         super(path);
@@ -106,7 +112,10 @@ public class HeadMethod
     // ---------------------------------------------------------------- Methods
 
 
-    // override recycle to reset redirects default
+    /** Override recycle to reset redirects default.
+     *
+     * @since 1.0
+     */
     public void recycle() {
          super.recycle();
          setFollowRedirects(true);
@@ -118,6 +127,8 @@ public class HeadMethod
     /**
      * Returns <tt>"HEAD"</tt>.
      * @return <tt>"HEAD"</tt>
+     *
+     * @since 2.0
      */
     public String getName() {
         return "HEAD";
@@ -128,6 +139,8 @@ public class HeadMethod
      * <i>not</i> read a response body, despite the
      * presence of a <tt>Content-Length</tt> or
      * <tt>Transfer-Encoding</tt> header.
+     *
+     * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {

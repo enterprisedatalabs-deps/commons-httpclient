@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.6 2002/07/28 18:08:58 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/28 18:08:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.7 2002/08/08 21:51:36 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/08/08 21:51:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,6 +71,8 @@ import org.apache.commons.httpclient.HttpMethodBase;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:bcholmes@apache.org">B.C. Holmes</a>
+ *
+ * @since 1.0
  */
 public class DeleteMethod
     extends HttpMethodBase {
@@ -81,6 +83,8 @@ public class DeleteMethod
 
     /**
      * No-arg constructor.
+     *
+     * @since 1.0
      */
     public DeleteMethod() {
     }
@@ -89,6 +93,8 @@ public class DeleteMethod
     /**
      * Path-setting constructor.
      * @param path the path to request
+     *
+     * @since 1.0
      */
     public DeleteMethod(String path) {
         super(path);
@@ -100,6 +106,8 @@ public class DeleteMethod
     /**
      * Returns <tt>"DELETE"</tt>.
      * @return <tt>"DELETE"</tt>
+     *
+     * @since 2.0
      */
     public String getName() {
         return "DELETE";

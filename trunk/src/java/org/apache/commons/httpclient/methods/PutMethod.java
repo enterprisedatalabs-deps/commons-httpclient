@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.12 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.13 2002/08/08 21:51:36 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/08/08 21:51:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,6 +84,8 @@ import java.net.URL;
  * PUT Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ *
+ * @since 1.0
  */
 public class PutMethod extends HttpMethodBase {
 
@@ -93,6 +95,8 @@ public class PutMethod extends HttpMethodBase {
 
     /**
      * No-arg constructor.
+     *
+     * @since 1.0
      */
     public PutMethod() {
         setFollowRedirects(false);
@@ -102,6 +106,8 @@ public class PutMethod extends HttpMethodBase {
     /**
      * Path-setting constructor.
      * @param path the path to request
+     *
+     * @since 1.0
      */
     public PutMethod(String path) {
         super(path);
@@ -135,6 +141,8 @@ public class PutMethod extends HttpMethodBase {
     /**
      * Return <tt>"PUT"</tt>.
      * @return <tt>"PUT"</tt>
+     *
+     * @since 2.0
      */
     public String getName() {
         return "PUT";
@@ -142,6 +150,8 @@ public class PutMethod extends HttpMethodBase {
 
     /**
      * Set my request body content to the contents of a file.
+     *
+     * @since 2.0
      */
     public void setRequestBody(File file) throws IOException {
         checkNotUsed();
@@ -150,6 +160,8 @@ public class PutMethod extends HttpMethodBase {
 
     /**
      * Set my request body content to the resource at the specified URL.
+     *
+     * @since 2.0
      */
     public void setRequestBody(URL url) throws IOException {
         checkNotUsed();
@@ -158,6 +170,8 @@ public class PutMethod extends HttpMethodBase {
 
     /**
      * Set my request body content to the contents of a byte array.
+     *
+     * @since 2.0
      */
     public void setRequestBody(byte[] bodydata) {
         checkNotUsed();
@@ -166,6 +180,8 @@ public class PutMethod extends HttpMethodBase {
 
     /**
      * Set my request body content to the contents of a string.
+     *
+     * @since 2.0
      */
     public void setRequestBody(String bodydata) {
         checkNotUsed();
@@ -177,6 +193,8 @@ public class PutMethod extends HttpMethodBase {
      * The contents will be buffered into
      * memory. To upload large entities, it is recommended to first buffer the
      * data into a temporary file, and then send that file.
+     *
+     * @since 2.0
      */
     public void setRequestBody(InputStream is)
     throws IOException {
@@ -204,6 +222,8 @@ public class PutMethod extends HttpMethodBase {
      * to set the <tt>Expect</tt> header if it has
      * not already been set, in addition to the "standard"
      * set of headers.
+     *
+     * @since 2.0
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
@@ -221,6 +241,8 @@ public class PutMethod extends HttpMethodBase {
      * to not send any data until
      * the <tt>100 Continue</tt> status has not be
      * read.
+     *
+     * @since 2.0
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
@@ -259,6 +281,8 @@ public class PutMethod extends HttpMethodBase {
     /**
      * Override the method of {@link HttpMethodBase}
      * to return the appropriate content length.
+     *
+     * @since 2.0
      */
     protected int getRequestContentLength() {
         log.trace("enter PutMethod.getRequestContentLength()");
@@ -275,6 +299,8 @@ public class PutMethod extends HttpMethodBase {
     }
 
     /**
+     *
+     * @since 1.0
      */
     public void recycle() {
         super.recycle();

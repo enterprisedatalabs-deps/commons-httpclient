@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.7 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.8 2002/08/08 21:51:36 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/08/08 21:51:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,6 +78,8 @@ import java.util.Vector;
  * OPTIONS Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
+ *
+ * @since 1.0
  */
 public class OptionsMethod
     extends HttpMethodBase {
@@ -93,6 +95,8 @@ public class OptionsMethod
 
     /**
      * Method constructor.
+     *
+     * @since 1.0
      */
     public OptionsMethod() {
     }
@@ -100,6 +104,8 @@ public class OptionsMethod
 
     /**
      * Method constructor.
+     *
+     * @since 1.0
      */
     public OptionsMethod(String path) {
         super(path);
@@ -117,6 +123,10 @@ public class OptionsMethod
 
     // --------------------------------------------------------- Public Methods
 
+    /**
+     *
+     * @since 2.0
+     */
     public String getName() {
         return "OPTIONS";
     }
@@ -124,6 +134,8 @@ public class OptionsMethod
 
     /**
      * Is the specified method allowed ?
+     *
+     * @since 1.0
      */
     public boolean isAllowed(String method) {
         checkUsed();
@@ -133,6 +145,8 @@ public class OptionsMethod
 
     /**
      * Get a list of allowed methods.
+     *
+     * @since 1.0
      */
     public Enumeration getAllowedMethods() {
         checkUsed();
@@ -142,6 +156,10 @@ public class OptionsMethod
 
     // ----------------------------------------------------- HttpMethod Methods
 
+    /**
+     *
+     * @since 2.0
+     */
     protected void processResponseHeaders(HttpState state, HttpConnection conn) {
         log.trace("enter OptionsMethod.processResponseHeaders(HttpState, HttpConnection)");
 
@@ -162,6 +180,8 @@ public class OptionsMethod
      * Return true if the method needs a content-length header in the request.
      *
      * @return true if a content-length header will be expected by the server
+     *
+     * @since 1.0
      */
     public boolean needContentLength() {
         return false;
