@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.1 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.2 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,14 +62,17 @@
 package org.apache.commons.httpclient;
 
 import java.net.MalformedURLException;
+import java.io.InputStream;
+import java.io.IOException;
 
 
 /**
  * A connection manager that provides access to a single HttpConnection.  This
  * manager makes no attempt to provide exclusive access to the contained
  * HttpConnection.
- * 
+ *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * @author Eric Johnson
  *
  * @since 2.0
  */
@@ -103,27 +106,27 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         String host = hostConfiguration.getHost();
         int port = hostConfiguration.getPort();
         boolean isSecure = protocol.equalsIgnoreCase("HTTPS");
-        
+
         if ( httpConnection == null ) {
-            
+
             if ( hostConfiguration.isProxySet() ) {
                 httpConnection = new HttpConnection(
                     hostConfiguration.getProxyHost(),
                     hostConfiguration.getProxyPort(),
-                    host, 
-                    port, 
+                    host,
+                    port,
                     isSecure
                 );
-            } else {            
+            } else {
                 httpConnection = new HttpConnection(host, port, isSecure);
             }
-            
+
         } else {
-            
+
             // make sure the host and proxy are correct for this connection
             // close it and set the values if they are not
-            if ( 
-                !hostConfiguration.hostEquals(httpConnection) 
+            if (
+                !hostConfiguration.hostEquals(httpConnection)
                 || !hostConfiguration.proxyEquals(httpConnection)
             ) {
                 if ( httpConnection.isOpen() ) {
@@ -137,18 +140,42 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 httpConnection.setProxyHost(hostConfiguration.getProxyHost());
                 httpConnection.setProxyPort(hostConfiguration.getProxyPort());
 
-            } 
-            
+            }
+            else {
+                finishLastResponse(httpConnection);
+            }
         }
 
         return httpConnection;
-        
+
     }
 
     /**
      * @see org.apache.commons.httpclient.HttpConnectionManager#releaseConnection(org.apache.commons.httpclient.HttpConnection)
      */
     public void releaseConnection(HttpConnection conn) {
+        if (conn != httpConnection)
+            throw new IllegalStateException("Unexpected close on a different connection.");
+
+        finishLastResponse(httpConnection);
     }
 
+    /**
+     * Since the same connection is about to be reused, make sure the
+     * previous request was completely processed, and if not
+     * consume it now.
+     */
+    static void finishLastResponse(HttpConnection conn) {
+        InputStream lastResponse = conn.getLastResponseInputStream();
+        if ( lastResponse != null) {
+            conn.setLastResponseInputStream(null);
+            try {
+                lastResponse.close();
+            }
+            catch (IOException ioe) {
+                // badness - close to force reconnect.
+                conn.close();
+            }
+        }
+    }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.84 2002/12/08 18:51:06 jsdever Exp $
- * $Revision: 1.84 $
- * $Date: 2002/12/08 18:51:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.85 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.85 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.84 $ $Date: 2002/12/08 18:51:06 $
+ * @version $Revision: 1.85 $ $Date: 2002/12/09 09:16:16 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -158,6 +158,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
+ * @author Eric Johnson
  */
 public abstract class HttpMethodBase implements HttpMethod {
     //~ Static variables/initializers ··········································
@@ -235,11 +236,18 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Whether or not I have been executed. */
     private boolean used = false;
 
+    /** How many times did this transparently handle a recoverable exception? */
+    private int recoverableExceptionCount = 0;
+
     /**
      * The maximum number of attempts to attempt recovery from an
      * HttpRecoverableException.
      */
     private int maxRetries = 3;
+
+    private boolean inExecute = false;
+
+    private boolean doneWithConnection = false;
 
     /** Default content encoding chatset */
     protected static final String DEFAULT_CHARSET = "ISO-8859-1";
@@ -568,6 +576,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                 while ((len = is.read(buffer)) > 0) {
                     os.write(buffer, 0, len);
                 }
+                is.close();
+                os.close();
                 responseBody = os.toByteArray();
                 setResponseStream(null);
                 log.debug("buffering response body");
@@ -592,9 +602,9 @@ public abstract class HttpMethodBase implements HttpMethod {
             return responseStream;
         }
         if (responseBody != null) {
-            responseStream = new ByteArrayInputStream(responseBody);
+            InputStream byteResponseStream = new ByteArrayInputStream(responseBody);
             log.debug("re-creating response stream from byte array");
-            return responseStream;
+            return byteResponseStream;
         }
         return null;
     }
@@ -719,25 +729,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         setRequestHeader(header);
     }
 
-
-    /**
-     * Close the provided HTTP connection, if:
-     *  http 1.0 and not using the 'connect' method, or
-     *  http 1.1 and the Connection: close header is sent
-     *
-     * @param connection the HTTP connection to process
-     * Add the specified request header. If a header of the same name already
-     * exists, the new value will be appended onto the the existing value
-     * list.  A <i>header</i> value of <code>null</code> will be ignored. Note
-     * that header-name matching is case insensitive.
-     */
-    private void closeConnection(HttpConnection connection) {
-        if (shouldCloseConnection()) {
-            connection.close();
-        }
-    }
-
-    private boolean shouldCloseConnection() {
+    protected boolean shouldCloseConnection() {
         if (!http11) {
             if (getName().equals(ConnectMethod.NAME) &&
                     (statusLine.getStatusCode() == HttpStatus.SC_OK)) {
@@ -759,13 +751,59 @@ public abstract class HttpMethodBase implements HttpMethod {
         return false;
     }
 
-    private void wrapResponseStream( HttpConnection connection ) {
+    private boolean isRetryNeeded(int statusCode, HttpState state, HttpConnection conn) {
+        switch (statusCode) {
+            case HttpStatus.SC_UNAUTHORIZED:
+            case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
+                log.debug("Authorization required");
+                if (doAuthentication) { //process authentication response
+                    //if the authentication is successful, return the statusCode
+                    //otherwise, drop through the switch and try again.
+                    if (processAuthenticationResponse(state)) {
+                        return false;
+                    }
+                } else { //let the client handle the authenticaiton
+                    return false;
+                }
+                break;
 
-        if ( responseStream != null ) {
-            this.responseConnection = connection;
-            this.responseStream = new ResponseAutoReleaseInputStream(responseStream);
+            case HttpStatus.SC_MOVED_TEMPORARILY:
+            case HttpStatus.SC_MOVED_PERMANENTLY:
+            case HttpStatus.SC_TEMPORARY_REDIRECT:
+                log.debug("Redirect required");
+
+                if (! processRedirectResponse(conn)) {
+                    return false;
+                }
+                break;
+
+            default:
+                // neither an unauthorized nor a redirect response
+                return false;
+        } //end of switch
+
+        return true;
+    }
+
+    private void checkExecuteConditions(HttpState state, HttpConnection conn)
+    throws HttpException {
+
+        if (null == state) {
+            throw new NullPointerException("HttpState parameter");
+        }
+        if (null == conn) {
+            throw new NullPointerException("HttpConnection parameter");
+        }
+        if (hasBeenUsed()) {
+            throw new HttpException("Already used, but not recycled.");
+        }
+        if (!validate()) {
+            throw new HttpException("Not valid");
         }
 
+        if (inExecute) {
+            throw new IllegalStateException("Execute invoked recursively, or exited abnormally.");
+        }
     }
 
     /**
@@ -795,104 +833,83 @@ public abstract class HttpMethodBase implements HttpMethod {
     throws HttpException, IOException, NullPointerException {
         log.trace("enter HttpMethodBase.execute(HttpState, HttpConnection)");
 
-        //TODO: This method is too large
-        //check some error conditions
-        if (null == state) {
-            throw new NullPointerException("HttpState parameter");
-        }
-        if (null == conn) {
-            throw new NullPointerException("HttpConnection parameter");
-        }
-        if (hasBeenUsed()) {
-            throw new HttpException("Already used, but not recycled.");
-        }
-        if (!validate()) {
-            throw new HttpException("Not valid");
-        }
+        checkExecuteConditions(state, conn);
+        inExecute = true;
 
-        //pre-emptively add the authorization header, if required.
-        Authenticator.authenticate(this, state);
-        if (conn.isProxied()) {
-            Authenticator.authenticateProxy(this, state);
-        }
+        try {
+            //TODO: This method is too large
 
-        //Set visited = new HashSet();
-        realms = new HashSet();
-        proxyRealms = new HashSet();
-        int forwardCount = 0; //protect from an infinite loop
-
-        while (forwardCount++ < maxForwards) {
-            if (log.isDebugEnabled()) {
-                log.debug("Execute loop try " + forwardCount);
+            //pre-emptively add the authorization header, if required.
+            Authenticator.authenticate(this, state);
+            if (conn.isProxied()) {
+                Authenticator.authenticateProxy(this, state);
             }
 
-            //write the request and read the response, will retry
-            processRequest(state, conn);
+            //Set visited = new HashSet();
+            realms = new HashSet();
+            proxyRealms = new HashSet();
+            int forwardCount = 0; //protect from an infinite loop
 
-            //if SC_CONTINUE write the request body
-            writeRemainingRequestBody(state, conn);
+            while (forwardCount++ < maxForwards) {
+                // on every retry, reset this state information.
+                responseConnection = conn;
+                conn.setLastResponseInputStream(null);
 
-            int statusCode = statusLine.getStatusCode();
-            switch (statusCode) {
-                case HttpStatus.SC_UNAUTHORIZED:
-                case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                    log.debug("Authorization required");
-                    if (doAuthentication) { //process authentication response
-                        //if the authentication is successful, return the statusCode
-                        //otherwise, drop through the switch and try again.
-                        if (processAuthenticationResponse(state, conn)) {
-                            wrapResponseStream(conn);
-                            return statusCode;
-                        }
-                    } else { //let the client handle the authenticaiton
-                        wrapResponseStream(conn);
-                        return statusCode;
-                    }
+                if (log.isDebugEnabled()) {
+                    log.debug("Execute loop try " + forwardCount);
+                }
+
+                //write the request and read the response, will retry
+                processRequest(state, conn);
+
+                //if SC_CONTINUE write the request body
+                writeRemainingRequestBody(state, conn);
+
+                if (!isRetryNeeded(statusLine.getStatusCode(), state, conn)) {
+                    // nope, no retry needed, exit loop.
                     break;
+                }
+                /*
+                   Revisiting may be desired. We do not know about the server's internal state.
 
-                case HttpStatus.SC_MOVED_TEMPORARILY:
-                case HttpStatus.SC_MOVED_PERMANENTLY:
-                case HttpStatus.SC_TEMPORARY_REDIRECT:
-                    log.debug("Redirect required");
-
-                    if (! processRedirectResponse(state, conn)) {
-                        wrapResponseStream(conn);
-                        return statusCode;
-                    }
-                    break;
-
-                default:
-                    // neither an unauthorized nor a redirect response
-                    wrapResponseStream(conn);
+                //check to see if we have visited this url before
+                if (visited.contains(generateVisitedKey(conn))) {
+                    log.error("Link " + generateVisitedKey(conn) + "' revisited");
                     return statusCode;
-            } //end of switch
+                }
+                visited.add(generateVisitedKey(conn));
+                */
 
-/*
-    Revisiting may be desired. We do not know about the server's internal state.
+                // retry - close previous stream.  Caution - this causes
+                // responseBodyConsumed to be called, which may also close the
+                // connection.
+                if (responseStream != null) {
+                    responseStream.close();
+                }
 
-            //check to see if we have visited this url before
-            if (visited.contains(generateVisitedKey(conn))) {
-                log.error("Link " + generateVisitedKey(conn) + "' revisited");
-                return statusCode;
+            } //end of retry loop
+
+            if (forwardCount >= maxForwards) {
+                log.error("Narrowly avoided an infinite loop in execute");
+                throw new HttpRecoverableException("Maximum redirects ("+ maxForwards +") exceeded");
             }
-            visited.add(generateVisitedKey(conn));
-*/
-
-            //close connection if required
-            closeConnection(conn);
-            if (conn.isOpen()) {
-                //throw away body to position the stream after the response
-                getResponseBodyAsString();
+        }
+        finally {
+            inExecute = false;
+            // If the response has been fully processed, return the connection
+            // to the pool.  Use this flag, rather than other tests (like
+            // responseStream == null), as subclasses, might reset the stream,
+            // for example, reading the entire response into a file and then
+            // setting the file as the stream.
+            if (doneWithConnection) {
+                ensureConnectionRelease();
             }
-        } //end of loop
+        }
 
-        wrapResponseStream(conn);
-
-        log.error("Narrowly avoided an infinite loop in execute");
-        throw new HttpRecoverableException("Maximum redirects ("+ maxForwards +") exceeded");
+        return statusLine.getStatusCode();
     }
 
-    private boolean processRedirectResponse(HttpState state, HttpConnection conn) {
+    private boolean processRedirectResponse(HttpConnection conn) {
 
         if (!getFollowRedirects()) {
             log.info("Redirect requested but followRedirects is "
@@ -967,8 +984,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Check for a valid redirect given the current conn and new url.
      * Redirect to a different protocol, host or port are checked for validity.
      *
-     * @param conn The existing HttpConnection
-     * @param url The new URL to redirect to
+     * @param currentUrl The current URL (redirecting from)
+     * @param redirectUrl The new URL to redirect to
      * @throws HttpException if the redirect is invalid
      * @since 2.0
      */
@@ -1056,6 +1073,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         http11 = true;
         bodySent = false;
         responseBody = null;
+        recoverableExceptionCount = 0;
+        inExecute = false;
+        doneWithConnection = false;
     }
 
     /**
@@ -1065,10 +1085,13 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public void releaseConnection() {
 
-        if ( responseConnection != null ) {
-            responseConnection.releaseConnection();
-            this.responseConnection = null;
-            this.responseStream = null;
+        if (responseStream != null) {
+            try {
+                // FYI - this may indirectly invoke responseBodyConsumed.
+                responseStream.close();
+            } catch (IOException e) {
+                // attempting cleanup, don't care about exception.
+            }
         }
 
     }
@@ -1603,9 +1626,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Read the response body from the given {@link HttpConnection}.
      *
      * <p>
-     * The current implementation simply consumes the expected response body
-     * (according to the values of the <tt>Content-Length</tt> and
-     * <tt>Transfer-Encoding</tt> headers, if any).
+     * The current implementation wraps the socket level stream with
+     * an appropriate stream for the type of response (chunked, content-length,
+     * or auto-close).  If there is no response body, the connection associated
+     * with the request will be returned to the connection manager.
      * </p>
      *
      * <p>
@@ -1626,7 +1650,17 @@ public abstract class HttpMethodBase implements HttpMethod {
         log.trace(
             "enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
-        setResponseStream(_readResponseBody(state, conn));
+        // assume we are not done with the connection if we get a stream
+        doneWithConnection = false;
+        InputStream stream = _readResponseBody(conn);
+        if (stream == null) {
+            // done using the connection!
+            responseBodyConsumed();
+        }
+        else {
+            conn.setLastResponseInputStream(stream);
+            setResponseStream(stream);
+        }
     }
 
     /**
@@ -1641,11 +1675,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @see #readResponse
      * @see #processResponseBody
      *
-     * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
      * @return InputStream to read the response body from
      */
-    private InputStream _readResponseBody(HttpState state, HttpConnection conn)
+    private InputStream _readResponseBody(HttpConnection conn)
     throws IOException {
         log.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
@@ -1697,12 +1730,12 @@ public abstract class HttpMethodBase implements HttpMethod {
                 && !getName().equals(ConnectMethod.NAME)){
             result = is;
         }
-        if (result == null) {
-            return null;
-        }
 
-        if (shouldCloseConnection()) {
-            result = new AutoCloseInputStream(result, conn);
+        // if there is a result - ALWAYS wrap it in an observer which will
+        // close the underlying stream as soon as it is consumed, and notify
+        // the watcher that the stream has been consumed.
+        if (result != null) {
+            result = new AutoCloseInputStream(result, m_responseWatcher);
         }
 
         return result;
@@ -2100,29 +2133,14 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Generates a key used for idenifying visited URLs.
-     *
-     * @param conn DOCUMENT ME!
-     *
-     * @return DOCUMENT ME!
-     */
-    private String generateVisitedKey(HttpConnection conn) {
-        return conn.getHost() + ":" + conn.getPort() + "|"
-               + generateRequestLine(conn, getName(), getPath(),
-                                     getQueryString(), getHttpVersion());
-    }
-
-    /**
      * process a response that requires authentication
      *
      * @param state the current state
-     * @param connection the connection for communication
      *
      * @return true if the request has completed process, false if more
      *         attempts are needed
      */
-    private boolean processAuthenticationResponse(HttpState state,
-                                                  HttpConnection connection) {
+    private boolean processAuthenticationResponse(HttpState state) {
         log.trace("enter HttpMethodBase.processAuthenticationResponse("
             + "HttpState, HttpConnection)");
 
@@ -2210,8 +2228,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws IOException when an I/O error occurs communicating with the
      *         server
      *
-     * @see writeRequest(HttpState,HttpConnection)
-     * @see readResponse(HttpState,HttpConnection)
+     * @see #writeRequest(HttpState,HttpConnection)
+     * @see #readResponse(HttpState,HttpConnection)
      */
     private void processRequest(HttpState state, HttpConnection connection)
     throws HttpException, IOException {
@@ -2237,6 +2255,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if (log.isDebugEnabled()) {
                     log.debug("Closing the connection.");
                 }
+
+                // update the recoverable exception count.
+                recoverableExceptionCount++;
 
                 connection.close();
                 log.info("Recoverable exception caught when writing request");
@@ -2335,64 +2356,59 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Releases this connection from its connectionManager when the response has
-     * been read.
+     * Returns the number of "recoverable" exceptions thrown and handled, to
+     * allow for monitoring the quality of the connection.
+     *
+     * @return The number of recoverable exceptions handled by the method.
      */
-    private class ResponseAutoReleaseInputStream extends InputStream {
-
-        private InputStream is;
-
-        public ResponseAutoReleaseInputStream(InputStream is) {
-            this.is = is;
-        }
-
-        /**
-         * @see java.io.InputStream#close()
-         */
-        public void close() throws IOException {
-            is.close();
-            releaseConnection();
-        }
-
-        /**
-         * @see java.io.InputStream#read()
-         */
-        public int read() throws IOException {
-            int b = is.read();
-
-            if ( b == -1 ) {
-                releaseConnection();
-            }
-
-            return b;
-        }
-
-        /**
-         * @see java.io.InputStream#read(byte, int, int)
-         */
-        public int read(byte[] array, int off, int len) throws IOException {
-            int b = is.read(array, off, len);
-
-            if ( b == -1 ) {
-                releaseConnection();
-            }
-
-            return b;
-        }
-
-        /**
-         * @see java.io.InputStream#read(byte)
-         */
-        public int read(byte[] array) throws IOException {
-            int b = is.read(array);
-
-            if ( b == -1 ) {
-                releaseConnection();
-            }
-
-            return b;
-        }
-
+    public int getRecoverableExceptionCount() {
+        return recoverableExceptionCount;
     }
+
+    /**
+     * A response has been consumed.
+     *
+     * <p>The default behavior for this class is to check to see if the connection
+     * should be closed, and close if need be, and to ensure that the connection
+     * is returned to the connection manager - if and only if we are not still
+     * inside the execute call.</p>
+     *
+     */
+    protected void responseBodyConsumed() {
+
+        // make sure this is the initial invocation of the notification,
+        // ignore subsequent ones.
+        responseStream = null;
+        responseConnection.setLastResponseInputStream(null);
+
+        if (shouldCloseConnection()) {
+            responseConnection.close();
+        }
+
+        doneWithConnection = true;
+        if (!inExecute) {
+            ensureConnectionRelease();
+        }
+    }
+
+    /**
+     * Insure that the connection is released back to the pool.
+     */
+    private void ensureConnectionRelease() {
+        if ( responseConnection != null ) {
+            responseConnection.releaseConnection();
+            responseConnection = null;
+        }
+    }
+
+    /**
+     * This exists so that the public interface to this class need not include
+     * either the responseConsumed or the responseBodyConsumed methods.
+     */
+    private ResponseConsumedWatcher m_responseWatcher = new ResponseConsumedWatcher() {
+        public void responseConsumed() {
+            responseBodyConsumed();
+        }
+    };
 
 }

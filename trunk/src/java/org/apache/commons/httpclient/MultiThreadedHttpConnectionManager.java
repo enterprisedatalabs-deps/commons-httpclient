@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.1 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.2 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,11 +77,12 @@ import org.apache.commons.logging.LogFactory;
  * Manages a set of HttpConnections for various host:ports.
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
- * 
+ * @author Eric Johnson
+ *
  * @since 2.0
  */
 public class MultiThreadedHttpConnectionManager implements HttpConnectionManager {
-    
+
     // -------------------------------------------------------- Class Variables
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(MultiThreadedHttpConnectionManager.class);
@@ -100,12 +101,12 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * No-args constructor
      */
     public MultiThreadedHttpConnectionManager() {
-        
+
         this.referenceToHostPort = Collections.synchronizedMap( new HashMap() );
         this.referenceQueue = new ReferenceQueue();
-        
+
         new ReferenceQueueThread().start();
-        
+
     }
 
     /**
@@ -132,23 +133,23 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     public HttpConnection getConnection(HostConfiguration hostConfiguration)
     throws MalformedURLException {
-        
+
         while( true ) {
             try {
                 return getConnection(hostConfiguration, 0);
             } catch ( HttpException e ) {
-                log.debug( 
-                    "Unexpected exception while waiting for connection", 
-                    e 
+                log.debug(
+                    "Unexpected exception while waiting for connection",
+                    e
                 );
             };
         }
-        
+
     }
 
     /**
      * Return the port provided if not -1 (default), return 443 if the
-     * protocol is HTTPS, otherwise 80. 
+     * protocol is HTTPS, otherwise 80.
      *
      * This functionality is a URLUtil and may be better off in URIUtils
      *
@@ -171,11 +172,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
         return portForProtocol;
     }
-    
+
     /**
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout) 
+    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
     throws HttpException, MalformedURLException {
         log.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
 
@@ -187,7 +188,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         String protocol = hostConfiguration.getProtocol();
         String host = hostConfiguration.getHost();
         int port = MultiThreadedHttpConnectionManager.getPort(
-            protocol, 
+            protocol,
             hostConfiguration.getPort()
         );
         String hostAndPort = host + ":" + port;
@@ -199,8 +200,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
         // Look for a list of connections for the given host:port
         HostConnectionPool connectionPool = getConnectionPool(hostAndPort);
-        
-        HttpConnection conn = getConnection( 
+
+        HttpConnection conn = getConnection(
             connectionPool,
             host,
             port,
@@ -217,7 +218,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * Gets a connection or waits if one is not available.  A connection is
      * available if one exists that is not being used or if fewer than
      * maxConnections have been created in the connectionPool.
-     * 
+     *
      * @param connectionPool
      * @param host
      * @param port
@@ -226,9 +227,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @param proxyPort
      * @param timeout the number of milliseconds to wait for a connection, 0 to
      * wait indefinitely
-     * 
+     *
      * @return HttpConnection an available connection
-     * 
+     *
      * @throws HttpException if a connection does not available in 'timeout'
      * milliseconds
      */
@@ -241,15 +242,15 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         int proxyPort,
         long timeout
     ) throws HttpException {
-        
+
         HttpConnection connection = null;
-        
+
         synchronized( connectionPool ) {
-            
-            // keep trying until a connection is available, should happen at 
+
+            // keep trying until a connection is available, should happen at
             // most twice
             while ( connection == null ) {
-        
+
                 if (connectionPool.freeConnections.size() > 0) {
                     connection = (HttpConnection)connectionPool.freeConnections.removeFirst();
                 } else {
@@ -257,9 +258,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                     if (connectionPool.numConnections < maxConnections) {
                         // Create a new connection
                         connection = new HttpConnection(
-                            proxyHost, 
-                            proxyPort, 
-                            host, 
+                            proxyHost,
+                            proxyPort,
+                            host,
                             port,
                             useHttps
                         );
@@ -271,14 +272,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                             new WeakReference( connection, referenceQueue ),
                             host + ":" + port
                         );
-                        
+
                     } else {
-    
+
                         TimeoutThread threadTimeout = new TimeoutThread();
                         threadTimeout.setTimeout(timeout);
                         threadTimeout.setWakeupThread(Thread.currentThread());
                         threadTimeout.start();
-    
+
                         try {
                             log.debug(
                                 "HttpConnectionManager.getConnection:  waiting for "
@@ -291,14 +292,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                         } catch (InterruptedException e) {
                             throw new HttpException("Timeout waiting for connection.");
                         }
-    
+
                     }
                 }
             }
-            
+
         }
-        
-        return connection;        
+
+        return connection;
     }
 
     /**
@@ -322,7 +323,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
         return listConnections;
     }
-    
+
     /**
      * Get the number of connections in use for the key
      *
@@ -334,21 +335,23 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
         HostConnectionPool connectionPool = getConnectionPool(hostAndPort);
         synchronized( connectionPool ) {
-            return connectionPool.numConnections;   
+            return connectionPool.numConnections;
         }
 
     }
-    
+
     /**
      * Make the given HttpConnection available for use by other requests.
      * If another thread is blocked in getConnection() waiting for a connection
      * for this host:port, they will be woken up.
-     * 
+     *
      * @param conn - The HttpConnection to make available.
      */
     public void releaseConnection(HttpConnection conn) {
         log.trace("enter HttpConnectionManager.releaseConnection(HttpConnection)");
 
+        // make sure that the response has been read.
+        SimpleHttpConnectionManager.finishLastResponse(conn);
         String host = conn.getHost();
         int port = conn.getPort();
         String key = host + ":" + port;
@@ -369,38 +372,38 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             listConnections.notify();
         }
     }
-    
+
     /**
      * A simple struct-link class to combine the connection list and the count
      * of created connections.
      */
     private class HostConnectionPool {
-        
+
         public LinkedList freeConnections = new LinkedList();
         public int numConnections = 0;
-           
+
     }
 
     /**
      * A thread for listening for HttpConnections reclaimed by the garbage
      * collector.
-	 */
+     */
     private class ReferenceQueueThread extends Thread {
-    
+
         public ReferenceQueueThread() {
-            setDaemon(true);   
+            setDaemon(true);
         }
-    
+
         /**
          * @see java.lang.Runnable#run()
          */
         public void run() {
-            
+
             while(true) {
-                
+
                 try {
                     Reference ref = referenceQueue.remove();
-                    
+
                     if ( ref != null ) {
                         String hostPort = (String)referenceToHostPort.get(ref);
                         referenceToHostPort.remove(ref);
@@ -413,9 +416,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 } catch (InterruptedException e) {
                     log.debug("ReferenceQueueThread interrupted", e);
                 }
-                
+
             }
-            
+
         }
 
     }
@@ -454,7 +457,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void run() {
-	    log.trace("TimeoutThread.run()");
+        log.trace("TimeoutThread.run()");
             if(timeout == 0){
                 return;
             }
@@ -466,10 +469,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 sleep(timeout);
                 thrdWakeup.interrupt();
             }catch(InterruptedException e){
-	        log.debug("InterruptedException caught as expected");
+            log.debug("InterruptedException caught as expected");
                 // This is expected
             }
         }
     }
-    
+
 }

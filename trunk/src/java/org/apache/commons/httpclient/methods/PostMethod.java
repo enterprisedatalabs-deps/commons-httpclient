@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.27 2002/11/12 09:58:23 oglueck Exp $
- * $Revision: 1.27 $
- * $Date: 2002/11/12 09:58:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.28 2002/12/09 09:16:17 oglueck Exp $
+ * $Revision: 1.28 $
+ * $Date: 2002/12/09 09:16:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -736,6 +736,8 @@ public class PostMethod extends GetMethod {
             outstream = new ChunkedOutputStream(outstream);
             }
         if (this.requestContentLength >= 0) {
+            // don't need a watcher here - we're reading from something local,
+            // not server-side.
             instream = new ContentLengthInputStream(instream, this.requestContentLength);
         }
 

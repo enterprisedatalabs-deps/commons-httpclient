@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.11 2002/10/31 07:45:35 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2002/10/31 07:45:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.12 2002/12/09 09:16:17 oglueck Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/12/09 09:16:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,12 +71,13 @@ import junit.framework.TestCase;
 import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.HeadMethod;
 
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.11 $ $Date: 2002/10/31 07:45:35 $
+ * @version $Revision: 1.12 $ $Date: 2002/12/09 09:16:17 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -276,7 +277,8 @@ public class TestMethodsNoHost extends TestCase {
         HttpMethodBase method = new GetMethod("/");
         method.execute(new HttpState(), conn);
         String responseBody = method.getResponseBodyAsString();
-        conn.close();
+        // verify that the connection was closed.
+        conn.assertNotOpen();
         assertEquals("1234567890123", responseBody);
     }
 
@@ -300,7 +302,22 @@ public class TestMethodsNoHost extends TestCase {
         while ((c = response.read()) != -1) {
            assertEquals((int) 'A', c);
         }
-        assertTrue(!conn.isOpen());
+        conn.assertNotOpen();
+
+        // note - this test is here because the HEAD method handler overrides the
+        // standard behavior for reading a response body.
+        HeadMethod headMethod = new HeadMethod("/");
+
+        conn.addResponse(headers, "");
+
+        try {
+            headMethod.execute(new HttpState(), conn);
+            conn.assertNotOpen();
+
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
     }
 
     public void testSetGetQueryString1() {

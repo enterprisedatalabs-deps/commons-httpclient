@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.11 2002/09/01 01:27:37 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/09/01 01:27:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.12 2002/12/09 09:16:17 oglueck Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/12/09 09:16:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,8 +146,9 @@ public class HeadMethod extends HttpMethodBase {
         log.trace(
             "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
 
-        // despite the possible presence of a content-length header, 
+        // despite the possible presence of a content-length header,
         // HEAD returns no response body
+        responseBodyConsumed();
         return;
     }
 }

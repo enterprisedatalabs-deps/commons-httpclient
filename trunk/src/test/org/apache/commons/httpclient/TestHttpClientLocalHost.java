@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.4 2002/12/03 05:46:16 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/12/03 05:46:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.5 2002/12/09 09:16:17 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/09 09:16:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,13 +76,17 @@ import org.apache.commons.httpclient.methods.*;
  * The default configuration of Tomcat 4 will work fine.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttpClientLocalHost.java,v 1.4 2002/12/03 05:46:16 jsdever Exp $
+ * @version $Id: TestHttpClientLocalHost.java,v 1.5 2002/12/09 09:16:17 oglueck Exp $
  */
 public class TestHttpClientLocalHost extends TestLocalHostBase {
 
 
     // -------------------------------------------------------------- Constants
 
+
+    private static final String host = "127.0.0.1";
+    private static final int port = 8080;
+    private static final String webAppContext = System.getProperty("httpclient.test.webappContext");
 
     // ------------------------------------------------------------ Constructor
 
@@ -100,12 +104,12 @@ public class TestHttpClientLocalHost extends TestLocalHostBase {
     }
 
     private HttpClient client = null;
+    private String  getPath = null;
     private GetMethod getSlash = null;
-    private GetMethod getSlash2 = null;
 
     public void setUp() {
+        getPath =  "/" + webAppContext + "/body";
         client = new HttpClient();
-        getSlash = new GetMethod("/");
     }
 
     public void tearDown() {
@@ -115,6 +119,7 @@ public class TestHttpClientLocalHost extends TestLocalHostBase {
 
     public void testExecuteMethod() throws Exception {
         client.startSession(host, port);
+        GetMethod getSlash = new GetMethod(getPath);
         assertEquals(200, client.executeMethod(getSlash));
         String data = getSlash.getResponseBodyAsString();
         assertTrue(null != data);
@@ -125,13 +130,14 @@ public class TestHttpClientLocalHost extends TestLocalHostBase {
 
     public void testExecuteMultipleMethods() throws Exception {
         client.startSession(host, port);
+        getSlash = new GetMethod(getPath);
         for(int i=0;i<10;i++) {
             assertEquals(200, client.executeMethod(getSlash));
             String data = getSlash.getResponseBodyAsString();
             assertTrue(null != data);
             assertTrue(data.length() > 0);
             getSlash.recycle();
-            getSlash.setPath("/");
+            getSlash.setPath(getPath);
         }
         client.endSession();
     }

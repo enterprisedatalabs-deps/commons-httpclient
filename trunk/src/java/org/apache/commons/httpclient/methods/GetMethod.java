@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.18 2002/09/03 01:36:26 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2002/09/03 01:36:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.19 2002/12/09 09:16:17 oglueck Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/12/09 09:16:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -372,6 +372,7 @@ public class GetMethod extends HttpMethodBase {
             while ((len = in.read(buffer)) > 0) {
                 out.write(buffer, 0, len);
             }
+            in.close();
             out.close();
             setResponseStream(new FileInputStream(createTempFile()));
         }

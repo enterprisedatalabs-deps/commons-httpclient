@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.6 2002/10/16 13:14:11 oglueck Exp $
- * $Revision: 1.6 $
- * $Date: 2002/10/16 13:14:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.7 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,17 +63,22 @@
 package org.apache.commons.httpclient;
 
 import java.io.*;
-import java.util.*;
 
 /**
  * <p>Transparently coalesces chunks of a HTTP stream that uses Transfer-Encoding
  * chunked.</p>
+ *
+ * <p>Note that this class NEVER closes the underlying stream, even when close gets
+ * called.  Instead, it will read until the "end" of its chunking on close, which
+ * allows for the seamless invocation of subsequent HTTP 1.1 calls, while not
+ * requiring the client to remember to read the entire contents of the response.</p>
  *
  * @see ResponseInputStream
  *
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author Martin Elwin
+ * @author Eric Johnson
  *
  * @since 2.0
  *
@@ -83,6 +88,7 @@ public class ChunkedInputStream extends InputStream {
     private InputStream in;
     private int chunkSize, pos;
     private boolean eof = false;
+    private boolean closed = false;
     private static final String HTTP_ENC = "US-ASCII";
     private HttpMethod method;
 
@@ -96,7 +102,7 @@ public class ChunkedInputStream extends InputStream {
      * @throws java.lang.NullPointerException
      *
      */
-    public ChunkedInputStream(final InputStream in, final HttpMethod method) throws IOException {
+    public ChunkedInputStream(InputStream in, HttpMethod method) throws IOException {
       if (null == in) {
         throw new NullPointerException("InputStream parameter");
       }
@@ -124,6 +130,9 @@ public class ChunkedInputStream extends InputStream {
      * @throws IOException
      */
     public int read() throws IOException {
+
+        if (closed)
+            throw new IOException("Attempted read from closed stream.");
         if (eof) return -1;
         if (pos >= chunkSize) {
             nextChunk();
@@ -134,6 +143,10 @@ public class ChunkedInputStream extends InputStream {
     }
 
     public int read(byte[] b, int off, int len) throws java.io.IOException {
+
+        if (closed)
+            throw new IOException("Attempted read from closed stream.");
+
         if (eof) return -1;
         if (pos >= chunkSize) {
             nextChunk();
@@ -274,7 +287,40 @@ public class ChunkedInputStream extends InputStream {
         return (buf.toString());
     }
 
+    /**
+     * Upon close, this reads the remainder of the chunked message,
+     * leaving the underlying socket at a position to start reading the
+     * next response without scanning.
+     */
     public void close() throws IOException {
-        in.close();
+        if (!closed) {
+            try {
+                if (!eof) {
+                    exhaustInputStream(this);
+                }
+            }
+            finally {
+                eof = true;
+                closed = true;
+            }
+        }
+    }
+
+    /**
+     * Exhaust an input stream, reading until EOF has been encountered.
+     *
+     * <p>Note that this function is intended as a non-public utility.
+     * This is a little weird, but it seemed silly to make a utility
+     * class for this one function, so instead it is just static and
+     * shared that way.</p>
+     *
+     * @param inStream The {@link InputStream} to exhaust.
+     */
+    static void exhaustInputStream(InputStream inStream) throws IOException {
+        // read and discard the remainder of the message
+        byte buffer[] = new byte[1024];
+        while ( inStream.read(buffer) >= 0) {
+            ;
+        }
     }
 }

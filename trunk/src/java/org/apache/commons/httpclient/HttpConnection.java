@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.26 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.26 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.27 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.27 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.26 $ $Date: 2002/12/03 05:46:15 $
+ * @version $Revision: 1.27 $ $Date: 2002/12/09 09:16:16 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -304,6 +304,37 @@ public class HttpConnection {
      */
     public boolean isProxied() {
         return (!(null == _proxyHost || 0 >= _proxyPort));
+    }
+
+    /**
+     * Set the state to keep track of the last response for the last request.
+     *
+     * <p>The connection managers use this to ensure that previous requests are
+     * properly closed before a new request is attempted.  That way, a GET
+     * request need not be read in its entirety before a new request is issued.
+     * Instead, this stream can be closed as appropriate.</p>
+     *
+     * @param inStream  The stream associated with an HttpMethod.
+     */
+    public void setLastResponseInputStream(InputStream inStream) {
+        _lastResponseInput = inStream;
+    }
+
+    /**
+     * Returns the stream used to read the last response's body.
+     *
+     * <p>Clients will generally not need to call this function unless
+     * using HttpConnection directly, instead of calling {@link HttpClient#executeMethod}.
+     * For those clients, call this function, and if it returns a non-null stream,
+     * close the stream before attempting to execute a method.  Note that
+     * calling "close" on the stream returned by this function <i>may</i> close
+     * the connection if the previous response contained a "Connection: close" header. </p>
+     *
+     * @return An {@link InputStream} corresponding to the body of the last
+     *  response.
+     */
+    public InputStream getLastResponseInputStream() {
+        return _lastResponseInput;
     }
 
     // --------------------------------------------------- Other Public Methods
@@ -776,6 +807,9 @@ public class HttpConnection {
     protected void closeSocketAndStreams() {
         log.trace("enter HttpConnection.closeSockedAndStreams()");
 
+        // no longer care about previous responses...
+        _lastResponseInput = null;
+
         if (null != _input) {
             try {
                 _input.close();
@@ -891,6 +925,8 @@ public class HttpConnection {
     private InputStream _input = null;
     /** My OutputStream. */
     private OutputStream _output = null;
+    /** An {@link InputStream} for the response to an individual request. */
+    private InputStream _lastResponseInput = null;
     /** Whether or not I am connected. */
     private boolean _open = false;
     /** Whether or not I am/should connect via SSL. */

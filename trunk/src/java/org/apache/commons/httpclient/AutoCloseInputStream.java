@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/AutoCloseInputStream.java,v 1.2 2002/09/09 05:43:39 dion Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/09 05:43:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/AutoCloseInputStream.java,v 1.3 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,44 +67,58 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Closes a HttpConnection as soon as the end of the stream is reached.
+ * Closes an underlying stream as soon as the end of the stream is reached, and
+ * notifies a client when it has done so.
+ *
  * @author Ortwin Glück
+ * @author Eric Johnson
  *
  * @since 2.0
  */
 
 class AutoCloseInputStream extends FilterInputStream {
-    /** the connection the input stream comes from */
-    private HttpConnection conn;
+
+    // assume that the underlying stream is open until we get an EOF indication.
+    private boolean streamOpen = true;
+
+    private boolean selfClosed = false;
+
+    /** The watcher is notified when the contents of the stream have been exhausted */
+    private ResponseConsumedWatcher watcher = null;
 
     /**
      * Create a new auto closing stream for the provided connection
-     * 
+     *
      * @param in the input stream to read from
-     * @param conn the connection to close when done reading
+     * @param watcher   To be notified when the contents of the stream have been
+     *  consumed.
      */
-    public AutoCloseInputStream(InputStream in, HttpConnection conn) {
+    public AutoCloseInputStream(InputStream in, ResponseConsumedWatcher watcher) {
         super(in);
-        this.conn = conn;
+        this.watcher = watcher;
     }
 
     /**
      * Reads the next byte of data from the input stream.
-     * 
+     *
      * @throws IOException when there is an error reading
      * @return the character read, or -1 for EOF
      */
     public int read() throws IOException {
-        int l = super.read();
-        if (l == -1) {
-            conn.close();
+        int l = -1;
+
+        if (isReadAllowed()) {
+            // underlying stream not closed, go ahead and read.
+            l = super.read();
+            checkClose(l);
         }
+
         return l;
     }
 
     /**
      * Reads up to <code>len</code> bytes of data from the stream.
-     * 
+     *
      * @param b a <code>byte</code> array to read data into
      * @param off an offset within the array to store data
      * @param len the maximum number of bytes to read
@@ -112,26 +126,80 @@ class AutoCloseInputStream extends FilterInputStream {
      * @throws IOException if there are errors reading
      */
     public int read(byte[] b, int off, int len) throws IOException {
-        int l = super.read(b,  off,  len);
-        if (l == -1) {
-            conn.close();
+        int l = -1;
+
+        if ( isReadAllowed() ) {
+            l = super.read(b,  off,  len);
+            checkClose(l);
         }
+
         return l;
     }
 
     /**
      * Reads some number of bytes from the input stream and stores them into the
      * buffer array b.
-     * 
+     *
      * @param b a <code>byte</code> array to read data into
      * @return the number of bytes read or -1 for EOF
      * @throws IOException if there are errors reading
      */
     public int read(byte[] b) throws IOException {
-        int l = super.read(b);
-        if (l == -1) {
-            conn.close();
+        int l = -1;
+
+        if ( isReadAllowed() ) {
+            l = super.read(b);
+            checkClose(l);
         }
         return l;
     }
+
+    /**
+     * Close the stream, and also close the underlying stream if it is not
+     * already closed.
+     */
+    public void close() throws IOException {
+        if (!selfClosed) {
+            selfClosed = true;
+            notifyWatcher();
+        }
+    }
+
+    /**
+     * Close the underlying stream should the end of the stream arrive.
+     *
+     * @param readResult    The result of the read operation to check.
+     */
+    private void checkClose(int readResult) throws IOException {
+        if (readResult == -1) {
+            notifyWatcher();
+        }
+    }
+
+    /**
+     * See whether a read of the underlying stream should be allowed, and if
+     * not, check to see whether our stream has already been closed!
+     *
+     * @return <code>true</code> if it is still OK to read from the stream.
+     */
+    private boolean isReadAllowed() throws IOException {
+        if (!streamOpen && selfClosed) {
+            throw new IOException("Attempted read on closed stream.");
+        }
+        return streamOpen;
+    }
+
+    /**
+     * Notify the watcher that the contents have been consumed.
+     */
+    private void notifyWatcher() throws IOException {
+        if (streamOpen) {
+            super.close();
+            streamOpen = false;
+
+            if (watcher != null)
+                watcher.responseConsumed();
+        }
+    }
 }
+

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.4 2002/12/09 09:16:17 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/12/09 09:16:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.localHost" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.4 2002/12/09 09:16:17 oglueck Exp $
  */
 public class TestGetMethodLocal extends TestCase {
 
@@ -89,6 +89,7 @@ public class TestGetMethodLocal extends TestCase {
     // -------------------------------------------------------------- Constants
 
     private static final String host = System.getProperty("httpclient.test.localHost","127.0.0.1");
+    private static final String webAppContext = System.getProperty("httpclient.test.webappContext");
     private static final int port;
     static {
         String portString = System.getProperty("httpclient.test.localPort","8080");
@@ -223,6 +224,40 @@ public class TestGetMethodLocal extends TestCase {
         }
         assertEquals(404,method.getStatusCode());
 
+    }
+
+    /**
+     * The intent of this test is to allow for the incomplete parsing of a GET
+     * response, and to make it particularly tricky, the GET response issues
+     * a Connection: close".
+     *
+     * <p>This wants to insure that a recoverable exception is not unexpectedly
+     * triggered.</p>
+     */
+    public void testGetResponseNotReadAutoRecover() {
+
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+
+        try {
+            // issue a GET with a connection: close, and don't parse the body.
+            String path = "/" + webAppContext + "/body";
+            GetMethod method1 = new GetMethod(path);
+            method1.addRequestHeader("Connection", "close");
+            client.executeMethod(method1);
+            assertEquals(0, method1.getRecoverableExceptionCount() );
+
+            // issue another GET.
+            GetMethod method2 = new GetMethod(path);
+            client.executeMethod(method2);
+            assertEquals(0, method2.getRecoverableExceptionCount() );
+
+            client.endSession();
+        }
+        catch (IOException ioe) {
+
+            fail("Problem executing method : " + ioe.toString() );
+        }
     }
 
 }

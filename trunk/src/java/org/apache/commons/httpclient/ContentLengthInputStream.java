@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.2 2002/09/19 10:15:08 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/19 10:15:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.3 2002/12/09 09:16:16 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/12/09 09:16:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,12 +68,15 @@ import java.io.*;
  * Cuts the wrapped InputStream off after a specified number of bytes.
  *
  * @author Ortwin Glück
+ * @author Eric Johnson
  * @since 2.0
  */
 
 public class ContentLengthInputStream extends FilterInputStream {
     private int contentLength;
     private int pos = 0;
+
+    private boolean closed = false;
 
     /**
      * Creates a new length limited stream
@@ -87,15 +90,53 @@ public class ContentLengthInputStream extends FilterInputStream {
         this.contentLength = contentLength;
     }
 
+    /**
+     * Reads until the end of the known length of content.
+     *
+     * <p>Does not close the underlying socket input, but instead leaves it
+     * primed to parse the next response.</p>
+     */
+    public void close() throws IOException {
+        if (!closed) {
+            try {
+                ChunkedInputStream.exhaustInputStream(this);
+            } finally {
+                // close after above so that we don't throw an exception trying
+                // to read after closed!
+                closed = true;
+            }
+        }
+    }
+
     public int read() throws java.io.IOException {
-        if (pos >= contentLength) return -1;
+        if (closed)
+            throw new IOException("Attempted read from closed stream.");
+
+        if (pos >= contentLength)
+            return -1;
         pos++;
         return super.read();
     }
 
-
+    /**
+     * Does standard {@link InputStream#read(byte[], int, int)} behavior, but
+     * also notifies the watcher when the contents have been consumed.
+     *
+     * @param b     The byte array to fill.
+     * @param off   Start filling at this position.
+     * @param len   The number of bytes to attempt to read.
+     * @return The number of bytes read, or -1 if the end of content has been
+     *  reached.
+     *
+     * @throws java.io.IOException Should an error occur on the wrapped stream.
+     */
     public int read(byte[] b, int off, int len) throws java.io.IOException {
-        if (pos >= contentLength) return -1;
+        if (closed)
+            throw new IOException("Attempted read from closed stream.");
+
+        if (pos >= contentLength)
+            return -1;
+
         if (pos + len > contentLength) {
             len = contentLength - pos;
         }
