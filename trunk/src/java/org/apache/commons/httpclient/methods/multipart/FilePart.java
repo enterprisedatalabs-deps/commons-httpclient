@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.11 2003/02/12 12:30:44 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/12 12:30:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.12 2003/02/25 02:10:17 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/02/25 02:10:17 $
  *
  * ====================================================================
  *
@@ -260,7 +260,7 @@ public class FilePart extends Part {
      * Write the disposition header to the output stream
      * @param out The output stream
      * @throws IOException If an IO problem occurs
-     * @see org.apache.commons.httpclient.methods.multipart.Part#sendHeader(OutputStream)
+     * @see Part#sendDispositionHeader(OutputStream)
      */
     protected void sendDispositionHeader(OutputStream out) 
     throws IOException {

@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>2.0-alpha2</currentVersion>
+  <currentVersion>2.0-alpha3</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -68,6 +68,15 @@
   </mailingLists>
 
   <developers>
+    <developer>
+      <name>Michael Becke</name>
+      <id>mbecke</id>
+      <email>becke@apache.org</email>
+      <organization></organization>
+      <roles>
+        <role>Java Developer</role>
+      </roles>
+    </developer>
     <developer>
       <name>Jeff Dever</name>
       <id>jsdever</id>
@@ -139,10 +148,6 @@
       <email>armando.anton@newknow.com</email>
     </contributor>
     <contributor>
-      <name>Michael Becke</name>
-      <email>becke@u.washington.edu</email>
-    </contributor>
-    <contributor>
       <name>Ola Berg</name>
       <email></email>
     </contributor>
@@ -157,6 +162,10 @@
     <contributor>
       <name>Ryan Lubke</name>
       <email>Ryan.Lubke@Sun.COM</email>
+    </contributor>
+    <contributor>
+      <name>Sam Maloney</name>
+      <email>sam.maloney@filogix.com</email>
     </contributor>
     <contributor>
       <name>Rob Di Marco</name>

@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.24 2003/01/21 22:09:31 jsdever Exp $
+        $Id: build.xml,v 1.25 2003/02/25 02:10:16 jsdever Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -24,7 +24,7 @@
 
 <!-- ========== Properties: Javadoc Properties    ========================= -->
 
-  <property name="javadoc.j2sdk.link" value="http://java.sun.com/j2se/1.4.1/docs/api"/>
+  <property name="javadoc.j2sdk.link" value="http://java.sun.com/products/jdk/1.2/docs/api/"/>
   <property name="javadoc.logging.link" value="http://jakarta.apache.org/commons/logging/apidocs/"/>
 
 <!-- ========== Properties: Component Declarations ======================== -->
@@ -36,7 +36,7 @@
   <property name="component.title"         value="HttpClient Library"/>
 
   <!-- The current version number of this component -->
-  <property name="component.version"       value="2.0-alpha2-dev"/>
+  <property name="component.version"       value="2.0-alpha3-dev"/>
 
 <!-- ========== Properties: Source Directories ============================ -->
 
@@ -47,7 +47,7 @@
   <property name="conf.home"               value="src/conf"/>
 
   <!-- The base directory for component sources -->
-  <property name="source.home"             value="src/java"/>
+  <property name="source.home"             value="src"/>
 
   <!-- The base directory for documenation -->
   <property name="docs.home"               value="docs"/>
@@ -182,7 +182,9 @@
   <target name="dist" depends="compile,doc"
           description="Create binary distribution">
     <mkdir dir="${dist.home}"/>
-    <copy file="LICENSE.txt" todir="${dist.home}"/>
+    <copy file="LICENSE.txt" todir="${dist.home}"/> 
+    <copy file="build.xml" todir="${dist.home}"/>
+    <copy file="build.properties.sample" todir="${dist.home}"/>
     <copy file="README.txt" todir="${dist.home}"/>
     <jar jarfile  ="${dist.home}/commons-${component.name}.jar"
          basedir  ="${build.home}/classes"
@@ -196,8 +198,8 @@
       <fileset dir="${source.home}"/>
     </copy>
     <mkdir dir="${dist.home}/lib"/>
-    <copy todir="${dist.home}/lib" filtering="on">
-      <fileset dir="${dist.home}/lib" includes="**/*.jar"/>
+    <copy todir="${dist.home}/lib">
+      <fileset dir="lib"/>
     </copy>
   </target>
 
@@ -221,16 +223,13 @@
 
   <target name="compile" depends="static"
           description="Compile shareable components">
-    <javac srcdir      ="${source.home}"
+    <javac srcdir      ="${source.home}/java"
            destdir     ="${build.home}/classes"
            debug       ="${compile.debug}"
            deprecation ="${compile.deprecation}"
            optimize    ="${compile.optimize}">
       <classpath refid="compile.classpath"/>
     </javac>
-    <copy todir="${build.home}/classes" filtering="on">
-      <fileset dir="${source.home}" excludes="**/*.java"/>
-    </copy>
   </target>
 
   <target name="compile.tests" depends="compile"
@@ -361,7 +360,7 @@
     <mkdir dir="${dist.home}"/>
     <mkdir dir="${dist.home}/docs"/>
     <mkdir dir="${dist.home}/docs/api"/>
-    <javadoc sourcepath   ="${source.home}"
+    <javadoc sourcepath   ="${source.home}/java"
              destdir      ="${dist.home}/docs/api"
              packagenames ="org.apache.commons.*"
              author       ="true"
