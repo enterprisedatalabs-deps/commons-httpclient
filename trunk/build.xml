@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.16 2002/07/21 04:12:44 jsdever Exp $
+        $Id: build.xml,v 1.17 2002/08/07 23:31:26 jsdever Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -34,6 +34,9 @@
   <property name="component.version"       value="2.0-alpha1-dev"/>
 
 <!-- ========== Properties: Source Directories ============================ -->
+
+  <!-- The base directory for component configuration files -->
+  <property name="src.home"               value="src"/>
 
   <!-- The base directory for component configuration files -->
   <property name="conf.home"               value="src/conf"/>
@@ -151,6 +154,7 @@
     <mkdir dir="${build.home}/docs"/>
     <mkdir dir="${build.home}/docs/api"/>
     <mkdir dir="${build.home}/tests"/>
+    <mkdir dir="${build.home}/examples"/>
     <mkdir dir="${test-webapp.dest}"/>
     <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}"/>
     <mkdir dir="${test-webapp.dest}/${httpclient.test.webappContext}/WEB-INF"/>
@@ -233,6 +237,20 @@
     </javac>
     <copy todir="${build.home}/tests" filtering="on">
       <fileset dir="${test.home}" excludes="**/*.java"/>
+    </copy>
+  </target>
+
+  <target name="compile.examples" depends="compile"
+          description="Compile the examples">
+    <javac srcdir      ="${src.home}/examples"
+           destdir     ="${build.home}/examples"
+           debug       ="true"
+           deprecation ="true"
+           optimize    ="false">
+      <classpath refid="test.classpath"/>
+    </javac>
+    <copy todir="${build.home}/examples" filtering="on">
+      <fileset dir="${src.home}/examples" excludes="**/*.java"/>
     </copy>
   </target>
 
