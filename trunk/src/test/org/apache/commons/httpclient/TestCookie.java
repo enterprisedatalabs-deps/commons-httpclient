@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.12 2002/11/27 01:32:34 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2002/11/27 01:32:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.13 2002/11/28 00:21:14 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/11/28 00:21:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,8 @@ import java.util.Iterator;
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.12 $
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @version $Revision: 1.13 $
  */
 public class TestCookie extends TestCase {
 
@@ -681,9 +682,27 @@ public class TestCookie extends TestCase {
     }
     
     
+    /**
+     * Tests default constructor.
+     */
     public void testDefaultConsttuctor() throws Exception {
         Cookie dummy = new Cookie();
         assertEquals( dummy.toExternalForm(), "noname=null" );
+    }
+
+    /**
+     * Tests whether domain attribute check is case-insensitive.
+     */
+    public void testDomainCaseInsensitivity() {
+        Header setCookie = new Header(
+          "Set-Cookie", "name=value; domain=.sybase.com; path=/");
+        try {
+            Cookie[] parsed = Cookie.parse("www.Sybase.com", "/", false, setCookie );
+        }
+        catch(HttpException e) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e.toString());
+        }
     }
 }
 

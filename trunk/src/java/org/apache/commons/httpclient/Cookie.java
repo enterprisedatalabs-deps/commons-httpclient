@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.25 2002/11/27 01:32:34 jsdever Exp $
- * $Revision: 1.25 $
- * $Date: 2002/11/27 01:32:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.26 2002/11/28 00:21:14 jsdever Exp $
+ * $Revision: 1.26 $
+ * $Date: 2002/11/28 00:21:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -92,7 +92,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.25 $ $Date: 2002/11/27 01:32:34 $
+ * @version $Revision: 1.26 $ $Date: 2002/11/28 00:21:14 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -784,6 +784,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         if(setCookie == null){
             throw new IllegalArgumentException("set-cookie header may not be null.");
         }
+
+        // Normalize domain name
+        domain = domain.toLowerCase();
 
         /* Build the default path.  Per RFC 2109/4.3.1 this is the 
          * request path up to, but not including, the right-most / charater.
