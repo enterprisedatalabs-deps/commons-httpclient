@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.5 2004/11/06 15:50:33 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/06 15:50:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.6 2004/11/06 23:47:58 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/06 23:47:58 $
  *
  * ====================================================================
  *
@@ -29,6 +29,7 @@
 
 package org.apache.commons.httpclient.server;
 
+import java.io.UnsupportedEncodingException;
 import java.util.Iterator;
 
 import org.apache.commons.httpclient.Header;
@@ -91,7 +92,11 @@ public class SimpleResponse {
     }
 
     public void setBodyString(final String string) {
-        this.entity = new StringRequestEntity(string);
+        try {
+            this.entity = new StringRequestEntity(string, "text/plain", "ISO-8859-1");
+        } catch (UnsupportedEncodingException e) {
+            this.entity = new StringRequestEntity(string);
+        }
     }
     
     public String getStatusLine() {

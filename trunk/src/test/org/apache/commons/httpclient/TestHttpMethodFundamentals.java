@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.5 2004/11/06 15:50:32 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/06 15:50:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.6 2004/11/06 23:47:58 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/11/06 23:47:58 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import junit.framework.TestSuite;
  * @author Rodney Waldhoff
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestHttpMethodFundamentals.java,v 1.5 2004/11/06 15:50:32 olegk Exp $
+ * @version $Id: TestHttpMethodFundamentals.java,v 1.6 2004/11/06 23:47:58 olegk Exp $
  */
 public class TestHttpMethodFundamentals extends HttpClientTestBase {
 
@@ -103,7 +103,7 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
             response.addHeader(new Header("Content-Length", "garbage")); 
             response.addHeader(new Header("Transfer-Encoding", "chunked")); 
             response.addHeader(new Header("Connection", "close"));            
-            response.setBodyString("0a\r\n1234567890\r\n3\r\n123\r\n0\r\n");
+            response.setBodyString("1234567890123");
             return true;
         }
     }

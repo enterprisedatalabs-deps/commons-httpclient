@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.15 2004/11/06 15:50:33 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/11/06 15:50:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.16 2004/11/06 23:47:58 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/11/06 23:47:58 $
  *
  * ====================================================================
  *
@@ -192,18 +192,22 @@ public class SimpleHttpServerConnection implements Runnable {
         writer.flush();
         
         OutputStream outsream = this.out;
-        Header transferenc = response.getFirstHeader("Transfer-Encoding");
-        if (transferenc != null) {
-            if (transferenc.getValue().indexOf("chunked") != -1) {
-                outsream = new ChunkedOutputStream(outsream);
-            }
-        }
-        
         RequestEntity entity = response.getEntity(); 
         if (entity != null) {
-            entity.writeRequest(this.out); 
+
+            Header transferenc = response.getFirstHeader("Transfer-Encoding");
+            if (transferenc != null) {
+                if (transferenc.getValue().indexOf("chunked") != -1) {
+                    outsream = new ChunkedOutputStream(outsream);
+                }
+            }
+                        
+            entity.writeRequest(outsream); 
+            if (outsream instanceof ChunkedOutputStream) {
+                ((ChunkedOutputStream)outsream).finish();
+            }
         }
-        this.out.flush();
+        outsream.flush();
     }
     
     /**
