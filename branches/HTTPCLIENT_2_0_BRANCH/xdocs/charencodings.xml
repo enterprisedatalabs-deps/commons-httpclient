@@ -6,7 +6,7 @@
     <title>Character Encodings</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: charencodings.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
+    <revision>$Id: charencodings.xml,v 1.2.2.1 2003/07/21 13:07:34 oglueck Exp $</revision>
   </properties>
 
   <body>
@@ -25,7 +25,10 @@
         It is not possible to use non <tt>US-ASCII</tt> characters in the header of a
         request or response.  Generally this is not an issue however, because the
         HTTP headers are designed to facilite the transfer of data rather than to
-        actually transfer the data itself.
+        actually transfer the data itself.</p>
+      <p>One exception however are cookies. Since cookies are transfered as HTTP Headers
+        they are confined to the <tt>US-ASCII</tt> character set. See the Cookie Guide
+        for more information.
       </p>
     </section>
 
