@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.2 2001/08/14 18:02:49 rwaldhoff Exp $
- * $Revision: 1.6.2.2 $
- * $Date: 2001/08/14 18:02:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.6.2.3 2001/08/20 17:13:17 rwaldhoff Exp $
+ * $Revision: 1.6.2.3 $
+ * $Date: 2001/08/20 17:13:17 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * responses to HTTP authentication challenges.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Id: Authenticator.java,v 1.6.2.2 2001/08/14 18:02:49 rwaldhoff Exp $
+ * @version $Id: Authenticator.java,v 1.6.2.3 2001/08/20 17:13:17 rwaldhoff Exp $
  */
 public class Authenticator {
 
@@ -84,7 +84,7 @@ public class Authenticator {
      *
      * @param challenge the authentication challenge
      *                  (e.g., the <tt>WWW-Authenticate</tt> header value)
-     * @param state a {@link #State} object providing {@link Credentials}
+     * @param state a {@link State} object providing {@link Credentials}
      *
      * @return an <tt>Authorization</tt> value
      *
@@ -103,11 +103,11 @@ public class Authenticator {
         String authScheme = challenge.substring(0, space);
 
         if ("basic".equalsIgnoreCase(authScheme)) {
-            // XXX FIX ME XXX
-            // Note that this won't work if there is more than one
-            // realm within the challenge
-            // We could probably make it a bit more flexible in
-            // parsing as well.
+            // FIXME: Note that this won't work if there
+            //        is more than one realm within
+            //        the challenge
+            // FIXME: We could probably make it a bit
+            //        more flexible in parsing as well.
 
             // parse the realm from the authentication challenge
             if(challenge.length() < space + 1) {
@@ -132,7 +132,7 @@ public class Authenticator {
      * <i>realm</i> and <i>state</i>.
      *
      * @param realm the basic realm to authenticate to
-     * @param state a {@link #State} object providing {@link Credentials}
+     * @param state a {@link State} object providing {@link Credentials}
      *
      * @return a basic <tt>Authorization</tt> value
      *
