@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.5 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.6 2003/11/07 07:34:34 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/11/07 07:34:34 $
  *
  * ====================================================================
  *
@@ -194,7 +194,8 @@ public class Protocol {
     private boolean secure;
   
     /**
-     * Constructs a new Protocol.  The created protcol is insecure.
+     * Constructs a new Protocol. If the created protocol is secure depends on
+     * the class of <code>factory</code>.
      * 
      * @param scheme the scheme (e.g. http, https)
      * @param factory the factory for creating sockets for communication using
@@ -216,36 +217,9 @@ public class Protocol {
         this.scheme = scheme;
         this.socketFactory = factory;
         this.defaultPort = defaultPort;
-        this.secure = false;
+        this.secure = (factory instanceof SecureProtocolSocketFactory);
     }
     
-    /**
-     * Constructs a new Protocol.  The created protcol is secure.
-     *
-     * @param scheme the scheme (e.g. http, https)
-     * @param factory the factory for creating sockets for communication using
-     * this protocol
-     * @param defaultPort the port this protocol defaults to
-     */
-    public Protocol(String scheme, 
-        SecureProtocolSocketFactory factory, int defaultPort) {
-        
-        if (scheme == null) {
-            throw new IllegalArgumentException("scheme is null");
-        }
-        if (factory == null) {
-            throw new IllegalArgumentException("socketFactory is null");
-        }
-        if (defaultPort <= 0) {
-            throw new IllegalArgumentException("port is invalid: " + defaultPort);
-        }
-
-        this.scheme = scheme;
-        this.socketFactory = factory;
-        this.defaultPort = defaultPort;
-        this.secure = true;        
-    }
-
     /**
      * Returns the defaultPort.
      * @return int

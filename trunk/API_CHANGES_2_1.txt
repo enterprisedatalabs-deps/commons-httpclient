@@ -31,3 +31,5 @@ This document outlines API incompatibilities between 2.0 and 2.1 releases
     state of DigestScheme:
     - createDigest(String, String)
     - createDigestHeader(String, String)
+    
+* There is only one Protocol constructor for both secure and insecure socket factories.
