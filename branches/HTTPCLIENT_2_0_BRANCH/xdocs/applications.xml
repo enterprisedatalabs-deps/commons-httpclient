@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.14.2.7 2004/10/23 15:59:22 mbecke Exp $</revision>
+    <revision>$Id: applications.xml,v 1.14.2.8 2004/11/14 12:58:47 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -78,6 +78,13 @@
         <dd>
          X-Smiles is an Open-Source XML parser, that has extensive standards support.
         </dd>
+
+	<dt><a href="http://www.openlaszlo.org/">Laszlo Presentation Server</a></dt>
+        <dd>
+         The Laszlo Presentation Server is an XML-native platform for the
+         development and delivery of a new generation of Rich Internet
+         Applications.
+       </dd>
 
         <dt><a href="http://www.nortelnetworks.com/">Nortel Networks</a></dt>
         <dd>
@@ -165,14 +172,6 @@
           Delosis Psytools is a flexible platform for distributed cognitive research.  
           Study participants perform tasks using the Psytools smart client, which relies on
           the HttpClient library for HTTPS communication of research tasks and resultant data.       
-       </dd>
-
-	<dt><a href="http://www.laszlosystems.com/lps/laszlo-in-ten-minutes/">Laszlo Presentation 
-	    Server</a></dt>
-        <dd>
-         The Laszlo Presentation Server is an XML-native platform for the
-         development and delivery of a new generation of Rich Internet
-         Applications.
        </dd>
 
 	<dt><a href="http://www.celcorp.com/webrecorder.html">Celware WebRecorder</a></dt>
