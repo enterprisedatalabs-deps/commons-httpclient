@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.24 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.24 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.25 2003/01/28 05:17:21 jsdever Exp $
+ * $Revision: 1.25 $
+ * $Date: 2003/01/28 05:17:21 $
  *
  * ====================================================================
  *
@@ -143,7 +143,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.24 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.25 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -494,9 +494,19 @@ public class URI implements Cloneable, Comparable, Serializable {
             this._is_rel_path = relative._is_rel_path;
             this._path = relative._path;
         }
-        // resolve the path
+        // resolve the path and query if necessary
         if (relative._scheme == null && relative._authority == null) {
-            this._path = resolvePath(base._path, relative._path);
+            if (
+                ( relative._path == null || relative._path.length == 0 )
+                && relative._query == null
+            ) {
+                // handle a reference to the current document, see RFC 2396 
+                // section 5.2 step 2
+                this._path = base._path;
+                this._query = base._query;
+            } else {
+                this._path = resolvePath(base._path, relative._path);
+            }
         }
         // base._query removed
         if (relative._query != null) {
