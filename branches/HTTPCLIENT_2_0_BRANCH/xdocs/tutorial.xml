@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Tutorial</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: tutorial.xml,v 1.2.2.2 2004/02/15 14:16:28 olegk Exp $</revision>
+    <revision>$Id: tutorial.xml,v 1.2.2.3 2004/02/23 23:09:05 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -210,9 +210,8 @@
 
             // Execute the method.
             int statusCode = -1;
-            int attempt = 0;
             // We will retry up to 3 times.
-            while (statusCode == -1 && attempt < 3; attempt++) {
+            for (int attempt = 0; statusCode == -1 && attempt < 3; attempt++) {
               try {
                 // execute the method.
                 statusCode = client.executeMethod(method);
