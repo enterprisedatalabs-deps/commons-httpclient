@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.2 2002/09/22 12:31:28 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/22 12:31:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.3 2002/09/23 13:31:08 jericho Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/09/23 13:31:08 $
  * 
  * ====================================================================
  *
@@ -123,15 +123,13 @@ public class TrivialApp
         //execute the method
         try{
             client.executeMethod(method);
-        }catch (IOException ioe){
-            if (ioe instanceof HttpException){
-                System.err.println("Http error connecting to '" + url + "'");
-                System.err.println(((HttpException) ioe).getMessage());
-                System.exit(-4);
-            } else {
-                System.err.println("Unable to connect to '" + url + "'");
-                System.exit(-3);
-            }
+        } catch (HttpException he) {
+            System.err.println("Http error connecting to '" + url + "'");
+            System.err.println(he.getMessage());
+            System.exit(-4);
+        } catch (IOException ioe){
+            System.err.println("Unable to connect to '" + url + "'");
+            System.exit(-3);
         }
 
         //get the request headers
