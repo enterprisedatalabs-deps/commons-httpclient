@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.45 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.45 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.46 2004/10/19 18:09:45 olegk Exp $
+ * $Revision: 1.46 $
+ * $Date: 2004/10/19 18:09:45 $
  *
  * ====================================================================
  *
@@ -1274,7 +1274,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
-        public boolean closeIfStale() {
+        public boolean closeIfStale() throws IOException {
             if (hasConnection()) {
                 return wrappedConnection.closeIfStale();
             } else {

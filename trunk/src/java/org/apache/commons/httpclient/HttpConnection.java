@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.101 2004/10/06 17:32:03 olegk Exp $
- * $Revision: 1.101 $
- * $Date: 2004/10/06 17:32:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.102 2004/10/19 18:09:45 olegk Exp $
+ * $Revision: 1.102 $
+ * $Date: 2004/10/19 18:09:45 $
  *
  * ====================================================================
  *
@@ -46,6 +46,7 @@ import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 import org.apache.commons.httpclient.util.EncodingUtil;
+import org.apache.commons.httpclient.util.ExceptionUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -87,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.101 $ $Date: 2004/10/06 17:32:03 $
+ * @version   $Revision: 1.102 $ $Date: 2004/10/19 18:09:45 $
  */
 public class HttpConnection {
 
@@ -424,8 +425,10 @@ public class HttpConnection {
      * <code>false</code> otherwise.
      * 
      * @see #isStale()
+     * 
+     * @since 3.0
      */
-    public boolean closeIfStale() {
+    public boolean closeIfStale() throws IOException {
         if (used && isOpen && isStale()) {
             LOG.debug("Connection is stale, closing...");
             close();
@@ -485,10 +488,12 @@ public class HttpConnection {
      * {@link BufferedInputStream}, so although data might be read, what is visible
      * to clients of the connection will not change with this call.</p.
      *
+     * @throws IOException if the stale connection test is interrupted.
+     * 
      * @return <tt>true</tt> if the connection is already closed, or a read would
      * fail.
      */
-    protected boolean isStale() {
+    protected boolean isStale() throws IOException {
         boolean isStale = true;
         if (isOpen) {
             // the connection is open, but now we have to see if we can read it
@@ -512,6 +517,9 @@ public class HttpConnection {
                     }
                 }
             } catch (InterruptedIOException e) {
+                if (!ExceptionUtil.isSocketTimeoutException(e)) {
+                    throw e;
+                }
                 // aha - the connection is NOT stale - continue on!
             } catch (IOException e) {
                 // oops - the connection is stale, the read or soTimeout failed.
@@ -889,6 +897,9 @@ public class HttpConnection {
                     LOG.debug("Input data not available");
                 }
             } catch (InterruptedIOException e) {
+                if (!ExceptionUtil.isSocketTimeoutException(e)) {
+                    throw e;
+                }
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Input data not available after " + timeout + " ms");
                 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/ExceptionUtil.java,v 1.4 2004/05/13 04:01:22 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2004/05/13 04:01:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/ExceptionUtil.java,v 1.5 2004/10/19 18:09:46 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/10/19 18:09:46 $
  *
  * ====================================================================
  *
@@ -28,6 +28,7 @@
  */
 package org.apache.commons.httpclient.util;
 
+import java.io.InterruptedIOException;
 import java.lang.reflect.Method;
 
 import org.apache.commons.logging.Log;
@@ -47,8 +48,11 @@ public class ExceptionUtil {
     private static final Log LOG = LogFactory.getLog(ExceptionUtil.class);
 
     /** A reference to Throwable's initCause method, or null if it's not there in this JVM */
-    static private final Method initCause = getInitCauseMethod();
+    static private final Method INIT_CAUSE_METHOD = getInitCauseMethod();
 
+    /** A reference to SocketTimeoutExceptionClass class, or null if it's not there in this JVM */
+    static private final Class SOCKET_TIMEOUT_CLASS = SocketTimeoutExceptionClass();
+    
     /**
      * Returns a <code>Method<code> allowing access to
      * {@link Throwable.initCause(Throwable) initCause} method of {@link Throwable},
@@ -67,6 +71,20 @@ public class ExceptionUtil {
         }
     }
     
+    /**
+     * Returns <code>SocketTimeoutExceptionClass<code> or <code>null</code> if the class
+     * does not exist.
+     * 
+     * @return <code>SocketTimeoutExceptionClass<code>, or <code>null</code> if unavailable.
+     */ 
+    static private Class SocketTimeoutExceptionClass() {
+        try {
+            return Class.forName("java.net.SocketTimeoutException");
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
+    }
+    
     /** 
      * If we're running on JDK 1.4 or later, initialize the cause for the given throwable.
      * 
@@ -74,12 +92,30 @@ public class ExceptionUtil {
      * @param  cause     The cause of the throwable.
      */
     public static void initCause(Throwable throwable, Throwable cause) {
-        if (initCause != null) {
+        if (INIT_CAUSE_METHOD != null) {
             try {
-                initCause.invoke(throwable, new Object[] { cause });
+                INIT_CAUSE_METHOD.invoke(throwable, new Object[] { cause });
             } catch (Exception e) {
                 LOG.warn("Exception invoking Throwable.initCause", e);
             }
+        }
+    }
+
+    /** 
+     * If SocketTimeoutExceptionClass is defined, returns <tt>true</tt> only if the 
+     * exception is an instance of SocketTimeoutExceptionClass. If 
+     * SocketTimeoutExceptionClass is undefined, always returns <tt>true</tt>. 
+     * 
+     * @param  e an instance of InterruptedIOException class.
+     * 
+     * @return <tt>true</tt> if the exception signals socket timeout, <tt>false</tt>
+     *  otherwise.   
+     */
+    public static boolean isSocketTimeoutException(final InterruptedIOException e) {
+        if (SOCKET_TIMEOUT_CLASS != null) {
+            return SOCKET_TIMEOUT_CLASS.isInstance(e);
+        } else {
+            return true;
         }
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.218 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.218 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.219 2004/10/19 18:09:45 olegk Exp $
+ * $Revision: 1.219 $
+ * $Date: 2004/10/19 18:09:45 $
  *
  * ====================================================================
  *
@@ -43,6 +43,7 @@ import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.util.EncodingUtil;
+import org.apache.commons.httpclient.util.ExceptionUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -91,7 +92,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.218 $ $Date: 2004/10/07 16:14:15 $
+ * @version $Revision: 1.219 $ $Date: 2004/10/19 18:09:45 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1941,6 +1942,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                         return;
                     }
                 } catch (InterruptedIOException e) {
+                    if (!ExceptionUtil.isSocketTimeoutException(e)) {
+                        throw e;
+                    }
                     // Most probably Expect header is not recongnized
                     // Remove the header to signal the method 
                     // that it's okay to go ahead with sending data
