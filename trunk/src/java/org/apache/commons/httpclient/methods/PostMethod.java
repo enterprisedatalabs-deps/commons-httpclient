@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.9 2002/04/24 14:44:50 rwaldhoff Exp $
- * $Revision: 1.9 $
- * $Date: 2002/04/24 14:44:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.10 2002/07/10 04:54:58 dion Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/10 04:54:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,6 +69,7 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.URIUtil;
+import org.apache.commons.httpclient.NameValuePair;
 import java.util.Iterator;
 import java.util.HashMap;
 import java.util.List;
@@ -157,12 +158,10 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Overrides method of {@link HttpMethodBase}
-     * to throw {@link IllegalStateException} if
-     * my request body has already been
-     * {@link #generateRequestBody generated}
-     * or {@link #setRequestBody set}.
+     * Add a new parameter to be used in the POST request body.
      *
+     * @param parameterName The parameter name to add.
+     * @param parameterValue The parameter value to add.
      * @throws IllegalStateException if my request body has already been generated.
      */
     public void addParameter(String parameterName, String parameterValue) {
@@ -186,6 +185,89 @@ public class PostMethod extends GetMethod {
             v.add(parameterValue);
             parameters.put(parameterName,v);
         }
+    }
+
+
+    /**
+     * Add a new parameter to be used in the POST request body.
+     * Logs a warning if the parameter argument is null.
+     *
+     * @param parameter The parameter to add.
+     * @throws IllegalStateException if my request body has already been generated.
+     * @see #addParameter(java.lang.String,java.lang.String)
+     * @since 2.0
+     */
+    public void addParameter(NameValuePair parameter) {
+        if(null == parameter){
+            log.warn("Attempt to addParameter(null) ignored");
+        }else{
+            addParameter(parameter.getName(), parameter.getValue());
+        }
+    }
+
+    /**
+     * Add a list of parameters to be used in the POST request body.
+     * Logs a warning if the parameters argument is null.
+     *
+     * @param parameter The array of parameters to add.
+     * @throws IllegalStateException if my request body has already been generated.
+     * @see #addParameter(org.apache.commons.httpclient.NameValuePair)
+     * @since 2.0
+     */
+    public void addParameters(NameValuePair[] parameters) {
+        if(null == parameters){
+            log.warn("Attempt to addParameters(null) ignored");
+        }else{
+            for (int i=0; i<parameters.length; i++){
+                addParameter(parameters[i]);
+            }
+        }
+    }
+
+
+    /**
+     * Gets the parameter of the specified name.
+     * The returned object is new and is <b>not</b> a refrence to any 
+     * internal data members.
+     * 
+     * @return If a parameter exists with the name argument, the coresponding
+     * NameValuePair is returned.  Otherwise null.
+     * @since 2.0
+     */
+    public NameValuePair getParameter(String name){
+        String value = null;
+        try{
+            value = (String)parameters.get(name);
+        }catch (ClassCastException e){
+            log.warn("Object of non-string type has been added as a parameter");
+            value = null;
+        }
+        if (name == null || value == null){
+            return null;
+        }else{
+            return new NameValuePair(name, value);
+        }
+    }
+
+    /**
+     * Gets the parameters currently added to the PostMethod.
+     * The returned object is new and is <b>not</b> a refrence to any 
+     * internal data members.
+     * 
+     * @return An array of the current parameters
+     * @see #getParameter(java.lang.String);
+     * @since 2.0
+     */
+    public NameValuePair[] getParameters(){
+        Set keySet = parameters.keySet();
+        Object[] keyArray = keySet.toArray();
+        int numKeys = keyArray.length;
+        NameValuePair[] nvPairs = new NameValuePair[numKeys];
+        Object key;
+        for (int i=0; i<numKeys; i++){
+            nvPairs[i] = this.getParameter((String)keyArray[i]);
+        }
+        return nvPairs;
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.1 2002/04/24 14:44:50 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2002/04/24 14:44:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.2 2002/07/10 04:54:58 dion Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/07/10 04:54:58 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,9 +67,19 @@ import org.apache.commons.httpclient.methods.*;
 
 /**
  * @author Rodney Waldhoff
- * @version $Revision: 1.1 $ $Date: 2002/04/24 14:44:50 $
+ * @version $Revision: 1.2 $ $Date: 2002/07/10 04:54:58 $
  */
 public class TestMethodsNoHost extends TestCase {
+
+    static final String NAME = "name", VALUE = "value";
+    static final String NAME0 = "name0", VALUE0 = "value0";
+    static final String NAME1 = "name1", VALUE1 = "value1";
+    static final String NAME2 = "name2", VALUE2 = "value2";
+    static final NameValuePair PAIR = new NameValuePair(NAME, VALUE);
+    static final NameValuePair PAIR0 = new NameValuePair(NAME0, VALUE0);
+    static final NameValuePair PAIR1 = new NameValuePair(NAME1, VALUE1);
+    static final NameValuePair PAIR2 = new NameValuePair(NAME2, VALUE2);
+    
 
     // ------------------------------------------------------------ Constructor
 
@@ -106,4 +116,61 @@ public class TestMethodsNoHost extends TestCase {
             // expected
         }
     }
+
+      
+    /** Ensure that parameters can be added and getted. */
+    public void testPostAddGetParameter() {
+        PostMethod post = new PostMethod();
+       
+        //no parameters
+        assertNull(post.getParameter("non-existant"));
+        assertEquals(0, post.getParameters().length);
+
+        //add one parameter
+        post.addParameter(NAME,VALUE);
+        assertEquals(PAIR, post.getParameter(NAME));
+        assertEquals(1, post.getParameters().length);
+
+        //add another parameter
+        post.addParameter(PAIR0);
+        assertEquals(PAIR0, post.getParameter(PAIR0.getName()));
+        assertEquals(2, post.getParameters().length);
+        
+        //add two more parameters
+        post.addParameters(new NameValuePair[]{ PAIR1, PAIR2 });
+        assertEquals(4, post.getParameters().length);
+        NameValuePair[] parameters = post.getParameters();
+        for (int i=0; i<parameters.length; i++){
+            NameValuePair pair = parameters[i];
+            assertEquals(pair, post.getParameter(pair.getName()));
+        }
+    }
+
+    /** Exercise some unusual and error conditions. */
+    public void testPostAddParameterErrorCases() {
+        PostMethod post = new PostMethod();
+
+        //add same parameter twice
+        post.addParameter(PAIR0);
+        post.addParameter(PAIR0);
+        assertEquals(1, post.getParameters().length);
+
+        //add null paramter
+        post.addParameter(null);
+        post.addParameter(null, "value");
+        post.addParameter("name", null);
+    }
+        
+ 
+    public void testPostSetRequestBodyThrowsIllegalState() throws Exception {
+        PostMethod post = new PostMethod("/foo");
+        post.addParameter(NAME0, VALUE0);
+        try {
+            post.setRequestBody("this+is+the+body");
+            fail("Expected IllegalStateException");
+        } catch(IllegalStateException e) {
+            // expected
+        }
+    }
+
 }
