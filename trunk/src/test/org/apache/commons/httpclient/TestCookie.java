@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.25 2003/10/20 22:26:28 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2003/10/20 22:26:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.26 2003/11/02 18:18:30 mbecke Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/11/02 18:18:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,16 +62,20 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
-
 import java.util.Date;
-import java.util.Vector;
+import java.util.Iterator;
 import java.util.SortedSet;
 import java.util.TreeSet;
-import java.util.Iterator;
-import org.apache.commons.httpclient.cookie.*;
+import java.util.Vector;
+
+import junit.framework.Test;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.cookie.CookiePolicy;
+import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.cookie.CookieSpecBase;
+import org.apache.commons.httpclient.cookie.MalformedCookieException;
+import org.apache.commons.httpclient.methods.GetMethod;
 
 
 /**
@@ -83,9 +87,9 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.25 $
+ * @version $Revision: 1.26 $
  */
-public class TestCookie extends TestCase {
+public class TestCookie extends TestNoHostBase {
 
 
     // -------------------------------------------------------------- Constants
@@ -760,11 +764,29 @@ public class TestCookie extends TestCase {
     /**
      * Tests default constructor.
      */
-    public void testDefaultConsttuctor() {
+    public void testDefaultConstuctor() {
         Cookie dummy = new Cookie();
         assertEquals( "noname=", dummy.toExternalForm() );
     }
 
+    public void testIgnoreCookies() throws Exception {
+        String headers = 
+            "HTTP/1.1 401 OK\r\n" +
+            "Connection: close\r\n" +
+            "Content-Length: 0\r\n" +
+            "Set-Cookie: custno = 12345; comment=test; version=1," +
+            " name=John; version=1; max-age=600; secure; domain=.apache.org";
+        
+        conn.addResponse(headers);
+        
+        GetMethod get = new GetMethod("/");
+        get.getParams().setCookiePolicy(CookiePolicy.IGNORE_COOKIES);
+        client.executeMethod(get);
+        
+        assertEquals("Cookie parsing should have been disabled", 
+                0, client.getState().getCookies().length);
+    }
+    
     /**
      * Tests whether domain attribute check is case-insensitive.
      */

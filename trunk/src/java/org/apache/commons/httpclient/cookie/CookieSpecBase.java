@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.19 2003/10/20 22:26:28 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/10/20 22:26:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.20 2003/11/02 18:18:30 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/11/02 18:18:30 $
  *
  * ====================================================================
  *
@@ -638,7 +638,7 @@ public class CookieSpecBase implements CookieSpec {
         String s = cookie.getValue();
         if (s != null) {
             buf.append(s);
-        };
+        }
         return buf.toString();
     }
 

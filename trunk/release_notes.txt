@@ -1,5 +1,9 @@
 Changes on the CVS trunk:
 
+ * 24012 - Added IgnoreCookiesSpec.
+ 
+ * 24018 - Cookie and Authorization headers can now be set manually.
+ 
  * 10790 - Implemented granular non-standards configuration and tracking.
 
  * 15435 - Implemented new preference architecture.

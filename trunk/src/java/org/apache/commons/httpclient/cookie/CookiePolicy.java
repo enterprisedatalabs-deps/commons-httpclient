@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.9 2003/10/20 22:17:12 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/10/20 22:17:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.10 2003/11/02 18:18:30 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/11/02 18:18:30 $
  *
  * ====================================================================
  *
@@ -109,6 +109,11 @@ public abstract class CookiePolicy {
     public static final String RFC_2109 = "rfc2109";
     
     /** 
+     * The policy that ignores cookies. 
+     */
+    public static final String IGNORE_COOKIES = "ignoreCookies";
+    
+    /** 
      * The default cookie policy. 
      */
     public static final String DEFAULT = "default";
@@ -118,6 +123,7 @@ public abstract class CookiePolicy {
         CookiePolicy.registerCookieSpec(RFC_2109, new RFC2109Spec());
         CookiePolicy.registerCookieSpec(BROWSER_COMPATIBILITY, new CookieSpecBase());
         CookiePolicy.registerCookieSpec(NETSCAPE, new NetscapeDraftSpec());
+        CookiePolicy.registerCookieSpec(IGNORE_COOKIES, new IgnoreCookiesSpec());
     }
     
     /**
