@@ -1,3 +1,5 @@
+Release 3.0 Release Candidate 1
+-------------------
 Changes since Beta 1:
 
  * 32833 - Cookie with domain .mydomain.com were not sent to host mydomain.com
