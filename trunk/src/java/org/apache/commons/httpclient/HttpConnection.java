@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.105 2005/01/06 19:02:49 olegk Exp $
- * $Revision: 1.105 $
- * $Date: 2005/01/06 19:02:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.106 2005/01/14 21:16:40 olegk Exp $
+ * $Revision: 1.106 $
+ * $Date: 2005/01/14 21:16:40 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.105 $ $Date: 2005/01/06 19:02:49 $
+ * @version   $Revision: 1.106 $ $Date: 2005/01/14 21:16:40 $
  */
 public class HttpConnection {
 
@@ -192,7 +192,6 @@ public class HttpConnection {
      * @param proxyHost the host to proxy via
      * @param proxyPort the port to proxy via
      * @param host the host to connect to. Parameter value must be non-null.
-     * @param virtualHost the virtual host requests will be sent to
      * @param port the port to connect to
      * @param protocol The protocol to use. Parameter value must be non-null.
      */
@@ -1164,9 +1163,6 @@ public class HttpConnection {
      * Releases the connection. If the connection is locked or does not have a connection
      * manager associated with it, this method has no effect. Note that it is completely safe 
      * to call this method multiple times.
-     * 
-     * @see #isLocked()
-     * @see #setLocked(boolean)
      */
     public void releaseConnection() {
         LOG.trace("enter HttpConnection.releaseConnection()");
@@ -1188,7 +1184,7 @@ public class HttpConnection {
      * 
      * @since 3.0
      */
-    boolean isLocked() {
+    private boolean isLocked() {
         return locked;
     }
 
@@ -1201,7 +1197,7 @@ public class HttpConnection {
      * 
      * @since 3.0
      */
-    void setLocked(boolean locked) {
+    private void setLocked(boolean locked) {
         this.locked = locked;
     }
     // ------------------------------------------------------ Protected Methods

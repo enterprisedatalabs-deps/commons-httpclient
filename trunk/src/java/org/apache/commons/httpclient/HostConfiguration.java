@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.22 2004/12/19 16:55:24 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2004/12/19 16:55:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.23 2005/01/14 21:16:40 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2005/01/14 21:16:40 $
  *
  * ====================================================================
  *
@@ -387,7 +387,7 @@ public class HostConfiguration implements Cloneable {
     /**
      * Sets the given proxy host
      * 
-     * @param host the proxy host
+     * @param proxyHost the proxy host
      */
     public synchronized void setProxyHost(final ProxyHost proxyHost) {
         this.proxyHost = proxyHost;

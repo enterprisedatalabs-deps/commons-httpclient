@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyHost.java,v 1.1 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyHost.java,v 1.2 2005/01/14 21:16:40 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2005/01/14 21:16:40 $
  *
  * ====================================================================
  *
@@ -47,7 +47,7 @@ public class ProxyHost extends HttpHost {
     /**
      * Copy constructor for HttpHost
      * 
-     * @param httphost the HTTP host to copy details from
+     * @param httpproxy the HTTP host to copy details from
      */
     public ProxyHost (final ProxyHost httpproxy) {
         super(httpproxy);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpHost.java,v 1.2 2004/10/07 00:36:25 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2004/10/07 00:36:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpHost.java,v 1.3 2005/01/14 21:16:40 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2005/01/14 21:16:40 $
  *
  * ====================================================================
  *
@@ -57,7 +57,6 @@ public class HttpHost implements Cloneable {
      * Constructor for HttpHost.
      *   
      * @param hostname the hostname (IP or DNS name). Can be <code>null</code>.
-     * @param virtualHostname the virtual hostname. Can be <code>null</code>.
      * @param port the port. Value <code>-1</code> can be used to set default protocol port
      * @param protocol the protocol. Value <code>null</code> can be used to set default protocol
      */

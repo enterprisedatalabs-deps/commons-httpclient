@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.15 2004/10/06 03:39:59 mbecke Exp $
- * $Revision: 1.15 $
- * $Date: 2004/10/06 03:39:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.16 2005/01/14 21:16:40 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2005/01/14 21:16:40 $
  *
  * ====================================================================
  *
@@ -160,7 +160,8 @@ public abstract class Part {
 
     /**
      * Gets the part boundary to be used.
-     * @return
+     * @return the part boundary as an array of bytes.
+     * 
      * @since 3.0
      */
     protected byte[] getPartBoundary() {
