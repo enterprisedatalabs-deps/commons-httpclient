@@ -2,6 +2,8 @@ Release 2.0.1
 -------------------
 Changes since Release 2.0
 
+ * 29549 - Split wire log into header and body parts
+
  * 29377 - Cookies with names containing blanks or starting with $ rejected by RFC2109 spec only.
 
  * 29265 - HttpConnection.isOpen() no longer logs closed connections as stale.
