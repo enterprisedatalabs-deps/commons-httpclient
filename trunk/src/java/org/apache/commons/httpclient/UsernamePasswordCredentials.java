@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.7 2002/09/23 16:03:48 jericho Exp $
- * $Revision: 1.7 $
- * $Date: 2002/09/23 16:03:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.8 2002/09/23 16:15:49 jericho Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/09/23 16:15:49 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * 
- * @version $Revision: 1.7 $ $Date: 2002/09/23 16:03:48 $
+ * @version $Revision: 1.8 $ $Date: 2002/09/23 16:15:49 $
  * 
  */
 public class UsernamePasswordCredentials implements Credentials {
@@ -177,11 +177,11 @@ public class UsernamePasswordCredentials implements Credentials {
      * @return the username:password formed string
      */
     public String toString() {
-    	StringBuffer result = new StringBuffer();
-    	result.append((this.userName == null) ? "null" : this.userName);
-    	result.append(":");
-    	result.append((null == this.password) ? "null" : this.password);
-    	return result.toString();
+        StringBuffer result = new StringBuffer();
+        result.append((this.userName == null) ? "null" : this.userName);
+        result.append(":");
+        result.append((this.password == null) ? "null" : this.password);
+        return result.toString();
     }
 
 }
