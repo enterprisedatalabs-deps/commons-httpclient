@@ -65,9 +65,15 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.Socket;
+import java.net.UnknownHostException;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 
 /**
  *
@@ -108,10 +114,19 @@ public class TestHttpConnection extends TestLocalHostBase {
     }
 
     public void testConnTimeout() {
-        HttpConnection conn = new HttpConnection(host,port);
+
+        // create a custom protocol that will delay for 500 milliseconds
+        Protocol testProtocol = new Protocol(
+            "timeout",
+            new DelayedProtocolSocketFactory(
+                500, 
+                Protocol.getProtocol("http").getSocketFactory()
+            ),
+            port
+        );
+
+        HttpConnection conn = new HttpConnection(host, port, testProtocol);
         // 1 ms is short enough to make this fail
-        // (not always. we should probably add some sort of delayServlet 
-        // the test webapp to force this to fail - rlw)
         conn.setConnectionTimeout(1);
         try {
             conn.open();
@@ -158,6 +173,45 @@ public class TestHttpConnection extends TestLocalHostBase {
             fail("getResponseInputStream() did not throw the expected exception");
         }
 
+    }
+    
+    /**
+     * A ProtocolSocketFactory that delays before creating a socket.
+     */
+    class DelayedProtocolSocketFactory implements ProtocolSocketFactory {
+        
+        private int delay;
+        private ProtocolSocketFactory realFactory;
+            
+        public DelayedProtocolSocketFactory(int delay, ProtocolSocketFactory realFactory) {
+            this.delay = delay;
+            this.realFactory = realFactory;            
+        }
+                
+        public Socket createSocket(
+            String host,
+            int port,
+            InetAddress clientHost,
+            int clientPort
+        ) throws IOException, UnknownHostException {
+            
+            synchronized (this) {
+                try {
+                    this.wait(delay);
+                } catch (InterruptedException e) {}
+            }
+            return realFactory.createSocket(host, port, clientHost, clientPort);
+        }
+
+        public Socket createSocket(String host, int port)
+            throws IOException, UnknownHostException {
+            synchronized (this) {
+                try {
+                    this.wait(delay);
+                } catch (InterruptedException e) {}
+            }
+            return realFactory.createSocket(host, port);
+        }
 
     }
 

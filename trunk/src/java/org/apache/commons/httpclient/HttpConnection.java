@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.46 2003/02/26 15:08:27 olegk Exp $
- * $Revision: 1.46 $
- * $Date: 2003/02/26 15:08:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.47 2003/02/27 13:38:24 mbecke Exp $
+ * $Revision: 1.47 $
+ * $Date: 2003/02/27 13:38:24 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.46 $ $Date: 2003/02/26 15:08:27 $
+ * @version   $Revision: 1.47 $ $Date: 2003/02/27 13:38:24 $
  */
 public class HttpConnection {
 
@@ -487,11 +487,12 @@ public class HttpConnection {
 
                 usingSecureSocket = isSecure() && !isProxied();
 
+                // use the protocol's socket factory unless this is a secure
+                // proxied connection
                 final ProtocolSocketFactory socketFactory =
-                    (isSecure()
-                        && !isProxied()
-                            ? protocolInUse.getSocketFactory()
-                            : new DefaultProtocolSocketFactory());
+                    (isSecure() && isProxied()
+                            ? new DefaultProtocolSocketFactory()
+                            : protocolInUse.getSocketFactory());
 
                 if (connectTimeout == 0) {
                     socket = socketFactory.createSocket(host, port);
