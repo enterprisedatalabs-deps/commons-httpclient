@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.32 2001/08/10 17:17:39 rwaldhoff Exp $
- * $Revision: 1.32 $
- * $Date: 2001/08/10 17:17:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.33 2001/08/10 18:10:59 rwaldhoff Exp $
+ * $Revision: 1.33 $
+ * $Date: 2001/08/10 18:10:59 $
  *
  * ====================================================================
  *
@@ -533,7 +533,10 @@ public class HttpClient {
                             String absolutePath = location.getValue();
                             if (absolutePath.startsWith("http://")) {
                                 absolutePath = absolutePath.substring(7);
+                            } else if (absolutePath.startsWith("https://")) {
+                                absolutePath = absolutePath.substring(8);
                             }
+
                             int slash = absolutePath.indexOf('/');
                             if (slash != -1) {
                                 absolutePath = absolutePath.substring(slash);
