@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.11 2003/05/26 22:07:22 oglueck Exp $
- * $Revision: 1.11 $
- * $Date: 2003/05/26 22:07:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.12 2003/07/02 00:37:26 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/07/02 00:37:26 $
  *
  * ====================================================================
  *
@@ -121,7 +121,7 @@ class WireLogInputStream extends FilterInputStream {
     public int read(byte[] b) throws IOException {
         int l = this.in.read(b);
         if (l > 0) {
-            Wire.input(b);
+            Wire.input(b, 0, l);
         }
         return l;
     }
