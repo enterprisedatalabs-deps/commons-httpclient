@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.1 2001/04/25 18:42:50 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ConnectionInterceptor.java,v 1.2 2001/05/11 22:04:21 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/11 22:04:21 $
  *
  * ====================================================================
  *
@@ -138,6 +138,12 @@ public interface ConnectionInterceptor {
      * Recieved expectation.
      */
     public void recievedExpectation();
+
+
+    /**
+     * Required authentication.
+     */
+    public void requiredAuthentication();
 
 
     /**

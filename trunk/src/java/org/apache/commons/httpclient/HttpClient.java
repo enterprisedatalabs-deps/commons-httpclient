@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.10 2001/05/11 21:42:48 jericho Exp $
- * $Revision: 1.10 $
- * $Date: 2001/05/11 21:42:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.11 2001/05/11 22:04:19 jericho Exp $
+ * $Revision: 1.11 $
+ * $Date: 2001/05/11 22:04:19 $
  *
  * ====================================================================
  *
@@ -462,7 +462,7 @@ public class HttpClient {
                     state.setAuthenticateToken
                         (authenticateChallenge.getValue());
                     if (connectionInterceptor != null) {
-                        connectionInterceptor.authenticate();
+                        connectionInterceptor.requiredAuthentication();
                     }
                 }
                 
@@ -812,12 +812,16 @@ public class HttpClient {
 
             String challengeResponse = Authenticator.challengeResponse
                 (state, credentials);
-            if (debug > 1)
-                System.out.print("Authorization: "
-                                 + challengeResponse + "\r\n");
-            if (challengeResponse != null)
+            if (challengeResponse != null) {
+                if (debug > 1)
+                    System.out.print("Authorization: "
+                                     + challengeResponse + "\r\n");
                 output.write(("Authorization: "
                               + challengeResponse + "\r\n").getBytes());
+                if (connectionInterceptor != null) {
+                    connectionInterceptor.authenticate();
+                }
+            }
 
         }
 
