@@ -1,129 +1,126 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <project>
-  <extend>../project.xml</extend>
-  <name>HttpClient</name>
-  <id>commons-httpclient</id>
-  <currentVersion>2.0-alpha2</currentVersion>
-  <inceptionYear>2001</inceptionYear>
-  <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
-  <shortDescription>Commons HttpClient</shortDescription>
-
-  <description>
+	<extend>../project.xml</extend>
+	<name>HttpClient</name>
+	<id>commons-httpclient</id>
+	<currentVersion>2.0-alpha2</currentVersion>
+	<inceptionYear>2001</inceptionYear>
+	<gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
+	<shortDescription>Commons HttpClient</shortDescription>
+	<description>
     Embeddable HTTP Client
   </description>
-  <url>http://jakarta.apache.org/commons/httpclient/</url>
-
-  <developers>
-
-    <developer>
-      <name>Morgan Delagrange</name>
-      <id>morgand</id>
-      <email>morgand@apache.org</email>
-      <organization>Britannica</organization>
-    </developer>
-
-    <developer>
-      <name>Rodney Waldhoff</name>
-      <id>rwaldhoff</id>
-      <email>rwaldhoff (at) apache</email>
-    </developer>
-
-    <developer>
-      <name>dIon Gillard</name>
-      <id>dion</id>
-      <email>dion@apache.org</email>
-      <organization>Multitask Consulting</organization>
-      <roles><role>Java Developer</role></roles>
-    </developer>
-
-    <developer>
-      <name>Jeff Dever</name>
-      <id>jsdever</id>
-      <email>jsdever@apache.org</email>
-      <organization>Procom Consulting</organization>
-      <roles>
-        <role>Release Prime</role>
-        <role>Java Developer</role>
-      </roles>
-    </developer>
-
-    <developer>
-      <name>Sean C. Sullivan</name>
-      <id>sullis</id>
-      <email>sullis_at_apache_org</email>
-      <organization>Independent consultant</organization>
-      <roles><role>Java Developer</role></roles>
-    </developer>
-    
-    <developer>
-      <name>Sung-Gu</name>
-      <id>jericho</id>
-      <email>jericho_at_pache_org</email>
-      <organization></organization>
-      <roles><role>Java Developer</role></roles>
-    </developer>
-
-  </developers>
-
-  <contributors>
-
-    <developer>
-      <name>Oleg Kalnichevski</name>
-      <email>o.kalnichevski@dplanet.ch</email>
-      <organization></organization>
-      <roles><role>Java Developer</role></roles>
-    </developer>
-
-    <developer>
-      <name>Michale Becke</name>
-      <email>becke@u.washington.edu</email>
-      <organization></organization>
-      <roles><role>Java Developer</role></roles>
-    </developer>
-
-    <contributor>
-    	<name>Ryan Lubke</name>
-    	<email>Ryan.Lubke@Sun.COM</email>
-    	<organization>Sun Microsystems</organization>
-    	<roles><role>Java Developer</role></roles>
-    </contributor>
-
-    <contributor>
-    	<name>Adrian Sutton</name>
-    	<email>adrian.sutton@ephox.com</email>
-    	<organization>Ephox</organization>
-    	<roles><role>Java Developer</role></roles>
-    </contributor>
-
-  </contributors>
-
-  
-  <dependencies>
-
-    <dependency>
-      <id>junit</id>
-      <version>3.8.1</version>
-      <url>http://www.junit.org/</url>
-    </dependency>
-
-    <dependency>
-      <id>commons-logging</id>
-      <version>1.0.2</version>
-      <url>http://jakarta.apache.org/commons/logging.html</url>
-    </dependency>
-
-  </dependencies>
-
-
-  <build>
-
-    <unitTest>
-      <includes>
-        <include>**/TestNoHost.java</include>
-      </includes>
-    </unitTest>
-
-  </build>
-
+	<url>http://jakarta.apache.org/commons/httpclient/</url>
+	<developers>
+		<developer>
+			<name>Morgan Delagrange</name>
+			<id>morgand</id>
+			<email>morgand@apache.org</email>
+			<organization>Britannica</organization>
+		</developer>
+		<developer>
+			<name>Rodney Waldhoff</name>
+			<id>rwaldhoff</id>
+			<email>rwaldhoff (at) apache</email>
+		</developer>
+		<developer>
+			<name>dIon Gillard</name>
+			<id>dion</id>
+			<email>dion@apache.org</email>
+			<organization>Multitask Consulting</organization>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+		<developer>
+			<name>Jeff Dever</name>
+			<id>jsdever</id>
+			<email>jsdever@apache.org</email>
+			<organization>Procom Consulting</organization>
+			<roles>
+				<role>Release Prime</role>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+		<developer>
+			<name>Ortwin Glück</name>
+			<id>oglueck</id>
+			<email>oglueck@apache.org</email>
+			<organization>Nose Applied Intelligence AG</organization>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+		<developer>
+			<name>Sean C. Sullivan</name>
+			<id>sullis</id>
+			<email>sullis_at_apache_org</email>
+			<organization>Independent consultant</organization>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+		<developer>
+			<name>Sung-Gu</name>
+			<id>jericho</id>
+			<email>jericho_at_pache_org</email>
+			<organization/>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+	</developers>
+	<contributors>
+		<developer>
+			<name>Oleg Kalnichevski</name>
+			<email>o.kalnichevski@dplanet.ch</email>
+			<organization/>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+		<developer>
+			<name>Michale Becke</name>
+			<email>becke@u.washington.edu</email>
+			<organization/>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</developer>
+		<contributor>
+			<name>Ryan Lubke</name>
+			<email>Ryan.Lubke@Sun.COM</email>
+			<organization>Sun Microsystems</organization>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</contributor>
+		<contributor>
+			<name>Adrian Sutton</name>
+			<email>adrian.sutton@ephox.com</email>
+			<organization>Ephox</organization>
+			<roles>
+				<role>Java Developer</role>
+			</roles>
+		</contributor>
+	</contributors>
+	<dependencies>
+		<dependency>
+			<id>junit</id>
+			<version>3.8.1</version>
+			<url>http://www.junit.org/</url>
+		</dependency>
+		<dependency>
+			<id>commons-logging</id>
+			<version>1.0.2</version>
+			<url>http://jakarta.apache.org/commons/logging.html</url>
+		</dependency>
+	</dependencies>
+	<build>
+		<unitTest>
+			<includes>
+				<include>**/TestNoHost.java</include>
+			</includes>
+		</unitTest>
+	</build>
 </project>
