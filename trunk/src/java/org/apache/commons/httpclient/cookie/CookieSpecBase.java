@@ -501,14 +501,16 @@ public class CookieSpecBase implements CookieSpec
     private static boolean pathMatch(final String path, final String topmostPath)
     {
         boolean match = path.startsWith( topmostPath );
-        if (match) {
+        
+        // if there is a match and these values are not exactly the same we have
+        // to make sure we're not matcing "/foobar" and "/foo"
+        if ( match && path.length() != topmostPath.length() ) {
             if (!topmostPath.endsWith(PATH_DELIM)) {
                 match = (path.charAt(topmostPath.length()) == PATH_DELIM_CHAR);
             }
         }
         return match;
     }
-
 
     /**
      * Return an array of {@link Cookie}s that should be submitted with a request with

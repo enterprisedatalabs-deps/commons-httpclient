@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.15 2002/12/08 06:09:46 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/12/08 06:09:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.16 2002/12/11 13:16:09 oglueck Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/12/11 13:16:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  */
 public class TestCookie extends TestCase {
 
@@ -721,7 +721,30 @@ public class TestCookie extends TestCase {
             // Expected            
         }
     }
-
+    
+    /**
+     * Makes sure that a cookie matches with a path of the same value.
+     */
+    public void testMatchWithEqualPaths() {
+        
+        Cookie cookie = new Cookie(".test.com", "test", "1", "/test", null, false);
+        
+        try {
+            boolean match = cookie.matches(
+                "test.test.com", 
+                80, 
+                "/test", 
+                false, 
+                new Date()
+            );
+            
+            assertTrue("Cookie paths did not match", match);
+        } catch ( Exception e ) {
+            e.printStackTrace();
+            fail("Unexpected exception: " + e);
+        }
+                   
+    }
 
     /**
      * Tests Netscape specific cookie formatting.
