@@ -1,3 +1,13 @@
+Release 3.0 Alpha 2
+-------------------
+Changes since Alpha 1:
+
+ * 29377 - Cookies with names containing blanks or starting with $ rejected by RFC2109 spec only.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+Release 3.0 Alpha 1
+-------------------
+
 New features:
 -------------
 
