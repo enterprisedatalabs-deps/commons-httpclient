@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.37 2001/10/05 17:54:16 rwaldhoff Exp $
- * $Revision: 1.37 $
- * $Date: 2001/10/05 17:54:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.38 2001/10/05 18:13:28 rwaldhoff Exp $
+ * $Revision: 1.38 $
+ * $Date: 2001/10/05 18:13:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.37 $ $Date: 2001/10/05 17:54:16 $
+ * @version $Revision: 1.38 $ $Date: 2001/10/05 18:13:28 $
  */
 public class HttpClient {
 
@@ -219,12 +219,11 @@ public class HttpClient {
      * @throws IOException if an I/O error occurs
      * @throws HttpException  if an protocol exception occurs
      */
-    public synchronized void executeMethod(HttpMethod method) throws IOException, HttpException  {
+    public synchronized int executeMethod(HttpMethod method) throws IOException, HttpException  {
         if(!connection.isOpen()) {
             connection.open();
         }
-        method.execute(getState(),connection);
-        connection.close();
+        return method.execute(getState(),connection);
     }
 
     /**
