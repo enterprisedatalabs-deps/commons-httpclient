@@ -5,7 +5,7 @@
   <properties>
     <title>Status</title>
     <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient Team</author>
-    <revision>$Id: status.xml,v 1.20.2.7 2004/02/15 20:23:55 mbecke Exp $</revision>
+    <revision>$Id: status.xml,v 1.20.2.8 2004/02/24 00:27:36 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -43,7 +43,7 @@
 
     <section name="Release Info">
       <p>Current Release: <a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">
-          Release 2.0 Final</a></p>
+          Release 2.0</a></p>
     </section>
 
   </body>
