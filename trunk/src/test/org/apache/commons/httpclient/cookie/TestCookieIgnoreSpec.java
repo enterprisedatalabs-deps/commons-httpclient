@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.2 2004/04/25 11:57:39 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/04/25 11:57:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.3 2004/04/27 22:35:21 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/04/27 22:35:21 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Michael Becke
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestCookieIgnoreSpec extends HttpClientTestBase {
 
@@ -103,6 +103,9 @@ public class TestCookieIgnoreSpec extends HttpClientTestBase {
         cookiespec.parse("host", 80, "/", false, (Header)null);
         cookiespec.validate("host", 80, "/", false, (Cookie)null);
         cookiespec.match("host", 80, "/", false, (Cookie)null);
+        cookiespec.match("host", 80, "/", false, (Cookie [])null);
+        cookiespec.domainMatch(null, null);
+        cookiespec.pathMatch(null, null);
         cookiespec.match("host", 80, "/", false, (Cookie [])null);
         cookiespec.formatCookie(null);
         cookiespec.formatCookies(null);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.4 2004/04/25 11:57:39 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/04/25 11:57:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.5 2004/04/27 22:35:21 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/04/27 22:35:21 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.NameValuePair;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 
@@ -778,8 +778,7 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
     }
 
     /**
-     * Tests if that invalid second domain level cookie gets 
-     * rejected in the strict mode, but gets accepted in the
+     * Tests if invalid second domain level cookie gets accepted in the
      * browser compatibility mode.
      */
     public void testSecondDomainLevelCookie() throws Exception {
@@ -937,6 +936,16 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         assertEquals("name1", matched[0].getName());
         assertEquals("name2", matched[1].getName());
         assertEquals("name3", matched[2].getName());
+    }
+
+    public void testInvalidMatchDomain() throws Exception {
+        Cookie cookie = new Cookie("beta.gamma.com", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        cookiespec.validate("alpha.beta.gamma.com", 80, "/", false, cookie);
+        assertTrue(cookiespec.match("alpha.beta.gamma.com", 80, "/", false, cookie));
     }
 
     public void testFormatInvalidCookie() throws Exception {

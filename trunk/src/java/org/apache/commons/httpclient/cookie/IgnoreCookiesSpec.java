@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/IgnoreCookiesSpec.java,v 1.3 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/IgnoreCookiesSpec.java,v 1.4 2004/04/27 22:35:21 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/04/27 22:35:21 $
  *
  * ====================================================================
  *
@@ -117,6 +117,20 @@ public class IgnoreCookiesSpec implements CookieSpec {
      */
     public void validate(String host, int port, String path, boolean secure, Cookie cookie)
         throws MalformedCookieException, IllegalArgumentException {
+    }
+
+    /**
+     * @return <code>false</code>
+     */
+    public boolean domainMatch(final String host, final String domain) {
+        return false;
+    }
+
+    /**
+     * @return <code>false</code>
+     */
+    public boolean pathMatch(final String path, final String topmostPath) {
+        return false;
     }
 
 }

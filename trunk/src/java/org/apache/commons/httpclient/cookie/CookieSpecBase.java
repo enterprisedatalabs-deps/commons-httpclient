@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.25 2004/04/24 23:51:57 olegk Exp $
- * $Revision: 1.25 $
- * $Date: 2004/04/24 23:51:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.26 2004/04/27 22:35:21 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2004/04/27 22:35:21 $
  *
  * ====================================================================
  *
@@ -485,30 +485,23 @@ public class CookieSpecBase implements CookieSpec {
     }
 
     /**
-     * Performs a domain-match as described in RFC2109.
-     * @param host The host to check.
-     * @param domain The domain.
+     * Performs domain-match as implemented in common browsers.
+     * @param host The target host.
+     * @param domain The cookie domain attribute.
      * @return true if the specified host matches the given domain.
      */
-    private static boolean domainMatch(String host, String domain) {
-        boolean match = host.equals(domain) 
-            || (domain.startsWith(".") && host.endsWith(domain));
-
-        return match;
+    public boolean domainMatch(final String host, final String domain) {
+        return host.endsWith(domain);
     }
 
     /**
-     * Performs a path-match slightly smarter than a straight-forward startsWith
-     * check.
-     * @param path The path to check.
-     * @param topmostPath The path to check against.
+     * Performs path-match as implemented in common browsers.
+     * @param path The target path.
+     * @param topmostPath The cookie path attribute.
      * @return true if the paths match
      */
-    private static boolean pathMatch(
-        final String path, final String topmostPath) {
-            
+    public boolean pathMatch(final String path, final String topmostPath) {
         boolean match = path.startsWith (topmostPath);
-        
         // if there is a match and these values are not exactly the same we have
         // to make sure we're not matcing "/foobar" and "/foo"
         if (match && path.length() != topmostPath.length()) {

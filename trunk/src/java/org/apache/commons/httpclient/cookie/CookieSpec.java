@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.8 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpec.java,v 1.9 2004/04/27 22:35:21 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/04/27 22:35:21 $
  *
  * ====================================================================
  *
@@ -149,6 +149,22 @@ public interface CookieSpec {
      */
     Cookie[] match(String host, int port, String path, boolean secure, 
         final Cookie cookies[]);
+
+    /**
+     * Performs domain-match as defined by the cookie specification.
+     * @param host The target host.
+     * @param domain The cookie domain attribute.
+     * @return true if the specified host matches the given domain.
+     */
+    boolean domainMatch(final String host, final String domain);
+
+    /**
+     * Performs path-match as defined by the cookie specification.
+     * @param path The target path.
+     * @param topmostPath The cookie path attribute.
+     * @return true if the paths match
+     */
+    boolean pathMatch(final String path, final String topmostPath);
 
     /**
      * Create a <tt>"Cookie"</tt> header value for an array of cookies.

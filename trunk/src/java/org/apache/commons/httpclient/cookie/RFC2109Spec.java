@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.18 2004/04/25 11:57:39 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2004/04/25 11:57:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.19 2004/04/27 22:35:21 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/04/27 22:35:21 $
  * 
  * ====================================================================
  *
@@ -162,6 +162,18 @@ public class RFC2109Spec extends CookieSpecBase {
         }
     }
 
+    /**
+     * Performs domain-match as defined by the RFC2109.
+     * @param host The target host.
+     * @param domain The cookie domain attribute.
+     * @return true if the specified host matches the given domain.
+     */
+    public boolean domainMatch(String host, String domain) {
+        boolean match = host.equals(domain) 
+            || (domain.startsWith(".") && host.endsWith(domain));
+
+        return match;
+    }
 
     /**
      * Return a name/value string suitable for sending in a <tt>"Cookie"</tt>
@@ -267,4 +279,5 @@ public class RFC2109Spec extends CookieSpecBase {
         }
         return buffer.toString();
     }
+
 }
