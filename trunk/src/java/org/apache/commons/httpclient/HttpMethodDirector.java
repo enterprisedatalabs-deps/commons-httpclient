@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.12 2004/01/12 18:50:14 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/01/12 18:50:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.13 2004/01/12 23:03:12 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/01/12 23:03:12 $
  *
  * ====================================================================
  *
@@ -369,17 +369,17 @@ class HttpMethodDirector {
         
         // loop until the method is successfully processed, the retryHandler 
         // returns false or a non-recoverable exception is thrown
-        while (true) {
-            execCount++;
-            requestSent = false;
+        try {
+            while (true) {
+                execCount++;
+                requestSent = false;
 
-            if (LOG.isTraceEnabled()) {
-                LOG.trace("Attempt number " + execCount + " to process request");
-            }
-            if (!this.conn.isOpen()) {
-                // this connection must be opened before it can be used
-                // This has nothing to do with opening a secure tunnel
-                try {
+                if (LOG.isTraceEnabled()) {
+                    LOG.trace("Attempt number " + execCount + " to process request");
+                }
+                if (!this.conn.isOpen()) {
+                    // this connection must be opened before it can be used
+                    // This has nothing to do with opening a secure tunnel
                     this.conn.open();
                     if (this.conn.isProxied() && this.conn.isSecure() 
                     && !(method instanceof ConnectMethod)) {
@@ -389,49 +389,52 @@ class HttpMethodDirector {
                             return;
                         }
                     }
-                } catch (IOException e) {
-                    releaseConnection = true;
-                    throw e;
-                } catch (RuntimeException e) {
-                    releaseConnection = true;
-                    throw e;
                 }
-            }
-            try {
-                method.execute(state, this.conn);
-                break;
-            } catch (HttpRecoverableException httpre) {
-                if (LOG.isDebugEnabled()) {
+                try {
+                    method.execute(state, this.conn);
+                    break;
+                } catch (HttpRecoverableException httpre) {
                     LOG.debug("Closing the connection.");
-                }
-                this.conn.close();
-                LOG.info("Recoverable exception caught when processing request");
-                // update the recoverable exception count.
-                recoverableExceptionCount++;
+                    this.conn.close();
+                    LOG.info("Recoverable exception caught when processing request");
+                    // update the recoverable exception count.
+                    recoverableExceptionCount++;
                 
-                // test if this method should be retried                
-                MethodRetryHandler handler = method.getMethodRetryHandler();
-                if (handler == null) {
-                    handler = new DefaultMethodRetryHandler();
-                }
-                if (!handler.retryMethod(
-                        method, 
-                        this.conn, 
-                        httpre, 
-                        execCount, 
-                        requestSent)
-                ) {
-                    LOG.warn(
-                        "Recoverable exception caught but MethodRetryHandler.retryMethod() "
-                        + "returned false, rethrowing exception"
-                    );
-                    // this connection can no longer be used, it has been closed
-                    releaseConnection = true;
-                    throw httpre;
+                    // test if this method should be retried                
+                    MethodRetryHandler handler = method.getMethodRetryHandler();
+                    if (handler == null) {
+                        handler = new DefaultMethodRetryHandler();
+                    }
+                    if (!handler.retryMethod(
+                            method, 
+                            this.conn, 
+                            httpre, 
+                            execCount, 
+                            requestSent)
+                    ) {
+                        LOG.warn(
+                            "Recoverable exception caught but MethodRetryHandler.retryMethod() "
+                            + "returned false, rethrowing exception"
+                        );
+                        throw httpre;
+                    }
                 }
             }
+        } catch (IOException e) {
+            if (this.conn.isOpen()) {
+                LOG.debug("Closing the connection.");
+                this.conn.close();
+            }
+            releaseConnection = true;
+            throw e;
+        } catch (RuntimeException e) {
+            if (this.conn.isOpen()) {
+                LOG.debug("Closing the connection.");
+                this.conn.close();
+            }
+            releaseConnection = true;
+            throw e;
         }
-        
     }
     
     /**
