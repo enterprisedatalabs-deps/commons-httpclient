@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.2 2001/08/13 15:54:31 rwaldhoff Exp $
- * $Revision: 1.5.2.2 $
- * $Date: 2001/08/13 15:54:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.3 2001/08/13 22:37:12 rwaldhoff Exp $
+ * $Revision: 1.5.2.3 $
+ * $Date: 2001/08/13 22:37:12 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -16,7 +16,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.IOException;
 import java.util.Iterator;
-import java.util.HashMap;
+import java.util.Collection;
 
 import org.apache.commons.httpclient.log.*;
 
@@ -29,9 +29,18 @@ import org.apache.commons.httpclient.log.*;
  */
 public interface HttpMethod {
 
+    // -------------------------------------------------------------- Constants
+
+    /** <tt>HTTP/1.1</tt> */
     public static final String PROTOCOL = "HTTP/1.1";
+
+    /** <tt>org.apache.commons.httpclient.HttpMethod</tt> log. */
     public static final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpMethod");
+
+    /** <tt>httpclient.wire</tt> log. */
     public static final Log wireLog = LogSource.getInstance("httpclient.wire");
+
+    // ------------------------------------------- Property Setters and Getters
 
     /**
      * Obtain name of this method, suitable for use in the "request line",
@@ -90,7 +99,7 @@ public interface HttpMethod {
     public boolean followRedirects();
 
     /**
-     * Set whether or not this method should automatically follow
+     * Set whether or not I should automatically follow
      * HTTP redirects (status code 302, etc.)
      */
     public void setFollowRedirects(boolean followRedirects);
@@ -149,19 +158,12 @@ public interface HttpMethod {
      */
     public Iterator getRequestHeaders();
 
+    // ---------------------------------------------------------------- Queries
+
     /**
      * Confirm that I am ready to execute.
      */
     public boolean validate();
-
-    /**
-     * Execute this method.
-     * @param state state information to associate with this request
-     * @param request the stream to write the request to
-     * @param response the stream to read the response from
-     * @param baseHeaders an intitial set of headers to use
-     */
-    public int execute(State state, HttpConnection connection, HashMap baseHeaders) throws HttpException, IOException;
 
     /**
      * Return the status code associated with the latest response.
@@ -184,14 +186,29 @@ public interface HttpMethod {
     public Header getResponseHeader(String headerName);
 
     /**
-     * Return <tt>true</tt> if I have been used but not
-     * recycled.
+     * Return <tt>true</tt> if I have been {@link #execute executed}
+     * but not recycled.
      */
     public boolean hasBeenUsed();
 
+    // --------------------------------------------------------- Action Methods
+
+    /**
+     * Execute this method.
+     *
+     * @param state state information to associate with this request
+     * @param request the stream to write the request to
+     * @param response the stream to read the response from
+     * @param baseHeaders an intitial set of headers to use
+     *
+     * @return the integer status code if one was obtained, or <tt>-1</tt>
+     */
+    public int execute(State state, HttpConnection connection, Collection baseHeaders) throws HttpException, IOException;
+
     /**
      * Recycle this method so that it can be used again.
-     * This method clears my path and query string.
+     * All of my instances variables will be reset
+     * once this method has been called.
      */
     public void recycle();
 }

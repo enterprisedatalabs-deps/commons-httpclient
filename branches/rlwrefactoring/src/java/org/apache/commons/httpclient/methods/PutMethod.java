@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.3 2001/08/13 17:54:27 rwaldhoff Exp $
- * $Revision: 1.3.2.3 $
- * $Date: 2001/08/13 17:54:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.4 2001/08/13 22:37:12 rwaldhoff Exp $
+ * $Revision: 1.3.2.4 $
+ * $Date: 2001/08/13 22:37:12 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -193,9 +193,9 @@ public class PutMethod
         }
     }
 
-    protected void writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+    protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
         if(requestHeaders.containsKey("expect") && statusCode != HttpStatus.SC_CONTINUE) {
-            return;
+            return false;
         }
         RequestOutputStream out = conn.getRequestOutputStream();
         if((http11) && (getRequestHeader("Content-Length") == null)) {
@@ -210,8 +210,7 @@ public class PutMethod
         } else if(data != null){
             inputStream = new ByteArrayInputStream(data);
         } else {
-            bodySent = true;
-            return;
+            return true;
         }
 
         byte[] buffer = new byte[4096];
@@ -225,7 +224,7 @@ public class PutMethod
         }
         inputStream.close();
         out.close();
-        bodySent = true;
+        return true;
     }
 
     protected int getRequestContentLength() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.3 2001/08/13 17:38:56 rwaldhoff Exp $
- * $Revision: 1.3.2.3 $
- * $Date: 2001/08/13 17:38:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.4 2001/08/13 22:37:12 rwaldhoff Exp $
+ * $Revision: 1.3.2.4 $
+ * $Date: 2001/08/13 22:37:12 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -131,12 +131,13 @@ public class PostMethod extends GetMethod {
         }
     }
 
-    protected void writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+    protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
+        log.debug("PostMethod.writeRequestBody(State,HttpConnection)");
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
         }
         conn.print(requestBody);
-        bodySent = true;
+        return true;
     }
 
     protected int getRequestContentLength() {
