@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.59 2002/10/21 14:15:38 oglueck Exp $
- * $Revision: 1.59 $
- * $Date: 2002/10/21 14:15:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.60 2002/11/12 09:58:22 oglueck Exp $
+ * $Revision: 1.60 $
+ * $Date: 2002/11/12 09:58:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
- * @version $Revision: 1.59 $ $Date: 2002/10/21 14:15:38 $
+ * @version $Revision: 1.60 $ $Date: 2002/11/12 09:58:22 $
  */
 
 public class HttpClient {
@@ -115,6 +115,8 @@ public class HttpClient {
     private SSLSocketFactory sslSocketFactory = null;
 
     private int timeoutInMilliseconds = 0;
+
+    private int connectionTimeout = 0;
 
     // ------------------------------------------------------------- Properties
 
@@ -152,14 +154,24 @@ public class HttpClient {
 
     /**
      * Sets the SO_TIMEOUT which is the timeout for waiting for data.
-     * 
+     *
      * A timeout value of zero is interpreted as an infinite timeout.
-     * 
+     *
      * @param newTimeoutInMilliseconds Timeout in milliseconds
-     * 
+     *
      */
     public void setTimeout(int newTimeoutInMilliseconds) {
         this.timeoutInMilliseconds = newTimeoutInMilliseconds;
+    }
+
+    /**
+     * Sets the timeout until a connection is etablished. A value of 0 means
+     * the timeout is not used. The default value is 0.
+     * @see HttpConnection#setConnectionTimeout(int)
+     * @param newTimeoutInMilliseconds Timeout in milliseconds.
+     */
+    public void setConnectionTimeout(int newTimeoutInMilliseconds) {
+       this.connectionTimeout = newTimeoutInMilliseconds;
     }
 
     // --------------------------------------------------------- Public Methods
@@ -175,7 +187,7 @@ public class HttpClient {
      * @see #startSession(String, int, Credentials, boolean)
      * @see #startSession(String, int, String, int)
      * @see #endSession()
-     * 
+     *
      */
     public void startSession(String host, int port) {
         log.trace("enter HttpClient.startSession(String, int)");
@@ -214,13 +226,13 @@ public class HttpClient {
      * @param host the host to connect to
      * @param port the port to connect to
      * @param creds the default credentials to use
-     * 
+     *
      * @see #startSession(String, int, boolean)
      * @see #startSession(String, int)
      * @see #startSession(String, int, Credentials, boolean)
      * @see #startSession(String, int, String, int)
      * @see #endSession()
-     * 
+     *
      */
     public void startSession(String host, int port, Credentials creds) {
         log.trace("enter HttpClient.startSession(String, int, Credentials)");
@@ -237,22 +249,22 @@ public class HttpClient {
      * @param port the port to connect to
      * @param creds the default credentials to use
      * @param https when <code>true</code>, create an HTTPS session
-     * 
+     *
      * @see #startSession(String, int, boolean)
      * @see #startSession(String, int)
      * @see #startSession(String, int, Credentials)
      * @see #startSession(String, int, String, int)
      * @see #endSession()
-     * 
+     *
      */
     public void startSession(String host, int port, Credentials creds, boolean https) {
         log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
 
         if (log.isDebugEnabled()) {
             log.debug(
-                "Starting HttpClient session" 
-		+ " Host:" + host
-	       	+ " Port:" + port + " Credentials:" + creds
+                "Starting HttpClient session"
+                + " Host:" + host
+                + " Port:" + port + " Credentials:" + creds
                 + " HTTPS:" + https);
         }
         getState().setCredentials(null, creds);
@@ -331,14 +343,14 @@ public class HttpClient {
         log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
 
         if ("https".equalsIgnoreCase(url.getProtocol())) {
-	    startSession(url.getHost(), url.getPort() == -1 ? 443
-		  : url.getPort(), true);
+        startSession(url.getHost(), url.getPort() == -1 ? 443
+          : url.getPort(), true);
         } else if ("http".equalsIgnoreCase(url.getProtocol())) {
             startSession(url.getHost(), url.getPort() == -1 ? 80
-		  : url.getPort(), false);
+          : url.getPort(), false);
         } else {
             throw new IllegalArgumentException("Protocol " + url.getProtocol()
-		  + " not supported in URL " + url);
+          + " not supported in URL " + url);
         }
     }
 
@@ -391,7 +403,7 @@ public class HttpClient {
      * Start an HTTP session with the server specified
      * by the given <i>host</i> and <i>port</i>
      * via the given <i>proxyhost</i> and <i>proxyport</i>.
-     * 
+     *
      * @param host the host to connect to
      * @param port the port to connect to
      * @param proxyhost the proxy host to connect via
@@ -416,7 +428,7 @@ public class HttpClient {
      * @throws java.io.IOException if an I/O error occurs
      * @throws HttpException if a protocol exception occurs
      * @throws IllegalStateException if the session has not been started
-     * 
+     *
      */
     public synchronized int executeMethod(HttpMethod method)
         throws IOException, HttpException, IllegalStateException  {
@@ -434,6 +446,7 @@ public class HttpClient {
         if (!connection.isOpen()) {
             connection.setSSLSocketFactory(sslSocketFactory);
             connection.setSoTimeout(timeoutInMilliseconds);
+            connection.setConnectionTimeout(connectionTimeout);
             connection.open();
             if (connection.isProxied() && connection.isSecure()) {
                 method = new ConnectMethod(method);
@@ -453,9 +466,9 @@ public class HttpClient {
      * @see #startSession(java.net.URL)
      * @see #startSession(java.net.URL, Credentials)
      * @see #startSession(String, int, String, int)
-     * 
+     *
      * @throws java.io.IOException when i/o errors occur closing the connection
-     * 
+     *
      */
     public void endSession() throws IOException {
         log.trace("enter HttpClient.endSession()");

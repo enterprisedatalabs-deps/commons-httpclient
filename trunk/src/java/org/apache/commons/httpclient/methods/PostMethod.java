@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.26 2002/10/28 14:20:30 oglueck Exp $
- * $Revision: 1.26 $
- * $Date: 2002/10/28 14:20:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.27 2002/11/12 09:58:23 oglueck Exp $
+ * $Revision: 1.27 $
+ * $Date: 2002/11/12 09:58:23 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * enclosed in the request as a new subordinate of the resource identified by
  * the Request-URI in the Request-Line. POST is designed to allow a uniform
  * method to cover the following functions:
- * 
+ *
  * <ul>
  * <li>
  * Annotation of existing resources;
@@ -108,9 +108,9 @@ import org.apache.commons.logging.LogFactory;
  * Extending a database through an append operation.
  * </li>
  * </ul>
- * 
+ *
  * </blockquote>
- * 
+ *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
@@ -138,7 +138,7 @@ public class PostMethod extends GetMethod {
     private static final Log log = LogFactory.getLog(PostMethod.class);
 
     /** The Content-Type header for www-form-urlcoded. */
-    static final Header CONTENT_TYPE = new Header("Content-Type", 
+    static final Header CONTENT_TYPE = new Header("Content-Type",
         "application/x-www-form-urlencoded");
 
     /** The buffered request body. */
@@ -162,7 +162,7 @@ public class PostMethod extends GetMethod {
 
     /**
      * No-arg constructor.
-     * 
+     *
      * @since 1.0
      */
     public PostMethod() {
@@ -172,9 +172,9 @@ public class PostMethod extends GetMethod {
 
     /**
      * Path-setting constructor.
-     * 
+     *
      * @param path the path to request
-     * 
+     *
      * @since 1.0
      */
     public PostMethod(String path) {
@@ -184,10 +184,10 @@ public class PostMethod extends GetMethod {
 
     /**
      * Path and temp directory constructor.
-     * 
+     *
      * @param path the path to request
      * @param tempDir directory to store temp files in
-     * 
+     *
      * @since 1.0
      */
     public PostMethod(String path, String tempDir) {
@@ -197,11 +197,11 @@ public class PostMethod extends GetMethod {
 
     /**
      * Path, temp directory and temp file constructor.
-     * 
+     *
      * @param path the path to request
      * @param tempDir directory to store temp files in
      * @param tempFile file to store temporary data in
-     * 
+     *
      * @since 1.0
      */
     public PostMethod(String path, String tempDir, String tempFile) {
@@ -216,10 +216,10 @@ public class PostMethod extends GetMethod {
     /**
      * A POST request can only be redirected if input is buffered. Overrides
      * method of {@link org.apache.commons.httpclient.HttpMethodBase}.
-     * 
+     *
      * @return true if request is buffered and <code>setFollowRedirects</code>
      *         was set to <code>true</code>.
-     * 
+     *
      * @since 2.0
      */
     public boolean getFollowRedirects() {
@@ -234,9 +234,9 @@ public class PostMethod extends GetMethod {
 
     /**
      * Returns <tt>"POST"</tt>.
-     * 
+     *
      * @return <tt>"POST"</tt>
-     * 
+     *
      * @since 2.0
      */
     public String getName() {
@@ -246,13 +246,13 @@ public class PostMethod extends GetMethod {
     /**
      * Set the value of parameter with parameterName to parameterValue. Does
      * not preserve the initial insertion order.
-     * 
+     *
      * @param parameterName DOCUMENT ME!
      * @param parameterValue DOCUMENT ME!
-     * 
+     *
      * @throws IllegalStateException if my request body has already been
      *         generated.
-     * 
+     *
      * @since 2.0
      * @deprecated use {@link #removeParameter(String,String)} followed by
      *             {@link #addParameter(String,String)}.
@@ -271,12 +271,12 @@ public class PostMethod extends GetMethod {
     /**
      * Gets the parameter of the specified name. If there exists more than one
      * parameter with the name paramName, then only the first one is returned.
-     * 
+     *
      * @param paramName DOCUMENT ME!
-     * 
+     *
      * @return If a parameter exists with the name argument, the coresponding
      *         NameValuePair is returned.  Otherwise null.
-     * 
+     *
      * @since 2.0
      */
     public NameValuePair getParameter(String paramName) {
@@ -304,9 +304,9 @@ public class PostMethod extends GetMethod {
      * parameters, a valid array is returned with zero elements. The returned
      * array object contains an array of pointers to  the internal data
      * members. TODO: is it ok to return internal data?
-     * 
+     *
      * @return An array of the current parameters
-     * 
+     *
      * @since 2.0
      * @see #getParameter(java.lang.String)
      */
@@ -326,16 +326,16 @@ public class PostMethod extends GetMethod {
 
     /**
      * Sets the request body to be the specified string.
-     * 
+     *
      * <p>
      * Once this method has been invoked,  the request parameters  cannot be
      * altered until I am {@link #recycle recycled}.
      * </p>
-     * 
+     *
      * @param body Request content as a string
-     * 
+     *
      * @throws IllegalStateException if request params have been added
-     * 
+     *
      * @since 2.0
      */
     public void setRequestBody(String body) {
@@ -354,8 +354,7 @@ public class PostMethod extends GetMethod {
         byte[] tmp = null;
         try {
             tmp = body.getBytes(getRequestCharSet());
-        }
-        catch(UnsupportedEncodingException e) {
+        } catch(UnsupportedEncodingException e) {
             if (log.isWarnEnabled()) {
                 log.warn("Unsupported request body charset: " + e.getMessage());
             }
@@ -366,16 +365,16 @@ public class PostMethod extends GetMethod {
 
     /**
      * Sets the request body to be the specified inputstream.
-     * 
+     *
      * <p>
      * Once this method has been invoked,  the request parameters  cannot be
      * altered until I am {@link #recycle recycled}.
      * </p>
-     * 
+     *
      * @param body DOCUMENT ME!
-     * 
+     *
      * @throws IllegalStateException if request params have been added
-     * 
+     *
      * @since 2.0
      */
     public void setRequestBody(InputStream body) {
@@ -391,10 +390,10 @@ public class PostMethod extends GetMethod {
 
     /**
      * Gets the requestBody as it would be if it was executed.
-     * 
+     *
      * @return The request body if it has been set.  The generated  request
      *         body from the paramters if they exist.  Null otherwise.
-     * 
+     *
      * @since 2.0
      */
     public InputStream getRequestBody() {
@@ -411,10 +410,10 @@ public class PostMethod extends GetMethod {
 
     /**
      * DOCUMENT ME!
-     * 
+     *
      * @return the request body as a string
      * @throws IOException DOCUMENT ME!
-     * 
+     *
      * @since 2.0
      */
     public String getRequestBodyAsString() throws IOException {
@@ -434,7 +433,7 @@ public class PostMethod extends GetMethod {
 
     /**
      * Sets length information about the request body.
-     * 
+     *
      * <p>
      * Note: If you specify a content length the request is unbuffered. This
      * prevents redirection and automatic retry if a request fails the first
@@ -442,7 +441,7 @@ public class PostMethod extends GetMethod {
      * automatically but will throw an Exception. You will have to set the
      * necessary 'Authorization' or 'Proxy-Authorization' headers manually.
      * </p>
-     * 
+     *
      * @param length size in bytes or any of CONTENT_LENGTH_AUTO,
      *        CONTENT_LENGTH_CHUNKED. If number of bytes or CONTENT_LENGTH_CHUNKED
      *        is specified the content will not be buffered internally and the
@@ -452,7 +451,7 @@ public class PostMethod extends GetMethod {
      *        before it is sent over the network.
      * @throws RuntimeException if chunked transfer encoding is requested for
      *         a HTTP 1.0 request
-     * 
+     *
      * @since 2.0
      */
     public void setRequestContentLength(int length) {
@@ -468,14 +467,14 @@ public class PostMethod extends GetMethod {
 
     /**
      * Add a new parameter to be used in the POST request body.
-     * 
+     *
      * @param paramName The parameter name to add.
      * @param paramValue The parameter value to add.
-     * 
+     *
      * @throws IllegalStateException if my request body has already been
      *         generated.
      * @throws IllegalArgumentException if either argument is null
-     * 
+     *
      * @since 1.0
      */
     public void addParameter(String paramName, String paramValue) {
@@ -495,14 +494,14 @@ public class PostMethod extends GetMethod {
 
     /**
      * Add a new parameter to be used in the POST request body.
-     * 
+     *
      * @param param The parameter to add.
-     * 
+     *
      * @throws IllegalStateException if my request body has already been
      *         generated.
      * @throws IllegalArgumentException if the argument is null or contains
      *         null values
-     * 
+     *
      * @since 2.0
      * @see #addParameter(String,String)
      */
@@ -524,12 +523,12 @@ public class PostMethod extends GetMethod {
     /**
      * Add an Array of parameters to be used in the POST request body. Logs a
      * warning if the parameters argument is null.
-     * 
+     *
      * @param parameters The array of parameters to add.
-     * 
+     *
      * @throws IllegalStateException if my request body has already been
      *         generated.
-     * 
+     *
      * @since 2.0
      * @see #addParameter(org.apache.commons.httpclient.NameValuePair)
      */
@@ -552,7 +551,7 @@ public class PostMethod extends GetMethod {
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to clear my request body.
-     * 
+     *
      * @since 1.0
      */
     public void recycle() {
@@ -569,15 +568,15 @@ public class PostMethod extends GetMethod {
      * one parameter with the given paramName, all of them are removed.  If
      * there is just one, it is removed.  If there are none, then the request
      * is ignored.
-     * 
+     *
      * @param paramName The parameter name to remove.
-     * 
+     *
      * @return true if at least one parameter was removed
-     * 
+     *
      * @throws IllegalStateException if my request body has already been
      *         generated.
      * @throws IllegalArgumentException When the parameter name passed is null
-     * 
+     *
      * @since 2.0
      */
     public boolean removeParameter(String paramName) {
@@ -611,16 +610,16 @@ public class PostMethod extends GetMethod {
      * Removes all parameter with the given paramName and paramValue. If there
      * is more than one parameter with the given paramName, only one is
      * removed.  If there are none, then the request is ignored.
-     * 
+     *
      * @param paramName The parameter name to remove.
      * @param paramValue The parameter value to remove.
-     * 
+     *
      * @return true if a parameter was removed.
-     * 
+     *
      * @throws IllegalStateException if my request body has already been
      *         generated.
      * @throws IllegalArgumentException when param name or value are null
-     * 
+     *
      * @since 2.0
      */
     public boolean removeParameter(String paramName, String paramValue) {
@@ -655,9 +654,9 @@ public class PostMethod extends GetMethod {
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to return the length of the request body.
-     * 
+     *
      * @return number of bytes in the request body
-     * 
+     *
      * @since 2.0
      */
     protected int getRequestContentLength() {
@@ -680,19 +679,19 @@ public class PostMethod extends GetMethod {
     /**
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to  also add <tt>Content-Type</tt> header when appropriate.
-     * 
+     *
      * @param state DOCUMENT ME!
      * @param conn DOCUMENT ME!
      * @throws IOException DOCUMENT ME!
      * @throws HttpException DOCUMENT ME!
-     * 
+     *
      * @since 2.0
      */
     protected void addRequestHeaders(HttpState state, HttpConnection conn)
     throws IOException, HttpException {
         super.addRequestHeaders(state, conn);
 
-        if (!parameters.isEmpty()) { 
+        if (!parameters.isEmpty()) {
             //there are some parameters, so set the contentType header
             setRequestHeader(CONTENT_TYPE);
         }
@@ -702,16 +701,16 @@ public class PostMethod extends GetMethod {
      * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
      * to write request parameters as the request body.  The input stream will
      * be truncated after the specified content length.
-     * 
+     *
      * @param state DOCUMENT ME!
      * @param conn DOCUMENT ME!
-     * 
+     *
      * @return always returns true
-     * 
+     *
      * @throws IOException if the stream ends before the specified content
      *         length. <p>
      * @throws HttpException DOCUMENT ME!
-     * 
+     *
      * @since 2.0
      */
     protected boolean writeRequestBody(HttpState state, HttpConnection conn)
@@ -764,11 +763,11 @@ public class PostMethod extends GetMethod {
 
     /**
      * Encode the list of parameters into a query stream.
-     * 
+     *
      * @param params the list of query name and value
-     * 
+     *
      * @return the query stream
-     * 
+     *
      * @since 1.0
      */
     static InputStream generateRequestBody(List params) {
@@ -807,7 +806,7 @@ public class PostMethod extends GetMethod {
     /**
      * Buffers the request body and calculates the content length. If the
      * method was called earlier it returns immediately.
-     * 
+     *
      * @since 1.0
      */
     private void bufferContent() {

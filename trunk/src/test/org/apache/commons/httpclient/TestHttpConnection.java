@@ -69,12 +69,12 @@ import org.apache.commons.httpclient.methods.*;
 
 /**
  *
- * Unit tests for {@link HttpConnection}.  
+ * Unit tests for {@link HttpConnection}.
  *
  * @author Sean C. Sullivan
- * 
+ *
  * @version $Id:  $
- * 
+ *
  */
 public class TestHttpConnection extends TestCase {
     // ----------------------------------------------------- Instance Variables
@@ -101,48 +101,61 @@ public class TestHttpConnection extends TestCase {
 
     public void testConstructThenClose() {
         HttpConnection conn = new HttpConnection("localhost", 8080);
-		conn.close();
-		assertTrue( ! conn.isOpen() );
+        conn.close();
+        assertTrue( ! conn.isOpen() );
+    }
+
+    public void testConnTimeout() {
+        HttpConnection conn = new HttpConnection("localhost", 8080);
+        // 1 ms is short enough to make this fail
+        conn.setConnectionTimeout(1);
+        try {
+            conn.open();
+            fail("Should have timed out");
+        } catch(IOException e) {
+            assertTrue(e instanceof HttpConnection.ConnectionTimeoutException);
+            /* should fail */
+        }
     }
 
 
     public void testForIllegalStateExceptions() {
         HttpConnection conn = new HttpConnection("localhost", 8080);
-        
+
         try {
-        	OutputStream out = conn.getRequestOutputStream();
-        	fail("getRequestOutputStream did not throw the expected exception");
+            OutputStream out = conn.getRequestOutputStream();
+            fail("getRequestOutputStream did not throw the expected exception");
         }
         catch (IllegalStateException expected) {
-        	// this exception is expected
+            // this exception is expected
         }
         catch (IOException ex) {
-        	fail("getRequestOutputStream did not throw the expected exception");
+            fail("getRequestOutputStream did not throw the expected exception");
         }
-        
+
         try {
-        	OutputStream out = conn.getRequestOutputStream(true);
-        	fail("getRequestOutputStream(true) did not throw the expected exception");
+            OutputStream out = conn.getRequestOutputStream(true);
+            fail("getRequestOutputStream(true) did not throw the expected exception");
         }
         catch (IllegalStateException expected) {
-        	// this exception is expected
+            // this exception is expected
         }
         catch (IOException ex) {
-        	fail("getRequestOutputStream(true) did not throw the expected exception");
+            fail("getRequestOutputStream(true) did not throw the expected exception");
         }
-        
+
         try {
-        	InputStream in = conn.getResponseInputStream(new PostMethod());
-        	fail("getResponseInputStream() did not throw the expected exception");
+            InputStream in = conn.getResponseInputStream(new PostMethod());
+            fail("getResponseInputStream() did not throw the expected exception");
         }
         catch (IllegalStateException expected) {
-        	// this exception is expected
+            // this exception is expected
         }
         catch (IOException ex) {
-        	fail("getResponseInputStream() did not throw the expected exception");
+            fail("getResponseInputStream() did not throw the expected exception");
         }
-        
-        
+
+
     }
 
 }
