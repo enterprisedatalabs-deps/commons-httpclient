@@ -6,7 +6,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.20.2.12 2004/09/19 21:23:22 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.13 2004/09/20 02:33:23 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -24,6 +24,9 @@
                 received, as well as the quality and quantity of feedback, we are looking 
                 at an API freeze in one to two months time.
             </p>
+           <p>The preview of the HttpClient 3.0 site can be found 
+             <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.</p>
+
             <p>Please <a href="downloads.html">download</a> and enjoy.</p>
         </section>
       <section name="1 August 2004 - HttpClient 2.0.1 released">
