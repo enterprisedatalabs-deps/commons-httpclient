@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.17 2003/04/17 11:34:19 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/04/17 11:34:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.18 2003/06/13 21:32:17 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/06/13 21:32:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.methods.HeadMethod;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.17 $ $Date: 2003/04/17 11:34:19 $
+ * @version $Revision: 1.18 $ $Date: 2003/06/13 21:32:17 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -254,5 +254,44 @@ public class TestMethodsNoHost extends TestCase {
         HttpMethod method = new GetMethod("http://bogus.url/path/");
         method.releaseConnection();
     }
+
+
+    /** 
+     * Tests empty body response
+     */
+    
+    public void testEmptyBodyAsString() throws Exception {
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = "HTTP/1.1 200 OK\r\n"
+                       +"Connection: close\r\n"
+                       +"Transfer-Encoding: chunked\r\n"
+                       +"Content-Length: 0\r\n";
+        String body = "";
+        conn.addResponse(headers, body);
+        conn.open();
+        HttpMethodBase method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+
+        String response = method.getResponseBodyAsString();
+        assertNull(response);
+    }
+
+
+    public void testEmptyBodyAsByteArray() throws Exception {
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = "HTTP/1.1 200 OK\r\n"
+                       +"Connection: close\r\n"
+                       +"Transfer-Encoding: chunked\r\n"
+                       +"Content-Length: 0\r\n";
+        String body = "";
+        conn.addResponse(headers, body);
+        conn.open();
+        HttpMethodBase method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+
+        byte[] response = method.getResponseBody();
+        assertNull(response);
+    }
+
 
 }

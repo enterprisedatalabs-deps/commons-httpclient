@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.151 2003/06/10 22:42:51 mbecke Exp $
- * $Revision: 1.151 $
- * $Date: 2003/06/10 22:42:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.152 2003/06/13 21:32:17 olegk Exp $
+ * $Revision: 1.152 $
+ * $Date: 2003/06/13 21:32:17 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.151 $ $Date: 2003/06/10 22:42:51 $
+ * @version $Revision: 1.152 $ $Date: 2003/06/13 21:32:17 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -718,26 +718,27 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return The response body as a byte array.
      */
     public byte[] getResponseBody() {
-        if (responseBody == null) {
+        if (this.responseBody == null) {
             try {
-                ByteArrayOutputStream os = new ByteArrayOutputStream();
-                InputStream is = getResponseBodyAsStream();
-                byte[] buffer = new byte[4096];
-                int len;
-                while ((len = is.read(buffer)) > 0) {
-                    os.write(buffer, 0, len);
+                InputStream instream = getResponseBodyAsStream();
+                if (instream != null) {
+                    LOG.debug("Buffering response body");
+                    ByteArrayOutputStream outstream = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[4096];
+                    int len;
+                    while ((len = instream.read(buffer)) > 0) {
+                        outstream.write(buffer, 0, len);
+                    }
+                    outstream.close();
+                    setResponseStream(null);
+                    this.responseBody = outstream.toByteArray();
                 }
-                is.close();
-                os.close();
-                responseBody = os.toByteArray();
-                setResponseStream(null);
-                LOG.debug("buffering response body");
             } catch (IOException e) {
-                LOG.error("getResponseBody failed", e);
-                responseBody = null;
+                LOG.error("I/O failure reading response body", e);
+                this.responseBody = null;
             }
         }
-        return responseBody;
+        return this.responseBody;
     }
 
     /**
