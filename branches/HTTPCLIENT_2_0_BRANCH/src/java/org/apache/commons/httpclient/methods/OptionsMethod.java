@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.12 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.12.2.1 2003/08/09 19:36:39 olegk Exp $
+ * $Revision: 1.12.2.1 $
+ * $Date: 2003/08/09 19:36:39 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import java.util.Vector;
 
 
 /**
- * Implements the HTTP OPTIONS specification.
+ * Implements the HTTP OPTIONS method.
  * <p>
  * The HTTP OPTIONS method is defined in section 9.2 of 
  * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
@@ -94,7 +94,7 @@ import java.util.Vector;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.12 $
+ * @version $Revision: 1.12.2.1 $
  * @since 1.0
  */
 public class OptionsMethod
@@ -179,9 +179,17 @@ public class OptionsMethod
     // ----------------------------------------------------- HttpMethod Methods
 
     /**
-     * Process the response headers.
-     * @param state The state.
-     * @param conn The connection.
+     * <p>
+     * This implementation will parse the <tt>Allow</tt> header to obtain 
+     * the set of methods supported by the resource identified by the Request-URI.
+     * </p>
+     *
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     *
+     * @see #readResponse
+     * @see #readResponseHeaders
      * @since 2.0
      */
     protected void processResponseHeaders(HttpState state, HttpConnection conn) {

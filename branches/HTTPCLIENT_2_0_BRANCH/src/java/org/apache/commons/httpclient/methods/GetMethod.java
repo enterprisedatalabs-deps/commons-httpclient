@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.24 2003/04/29 22:18:08 olegk Exp $
- * $Revision: 1.24 $
- * $Date: 2003/04/29 22:18:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.24.2.1 2003/08/09 19:36:39 olegk Exp $
+ * $Revision: 1.24.2.1 $
+ * $Date: 2003/08/09 19:36:39 $
  *
  * ====================================================================
  *
@@ -79,10 +79,10 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * Implements the HTTP GET specification.
+ * Implements the HTTP GET method.
  * <p>
- * The HTTP GET method is defined in section 8.1 of
- * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
+ * The HTTP GET method is defined in section 9.3 of
+ * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
  * <blockquote>
  * The GET method means retrieve whatever information (in the form of an
  * entity) is identified by the Request-URI. If the Request-URI refers
@@ -117,7 +117,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * 
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.24.2.1 $
  * @since 1.0
  */
 public class GetMethod extends HttpMethodBase {
@@ -358,7 +358,12 @@ public class GetMethod extends HttpMethodBase {
     }
 
     /**
-     * Override recycle to reset redirects default.
+     * Recycles the HTTP method so that it can be used again.
+     * Note that all of the instance variables will be reset
+     * once this method has been called. This method will also
+     * release the connection being used by this HTTP method.
+     * 
+     * @see #releaseConnection()
      * 
      * @since 1.0
      */
@@ -376,11 +381,19 @@ public class GetMethod extends HttpMethodBase {
      * Overrides method in {@link HttpMethodBase} to write data to the
      * appropriate buffer.
      * 
-     * @param state the shared http state
-     * @param conn the connection to read data from
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     *
+     * @throws IOException if an I/O (transport) error occurs
+     * @throws HttpException  if a protocol exception occurs.
+     * @throws HttpRecoverableException if a recoverable transport error occurs. 
+     *                    Usually this kind of exceptions can be recovered from by
+     *                    retrying the HTTP method 
+     *
+     * @see #readResponse
+     * @see #processResponseBody
      * 
-     * @throws IOException when there are problems reading from the connection
-     * @throws HttpException when a protocol error occurs or state is invalid
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)

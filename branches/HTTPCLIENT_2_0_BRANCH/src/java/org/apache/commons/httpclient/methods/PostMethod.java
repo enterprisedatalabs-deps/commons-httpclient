@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.1 2003/07/15 12:56:34 mbecke Exp $
- * $Revision: 1.45.2.1 $
- * $Date: 2003/07/15 12:56:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.45.2.2 2003/08/09 19:36:39 olegk Exp $
+ * $Revision: 1.45.2.2 $
+ * $Date: 2003/08/09 19:36:39 $
  *
  * ====================================================================
  *
@@ -76,9 +76,9 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * Implements the HTTP POST specification.
+ * Implements the HTTP POST method.
  * <p>
- * The HTTP POST method is defined in section 8.3 of
+ * The HTTP POST method is defined in section 9.5 of
  * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
  * <blockquote>
  * The POST method is used to request that the origin server accept the entity
@@ -103,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.45.2.1 $
+ * @version $Revision: 1.45.2.2 $
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {
@@ -219,7 +219,7 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Generates request body.
+     * Generates the request body.
      * 
      * <p>This method must be overwritten by sub-classes that implement
      * alternative request content input methods
@@ -242,8 +242,8 @@ public class PostMethod extends EntityEnclosingMethod {
 
 
     /**
-     * Set the value of parameter with parameterName to parameterValue. Does
-     * not preserve the initial insertion order.
+     * Sets the value of parameter with parameterName to parameterValue. This method
+     * does not preserve the initial insertion order.
      *
      * @param parameterName name of the parameter
      * @param parameterValue value of the parameter
@@ -314,7 +314,7 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Add a new parameter to be used in the POST request body.
+     * Adds a new parameter to be used in the POST request body.
      *
      * @param paramName The parameter name to add.
      * @param paramValue The parameter value to add.
@@ -336,7 +336,7 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Add a new parameter to be used in the POST request body.
+     * Adds a new parameter to be used in the POST request body.
      *
      * @param param The parameter to add.
      *
@@ -356,7 +356,7 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Add an Array of parameters to be used in the POST request body. Logs a
+     * Adds an array of parameters to be used in the POST request body. Logs a
      * warning if the parameters argument is null.
      *
      * @param parameters The array of parameters to add.
@@ -453,7 +453,7 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Set an Array of parameters to be used in the POST request body
+     * Sets an array of parameters to be used in the POST request body
      *
      * @param parametersBody The array of parameters to add.
      *
@@ -473,14 +473,19 @@ public class PostMethod extends EntityEnclosingMethod {
     }
 
     /**
-     * Override method of {@link org.apache.commons.httpclient.HttpMethodBase}
-     * to  also add <tt>Content-Type</tt> header when appropriate.
+     * Adds <tt>Content Type: application/x-www-form-urlencoded</tt> header in
+     * addition to the "standard" set of headers, if no <tt>Content Type</tt>
+     * header has been set by the user 
+     * 
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
      *
-     * @param state the client state
-     * @param conn the {@link HttpConnection} the headers will eventually be
-     *        written to
-     * @throws IOException when an error occurs writing the request
-     * @throws HttpException when a HTTP protocol error occurs
+     * @throws IOException if an I/O (transport) error occurs
+     * @throws HttpException  if a protocol exception occurs.
+     * @throws HttpRecoverableException if a recoverable transport error occurs. 
+     *                    Usually this kind of exceptions can be recovered from by
+     *                    retrying the HTTP method 
      *
      * @since 2.0
      */

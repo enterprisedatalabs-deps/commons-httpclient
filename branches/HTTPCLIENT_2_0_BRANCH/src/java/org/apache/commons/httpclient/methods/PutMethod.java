@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.23 2003/02/02 04:30:13 jsdever Exp $
- * $Revision: 1.23 $
- * $Date: 2003/02/02 04:30:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.23.2.1 2003/08/09 19:36:40 olegk Exp $
+ * $Revision: 1.23.2.1 $
+ * $Date: 2003/08/09 19:36:40 $
  *
  * ====================================================================
  *
@@ -64,7 +64,7 @@
 package org.apache.commons.httpclient.methods;
 
 /**
- * Implements the HTTP PUT specification.
+ * Implements the HTTP PUT method.
  * <p>
  * The HTTP PUT method is defined in section 9.6 of 
  * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
@@ -81,7 +81,7 @@ package org.apache.commons.httpclient.methods;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.23 $
+ * @version $Revision: 1.23.2.1 $
  * @since 1.0
  */
 public class PutMethod extends EntityEnclosingMethod {

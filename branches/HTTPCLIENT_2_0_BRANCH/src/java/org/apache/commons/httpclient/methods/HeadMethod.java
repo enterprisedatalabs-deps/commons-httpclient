@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.19 2003/05/12 01:17:49 mbecke Exp $
- * $Revision: 1.19 $
- * $Date: 2003/05/12 01:17:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.19.2.1 2003/08/09 19:36:39 olegk Exp $
+ * $Revision: 1.19.2.1 $
+ * $Date: 2003/08/09 19:36:39 $
  *
  * ====================================================================
  *
@@ -73,10 +73,10 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * Implements the HTTP HEAD specification.
+ * Implements the HTTP HEAD method.
  * <p>
- * The HTTP HEAD method is defined in section 8.2 of 
- * <a href="http://www.ietf.org/rfc/rfc1945.txt">RFC1945</a>:
+ * The HTTP HEAD method is defined in section 9.4 of 
+ * <a href="http://www.ietf.org/rfc/rfc2616.txt">RFC2616</a>:
  * <blockquote>
  * The HEAD method is identical to GET except that the server MUST NOT
  * return a message-body in the response. The metainformation contained
@@ -94,7 +94,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
  *
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.19.2.1 $
  * @since 1.0
  */
 public class HeadMethod extends HttpMethodBase {
@@ -142,7 +142,12 @@ public class HeadMethod extends HttpMethodBase {
     }
 
     /**
-     * Override recycle to reset redirects default.
+     * Recycles the HTTP method so that it can be used again.
+     * Note that all of the instance variables will be reset
+     * once this method has been called. This method will also
+     * release the connection being used by this HTTP method.
+     * 
+     * @see #releaseConnection()
      * 
      * @since 1.0
      */
@@ -156,10 +161,18 @@ public class HeadMethod extends HttpMethodBase {
      * body, despite the presence of a <tt>Content-Length</tt> or
      * <tt>Transfer-Encoding</tt> header.
      * 
-     * @param state shared http state
-     * @param conn the http connection to read from
-     * 
-     * @throws IOException when there's an error reading data
+     * @param state the {@link HttpState state} information associated with this method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     *
+     * @throws IOException if an I/O (transport) error occurs
+     * @throws HttpException  if a protocol exception occurs.
+     * @throws HttpRecoverableException if a recoverable transport error occurs. 
+     *                    Usually this kind of exceptions can be recovered from by
+     *                    retrying the HTTP method 
+     *
+     * @see #readResponse
+     * @see #processResponseBody
      * 
      * @since 2.0
      */
