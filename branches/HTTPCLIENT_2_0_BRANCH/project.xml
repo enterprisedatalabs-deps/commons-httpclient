@@ -29,10 +29,9 @@
   <siteDirectory>/www/jakarta.apache.org/commons/httpclient/</siteDirectory>
   <distributionDirectory>/www/jakarta.apache.org/builds/jakarta-commons/httpclient</distributionDirectory>
   <repository>
-    <connection>scm:cvs:pserver:anoncvs@cvs.apache.org:/home/cvspublic:jakarta-commons/httpclient/</connection>
-    <url>http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/</url>
+   <connection>scm:svn:http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/branches/HTTPCLIENT_2_0_BRANCH</connection>
+    <url>http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/branches/HTTPCLIENT_2_0_BRANCH</url>
   </repository>
-
   <versions>
     <version>
       <id>2.0.2</id>
