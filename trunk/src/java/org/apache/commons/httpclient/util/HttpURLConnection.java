@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.3 2002/09/02 15:13:40 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/02 15:13:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.4 2002/09/02 15:37:29 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/02 15:37:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,6 +63,7 @@
 package org.apache.commons.httpclient.util;
 
 import org.apache.commons.httpclient.HttpMethod;
+import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.Header;
 
 import org.apache.commons.logging.LogFactory;
@@ -90,7 +91,7 @@ import java.security.Permission;
  *
  * @author <a href="mailto:vmassol@apache.org">Vincent Massol</a>
  *
- * @version $Id: HttpURLConnection.java,v 1.3 2002/09/02 15:13:40 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.4 2002/09/02 15:37:29 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 
@@ -98,6 +99,25 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
    
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(HttpURLConnection.class);
+
+
+    // ----------------------------------------------------- Instance Variables
+
+    /**
+     * The <code>HttpMethod</code> object that was used to connect to the
+     * HTTP server. It contains all the returned data.
+     */
+    private HttpMethod method;
+
+    /**
+     * The URL to which we are connected
+     */
+    private URL url;
+
+    private int theKeyPosition;
+
+    private int thePosition;
+
 
 
     // ----------------------------------------------------------- Constructors
@@ -124,19 +144,6 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         throw new RuntimeException("An HTTP URL connection can only be "
             + "constructed from a HttpMethod class");
     }
-
-    // ----------------------------------------------------- Instance Variables
-
-    /**
-     * The <code>HttpMethod</code> object that was used to connect to the
-     * HTTP server. It contains all the returned data.
-     */
-    private HttpMethod method;
-
-    /**
-     * The URL to which we are connected
-     */
-    private URL url;
 
 
     // --------------------------------------------------------- Public Methods
