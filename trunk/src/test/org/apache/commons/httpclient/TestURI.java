@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.3 2003/01/30 21:44:56 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/30 21:44:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4 2003/06/19 23:28:20 mbecke Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/06/19 23:28:20 $
  *
  * ====================================================================
  *
@@ -130,12 +130,10 @@ public class TestURI extends TestNoHost {
             { "../..", "http", "a", "/", null, null, "http://a/" },
             { "../../", "http", "a", "/", null, null, "http://a/" },
             { "../../g", "http", "a", "/g", null, null, "http://a/g" },
-            // Abnormal examples
-            // exception thrown the right below two
-            // { "../../../g", "http", "a", being-normalized path?, null, null, "http://a/../g?" },
-            // { "../../../../g", "http", "a", being-normalied path?, null, null, "http://a/../../g?" },
-            { "/./g", "http", "a", "/./g", null, null, "http://a/./g" },
-            { "/../g", "http", "a", "/../g", null, null, "http://a/../g" },
+            { "../../../g", "http", "a", "/g", null, null, "http://a/g" },
+            { "../../../../g", "http", "a", "/g", null, null, "http://a/g" },
+            { "/./g", "http", "a", "/g", null, null, "http://a/g" },
+            { "/../g", "http", "a", "/g", null, null, "http://a/g" },
             { "g.", "http", "a", "/b/c/g.", null, null, "http://a/b/c/g." },
             { ".g", "http", "a", "/b/c/.g", null, null, "http://a/b/c/.g" },
             { "g..", "http", "a", "/b/c/g..", null, null, "http://a/b/c/g.." },
@@ -152,12 +150,12 @@ public class TestURI extends TestNoHost {
             { "g#s/../x", "http", "a", "/b/c/g", null, "s/../x", "http://a/b/c/g#s/../x" }
         };
         for (int i = 0; i < testRelativeURIs.length; i++) {
-            
             URI testURI = null;
             
             try {
                 testURI = new URI( baseURI, testRelativeURIs[i][0] );
             } catch ( URIException e ) {
+                e.printStackTrace();
                 fail( 
                     "unable to create URI with relative value(" 
                     + testRelativeURIs[i][0] + "): " + e 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.34 2003/03/05 03:47:25 jericho Exp $
- * $Revision: 1.34 $
- * $Date: 2003/03/05 03:47:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.35 2003/06/19 23:28:19 mbecke Exp $
+ * $Revision: 1.35 $
+ * $Date: 2003/06/19 23:28:19 $
  *
  * ====================================================================
  *
@@ -146,7 +146,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.34 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.35 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -2923,7 +2923,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         if (relPath == null || relPath.length == 0) {
             return normalize(basePath);
         } else if (relPath[0] == '/') {
-            return relPath;
+            return normalize(relPath);
         } else {
             StringBuffer buff = new StringBuffer(base.length() 
                 + relPath.length);
@@ -3401,6 +3401,9 @@ public class URI implements Cloneable, Comparable, Serializable {
 
     /**
      * Normalize the given hier path part.
+     * 
+     * <p>Algorithm taken from URI reference parser at 
+     * http://www.apache.org/~fielding/uri/rev-2002/issues.html.
      *
      * @param path the path to normalize
      * @return the normalized path
@@ -3413,62 +3416,69 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
 
         String normalized = new String(path);
-        boolean endsWithSlash = true;
-        // precondition
-        if (!normalized.endsWith("/")) {
-            normalized += '/';
-            endsWithSlash = false;
+
+        // If the buffer begins with "./" or "../", the "." or ".." is removed.
+        if (normalized.startsWith("./")) {
+            normalized = normalized.substring(1);
+        } else if (normalized.startsWith("../")) {
+            normalized = normalized.substring(2);
+        } else if (normalized.startsWith("..")) {
+            normalized = normalized.substring(2);
         }
-        if (normalized.endsWith("/./") || normalized.endsWith("/../")) {
-            endsWithSlash = true;
+
+        // All occurrences of "/./" in the buffer are replaced with "/"
+        int index = -1;
+        while ((index = normalized.indexOf("/./")) != -1) {
+            normalized = normalized.substring(0, index) + normalized.substring(index + 2);
         }
-        // Resolve occurrences of "/./" in the normalized path
-        while (true) {
-            int at = normalized.indexOf("/./");
-            if (at == -1) {
-                break;
-            }
-            normalized = normalized.substring(0, at) 
-                + normalized.substring(at + 2);
-        }
-        while (true) {
-            // Resolve occurrences of "//" in the normalized path
-            int at = normalized.indexOf("//");
-            if (at != -1) {
-                normalized = normalized.substring(0, at) 
-                    + normalized.substring(at + 1);
-                continue;
-            }
-            // Resolve occurrences of "/../" in the normalized path
-            at = normalized.indexOf("/../");
-            if (at == -1) {
-                break;
-            }
-            if (at == 0) {
-                // no more higher path level to be normalized
-                if (!endsWithSlash && normalized.endsWith("/")) {
-                    normalized =
-                        normalized.substring(0, normalized.length() - 1);
-                } else if (endsWithSlash && !normalized.endsWith("/")) {
-                    normalized = normalized + "/";
-                }
-                throw new URIException(URIException.PARSING, new String(path));
-            }
-            int backward = normalized.lastIndexOf('/', at - 1);
-            if (backward == -1) {
-                // consider the rel_path
-                normalized = normalized.substring(at + 4);
-            } else {
-                normalized = normalized.substring(0, backward) 
-                    + normalized.substring(at + 3);
-            }
-        }
-        if (!endsWithSlash && normalized.endsWith("/")) {
+
+        // If the buffer ends with "/.", the "." is removed.
+        if (normalized.endsWith("/.")) {
             normalized = normalized.substring(0, normalized.length() - 1);
-        } else if (endsWithSlash && !normalized.endsWith("/")) {
-            normalized = normalized + "/";
         }
-        // Set the normalized path that we have completed
+
+        int startIndex = 0;
+
+        // All occurrences of "/<segment>/../" in the buffer, where ".."
+        // and <segment> are complete path segments, are iteratively replaced
+        // with "/" in order from left to right until no matching pattern remains.
+        // If the buffer ends with "/<segment>/..", that is also replaced
+        // with "/".  Note that <segment> may be empty.
+        while ((index = normalized.indexOf("/../", startIndex)) != -1) {
+            int slashIndex = normalized.lastIndexOf('/', index - 1);
+            if (slashIndex >= 0) {
+                normalized = normalized.substring(0, slashIndex) + normalized.substring(index + 3);
+            } else {
+                startIndex = index + 3;   
+            }
+        }
+        if (normalized.endsWith("/..")) {
+            int slashIndex = normalized.lastIndexOf('/', normalized.length() - 4);
+            if (slashIndex >= 0) {
+                normalized = normalized.substring(0, slashIndex + 1);
+            }
+        }
+
+        // All prefixes of "<segment>/../" in the buffer, where ".."
+        // and <segment> are complete path segments, are iteratively replaced
+        // with "/" in order from left to right until no matching pattern remains.
+        // If the buffer ends with "<segment>/..", that is also replaced
+        // with "/".  Note that <segment> may be empty.
+        while ((index = normalized.indexOf("/../")) != -1) {
+            int slashIndex = normalized.lastIndexOf('/', index - 1);
+            if (slashIndex >= 0) {
+                break;
+            } else {
+                normalized = normalized.substring(index + 3);
+            }
+        }
+        if (normalized.endsWith("/..")) {
+            int slashIndex = normalized.lastIndexOf('/', normalized.length() - 4);
+            if (slashIndex < 0) {
+                normalized = "/";
+            }
+        }
+
         return normalized.toCharArray();
     }
 
