@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.5 2002/09/23 13:48:49 jericho Exp $
- * $Revision: 1.5 $
- * $Date: 2002/09/23 13:48:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.6 2003/01/22 12:58:14 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/22 12:58:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestMethodsExternalHost.java,v 1.5 2002/09/23 13:48:49 jericho Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.6 2003/01/22 12:58:14 oglueck Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -113,21 +113,17 @@ public class TestMethodsExternalHost extends TestCase {
     public void testMethodsOptionsExternal() {
 
         HttpClient client = new HttpClient();
-        client.startSession(externalHost, externalPort);
+	    client.getHostConfiguration().setHost(externalHost, externalPort, "http");
         OptionsMethod method = new OptionsMethod(externalPath);
 
         try {
-            client.startSession(externalHost, externalPort);
-            if (PROXY_HOST == null) {
-                client.startSession(externalHost, externalPort);
-            } else {
+            if (PROXY_HOST != null) {
                 if (PROXY_USER != null) {
                     HttpState state = client.getState();
                     state.setProxyCredentials(null, new UsernamePasswordCredentials(
                         PROXY_USER, PROXY_PASS));
                 }
-                client.startSession(externalHost, externalPort,
-                 PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+                client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
             }
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -149,17 +145,18 @@ public class TestMethodsExternalHost extends TestCase {
     public void testMethodsGetExternal() {
 
         HttpClient client = new HttpClient();
-        if (PROXY_HOST == null) {
-        client.startSession(externalHost, externalPort);
-        } else {
+
+	    client.getHostConfiguration().setHost(externalHost, externalPort, "http");
+
+        if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
                 state.setProxyCredentials(null, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
-            client.startSession(externalHost, externalPort,
-             PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+            client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
         }
+
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
 
@@ -209,16 +206,15 @@ public class TestMethodsExternalHost extends TestCase {
     public void testMethodsHeadExternal() {
 
         HttpClient client = new HttpClient();
-        if (PROXY_HOST == null) {
-        client.startSession(externalHost, externalPort);
-        } else {
+	    client.getHostConfiguration().setHost(externalHost, externalPort, "http");
+
+        if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
                 state.setProxyCredentials(null, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
-            client.startSession(externalHost, externalPort,
-             PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+            client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
         }
         HeadMethod method = new HeadMethod(externalPath);
 
@@ -243,17 +239,18 @@ public class TestMethodsExternalHost extends TestCase {
         HttpClient client = new HttpClient();
         String host = "whaturl.com.org";
         int port = 80;
-        if (PROXY_HOST == null) {
-            client.startSession(host, port);
-        } else {
+
+	    client.getHostConfiguration().setHost(host, port, "http");
+
+        if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
                 state.setProxyCredentials(null, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
-            client.startSession(host, port,
-             PROXY_HOST, Integer.parseInt(PROXY_PORT), false);
+            client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
         }
+
         GetMethod method = new GetMethod("");
 
         try {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.5 2002/10/21 14:03:07 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2002/10/21 14:03:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.6 2003/01/22 12:58:15 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/22 12:58:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.5 2002/10/21 14:03:07 oglueck Exp $
+ * @version $Id: TestWebappParameters.java,v 1.6 2003/01/22 12:58:15 oglueck Exp $
  */
 public class TestWebappParameters extends TestWebappBase {
 
@@ -108,7 +108,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testGetMethodQueryString() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString("?hadQuestionMark=true");
         method.setUseDisk(false);
@@ -129,7 +129,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testGetMethodQueryString2() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString("hadQuestionMark=false");
         method.setUseDisk(false);
@@ -150,7 +150,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testGetMethodParameters() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString(new NameValuePair[] { new NameValuePair("param-one","param-value") });
         method.setUseDisk(false);
@@ -171,7 +171,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testGetMethodMultiParameters() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString(new NameValuePair[] {
                                 new NameValuePair("param-one","param-value"),
@@ -198,7 +198,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testGetMethodParameterWithoutValue() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString(new NameValuePair[] { new NameValuePair("param-without-value",null) });
         method.setUseDisk(false);
@@ -219,7 +219,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testGetMethodParameterAppearsTwice() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString(new NameValuePair[] {
                                   new NameValuePair("foo","one"),
@@ -240,7 +240,7 @@ public class TestWebappParameters extends TestWebappBase {
 
     public void testGetMethodOverwriteQueryString() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString("query=string");
         method.setQueryString(new NameValuePair[] {
@@ -268,7 +268,7 @@ public class TestWebappParameters extends TestWebappBase {
      */
     public void testPostMethodParameterAndQueryString() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/params");
         method.setQueryString("query=string");
         method.addParameter("param","eter");

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/12/16 05:16:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.6 2003/01/22 12:58:15 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/22 12:58:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.5 2002/12/16 05:16:04 jsdever Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.6 2003/01/22 12:58:15 oglueck Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -108,7 +108,7 @@ public class TestWebappHeaders extends TestWebappBase {
      */
     public void testAddRequestHeader() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setRequestHeader(new Header("addRequestHeader(Header)","True"));
         method.setRequestHeader("addRequestHeader(String,String)","Also True");
@@ -129,7 +129,7 @@ public class TestWebappHeaders extends TestWebappBase {
      */
     public void testRemoveRequestHeader() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setRequestHeader(new Header("XXX-A-HEADER","true"));
         method.removeRequestHeader("XXX-A-HEADER");
@@ -149,7 +149,7 @@ public class TestWebappHeaders extends TestWebappBase {
      */
     public void testOverwriteRequestHeader() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setRequestHeader(new Header("xxx-a-header","one"));
         method.setRequestHeader("XXX-A-HEADER","two");
@@ -169,7 +169,7 @@ public class TestWebappHeaders extends TestWebappBase {
      */
     public void testGetResponseHeader() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setUseDisk(false);
         try {
@@ -197,14 +197,13 @@ public class TestWebappHeaders extends TestWebappBase {
         // Note: RFC 2616 is somewhat unclear on whether a host should
         // be sent in this context - however, both Mozilla and IE send
         // the header for an IP address, instead of sending blank.
-        client.startSession(ip, port);
+	    client.getHostConfiguration().setHost(ip, port, "http");
         try {
             client.executeMethod(get);
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        client.endSession();
         Header hostHeader = get.getRequestHeader("Host");
         assertTrue(hostHeader != null);
 
@@ -217,14 +216,13 @@ public class TestWebappHeaders extends TestWebappBase {
         // is not available. Additionally, if the port is
         // something other that 80, then the port value
         // should also be present in the header.
-        client.startSession(hostname, port);
+	    client.getHostConfiguration().setHost(hostname, port, "http");
         try {
             client.executeMethod(get);
         } catch (Throwable t) {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        client.endSession();
         hostHeader = get.getRequestHeader("Host");
         assertTrue(hostHeader != null);
         if (port == 80) {

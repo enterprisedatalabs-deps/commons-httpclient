@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.11 2003/01/16 10:53:09 oglueck Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/16 10:53:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.12 2003/01/22 12:58:15 oglueck Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/01/22 12:58:15 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.11 2003/01/16 10:53:09 oglueck Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.12 2003/01/22 12:58:15 oglueck Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     private static final Log log = LogFactory.getLog(TestWebappRedirect.class);
@@ -113,7 +113,7 @@ public class TestWebappRedirect extends TestWebappBase {
 
     public void testRedirect() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/redirect");
         method.setQueryString("to=http://" + host + ":" + port + "/" + context + "/params");
         method.setUseDisk(false);
@@ -130,7 +130,7 @@ public class TestWebappRedirect extends TestWebappBase {
     // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5870
     public void testRelativeRedirect() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/redirect");
         method.setQueryString("to=/" + context + "/params");
         method.setUseDisk(false);
@@ -146,7 +146,7 @@ public class TestWebappRedirect extends TestWebappBase {
 
     public void testRedirectWithQueryString() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/redirect");
         method.setQueryString(new NameValuePair[] {
             new NameValuePair("to", "http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo")
@@ -166,7 +166,7 @@ public class TestWebappRedirect extends TestWebappBase {
 
     public void testRecursiveRedirect() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/redirect");
 
         String qs = "http://" + host + ":" + port + "/" + context + "/params?foo=bar&bar=foo";
@@ -189,7 +189,7 @@ public class TestWebappRedirect extends TestWebappBase {
 
     public void testDetectRedirectLoop() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/redirect");
         method.setQueryString("loop=true");
         try {
@@ -208,7 +208,7 @@ public class TestWebappRedirect extends TestWebappBase {
     public void testPostRedirect() throws Exception {
         String bodyStr = "Hello World";
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/redirect");
         method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
                     host + ":" + port + "/" + context +
@@ -243,12 +243,11 @@ public class TestWebappRedirect extends TestWebappBase {
         }
         //buffered request is okay to redirect
         assertEquals(HttpStatus.SC_OK,method.getStatusCode());
-        client.endSession();
     }
 
     public void testPutRedirect() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/redirect");
         method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
                     host + ":" + port + "/" + context +

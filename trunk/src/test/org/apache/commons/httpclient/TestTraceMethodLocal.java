@@ -130,7 +130,7 @@ public class TestTraceMethodLocal extends TestCase {
     public void testExecute() {
     	
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
 
         TraceMethod method = new TraceMethod("/");
 
@@ -174,7 +174,7 @@ public class TestTraceMethodLocal extends TestCase {
     
     public void testRecycle() {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
 
         TraceMethod method = new TraceMethod("/");
         

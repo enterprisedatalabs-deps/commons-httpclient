@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.5 2003/01/07 23:51:01 dion Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/07 23:51:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.6 2003/01/22 12:58:14 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/22 12:58:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.5 2003/01/07 23:51:01 dion Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.6 2003/01/22 12:58:14 oglueck Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -109,7 +109,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testSimpleAuthGet() throws Exception {
         HttpClient client = new HttpClient();
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/auth/basic");
         method.setUseDisk(false);
         try {
@@ -138,7 +138,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testSimpleAuthPost() throws Exception {
         HttpClient client = new HttpClient();
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/auth/basic");
         method.addParameter("testing","one");
         method.setUseDisk(false);
@@ -169,7 +169,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
     public void testSimpleAuthPut() throws Exception {
         HttpClient client = new HttpClient();
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/auth/basic");
         method.setRequestBody("testing one two three");
         try {
@@ -197,7 +197,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
 
     public void testNoCredAuthRetry() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/auth/basic");
         method.setUseDisk(false);
         try {
@@ -227,7 +227,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
 
     public void testBadCredFails() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/auth/basic");
         method.setUseDisk(false);
         try {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.8 2003/01/07 23:51:01 dion Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/07 23:51:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.9 2003/01/22 12:58:14 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/22 12:58:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import org.apache.commons.httpclient.methods.OptionsMethod;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.8 2003/01/07 23:51:01 dion Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.9 2003/01/22 12:58:14 oglueck Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
@@ -126,7 +126,7 @@ public class TestMethodsLocalHost extends TestCase {
         OptionsMethod method = new OptionsMethod("/");
 
         try {
-            client.startSession(host, port);
+	        client.getHostConfiguration().setHost(host, port, "http");
             client.executeMethod(method);
         } catch (Throwable t) {
             t.printStackTrace();
@@ -149,7 +149,7 @@ public class TestMethodsLocalHost extends TestCase {
     public void testMethodsGet() {
 
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
@@ -201,7 +201,7 @@ public class TestMethodsLocalHost extends TestCase {
     public void testMethodsHead() {
 
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+	    client.getHostConfiguration().setHost(host, port, "http");
 
         OptionsMethod opmethod = new OptionsMethod("/");
 

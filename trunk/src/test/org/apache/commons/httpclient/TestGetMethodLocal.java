@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.6 2002/12/16 19:25:55 rwaldhoff Exp $
- * $Revision: 1.6 $
- * $Date: 2002/12/16 19:25:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.7 2003/01/22 12:58:14 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/22 12:58:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * "httpclient.test.localHost" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.6 2002/12/16 19:25:55 rwaldhoff Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.7 2003/01/22 12:58:14 oglueck Exp $
  */
 public class TestGetMethodLocal extends TestCase {
 
@@ -144,7 +144,7 @@ public class TestGetMethodLocal extends TestCase {
 
     public void testGetSlashWithoutDisk() {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
@@ -167,7 +167,7 @@ public class TestGetMethodLocal extends TestCase {
 
     public void testGetSlashWithDisk() {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
         method.setUseDisk(true);
@@ -190,7 +190,7 @@ public class TestGetMethodLocal extends TestCase {
 
     public void testRecycle() {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
@@ -233,7 +233,7 @@ public class TestGetMethodLocal extends TestCase {
 
     public void test404() {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/i/am/assuming/this/path/and/file/doesnt/exist/on/the/web/server.xyzzy");
         method.setUseDisk(false);
@@ -258,7 +258,7 @@ public class TestGetMethodLocal extends TestCase {
     public void testGetResponseNotReadAutoRecover() {
 
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
 
         try {
             // issue a GET with a connection: close, and don't parse the body.
@@ -272,8 +272,6 @@ public class TestGetMethodLocal extends TestCase {
             GetMethod method2 = new GetMethod(path);
             client.executeMethod(method2);
             assertEquals(0, method2.getRecoverableExceptionCount() );
-
-            client.endSession();
         }
         catch (IOException ioe) {
 

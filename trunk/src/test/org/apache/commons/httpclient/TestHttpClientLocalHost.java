@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.7 2003/01/07 23:51:01 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/07 23:51:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.8 2003/01/22 12:58:14 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/22 12:58:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.methods.*;
  * The default configuration of Tomcat 4 will work fine.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttpClientLocalHost.java,v 1.7 2003/01/07 23:51:01 dion Exp $
+ * @version $Id: TestHttpClientLocalHost.java,v 1.8 2003/01/22 12:58:14 oglueck Exp $
  */
 public class TestHttpClientLocalHost extends TestLocalHostBase {
 
@@ -115,18 +115,17 @@ public class TestHttpClientLocalHost extends TestLocalHostBase {
     }
 
     public void testExecuteMethod() throws Exception {
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         GetMethod getSlash = new GetMethod(getPath);
         assertEquals(200, client.executeMethod(getSlash));
         String data = getSlash.getResponseBodyAsString();
         assertTrue(null != data);
         assertTrue(data.length() > 0);
-        client.endSession();
     }
 
 
     public void testExecuteMultipleMethods() throws Exception {
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         getSlash = new GetMethod(getPath);
         for(int i=0;i<10;i++) {
             assertEquals(200, client.executeMethod(getSlash));
@@ -136,7 +135,6 @@ public class TestHttpClientLocalHost extends TestLocalHostBase {
             getSlash.recycle();
             getSlash.setPath(getPath);
         }
-        client.endSession();
     }
 
 }
