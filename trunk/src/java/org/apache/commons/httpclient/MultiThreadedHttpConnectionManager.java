@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.39 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.39 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.40 2004/06/25 03:34:56 mbecke Exp $
+ * $Revision: 1.40 $
+ * $Date: 2004/06/25 03:34:56 $
  *
  * ====================================================================
  *
@@ -527,12 +527,16 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Gets the number of connections in use for this configuration.
-     *
-     * @param hostConfiguration the key that connections are tracked on
-     * @return the number of connections in use
+     * Gets the total number of pooled connections for the given host configuration.  This 
+     * is the total number of connections that have been created and are still in use 
+     * by this connection manager for the host configuration.  This value will
+     * not exceed the {@link #getMaxConnectionsPerHost() maximum number of connections per
+     * host}.
+     * 
+     * @param hostConfiguration The host configuration
+     * @return The total number of pooled connections
      */
-    public int getConnectionsInUse(HostConfiguration hostConfiguration) {
+    public int getConnectionsInPool(HostConfiguration hostConfiguration) {
         synchronized (connectionPool) {
             HostConnectionPool hostPool = connectionPool.getHostPool(hostConfiguration);
             return hostPool.numConnections;
@@ -540,16 +544,54 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Gets the total number of connections in use.
+     * Gets the total number of pooled connections.  This is the total number of 
+     * connections that have been created and are still in use by this connection 
+     * manager.  This value will not exceed the {@link #getMaxTotalConnections() 
+     * maximum number of connections}.
      * 
-     * @return the total number of connections in use
+     * @return the total number of pooled connections
      */
-    public int getConnectionsInUse() {
+    public int getConnectionsInPool() {
         synchronized (connectionPool) {
             return connectionPool.numConnections;
         }
     }
+    
+    /**
+     * Gets the number of connections in use for this configuration.
+     *
+     * @param hostConfiguration the key that connections are tracked on
+     * @return the number of connections in use
+     * 
+     * @deprecated Use {@link #getConnectionsInPool(HostConfiguration)}
+     */
+    public int getConnectionsInUse(HostConfiguration hostConfiguration) {
+        return getConnectionsInPool(hostConfiguration);
+    }
 
+    /**
+     * Gets the total number of connections in use.
+     * 
+     * @return the total number of connections in use
+     * 
+     * @deprecated Use {@link #getConnectionsInPool()}
+     */
+    public int getConnectionsInUse() {
+        return getConnectionsInPool();
+    }
+
+    /**
+     * Deletes all closed connections.  Only connections currently owned by the connection
+     * manager are processed.
+     * 
+     * @see HttpConnection#isClosed()
+     * 
+     * @since 3.0
+     */
+    public void deleteClosedConnections() {
+        connectionPool.deleteClosedConnections();
+    }
+    
     /**
      * @since 3.0
      */
@@ -794,6 +836,22 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
             return connection;
         }
+        
+        /**
+         * Deletes all closed connections.
+         */        
+        public synchronized void deleteClosedConnections() {
+            
+            Iterator iter = freeConnections.iterator();
+            
+            while (iter.hasNext()) {
+                HttpConnection conn = (HttpConnection) iter.next();
+                if (!conn.isOpen()) {
+                    iter.remove();
+                    deleteConnection(conn);
+                }
+            }
+        }
 
         /**
          * Closes idle connections.
@@ -804,6 +862,35 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
         
         /**
+         * Deletes the given connection.  This will remove all reference to the connection
+         * so that it can be GCed.
+         * 
+         * <p><b>Note:</b> Does not remove the connection from the freeConnections list.  It
+         * is assumed that the caller has already handled this case.</p>
+         * 
+         * @param connection The connection to delete
+         */
+        private synchronized void deleteConnection(HttpConnection connection) {
+            
+            HostConfiguration connectionConfiguration = configurationForConnection(connection);
+
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Reclaiming connection, hostConfig=" + connectionConfiguration);
+            }
+
+            connection.close();
+
+            HostConnectionPool hostPool = getHostPool(connectionConfiguration);
+            
+            hostPool.freeConnections.remove(connection);
+            hostPool.numConnections--;
+            numConnections--;
+
+            // remove the connection from the timeout handler
+            idleConnectionHandler.remove(connection);            
+        }
+        
+        /**
          * Close and delete an old, unused connection to make room for a new one.
          */
         public synchronized void deleteLeastUsedConnection() {
@@ -811,24 +898,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             HttpConnection connection = (HttpConnection) freeConnections.removeFirst();
 
             if (connection != null) {
-                HostConfiguration connectionConfiguration = configurationForConnection(connection);
-
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Reclaiming unused connection, hostConfig=" 
-                        + connectionConfiguration);
-                }
-
-                connection.close();
-
-                HostConnectionPool hostPool = getHostPool(connectionConfiguration);
-                
-                hostPool.freeConnections.remove(connection);
-                hostPool.numConnections--;
-                numConnections--;
-
-                // remove the connection from the timeout handler
-                idleConnectionHandler.remove(connection);
-            
+                deleteConnection(connection);
             } else if (LOG.isDebugEnabled()) {
                 LOG.debug("Attempted to reclaim an unused connection but there were none.");
             }
@@ -1212,6 +1282,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         public boolean isOpen() {
             if (hasConnection()) {
                 return wrappedConnection.isOpen();
+            } else {
+                return false;
+            }
+        }
+
+        public boolean closeIfStale() {
+            if (hasConnection()) {
+                return wrappedConnection.closeIfStale();
             } else {
                 return false;
             }

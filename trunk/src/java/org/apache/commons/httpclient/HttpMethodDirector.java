@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.26 2004/06/12 22:47:23 olegk Exp $
- * $Revision: 1.26 $
- * $Date: 2004/06/12 22:47:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.27 2004/06/25 03:34:56 mbecke Exp $
+ * $Revision: 1.27 $
+ * $Date: 2004/06/25 03:34:56 $
  *
  * ====================================================================
  *
@@ -351,6 +351,9 @@ class HttpMethodDirector {
                 if (LOG.isTraceEnabled()) {
                     LOG.trace("Attempt number " + execCount + " to process request");
                 }
+                if (this.conn.getParams().isStaleCheckingEnabled()) {
+                    this.conn.closeIfStale();
+                }
                 if (!this.conn.isOpen()) {
                     // this connection must be opened before it can be used
                     // This has nothing to do with opening a secure tunnel
@@ -414,7 +417,7 @@ class HttpMethodDirector {
             releaseConnection = true;
             throw e;
         } catch (RuntimeException e) {
-            if (this.conn.isOpen()) {
+            if (this.conn.isOpen) {
                 LOG.debug("Closing the connection.");
                 this.conn.close();
             }

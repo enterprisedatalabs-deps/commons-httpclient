@@ -80,7 +80,7 @@ public class TestHttpConnection extends TestLocalHostBase {
     public void testConstructThenClose() {
         HttpConnection conn = new HttpConnection(getHost(), getPort());
         conn.close();
-        assertTrue( ! conn.isOpen() );
+        assertTrue(!conn.isOpen());
     }
 
     public void testConnTimeoutRelease() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.94 2004/06/24 21:39:52 mbecke Exp $
- * $Revision: 1.94 $
- * $Date: 2004/06/24 21:39:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.95 2004/06/25 03:34:56 mbecke Exp $
+ * $Revision: 1.95 $
+ * $Date: 2004/06/25 03:34:56 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.94 $ $Date: 2004/06/24 21:39:52 $
+ * @version   $Revision: 1.95 $ $Date: 2004/06/25 03:34:56 $
  */
 public class HttpConnection {
 
@@ -383,19 +383,31 @@ public class HttpConnection {
     }
 
     /**
-     * Returns <tt>true</tt> if the connection is open,
-     * <tt>false</tt> otherwise.
+     * Tests if the connection is open. 
      *
-     * @return <tt>true</tt> if the connection is open
+     * @return <code>true</code> if the connection is open
      */
     public boolean isOpen() {
-        if (used && isOpen && this.params.isStaleCheckingEnabled() && isStale()) {
-            LOG.debug("Connection is stale, closing...");
-            close();
-        }
         return isOpen;
     }
 
+    /**
+     * Closes the connection if stale.
+     * 
+     * @return <code>true</code> if the connection was stale and therefore closed, 
+     * <code>false</code> otherwise.
+     * 
+     * @see #isStale()
+     */
+    public boolean closeIfStale() {
+        if (used && isOpen && isStale()) {
+            LOG.debug("Connection is stale, closing...");
+            close();
+            return true;
+        }
+        return false;
+    }
+    
     /**
      * Tests if stale checking is enabled.
      * 

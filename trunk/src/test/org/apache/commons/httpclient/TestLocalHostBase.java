@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.6 2004/06/25 03:34:56 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/06/25 03:34:56 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -99,13 +99,22 @@ public abstract class TestLocalHostBase extends TestCase {
         } else {
             client = new HttpClient(connectionManager);
         }
-        
-        client.getHostConfiguration().setHost(host, port, protocol);
-        if (proxyHost != null) {
-            client.getHostConfiguration().setProxy(proxyHost, proxyPort);
-        }
+
+        configureHostConfiguration(client.getHostConfiguration());
 
         return client;
+    }
+    
+    /**
+     * Configures the host config with the correct host and proxy settings.
+     * 
+     * @param hostConfiguration
+     */
+    public void configureHostConfiguration(HostConfiguration hostConfiguration) {
+        hostConfiguration.setHost(host, port, protocol);
+        if (proxyHost != null) {
+            hostConfiguration.setProxy(proxyHost, proxyPort);
+        }
     }
 
     /**

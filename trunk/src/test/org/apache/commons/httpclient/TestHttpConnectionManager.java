@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.21 2004/04/13 21:47:29 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2004/04/13 21:47:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.22 2004/06/25 03:34:56 mbecke Exp $
+ * $Revision: 1.22 $
+ * $Date: 2004/06/25 03:34:56 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -50,7 +50,7 @@ import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.21 2004/04/13 21:47:29 olegk Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.22 2004/06/25 03:34:56 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -581,6 +581,31 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             fail("error reading from server; " + e);
         }
                 
+    }
+    
+    public void testDeleteClosedConnections() {
+        
+        MultiThreadedHttpConnectionManager manager = new MultiThreadedHttpConnectionManager();
+
+        HostConfiguration hostConfig = new HostConfiguration();
+        
+        configureHostConfiguration(hostConfig);
+        
+        HttpConnection conn = manager.getConnection(hostConfig);
+        
+        assertEquals("connectionsInPool", manager.getConnectionsInPool(), 1);
+        assertEquals("connectionsInPool(host)", manager.getConnectionsInPool(hostConfig), 1);
+        
+        conn.close();
+        conn.releaseConnection();
+
+        assertEquals("connectionsInPool", manager.getConnectionsInPool(), 1);
+        assertEquals("connectionsInPool(host)", manager.getConnectionsInPool(hostConfig), 1);
+
+        manager.deleteClosedConnections();
+        
+        assertEquals("connectionsInPool", manager.getConnectionsInPool(), 0);
+        assertEquals("connectionsInPool(host)", manager.getConnectionsInPool(hostConfig), 0);
     }
     
     public void testReclaimUnusedConnection() {
