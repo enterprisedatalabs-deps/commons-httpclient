@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.2 2002/10/11 12:32:30 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2002/10/11 12:32:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.3 2002/10/11 12:59:07 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/10/11 12:59:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,8 +87,8 @@ class SimpleHttpConnection extends HttpConnection {
 
     Vector headers = new Vector();
     Vector bodies = new Vector();
-	BufferedReader headerReader = null;
-	ByteArrayInputStream bodyInputStream = null;
+    BufferedReader headerReader = null;
+    ByteArrayInputStream bodyInputStream = null;
 
     public void addResponse(String header) {
         addResponse(header, "");
@@ -99,21 +99,21 @@ class SimpleHttpConnection extends HttpConnection {
         bodies.add(body);
     }
 
-	public SimpleHttpConnection(String header, String body) {
-		this();
+    public SimpleHttpConnection(String header, String body) {
+        this();
         headers.add(header);
         bodies.add(body);
-	}
-	
-	public SimpleHttpConnection() {
-		super(null, -1, "localhost", 80, false);
-	}
-	
-	public SimpleHttpConnection(String host, int port, boolean isSecure){
-		super(host, port, isSecure);
-	}
+    }
 
-	public void open() throws IOException {
+    public SimpleHttpConnection() {
+        super(null, -1, "localhost", 80, false);
+    }
+
+    public SimpleHttpConnection(String host, int port, boolean isSecure){
+        super(host, port, isSecure);
+    }
+
+    public void open() throws IOException {
         if (headerReader != null) return;
 
         try{
@@ -129,35 +129,35 @@ class SimpleHttpConnection extends HttpConnection {
         }
     }
 
-	public void close() {
+    public void close() {
         if (headerReader != null) {
             try { headerReader.close(); } catch(IOException e) {}
-        headerReader = null;
+            headerReader = null;
         }
         if (bodyInputStream != null) {
             try { bodyInputStream.close(); } catch(IOException e) {}
-        bodyInputStream = null;
-	}
+            bodyInputStream = null;
+        }
     }
 
-	public void write(byte[] data) 
+    public void write(byte[] data)
     throws IOException, IllegalStateException, HttpRecoverableException {
-	}
+    }
 
-	public void writeLine() 
-	throws IOException, IllegalStateException, HttpRecoverableException {
-	}
+    public void writeLine()
+    throws IOException, IllegalStateException, HttpRecoverableException {
+    }
 
-	public String readLine()
-	throws IOException, IllegalStateException {
+    public String readLine()
+    throws IOException, IllegalStateException {
         String str = headerReader.readLine();
         log.debug("read: " + str);
         return str;
-	}
+    }
 
-	public InputStream getResponseInputStream(HttpMethod method) {
-		return bodyInputStream;
-	}
+    public InputStream getResponseInputStream(HttpMethod method) {
+        return bodyInputStream;
+    }
 
 }
 
