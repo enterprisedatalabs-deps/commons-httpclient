@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.99 2004/09/13 16:25:19 olegk Exp $
- * $Revision: 1.99 $
- * $Date: 2004/09/13 16:25:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.100 2004/09/15 20:32:21 olegk Exp $
+ * $Revision: 1.100 $
+ * $Date: 2004/09/15 20:32:21 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.99 $ $Date: 2004/09/13 16:25:19 $
+ * @version   $Revision: 1.100 $ $Date: 2004/09/15 20:32:21 $
  */
 public class HttpConnection {
 
@@ -679,6 +679,12 @@ public class HttpConnection {
 
             socket.setTcpNoDelay(this.params.getTcpNoDelay());
             socket.setSoTimeout(this.params.getSoTimeout());
+            
+            int linger = this.params.getLinger();
+            if (linger >= 0) {
+                socket.setSoLinger(linger > 0, linger);
+            }
+            
             int sndBufSize = this.params.getSendBufferSize();
             if (sndBufSize >= 0) {
                 socket.setSendBufferSize(sndBufSize);

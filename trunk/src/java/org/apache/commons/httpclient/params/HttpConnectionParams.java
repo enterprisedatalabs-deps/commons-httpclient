@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionParams.java,v 1.5 2004/05/13 04:01:22 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/05/13 04:01:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionParams.java,v 1.6 2004/09/15 20:32:21 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/09/15 20:32:21 $
  *
  * ====================================================================
  *
@@ -38,7 +38,7 @@ package org.apache.commons.httpclient.params;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  * 
  * @since 3.0
  */
@@ -92,6 +92,18 @@ public class HttpConnectionParams extends DefaultHttpParams {
      * @see java.net.SocketOptions#SO_RCVBUF
      */
     public static final String SO_RCVBUF = "http.socket.receivebuffer"; 
+
+    /**
+     * Sets SO_LINGER with the specified linger time in seconds. The maximum timeout 
+     * value is platform specific. Value <tt>0</tt> implies that the option is disabled.
+     * Value <tt>-1</tt> implies that the JRE default is used. The setting only affects 
+     * socket close.  
+     * <p>
+     * This parameter expects a value of type {@link Integer}.
+     * </p>
+     * @see java.net.SocketOptions#SO_LINGER
+     */
+    public static final String SO_LINGER = "http.socket.linger"; 
 
     /**
      * Determines the timeout until a connection is etablished. A value of zero 
@@ -219,6 +231,30 @@ public class HttpConnectionParams extends DefaultHttpParams {
      */
     public void setReceiveBufferSize(int size) {
         setIntParameter(SO_RCVBUF, size);
+    }
+
+    /**
+     * Returns linger-on-close timeout. Value <tt>0</tt> implies that the option is 
+     * disabled. Value <tt>-1</tt> implies that the JRE default is used.
+     * 
+     * @return the linger-on-close timeout
+     */
+    public int getLinger() {
+        return getIntParameter(SO_LINGER, -1);
+    }
+
+    /**
+     * Returns linger-on-close timeout. This option disables/enables immediate return 
+     * from a close() of a TCP Socket. Enabling this option with a non-zero Integer 
+     * timeout means that a close() will block pending the transmission and 
+     * acknowledgement of all data written to the peer, at which point the socket is 
+     * closed gracefully. Value <tt>0</tt> implies that the option is 
+     * disabled. Value <tt>-1</tt> implies that the JRE default is used.
+     *
+     * @param value the linger-on-close timeout
+     */
+    public void setLinger(int value) {
+        setIntParameter(SO_LINGER, value);
     }
 
     /**

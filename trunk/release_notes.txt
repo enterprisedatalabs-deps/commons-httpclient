@@ -2,6 +2,9 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 30652 - Configurable SO_LINGER
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+           
  * 31163 - CookieSpec classes made stateful
            Contributed by Oleg Kalnichevski <olegk at apache.org>
            
