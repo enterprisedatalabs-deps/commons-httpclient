@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.6 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.6 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.7 2002/07/12 06:03:25 dion Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/07/12 06:03:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,8 @@ import junit.framework.*;
  * Unit tests for {@link Authenticator}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestAuthenticator.java,v 1.6 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestAuthenticator.java,v 1.7 2002/07/12 06:03:25 dion Exp $
+ * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
  */
 public class TestAuthenticator extends TestCase {
 
@@ -164,6 +165,41 @@ public class TestAuthenticator extends TestCase {
             // expected
         }
     }
+
+    public void testDigestAuthenticationScheme() throws Exception {
+        HttpState state = new HttpState();
+        state.setCredentials(null,new UsernamePasswordCredentials("username","password"));
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","Digest realm=\"realm1\""));
+        try{
+            assertTrue(Authenticator.authenticate(method, state));
+            fail("Should have thrown UnsupportedOperationException");
+        }catch (UnsupportedOperationException uoe){
+            // expected
+        }
+    }
+
+    public void testInvalidAuthenticationScheme() throws Exception {
+        HttpState state = new HttpState();
+        state.setCredentials(null,new UsernamePasswordCredentials("username","password"));
+        HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate","invalid realm=\"realm1\""));
+        try{
+            assertTrue(Authenticator.authenticate(method, state));
+            fail("Should have thrown UnsupportedOperationException");
+        }catch (UnsupportedOperationException uoe){
+            // expected
+        }
+    }
+
+    public void testBasicAuthenticationCaseInsensitivity() throws Exception {
+        HttpState state = new HttpState();
+        state.setCredentials(null,new UsernamePasswordCredentials("username","password"));
+        HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe","bAsIc ReAlM=\"realm1\""));
+        assertTrue(Authenticator.authenticate(method,state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        String expected = "Basic " + new String(Base64.encode("username:password".getBytes()));
+        assertEquals(expected,method.getRequestHeader("Authorization").getValue());
+    }
+
 
     public void testBasicAuthenticationWithDefaultCreds() throws Exception {
         HttpState state = new HttpState();
