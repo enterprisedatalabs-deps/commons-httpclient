@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.19 2002/10/20 13:36:43 jericho Exp $
- * $Revision: 1.19 $
- * $Date: 2002/10/20 13:36:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.20 2002/10/21 12:13:23 oglueck Exp $
+ * $Revision: 1.20 $
+ * $Date: 2002/10/21 12:13:23 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -422,17 +422,19 @@ public class PostMethod extends GetMethod {
      * 
      * <p>
      * Note: If you specify a content length the request is unbuffered. This
-     * prevents automatic retry if a request fails the first time. This means
-     * that the HttpClient can not perform authorization automatically but
-     * will throw an Exception. You will have to set the necessary
-     * 'Authorization' or 'Proxy-Authorization' headers manually.
+     * prevents redirection and automatic retry if a request fails the first
+     * time. This means that the HttpClient can not perform authorization
+     * automatically but will throw an Exception. You will have to set the
+     * necessary 'Authorization' or 'Proxy-Authorization' headers manually.
      * </p>
      * 
      * @param length size in bytes or any of CONTENT_LENGTH_AUTO,
-     *        CONTENT_LENGTH_CHUNKED. If number of bytes is specified the
-     *        content will not be buffered internally and the Content-Length
-     *        header of the request will be used. In this case the user is
-     *        responsible to supply the correct content length.
+     *        CONTENT_LENGTH_CHUNKED. If number of bytes or CONTENT_LENGTH_CHUNKED
+     *        is specified the content will not be buffered internally and the
+     *        Content-Length header of the request will be used. In this case
+     *        the user is responsible to supply the correct content length.
+     *        If CONTENT_LENGTH_AUTO is specified the request will be buffered
+     *        before it is sent over the network.
      * @throws RuntimeException if chunked transfer encoding is requested for
      *         a HTTP 1.0 request
      * 
@@ -778,6 +780,7 @@ public class PostMethod extends GetMethod {
                 log.error("URI query value encoding error", urie);
                 queryValue = parameter.getValue();
             }
+            buff.append(queryValue);
             if (it.hasNext()) {
                 buff.append("&");
             }
