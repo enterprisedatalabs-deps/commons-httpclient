@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.5 2002/01/05 11:16:00 vmassol Exp $
- * $Revision: 1.5 $
- * $Date: 2002/01/05 11:16:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.6 2002/01/15 20:32:00 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/01/15 20:32:00 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import java.lang.reflect.Method;
  * pair, together with the relevant attributes.
  * </p>
  * @author Rod Waldhoff
- * @version $Revision: 1.5 $ $Date: 2002/01/05 11:16:00 $
+ * @version $Revision: 1.6 $ $Date: 2002/01/15 20:32:00 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -267,18 +267,12 @@ public class HttpConnection {
         assertNotOpen(); // ??? is this worth doing?
         try {
             if(null == _socket) {
-                if(null == _proxyHost || 0 >= _proxyPort) {
-                    if(_ssl) {
-                        _socket = SSLSocketFactory.getDefault().createSocket(_host,_port);
-                    } else {
-                        _socket = new Socket(_host,_port);
-                    }
+                String host = (null == _proxyHost) ? _host : _proxyHost;
+                int port = (null == _proxyHost) ? _port : _proxyPort;
+                if(_ssl) {
+                    _socket = SSLSocketFactory.getDefault().createSocket(host,port);
                 } else {
-                    if(_ssl) {
-                        _socket = SSLSocketFactory.getDefault().createSocket(_proxyHost,_proxyPort);
-                    } else {
-                        _socket = new Socket(_proxyHost,_proxyPort);
-                    }
+                    _socket = new Socket(host,port);
                 }
             }
             _input = _socket.getInputStream();
