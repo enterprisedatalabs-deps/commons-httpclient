@@ -4,7 +4,7 @@
       <title>Overview</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: overview.xml,v 1.5 2001/10/08 22:50:16 rwaldhoff Exp $</revision>
+      <revision>$Id: overview.xml,v 1.6 2002/01/15 00:32:27 rwaldhoff Exp $</revision>
    </properties>
 
    <body>
@@ -81,7 +81,7 @@
             <dd>
                an abstract base implementation of <tt>HttpMethod</tt>,
                which may be extended to create new method types or
-               to support additional protocol HTTP features.
+               to support additional HTTP protocol features.
             </dd>
             <dt><a href="./api/org/apache/commons/httpclient/HttpStatus.html">HttpStatus</a></dt>
             <dd>
