@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.11 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.12 2004/05/08 10:26:44 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/05/08 10:26:44 $
  *
  * ====================================================================
  *
@@ -44,7 +44,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -218,6 +218,16 @@ public class HttpMethodParams extends DefaultHttpParams {
     public static final String STATUS_LINE_GARBAGE_LIMIT = "http.protocol.status-line-garbage-limit";
 
     /**
+     * Sets the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds to be used when executing the method. 
+     * A timeout value of zero is interpreted as an infinite timeout.
+     * <p>
+     * This parameter expects a value of type {@link Integer}.
+     * </p>
+     * @see java.net.SocketOptions#SO_TIMEOUT
+     */
+    public static final String SO_TIMEOUT = "http.socket.timeout"; 
+
+    /**
      * Creates a new collection of parameters with the collection returned
      * by {@link #getDefaultParams()} as a parent. The collection will defer
      * to its parent for a default value if a particular parameter is not 
@@ -363,6 +373,27 @@ public class HttpMethodParams extends DefaultHttpParams {
         setParameter(COOKIE_POLICY, policy);
     }
 
+    /**
+     * Returns the default socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
+     * timeout for waiting for data. A timeout value of zero is interpreted as an infinite 
+     * timeout.  
+     *
+     * @return timeout in milliseconds
+     */
+    public int getSoTimeout() {
+        return getIntParameter(SO_TIMEOUT, 0);
+    }
+
+    /**
+     * Sets the default socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
+     * timeout for waiting for data. A timeout value of zero is interpreted as an infinite 
+     * timeout.  
+     *
+     * @param timeout Timeout in milliseconds
+     */
+    public void setSoTimeout(int timeout) {
+        setIntParameter(SO_TIMEOUT, timeout);
+    }
 
     private static final String[] PROTOCOL_STRICTNESS_PARAMETERS = {
         UNAMBIGUOUS_STATUS_LINE,

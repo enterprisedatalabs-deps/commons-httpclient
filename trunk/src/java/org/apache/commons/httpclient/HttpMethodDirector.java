@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.23 2004/05/08 10:12:07 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2004/05/08 10:12:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.24 2004/05/08 10:26:44 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2004/05/08 10:26:44 $
  *
  * ====================================================================
  *
@@ -45,6 +45,7 @@ import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.HttpAuthRealm;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 import org.apache.commons.httpclient.params.HttpClientParams;
+import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.params.HttpParams;
 import org.apache.commons.logging.Log;
@@ -349,8 +350,17 @@ class HttpMethodDirector {
                         }
                     }
                 }
-                
-                this.conn.setSocketTimeout(this.conn.getParams().getSoTimeout());
+                int timeout = 0;
+                // see if a timeout is given for this method
+                Object param = this.params.getParameter(HttpMethodParams.SO_TIMEOUT);
+                if (param == null) {
+                    // if not, use the default value
+                    param = this.conn.getParams().getParameter(HttpConnectionParams.SO_TIMEOUT);
+                }
+                if (param != null) {
+                    timeout = ((Integer)param).intValue();
+                }
+                this.conn.setSocketTimeout(timeout);
                 
                 try {
                     method.execute(state, this.conn);

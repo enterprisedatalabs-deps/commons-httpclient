@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionParams.java,v 1.3 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionParams.java,v 1.4 2004/05/08 10:26:44 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/05/08 10:26:44 $
  *
  * ====================================================================
  *
@@ -38,14 +38,15 @@ package org.apache.commons.httpclient.params;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.3 $
+ * @version $Revision: 1.4 $
  */
 public class HttpConnectionParams extends DefaultHttpParams {
 
     /**
-     * Sets the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
-     * timeout for waiting for data. A timeout value of zero is interpreted as an 
-     * infinite timeout.
+     * Defines the default socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
+     * timeout for waiting for data. A timeout value of zero is interpreted as an infinite 
+     * timeout. This value is used when no socket timeout is set in the 
+     * {@link HttpMethodParams HTTP method parameters}. 
      * <p>
      * This parameter expects a value of type {@link Integer}.
      * </p>
@@ -123,9 +124,10 @@ public class HttpConnectionParams extends DefaultHttpParams {
     }
 
     /**
-     * Returns the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
-     * timeout for waiting for data. A timeout value of zero is interpreted as an 
-     * infinite timeout.
+     * Returns the default socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
+     * timeout for waiting for data. A timeout value of zero is interpreted as an infinite 
+     * timeout. This value is used when no socket timeout is set in the 
+     * {@link HttpMethodParams HTTP method parameters}. 
      *
      * @return timeout in milliseconds
      */
@@ -134,9 +136,10 @@ public class HttpConnectionParams extends DefaultHttpParams {
     }
 
     /**
-     * Sets the socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
-     * timeout for waiting for data. A timeout value of zero is interpreted as an 
-     * infinite timeout.
+     * Sets the default socket timeout (<tt>SO_TIMEOUT</tt>) in milliseconds which is the 
+     * timeout for waiting for data. A timeout value of zero is interpreted as an infinite 
+     * timeout. This value is used when no socket timeout is set in the 
+     * {@link HttpMethodParams HTTP method parameters}. 
      *
      * @param timeout Timeout in milliseconds
      */
