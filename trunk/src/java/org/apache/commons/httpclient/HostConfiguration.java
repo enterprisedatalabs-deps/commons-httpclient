@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.20 2004/10/06 17:32:03 olegk Exp $
- * $Revision: 1.20 $
- * $Date: 2004/10/06 17:32:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.21 2004/11/03 18:24:44 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/11/03 18:24:44 $
  *
  * ====================================================================
  *
@@ -213,6 +213,8 @@ public class HostConfiguration implements Cloneable {
     /**
      * Returns true if the host is set.
      * @return <code>true</code> if the host is set.
+     * 
+     * @deprecated no longer used
      */
     public synchronized boolean isHostSet() {
         return this.host != null;
@@ -375,6 +377,8 @@ public class HostConfiguration implements Cloneable {
      * @return <code>true</code> if a proxy server has been set.
      * 
      * @see #setProxy(String, int)
+     * 
+     * @deprecated no longer used
      */    
     public synchronized boolean isProxySet() {
         return this.proxyHost != null;   
