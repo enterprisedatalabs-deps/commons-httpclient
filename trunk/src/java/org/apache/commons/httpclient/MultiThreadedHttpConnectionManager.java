@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.41 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.41 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.42 2004/07/17 18:58:33 mbecke Exp $
+ * $Revision: 1.42 $
+ * $Date: 2004/07/17 18:58:33 $
  *
  * ====================================================================
  *
@@ -295,13 +295,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @param maxHostConnections the number of connections allowed for each
      * hostConfiguration
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#MAX_HOST_CONNECTIONS},
+     * @deprecated Use {@link HttpConnectionManagerParams#setDefaultMaxConnectionsPerHost(int)},
      * {@link HttpConnectionManager#getParams()}.
      */
     public void setMaxConnectionsPerHost(int maxHostConnections) {
-        this.params.setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS,
-            maxHostConnections);
+        this.params.setDefaultMaxConnectionsPerHost(maxHostConnections);
     }
 
     /**
@@ -311,13 +309,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @return The maximum number of connections allowed for a given
      * hostConfiguration.
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#MAX_HOST_CONNECTIONS},
+     * @deprecated Use {@link HttpConnectionManagerParams#getDefaultMaxConnectionsPerHost()},
      * {@link HttpConnectionManager#getParams()}.
      */
     public int getMaxConnectionsPerHost() {
-        return this.params.getIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS,
-            DEFAULT_MAX_HOST_CONNECTIONS);
+        return this.params.getDefaultMaxConnectionsPerHost();
     }
 
     /**
@@ -325,13 +321,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      *
      * @param maxTotalConnections the maximum number of connections allowed
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#MAX_TOTAL_CONNECTIONS},
+     * @deprecated Use {@link HttpConnectionManagerParams#setMaxTotalConnections(int)(int)},
      * {@link HttpConnectionManager#getParams()}.
      */
     public void setMaxTotalConnections(int maxTotalConnections) {
-        this.params.setIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS,
-            maxTotalConnections);
+        this.params.getMaxTotalConnections();
     }
 
     /**
@@ -339,13 +333,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      *
      * @return The maximum number of connections allowed
      * 
-     * @deprecated Use {@link HttpConnectionManagerParams#MAX_TOTAL_CONNECTIONS},
+     * @deprecated Use {@link HttpConnectionManagerParams#getMaxTotalConnections()},
      * {@link HttpConnectionManager#getParams()}.
      */
     public int getMaxTotalConnections() {
-        return this.params.getIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS,
-            DEFAULT_MAX_TOTAL_CONNECTIONS);
+        return this.params.getMaxTotalConnections();
     }
 
     /**
@@ -430,12 +422,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
         HttpConnection connection = null;
 
-        int maxHostConnections = this.params.getIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS,
-            DEFAULT_MAX_HOST_CONNECTIONS);
-        int maxTotalConnections = this.params.getIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS,
-            DEFAULT_MAX_TOTAL_CONNECTIONS);
+        int maxHostConnections = this.params.getMaxConnectionsPerHost(hostConfiguration);
+        int maxTotalConnections = this.params.getMaxTotalConnections();
         
         synchronized (connectionPool) {
 

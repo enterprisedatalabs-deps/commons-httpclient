@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.22 2004/06/25 03:34:56 mbecke Exp $
- * $Revision: 1.22 $
- * $Date: 2004/06/25 03:34:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.23 2004/07/17 18:58:33 mbecke Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/07/17 18:58:33 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -50,7 +50,7 @@ import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.22 2004/06/25 03:34:56 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.23 2004/07/17 18:58:33 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -219,8 +219,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testWriteRequestReleaseConnection() {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
 
         HttpClient client = createHttpClient(connectionManager);
         
@@ -253,8 +252,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testReleaseConnection() {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
 
         HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
@@ -303,8 +301,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testResponseAutoRelease() throws Exception  {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
 
         HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
@@ -341,10 +338,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testConnectionReclaiming() {
         
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
+        connectionManager.getParams().setMaxTotalConnections(1);
 
         HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
@@ -373,10 +368,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testShutdownAll() {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
+        connectionManager.getParams().setMaxTotalConnections(1);
 
         HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
@@ -419,10 +412,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testShutdown() {
 
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
+        connectionManager.getParams().setMaxTotalConnections(1);
 
         HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
@@ -465,10 +456,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testMaxConnections() {
         
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 2);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
+        connectionManager.getParams().setMaxTotalConnections(2);
 
         HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
@@ -503,10 +492,8 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testHostReusePreference() {
         
         final MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
+        connectionManager.getParams().setMaxTotalConnections(1);
 
         final HostConfiguration host1 = new HostConfiguration();
         host1.setHost("host1", -1, "http");
@@ -553,8 +540,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     public void testMaxConnectionsPerServer() {
      
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
-        connectionManager.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 1);
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
 
         HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
@@ -674,8 +660,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
 
     public void testTimeout() {
         MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
-        mgr.getParams().setIntParameter(
-            HttpConnectionManagerParams.MAX_HOST_CONNECTIONS, 2);
+        mgr.getParams().setDefaultMaxConnectionsPerHost(2);
         
         try{
             HostConfiguration hostConfig = new HostConfiguration();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.18 2004/05/17 21:46:03 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2004/05/17 21:46:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.19 2004/07/17 18:58:33 mbecke Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/07/17 18:58:33 $
  *
  * ====================================================================
  *
@@ -46,6 +46,13 @@ import java.net.InetAddress;
  * @since 2.0 
  */
 public class HostConfiguration implements Cloneable {
+
+    /**
+     * A value to represent any host configuration, instead of using something like
+     * <code>null</code>. This value should be treated as immutable and only used in 
+     * lookups and other such places to represent "any" host config.
+     */
+    public static final HostConfiguration ANY_HOST_CONFIGURATION = new HostConfiguration();
 
     /** The host to use. */
     private String host;
