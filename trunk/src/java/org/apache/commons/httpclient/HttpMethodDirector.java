@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.8 2003/11/10 23:19:49 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/11/10 23:19:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.9 2003/11/13 22:24:47 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/11/13 22:24:47 $
  *
  * ====================================================================
  *
@@ -344,7 +344,6 @@ class HttpMethodDirector {
             // What is to follow is an ugly hack.
             // I REALLY hate having to resort to such
             // an appalling trick
-            // TODO: Connect method must be redesigned.
             // The only feasible solution is to split monolithic
             // HttpMethod into HttpRequest/HttpResponse pair.
             // That would allow to execute CONNECT method 
@@ -525,17 +524,17 @@ class HttpMethodDirector {
                 realmsUsed.add(realm);
             }
 
+            this.method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+            this.method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
 			try {
 				//remove preemptive header and reauthenticate
 				switch (statusCode) {
 					case HttpStatus.SC_UNAUTHORIZED:
-                        this.method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
 						authenticated = HttpAuthenticator.authenticate(
 							authscheme, this.method, this.conn, this.state);
 						this.realm = authscheme.getRealm();
 						break;
 					case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                        this.method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
 						authenticated = HttpAuthenticator.authenticateProxy(
 							authscheme, this.method, this.conn, this.state);
 						this.proxyRealm = authscheme.getRealm();
