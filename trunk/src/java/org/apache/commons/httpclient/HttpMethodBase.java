@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.41 2002/08/02 06:37:26 dion Exp $
- * $Revision: 1.41 $
- * $Date: 2002/08/02 06:37:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.42 2002/08/02 11:40:45 jsdever Exp $
+ * $Revision: 1.42 $
+ * $Date: 2002/08/02 11:40:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.41 $ $Date: 2002/08/02 06:37:26 $
+ * @version $Revision: 1.42 $ $Date: 2002/08/02 11:40:45 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -944,19 +944,25 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         String host = conn.getHost();
         int port = conn.getPort();
-        
-        if (!requestHeaders.containsKey("host")) {
-            if (!isIpAddress(host)) {
-                if (port == 80) {
-                    setRequestHeader("Host", host);
-                } else {
-                    setRequestHeader("Host", host + ":" + port);
-                }
-            } else {
-                setRequestHeader("Host", "");
-            }
+
+        if (requestHeaders.containsKey("host")){
+            log.debug("Request to add Host header ignored: header already added");
+            return;
         }
-    }
+        
+        if (isIpAddress(host)) {
+            log.debug("Request to add Host header ignored: host is an ipaddress");
+            return;
+        }
+
+        log.debug("Adding Host request header");
+        //appends the port only if not using the default port for the protocol
+        if(conn.isSecure()) {
+            setRequestHeader("Host", (port==443) ? host : host+':'+port);
+        } else {
+            setRequestHeader("Host", (port==80) ? host : host+':'+port);
+        }    
+    }       
 
     /**
      * Adds a <tt>Cookie</tt> request containing the matching {@link Cookie}s.
