@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.9 2002/10/26 15:50:37 jericho Exp $
- * $Revision: 1.9 $
- * $Date: 2002/10/26 15:50:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.10 2002/10/26 17:50:56 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/10/26 17:50:56 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.9 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.10 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -1452,6 +1452,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     static {
         allowed_within_query.or(allowed_query);
         allowed_within_query.andNot(reserved); // excluded 'reserved'
+        allowed_within_query.clear('#'); // avoid confict with the fragment
     }
 
 
