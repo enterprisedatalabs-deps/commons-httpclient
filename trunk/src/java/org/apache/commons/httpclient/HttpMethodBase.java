@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.176 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.176 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.177 2003/08/12 02:55:22 mbecke Exp $
+ * $Revision: 1.177 $
+ * $Date: 2003/08/12 02:55:22 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.176 $ $Date: 2003/08/12 02:35:17 $
+ * @version $Revision: 1.177 $ $Date: 2003/08/12 02:55:22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -783,8 +783,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Gets the response footer associated with the given name.
      * Footer name matching is case insensitive.
      * <tt>null</tt> will be returned if either <i>footerName</i> is
-     * <tt>null</tt> or there is no matching header for <i>footerName</i>
-     * or there are no footers available.
+     * <tt>null</tt> or there is no matching footer for <i>footerName</i>
+     * or there are no footers available.  If there are multiple footers
+     * with the same name, there values will be combined with the ',' separator
+     * as specified by RFC2616.
+     * 
      * @param footerName the footer name to match
      * @return the matching footer
      */
@@ -805,7 +808,10 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Returns the current response stream
+     * Returns a stream from which the body of the current response may be read.
+     * If the method has not yet been executed, if <code>responseBodyConsumed</code>
+     * has been called, or if the stream returned by a previous call has been closed,
+     * <code>null</code> will be returned.
      *
      * @return the current response stream
      */
