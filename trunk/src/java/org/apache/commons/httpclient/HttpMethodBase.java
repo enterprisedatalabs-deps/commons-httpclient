@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.61 2002/09/24 02:53:27 jsdever Exp $
- * $Revision: 1.61 $
- * $Date: 2002/09/24 02:53:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.62 2002/10/11 08:34:31 oglueck Exp $
+ * $Revision: 1.62 $
+ * $Date: 2002/10/11 08:34:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.61 $ $Date: 2002/09/24 02:53:27 $
+ * @version $Revision: 1.62 $ $Date: 2002/10/11 08:34:31 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1065,7 +1065,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Adds a <tt>Content-Length</tt> or <tt>Transer-Encoding: Chunked</tt>
+     * Adds a <tt>Content-Length</tt> or <tt>Transfer-Encoding: Chunked</tt>
      * request header, as long as no <tt>Content-Length</tt> request header
      * already exists.
      * 
@@ -1532,16 +1532,18 @@ public abstract class HttpMethodBase implements HttpMethod {
             is = new WireLogInputStream(is);
         }
         InputStream result = null;
-        if (null != lengthHeader) {
+        // We use Transfer-Encoding if present and ignore Content-Length.
+        // RFC2616, 4.4 item number 3
+        if (null != transferEncodingHeader) {
+            if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
+                result = new ChunkedInputStream(is, this);
+            }
+        } else if (null != lengthHeader) {
             try {
                 int expectedLength = Integer.parseInt(lengthHeader.getValue());
                 result = new ContentLengthInputStream(is, expectedLength);
             } catch(NumberFormatException e) {
                 // ignored
-            }
-        } else if (null != transferEncodingHeader) {
-            if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
-                result = new ChunkedInputStream(is, this);
             }
         } else if(canResponseHaveBody(statusLine.getStatusCode()) 
                 && !getName().equals(ConnectMethod.NAME)){

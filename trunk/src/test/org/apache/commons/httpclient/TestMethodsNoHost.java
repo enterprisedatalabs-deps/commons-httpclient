@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.7 2002/08/06 15:15:32 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/08/06 15:15:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.8 2002/10/11 08:34:32 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/10/11 08:34:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ import org.apache.commons.httpclient.methods.*;
 /**
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.7 $ $Date: 2002/08/06 15:15:32 $
+ * @version $Revision: 1.8 $ $Date: 2002/10/11 08:34:32 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -257,6 +257,23 @@ public class TestMethodsNoHost extends TestCase {
         assertEquals("/some/path/", simple.getPath());
     }
 
+    /** Tests response with a Trasfer-Encoding and Content-Length */
+    public void testHttpMethodBaseTEandCL() throws Exception {
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        String headers = "HTTP/1.1 200 OK\r\n"
+                       +"Date: Wed, 28 Mar 2001 05:05:04 GMT\r\n"
+                       +"Connection: close\r\n"
+                       +"Transfer-Encoding: chunked\r\n"
+                       +"Content-Length: 1\r\n";
+        String body = "0a\r\n1234567890\r\n3\r\n123\r\n0\r\n";
+        conn.addResponse(headers, body);
+        conn.open();
+        HttpMethodBase method = new GetMethod("/");
+        method.execute(new HttpState(), conn);
+        String responseBody = method.getResponseBodyAsString();
+        conn.close();
+        assertEquals("1234567890123", responseBody);
+    }
 
 
 
