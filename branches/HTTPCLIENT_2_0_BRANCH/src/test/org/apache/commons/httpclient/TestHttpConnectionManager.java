@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8.2.4 2004/02/22 18:21:16 olegk Exp $
- * $Revision: 1.8.2.4 $
- * $Date: 2004/02/22 18:21:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.8.2.5 2004/03/28 21:06:24 mbecke Exp $
+ * $Revision: 1.8.2.5 $
+ * $Date: 2004/03/28 21:06:24 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -42,7 +42,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.8.2.4 2004/02/22 18:21:16 olegk Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.8.2.5 2004/03/28 21:06:24 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -357,6 +357,94 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
     }
     
     /**
+     * Tests that {@link MultiThreadedHttpConnectionManager#shutdownAll()} closes all resources
+     * and makes all connection mangers unusable.
+     */
+    public void testShutdownAll() {
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+        connectionManager.setMaxTotalConnections(1);
+
+        HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        // hold on to the only connection
+        HttpConnection connection = connectionManager.getConnection(host1);
+
+        // wait for a connection on another thread
+        GetConnectionThread getConn = new GetConnectionThread(host1, connectionManager, 0);
+        getConn.start();
+        
+        MultiThreadedHttpConnectionManager.shutdownAll();
+        
+        // now release this connection, this should close the connection, but have no other effect
+        connection.releaseConnection();
+        connection = null;
+        
+        try {
+            getConn.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        // this thread should have caught an exception without getting a connection
+        assertNull("Not connection should have been checked out", getConn.getConnection());
+        assertNotNull("There should have been an exception", getConn.getException());
+        
+        try {
+            connectionManager.getConnection(host1);
+            fail("An exception should have occurred");
+        } catch (Exception e) {
+            // this is expected
+        }
+    }
+        
+    /**
+     * Tests that {@link MultiThreadedHttpConnectionManager#shutdown()} closes all resources
+     * and makes the connection manger unusable.
+     */
+    public void testShutdown() {
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+        connectionManager.setMaxTotalConnections(1);
+
+        HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        // hold on to the only connection
+        HttpConnection connection = connectionManager.getConnection(host1);
+
+        // wait for a connection on another thread
+        GetConnectionThread getConn = new GetConnectionThread(host1, connectionManager, 0);
+        getConn.start();
+        
+        connectionManager.shutdown();
+        
+        // now release this connection, this should close the connection, but have no other effect
+        connection.releaseConnection();
+        connection = null;
+        
+        try {
+            getConn.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        // this thread should have caught an exception without getting a connection
+        assertNull("Not connection should have been checked out", getConn.getConnection());
+        assertNotNull("There should have been an exception", getConn.getException());
+        
+        try {
+            connectionManager.getConnection(host1);
+            fail("An exception should have occurred");
+        } catch (Exception e) {
+            // this is expected
+        }
+    }
+    
+    /**
      * Tests the MultiThreadedHttpConnectionManager's ability to restrict the maximum number 
      * of connections.
      */    
@@ -562,6 +650,7 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         private MultiThreadedHttpConnectionManager connectionManager;
         private HttpConnection connection;
         private long timeout;
+        private Exception exception;
         
         public GetConnectionThread(
             HostConfiguration hostConfiguration, 
@@ -576,8 +665,13 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         public void run() {
             try {
                 connection = connectionManager.getConnection(hostConfiguration, timeout);
-            } catch (HttpException e) {
+            } catch (Exception e) {
+                exception = e;
             }            
+        }
+        
+        public Exception getException() {
+            return exception;
         }
         
         public HttpConnection getConnection() {

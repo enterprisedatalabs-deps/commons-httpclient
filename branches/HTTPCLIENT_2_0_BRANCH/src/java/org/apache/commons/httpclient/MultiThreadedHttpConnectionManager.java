@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.7 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.17.2.7 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.8 2004/03/28 21:06:24 mbecke Exp $
+ * $Revision: 1.17.2.8 $
+ * $Date: 2004/03/28 21:06:24 $
  *
  * ====================================================================
  *
@@ -39,11 +39,12 @@ import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.net.InetAddress;
 import java.net.SocketException;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
@@ -75,7 +76,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * A mapping from Reference to ConnectionSource.  Used to reclaim resources when connections
      * are lost to the garbage collector.
      */
-    public static final Map REFERENCE_TO_CONNECTION_SOURCE = Collections.synchronizedMap(new HashMap());
+    private static final Map REFERENCE_TO_CONNECTION_SOURCE = new HashMap();
     
     /**
      * The reference queue used to track when HttpConnections are lost to the
@@ -88,9 +89,40 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     private static ReferenceQueueThread REFERENCE_QUEUE_THREAD;
     
-    static {
-        REFERENCE_QUEUE_THREAD = new ReferenceQueueThread();
-        REFERENCE_QUEUE_THREAD.start();
+    /**
+     * Holds references to all active instances of this class.
+     */    
+    private static WeakHashMap ALL_CONNECTION_MANAGERS = new WeakHashMap();
+    
+    /**
+     * Shuts down and cleans up resources used by all instances of 
+     * MultiThreadedHttpConnectionManager. All static resources are released, all threads are 
+     * stopped, and {@link #shutdown()} is called on all live instaces of 
+     * MultiThreadedHttpConnectionManager.
+     *
+     * @see #shutdown()
+     */
+    public static void shutdownAll() {
+
+        synchronized (REFERENCE_TO_CONNECTION_SOURCE) {
+            // shutdown all connection managers
+            synchronized (ALL_CONNECTION_MANAGERS) {
+                Iterator connIter = ALL_CONNECTION_MANAGERS.keySet().iterator();
+                while (connIter.hasNext()) {
+                    MultiThreadedHttpConnectionManager connManager = 
+                        (MultiThreadedHttpConnectionManager) connIter.next();
+                    connIter.remove();
+                    connManager.shutdown();
+                }
+            }
+            
+            // shutdown static resources
+            if (REFERENCE_QUEUE_THREAD != null) {
+                REFERENCE_QUEUE_THREAD.shutdown();
+                REFERENCE_QUEUE_THREAD = null;
+            }
+            REFERENCE_TO_CONNECTION_SOURCE.clear();
+        }        
     }
     
     /**
@@ -120,10 +152,57 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         source.connectionPool = connectionPool;
         source.hostConfiguration = hostConfiguration;
         
-        REFERENCE_TO_CONNECTION_SOURCE.put(
-            connection.reference,
-            source
-        );
+        synchronized (REFERENCE_TO_CONNECTION_SOURCE) {
+            
+            // start the reference queue thread if needed
+            if (REFERENCE_QUEUE_THREAD == null) {
+                REFERENCE_QUEUE_THREAD = new ReferenceQueueThread();
+                REFERENCE_QUEUE_THREAD.start();
+            }
+            
+            REFERENCE_TO_CONNECTION_SOURCE.put(
+                connection.reference,
+                source
+            );
+        }
+    }
+    
+    /**
+     * Closes and releases all connections currently checked out of the given connection pool.
+     * @param connectionPool the connection pool to shutdown the connections for
+     */
+    private static void shutdownCheckedOutConnections(ConnectionPool connectionPool) {
+
+        // keep a list of the connections to be closed
+        ArrayList connectionsToClose = new ArrayList(); 
+        
+        synchronized (REFERENCE_TO_CONNECTION_SOURCE) {
+            
+            Iterator referenceIter = REFERENCE_TO_CONNECTION_SOURCE.keySet().iterator();
+            while (referenceIter.hasNext()) {
+                Reference ref = (Reference) referenceIter.next();
+                ConnectionSource source = 
+                    (ConnectionSource) REFERENCE_TO_CONNECTION_SOURCE.get(ref);
+                if (source.connectionPool == connectionPool) {
+                    referenceIter.remove();
+                    HttpConnection connection = (HttpConnection) ref.get();
+                    if (connection != null) {
+                        connectionsToClose.add(connection);
+                    }
+                }
+            }
+        }
+
+        // close and release the connections outside of the synchronized block to
+        // avoid holding the lock for too long
+        for (Iterator i = connectionsToClose.iterator(); i.hasNext();) {
+            HttpConnection connection = (HttpConnection) i.next();
+            connection.close();
+            // remove the reference to the connection manager. this ensures
+            // that the we don't accidentally end up here again
+            connection.setHttpConnectionManager(null);
+            connection.releaseConnection();
+        }
     }
     
     /**
@@ -151,6 +230,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     /** The value to set when calling setStaleCheckingEnabled() on each connection */
     private boolean connectionStaleCheckingEnabled = true;
 
+    private boolean shutdown = false;
+    
     /** Connection Pool */
     private ConnectionPool connectionPool;
 
@@ -159,8 +240,28 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     public MultiThreadedHttpConnectionManager() {
         this.connectionPool = new ConnectionPool();
+        synchronized(ALL_CONNECTION_MANAGERS) {
+            ALL_CONNECTION_MANAGERS.put(this, null);
+        }
     }
 
+    /**
+     * Shuts down the connection manager and releases all resources.  All connections associated 
+     * with this class will be closed and released. 
+     * 
+     * <p>The connection manager can no longer be used once shutdown.  
+     * 
+     * <p>Calling this method more than once will have no effect.
+     */
+    public synchronized void shutdown() {
+        synchronized (connectionPool) {
+            if (!shutdown) {
+                shutdown = true;
+                connectionPool.shutdown();
+            }
+        }
+    }
+    
     /**
      * Gets the staleCheckingEnabled value to be set on HttpConnections that are created.
      * 
@@ -303,6 +404,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
             while (connection == null) {
 
+                if (shutdown) {
+                    throw new IllegalStateException("Connection factory has been shutdown.");
+                }
+                
                 // happen to have a free connection with the right specs
                 //
                 if (hostPool.freeConnections.size() > 0) {
@@ -467,6 +572,34 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         /** The number of created connections */
         private int numConnections = 0;
 
+        /**
+         * Cleans up all connection pool resources.
+         */
+        public synchronized void shutdown() {
+            
+            // close all free connections
+            Iterator iter = freeConnections.iterator();
+            while (iter.hasNext()) {
+                HttpConnection conn = (HttpConnection) iter.next();
+                iter.remove();
+                conn.close();
+            }
+            
+            // close all connections that have been checked out
+            shutdownCheckedOutConnections(this);
+            
+            // interrupt all waiting threads
+            iter = waitingThreads.iterator();
+            while (iter.hasNext()) {
+                WaitingThread waiter = (WaitingThread) iter.next();
+                iter.remove();
+                waiter.thread.interrupt();
+            }
+            
+            // clear out map hosts
+            mapHosts.clear();
+        }
+        
         /**
          * Creates a new connection and returns is for use of the calling method.
          *
@@ -659,6 +792,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
 
             synchronized (this) {
+                
+                if (shutdown) {
+                    // the connection manager has been shutdown, release the connection's
+                    // resources and get out of here
+                    conn.close();
+                    return;
+                }
+                
                 HostConnectionPool hostPool = getHostPool(connectionConfiguration);
 
                 // Put the connect back in the available list and notify a waiter
@@ -735,6 +876,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     private static class ReferenceQueueThread extends Thread {
 
+        private boolean shutdown = false;
+        
         /**
          * Create an instance and make this a daemon thread.
          */
@@ -743,6 +886,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             setName("MultiThreadedHttpConnectionManager cleanup");
         }
 
+        public void shutdown() {
+            this.shutdown = true;
+        }
+        
         /**
          * Handles cleaning up for the given connection reference.
          * 
@@ -750,7 +897,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          */
         private void handleReference(Reference ref) {
             
-            ConnectionSource source = (ConnectionSource) REFERENCE_TO_CONNECTION_SOURCE.remove(ref);
+            ConnectionSource source = null;
+            
+            synchronized (REFERENCE_TO_CONNECTION_SOURCE) {
+                source = (ConnectionSource) REFERENCE_TO_CONNECTION_SOURCE.remove(ref);
+            }
             // only clean up for this reference if it is still associated with 
             // a ConnectionSource
             if (source != null) {
@@ -768,9 +919,12 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * Start execution.
          */
         public void run() {
-            while (true) {
+            while (!shutdown) {
                 try {
-                    Reference ref = REFERENCE_QUEUE.remove();
+                    // remove the next reference and process it, a timeout 
+                    // is used so that the thread does not block indefinitely 
+                    // and therefore keep the thread from shutting down
+                    Reference ref = REFERENCE_QUEUE.remove(1000);
                     if (ref != null) {
                         handleReference(ref);
                     }
