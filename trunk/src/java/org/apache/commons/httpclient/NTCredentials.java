@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.2 2002/09/28 03:14:13 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/28 03:14:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.3 2002/09/29 11:04:11 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/09/29 11:04:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,7 +67,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.2 $ $Date: 2002/09/28 03:14:13 $
+ * @version $Revision: 1.3 $ $Date: 2002/09/29 11:04:11 $
  * 
  * @since 2.0
  */
@@ -76,10 +76,10 @@ public class NTCredentials extends UsernamePasswordCredentials {
     // ----------------------------------------------------- Instance Variables
 
     /** The Domain.  */
-    private final String domain;
+    private String domain;
 
     /** The Host.  */
-    private final String host;
+    private String host;
 
 
     // ----------------------------------------------------------- Constructors
