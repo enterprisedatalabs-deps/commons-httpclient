@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.17 2001/08/15 23:19:34 rwaldhoff Exp $
- * $Revision: 1.10.2.17 $
- * $Date: 2001/08/15 23:19:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.18 2001/08/16 15:04:49 rwaldhoff Exp $
+ * $Revision: 1.10.2.18 $
+ * $Date: 2001/08/16 15:04:49 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -47,12 +47,6 @@ import org.apache.commons.httpclient.log.*;
  *  <dt>{@link #writeRequestBody}</dt>
  *  <dd>to write the body</dd>
  * </dl></ul>
- * When a method's response may contain a body,
- * subclasses may want to override:
- * <ul><dl>
- *  <dt>{@link #readResponseBody}</dt>
- *  <dd>to do something useful with the returned data</dd>
- * </dl></ul>
  * When a method requires additional request headers,
  * subclasses will typically want to override:
  * <ul><dl>
@@ -68,7 +62,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.17 2001/08/15 23:19:34 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.18 2001/08/16 15:04:49 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -106,7 +100,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     public int getDebug() {
         return log.getLevel();
     }
-
 
     /**
      * Obtain the name of this method, suitable for use in the "request line",
@@ -174,6 +167,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Whether or not I should automatically follow
      * HTTP redirects (status code 302, etc.)
+     * @return <tt>true</tt> if I will automatically follow HTTP redirects
      */
     public boolean followRedirects() {
         return this.followRedirects;
@@ -189,11 +183,17 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Set my query string.
+     * @param queryString the query string
      */
     public void setQueryString(String queryString) {
         this.queryString = queryString;
     }
 
+    /**
+     * Set my query string.
+     * @param params an array of {@link NameValuePair}s
+     *               to add as query string parameterss
+     */
     public void setQueryString(NameValuePair[] params) {
         StringBuffer buf = new StringBuffer();
         boolean needAmp = false;
@@ -214,6 +214,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         queryString = buf.toString();
     }
 
+    /**
+     * Set my query string.
+     * @param params a {@link Collection} of {@link NameValuePair}s
+     *               to add as query string parameterss
+     */
     public void setQueryString(Collection params) {
         StringBuffer buf = new StringBuffer();
         Iterator it = params.iterator();
@@ -238,10 +243,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         queryString = buf.toString();
     }
 
-    public void clearQueryString() {
-        this.queryString = null;
-    }
-
     /**
      * Get my query string.
      */
@@ -250,7 +251,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return an iterator over my headers.
+     * Return an iterator over my request headers.
      */
     public Iterator getRequestHeaders() {
         return requestHeaders.values().iterator();
@@ -296,14 +297,29 @@ public abstract class HttpMethodBase implements HttpMethod {
         return (Header)(responseHeaders.get(headerName.toLowerCase()));
     }
 
+    /**
+     * Return my response body, if any,
+     * as a byte array.
+     * Otherwise return <tt>null</tt>.
+     */
     public byte[] getResponseBody() {
         return responseBody;
     }
 
+    /**
+     * Return my response body, if any,
+     * as a {@link String}.
+     * Otherwise return <tt>null</tt>.
+     */
     public String getResponseBodyAsString() {
         return null == responseBody ? null : new String(responseBody);
     }
 
+    /**
+     * Return my response body, if any,
+     * as an {@link InputStream}.
+     * Otherwise return <tt>null</tt>.
+     */
     public InputStream getResponseBodyAsStream() throws IOException {
         return null == responseBody ? null : new ByteArrayInputStream(responseBody);
     }
@@ -985,7 +1001,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         requestHeaders.clear();
         responseHeaders.clear();
         statusCode = -1;
-        statusText = "Not executed";
+        statusText = null;
         used = false;
         http11 = true;
         bodySent = false;

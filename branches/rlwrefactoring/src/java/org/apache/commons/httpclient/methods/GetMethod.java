@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.6 2001/08/15 23:19:34 rwaldhoff Exp $
- * $Revision: 1.2.2.6 $
- * $Date: 2001/08/15 23:19:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.7 2001/08/16 15:04:49 rwaldhoff Exp $
+ * $Revision: 1.2.2.7 $
+ * $Date: 2001/08/16 15:04:49 $
  *
  * ====================================================================
  *
@@ -314,15 +314,14 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
+   /**
+    * Return my response body, if any,
+    * as a byte array.
+    * Otherwise return <tt>null</tt>.
+    */
    public byte[] getResponseBody() {
-       // should flip this around so AsString uses bytes
-       return getResponseBodyAsString().getBytes();
-   }
-
-   public String getResponseBodyAsString() {
-       // should flip this around so AsString uses bytes
        checkUsed();
-       if (useDisk) {
+       if(useDisk) {
            try {
                InputStream is = new FileInputStream(fileData);
                byte[] buffer = new byte[4096];
@@ -335,37 +334,47 @@ public class GetMethod extends HttpMethodBase {
                    os.write(buffer, 0, nb);
                }
                is.close();
-               return os.toString();
+               return os.toByteArray();
            } catch(IOException e) {
-               log.error("Exception in GetMethod.getResponseBodyAsString() while retrieving data from file \"" + fileData + "\".",e);
+               log.error("Exception in GetMethod.getResponseBody() while retrieving data from file \"" + fileData + "\".",e);
                return null;
            }
        } else {
-           if (memoryData != null) {
-               return new String(memoryData);
-           } else {
-               return "";
-           }
+           return memoryData;
+       }
+   }
+
+   /**
+    * Return my response body, if any,
+    * as a {@link String}.
+    * Otherwise return <tt>null</tt>.
+    */
+   public String getResponseBodyAsString() {
+       byte[] data = getResponseBody();
+       if(null == data) {
+           return null;
+       } else {
+           return new String(data);
        }
    }
 
 
     /**
-     * Get read data.
+     * Return my response body, if any,
+     * as an {@link InputStream}.
+     * Otherwise return <tt>null</tt>.
      */
-    public InputStream getResponseBodyAsStream()
-        throws IOException {
-
+    public InputStream getResponseBodyAsStream() throws IOException {
         checkUsed();
-
         if (useDisk) {
             return new FileInputStream(fileData);
         } else {
-            if (memoryData == null)
-                throw new IOException("Data not found");
-            return new ByteArrayInputStream(memoryData);
+            if(null == memoryData) {
+                return null;
+            } else {
+                return new ByteArrayInputStream(memoryData);
+            }
         }
-
     }
 
 

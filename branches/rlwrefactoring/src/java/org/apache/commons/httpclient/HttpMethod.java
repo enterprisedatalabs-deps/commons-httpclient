@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.7 2001/08/15 23:19:34 rwaldhoff Exp $
- * $Revision: 1.5.2.7 $
- * $Date: 2001/08/15 23:19:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.8 2001/08/16 15:04:49 rwaldhoff Exp $
+ * $Revision: 1.5.2.8 $
+ * $Date: 2001/08/16 15:04:49 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -21,7 +21,7 @@ import org.apache.commons.httpclient.log.*;
 
 /**
  * A request to be applied to an {@link HttpConnection},
- * and a container for the associate response.
+ * and a container for the associated response.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
@@ -94,6 +94,7 @@ public interface HttpMethod {
     /**
      * Whether or not I should automatically follow
      * HTTP redirects (status code 302, etc.)
+     * @return <tt>true</tt> if I will automatically follow HTTP redirects
      */
     public boolean followRedirects();
 
@@ -105,32 +106,32 @@ public interface HttpMethod {
 
     /**
      * Set my query string.
+     * @param queryString the query string
      */
     public void setQueryString(String queryString);
 
     /**
      * Set my query string.
+     * @param params an array of {@link NameValuePair}s
+     *               to add as query string parameterss
      */
     public void setQueryString(NameValuePair[] params);
 
     /**
      * Set my query string.
-     * @param params A {@link Collection} of {@link NameValuePair}s
+     * @param params a {@link Collection} of {@link NameValuePair}s
+     *               to add as query string parameterss
      */
     public void setQueryString(Collection params);
 
     /**
-     * Clear query string.
-     */
-    public void clearQueryString();
-
-    /**
      * Get my query string.
+     * @return my query string
      */
     public String getQueryString();
 
     /**
-     * Return an iterator over my headers.
+     * Return an iterator over my request headers.
      */
     public Iterator getRequestHeaders();
 
@@ -157,14 +158,29 @@ public interface HttpMethod {
     public Iterator getResponseHeaders();
 
     /**
-     * Return the specified response headers.
+     * Return the specified response header.
      */
     public Header getResponseHeader(String headerName);
 
+    /**
+     * Return my response body, if any,
+     * as a byte array.
+     * Otherwise return <tt>null</tt>.
+     */
     public byte[] getResponseBody();
 
+    /**
+     * Return my response body, if any,
+     * as a {@link String}.
+     * Otherwise return <tt>null</tt>.
+     */
     public String getResponseBodyAsString();
 
+    /**
+     * Return my response body, if any,
+     * as an {@link InputStream}.
+     * Otherwise return <tt>null</tt>.
+     */
     public InputStream getResponseBodyAsStream() throws IOException;
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.7 2001/08/15 23:19:34 rwaldhoff Exp $
- * $Revision: 1.3.2.7 $
- * $Date: 2001/08/15 23:19:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.8 2001/08/16 15:04:49 rwaldhoff Exp $
+ * $Revision: 1.3.2.8 $
+ * $Date: 2001/08/16 15:04:49 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -63,19 +63,19 @@ public class PutMethod
 
 
     /**
-     * Send byte buffer.
+     * Request body content to be sent.
      */
     private byte[] data = null;
 
 
     /**
-     * Send file contents.
+    * Request body content to be sent.
      */
     private File file = null;
 
 
     /**
-     * Set content from URL.
+     * Request body content to be sent.
      */
     private URL url = null;
 
