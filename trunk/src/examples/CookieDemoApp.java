@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.6 2003/01/23 22:47:42 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/23 22:47:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.7 2003/02/13 09:14:43 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/02/13 09:14:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,72 +66,72 @@ import java.io.*;
 import java.net.URL;
 
 /**
- * 
+ *
  * This is a sample application that demonstrates
- * how to use the Jakarta HttpClient API. 
- * 
- * This application sets an HTTP cookie and 
+ * how to use the Jakarta HttpClient API.
+ *
+ * This application sets an HTTP cookie and
  * updates the cookie's value across multiple
  * HTTP GET requests.
- * 
+ *
  * @author Sean C. Sullivan
  *
  */
 public class CookieDemoApp {
-	private static final String COOKIE_NAME = "count";
+    private static final String COOKIE_NAME = "count";
 
     /**
-     *  
+     *
      * Usage:
      *          java CookieDemoApp http://mywebserver:80/
-     * 
+     *
      *  @param args command line arguments
      *                 Argument 0 is a URL to a web server
-     *                
-     * 
+     *
+     *
      */
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
             System.err.println("Usage: java CookieDemoApp <url>");
             System.err.println("<url> The url of a webpage");
-			System.exit(1);
-		}
-		
-		String strURL = args[0];
-		
-		URL u = new URL(strURL);
-		
-		HttpState initialState = new HttpState();
+            System.exit(1);
+        }
 
-		Cookie ck = new Cookie(".foobar.com",
-				COOKIE_NAME,
-				"0");
+        String strURL = args[0];
 
-		initialState.addCookie(ck);
+        URL u = new URL(strURL);
+
+        HttpState initialState = new HttpState();
+
+        Cookie ck = new Cookie(".foobar.com",
+                COOKIE_NAME,
+                "0");
+
+        initialState.addCookie(ck);
 
         HttpClient client = new HttpClient();
         HostConfiguration hc = new HostConfiguration();
         hc.setHost(new URI(u));
         client.setHostConfiguration(hc);
-		
+
         client.setConnectionTimeout(30000);
         client.setState(initialState);
 
         for (int i = 0; i < 10; i++) {
-			GetMethod get = new GetMethod("/");
+            GetMethod get = new GetMethod("/");
             int iResultCode = client.executeMethod(get);
             HttpState state = client.getState();
-			Cookie[] cookies = state.getCookies();
+            Cookie[] cookies = state.getCookies();
             for (int k = 0; k < cookies.length; k++) {
-				Cookie currentCookie = cookies[k];
+                Cookie currentCookie = cookies[k];
                 if (currentCookie.getName().equals(COOKIE_NAME)) {
-					Integer iCount = new Integer(currentCookie.getValue());
-					System.out.println("count value is : " + iCount);
-					int iNewCount = iCount.intValue() + 1;
-					currentCookie.setValue("" + iNewCount);
-				}
-			}
+                    Integer iCount = new Integer(currentCookie.getValue());
+                    System.out.println("count value is : " + iCount);
+                    int iNewCount = iCount.intValue() + 1;
+                    currentCookie.setValue("" + iNewCount);
+                }
+            }
             get.releaseConnection();
-		}
-	}
+        }
+    }
 }

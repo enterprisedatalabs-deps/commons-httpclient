@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.8 2003/02/01 18:46:11 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/01 18:46:11 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.9 2003/02/13 09:14:43 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/13 09:14:43 $
  *
  * ====================================================================
  *
@@ -77,10 +77,10 @@ import org.apache.commons.httpclient.URIException;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
- * 
+ *
  * This is a simple text mode application that demonstrates
  * how to use the Jakarta HttpClient API.
- * 
+ *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  */

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.6 2003/01/23 22:47:42 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/23 22:47:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.7 2003/02/13 09:14:43 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/02/13 09:14:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,27 +66,27 @@ import java.io.*;
 import java.net.URL;
 
 /**
- * 
+ *
  * This is a sample application that demonstrates
- * how to use the Jakarta HttpClient API. 
- * 
- * This application sends an XML document 
+ * how to use the Jakarta HttpClient API.
+ *
+ * This application sends an XML document
  * to a remote web server using HTTP POST
- * 
+ *
  * @author Sean C. Sullivan
  * @author Ortwin Glück
  */
 public class PostXML {
 
     /**
-     *  
+     *
      * Usage:
      *          java PostXML http://mywebserver:80/ c:\foo.xml
-     * 
+     *
      *  @param args command line arguments
      *                 Argument 0 is a URL to a web server
      *                 Argument 1 is a local filename
-     * 
+     *
      */
     public static void main(String[] args) throws Exception {
         if (args.length != 2) {
@@ -96,41 +96,41 @@ public class PostXML {
             System.out.println("<url> - the URL to post the file to");
             System.out.println("<filename> - file to post to the URL");
             System.out.println();
-			System.exit(1);
-		}
-		
-		String strURL = args[0];
-		
-		URL u = new URL(strURL);
-		
-		String strXMLFilename = args[1];
+            System.exit(1);
+        }
 
-		InputStream input = null;
-		
-		input = new FileInputStream(strXMLFilename);
+        String strURL = args[0];
 
-		PostMethod post = new PostMethod();
+        URL u = new URL(strURL);
 
-		post.setRequestBody(input);
-		
+        String strXMLFilename = args[1];
+
+        InputStream input = null;
+
+        input = new FileInputStream(strXMLFilename);
+
+        PostMethod post = new PostMethod();
+
+        post.setRequestBody(input);
+
         if ((u.getPath() == null) || (u.getPath().length() == 0)) {
-			post.setPath("/");
-		}
+            post.setPath("/");
+        }
         else {
-			post.setPath(u.getPath());
-		}
-		post.setRequestHeader("Content-type", "text/xml");
-				
-		HttpClient hc = new HttpClient();
+            post.setPath(u.getPath());
+        }
+        post.setRequestHeader("Content-type", "text/xml");
+
+        HttpClient hc = new HttpClient();
         HostConfiguration cfg = new HostConfiguration();
         cfg.setHost(new URI(u));
-		
-		int iResultCode = hc.executeMethod(post);
-		
-		System.out.println("iResultCode = " + iResultCode);
 
-		System.out.println("Server response:" + post.getResponseBodyAsString() );
+        int iResultCode = hc.executeMethod(post);
+
+        System.out.println("iResultCode = " + iResultCode);
+
+        System.out.println("Server response:" + post.getResponseBodyAsString() );
 
         post.releaseConnection();
-	}
+    }
 }

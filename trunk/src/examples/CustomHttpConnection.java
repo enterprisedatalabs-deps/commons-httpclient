@@ -1,4 +1,7 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/Attic/CustomHttpConnection.java,v 1.2 2003/02/13 09:14:43 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/02/13 09:14:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,40 +66,40 @@ import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.URI;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
-import org.apache.commons.httpclient.protocol.Protocol; 
+import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.ConnectMethod;
 
 /**
- * This example demonstrates how to establishing connection to an HTTP server 
+ * This example demonstrates how to establishing connection to an HTTP server
  * when higher level of control is desired
- * 
+ *
  * @author Armando Anton
  * @author Oleg Kalnichevski
  */
 
 public class CustomHttpConnection
 {
-	public static void main(String[] args) throws Exception
-	{
+    public static void main(String[] args) throws Exception
+    {
         if (args.length != 1)
         {
             System.err.println("Usage: java CustomHttpConnection <url>");
             System.err.println("<url> The url of a webpage");
-			System.exit(1);
-		}
-		
+            System.exit(1);
+        }
+
         URI uri = new URI(args[0].toCharArray()); // i like this constructor :)
 
-		String schema = uri.getScheme();
-		if ((schema == null) || (schema.equals("")))
-		{
-			schema = "http";
-		}
-		Protocol protocol = Protocol.getProtocol(schema);
+        String schema = uri.getScheme();
+        if ((schema == null) || (schema.equals("")))
+        {
+            schema = "http";
+        }
+        Protocol protocol = Protocol.getProtocol(schema);
 
         HttpState state = new HttpState();
-		
+
         HttpMethod method = new GetMethod(uri.toString());
         String host = uri.getHost();
         int port = uri.getPort();
@@ -105,13 +108,13 @@ public class CustomHttpConnection
 
         connection.setProxyHost(System.getProperty("http.proxyHost"));
         connection.setProxyPort( Integer.parseInt(System.getProperty("http.proxyPort","80")));
-        
+
         if (System.getProperty("http.proxyUserName") != null)
         {
-        	state.setProxyCredentials(null, 
-        	  new UsernamePasswordCredentials(
-        	    System.getProperty("http.proxyUserName"),
-        	    System.getProperty("http.proxyPassword")));
+            state.setProxyCredentials(null,
+              new UsernamePasswordCredentials(
+                System.getProperty("http.proxyUserName"),
+                System.getProperty("http.proxyPassword")));
         }
 
         if (connection.isProxied() && connection.isSecure()) {
@@ -119,11 +122,11 @@ public class CustomHttpConnection
         }
         method.execute(state, connection);
 
-	    if (method.getStatusCode() == HttpStatus.SC_OK) {
-	        System.out.println(method.getResponseBodyAsString());
-	    } else {
-	    	System.out.println("Unexpected failure: " + method.getStatusLine().toString());
-	    }
-	    method.releaseConnection();
-	}
+        if (method.getStatusCode() == HttpStatus.SC_OK) {
+            System.out.println(method.getResponseBodyAsString());
+        } else {
+            System.out.println("Unexpected failure: " + method.getStatusLine().toString());
+        }
+        method.releaseConnection();
+    }
 }
