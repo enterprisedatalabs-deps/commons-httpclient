@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.28 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.28 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.29 2003/09/08 02:00:03 mbecke Exp $
+ * $Revision: 1.29 $
+ * $Date: 2003/09/08 02:00:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.28 2003/08/12 02:35:17 mbecke Exp $
+ * @version $Id: TestAuthenticator.java,v 1.29 2003/09/08 02:00:03 mbecke Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -352,6 +352,40 @@ public class TestAuthenticator extends TestNoHostBase {
         AuthScheme authscheme = new DigestScheme(challenge);
         assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
+        checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
+    }
+
+    public void testDigestAuthenticationWithStaleNonce() throws Exception {
+        
+        String headers =
+            "HTTP/1.1 401 OK\r\n" +
+            "Connection: close\r\n" +
+            "Content-Length: 0\r\n" +
+            "WWW-Authenticate: Digest realm=\"realm1\", nonce=\"ABC123\"\r\n";
+        String headers2 =
+            "HTTP/1.1 401 OK\r\n" +
+            "Connection: close\r\n" +
+            "Content-Length: 0\r\n" +
+            "WWW-Authenticate: Digest realm=\"realm1\", nonce=\"321CBA\", stale=\"true\"\r\n";
+        String headers3 = 
+            "HTTP/1.1 200 OK\r\n" +
+            "Connection: close\r\n" +
+            "Server: HttpClient Test/2.0\r\n\r\n" +
+            "stuff\r\n";
+        
+        SimpleHttpConnection conn = new SimpleHttpConnection();
+        
+        conn.addResponse(headers);
+        conn.addResponse(headers2);
+        conn.addResponse(headers3);
+        UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
+        client.getState().setCredentials(null, null, cred);
+
+        connectionManager.setConnection(conn);
+
+        SimpleHttpMethod method = new SimpleHttpMethod();
+        method.setDoAuthentication(true);
+        assertEquals("Authentication failed", 200, client.executeMethod(method));
         checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.6 2003/08/13 19:57:10 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2003/08/13 19:57:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.7 2003/09/08 02:00:03 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/09/08 02:00:03 $
  *
  * ====================================================================
  *
@@ -102,6 +102,22 @@ public class DigestScheme extends RFC2617Scheme {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 
         'e', 'f'
     };
+
+    /**
+     * Gets an ID based upon the realm and the nonce value.  This ensures that requests
+     * to the same realm with different nonce values will succeed.  This differentiation
+     * allows servers to request re-authentication using a fresh nonce value.
+     */
+    public String getID() {
+        
+        String id = getRealm();
+        String nonce = getParameter("nonce");
+        if (nonce != null) {
+            id += "-" + nonce;
+        }
+        
+        return id;
+    }
 
     /**
      * Constructor for the digest authentication scheme.
