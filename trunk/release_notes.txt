@@ -15,6 +15,8 @@ New features:
 
  * Support for tunneled HTTP proxies via the ProxyClient
 
+ * Ability to abort execution of HTTP methods
+
 (2) Connection management
 
  * Support for closing idle connections
@@ -47,6 +49,9 @@ New features:
 
 Changes on the CVS trunk:
 -------------------------
+
+ * 20288 - Added ability to abort execution of HTTP methods
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
 
  * 24154 - Socket timeout can be specified at the connection manager, connection or method level
            Contributed by Oleg Kalnichevski <olegk at apache.org>
