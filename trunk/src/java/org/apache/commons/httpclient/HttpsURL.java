@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpsURL.java,v 1.10 2004/05/14 09:47:34 oglueck Exp $
- * $Revision: 1.10 $
- * $Date: 2004/05/14 09:47:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpsURL.java,v 1.11 2004/09/30 17:26:41 oglueck Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/09/30 17:26:41 $
  *
  * ====================================================================
  *
@@ -120,7 +120,6 @@ public class HttpsURL extends HttpURL {
      */
     public HttpsURL(String host, int port, String path) throws URIException {
         this(null, host, port, path, null, null);
-        checkValid();
     }
 
 
@@ -138,7 +137,6 @@ public class HttpsURL extends HttpURL {
         throws URIException {
 
         this(null, host, port, path, query, null);
-        checkValid();
     }
 
 
@@ -154,10 +152,7 @@ public class HttpsURL extends HttpURL {
     public HttpsURL(String user, String password, String host)
         throws URIException {
 
-        this((user == null) ? null : user 
-            + ((password == null) ? "" : ':' +  password),
-                host, -1, null, null, null);
-        checkValid();
+        this(user, password, host, -1, null, null, null);
     }
 
 
@@ -174,10 +169,7 @@ public class HttpsURL extends HttpURL {
     public HttpsURL(String user, String password, String host, int port)
         throws URIException {
 
-        this((user == null) ? null : user 
-            + ((password == null) ? "" : ':' +  password),
-                host, port, null, null, null);
-        checkValid();
+        this(user, password, host, port, null, null, null);
     }
 
 
@@ -195,10 +187,7 @@ public class HttpsURL extends HttpURL {
     public HttpsURL(String user, String password, String host, int port,
             String path) throws URIException {
 
-        this((user == null) ? null : user 
-            + ((password == null) ? "" : ':' +  password),
-                host, port, path, null, null);
-        checkValid();
+        this(user, password, host, port, path, null, null);
     }
 
 
@@ -217,10 +206,7 @@ public class HttpsURL extends HttpURL {
     public HttpsURL(String user, String password, String host, int port,
             String path, String query) throws URIException {
 
-        this((user == null) ? null : user 
-            + ((password == null) ? "" : ':' + password),
-                host, port, path, query, null);
-        checkValid();
+        this(user, password, host, port, path, query, null);
     }
 
 
@@ -238,14 +224,17 @@ public class HttpsURL extends HttpURL {
         throws URIException {
 
         this(null, host, -1, path, query, fragment);
-        checkValid();
     }
 
 
     /**
      * Construct a HTTPS URL from given components.
      *
-     * @param userinfo the userinfo string
+     * Note: The <code>userinfo</code> format is normally
+     * <code>&lt;username&gt;:&lt;password&gt;</code> where
+     * username and password must both be URL escaped.
+     *  
+     * @param userinfo the userinfo string whose parts are URL escaped
      * @param host the host string
      * @param path the path string
      * @param query the query string
@@ -257,14 +246,17 @@ public class HttpsURL extends HttpURL {
             String fragment) throws URIException {
 
         this(userinfo, host, -1, path, query, fragment);
-        checkValid();
     }
 
 
     /**
      * Construct a HTTPS URL from given components.
      *
-     * @param userinfo the userinfo string
+     * Note: The <code>userinfo</code> format is normally
+     * <code>&lt;username&gt;:&lt;password&gt;</code> where
+     * username and password must both be URL escaped.
+     *  
+     * @param userinfo the userinfo string whose parts are URL escaped
      * @param host the host string
      * @param port the port number
      * @param path the path string
@@ -275,14 +267,17 @@ public class HttpsURL extends HttpURL {
         throws URIException {
 
         this(userinfo, host, port, path, null, null);
-        checkValid();
     }
 
 
     /**
      * Construct a HTTPS URL from given components.
      *
-     * @param userinfo the userinfo string
+     * Note: The <code>userinfo</code> format is normally
+     * <code>&lt;username&gt;:&lt;password&gt;</code> where
+     * username and password must both be URL escaped.
+     *  
+     * @param userinfo the userinfo string whose parts are URL escaped
      * @param host the host string
      * @param port the port number
      * @param path the path string
@@ -294,14 +289,17 @@ public class HttpsURL extends HttpURL {
             String query) throws URIException {
 
         this(userinfo, host, port, path, query, null);
-        checkValid();
     }
 
 
     /**
      * Construct a HTTPS URL from given components.
      *
-     * @param userinfo the userinfo string
+     * Note: The <code>userinfo</code> format is normally
+     * <code>&lt;username&gt;:&lt;password&gt;</code> where
+     * username and password must both be URL escaped.
+     *  
+     * @param userinfo the userinfo string whose parts are URL escaped
      * @param host the host string
      * @param port the port number
      * @param path the path string
@@ -320,7 +318,7 @@ public class HttpsURL extends HttpURL {
             buff.append(_default_scheme);
             buff.append("://");
             if (userinfo != null) {
-                buff.append(URIUtil.encode(userinfo, URI.allowed_userinfo));
+                buff.append(userinfo);
                 buff.append('@');
             }
             if (host != null) {
@@ -350,6 +348,23 @@ public class HttpsURL extends HttpURL {
         checkValid();
     }
 
+    /**
+     * Construct a HTTP URL from given components.
+     *
+     * @param user the user name
+     * @param password his or her password
+     * @param host the host string
+     * @param port the port number
+     * @param path the path string
+     * @param query the query string
+     * @param fragment the fragment string
+     * @throws URIException If {@link #checkValid()} fails
+     * @see #getDefaultProtocolCharset
+     */
+    public HttpsURL(String user, String password, String host, int port,
+            String path, String query, String fragment) throws URIException {
+        this(HttpURL.toUserinfo(user, password), host, port, path, query, fragment);
+    }    
 
     /**
      * Construct a HTTPS URL with a given relative HTTPS URL string.
