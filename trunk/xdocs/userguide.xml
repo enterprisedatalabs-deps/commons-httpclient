@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient User Guide</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: userguide.xml,v 1.4 2004/09/15 02:50:11 mbecke Exp $</revision>
+    <revision>$Id: userguide.xml,v 1.5 2004/09/16 06:24:43 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -35,9 +35,8 @@
           HttpClient.</td>
         </tr>
         <tr>
-          <td><a href="redirects.html">Cross Host Redirects</a></td>
-          <td>Provide sample code for handling redirects
-          across hosts.</td>
+          <td><a href="redirects.html">Redirects Handling</a></td>
+          <td>Provide sample code for custom redirects handling.</td>
         </tr>
         <tr>
           <td><a href="exception-handling.html">Exception Handling</a></td>

@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient exception handling guide</title>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: exception-handling.xml,v 1.1 2004/09/04 17:02:04 mbecke Exp $</revision>
+    <revision>$Id: exception-handling.xml,v 1.2 2004/09/16 06:24:43 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -327,7 +327,7 @@ HttpMethodRetryHandler myretryhandler = new HttpMethodRetryHandler() {
         
 GetMethod httpget = new GetMethod("http://www.whatever.com/");
 httpget.getParams().
-    setParameter(HttpMethodRetryHandler.HANDLER, myretryhandler);
+    setParameter(HttpMethodParams.RETRY_HANDLER, myretryhandler);
 try {
     client.executeMethod(httpget);
     System.out.println(httpget.getStatusLine().toString());

@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient preference architecture and configuration guide</title>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: preference-api.xml,v 1.1 2004/09/15 02:50:11 mbecke Exp $</revision>
+    <revision>$Id: preference-api.xml,v 1.2 2004/09/16 06:24:43 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -350,6 +350,37 @@ global--+                            | DefaultHttpParams
           <td><p><a href="apidocs/org/apache/commons/httpclient/DefaultHttpMethodRetryHandler.html">
              default implementation</a></p></td>
         </tr>
+        <tr>
+          <td><p>http.dateparser.patterns</p></td>
+          <td><p><a href="http://java.sun.com/j2se/1.4.2/docs/api/java/util/Collection.html">
+            Collection</a></p></td>
+          <td>
+           <p>Date patterns used for parsing. The patterns are stored in a 
+            <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/util/Collection.html">
+            Collection</a> and must be compatible with 
+            <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/text/SimpleDateFormat.html">
+            SimpleDateFormat</a>.
+           </p>
+          </td>
+          <td>
+           <p>
+            'EEE, dd MMM yyyy HH:mm:ss zzz',<br/>
+            'EEEE, dd-MMM-yy HH:mm:ss zzz',<br/>
+            'EEE MMM d HH:mm:ss yyyy',<br/>
+            'EEE, dd-MMM-yyyy HH:mm:ss z',<br/>
+            'EEE, dd-MMM-yyyy HH-mm-ss z',<br/>
+            'EEE, dd MMM yy HH:mm:ss z',<br/>
+            'EEE dd-MMM-yyyy HH:mm:ss z',<br/>
+            'EEE dd MMM yyyy HH:mm:ss z',<br/>
+            'EEE dd-MMM-yyyy HH-mm-ss z',<br/>
+            'EEE dd-MMM-yy HH:mm:ss z',<br/>
+            'EEE dd MMM yy HH:mm:ss z',<br/>
+            'EEE,dd-MMM-yy HH:mm:ss z',<br/>
+            'EEE,dd-MMM-yyyy HH:mm:ss z',<br/>
+            'EEE, dd-MM-yyyy HH:mm:ss z'
+           </p>
+          </td>
+        </tr>
       </table>
        <p>
          Whenever a parameter is left undefined (no value is explicitly set anywhere in 
@@ -415,6 +446,21 @@ global--+                            | DefaultHttpParams
            The value to set on <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/net/Socket.html#setReceiveBufferSize(int)">
            Socket.setReceiveBufferSize(int)</a>. This value is a suggestion to the kernel from the 
            application about the size of buffers to use for the data to be received over the socket.
+           </p>
+          </td>
+          <td><p><code>&lt;undefined&gt;</code></p></td>
+        </tr>
+        <tr>
+          <td><p>http.socket.linger</p></td>
+          <td><p>Integer</p></td>
+          <td>
+           <p>
+           The linger time (<code>SO_LINGER</code>) in seconds. This option disables/enables 
+           immediate return from a close() of a TCP Socket. Enabling this option with a non-zero 
+           Integer timeout means that a close() will block pending the transmission and 
+           acknowledgement of all data written to the peer, at which point the socket is closed
+           gracefully. Value <code>0</code> implies that the option is disabled. Value 
+           <code>-1</code> implies that the JRE default is used.
            </p>
           </td>
           <td><p><code>&lt;undefined&gt;</code></p></td>
@@ -500,9 +546,42 @@ global--+                            | DefaultHttpParams
          default behavior is likely to provide the best compatibility with widely used HTTP servers. 
        </p> 
       </subsection>
+
+      <subsection name="Host configuration parameters">
+      <p>
+       Applicable at the following levels: <b>global</b> -&gt; <b>client</b> -&gt; <b>host</b>
+      </p>
+      <table>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+        <tr>
+          <td><p>http.default-headers</p></td>
+          <td><p><a href="http://java.sun.com/j2se/1.4.2/docs/api/java/util/Collection.html">
+            Collection</a></p></td>
+          <td>
+           <p>The request headers to be sent per default with each request. This parameter expects
+            a value of type 
+            <a href="http://java.sun.com/j2se/1.4.2/docs/api/java/util/Collection.html">Collection</a>. 
+            The collection is expected to contain 
+            <a href="apidocs/org/apache/commons/httpclient/Header.html">HTTP headers</a></p>
+          </td>
+          <td><p><code>&lt;undefined&gt;</code></p></td>
+        </tr>
+      </table>
+       <p>
+         Whenever a parameter is left undefined (no value is explicitly set anywhere in 
+         the parameter hierarchy) HttpClient will use its best judgment to pick up a value.  This
+         default behavior is likely to provide the best compatibility with widely used HTTP servers. 
+       </p> 
+      </subsection>
+
       <subsection name="HTTP client parameters">
       <p>
-       Applicable at the following levels: <b>client</b>
+       Applicable at the following levels: <b>global</b> -&gt; <b>client</b>
       </p>
       <table>
         <tr>

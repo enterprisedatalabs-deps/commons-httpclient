@@ -5,7 +5,8 @@
   <properties>
     <title>HttpClient Tutorial</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: tutorial.xml,v 1.6 2004/08/03 04:11:09 adrian Exp $</revision>
+    <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
+    <revision>$Id: tutorial.xml,v 1.7 2004/09/16 06:24:43 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -53,12 +54,12 @@
       after the other.  Obviously, if we don't read the entire response to
       the first request, the left over data will get in the way of the second
       response.  <em>HttpClient</em> tries to handle this but to avoid problems it is
-      important to always read the entire response and release the connection.</p>
+      important to always release the connection.</p> Upon the connection release
+      HttpClient will do its best to ensure that the connection is reusable.
 
       <div style="font-style: italic; border: 1px solid #888; margin-left: 7px; margin-right: 7px; margin-top: 1em; margin-bottom: 1px;">
         <p>
-          It is important to always read the entire
-          response and release the connection regardless of whether the server
+          It is important to always release the connection regardless of whether the server
           returned an error or not.
         </p>
       </div>
@@ -90,54 +91,64 @@
       with any errors that occur.</p>
 
       <p>There are two kinds of exceptions that could be thrown by
-      executeMethod, <code>HttpRecoverableException</code> and
-      <code>IOException</code>.</p>
+      executeMethod, <code>HttpException</code> and <code>IOException</code>.
+      </p>
     
-        <subsection name="HttpRecoverableException">
-          <p>A HttpRecoverableException is thrown when an error occurs that is
-          likely to be a once-off problem.  Usually the request will succeed on
-          a second attempt, so retrying the connection is generally
-          recommended.  Note that HttpRecoverableException actually extends
-          IOException so you can just ignore it and catch the IOException if
-          your application does not retry the request.</p>
-        </subsection>
-          
-        <subsection name="IOException">
-          <p>An IOException is thrown when the request cannot be sent at all
-          and retrying the connection is also likely to fail.  This may be
-          caused by a number of situations including the server being down,
-          inability to resolve the domain name or the server refusing the
-          connection.</p>
-        </subsection>
-
         <p>The other useful piece of information is the status code that is
         returned by the server.  This code is returned by executeMethod as an
         int and can be used to determine if the request was successful or not
         and can sometimes indicate that further action is required by the
         client such as providing authentication credentials.</p>
 
+        <subsection name="HttpException">
+          <p>An HttpException represents a logical error and is thrown when the request 
+           cannot be sent or the response cannot be processed due to a fatal violation of 
+           the HTTP protocol violation. Usually this kind of exceptions cannot be recovered 
+           from. For a detailed discussion on protocol exceptions please refer to 
+           <a href="exception-handling.html#Protocol exceptions">the HttpClient exception 
+           handling guide</a>. Note that HttpException actually extends IOException 
+           so you can just ignore it and catch the IOException if your application does 
+           not distinguish between protocol and transport errors.</p>
+        </subsection>
+
+        <subsection name="IOException">
+          <p>A plain IOException (which is not a subclass of HttpException) represents a 
+           transport error and is thrown when an error occurs that is likely to be a 
+           once-off I/O problem. Usually the request has a good chance of succeeding on
+           a second attempt, so per default HttpClient will try to recover the request 
+           automatically. For a detailed discussion on transport exceptions please refer to 
+           <a href="exception-handling.html#Transport exceptions">the HttpClient exception 
+           handling guide</a>.</p>
+        </subsection>
+          
+        <subsection name="Method recovery">
+        <p>Per default HttpClient will automatically attempt to recover from the not-fatal 
+        errors, that is, when a plain IOException is thrown. HttpClient will retry the 
+        method five times provided that the request has never been fully transmitted to 
+        the target server. For a detailed discussion on HTTP method recovery please refer 
+        to <a href="exception-handling.html#HTTP transport safety">the HttpClient 
+        exception handling guide</a></p>
+
         <source><![CDATA[
-          int statusCode = -1;
-          // We will retry up to 3 times.
-          for (int attempt = 0; statusCode == -1 && attempt < 3; attempt++) {
-              try {
-                  // execute the method.
-                  statusCode = client.executeMethod(method);
-              } catch (HttpRecoverableException e) {
-                  System.err.println("A recoverable exception occurred,
-                  retrying.  " + e.getMessage());
-              } catch (IOException e) {
-                  System.err.println("Failed to download file.");
-                  e.printStackTrace();
-                  System.exit(-1);
-              }
-          }
-          // Check that we didn't run out of retries.
-          if (statusCode == -1) {
-              System.err.println("Failed to recover from exception.");
-              System.exit(-2);
-          }]]>
-        </source>
+// set per default
+client.getParams().setParameter(HttpMethodParams.RETRY_HANDLER, 
+  new DefaultHttpMethodRetryHandler());]]></source>
+
+        <p>Default recovery procedure can be replaced with a custom one. The number 
+         of automatic retries can be increased. HttpClient can also be instructed to
+         retry the method even though the request may have already been processed by 
+         the server and the I/O exception has occurred while receiving the response. 
+         Please exercise caution when enabling auto-retrial. Use it only if the method
+         is known to be idempotent, that is, it is known to be safe to retry multiple 
+         times without causing data corruption or data inconsistency.</p>
+        <p>The rule of thumb is GET methods are usually safe unless known otherwise, 
+         entity enclosing methods such as POST and PUT are usually unsafe unless known 
+         otherwise.</p>
+
+        <source><![CDATA[
+DefaultMethodRetryHandler retryhandler = new DefaultMethodRetryHandler(10, true);
+client.getParams().setParameter(HttpMethodParams.RETRY_HANDLER, retryhandler);]]></source>
+        </subsection>
     </section> 
 
     <section name="Read the Response">
@@ -193,61 +204,54 @@
       the program below.</p>
 
       <source><![CDATA[
-        import org.apache.commons.httpclient.*;
-        import org.apache.commons.httpclient.methods.*;
-        import java.io.*;
+import org.apache.commons.httpclient.*;
+import org.apache.commons.httpclient.methods.*;
+import org.apache.commons.httpclient.params.HttpMethodParams;
 
-        public class HttpClientTutorial {
-          
-          private static String url = "http://www.apache.org/";
+import java.io.*;
 
-          public static void main(String[] args) {
-            // Create an instance of HttpClient.
-            HttpClient client = new HttpClient();
+public class HttpClientTutorial {
+  
+  private static String url = "http://www.apache.org/";
 
-            // Create a method instance.
-            HttpMethod method = new GetMethod(url);
-            
-            try {
-              // Execute the method.
-              int statusCode = -1;
-              byte[] responseBody = null;
-              // We will retry up to 3 times.
-              for (int attempt = 0; statusCode == -1 && attempt < 3; attempt++) {
-                try {
-                  // execute the method.
-                  statusCode = client.executeMethod(method);
-                } catch (HttpRecoverableException e) {
-                  System.err.println(
-                    "A recoverable exception occurred, retrying." + 
-                    e.getMessage());
-                } catch (IOException e) {
-                  System.err.println("Failed to download file.");
-                  e.printStackTrace();
-                  System.exit(-1);
-                }
-              }
-              // Check that we didn't run out of retries.
-              if (statusCode == -1) {
-                System.err.println("Failed to recover from exception.");
-                System.exit(-2);
-              }
+  public static void main(String[] args) {
+    // Create an instance of HttpClient.
+    HttpClient client = new HttpClient();
 
-              // Read the response body.
-              responseBody = method.getResponseBody();
+    // Create a method instance.
+    GetMethod method = new GetMethod(url);
+    
+    // Provide custom retry handler is necessary
+    method.getParams().setParameter(HttpMethodParams.RETRY_HANDLER, 
+    		new DefaultHttpMethodRetryHandler(3, false));
 
-            } finally {
-              // Release the connection.
-              method.releaseConnection();
-            }
+    try {
+      // Execute the method.
+      int statusCode = client.executeMethod(method);
 
-            // Deal with the response.
-            // Use caution: ensure correct character encoding and is not binary data
-            System.err.println(new String(responseBody));
+      if (statusCode != HttpStatus.SC_OK) {
+        System.err.println("Method failed: " + method.getStatusLine());
+      }
 
-          }
-        }
-      ]]></source>
+      // Read the response body.
+      byte[] responseBody = method.getResponseBody();
+
+      // Deal with the response.
+      // Use caution: ensure correct character encoding and is not binary data
+      System.out.println(new String(responseBody));
+
+    } catch (HttpException e) {
+      System.err.println("Fatal protocol violation: " + e.getMessage());
+      e.printStackTrace();
+    } catch (IOException e) {
+      System.err.println("Fatal transport error: " + e.getMessage());
+      e.printStackTrace();
+    } finally {
+      // Release the connection.
+      method.releaseConnection();
+    }  
+  }
+}]]></source>
     </section>
   </body>
 </document>

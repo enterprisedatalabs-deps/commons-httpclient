@@ -5,20 +5,16 @@
   <properties>
     <title>Cross Host Redirects</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: redirects.xml,v 1.3 2003/06/04 02:28:14 mbecke Exp $</revision>
+    <revision>$Id: redirects.xml,v 1.4 2004/09/16 06:24:43 olegk Exp $</revision>
   </properties>
 
   <body>
 
     <section name="Introduction">
-      <p>This document provides a brief guide to handling cross host redirects
-        with <em>HttpClient</em>.  In future versions, it is anticipated that
-        this will be handled by the <code>HttpClient</code> class automatically.  
-        However due to technical constraints and the desire to stabilise the API for a 2.0
-        release sooner rather than later, this ability is yet to be implemented.
-        Redirects to a different URL on the same host, port and protocol is supported.</p>
+      <p>This document provides a brief guide to custom handling of redirects
+        with <em>HttpClient</em>.</p>
 
-        <p>There are also a few types of redirect that HttpClient can't handle
+        <p>There are a few types of redirect that HttpClient can't handle
         automatically either because they require user interaction or are
         outside of the scope of HttpClient.  These status codes are listed <a
         href="#Special%20Redirect%20Codes">below</a>.</p>
@@ -28,7 +24,7 @@
       <p>When a server returns a redirect instruction to HttpClient that
       requires connecting to a different host, HttpClient will simply return
       the redirect status code as the response status.  All response codes
-      between 300 and 399 inclusive are redirect resonses of
+      between 300 and 399 inclusive are redirect responses of
       some form.  The most common redirect response codes are:</p>
 
       <ul>

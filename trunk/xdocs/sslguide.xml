@@ -6,7 +6,7 @@
     <title>HttpClient SSL Guide</title>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
     <author email="adrian@intencha.com">Adrian Sutton</author>
-    <revision>$Id: sslguide.xml,v 1.4 2004/04/15 21:07:45 olegk Exp $</revision>
+    <revision>$Id: sslguide.xml,v 1.5 2004/09/16 06:24:43 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -32,9 +32,12 @@
       <source><![CDATA[
   HttpClient httpclient = new HttpClient();
   GetMethod httpget = new GetMethod("https://www.verisign.com/"); 
-  httpclient.executeMethod(httpget);
-  System.out.println(httpget.getStatusLine().toString());
-      ]]></source>
+  try { 
+    httpclient.executeMethod(httpget);
+    System.out.println(httpget.getStatusLine());
+  } finally {
+    httpget.releaseConnection();
+  }]]></source>
       
       <p>
         HTTPS communication via an authenticating proxy server is also no different from plain HTTP 
@@ -47,10 +50,13 @@
   httpclient.getHostConfiguration().setProxy("myproxyhost", 8080);
   httpclient.getState().setProxyCredentials("my-proxy-realm", " myproxyhost",
   new UsernamePasswordCredentials("my-proxy-username", "my-proxy-password"));
-  GetMethod httpget = new GetMethod("https://www.verisign.com/"); 
-  httpclient.executeMethod(httpget);
-  System.out.println(httpget.getStatusLine().toString());
-      ]]></source>
+  GetMethod httpget = new GetMethod("https://www.verisign.com/");
+  try { 
+    httpclient.executeMethod(httpget);
+    System.out.println(httpget.getStatusLine());
+  } finally {
+    httpget.releaseConnection();
+  }]]></source>
 
     </section>
 
@@ -114,8 +120,12 @@ Protocol myhttps = new Protocol("https", new MySSLSocketFactory(), 443);
 HttpClient httpclient = new HttpClient();
 httpclient.getHostConfiguration().setHost("www.whatever.com", 443, myhttps);
 GetMethod httpget = new GetMethod("/");
-httpclient.executeMethod(httpget);
-      ]]></source>
+try {
+  httpclient.executeMethod(httpget);
+  System.out.println(httpget.getStatusLine());
+} finally {
+  httpget.releaseConnection();
+}]]></source>
 
       </li>
 
@@ -140,8 +150,13 @@ new Protocol("https", new MySSLSocketFactory(), 9443));
       <source><![CDATA[
 HttpClient httpclient = new HttpClient();
 GetMethod httpget = new GetMethod("myhttps://www.whatever.com/");
-httpclient.executeMethod(httpget);
-      ]]></source>
+try {
+  httpclient.executeMethod(httpget);
+  System.out.println(httpget.getStatusLine());
+} finally {
+  httpget.releaseConnection();
+}]]></source>
+
 
       <p>
        If you want this protocol to represent the default SSL protocol implementation, simply register
@@ -153,8 +168,12 @@ Protocol.registerProtocol("https",
 new Protocol("https", new MySSLSocketFactory(), 443));
 HttpClient httpclient = new HttpClient();
 GetMethod httpget = new GetMethod("https://www.whatever.com/");
-httpclient.executeMethod(httpget);
-      ]]></source>
+try {
+  httpclient.executeMethod(httpget);
+  System.out.println(httpget.getStatusLine());
+} finally {
+  httpget.releaseConnection();
+}]]></source>
 
       </li>
 
@@ -223,35 +242,15 @@ httpclient.executeMethod(httpget);
 
         <li>
         <p>
-         <strong>Non-preemptive authentication with a HTTPS server fails when connecting via a proxy</strong>
-        </p>
-
-        <p>
-         This problem is caused by a serious flaw in HttpClient design and cannot be fixed without
-         breaking the existing APIs. The problem will be addressed in HttpClient release 2.1.
-        </p>
-        <p>
-         <strong>Workaround:</strong> Use preemptive server authentication or
-         configure the server to keep the connection alive when returning an
-         authorization challenge. Please note that only 
-         BASIC authentication can be used preemptively. For more detailed
-         information please refer to the
-         <a href="authentication.html">Authentication Guide</a>.
-        </p>
-        </li>
-
-        <li>
-        <p>
          <strong>JSSE prior to Java 1.4 incorrectly reports socket timeout.</strong>
         </p>
         <p>
          Prior to Java 1.4, in Sun's JSSE implementation, a read operation that has timed out incorrect
          reports end of stream condition instead of throwing java.io.InterruptedIOException as expected.
-         HttpClient responds to this exception by assuming that the connection was dropped and throws a recoverable
-         HTTP exception: Error in parsing the status line from the response: unable to find line starting with "HTTP".
-         It should instead report "java.io.InterruptedIOException: Read timed out". If you see the "unable to find
-         line..." message when working with an older version of JDK and JSSE, it can be caused by the timeout
-         waiting for data and not by a problem with the connection.
+         HttpClient responds to this exception by assuming that the connection was dropped and throws a 
+         NoHttpResponseException. It should instead report "java.io.InterruptedIOException: Read timed 
+         out". If you encounter NoHttpResponseException when working with an older version of JDK and 
+         JSSE, it can be caused by the timeout waiting for data and not by a problem with the connection.
         </p>
         <p>
          <strong>Work-around:</strong> One possible solution is to increase the timeout value as the server is
