@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.28 2002/04/16 14:30:42 marcsaeg Exp $
- * $Revision: 1.28 $
- * $Date: 2002/04/16 14:30:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.29 2002/07/12 01:51:41 dion Exp $
+ * $Revision: 1.29 $
+ * $Date: 2002/07/12 01:51:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,7 +111,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.28 $ $Date: 2002/04/16 14:30:42 $
+ * @version $Revision: 1.29 $ $Date: 2002/07/12 01:51:41 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -579,9 +579,20 @@ public abstract class HttpMethodBase implements HttpMethod {
                                 if(-1 == port) {
                                     port = connection.isSecure() ? 443 : 80;
                                 }
+                                if (log.isDebugEnabled()) {
+                                    log.debug("building current URL as " +
+                                        "protocol=" + protocol + 
+                                        ", host=" + connection.getHost() +
+                                        ", port=" + port +
+                                        ", port=" + getPath()
+                                        );
+                                }
                                 URL currentUrl = new URL(protocol,connection.getHost(),port,getPath());
                                 url = new URL(currentUrl, location.getValue());
                             } else {
+                                if (log.isDebugEnabled()) {
+                                    log.debug("building url from :" + location.getValue());
+                                }
                                 url = new URL(location.getValue());
                             }                            
                         } catch(MalformedURLException e) {
