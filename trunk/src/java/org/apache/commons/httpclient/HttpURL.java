@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.3 2002/10/26 17:27:36 jericho Exp $
- * $Revision: 1.3 $
- * $Date: 2002/10/26 17:27:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpURL.java,v 1.4 2002/10/29 13:53:54 jericho Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/10/29 13:53:54 $
  *
  * ====================================================================
  *
@@ -562,7 +562,7 @@ public class HttpURL extends URI {
 
 
     /**
-     * Set the array of the query.
+     * Set the query as the name and value pair.
      *
      * @param queryName the array of the query string.
      * @param queryValue the array of the query string.
