@@ -5,7 +5,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: contributors.xml,v 1.6 2002/08/02 19:45:31 jsdever Exp $</revision>
+      <revision>$Id: contributors.xml,v 1.7 2002/08/08 01:54:01 sullis Exp $</revision>
    </properties>
 
    <body>
@@ -29,8 +29,9 @@
             <li>Ryan Lubke</li>
             <li>Simon Roberts</li>
             <li>Marc A. Saegesser</li>
-            <li>Tim Stephenson</li>
             <li>Davanum Srinivas</li>
+            <li>Tim Stephenson</li>
+            <li>Sean C. Sullivan</li>
             <li>Adrian Sutton</li>
             <li>Matt Troutman</li>
             <li>Jeff Turner</li>
