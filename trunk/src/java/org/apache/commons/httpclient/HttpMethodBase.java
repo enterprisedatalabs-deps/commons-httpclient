@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.91 2002/12/19 10:23:35 oglueck Exp $
- * $Revision: 1.91 $
- * $Date: 2002/12/19 10:23:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.92 2002/12/19 10:33:38 oglueck Exp $
+ * $Revision: 1.92 $
+ * $Date: 2002/12/19 10:33:38 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.91 $ $Date: 2002/12/19 10:23:35 $
+ * @version $Revision: 1.92 $ $Date: 2002/12/19 10:33:38 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -271,34 +271,34 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param uri either an absolute or relative URI
      */
     public HttpMethodBase(String uri) {
-        
+
         try {
             // is this an absolute URI?
             URL url = new URL( uri );
-            
+
             // set the path, defaulting to root
-            setPath( 
+            setPath(
                 url.getPath() == null
                 ? "/"
                 : url.getPath()
             );
             setQueryString( url.getQuery() );
             hostConfiguration = new HostConfiguration();
-            hostConfiguration.setHost( 
-                url.getHost(), 
-                url.getPort(), 
-                url.getProtocol() 
+            hostConfiguration.setHost(
+                url.getHost(),
+                url.getPort(),
+                url.getProtocol()
             );
-            
+
         } catch ( MalformedURLException e ) {
             // this is not a URL
             int pa = uri.indexOf("?");
-            
+
             if ( !uri.startsWith("/") ) {
                 // this path must be relative to root
                 uri = "/" + uri;
             }
-            
+
             if (pa < 0) { //its just a path
                 setPath(uri);
             } else { //its a path with a query
@@ -306,7 +306,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 setQueryString(uri.substring(pa+1, uri.length()));
             }
         }
-        
+
     }
 
     //~ Methods ································································
@@ -325,19 +325,19 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @see org.apache.commons.httpclient.HttpMethod#getURI()
      */
     public URI getURI() throws URIException {
-        
+
         if ( hostConfiguration == null ) {
             // just use a relative URI, the host hasn't been set
             return new URI( null, null, path, queryString, null );
         } else {
-            
+
             // we only want to include the port if it's not the default
             int port = hostConfiguration.getPort();
             if ( port == hostConfiguration.getProtocol().getDefaultPort() ) {
                 port = -1;
             }
-            
-            return new URI( 
+
+            return new URI(
                 hostConfiguration.getProtocol().getScheme(),
                 null,
                 hostConfiguration.getHost(),
@@ -346,7 +346,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 queryString
             );
         }
-        
+
     }
 
     /**
@@ -1285,7 +1285,7 @@ public abstract class HttpMethodBase implements HttpMethod {
           state.getCookies());
         if ((cookies != null) && (cookies.length > 0))
         {
-        	setRequestHeader(matcher.formatCookieHeader(cookies));
+            setRequestHeader(matcher.formatCookieHeader(cookies));
         }
     }
 
@@ -1334,7 +1334,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if ( conn.getProtocol().getDefaultPort() != port ) {
             host += (":" + port);
         }
-            
+
         setRequestHeader("Host", host);
     }
 
@@ -1567,18 +1567,18 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             CookieSpec parser = CookiePolicy.getDefaultSpec();
             Cookie[] cookies = parser.parse(
-              conn.getHost(), 
+              conn.getHost(),
               conn.getPort(),
-              getPath(), 
+              getPath(),
               conn.isSecure(),
               setCookieHeader);
             for (int i = 0; i < cookies.length; i++)
             {
                 Cookie cookie = cookies[i];
                 parser.validate(
-                  conn.getHost(), 
+                  conn.getHost(),
                   conn.getPort(),
-                  getPath(), 
+                  getPath(),
                   conn.isSecure(),
                   cookie);
                 if (log.isDebugEnabled()) {
@@ -1586,7 +1586,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
                 state.addCookie(cookie);
             }
-              
+
         } catch (HttpException e) {
             if (log.isWarnEnabled()) {
                 log.warn("Cookie rejected: \"" + setCookieHeader.getValue() + "\". " + e.getMessage());
@@ -1658,19 +1658,22 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
-     * @throws IOException when i/o errors occur reading the response
-     * @throws HttpException when a protocol error occurs or state is invalid
+     * @throws HttpException when a protocol or i/o error occurs or state is invalid
      */
     protected void readResponse(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
+    throws HttpException {
         log.trace(
             "enter HttpMethodBase.readResponse(HttpState, HttpConnection)");
-        readStatusLine(state, conn);
-        processStatusLine(state, conn);
-        readResponseHeaders(state, conn);
-        processResponseHeaders(state, conn);
-        readResponseBody(state, conn);
-        processResponseBody(state, conn);
+        try {
+            readStatusLine(state, conn);
+            processStatusLine(state, conn);
+            readResponseHeaders(state, conn);
+            processResponseHeaders(state, conn);
+            readResponseBody(state, conn);
+            processResponseBody(state, conn);
+        } catch(IOException e) {
+            throw new HttpRecoverableException(e.toString());
+        }
     }
 
     /**
