@@ -3,7 +3,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.7 2002/12/03 15:16:42 jsdever Exp $</revision>
+      <revision>$Id: logging.xml,v 1.8 2002/12/17 01:07:59 jsdever Exp $</revision>
    </properties>
 
    <body>
@@ -56,22 +56,8 @@
              System.setProperty("org.apache.commons.logging.simplelog.log.httpclient.wire ", "debug");<br />
              System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient", "trace");<br />
             </blockquote>
-         </p><p>
- 
-            TODO: put the logging guidelines here
          </p>
-
-
-         <ul>
-            <li>
-            </li>
-            <br/>&#xA0;
-            <li>
-            </li>
-            <br/>&#xA0;
-            <li>
-            </li>
-         </ul>
+ 
       </section>
    </body>
 </document>

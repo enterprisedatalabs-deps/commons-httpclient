@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_2_0.txt,v 1.5 2002/08/08 18:21:55 jsdever Exp $
+$Id: RELEASE_PLAN_2_0.txt,v 1.6 2002/12/17 01:07:59 jsdever Exp $
 
 Release Plan for HttpClient 2.0 (revised)
 -----------------------------------------
@@ -63,6 +63,9 @@ The 2.0 release should also include:
    VERSIONING_GUIDELINES.txt document at:
    http://cvs.apache.org/viewcvs/~checkout~/jakarta-commons/VERSIONING-GUIDELINES.txt
 
+ * Releases will be done according to:
+   http://jakarta.apache.org/commons/releases.html
+
    
 Release Manager:
 
@@ -86,17 +89,17 @@ will replace BugZilla in this role.
 
 The previous 2.0 release plan called for a time ordered development
 strategy.  There were set dates for given phases of the implementation.
-This approach will be abandoned in favour of a milestone based 
-development plan.
+This approach will be abandoned in favour of a feature completion 
+based development plan.
 
 Milestone development will begin immeadiately on approval
 of this release plan.  All repository changes that are non-trivial 
 will require a bugzilla bug or feature enhancement request.
 It will be the responsibility of the release manager to categorize
-bugs/features into release milestones, but will always remain
+bugs/features into release versions, but will always remain
 subject to the will of the majority.  In order to declare that a
-milestone has been reached, all bugs/features categorized into 
-that target milestone must be completed and a vote must pass 
+release has been reached, all bugs/features categorized into 
+that target release must be completed and a vote must pass 
 subject to lazy approval.
 
 The following procedure will be followed:
@@ -108,8 +111,8 @@ attached to the relevent BugZilla bug.
 
 Milestone Development Phases:
 
-2.0 Milestone development
-Desinations: 2.0M1, 2.0M2
+2.0 Alpha development
+Desinations: 2.0A1, 2.0A2
 During the previous period of development, many new features
 were added, depenancies were changes, interfaces were impacted.
 During Milestone development, the nature of the changes will
