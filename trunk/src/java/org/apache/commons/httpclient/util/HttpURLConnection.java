@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.4 2002/09/02 15:37:29 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/02 15:37:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.5 2002/09/04 00:58:26 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/09/04 00:58:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,7 +91,7 @@ import java.security.Permission;
  *
  * @author <a href="mailto:vmassol@apache.org">Vincent Massol</a>
  *
- * @version $Id: HttpURLConnection.java,v 1.4 2002/09/02 15:37:29 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.5 2002/09/04 00:58:26 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 
@@ -113,10 +113,6 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
      * The URL to which we are connected
      */
     private URL url;
-
-    private int theKeyPosition;
-
-    private int thePosition;
 
 
 
@@ -250,7 +246,7 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         // a response header. However, getHeaderFieldKey(0) is supposed to 
         // return null. Hence the special case below ...
         
-        if (theKeyPosition == 0) {
+        if (keyPosition == 0) {
             return null;
         }
 
@@ -258,11 +254,11 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         // calling getRequestHeaders.
 
         Header[] headers = this.method.getResponseHeaders();
-        if (theKeyPosition < 0 || theKeyPosition >= headers.length) {
+        if (keyPosition < 0 || keyPosition >= headers.length) {
             return null;
         }
 
-        return headers[theKeyPosition - 1].getName();
+        return headers[keyPosition - 1].getName();
     }
 
     /**
@@ -276,7 +272,7 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         // a response header. However, getHeaderField(0) is supposed to 
         // return the status line. Hence the special case below ...
         
-        if (thePosition == 0) {
+        if (position == 0) {
             if (((HttpMethodBase) this.method).isHttp11()) {
                 return "HTTP/1.1 " + this.method.getStatusCode() 
                     + " " + this.method.getStatusText();
@@ -290,11 +286,11 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         // calling getRequestHeaders.
 
         Header[] headers = this.method.getResponseHeaders();
-        if (thePosition < 0 || thePosition >= headers.length) {
+        if (position < 0 || position >= headers.length) {
             return null;
         }
 
-        return headers[thePosition - 1].getValue();
+        return headers[position - 1].getValue();
     }
 
     /**
