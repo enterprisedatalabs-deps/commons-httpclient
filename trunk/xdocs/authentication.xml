@@ -6,7 +6,7 @@
     <title>HttpClient Authentication Guide</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
-    <revision>$Id: authentication.xml,v 1.7 2003/08/14 00:09:51 adrian Exp $</revision>
+    <revision>$Id: authentication.xml,v 1.8 2003/08/16 00:41:24 adrian Exp $</revision>
   </properties>
 
   <body>
@@ -159,9 +159,18 @@
   <section name="Troubleshooting">
       <p>Some authentication schemes may use cryptographic algorithms. It is recommended to include the
          <a href="http://java.sun.com/products/jce/" target="_blank">Java Cryptography Extension</a> in
-         your runtime environment prior to JDK 1.4.
-        
+         your runtime environment prior to JDK 1.4.  Also note that you must register the JCE
+         implementation manually as HttpClient will not do so automatically.  For instance to
+         register the Sun JCE implementation, you should execute the following code before attempting
+         to use HttpClient.
       </p>
+
+	  <source>
+String secProviderName = "com.sun.crypto.provider.SunJCE");
+java.security.Provider secProvider = 
+    (java.security.Provider)Class.forName(secProviderName).newInstance();
+Security.addProvider(secProvider);
+	  </source>
   </section>
   </body>
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.10 2003/08/13 19:57:10 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/08/13 19:57:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.11 2003/08/16 00:41:24 adrian Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/08/16 00:41:24 $
  *
  * ====================================================================
  *
@@ -68,10 +68,9 @@ import org.apache.commons.httpclient.NTCredentials;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-/**
- * <p>
- * Microsoft proprietary NTLM authentication scheme.
- * </p>
+/** An implementation of the Microsoft proprietary NTLM authentication scheme.  For a detailed
+ * explanation of the NTLM scheme please see <a href="http://davenport.sourceforge.net/ntlm.html">
+ * http://davenport.sourceforge.net/ntlm.html</a>.
  * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
@@ -154,7 +153,10 @@ public class NTLMScheme extends AuthSchemeBase {
     
 
     /**
-     * Returns authentication parameter with the given name, if available.
+     * Returns the authentication parameter with the given name, if available.
+     * 
+     * <p>There are no valid parameters for NTLM authentication so this method always returns
+     * <tt>null</tt>.</p>
      * 
      * @param name The name of the parameter to be returned
      * 
