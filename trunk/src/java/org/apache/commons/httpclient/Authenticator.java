@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.27 2002/09/14 13:36:35 sullis Exp $
- * $Revision: 1.27 $
- * $Date: 2002/09/14 13:36:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.28 2002/09/14 21:47:08 sullis Exp $
+ * $Revision: 1.28 $
+ * $Date: 2002/09/14 21:47:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * </blockquote>
  * </p>
  * 
- * @version $Revision: 1.27 $ $Date: 2002/09/14 13:36:35 $
+ * @version $Revision: 1.28 $ $Date: 2002/09/14 21:47:08 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
@@ -103,9 +103,6 @@ class Authenticator {
 
     /** <tt>org.apache.commons.httpclient.Authenticator</tt> log. */
     private static final Log log = LogFactory.getLog(Authenticator.class);
-
-    /** Base 64 encoder. */
-    private static Base64 base64 = new Base64();
 
     /** The boolean property name to turn on preemptive authentication. */
     static final String PREEMPTIVE_PROPERTY = 
@@ -271,7 +268,7 @@ class Authenticator {
 
         String authString = cred.getUserName() + ":" + cred.getPassword();
 
-        return "Basic " + new String(base64.encode(authString.getBytes()));
+        return "Basic " + new String(Base64.encode(authString.getBytes()));
     }
 
     /**
