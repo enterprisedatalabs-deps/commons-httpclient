@@ -62,10 +62,12 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
-import java.io.*;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 
-import org.apache.commons.httpclient.methods.*;
+import junit.framework.Test;
+import junit.framework.TestSuite;
 
 /**
  *

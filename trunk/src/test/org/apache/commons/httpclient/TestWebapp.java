@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.3 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,8 +62,9 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 /**
  * This suite of tests depends upon the httpclienttest webapp,
@@ -82,7 +83,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebapp.java,v 1.2 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestWebapp.java,v 1.3 2003/01/07 23:51:01 dion Exp $
  */
 public class TestWebapp extends TestCase {
 

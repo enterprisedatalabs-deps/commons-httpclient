@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.4 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.5 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,9 +62,12 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
-import java.net.URLEncoder;
+import junit.framework.Test;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.PutMethod;
 
 /**
  * This suite of tests depends upon the httpclienttest webapp,
@@ -83,7 +86,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.4 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.5 2003/01/07 23:51:01 dion Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 

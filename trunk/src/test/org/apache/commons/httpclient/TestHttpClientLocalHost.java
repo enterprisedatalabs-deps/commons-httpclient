@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.6 2002/12/16 05:16:04 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/12/16 05:16:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.7 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,8 +62,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-import java.util.Enumeration;
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
 
@@ -76,7 +74,7 @@ import org.apache.commons.httpclient.methods.*;
  * The default configuration of Tomcat 4 will work fine.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttpClientLocalHost.java,v 1.6 2002/12/16 05:16:04 jsdever Exp $
+ * @version $Id: TestHttpClientLocalHost.java,v 1.7 2003/01/07 23:51:01 dion Exp $
  */
 public class TestHttpClientLocalHost extends TestLocalHostBase {
 

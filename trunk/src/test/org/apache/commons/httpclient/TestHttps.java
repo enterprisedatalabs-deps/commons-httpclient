@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.5 2002/07/23 14:39:14 dion Exp $
- * $Revision: 1.5 $
- * $Date: 2002/07/23 14:39:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.6 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,10 +62,13 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
 import java.net.URL;
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
  * Simple tests for HTTPS support in HttpClient.
@@ -79,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestHttps.java,v 1.5 2002/07/23 14:39:14 dion Exp $
+ * @version $Id: TestHttps.java,v 1.6 2003/01/07 23:51:01 dion Exp $
  */
 public class TestHttps extends TestCase {
 

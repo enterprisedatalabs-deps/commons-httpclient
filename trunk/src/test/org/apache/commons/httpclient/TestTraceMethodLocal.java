@@ -62,9 +62,11 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.TraceMethod;
 
 /**
  * 

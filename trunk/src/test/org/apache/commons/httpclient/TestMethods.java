@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.7 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.7 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.8 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,10 +62,9 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-import java.util.Enumeration;
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 /**
  * A test-suite encompassing TestMethodsLocalHost and
@@ -73,7 +72,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethods.java,v 1.7 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestMethods.java,v 1.8 2003/01/07 23:51:01 dion Exp $
  */
 public class TestMethods extends TestCase {
 

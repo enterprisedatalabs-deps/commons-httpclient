@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientNoHost.java,v 1.1 2001/12/04 21:08:52 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2001/12/04 21:08:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientNoHost.java,v 1.2 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,14 +62,13 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-import java.util.Enumeration;
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 /**
  * @author Rodney Waldhoff
- * @version $Id: TestHttpClientNoHost.java,v 1.1 2001/12/04 21:08:52 rwaldhoff Exp $
+ * @version $Id: TestHttpClientNoHost.java,v 1.2 2003/01/07 23:51:01 dion Exp $
  */
 public class TestHttpClientNoHost extends TestCase {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.2 2002/12/17 02:26:57 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/12/17 02:26:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.3 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,9 +62,10 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
-import java.net.MalformedURLException;
-import java.lang.reflect.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+
 import org.apache.commons.httpclient.util.URIUtil;
 
 /**
@@ -73,7 +74,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * and should be expanded to test more functionality.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestURIUtil.java,v 1.2 2002/12/17 02:26:57 jsdever Exp $
+ * @version $Id: TestURIUtil.java,v 1.3 2003/01/07 23:51:01 dion Exp $
  */
 public class TestURIUtil extends TestCase {
     // ----------------------------------------------------- Instance Variables

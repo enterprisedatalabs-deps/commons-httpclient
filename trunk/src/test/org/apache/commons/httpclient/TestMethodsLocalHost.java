@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.7 2002/12/18 20:07:50 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2002/12/18 20:07:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.8 2003/01/07 23:51:01 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/07 23:51:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,10 +62,15 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
 import java.util.Enumeration;
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
+
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
+
+import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.HeadMethod;
+import org.apache.commons.httpclient.methods.OptionsMethod;
 
 /**
  * Simple tests for the HTTP client hitting a local webserver.
@@ -80,7 +85,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.7 2002/12/18 20:07:50 oglueck Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.8 2003/01/07 23:51:01 dion Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
