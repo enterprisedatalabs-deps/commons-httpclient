@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.7 2002/04/12 21:15:52 marcsaeg Exp $
- * $Revision: 1.7 $
- * $Date: 2002/04/12 21:15:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.8 2002/07/22 15:35:12 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/22 15:35:12 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,13 +79,14 @@ import java.util.BitSet;
  * of the core JDK {@link java.net.URLEncoder} and
  * {@link java.net.URLDecoder} classes.
  * </p>
+ * <p>As well this class provides some useful methods for dealing with URLs</p>
  *
  * @author Craig R. McClanahan
  * @author Tim Tye
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.7 $ $Date: 2002/04/12 21:15:52 $
+ * @version $Revision: 1.8 $ $Date: 2002/07/22 15:35:12 $
  */
 
 public class URIUtil {
@@ -579,7 +580,7 @@ public class URIUtil {
 
     /**
      * Returns the query string for the given URL.  If the URL does
-     * not contain a query string this method turns null.
+     * not contain a query string this method returns null.
      * This method exists in URIUtil to provide support for JDK versions 
      * prior to 1.3 when java.net.URL.getQueryString() was added.
      *
