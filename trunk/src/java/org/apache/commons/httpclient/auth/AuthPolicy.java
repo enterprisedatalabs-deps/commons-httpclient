@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthPolicy.java,v 1.1 2003/12/10 21:37:42 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/12/10 21:37:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthPolicy.java,v 1.2 2004/01/28 21:39:16 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/01/28 21:39:16 $
  *
  * ====================================================================
  *
@@ -63,9 +63,9 @@
 
 package org.apache.commons.httpclient.auth;
 
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -85,13 +85,32 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  * @since 2.1
  */
 public abstract class AuthPolicy {
 
-    private static Map SCHEMES = Collections.synchronizedMap(new HashMap());
+    private static final HashMap   SCHEMES     = new HashMap();
+    private static final ArrayList SCHEME_LIST = new ArrayList();
     
+    /**
+     * The key used to look up the list of IDs of supported {@link AuthScheme 
+     * authentication schemes} in their order of preference. The scheme IDs are 
+     * stored in a {@link Collection} as {@link java.lang.String}s. 
+     * 
+     * <p>
+     * If several schemes are returned in the <tt>WWW-Authenticate</tt> 
+     * or <tt>Proxy-Authenticate</tt> header, this parameter defines which
+     * {@link AuthScheme authentication schemes} takes precedence over others.
+     * The first item in the collection represents the most preferred 
+     * {@link AuthScheme authentication scheme}, the last item represents the ID 
+     * of the least preferred one.
+     * </p>
+     * 
+     * @see org.apache.commons.httpclient.params.DefaultHttpParams
+     */
+    public static final String AUTH_SCHEME_PRIORITY = "http.auth.scheme-priority";
+
     /**
      * The NTLM scheme is a proprietary Microsoft Windows Authentication 
      * protocol (considered to be the most secure among currently supported 
@@ -111,9 +130,9 @@ public abstract class AuthPolicy {
     public static final String BASIC = "Basic";
     
     static {
-        AuthPolicy.registerAuthScheme(BASIC, BasicScheme.class);
+        AuthPolicy.registerAuthScheme(NTLM,   NTLMScheme.class);
         AuthPolicy.registerAuthScheme(DIGEST, DigestScheme.class);
-        AuthPolicy.registerAuthScheme(NTLM, NTLMScheme.class);
+        AuthPolicy.registerAuthScheme(BASIC,  BasicScheme.class);
     }
     
     /** Log object. */
@@ -125,12 +144,18 @@ public abstract class AuthPolicy {
      * This ID is the same one used to retrieve the {@link AuthScheme authentication scheme} 
      * from {@link #getAuthScheme(String)}.
      * 
+     * <p>
+     * Please note that custom authentication preferences, if used, need to be updated accordingly 
+     * for the new {@link AuthScheme authentication scheme} to take effect.
+     * </p>    
+     * 
      * @param id the identifier for this scheme
      * @param clazz the class to register
      * 
      * @see #getAuthScheme(String)
+     * @see #AUTH_SCHEME_PRIORITY
      */
-    public static void registerAuthScheme(final String id, Class clazz) {
+    public static synchronized void registerAuthScheme(final String id, Class clazz) {
          if (id == null) {
              throw new IllegalArgumentException("Id may not be null");
          }
@@ -138,6 +163,7 @@ public abstract class AuthPolicy {
             throw new IllegalArgumentException("Authentication scheme class may not be null");
         }
         SCHEMES.put(id.toLowerCase(), clazz);
+        SCHEME_LIST.add(id.toLowerCase());
     }
 
     /**
@@ -146,11 +172,12 @@ public abstract class AuthPolicy {
      * 
      * @param id the ID of the class to unregister
      */
-    public static void unregisterAuthScheme(final String id) {
+    public static synchronized void unregisterAuthScheme(final String id) {
          if (id == null) {
              throw new IllegalArgumentException("Id may not be null");
          }
         SCHEMES.remove(id.toLowerCase());
+        SCHEME_LIST.remove(id.toLowerCase());
     }
 
     /**
@@ -162,7 +189,7 @@ public abstract class AuthPolicy {
      * 
      * @throws IllegalStateException if a scheme with the ID cannot be found
      */
-    public static AuthScheme getAuthScheme(final String id) 
+    public static synchronized AuthScheme getAuthScheme(final String id) 
         throws IllegalStateException {
 
         if (id == null) {
@@ -181,5 +208,15 @@ public abstract class AuthPolicy {
         } else {
             throw new IllegalStateException("Unsupported authentication scheme " + id);
         }
+    } 
+
+    /**
+     * Returns a list containing all registered {@link AuthScheme authentication 
+     * schemes} in their default order.
+     * 
+     * @return {@link AuthScheme authentication scheme}
+     */
+    public static synchronized List getDefaultAuthPrefs() {
+        return (List)SCHEME_LIST.clone(); 
     } 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.14 2004/01/14 18:59:27 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/01/14 18:59:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.15 2004/01/28 21:39:16 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/01/28 21:39:16 $
  *
  * ====================================================================
  *
@@ -64,9 +64,8 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.httpclient.auth.AuthChallengeParser;
@@ -137,14 +136,6 @@ class HttpMethodDirector {
     /** Whether preemtive proxy authentication is attempted */
     private boolean proxyAuthPreemptive  = false; 
       
-    //TODO: to be parameterized
-    private static final List AUTH_PREFERENCES = new ArrayList(3);
-    static {
-        AUTH_PREFERENCES.add(AuthPolicy.NTLM);
-        AUTH_PREFERENCES.add(AuthPolicy.DIGEST);
-        AUTH_PREFERENCES.add(AuthPolicy.BASIC);
-    }
-    
     public HttpMethodDirector(
         final HttpConnectionManager connectionManager,
         final HostConfiguration hostConfiguration,
@@ -766,13 +757,20 @@ class HttpMethodDirector {
     
     private AuthScheme processChallenge(final Map challenges)
         throws MalformedChallengeException, AuthenticationException {    
+
+        Collection authPrefs = (Collection) this.params.getParameter(
+                                                                AuthPolicy.AUTH_SCHEME_PRIORITY);
+        if (authPrefs == null || authPrefs.isEmpty()) {
+            authPrefs = AuthPolicy.getDefaultAuthPrefs();    
+        }
+                                                                   
         AuthScheme authscheme = null;
         String challenge = null;
         if (LOG.isDebugEnabled()) {
             LOG.debug("Supported authentication schemes in the order of preference: " 
-                + AUTH_PREFERENCES);
+                + authPrefs);
         }
-        Iterator item = AUTH_PREFERENCES.iterator();
+        Iterator item = authPrefs.iterator();
         while (item.hasNext()) {
             String id = (String) item.next();
             challenge = (String) challenges.get(id.toLowerCase()); 
