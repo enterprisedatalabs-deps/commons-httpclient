@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.3 2003/05/26 21:51:37 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2003/05/26 21:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.3.2.1 2003/08/25 03:08:22 mbecke Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2003/08/25 03:08:22 $
  *
  * ====================================================================
  *
@@ -110,6 +110,7 @@ public class DateParser {
         "EEE dd MMM yy HH:mm:ss z",
         "EEE,dd-MMM-yy HH:mm:ss z",
         "EEE,dd-MMM-yyyy HH:mm:ss z",
+        "EEE, dd-MM-yyyy HH:mm:ss z",
     };
 
     /**
