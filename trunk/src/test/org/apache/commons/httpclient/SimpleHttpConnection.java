@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.1 2002/08/08 14:51:19 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/08/08 14:51:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.2 2002/10/11 12:32:30 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/11 12:32:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -130,9 +130,15 @@ class SimpleHttpConnection extends HttpConnection {
     }
 
 	public void close() {
+        if (headerReader != null) {
+            try { headerReader.close(); } catch(IOException e) {}
         headerReader = null;
+        }
+        if (bodyInputStream != null) {
+            try { bodyInputStream.close(); } catch(IOException e) {}
         bodyInputStream = null;
 	}
+    }
 
 	public void write(byte[] data) 
     throws IOException, IllegalStateException, HttpRecoverableException {
