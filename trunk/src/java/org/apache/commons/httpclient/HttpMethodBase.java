@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.58 2002/09/05 04:07:46 dion Exp $
- * $Revision: 1.58 $
- * $Date: 2002/09/05 04:07:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.59 2002/09/07 01:07:47 jsdever Exp $
+ * $Revision: 1.59 $
+ * $Date: 2002/09/07 01:07:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.58 $ $Date: 2002/09/05 04:07:46 $
+ * @version $Revision: 1.59 $ $Date: 2002/09/07 01:07:47 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -215,6 +215,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** Whether or not I should automatically follow redirects. */
     private boolean followRedirects = false;
+
+    /** Whether or not I should automatically processs authentication. */
+    private boolean doAuthentication = true;
 
     /** Whether or not I should use the HTTP/1.1 protocol. */
     private boolean http11 = true;
@@ -290,6 +293,28 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public void setHttp11(boolean http11) {
         this.http11 = http11;
+    }
+
+        /**
+     * Whether or not I should automatically process responses where
+     * authentication is required (status code 401, etc.)
+     *
+     * @return <tt>true</tt> if authentications will be processed automatically
+     * @since 2.0
+     */
+    public boolean getDoAuthentication() {
+        return doAuthentication;
+    }
+
+    /**
+     * Set whether or not I should automatically process responses where
+     * authentication is required (status code 401, etc.)
+     *
+     * @param doAuthentication <tt>true</tt> to process authentications
+     * @since 2.0
+     */
+    public void setDoAuthentication(boolean doAuthentication) {
+        this.doAuthentication = doAuthentication;
     }
 
     // ---------------------------------------------- Protected Utility Methods
@@ -755,14 +780,22 @@ public abstract class HttpMethodBase implements HttpMethod {
             switch (statusCode) {
                 case HttpStatus.SC_UNAUTHORIZED:
                 case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                    // process authentication response
-                    if (processAuthenticationResponse(state, conn)) {
+                    log.debug("Authorization required");
+                    if (doAuthentication) { //process authentication response
+                        //if the authentication is successful, return the statusCode
+                        //otherwise, drop through the switch and try again.
+                        if (processAuthenticationResponse(state, conn)) {
+                            return statusCode;
+                        }
+                    } else { //let the client handle the authenticaiton
                         return statusCode;
                     }
                     break;
                 case HttpStatus.SC_MOVED_TEMPORARILY:
                 case HttpStatus.SC_MOVED_PERMANENTLY:
                 case HttpStatus.SC_TEMPORARY_REDIRECT:
+                    log.debug("Redirect required");
+
                     //TODO: This block should be factored into a new
                     //method called processRedirectResponse
                     if (!getFollowRedirects()) {
@@ -894,6 +927,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         path = null;
         followRedirects = false;
+        doAuthentication = true;
         queryString = null;
         requestHeaders.clear();
         responseHeaders.clear();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.18 2002/09/05 03:37:55 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2002/09/05 03:37:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.19 2002/09/07 01:07:47 jsdever Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/09/07 01:07:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,10 @@ import java.io.InputStream;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.18 $ $Date: 2002/09/05 03:37:55 $
+ * @author <a href="jsdever@apache.org">Jeff Dever</a>
+ *
+ * @version $Revision: 1.19 $ $Date: 2002/09/07 01:07:47 $
+ * @since 1.0
  */
 public interface HttpMethod {
 
@@ -289,7 +292,8 @@ public interface HttpMethod {
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
-    public int execute(HttpState state, HttpConnection connection) throws HttpException, IOException;
+    public int execute(HttpState state, HttpConnection connection) 
+    throws HttpException, IOException;
 
     /**
      * Recycle this method so that it can be used again.
@@ -309,4 +313,23 @@ public interface HttpMethod {
      * @since 2.0
      */
     public StatusLine getStatusLine();
+
+    /**
+     * Whether or not I should automatically process responses where
+     * authentication is required (status code 401, etc.)
+     *
+     * @return <tt>true</tt> if authentications will be processed automatically
+     * @since 2.0
+     */
+    public boolean getDoAuthentication();
+
+    /**
+     * Set whether or not I should automatically process responses where
+     * authentication is required (status code 401, etc.)
+     *
+     * @param doAuthentication <tt>true</tt> to process authentications
+     * @since 2.0
+     */
+    public void setDoAuthentication(boolean doAuthentication);
+      
 }
