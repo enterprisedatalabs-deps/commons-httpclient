@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.2 2004/02/27 19:01:33 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/02/27 19:01:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.server.SimpleHttpServer;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: HttpClientTestBase.java,v 1.2 2004/02/27 19:01:33 olegk Exp $
+ * @version $Id: HttpClientTestBase.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
  */
 public class HttpClientTestBase extends TestCase {
 
@@ -54,8 +54,10 @@ public class HttpClientTestBase extends TestCase {
     protected SimpleHttpServer server = null;
 
     // ------------------------------------------------------------ Constructor
-    public HttpClientTestBase(String testName) {
+    public HttpClientTestBase(final String testName) throws IOException {
         super(testName);
+        // configure the server
+        this.server = new SimpleHttpServer(); // use arbitrary port
     }
 
     // ------------------------------------------------------------------- Main
@@ -73,10 +75,6 @@ public class HttpClientTestBase extends TestCase {
     // ------------------------------------------------- TestCase setup/shutdown
 
     public void setUp() throws IOException {
-        // configure the server
-        this.server = new SimpleHttpServer(); // use arbitrary port
-
-        // configure the client
         this.client = new HttpClient();
         this.client.getHostConfiguration().setHost(
             this.server.getLocalAddress(), 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.4 2004/09/28 21:08:48 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/09/28 21:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,14 +49,14 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Michael Becke
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision: 1.5 $
  */
 public class TestCookieIgnoreSpec extends HttpClientTestBase {
 
     // ------------------------------------------------------------ Constructor
 
-    public TestCookieIgnoreSpec(String name) {
-        super(name);
+    public TestCookieIgnoreSpec(final String testName) throws IOException {
+        super(testName);
     }
 
     // ------------------------------------------------------- TestCase Methods

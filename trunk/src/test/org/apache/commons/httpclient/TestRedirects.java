@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.4 2004/10/02 21:22:03 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/10/02 21:22:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRedirects.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,12 +52,12 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestRedirects.java,v 1.4 2004/10/02 21:22:03 olegk Exp $
+ * @version $Id: TestRedirects.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
  */
 public class TestRedirects extends HttpClientTestBase {
 
     // ------------------------------------------------------------ Constructor
-    public TestRedirects(String testName) {
+    public TestRedirects(final String testName) throws IOException {
         super(testName);
     }
 

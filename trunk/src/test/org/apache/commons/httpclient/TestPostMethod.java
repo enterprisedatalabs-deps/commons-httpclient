@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.1 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -31,6 +31,7 @@
 package org.apache.commons.httpclient;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
@@ -45,7 +46,7 @@ import junit.framework.TestSuite;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * 
- * @version $Id: TestPostMethod.java,v 1.1 2004/10/07 16:14:15 olegk Exp $
+ * @version $Id: TestPostMethod.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
  */
 public class TestPostMethod extends HttpClientTestBase {
 
@@ -59,7 +60,7 @@ public class TestPostMethod extends HttpClientTestBase {
     static final NameValuePair PAIR1 = new NameValuePair(NAME1, VALUE1);
     static final NameValuePair PAIR2 = new NameValuePair(NAME2, VALUE2);
 
-    public TestPostMethod(String testName) {
+    public TestPostMethod(final String testName) throws IOException {
         super(testName);
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.2 2004/10/31 14:04:13 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/10/31 14:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,11 +47,11 @@ import junit.framework.TestSuite;
  * @author Rodney Waldhoff
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestHttpMethodFundamentals.java,v 1.2 2004/10/31 14:04:13 olegk Exp $
+ * @version $Id: TestHttpMethodFundamentals.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
  */
 public class TestHttpMethodFundamentals extends HttpClientTestBase {
 
-    public TestHttpMethodFundamentals(String testName) {
+    public TestHttpMethodFundamentals(final String testName) throws IOException {
         super(testName);
     }
 

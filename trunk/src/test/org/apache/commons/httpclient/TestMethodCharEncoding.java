@@ -94,7 +94,7 @@ public class TestMethodCharEncoding extends HttpClientTestBase {
 
     // ------------------------------------------------------------ Constructor
 
-    public TestMethodCharEncoding(String testName) {
+    public TestMethodCharEncoding(final String testName) throws IOException {
         super(testName);
     }
 

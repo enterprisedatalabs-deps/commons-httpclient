@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestVirtualHost.java,v 1.1 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestVirtualHost.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -45,12 +45,12 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  */
 public class TestVirtualHost extends HttpClientTestBase {
 
     // ------------------------------------------------------------ Constructor
-    public TestVirtualHost(String testName) {
+    public TestVirtualHost(final String testName) throws IOException {
         super(testName);
     }
 

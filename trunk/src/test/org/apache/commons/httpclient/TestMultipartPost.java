@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMultipartPost.java,v 1.1 2004/10/06 03:39:58 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/06 03:39:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMultipartPost.java,v 1.2 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/31 14:42:59 $
  *
  * ====================================================================
  *
@@ -31,6 +31,8 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
+
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
@@ -48,7 +50,7 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
  */
 public class TestMultipartPost extends HttpClientTestBase {
 
-    public TestMultipartPost(String testName) {
+    public TestMultipartPost(final String testName) throws IOException {
         super(testName);
     }
 

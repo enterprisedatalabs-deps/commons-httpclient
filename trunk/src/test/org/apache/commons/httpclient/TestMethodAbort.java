@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodAbort.java,v 1.2 2004/09/14 15:50:40 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/09/14 15:50:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodAbort.java,v 1.3 2004/10/31 14:42:59 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/10/31 14:42:59 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,12 +47,12 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestMethodAbort extends HttpClientTestBase {
 
     // ------------------------------------------------------------ Constructor
-    public TestMethodAbort(String testName) {
+    public TestMethodAbort(final String testName) throws IOException {
         super(testName);
     }
 
