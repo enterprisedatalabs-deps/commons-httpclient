@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.85 2002/12/09 09:16:16 oglueck Exp $
- * $Revision: 1.85 $
- * $Date: 2002/12/09 09:16:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.86 2002/12/10 04:05:03 jsdever Exp $
+ * $Revision: 1.86 $
+ * $Date: 2002/12/10 04:05:03 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.85 $ $Date: 2002/12/09 09:16:16 $
+ * @version $Revision: 1.86 $ $Date: 2002/12/10 04:05:03 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1224,19 +1224,7 @@ public abstract class HttpMethodBase implements HttpMethod {
           state.getCookies());
         if ((cookies != null) && (cookies.length > 0))
         {
-            if (this.strictMode)
-            {
-                // If in strict mode put all cookie in one header
-                setRequestHeader(matcher.formatCookieHeader(cookies));
-            }
-            else
-            {
-                // If not in strict mode put each cookie in a separate header
-                for(int i = 0; i < cookies.length; i++)
-                {
-                    setRequestHeader(matcher.formatCookieHeader(cookies[i]));
-                }
-            }
+        	setRequestHeader(matcher.formatCookieHeader(cookies));
         }
     }
 
