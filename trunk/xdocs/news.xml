@@ -6,10 +6,53 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.30 2004/09/20 02:33:14 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.31 2004/10/11 22:32:46 olegk Exp $</revision>
   </properties>
 
   <body>
+        <section name="11 October 2004 - HttpClient issue tracking in Bugzilla">
+            <p>
+                HttpClient project has taken a very important step toward becoming 
+                a full-fledged Jakarta level project. From today, HttpClient is
+                a separate project in Apache Bugzilla issue tracking system. It is no 
+                longer a component of the Commons project. Please use the following
+                details when filing bug reports for 2.0 and 3.0 branches of HttpClient:
+              </p>
+                <table border="0">
+                  <tr> 
+                    <td><strong>Product:</strong></td>
+                    <td>HttpClient</td>
+                  </tr> 
+                  <tr> 
+                    <td><strong>Component:</strong></td>
+                    <td>Commons HttpClient</td>
+                  </tr> 
+                </table>
+                <p>Use the following URL for convenience:
+                <a href="http://issues.apache.org/bugzilla/enter_bug.cgi?product=HttpClient">
+                  Jakarta HttpClient new issue report</a>.
+               </p>
+               <p>
+                Currently HttpClient project is debating whether we should continue using Bugzilla
+                as an issue tracking system or migrate to JIRA. 
+                <a href="http://www.atlassian.com/software/jira/">JIRA</a> is a newer, more flexible 
+                issue tracking system. However, <a href="http://www.atlassian.com/software/jira/">
+                JIRA</a> is not open-source software. If you have a strong opinion on this matter, 
+                please let us know.
+            </p>
+        </section>
+        <section name="11 October 2004 - HttpClient 2.0.2 released">
+            <p>
+                We are pleased to announce the latest stable release of HttpClient, 
+                version 2.0.2.  This release adds buffering for all reads.  In particular this 
+                change greatly improves the performance of reading responses with little or no content.  
+                Please see the <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
+                >release notes</a> for more detail.
+            </p>
+            <p>
+                Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+        </section>
         <section name="19 September 2004 - HttpClient 3.0 alpha2 released">
             <p>
                 We are pleased to announce the final alpha release of HttpClient 3.0.
