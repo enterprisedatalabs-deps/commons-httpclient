@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.10 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.10.2.1 2003/11/01 21:13:56 olegk Exp $
+ * $Revision: 1.10.2.1 $
+ * $Date: 2003/11/01 21:13:56 $
  *
  * ====================================================================
  *
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.10 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.10.2.1 $ $Date: 2003/11/01 21:13:56 $
  */
 public class Header extends NameValuePair {
 
@@ -94,10 +94,9 @@ public class Header extends NameValuePair {
     // --------------------------------------------------------- Public Methods
 
     /**
-     * Get a {@link String} representation of me, suitable
-     * for use in an HTTP head.
+     * Returns a {@link String} representation of the header.
      *
-     * @return string value for a HTTP HEAD
+     * @return stringHEAD
      */
     public String toExternalForm() {
         return ((null == getName() ? "" : getName()) 
@@ -107,10 +106,9 @@ public class Header extends NameValuePair {
     }
 
     /**
-     * Returns a {@link String} representation of me.
+     * Returns a {@link String} representation of the header.
      *
-     * @see #toExternalForm
-     * @return String representation
+     * @return stringHEAD
      */
     public String toString() {
         return toExternalForm();
@@ -121,7 +119,7 @@ public class Header extends NameValuePair {
      * constructed from my value.
      *
      * @see HeaderElement#parse
-     * @throws HttpException When ? occurs
+     * @throws HttpException if the header cannot be parsed
      * @return an array of header elements
      */
     public HeaderElement[] getValues() throws HttpException {
