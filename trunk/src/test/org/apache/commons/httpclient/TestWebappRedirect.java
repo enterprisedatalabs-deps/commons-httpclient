@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.16 2003/02/01 20:40:03 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2003/02/01 20:40:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.17 2003/02/02 11:05:20 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/02/02 11:05:20 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.16 2003/02/01 20:40:03 jsdever Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.17 2003/02/02 11:05:20 olegk Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
@@ -233,7 +233,7 @@ public class TestWebappRedirect extends TestWebappBase {
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(body.length);  //unbuffered request
         method.setFollowRedirects(true);
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -248,7 +248,7 @@ public class TestWebappRedirect extends TestWebappBase {
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO); //buffered request
         method.setFollowRedirects(true);
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

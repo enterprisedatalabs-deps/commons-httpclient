@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.8 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/02 11:05:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestHttps.java,v 1.8 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestHttps.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
  */
 public class TestHttps extends TestCase {
 
@@ -124,7 +124,7 @@ public class TestHttps extends TestCase {
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
         }
         GetMethod method = new GetMethod(_urlWithPort);
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -153,7 +153,7 @@ public class TestHttps extends TestCase {
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
         }
         GetMethod method = new GetMethod(_urlWithoutPort);
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/UnbufferedPost.java,v 1.1 2003/02/02 00:04:15 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/02/02 00:04:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/UnbufferedPost.java,v 1.2 2003/02/02 11:05:19 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/02/02 11:05:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,6 @@ public class UnbufferedPost {
     HttpClient client = new HttpClient();
 
     PostMethod httppost = new PostMethod("http://localhost:8080/httpclienttest/body");
-    httppost.setUseDisk(false);
 
     File file = new File(args[0]);
     httppost.setRequestBody(new FileInputStream(file));

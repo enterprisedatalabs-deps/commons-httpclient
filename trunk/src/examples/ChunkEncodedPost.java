@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ChunkEncodedPost.java,v 1.3 2003/02/02 00:04:15 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2003/02/02 00:04:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ChunkEncodedPost.java,v 1.4 2003/02/02 11:05:19 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/02/02 11:05:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,7 +81,6 @@ public class ChunkEncodedPost {
     HttpClient client = new HttpClient();
 
     PostMethod httppost = new PostMethod("http://localhost:8080/httpclienttest/body");
-    httppost.setUseDisk(false);
 
     httppost.setRequestBody(new FileInputStream(new File(args[0])));
     httppost.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);

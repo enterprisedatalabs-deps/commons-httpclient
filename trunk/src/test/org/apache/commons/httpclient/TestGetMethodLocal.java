@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.8 2003/01/23 22:48:25 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/23 22:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/02 11:05:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * "httpclient.test.localHost" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.8 2003/01/23 22:48:25 jsdever Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
  */
 public class TestGetMethodLocal extends TestCase {
 
@@ -142,35 +142,12 @@ public class TestGetMethodLocal extends TestCase {
             getTestContext());
     }
 
-    public void testGetSlashWithoutDisk() {
+    public void testGetSlash() {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
-        method.setUseDisk(false);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        try {
-            String data = method.getResponseBodyAsString();
-            assertTrue("No data returned.",(data.length() > 0));
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-        assertEquals(200,method.getStatusCode());
-    }
-
-    public void testGetSlashWithDisk() {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-
-        GetMethod method = new GetMethod("/");
-        method.setUseDisk(true);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -193,7 +170,7 @@ public class TestGetMethodLocal extends TestCase {
         client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -236,7 +213,7 @@ public class TestGetMethodLocal extends TestCase {
         client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/i/am/assuming/this/path/and/file/doesnt/exist/on/the/web/server.xyzzy");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

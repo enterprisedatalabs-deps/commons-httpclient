@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.10 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.11 2003/02/02 11:05:20 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/02/02 11:05:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import org.apache.commons.httpclient.methods.OptionsMethod;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.10 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.11 2003/02/02 11:05:20 olegk Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
@@ -152,7 +152,7 @@ public class TestMethodsLocalHost extends TestCase {
 	    client.getHostConfiguration().setHost(host, port, "http");
 
         GetMethod method = new GetMethod("/");
-        method.setUseDisk(false);
+        
 
         try {
             client.executeMethod(method);
@@ -173,7 +173,6 @@ public class TestMethodsLocalHost extends TestCase {
 
         method.recycle();
         method.setPath("/index.html");
-        method.setUseDisk(true);
 
         try {
             client.executeMethod(method);

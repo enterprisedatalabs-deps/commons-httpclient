@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.8 2003/01/31 23:23:18 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/31 23:23:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/02 11:05:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.8 2003/01/31 23:23:18 olegk Exp $
+ * @version $Id: TestWebappParameters.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
  */
 public class TestWebappParameters extends TestWebappBase {
 
@@ -111,7 +111,7 @@ public class TestWebappParameters extends TestWebappBase {
 	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString("?hadQuestionMark=true");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -132,7 +132,7 @@ public class TestWebappParameters extends TestWebappBase {
 	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString("hadQuestionMark=false");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -153,7 +153,7 @@ public class TestWebappParameters extends TestWebappBase {
 	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString(new NameValuePair[] { new NameValuePair("param-one","param-value") });
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -178,7 +178,7 @@ public class TestWebappParameters extends TestWebappBase {
                                 new NameValuePair("param-two","param-value2"),
                                 new NameValuePair("special-chars",":/?~.")
                               });
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -201,7 +201,7 @@ public class TestWebappParameters extends TestWebappBase {
 	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setQueryString(new NameValuePair[] { new NameValuePair("param-without-value",null) });
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -225,7 +225,7 @@ public class TestWebappParameters extends TestWebappBase {
                                   new NameValuePair("foo","one"),
                                   new NameValuePair("foo","two")
                              });
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -247,7 +247,7 @@ public class TestWebappParameters extends TestWebappBase {
                                   new NameValuePair("param","eter"),
                                   new NameValuePair("para","meter")
                              });
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -274,7 +274,7 @@ public class TestWebappParameters extends TestWebappBase {
         method.setRequestBody(new NameValuePair[] { 
            new NameValuePair("param","eter"),
            new NameValuePair("para","meter") } );
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

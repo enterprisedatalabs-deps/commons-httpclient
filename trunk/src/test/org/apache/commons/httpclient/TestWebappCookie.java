@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/31 23:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/02 11:05:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Id: TestWebappCookie.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
+ * @version $Id: TestWebappCookie.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -112,7 +112,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -132,7 +132,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/cookie/write");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("simple","set") } );
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -172,7 +172,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=unset");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -208,7 +208,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -223,7 +223,7 @@ public class TestWebappCookie extends TestWebappBase {
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
 
         method.recycle();
-        method.setUseDisk(false);
+        
         method.setPath("/" + context + "/cookie/write");
         method.setQueryString("simple=unset");
         try {
@@ -243,7 +243,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -289,7 +289,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -304,7 +304,7 @@ public class TestWebappCookie extends TestWebappBase {
         assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
 
         GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
-        method2.setUseDisk(false);
+        
         try {
             client.executeMethod(method2);
         } catch (Throwable t) {
@@ -323,7 +323,7 @@ public class TestWebappCookie extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/cookie/write");
         method.setQueryString("simple=set&domain=set");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -341,7 +341,7 @@ public class TestWebappCookie extends TestWebappBase {
         assertEquals("value",((Cookie)(client.getState().getCookies()[1])).getValue());
 
         GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
-        method2.setUseDisk(false);
+        
         try {
             client.executeMethod(method2);
         } catch (Throwable t) {
@@ -363,7 +363,7 @@ public class TestWebappCookie extends TestWebappBase {
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/write");
             method.setQueryString("simple=set&domain=set");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -383,7 +383,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
-            method2.setUseDisk(false);
+            
             try {
                 client.executeMethod(method2);
             } catch (Throwable t) {
@@ -400,7 +400,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method3 = new GetMethod("/" + context + "/cookie/write");
-            method3.setUseDisk(false);
+
             method3.setQueryString("simple=unset");
             try {
                 client.executeMethod(method3);
@@ -418,7 +418,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method4 = new GetMethod("/" + context + "/cookie/read");
-            method4.setUseDisk(false);
+
             try {
                 client.executeMethod(method4);
             } catch (Throwable t) {
@@ -517,7 +517,7 @@ public class TestWebappCookie extends TestWebappBase {
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/write");
             method.setQueryString("path=/");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -533,7 +533,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/read");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -555,7 +555,7 @@ public class TestWebappCookie extends TestWebappBase {
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/write");
             method.setQueryString("path=/" + context);
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -571,7 +571,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/read");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -592,7 +592,7 @@ public class TestWebappCookie extends TestWebappBase {
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/write");
             method.setQueryString("path=/" + context + "/cookie");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -608,7 +608,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/read");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -630,7 +630,7 @@ public class TestWebappCookie extends TestWebappBase {
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/write");
             method.setQueryString("path=/" + context + "/cookie/write");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -646,7 +646,7 @@ public class TestWebappCookie extends TestWebappBase {
 
         {
             GetMethod method = new GetMethod("/" + context + "/cookie/read");
-            method.setUseDisk(false);
+            
             try {
                 client.executeMethod(method);
             } catch (Throwable t) {
@@ -669,7 +669,7 @@ public class TestWebappCookie extends TestWebappBase {
         	client.getState().setCookiePolicy(CookiePolicy.RFC2109);
 	        GetMethod method = new GetMethod("/" + context + "/cookie/write");
 	        method.setQueryString("simple=set");
-	        method.setUseDisk(false);
+	        
 	        try {
 	            client.executeMethod(method);
 	        } catch (Throwable t) {
@@ -684,7 +684,7 @@ public class TestWebappCookie extends TestWebappBase {
 	        assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
 	
 	        GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
-	        method2.setUseDisk(false);
+	        
 	        try {
 	            client.executeMethod(method2);
 	        } catch (Throwable t) {
@@ -702,7 +702,7 @@ public class TestWebappCookie extends TestWebappBase {
         	client.getState().setCookiePolicy(CookiePolicy.COMPATIBILITY);
 	        GetMethod method = new GetMethod("/" + context + "/cookie/write");
 	        method.setQueryString("simple=set");
-	        method.setUseDisk(false);
+	        
 	        try {
 	            client.executeMethod(method);
 	        } catch (Throwable t) {
@@ -717,7 +717,7 @@ public class TestWebappCookie extends TestWebappBase {
 	        assertEquals("value",((Cookie)(client.getState().getCookies()[0])).getValue());
 	
 	        GetMethod method2 = new GetMethod("/" + context + "/cookie/read");
-	        method2.setUseDisk(false);
+	        
 	        try {
 	            client.executeMethod(method2);
 	        } catch (Throwable t) {

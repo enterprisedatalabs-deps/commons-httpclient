@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.12 2003/01/31 23:23:17 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/01/31 23:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.13 2003/02/02 11:05:20 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/02/02 11:05:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.12 2003/01/31 23:23:17 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.13 2003/02/02 11:05:20 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -111,7 +111,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -141,7 +141,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/params");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -297,7 +297,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
-        method.setUseDisk(false);
+        
         method.setRequestBody(new NameValuePair[] { 
            new NameValuePair("quote","It was the best of times, it was the worst of times.") } );
         try {
@@ -314,7 +314,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
-        method.setUseDisk(false);
+        
         method.setRequestBody("quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.");
         try {
             client.executeMethod(method);
@@ -331,7 +331,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
-        method.setUseDisk(false);
+        
         String bodyStr = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
 		byte[] body = HttpConstants.getContentBytes(bodyStr);
 
@@ -352,7 +352,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
-        method.setUseDisk(false);
+        
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
         method.setRequestBody(body);
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO);
@@ -371,7 +371,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
-        method.setUseDisk(false);
+        
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
         method.setRequestBody(body);
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_CHUNKED);
@@ -406,7 +406,7 @@ public class TestWebappMethods extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
-        method.setUseDisk(false);
+        
         String bodyStr = "Like, hello, and stuff";
         byte [] body = HttpConstants.getContentBytes(bodyStr);
         method.setRequestHeader("Content-Type", "text/plain");

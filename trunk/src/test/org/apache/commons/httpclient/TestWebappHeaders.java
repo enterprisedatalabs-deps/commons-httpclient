@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.7 2003/01/23 22:48:28 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.8 2003/02/02 11:05:20 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/02 11:05:20 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.7 2003/01/23 22:48:28 jsdever Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.8 2003/02/02 11:05:20 olegk Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -112,7 +112,7 @@ public class TestWebappHeaders extends TestWebappBase {
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setRequestHeader(new Header("addRequestHeader(Header)","True"));
         method.setRequestHeader("addRequestHeader(String,String)","Also True");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -133,7 +133,7 @@ public class TestWebappHeaders extends TestWebappBase {
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setRequestHeader(new Header("XXX-A-HEADER","true"));
         method.removeRequestHeader("XXX-A-HEADER");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -153,7 +153,7 @@ public class TestWebappHeaders extends TestWebappBase {
         GetMethod method = new GetMethod("/" + context + "/headers");
         method.setRequestHeader(new Header("xxx-a-header","one"));
         method.setRequestHeader("XXX-A-HEADER","two");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -171,7 +171,7 @@ public class TestWebappHeaders extends TestWebappBase {
         HttpClient client = new HttpClient();
 	    client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/headers");
-        method.setUseDisk(false);
+        
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

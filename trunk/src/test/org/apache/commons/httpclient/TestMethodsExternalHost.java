@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.8 2003/02/02 11:05:19 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/02 11:05:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestMethodsExternalHost.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.8 2003/02/02 11:05:19 olegk Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -158,7 +158,7 @@ public class TestMethodsExternalHost extends TestCase {
         }
 
         GetMethod method = new GetMethod("/");
-        method.setUseDisk(false);
+        
 
         try {
             client.executeMethod(method);
@@ -179,7 +179,6 @@ public class TestMethodsExternalHost extends TestCase {
 
         method.recycle();
         method.setPath(externalPath);
-        method.setUseDisk(true);
 
         try {
             client.executeMethod(method);
