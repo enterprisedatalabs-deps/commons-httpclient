@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.15 2003/01/16 10:53:08 oglueck Exp $
- * $Revision: 1.15 $
- * $Date: 2003/01/16 10:53:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.16 2003/01/23 22:47:48 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/01/23 22:47:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -77,7 +77,7 @@ import java.io.OutputStream;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.15 $ $Date: 2003/01/16 10:53:08 $
+ * @version $Revision: 1.16 $ $Date: 2003/01/23 22:47:48 $
  *
  * @see ResponseInputStream
  *

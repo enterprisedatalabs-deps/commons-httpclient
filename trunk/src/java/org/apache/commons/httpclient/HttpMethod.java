@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.21 2002/12/19 10:23:35 oglueck Exp $
- * $Revision: 1.21 $
- * $Date: 2002/12/19 10:23:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.22 2003/01/23 22:47:46 jsdever Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/01/23 22:47:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -74,7 +74,7 @@ import java.io.InputStream;
  * @author Rod Waldhoff
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.21 $ $Date: 2002/12/19 10:23:35 $
+ * @version $Revision: 1.22 $ $Date: 2003/01/23 22:47:46 $
  * @since 1.0
  */
 public interface HttpMethod {

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpStatus.java,v 1.1 2002/03/04 03:23:37 marcsaeg Exp $
- * $Revision: 1.1 $
- * $Date: 2002/03/04 03:23:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpStatus.java,v 1.2 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -70,7 +70,7 @@ import java.lang.reflect.*;
  * Unit tests for {@link HttpStatus}
  *
  * @author Sean C. Sullivan
- * @version $Id: TestHttpStatus.java,v 1.1 2002/03/04 03:23:37 marcsaeg Exp $
+ * @version $Id: TestHttpStatus.java,v 1.2 2003/01/23 22:48:27 jsdever Exp $
  */
 public class TestHttpStatus extends TestCase {
 

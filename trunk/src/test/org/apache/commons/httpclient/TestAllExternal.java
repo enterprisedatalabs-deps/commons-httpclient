@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllExternal.java,v 1.5 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllExternal.java,v 1.6 2003/01/23 22:48:25 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/23 22:48:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -68,7 +68,7 @@ import junit.framework.*;
  * A suite composed of {@link TestExternalHost} and {@link TestNoHost}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestAllExternal.java,v 1.5 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestAllExternal.java,v 1.6 2003/01/23 22:48:25 jsdever Exp $
  */
 public class TestAllExternal extends TestCase {
 

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.12 2002/12/09 09:16:17 oglueck Exp $
- * $Revision: 1.12 $
- * $Date: 2002/12/09 09:16:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.13 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -77,7 +77,7 @@ import org.apache.commons.httpclient.methods.HeadMethod;
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
- * @version $Revision: 1.12 $ $Date: 2002/12/09 09:16:17 $
+ * @version $Revision: 1.13 $ $Date: 2003/01/23 22:48:27 $
  */
 public class TestMethodsNoHost extends TestCase {
 

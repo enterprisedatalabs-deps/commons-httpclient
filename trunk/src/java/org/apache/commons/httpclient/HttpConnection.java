@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.34 2003/01/21 22:09:31 jsdever Exp $
- * $Revision: 1.34 $
- * $Date: 2003/01/21 22:09:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.35 2003/01/23 22:47:46 jsdever Exp $
+ * $Revision: 1.35 $
+ * $Date: 2003/01/23 22:47:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -103,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sean C. Sullivan
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Revision: 1.34 $ $Date: 2003/01/21 22:09:31 $
+ * @version $Revision: 1.35 $ $Date: 2003/01/23 22:47:46 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors

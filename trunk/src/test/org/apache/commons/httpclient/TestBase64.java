@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.6 2003/01/16 10:53:09 oglueck Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/16 10:53:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.7 2003/01/23 22:48:25 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/23 22:48:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -70,7 +70,7 @@ import org.apache.commons.httpclient.util.Base64;
  * Simple tests of {@link Base64}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestBase64.java,v 1.6 2003/01/16 10:53:09 oglueck Exp $
+ * @version $Id: TestBase64.java,v 1.7 2003/01/23 22:48:25 jsdever Exp $
  */
 public class TestBase64 extends TestCase {
 

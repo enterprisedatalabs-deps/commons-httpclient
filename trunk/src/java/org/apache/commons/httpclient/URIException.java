@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.4 2002/12/18 02:41:05 jericho Exp $
- * $Revision: 1.4 $
- * $Date: 2002/12/18 02:41:05 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.5 2003/01/23 22:47:48 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/23 22:47:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 2002 the Apache Software Foundation.  All rights 
+ * Copyright (c) 2002-2003 the Apache Software Foundation.  All rights 
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -73,7 +72,7 @@ import java.io.IOException;
  * <p>
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
- * @version $Revision: 1.4 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.5 $ $Date: 2002/03/14 15:14:01 
  */
 public class URIException extends IOException {
 

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.6 2003/01/22 12:58:14 oglueck Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/22 12:58:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestMethodsExternalHost.java,v 1.6 2003/01/22 12:58:14 oglueck Exp $
+ * @version $Id: TestMethodsExternalHost.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
  */
 public class TestMethodsExternalHost extends TestCase {
 

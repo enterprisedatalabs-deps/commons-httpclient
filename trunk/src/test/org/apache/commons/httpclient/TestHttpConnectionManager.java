@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.3 2003/01/21 09:47:26 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/21 09:47:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.4 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * do not require any network connection or web app.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.3 2003/01/21 09:47:26 oglueck Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.4 2003/01/23 22:48:27 jsdever Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
     // ----------------------------------------------------- Instance Variables

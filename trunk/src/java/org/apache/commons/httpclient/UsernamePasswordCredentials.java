@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.8 2002/09/23 16:15:49 jericho Exp $
- * $Revision: 1.8 $
- * $Date: 2002/09/23 16:15:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.9 2003/01/23 22:47:48 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/23 22:47:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * 
- * @version $Revision: 1.8 $ $Date: 2002/09/23 16:15:49 $
+ * @version $Revision: 1.9 $ $Date: 2003/01/23 22:47:48 $
  * 
  */
 public class UsernamePasswordCredentials implements Credentials {

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.2 2002/11/08 22:25:08 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/11/08 22:25:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.3 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -70,7 +70,7 @@ import org.apache.commons.httpclient.methods.*;
 
 /**
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestMethodsRedirectNoHost extends TestCase {
 

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.4 2003/01/22 13:44:01 jericho Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/22 13:44:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * and should be expanded to test more functionality.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestURIUtil.java,v 1.4 2003/01/22 13:44:01 jericho Exp $
+ * @version $Id: TestURIUtil.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
  */
 public class TestURIUtil extends TestCase {
     // ----------------------------------------------------- Instance Variables

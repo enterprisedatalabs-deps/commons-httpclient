@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.32 2003/01/04 11:36:24 dion Exp $
- * $Revision: 1.32 $
- * $Date: 2003/01/04 11:36:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.33 2003/01/23 22:47:45 jsdever Exp $
+ * $Revision: 1.33 $
+ * $Date: 2003/01/23 22:47:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.32 $ $Date: 2003/01/04 11:36:24 $
+ * @version $Revision: 1.33 $ $Date: 2003/01/23 22:47:45 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {

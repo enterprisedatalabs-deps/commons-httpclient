@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.4 2002/10/25 04:04:40 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2002/10/25 04:04:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStatusLine.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -68,7 +68,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestStatusLine.java,v 1.4 2002/10/25 04:04:40 jsdever Exp $
+ * @version $Id: TestStatusLine.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
  */
 public class TestStatusLine extends TestCase {
 

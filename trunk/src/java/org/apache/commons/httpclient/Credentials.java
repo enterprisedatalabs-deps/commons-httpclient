@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.5 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.6 2003/01/23 22:47:45 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/23 22:47:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  *  This is just a marker interface, the
  *  current implementation has no methods.
  * </p>
- * @version $Revision: 1.5 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.6 $ $Date: 2003/01/23 22:47:45 $
  */
 public interface Credentials {
 }

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.8 2003/01/16 10:53:08 oglueck Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/16 10:53:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.9 2003/01/23 22:47:48 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/23 22:47:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.8 $ $Date: 2003/01/16 10:53:08 $
+ * @version $Revision: 1.9 $ $Date: 2003/01/23 22:47:48 $
  * @since 2.0
  */
 public final class NTLM {

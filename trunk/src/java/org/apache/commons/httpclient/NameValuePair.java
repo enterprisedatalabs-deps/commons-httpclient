@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.10 2002/10/16 16:58:26 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2002/10/16 16:58:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.11 2003/01/23 22:47:48 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/23 22:47:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -70,7 +70,7 @@ import java.io.Serializable;
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author Sean C. Sullivan
  * 
- * @version $Revision: 1.10 $ $Date: 2002/10/16 16:58:26 $
+ * @version $Revision: 1.11 $ $Date: 2003/01/23 22:47:48 $
  * 
  */
 public class NameValuePair implements Serializable {

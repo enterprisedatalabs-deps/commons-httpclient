@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.12 2002/10/28 14:20:30 oglueck Exp $
- * $Revision: 1.12 $
- * $Date: 2002/10/28 14:20:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.13 2003/01/23 22:47:45 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/23 22:47:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -112,7 +112,7 @@ import java.util.Vector;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.12 $ $Date: 2002/10/28 14:20:30 $
+ * @version $Revision: 1.13 $ $Date: 2003/01/23 22:47:45 $
  */
 public class HeaderElement extends NameValuePair {
 

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.14 2002/12/20 09:22:07 oglueck Exp $
- * $Revision: 1.14 $
- * $Date: 2002/12/20 09:22:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.15 2003/01/23 22:47:47 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/01/23 22:47:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.14 $ $Date: 2002/12/20 09:22:07 $
+ * @version $Revision: 1.15 $ $Date: 2003/01/23 22:47:47 $
  * 
  */
 public class HttpState {

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.4 2003/01/07 23:51:01 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/07 23:51:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -77,7 +77,7 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.4 $ $Date: 2003/01/07 23:51:01 $
+ * @version $Revision: 1.5 $ $Date: 2003/01/23 22:48:27 $
  */
 public class TestPartsNoHost extends TestCase {
 

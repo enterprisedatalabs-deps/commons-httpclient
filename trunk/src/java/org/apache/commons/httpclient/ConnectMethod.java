@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.4 2002/08/05 12:26:24 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/08/05 12:26:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.5 2003/01/23 22:47:45 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/23 22:47:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -73,7 +73,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author dIon Gillard
  * @since 2.0
- * @version $Revision: 1.4 $ $Date: 2002/08/05 12:26:24 $
+ * @version $Revision: 1.5 $ $Date: 2003/01/23 22:47:45 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAll.java,v 1.8 2001/10/04 17:49:13 rwaldhoff Exp $
- * $Revision: 1.8 $
- * $Date: 2001/10/04 17:49:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAll.java,v 1.9 2003/01/23 22:48:25 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/01/23 22:48:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -67,7 +67,7 @@ import junit.framework.*;
 /**
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestAll.java,v 1.8 2001/10/04 17:49:13 rwaldhoff Exp $
+ * @version $Id: TestAll.java,v 1.9 2003/01/23 22:48:25 jsdever Exp $
  */
 public class TestAll extends TestCase {
 

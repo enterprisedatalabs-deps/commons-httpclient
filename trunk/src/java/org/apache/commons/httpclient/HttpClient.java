@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.66 2003/01/16 13:28:39 oglueck Exp $
- * $Revision: 1.66 $
- * $Date: 2003/01/16 13:28:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.67 2003/01/23 22:47:46 jsdever Exp $
+ * $Revision: 1.67 $
+ * $Date: 2003/01/23 22:47:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -83,7 +83,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * 
- * @version $Revision: 1.66 $ $Date: 2003/01/16 13:28:39 $
+ * @version $Revision: 1.67 $ $Date: 2003/01/23 22:47:46 $
  */
 
 public class HttpClient {

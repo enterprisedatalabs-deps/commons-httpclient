@@ -1,13 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.14 2003/01/22 13:44:01 jericho Exp $
- * $Revision: 1.14 $
- * $Date: 2003/01/22 13:44:01 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.15 2003/01/23 22:48:21 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/01/23 22:48:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 2002 the Apache Software Foundation.  All rights 
+ * Copyright (c) 2002-2003 the Apache Software Foundation.  All rights 
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -74,7 +73,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.14 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.15 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {

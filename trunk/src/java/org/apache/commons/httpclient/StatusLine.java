@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.5 2003/01/04 17:39:46 dion Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/04 17:39:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.6 2003/01/23 22:47:48 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/23 22:47:48 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -82,7 +82,7 @@ package org.apache.commons.httpclient;
  *
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: StatusLine.java,v 1.5 2003/01/04 17:39:46 dion Exp $
+ * @version $Id: StatusLine.java,v 1.6 2003/01/23 22:47:48 jsdever Exp $
  * @since 2.0
  */
 public class StatusLine {

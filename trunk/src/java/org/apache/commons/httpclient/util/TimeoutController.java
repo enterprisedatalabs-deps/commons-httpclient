@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.1 2002/11/12 09:58:23 oglueck Exp $
- * $Revision: 1.1 $
- * $Date: 2002/11/12 09:58:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.2 2003/01/23 22:48:21 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/23 22:48:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -67,7 +67,7 @@ package org.apache.commons.httpclient.util;
  * Executes a task with a specified timeout.
  * </p>
  * @author Ortwin Glück
- * @version $Revision: 1.1 $
+ * @version $Revision: 1.2 $
  * @since 2.0
  */
 

@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpUrlMethod.java,v 1.4 2003/01/14 10:16:55 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/14 10:16:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpUrlMethod.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/23 22:48:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * connection or web app.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpUrlMethod.java,v 1.4 2003/01/14 10:16:55 oglueck Exp $
+ * @version $Id: TestHttpUrlMethod.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
  */
 public class TestHttpUrlMethod extends TestCase {
 
