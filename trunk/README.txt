@@ -52,7 +52,7 @@ the location of the junit.jar on your computer.
 the unit tests.  It is not needed to build the
 "regular" classes, nor is it needed at runtime.)
 
-Once you have Ant propertly installed, and the
+Once you have Ant properly installed, and the
 build.properties file correctly reflects the location
 of JUnit and JSSE, you are ready to build and test.
 
