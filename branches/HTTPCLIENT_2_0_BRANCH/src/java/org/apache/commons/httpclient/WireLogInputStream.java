@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.12.2.1 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.12.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.12.2.2 2004/06/25 03:27:40 mbecke Exp $
+ * $Revision: 1.12.2.2 $
+ * $Date: 2004/06/25 03:27:40 $
  *
  * ====================================================================
  *
@@ -38,7 +38,7 @@ import java.io.InputStream;
 /**
  * Logs all data read to the wire LOG.
  *
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
@@ -48,15 +48,20 @@ import java.io.InputStream;
 class WireLogInputStream extends FilterInputStream {
      
     /** Original input stream. */
-    private InputStream in;    
+    private InputStream in;
 
+    /** The wire log to use for writing. */
+    private Wire wire;
+    
     /**
      * Create an instance that wraps the specified input stream.
      * @param in The input stream.
+     * @param wire The wire log to use.
      */
-    public WireLogInputStream(InputStream in) {
+    public WireLogInputStream(InputStream in, Wire wire) {
         super(in);
         this.in = in;
+        this.wire = wire;
     }
     /**
      * 
@@ -65,7 +70,7 @@ class WireLogInputStream extends FilterInputStream {
     public int read(byte[] b, int off, int len) throws IOException {
         int l = this.in.read(b,  off,  len);
         if (l > 0) {
-            Wire.input(b, off, l);
+            wire.input(b, off, l);
         }
         return l;
     }
@@ -77,7 +82,7 @@ class WireLogInputStream extends FilterInputStream {
     public int read() throws IOException {
         int l = this.in.read();
         if (l > 0) { 
-            Wire.input(l);
+            wire.input(l);
         }
         return l;
     }
@@ -89,7 +94,7 @@ class WireLogInputStream extends FilterInputStream {
     public int read(byte[] b) throws IOException {
         int l = this.in.read(b);
         if (l > 0) {
-            Wire.input(b, 0, l);
+            wire.input(b, 0, l);
         }
         return l;
     }

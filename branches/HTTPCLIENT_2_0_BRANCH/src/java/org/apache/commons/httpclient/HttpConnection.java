@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.10 2004/06/01 00:52:12 mbecke Exp $
- * $Revision: 1.67.2.10 $
- * $Date: 2004/06/01 00:52:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.11 2004/06/25 03:27:40 mbecke Exp $
+ * $Revision: 1.67.2.11 $
+ * $Date: 2004/06/25 03:27:40 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67.2.10 $ $Date: 2004/06/01 00:52:12 $
+ * @version   $Revision: 1.67.2.11 $ $Date: 2004/06/25 03:27:40 $
  */
 public class HttpConnection {
 
@@ -779,8 +779,8 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.getRequestOutputStream()");
         assertOpen();
         OutputStream out = this.outputStream;
-        if (Wire.traceEnabled()) {
-            out = new WireLogOutputStream(out);
+        if (Wire.CONTENT_WIRE.enabled()) {
+            out = new WireLogOutputStream(out, Wire.CONTENT_WIRE);
         }
         return out;
     }

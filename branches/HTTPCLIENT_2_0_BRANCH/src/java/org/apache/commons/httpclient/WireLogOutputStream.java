@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogOutputStream.java,v 1.4.2.1 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.4.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogOutputStream.java,v 1.4.2.2 2004/06/25 03:27:40 mbecke Exp $
+ * $Revision: 1.4.2.2 $
+ * $Date: 2004/06/25 03:27:40 $
  *
  * ====================================================================
  *
@@ -46,15 +46,20 @@ import java.io.OutputStream;
 class WireLogOutputStream extends FilterOutputStream {
 
     /** Original input stream. */
-    private OutputStream out;    
+    private OutputStream out;
+    
+    /** The wire log to use. */
+    private Wire wire;
 
     /**
      * Create an instance that wraps the specified output stream.
      * @param out The output stream.
+     * @param wire The Wire log to use.
      */
-    public WireLogOutputStream(OutputStream out) {
+    public WireLogOutputStream(OutputStream out, Wire wire) {
         super(out);
         this.out = out;
+        this.wire = wire;
     }
     
     /**
@@ -63,7 +68,7 @@ class WireLogOutputStream extends FilterOutputStream {
      */
     public void write(byte[] b, int off, int len) throws IOException {
         this.out.write(b,  off,  len);
-        Wire.output(b, off, len);
+        wire.output(b, off, len);
     }
 
     /**
@@ -72,7 +77,7 @@ class WireLogOutputStream extends FilterOutputStream {
      */
     public void write(int b) throws IOException {
         this.out.write(b);
-        Wire.output(b);
+        wire.output(b);
     }
 
     /**
@@ -81,6 +86,6 @@ class WireLogOutputStream extends FilterOutputStream {
      */
     public void write(byte[] b) throws IOException {
         this.out.write(b);
-        Wire.output(b);
+        wire.output(b);
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.18.2.2 2004/02/22 18:21:13 olegk Exp $
- * $Revision: 1.18.2.2 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.18.2.3 2004/06/25 03:27:40 mbecke Exp $
+ * $Revision: 1.18.2.3 $
+ * $Date: 2004/06/25 03:27:40 $
  *
  * ====================================================================
  *
@@ -39,12 +39,12 @@ import org.apache.commons.logging.LogFactory;
 /**
  * <p>Wraps another method to tunnel through a proxy.</p>
  *
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.18.2.2 $ $Date: 2004/02/22 18:21:13 $
+ * @version $Revision: 1.18.2.3 $ $Date: 2004/06/25 03:27:40 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -230,8 +230,8 @@ public class ConnectMethod extends HttpMethodBase {
         buffer.append(" HTTP/1.1"); 
         String line = buffer.toString();
         conn.printLine(line);
-        if (Wire.enabled()) {
-            Wire.output(line);
+        if (Wire.HEADER_WIRE.enabled()) {
+            Wire.HEADER_WIRE.output(line);
         }
     }
 

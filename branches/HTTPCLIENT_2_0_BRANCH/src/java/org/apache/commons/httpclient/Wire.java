@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.4.2.3 2004/04/13 18:24:04 olegk Exp $
- * $Revision: 1.4.2.3 $
- * $Date: 2004/04/13 18:24:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Wire.java,v 1.4.2.4 2004/06/25 03:27:40 mbecke Exp $
+ * $Revision: 1.4.2.4 $
+ * $Date: 2004/06/25 03:27:40 $
  *
  * ====================================================================
  *
@@ -47,10 +47,17 @@ import org.apache.commons.logging.LogFactory;
 
 class Wire {
 
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
+	public static Wire HEADER_WIRE = new Wire(LogFactory.getLog("httpclient.wire.header"));
 
-    private static void wire(String header, InputStream instream)
+	public static Wire CONTENT_WIRE = new Wire(LogFactory.getLog("httpclient.wire.content"));
+
+	private Log log;
+	
+	private Wire(Log log) {
+		this.log = log;
+	}
+
+	private void wire(String header, InputStream instream)
       throws IOException {
         StringBuffer buffer = new StringBuffer();
         int ch;
@@ -61,7 +68,7 @@ class Wire {
                     buffer.append("[\\n]\"");
                     buffer.insert(0, "\"");
                     buffer.insert(0, header);
-                    WIRE_LOG.debug(buffer.toString());
+                    log.debug(buffer.toString());
                     buffer.setLength(0);
             } else if ((ch < 32) || (ch > 127)) {
                 buffer.append("[0x");
@@ -75,20 +82,16 @@ class Wire {
             buffer.append("\"");
             buffer.insert(0, "\"");
             buffer.insert(0, header);
-            WIRE_LOG.debug(buffer.toString());
+            log.debug(buffer.toString());
         }
     }
 
 
-    public static final boolean enabled() {
-        return WIRE_LOG.isDebugEnabled();
+    public boolean enabled() {
+        return log.isDebugEnabled();
     }    
     
-    public static final boolean traceEnabled() {
-        return WIRE_LOG.isTraceEnabled();
-    }    
-    
-    public static final void output(InputStream outstream)
+    public void output(InputStream outstream)
       throws IOException {
         if (outstream == null) {
             throw new IllegalArgumentException("Output may not be null"); 
@@ -96,7 +99,7 @@ class Wire {
         wire(">> ", outstream);
     }
 
-    public static final void input(InputStream instream)
+    public void input(InputStream instream)
       throws IOException {
         if (instream == null) {
             throw new IllegalArgumentException("Input may not be null"); 
@@ -104,7 +107,7 @@ class Wire {
         wire("<< ", instream);
     }
 
-    public static final void output(byte[] b, int off, int len)
+    public void output(byte[] b, int off, int len)
       throws IOException {
         if (b == null) {
             throw new IllegalArgumentException("Output may not be null"); 
@@ -112,7 +115,7 @@ class Wire {
         wire(">> ", new ByteArrayInputStream(b, off, len));
     }
 
-    public static final void input(byte[] b, int off, int len)
+    public void input(byte[] b, int off, int len)
       throws IOException {
         if (b == null) {
             throw new IllegalArgumentException("Input may not be null"); 
@@ -120,7 +123,7 @@ class Wire {
         wire("<< ", new ByteArrayInputStream(b, off, len));
     }
 
-    public static final void output(byte[] b)
+    public void output(byte[] b)
       throws IOException {
         if (b == null) {
             throw new IllegalArgumentException("Output may not be null"); 
@@ -128,7 +131,7 @@ class Wire {
         wire(">> ", new ByteArrayInputStream(b));
     }
 
-    public static final void input(byte[] b)
+    public void input(byte[] b)
       throws IOException {
         if (b == null) {
             throw new IllegalArgumentException("Input may not be null"); 
@@ -136,17 +139,17 @@ class Wire {
         wire("<< ", new ByteArrayInputStream(b));
     }
 
-    public static final void output(int b)
+    public void output(int b)
       throws IOException {
         output(new byte[] {(byte) b});
     }
 
-    public static final void input(int b)
+    public void input(int b)
       throws IOException {
         input(new byte[] {(byte) b});
     }
 
-    public static final void output(final String s)
+    public void output(final String s)
       throws IOException {
         if (s == null) {
             throw new IllegalArgumentException("Output may not be null"); 
@@ -154,7 +157,7 @@ class Wire {
         output(s.getBytes());
     }
 
-    public static final void input(final String s)
+    public void input(final String s)
       throws IOException {
         if (s == null) {
             throw new IllegalArgumentException("Input may not be null"); 
