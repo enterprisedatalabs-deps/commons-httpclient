@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.30 2003/09/11 09:09:42 oglueck Exp $
- * $Revision: 1.30 $
- * $Date: 2003/09/11 09:09:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.31 2003/09/18 13:56:22 oglueck Exp $
+ * $Revision: 1.31 $
+ * $Date: 2003/09/18 13:56:22 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,11 +63,10 @@
 package org.apache.commons.httpclient;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
-import java.util.Hashtable;
-import java.util.StringTokenizer;
+import java.util.Map;
+
 import org.apache.commons.httpclient.auth.*;
 import org.apache.commons.httpclient.util.Base64;
 
@@ -76,7 +75,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.30 2003/09/11 09:09:42 oglueck Exp $
+ * @version $Id: TestAuthenticator.java,v 1.31 2003/09/18 13:56:22 oglueck Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -90,29 +89,6 @@ public class TestAuthenticator extends TestNoHostBase {
         String[] testCaseName = { TestAuthenticator.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
-
-    // ------------------------------------------------------- Utility Methods
-
-    private void checkAuthorization(UsernamePasswordCredentials cred, String methodName, String auth) throws Exception {
-        Hashtable table = new Hashtable();
-        StringTokenizer tokenizer = new StringTokenizer(auth, ",=\"");
-        while(tokenizer.hasMoreTokens()){
-            String key = null;
-            String value = null;
-            if(tokenizer.hasMoreTokens())
-                key = tokenizer.nextToken();
-            if(tokenizer.hasMoreTokens())
-                value = tokenizer.nextToken();
-            if(key != null && value != null){
-                table.put(key.trim(),value.trim());
-            }
-        }
-        String response = (String) table.get("response");
-        table.put( "methodname", methodName );
-        String digest = DigestScheme.createDigest(cred.getUserName(),cred.getPassword(), table);
-        assertEquals(response, digest);
-    }
-
 
     // ------------------------------------------------------- TestCase Methods
 
@@ -308,7 +284,7 @@ public class TestAuthenticator extends TestNoHostBase {
     }
 
     public void testDigestAuthenticationWithNullHttpState() throws Exception {
-        String challenge = "Digest realm=\"realm1\"";
+        String challenge = "Digest realm=\"realm1\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"";
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         try {
             AuthScheme authscheme = new DigestScheme(challenge);
@@ -320,7 +296,7 @@ public class TestAuthenticator extends TestNoHostBase {
     }
 
     public void testDigestAuthenticationCaseInsensitivity() throws Exception {
-        String challenge = "dIgEsT ReAlM=\"realm1\"";
+        String challenge = "dIgEsT ReAlM=\"realm1\", nOnCE=\"f2a3F18799759D4f1a1C068b92b573cB\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
         state.setCredentials(null, null, cred);
@@ -332,7 +308,7 @@ public class TestAuthenticator extends TestNoHostBase {
 
 
     public void testDigestAuthenticationWithDefaultCreds() throws Exception {
-        String challenge = "Digest realm=\"realm1\"";
+        String challenge = "Digest realm=\"realm1\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
         state.setCredentials(null, null, cred);
@@ -340,11 +316,16 @@ public class TestAuthenticator extends TestNoHostBase {
         AuthScheme authscheme = new DigestScheme(challenge);
         assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
+        Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+        assertEquals("username", table.get("username"));
+        assertEquals("realm1", table.get("realm"));
+        assertEquals("/", table.get("uri"));
+        assertEquals("f2a3f18799759d4f1a1c068b92b573cb", table.get("nonce"));
+        assertEquals("e95a7ddf37c2eab009568b1ed134f89a", table.get("response"));
     }
 
     public void testDigestAuthentication() throws Exception {
-        String challenge = "Digest realm=\"realm1\"";
+        String challenge = "Digest realm=\"realm1\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
         state.setCredentials(null, null, cred);
@@ -352,7 +333,12 @@ public class TestAuthenticator extends TestNoHostBase {
         AuthScheme authscheme = new DigestScheme(challenge);
         assertTrue(HttpAuthenticator.authenticate(authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
+        Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+        assertEquals("username", table.get("username"));
+        assertEquals("realm1", table.get("realm"));
+        assertEquals("/", table.get("uri"));
+        assertEquals("f2a3f18799759d4f1a1c068b92b573cb", table.get("nonce"));
+        assertEquals("e95a7ddf37c2eab009568b1ed134f89a", table.get("response"));
     }
 
     public void testDigestAuthenticationWithStaleNonce() throws Exception {
@@ -386,12 +372,17 @@ public class TestAuthenticator extends TestNoHostBase {
         SimpleHttpMethod method = new SimpleHttpMethod();
         method.setDoAuthentication(true);
         assertEquals("Authentication failed", 200, client.executeMethod(method));
-        checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
+        Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+        assertEquals("username", table.get("username"));
+        assertEquals("realm1", table.get("realm"));
+        assertEquals("/", table.get("uri"));
+        assertEquals("321CBA", table.get("nonce"));
+        assertEquals("7f5948eefa115296e9279225041527b3", table.get("response"));
     }
 
     public void testDigestAuthenticationWithMultipleRealms() throws Exception {
-        String challenge1 = "Digest realm=\"realm1\"";
-        String challenge2 = "Digest realm=\"realm2\"";
+        String challenge1 = "Digest realm=\"realm1\", nonce=\"abcde\"";
+        String challenge2 = "Digest realm=\"realm2\", nonce=\"123546\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
         state.setCredentials("realm1", null, cred);
@@ -403,13 +394,23 @@ public class TestAuthenticator extends TestNoHostBase {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge1));
             assertTrue(HttpAuthenticator.authenticate(authscheme1, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            checkAuthorization(cred, method.getName(), method.getRequestHeader("Authorization").getValue());
+            Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+            assertEquals("username", table.get("username"));
+            assertEquals("realm1", table.get("realm"));
+            assertEquals("/", table.get("uri"));
+            assertEquals("abcde", table.get("nonce"));
+            assertEquals("786f500303eac1478f3c2865e676ed68", table.get("response"));
         }
         {
             HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate",challenge2));
             assertTrue(HttpAuthenticator.authenticate(authscheme2, method, null, state));
             assertTrue(null != method.getRequestHeader("Authorization"));
-            checkAuthorization(cred2, method.getName(), method.getRequestHeader("Authorization").getValue());
+            Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+            assertEquals("uname2", table.get("username"));
+            assertEquals("realm2", table.get("realm"));
+            assertEquals("/", table.get("uri"));
+            assertEquals("123546", table.get("nonce"));
+            assertEquals("0283edd9ef06a38b378b3b74661391e9", table.get("response"));
         }
     }
 
@@ -425,11 +426,11 @@ public class TestAuthenticator extends TestNoHostBase {
         String nonce="e273f1776275974f1a120d8b92c5b3cb";
 
         String challenge="Digest realm=\"" + realm + "\", "
-            + nonce + "\"" + nonce + "\", "
+            + "nonce=\"" + nonce + "\", "
             + "opaque=\"SomeString\", "
             + "stale=false, "
             + "algorithm=MD5-sess, "
-            + "qop=\"auth\"";
+            + "qop=\"auth,auth-int\""; // we pass both but expect auth to be used
 
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred =
@@ -441,9 +442,91 @@ public class TestAuthenticator extends TestNoHostBase {
         assertTrue(HttpAuthenticator.authenticate(
             authscheme, method, null, state));
         assertTrue(null != method.getRequestHeader("Authorization"));
-        checkAuthorization(cred, method.getName(),
-            method.getRequestHeader("Authorization").getValue());
+        Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+        assertEquals(username, table.get("username"));
+        assertEquals(realm, table.get("realm"));
+        assertEquals("MD5-sess", table.get("algorithm"));
+        assertEquals("/", table.get("uri"));
+        assertEquals(nonce, table.get("nonce"));
+        assertEquals(1, Integer.parseInt((String) table.get("nc"),16));
+        assertTrue(null != table.get("cnonce"));
+        assertEquals("SomeString", table.get("opaque"));
+        assertEquals("auth", table.get("qop"));
+        //@TODO: add better check
+        assertTrue(null != table.get("response")); 
     }
+    
+    /** 
+     * Test digest authentication using the MD5-sess algorithm.
+     */
+    public void testDigestAuthenticationMD5SessNoQop() throws Exception {
+        // Example using Digest auth with MD5-sess
+
+        String realm="realm";
+        String username="username";
+        String password="password";
+        String nonce="e273f1776275974f1a120d8b92c5b3cb";
+
+        String challenge="Digest realm=\"" + realm + "\", "
+            + "nonce=\"" + nonce + "\", "
+            + "opaque=\"SomeString\", "
+            + "stale=false, "
+            + "algorithm=MD5-sess";
+
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred =
+            new UsernamePasswordCredentials(username, password);
+        state.setCredentials(realm, null, cred);
+        AuthScheme authscheme = new DigestScheme(challenge);
+        HttpMethod method =
+            new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
+        assertTrue(HttpAuthenticator.authenticate(
+            authscheme, method, null, state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        Map table = AuthChallengeParser.extractParams(method.getRequestHeader("Authorization").getValue());
+        assertEquals(username, table.get("username"));
+        assertEquals(realm, table.get("realm"));
+        assertEquals("MD5-sess", table.get("algorithm"));
+        assertEquals("/", table.get("uri"));
+        assertEquals(nonce, table.get("nonce"));
+        assertTrue(null == table.get("nc"));
+        assertEquals("SomeString", table.get("opaque"));
+        assertTrue(null == table.get("qop"));
+        //@TODO: add better check
+        assertTrue(null != table.get("response")); 
+    }
+    
+    /** 
+     * Test digest authentication with invalud qop value
+     */
+    public void testDigestAuthenticationMD5SessInvalidQop() throws Exception {
+        // Example using Digest auth with MD5-sess
+
+        String realm="realm";
+        String username="username";
+        String password="password";
+        String nonce="e273f1776275974f1a120d8b92c5b3cb";
+
+        String challenge="Digest realm=\"" + realm + "\", "
+            + "nonce=\"" + nonce + "\", "
+            + "opaque=\"SomeString\", "
+            + "stale=false, "
+            + "algorithm=MD5-sess, "
+            + "qop=\"jakarta\""; // jakarta is an invalid qop value
+
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred =
+            new UsernamePasswordCredentials(username, password);
+        state.setCredentials(realm, null, cred);
+        try {
+            AuthScheme authscheme = new DigestScheme(challenge);
+            fail("MalformedChallengeException exception expected due to invalid qop value");
+        } catch(MalformedChallengeException e) {
+            /* expected */
+        }
+    }    
+
+    
 
     // --------------------------------- Test Methods for NTLM Authentication
 
@@ -671,7 +754,7 @@ public class TestAuthenticator extends TestNoHostBase {
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
             "WWW-Authenticate: Unsupported\r\n" +
-            "WWW-Authenticate: Digest realm=\"Protected\"\r\n" +
+            "WWW-Authenticate: Digest realm=\"Protected\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"\r\n" +
             "WWW-Authenticate: Basic realm=\"Protected\"\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
@@ -695,7 +778,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
-            "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
+            "Proxy-Authenticate: Basic realm=\"Protected\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"\r\n" +
             "Proxy-Authenticate: Unsupported\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"
@@ -720,7 +803,7 @@ public class TestAuthenticator extends TestNoHostBase {
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
             "Proxy-Authenticate: Basic realm=\"Protected\"\r\n" +
-            "Proxy-Authenticate: Digest realm=\"Protected\"\r\n" +
+            "Proxy-Authenticate: Digest realm=\"Protected\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"\r\n" +
             "Proxy-Authenticate: Unsupported\r\n" +
             "Connection: close\r\n" +
             "Server: HttpClient Test/2.0\r\n"

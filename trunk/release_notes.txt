@@ -1,5 +1,9 @@
 Changes on the CVS trunk:
 
+ * added support for MD5-sess Digest authentication scheme
+ 
+ * improved compliance to RFC 2617
+ 
  * 10791 - Improved HTTP Version configuration and tracking.
 
  * 21880 - Content-Length & Transfer-Encoding request headers formerly set by abstract 

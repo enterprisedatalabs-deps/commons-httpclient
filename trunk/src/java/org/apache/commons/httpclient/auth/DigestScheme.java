@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.8 2003/09/11 09:09:42 oglueck Exp $
- * $Revision: 1.8 $
- * $Date: 2003/09/11 09:09:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.9 2003/09/18 13:56:21 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/09/18 13:56:21 $
  *
  * ====================================================================
  *
@@ -63,9 +63,11 @@
 
 package org.apache.commons.httpclient.auth;
 
-import java.util.Map;
+import java.util.StringTokenizer;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 
+import org.apache.commons.httpclient.HttpClientError;
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
@@ -75,7 +77,12 @@ import org.apache.commons.logging.LogFactory;
 /**
  * <p>
  * Digest authentication scheme as defined in RFC 2617.
+ * Both MD5 (default) and MD5-sess are supported.
+ * Currently only qop=auth or no qop is supported. qop=auth-int
+ * is unsupported. If auth and auth-int are provided, auth is
+ * used.
  * </p>
+ * @TODO: make class more stateful regarding repeated authentication requests
  * 
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
@@ -102,6 +109,15 @@ public class DigestScheme extends RFC2617Scheme {
         '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 
         'e', 'f'
     };
+    
+    //@TODO: supply a real nonce-count, currently a server will interprete a repeated request as a replay  
+    private static final String NC = "00000001"; //nonce-count is always 1
+    private static final int QOP_MISSING = 0;
+    private static final int QOP_AUTH_INT = 1;
+    private static final int QOP_AUTH = 2;
+
+    private int qopVariant = QOP_MISSING;
+    private String cnonce;
 
     /**
      * Gets an ID based upon the realm and the nonce value.  This ensures that requests
@@ -130,7 +146,35 @@ public class DigestScheme extends RFC2617Scheme {
     public DigestScheme(final String challenge) 
       throws MalformedChallengeException {
         super(challenge);
-        this.getParameters().put("nc", "00000001");
+        
+        if (getParameter("nonce") == null) {
+            throw new MalformedChallengeException("missing nonce in challange");   
+        }
+        
+        boolean unsupportedQop = false;
+        // qop parsing
+        String qop = getParameter("qop");
+        if (qop != null) {
+            StringTokenizer tok = new StringTokenizer(qop,",");
+            while (tok.hasMoreTokens()) {
+                String variant = tok.nextToken().trim();
+                if (variant.equals("auth")) {
+                    qopVariant = QOP_AUTH;
+                    break; //that's our favourite, because auth-int is unsupported
+                } else if (variant.equals("auth-int")) {
+                    qopVariant = QOP_AUTH_INT;               
+                } else {
+                    unsupportedQop = true;
+                    LOG.warn("Unsupported qop detected: "+ variant);   
+                }     
+            }
+        }        
+        
+        if (unsupportedQop && (qopVariant == QOP_MISSING)) {
+            throw new MalformedChallengeException("None of the qop methods is supported");   
+        }
+        
+        cnonce = createCnonce();   
     }
 
 
@@ -174,37 +218,13 @@ public class DigestScheme extends RFC2617Scheme {
              "Credentials cannot be used for digest authentication: " 
               + credentials.getClass().getName());
         }
-        this.getParameters().put("cnonce", createCnonce());
         this.getParameters().put("methodname", method);
         this.getParameters().put("uri", uri);
-        return DigestScheme.authenticate(usernamepassword, getParameters());
-    }
+        String digest = createDigest(usernamepassword.getUserName(),
+                usernamepassword.getPassword());
 
-    /**
-     * Produces a digest authorization string for the given set of 
-     * {@link UsernamePasswordCredentials} and authetication parameters.
-     *
-     * @param credentials Credentials to create the digest with
-     * @param params The authetication parameters. The following
-     *  parameters are expected: <code>uri</code>, <code>realm</code>, 
-     *  <code>nonce</code>, <code>nc</code>, <code>cnonce</code>, 
-     *  <code>qop</code>, <code>methodname</code>.
-     * 
-     * @return a digest authorization string
-     * 
-     * @throws AuthenticationException if authorization string cannot 
-     *   be generated due to an authentication failure
-     */
-    public static String authenticate(UsernamePasswordCredentials credentials,
-            Map params) throws AuthenticationException {
-
-        LOG.trace("enter DigestScheme.authenticate(UsernamePasswordCredentials, Map)");
-
-        String digest = createDigest(credentials.getUserName(),
-                credentials.getPassword(), params);
-
-        return "Digest " + createDigestHeader(credentials.getUserName(),
-                params, digest);
+        return "Digest " + createDigestHeader(usernamepassword.getUserName(),
+                             digest);
     }
 
     /**
@@ -221,30 +241,30 @@ public class DigestScheme extends RFC2617Scheme {
      *         value in the Authentication HTTP header.
      * @throws AuthenticationException when MD5 is an unsupported algorithm
      */
-    public static String createDigest(String uname, String pwd,
-            Map params) throws AuthenticationException {
+    private String createDigest(String uname, String pwd) throws AuthenticationException {
 
         LOG.trace("enter DigestScheme.createDigest(String, String, Map)");
 
         final String digAlg = "MD5";
 
         // Collecting required tokens
-        String uri = (String) params.get("uri");
-        String realm = (String) params.get("realm");
-        String nonce = (String) params.get("nonce");
-        String nc = (String) params.get("nc");
-        String cnonce = (String) params.get("cnonce");
-        String qop = (String) params.get("qop");
-        String method = (String) params.get("methodname");
-        String algorithm = (String) params.get("algorithm");
+        String uri = getParameter("uri");
+        String realm = getParameter("realm");
+        String nonce = getParameter("nonce");
+        String qop = getParameter("qop");
+        String method = getParameter("methodname");
+        String algorithm = getParameter("algorithm");
 
         // If an algorithm is not specified, default to MD5.
         if(algorithm == null) {
             algorithm="MD5";
         }
 
-        if (qop != null) {
-            qop = "auth";
+
+        if (qopVariant == QOP_AUTH_INT) {
+            LOG.warn("qop=auth-int is not supported");
+            throw new AuthenticationException(
+                "Unsupported qop in HTTP Digest authentication");   
         }
 
         MessageDigest md5Helper;
@@ -257,38 +277,73 @@ public class DigestScheme extends RFC2617Scheme {
                + digAlg);
         }
 
-        // Calculating digest according to rfc 2617
-
-        String a1 = null;
-        if(algorithm.equals("MD5")) {
-            // unq(username-value) ":" unq(realm-value) ":" passwd
-            a1 = uname + ":" + realm + ":" + pwd;
-        } else if(algorithm.equals("MD5-sess")) {
+        // 3.2.2.2: Calculating digest
+        StringBuffer tmp = new StringBuffer(uname.length() + realm.length() + pwd.length() + 2);
+        tmp.append(uname);
+        tmp.append(':');
+        tmp.append(realm);
+        tmp.append(':');
+        tmp.append(pwd);
+        // unq(username-value) ":" unq(realm-value) ":" passwd
+        String a1 = tmp.toString();
+        //a1 is suitable for MD5 algorithm
+        if(algorithm.equals("MD5-sess")) {
             // H( unq(username-value) ":" unq(realm-value) ":" passwd )
             //      ":" unq(nonce-value)
             //      ":" unq(cnonce-value)
 
-            String tmp=encode(md5Helper.digest(HttpConstants.getBytes(
-                uname + ":" + realm + ":" + pwd)));
-
-            a1 = tmp + ":" + nonce + ":" + cnonce;
-        } else {
+            String tmp2=encode(md5Helper.digest(HttpConstants.getBytes(
+                a1)));
+            StringBuffer tmp3 = new StringBuffer(tmp2.length() + nonce.length() + cnonce.length() + 2);
+            tmp3.append(tmp2);
+            tmp3.append(':');
+            tmp3.append(nonce);
+            tmp3.append(':');
+            tmp3.append(cnonce);
+            a1 = tmp3.toString();
+        } else if(!algorithm.equals("MD5")) {
             LOG.warn("Unhandled algorithm " + algorithm + " requested");
-            a1 = uname + ":" + realm + ":" + pwd;
         }
         String md5a1 = encode(md5Helper.digest(HttpConstants.getBytes(a1)));
-        String serverDigestValue;
 
-        String a2 = method + ":" + uri;
+        String a2 = null;
+        if (qopVariant == QOP_AUTH_INT) {
+            LOG.error("Unhandled qop auth-int");
+            //we do not have access to the entity-body or its hash
+            //@TODO: add Method ":" digest-uri-value ":" H(entity-body)      
+        } else {
+            a2 = method + ":" + uri;
+        }
         String md5a2 = encode(md5Helper.digest(HttpConstants.getBytes(a2)));
 
-        if (qop == null) {
+        // 3.2.2.1
+        String serverDigestValue;
+        if (qopVariant == QOP_MISSING) {
             LOG.debug("Using null qop method");
-            serverDigestValue = md5a1 + ":" + nonce + ":" + md5a2;
+            StringBuffer tmp2 = new StringBuffer(md5a1.length() + nonce.length() + md5a2.length());
+            tmp2.append(md5a1);
+            tmp2.append(':');
+            tmp2.append(nonce);
+            tmp2.append(':');
+            tmp2.append(md5a2);
+            serverDigestValue = tmp2.toString();
         } else {
             LOG.debug("Using qop method " + qop);
-            serverDigestValue = md5a1 + ":" + nonce + ":" + nc + ":" + cnonce
-                                + ":" + qop + ":" + md5a2;
+            String qopOption = getQopVariantString();
+            StringBuffer tmp2 = new StringBuffer(md5a1.length() + nonce.length()
+                + NC.length() + cnonce.length() + qopOption.length() + md5a2.length() + 5);
+            tmp2.append(md5a1);
+            tmp2.append(':');
+            tmp2.append(nonce);
+            tmp2.append(':');
+            tmp2.append(NC);
+            tmp2.append(':');
+            tmp2.append(cnonce);
+            tmp2.append(':');
+            tmp2.append(qopOption);
+            tmp2.append(':');
+            tmp2.append(md5a2); 
+            serverDigestValue = tmp2.toString();
         }
 
         String serverDigest =
@@ -296,53 +351,57 @@ public class DigestScheme extends RFC2617Scheme {
 
         return serverDigest;
     }
-
+    
     /**
      * Creates digest-response header as defined in RFC2617.
      * 
      * @param uname Username
-     * @param params The parameters necessary to construct the digest header. 
-     *  The following parameters are expected: <code>uri</code>, 
-     *  <code>realm</code>, <code>nonce</code>, <code>nc</code>, 
-     *  <code>cnonce</code>, <code>qop</code>, <code>methodname</code>.
      * @param digest The response tag's value as String.
      * 
      * @return The digest-response as String.
      */
-    public static String createDigestHeader(String uname, Map params,
-            String digest) {
+    private String createDigestHeader(String uname, String digest) throws AuthenticationException {
 
         LOG.trace("enter DigestScheme.createDigestHeader(String, Map, "
             + "String)");
 
         StringBuffer sb = new StringBuffer();
-        String uri = (String) params.get("uri");
-        String realm = (String) params.get("realm");
-        String nonce = (String) params.get("nonce");
-        String nc = (String) params.get("nc");
-        String cnonce = (String) params.get("cnonce");
-        String opaque = (String) params.get("opaque");
+        String uri = getParameter("uri");
+        String realm = getParameter("realm");
+        String nonce = getParameter("nonce");
+        String nc = getParameter("nc");
+        String opaque = getParameter("opaque");
         String response = digest;
-        String qop = (String) params.get("qop");
-        String algorithm = (String) params.get("algorithm");
-
-        if (qop != null) {
-            qop = "auth"; //we only support auth
-        }
+        String qop = getParameter("qop");
+        String algorithm = getParameter("algorithm");
 
         sb.append("username=\"" + uname + "\"")
           .append(", realm=\"" + realm + "\"")
           .append(", nonce=\"" + nonce + "\"").append(", uri=\"" + uri + "\"")
-          .append(((qop == null) ? "" : ", qop=\"" + qop + "\""))
-          .append(", algorithm=\"" + algorithm + "\"")
-          .append(((qop == null) ? "" : ", nc=" + nc))
-          .append(((qop == null) ? "" : ", cnonce=\"" + cnonce + "\""))
-          .append(", response=\"" + response + "\"")
-          .append((opaque == null) ? "" : ", opaque=\"" + opaque + "\"");
-
+          .append(", response=\"" + response + "\"");
+        if (qopVariant != QOP_MISSING) {
+            sb.append(", qop=\"" + getQopVariantString() + "\"")
+              .append(", nc="+ NC)
+              .append(", cnonce=\"" + cnonce + "\"");
+        }
+        if (algorithm != null) {
+            sb.append(", algorithm=\"" + algorithm + "\"");
+        }    
+        if (opaque != null) {
+            sb.append(", opaque=\"" + opaque + "\"");
+        }
         return sb.toString();
     }
 
+    private String getQopVariantString() {
+        String qopOption;
+        if (qopVariant == QOP_AUTH_INT) {
+            qopOption = "auth-int";   
+        } else {
+            qopOption = "auth";
+        }
+        return qopOption;            
+    }
 
     /**
      * Encodes the 128 bit (16 bytes) MD5 digest into a 32 characters long 
@@ -374,9 +433,9 @@ public class DigestScheme extends RFC2617Scheme {
      * Creates a random cnonce value based on the current time.
      * 
      * @return The cnonce value as String.
-     * @throws AuthenticationException if MD5 algorithm is not supported.
+     * @throws HttpClientError if MD5 algorithm is not supported.
      */
-    public static String createCnonce() throws AuthenticationException {
+    public static String createCnonce() {
         LOG.trace("enter DigestScheme.createCnonce()");
 
         String cnonce;
@@ -385,8 +444,8 @@ public class DigestScheme extends RFC2617Scheme {
 
         try {
             md5Helper = MessageDigest.getInstance(digAlg);
-        } catch (Exception e) {
-            throw new AuthenticationException(
+        } catch (NoSuchAlgorithmException e) {
+            throw new HttpClientError(
               "Unsupported algorithm in HTTP Digest authentication: "
                + digAlg);
         }

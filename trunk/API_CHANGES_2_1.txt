@@ -22,3 +22,12 @@ This document outlines API incompatibilities between 2.0 and 2.1 releases
 
 * NTLM classes moved to org.apache.commons.httpclient.auth package amd made private
 
+* DigestSheme:
+    the following public methods were removed, as they were only public for testing
+    - authenticate(UsernamePasswordCredentials, Map)
+    - createDigest(String, String, Map)
+    - createDigestHeader(String, Map, String)
+    the following public methods were made private, as they now depend on or mutate the
+    state of DigestScheme:
+    - createDigest(String, String)
+    - createDigestHeader(String, String)
