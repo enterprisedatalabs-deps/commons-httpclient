@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.16 2002/03/15 22:51:08 marcsaeg Exp $
- * $Revision: 1.16 $
- * $Date: 2002/03/15 22:51:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.17 2002/04/23 18:59:47 marcsaeg Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/04/23 18:59:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.16 $ $Date: 2002/03/15 22:51:08 $
+ * @version $Revision: 1.17 $ $Date: 2002/04/23 18:59:47 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -933,18 +933,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
                             " Illegal domain attribute " + cookie.getDomain());
                     }
                 }
-            }
-
-            // another security check... we musn't allow the server to give us a
-            // secure cookie over an insecure channel
-
-            if(cookie.getSecure() && !secure) {
-                if(log.isInfoEnabled()) {
-                    log.info("Cookie.parse(): Rejecting set cookie header \"" + setCookie.getValue() + "\" because \"" + cookie.getName() + "\" has an illegal secure attribute (\"" + cookie.getSecure() + "\") for the given security  \"" + secure + "\".");
-                }
-                throw new HttpException(
-                    "Bad Set-Cookie header: " + setCookie.getValue() +
-                    " Secure cookie sent over a non-secure channel.");
             }
 
             // another security check... we musn't allow the server to give us a
