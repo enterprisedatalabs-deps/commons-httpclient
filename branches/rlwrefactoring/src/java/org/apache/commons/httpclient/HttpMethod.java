@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.4 2001/08/13 23:04:20 rwaldhoff Exp $
- * $Revision: 1.5.2.4 $
- * $Date: 2001/08/13 23:04:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.5 2001/08/14 20:22:52 rwaldhoff Exp $
+ * $Revision: 1.5.2.5 $
+ * $Date: 2001/08/14 20:22:52 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -152,6 +152,11 @@ public interface HttpMethod {
      * Set my query string.
      */
     public void setQueryString(String queryString);
+
+    /**
+     * Get my query string.
+     */
+    public String getQueryString();
 
     /**
      * Return an iterator over my headers.
