@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159 2003/07/02 01:28:49 mbecke Exp $
- * $Revision: 1.159 $
- * $Date: 2003/07/02 01:28:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.1 2003/07/08 11:47:15 mbecke Exp $
+ * $Revision: 1.159.2.1 $
+ * $Date: 2003/07/08 11:47:15 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159 $ $Date: 2003/07/02 01:28:49 $
+ * @version $Revision: 1.159.2.1 $ $Date: 2003/07/08 11:47:15 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2013,27 +2013,49 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
         responseBody = null; // is this desired?
-        Header transferEncodingHeader = getResponseHeader("Transfer-Encoding");
         InputStream is = conn.getResponseInputStream();
         if (Wire.enabled()) {
             is = new WireLogInputStream(is);
         }
         InputStream result = null;
+        Header[] transferEncodingHeaders = responseHeaders.getHeaders("Transfer-Encoding");
         // We use Transfer-Encoding if present and ignore Content-Length.
         // RFC2616, 4.4 item number 3
-        if (transferEncodingHeader != null) {
-            if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
+        if (transferEncodingHeaders.length > 0) {
+            boolean containsChunked = false;
+            for (int i = 0; i < transferEncodingHeaders.length; i++) {
+                String encoding = transferEncodingHeaders[i].getValue();
+                if ("chunked".equalsIgnoreCase(encoding)) {
+                    containsChunked = true;
+                    break;
+                } else if ("identity".equalsIgnoreCase(encoding)) {
+                    //No content transformation needed
+                } else {
+                    if (LOG.isWarnEnabled()) {
+                        LOG.warn("Unsupported transfer encoding: " + encoding);
+                    }
+                }
+            }
+            if (containsChunked) {
                 // Some HTTP servers do not bother sending a closing chunk 
                 // if response body is empty
                 if (conn.isResponseAvailable(conn.getSoTimeout())) {
                     result = new ChunkedInputStream(is, this);
                 } else {
-                    if (this.isStrictMode()) {
+                    if (isStrictMode()) {
                         throw new HttpException("Chunk-encoded body declared but not sent");
                     } else {
                         LOG.warn("Chunk-encoded body missing");
                     }
                 }
+            } else {
+                if (isStrictMode() && LOG.isWarnEnabled()) {
+                    LOG.warn("Transfer-Encoding is set but does not contain \"chunked\": "
+                        + getResponseHeader("Transfer-Encoding"));
+                }
+                // we assume that the response connection will be terminated by closing 
+                // the socket as per RFC 2616, 3.6
+                result = is;  
             }
         } else {
             int expectedLength = getResponseContentLength();
