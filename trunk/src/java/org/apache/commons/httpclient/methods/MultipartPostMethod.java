@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.11 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.12 2003/02/28 12:48:58 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/02/28 12:48:58 $
  *
  * ====================================================================
  *
@@ -286,8 +286,9 @@ public class MultipartPostMethod extends GetMethod {
                 return false;
             }
         }
-        OutputStream out = conn.getRequestOutputStream();
-        Part.sendParts(out, getParts());
+        OutputStream outstream = conn.getRequestOutputStream();
+
+        Part.sendParts(outstream, getParts());
         return true;
     }
 

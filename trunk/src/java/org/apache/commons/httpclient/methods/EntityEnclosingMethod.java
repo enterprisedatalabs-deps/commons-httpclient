@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.10 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.11 2003/02/28 12:48:58 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/02/28 12:48:58 $
  *
  * ====================================================================
  *
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.10 $
+ * @version $Revision: 1.11 $
  */
 public abstract class EntityEnclosingMethod extends GetMethod {
 
@@ -423,6 +423,7 @@ public abstract class EntityEnclosingMethod extends GetMethod {
         this.repeatCount++;
 
         OutputStream outstream = conn.getRequestOutputStream();
+
         if (contentLength == CONTENT_LENGTH_CHUNKED) {
             outstream = new ChunkedOutputStream(outstream);
         }

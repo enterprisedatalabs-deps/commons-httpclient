@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.118 2003/02/27 23:41:38 mbecke Exp $
- * $Revision: 1.118 $
- * $Date: 2003/02/27 23:41:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.119 2003/02/28 12:48:58 olegk Exp $
+ * $Revision: 1.119 $
+ * $Date: 2003/02/28 12:48:58 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.118 $ $Date: 2003/02/27 23:41:38 $
+ * @version $Revision: 1.119 $ $Date: 2003/02/28 12:48:58 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -146,9 +146,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpMethod.class);
-
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     /** The User-Agent header sent on every request. */
     protected static final Header USER_AGENT;
@@ -665,7 +662,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             try {
                 ByteArrayOutputStream os = new ByteArrayOutputStream();
                 InputStream is = getResponseBodyAsStream();
-                byte[] buffer = new byte[10000];
+                byte[] buffer = new byte[4096];
                 int len;
                 while ((len = is.read(buffer)) > 0) {
                     os.write(buffer, 0, len);
@@ -1803,7 +1800,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         Header lengthHeader = getResponseHeader("Content-Length");
         Header transferEncodingHeader = getResponseHeader("Transfer-Encoding");
         InputStream is = conn.getResponseInputStream();
-        if (WIRE_LOG.isDebugEnabled()) {
+        if (Wire.enabled()) {
             is = new WireLogInputStream(is);
         }
         InputStream result = null;
@@ -1897,6 +1894,11 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         getResponseHeaderGroup().clear();
         Header[] headers = HttpParser.parseHeaders(conn.getResponseInputStream());
+        if (Wire.enabled()) {
+            for (int i = 0; i < headers.length; i++) {
+                Wire.input(headers[i].toExternalForm());
+            }
+        }
         getResponseHeaderGroup().setHeaders(headers);
     }
 
@@ -1938,7 +1940,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                 + " line from the response: unable to find line starting with"
                 + " \"HTTP/\"");
         }
-
+        if (Wire.enabled()) {
+            Wire.input(statusString);
+        }
         //create the status line from the status string
         statusLine = new StatusLine(statusString);
 
@@ -2002,6 +2006,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         writeRequestLine(state, conn);
         writeRequestHeaders(state, conn);
         conn.writeLine(); // close head
+        if (Wire.enabled()) {
+            Wire.output("\r\n");
+        }
         bodySent = writeRequestBody(state, conn);
     }
 
@@ -2065,7 +2072,11 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         Header[] headers = getRequestHeaders();
         for (int i = 0; i < headers.length; i++) {
-            conn.print(headers[i].toExternalForm());
+            String s = headers[i].toExternalForm();
+            if (Wire.enabled()) {
+                Wire.output(s);
+            }
+            conn.print(s);
         }
     }
 
@@ -2089,6 +2100,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace(
             "enter HttpMethodBase.writeRequestLine(HttpState, HttpConnection)");
         String requestLine = getRequestLine(conn);
+        if (Wire.enabled()) {
+            Wire.output(requestLine);
+        }
         conn.print(requestLine);
     }
 

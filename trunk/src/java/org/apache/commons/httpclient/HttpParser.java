@@ -21,8 +21,6 @@ public class HttpParser {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpParser.class);
     
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
     /**
      * Constructor for HttpParser.
      */
@@ -57,9 +55,6 @@ public class HttpParser {
                     break;
                 }
             }
-        }
-        if (WIRE_LOG.isDebugEnabled()) {
-            WIRE_LOG.debug("<< \"" + buf.toString() + (ch>0 ? "\" [\\r\\n]" : ""));
         }
         if (buf.size() == 0) {
             return null;

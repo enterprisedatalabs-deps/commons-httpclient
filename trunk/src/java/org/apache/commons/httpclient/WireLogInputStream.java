@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.8 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.9 2003/02/28 12:48:58 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/28 12:48:58 $
  *
  * ====================================================================
  *
@@ -74,13 +74,21 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Ortwin Glück
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
  * @since 2.0
  */
 
 class WireLogInputStream extends FilterInputStream {
+ 
     /** Log for any wire messages. */
     private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
+
+    /** Content encoding. */
+    private String charset = "US-ASCII";
+    
+    /** Original input stream. */
+    private InputStream in;    
 
     /**
      * Create an instance that wraps the specified input stream.
@@ -88,15 +96,17 @@ class WireLogInputStream extends FilterInputStream {
      */
     public WireLogInputStream(InputStream in) {
         super(in);
+        this.in = in;
     }
-
     /**
      * 
      * @see java.io.InputStream#read(byte[], int, int)
      */
     public int read(byte[] b, int off, int len) throws IOException {
-        int l = super.read(b,  off,  len);
-        WIRE_LOG.debug("<< " + new String(b, off, len));
+        int l = this.in.read(b,  off,  len);
+        if (l > 0) {
+            Wire.input(b, off, l);
+        }
         return l;
     }
 
@@ -105,9 +115,9 @@ class WireLogInputStream extends FilterInputStream {
      * @see java.io.InputStream#read()
      */
     public int read() throws IOException {
-        int l = super.read();
+        int l = this.in.read();
         if (l > 0) { 
-            WIRE_LOG.debug("<< " + (char) l);
+            Wire.input(l);
         }
         return l;
     }
@@ -117,8 +127,10 @@ class WireLogInputStream extends FilterInputStream {
      * @see java.io.InputStream#read(byte[])
      */
     public int read(byte[] b) throws IOException {
-        int l = super.read(b);
-        WIRE_LOG.debug("<< " + HttpConstants.getString(b));
+        int l = this.in.read(b);
+        if (l > 0) {
+            Wire.input(b);
+        }
         return l;
     }
 }

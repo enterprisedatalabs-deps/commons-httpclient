@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.48 2003/02/27 19:56:46 olegk Exp $
- * $Revision: 1.48 $
- * $Date: 2003/02/27 19:56:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.49 2003/02/28 12:48:58 olegk Exp $
+ * $Revision: 1.49 $
+ * $Date: 2003/02/28 12:48:58 $
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version   $Revision: 1.48 $ $Date: 2003/02/27 19:56:46 $
+ * @version   $Revision: 1.49 $ $Date: 2003/02/28 12:48:58 $
  */
 public class HttpConnection {
 
@@ -596,7 +596,11 @@ public class HttpConnection {
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.getRequestOutputStream()");
         assertOpen();
-        return outputStream;
+        OutputStream out = this.outputStream;
+        if (Wire.enabled()) {
+            out = new WireLogOutputStream(out);
+        }
+        return out;
     }
 
     /**
@@ -751,10 +755,6 @@ public class HttpConnection {
 
         assertOpen();
 
-        if (WIRE_LOG.isDebugEnabled()) {
-            String dataString = new String(data, offset, length, "ISO-8859-1");
-            WIRE_LOG.debug(">> \"" + dataString + "\" [\\r\\n]");
-        }
         try {
             outputStream.write(data, offset, length);
         } catch (SocketException se) {
@@ -782,10 +782,7 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.writeLine(byte[])");
 
         assertOpen();
-        if (WIRE_LOG.isDebugEnabled() && (data.length > 0)) {
-            String dataString = HttpConstants.getContentString(data);
-            WIRE_LOG.debug(">> \"" + dataString.trim() + "\" [\\r\\n]");
-        }
+ 
         try {
             outputStream.write(data);
             writeLine();
@@ -810,7 +807,6 @@ public class HttpConnection {
         throws IOException, IllegalStateException, HttpRecoverableException {
         LOG.trace("enter HttpConnection.writeLine()");
 
-        WIRE_LOG.debug(">> [\\r\\n]");
         try {
             outputStream.write(CRLF);
         } catch (SocketException se) {
@@ -1066,9 +1062,6 @@ public class HttpConnection {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpConnection.class);
-    
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
     
     // ----------------------------------------------------- Instance Variables    
     /** My host. */

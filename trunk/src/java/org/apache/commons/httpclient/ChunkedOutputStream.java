@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.8 2003/02/08 19:22:49 jsdever Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/08 19:22:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.9 2003/02/28 12:48:58 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/28 12:48:58 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.8 $ $Date: 2003/02/08 19:22:49 $
+ * @version $Revision: 1.9 $ $Date: 2003/02/28 12:48:58 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -102,9 +102,6 @@ public class ChunkedOutputStream extends OutputStream {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(ChunkedOutputStream.class);
-
-    /** Log for any wire messages. */
-    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
 
@@ -190,10 +187,7 @@ public class ChunkedOutputStream extends OutputStream {
         stream.write(CRLF, 0, CRLF.length);
         stream.write(b);
         stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-        if (WIRE_LOG.isDebugEnabled()) {
-            WIRE_LOG.debug(">> byte 1 \\r\\n (chunk length \"header\")");
-            WIRE_LOG.debug(">> byte " + b + "\\r\\n (chunked byte)");
-        }
+        LOG.debug("Writing chunk (length: 1)");
     }
 
     /**
@@ -215,11 +209,8 @@ public class ChunkedOutputStream extends OutputStream {
         stream.write(chunkHeader, 0, chunkHeader.length);
         stream.write(b, off, len);
         stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-        if (WIRE_LOG.isDebugEnabled()) {
-            WIRE_LOG.debug(">> byte(s)" + len + " \\r\\n (chunk length "
-                + "\"header\")");
-            WIRE_LOG.debug(">> \"" + new String(b, off, len)
-                + "\"\\r\\n (chunked bytes)");
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Writing chunk (length: " + len + ")");
         }
     }
 
@@ -239,7 +230,7 @@ public class ChunkedOutputStream extends OutputStream {
                 stream.write(ZERO, 0, ZERO.length);
                 stream.write(CRLF, 0, CRLF.length);
                 stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-                WIRE_LOG.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
+                LOG.debug("Writing closing chunk");
             } catch (IOException e) {
                 LOG.debug("Unexpected exception caught when closing "
                     + "output stream", e);
