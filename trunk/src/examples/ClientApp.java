@@ -70,6 +70,10 @@ import javax.swing.*;
 import java.awt.event.*;
 import java.awt.*;
 
+import javax.swing.text.BadLocationException;
+import javax.swing.text.StyledDocument;
+import javax.swing.text.html.*;
+
 /**
  * 
  * This is a Swing application that demonstrates
@@ -135,9 +139,9 @@ public class ClientApp
 			cmbURL.setEditable(true);
 			cmbURL.setSelectedIndex(0);
 			
-			final JTextArea taResponse = new JTextArea();
-			taResponse.setEditable(false);
-			taResponse.setCaretPosition(0);
+			final JTextArea taTextResponse = new JTextArea();
+			taTextResponse.setEditable(false);
+			taTextResponse.setCaretPosition(0);
 			
 			final JLabel lblURL = new JLabel("URL:");
 			
@@ -165,6 +169,7 @@ public class ClientApp
 								HttpClient client = new HttpClient();
 								GetMethod get = new GetMethod();
 								client.startSession(u);
+								client.setTimeout(30000 /* milliseconds */);
 								int iResultCode;
 								try
 								{
@@ -173,8 +178,33 @@ public class ClientApp
 									String strResponseBody = get.getResponseBodyAsString();
 									if (strResponseBody != null)
 									{
-										taResponse.setText(strResponseBody);
-										taResponse.setCaretPosition(0);
+										panDisplay.removeAll();
+
+										taTextResponse.setText(strResponseBody);
+										taTextResponse.setCaretPosition(0);
+										taTextResponse.requestFocus();
+										
+										/* 
+										final HTMLPanel panHTML = new HTMLPanel(
+											"<html><body><h1>Testing</h1><ul><li>1</li><li>2</li></ul></body></html>");
+											*/
+
+										JEditorPane htmlPane = new JEditorPane(u.toExternalForm());
+										htmlPane.setEditable(false);
+										
+										final JSplitPane splitResponsePane = new JSplitPane(
+												JSplitPane.HORIZONTAL_SPLIT,
+												new JScrollPane(taTextResponse),
+												new JScrollPane(htmlPane));
+										splitResponsePane.setOneTouchExpandable(true);
+										panDisplay.add(
+													splitResponsePane, 
+													BorderLayout.CENTER);
+													
+										splitResponsePane.setDividerLocation(panDisplay.getWidth() / 2);
+										
+													
+										panDisplay.validate();
 									}
 								}
 								catch (HttpException ex)
@@ -198,14 +228,36 @@ public class ClientApp
 			panInput.add(cmbURL);
 			panInput.add(btnGET);
 			
-			JScrollPane scroll = new JScrollPane(taResponse);
-
-			panDisplay.add(scroll, BorderLayout.CENTER);
-			
 			this.setLayout(new BorderLayout());
 			
 			this.add(panInput, BorderLayout.NORTH);
 			this.add(panDisplay, BorderLayout.CENTER);
+		}
+	}
+	
+	/**
+	 *  
+	 * 
+	 * 
+	 * 
+	 * 
+	 * 
+	 */
+	public static class HTMLPanel extends JPanel
+	{
+		private JTextPane m_textPane;
+		
+		public HTMLPanel(String strHtml)
+		{
+			this.setLayout(new BorderLayout());
+			
+			m_textPane = new JTextPane();
+			m_textPane.setEditable(false);
+			HTMLEditorKit kit = new HTMLEditorKit();
+			m_textPane.setEditorKit(kit);
+			m_textPane.setEditable(false);
+			m_textPane.setText(strHtml);
+			this.add(m_textPane, BorderLayout.CENTER);
 		}
 	}
 }
