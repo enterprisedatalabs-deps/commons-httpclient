@@ -6,7 +6,7 @@
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.10 2004/03/02 03:27:48 mdiggory Exp $</revision>
+    <revision>$Id: navigation.xml,v 1.11 2004/09/04 17:02:04 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -21,6 +21,7 @@
         <item name="Character Encodings" href="/charencodings.html"/>
         <item name="Cookies" href="/cookies.html"/>
         <item name="Cross Host Redirects" href="/redirects.html"/>
+        <item name="Exception Handling" href="/exception-handling.html"/>
         <item name="Logging Guide" href="/logging.html"/>
         <item name="Methods" href="/methods.html"/>
         <item name="Sample Code" href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/"/>
