@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.13 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.14 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.methods.OptionsMethod;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.13 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.14 2004/06/13 20:22:19 olegk Exp $
  */
 public class TestMethodsLocalHost extends TestLocalHostBase {
 
@@ -128,8 +128,7 @@ public class TestMethodsLocalHost extends TestLocalHostBase {
             fail("Unable to execute method : " + t.toString());
         }
 
-        method.recycle();
-        method.setPath("/index.html");
+        method = new GetMethod("/index.html");
 
         try {
             client.executeMethod(method);
@@ -179,8 +178,7 @@ public class TestMethodsLocalHost extends TestLocalHostBase {
 
         assertEquals(200, method.getStatusCode());
 
-        method.recycle();
-        method.setPath(path);
+        method = new HeadMethod(path);
 
         try {
             client.executeMethod(method);

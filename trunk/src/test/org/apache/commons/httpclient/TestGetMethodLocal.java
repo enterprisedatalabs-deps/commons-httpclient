@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.14 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.15 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -39,7 +39,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Simple tests of {@link GetMethod}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.14 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.15 2004/06/13 20:22:19 olegk Exp $
  */
 public class TestGetMethodLocal extends TestLocalHostBase {
 
@@ -84,57 +84,13 @@ public class TestGetMethodLocal extends TestLocalHostBase {
 
         HttpClient client = createHttpClient();
 
-        GetMethod getSlash = new GetMethod("/");
         for(int i=0;i<10;i++) {
+            GetMethod getSlash = new GetMethod("/");
             assertEquals(200, client.executeMethod(getSlash));
             String data = getSlash.getResponseBodyAsString();
             assertTrue(null != data);
             assertTrue(data.length() > 0);
-            getSlash.recycle();
-            getSlash.setPath("/");
         }
-    }
-
-    public void testRecycle() {
-        HttpClient client = createHttpClient(null);
-
-        GetMethod method = new GetMethod("/");
-        
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        try {
-            String data = method.getResponseBodyAsString();
-            assertTrue("No data returned.",(data.length() > 0));
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-        assertEquals(200,method.getStatusCode());
-
-        method.recycle();
-        method.setPath("/");
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        try {
-            String data = method.getResponseBodyAsString();
-            assertTrue("No data returned.",(data.length() > 0));
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-        assertEquals(200,method.getStatusCode());
-
     }
 
     public void test404() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.6 2004/02/27 19:01:33 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/02/27 19:01:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.7 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.6 2004/02/27 19:01:33 olegk Exp $
+ * @version $Id: TestBadContentLength.java,v 1.7 2004/06/13 20:22:19 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;
@@ -109,7 +109,7 @@ public class TestBadContentLength extends TestNoHost {
         assertEquals(200, m.getStatusCode());
         assertEquals("12345", m.getResponseBodyAsString());
 
-        m.recycle();
+        m = new GetMethod("http://localhost:" + server.getLocalPort() + "/");
 
         client.executeMethod(m);
         assertEquals(200, m.getStatusCode());
@@ -145,7 +145,7 @@ public class TestBadContentLength extends TestNoHost {
         assertEquals(200, m.getStatusCode());
         assertEquals("12345", m.getResponseBodyAsString());
 
-        m.recycle();
+        m = new GetMethod("http://localhost:" + server.getLocalPort() + "/");
 
         client.executeMethod(m);
         assertEquals(200, m.getStatusCode());

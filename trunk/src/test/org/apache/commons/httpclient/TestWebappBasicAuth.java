@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.18 2004/06/13 12:13:08 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2004/06/13 12:13:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.19 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -57,7 +57,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.18 2004/06/13 12:13:08 olegk Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.19 2004/06/13 20:22:19 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -94,8 +94,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>BasicAuth Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>You have authenticated as \"jakarta:commons\"</p>") >= 0);
 
-        method.recycle();
-        method.setPath("/" + getWebappContext() + "/auth/basic");
+        method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -125,8 +124,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>BasicAuth Servlet: POST</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>You have authenticated as \"jakarta:commons\"</p>") >= 0);
 
-        method.recycle();
-        method.setPath("/" + getWebappContext() + "/auth/basic");
+        method = new PostMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
         try {
             client.executeMethod(method);
@@ -156,8 +154,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>BasicAuth Servlet: PUT</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>You have authenticated as \"jakarta:commons\"</p>") >= 0);
 
-        method.recycle();
-        method.setPath("/" + getWebappContext() + "/auth/basic");
+        method = new PutMethod("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -187,8 +184,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
             new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("jakarta","commons"));
 
-        method.recycle();
-        method.setPath("/" + getWebappContext() + "/auth/basic");
+        method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -218,8 +214,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
             new AuthScope(getHost(), getPort(), "BasicAuthServlet"),
             new UsernamePasswordCredentials("bad","creds"));
 
-        method.recycle();
-        method.setPath("/" + getWebappContext() + "/auth/basic");
+        method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.37 2004/05/13 04:02:01 mbecke Exp $
- * $Revision: 1.37 $
- * $Date: 2004/05/13 04:02:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.38 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.38 $
+ * $Date: 2004/06/13 20:22:19 $
  *
  * ====================================================================
  *
@@ -51,7 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.37 $
+ * @version $Revision: 1.38 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -504,6 +504,9 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * release the connection being used by this HTTP method.
      * 
      * @see #releaseConnection()
+     * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     public void recycle() {
         LOG.trace("enter EntityEnclosingMethod.recycle()");

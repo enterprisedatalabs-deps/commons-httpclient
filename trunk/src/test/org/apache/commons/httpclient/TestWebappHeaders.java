@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.12 2004/04/12 11:16:25 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/04/12 11:16:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.13 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -54,7 +54,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.12 2004/04/12 11:16:25 olegk Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.13 2004/06/13 20:22:19 olegk Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -180,9 +180,7 @@ public class TestWebappHeaders extends TestWebappBase {
             assertTrue(hostHeader.getValue().equals(ip + ":" + getPort()));
         }
 
-        // reset 
-        get.recycle();
-        get.setPath("/" + getWebappContext() + "/");
+        get = new GetMethod("/" + getWebappContext() + "/");
 
         // Open connection using Host.  Host header should
         // contain this value (this test will fail if DNS

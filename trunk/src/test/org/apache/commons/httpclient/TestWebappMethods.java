@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.22 2004/05/12 20:43:54 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2004/05/12 20:43:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.23 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.22 2004/05/12 20:43:54 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.23 2004/06/13 20:22:19 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -88,9 +88,7 @@ public class TestWebappMethods extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/params");
+        method = new GetMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -117,9 +115,7 @@ public class TestWebappMethods extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
         assertEquals(200,method.getStatusCode());
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/params");
+        method = new PostMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -144,9 +140,7 @@ public class TestWebappMethods extends TestWebappBase {
         }
         assertEquals(200,method.getStatusCode());
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/params");
+        method = new HeadMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -171,9 +165,7 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getAllowedMethods().hasMoreElements());
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/params");
+        method = new OptionsMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -214,9 +206,7 @@ public class TestWebappMethods extends TestWebappBase {
         }
         assertEquals(200,method.getStatusCode());
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/params");
+        method = new DeleteMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -241,9 +231,7 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<title>Param Servlet: PUT</title>") >= 0);
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/params");
+        method = new PutMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -347,9 +335,7 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusLine().getStatusCode());
         String response = method.getResponseBodyAsString();
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
+        method = new PostMethod("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestEntity(new ByteArrayRequestEntity(body));
         client.executeMethod(method);
@@ -367,18 +353,14 @@ public class TestWebappMethods extends TestWebappBase {
         String response = method.getResponseBodyAsString();
         assertTrue(response.indexOf("No body submitted") >= 0);
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
+        method = new PostMethod("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         response = method.getResponseBodyAsString();
         assertTrue(response.indexOf("No body submitted") >= 0);
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
+        method = new PostMethod("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestEntity(new StringRequestEntity(""));
         client.executeMethod(method);
@@ -386,9 +368,7 @@ public class TestWebappMethods extends TestWebappBase {
         response = method.getResponseBodyAsString();
         assertTrue(response.indexOf("No body submitted") >= 0);
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
+        method = new PostMethod("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setContentChunked(true);
         client.executeMethod(method);
@@ -396,9 +376,7 @@ public class TestWebappMethods extends TestWebappBase {
         response = method.getResponseBodyAsString();
         assertTrue(response.indexOf("No body submitted") >= 0);
 
-        method.recycle();
-
-        method.setPath("/" + getWebappContext() + "/body");
+        method = new PostMethod("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestEntity(new StringRequestEntity(""));
         method.setContentChunked(true);

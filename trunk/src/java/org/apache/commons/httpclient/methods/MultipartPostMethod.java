@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.25 2004/05/13 04:02:01 mbecke Exp $
- * $Revision: 1.25 $
- * $Date: 2004/05/13 04:02:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.26 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2004/06/13 20:22:19 $
  *
  * ====================================================================
  *
@@ -318,6 +318,8 @@ public class MultipartPostMethod extends ExpectContinueMethod {
      * 
      * @see #releaseConnection()
      * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     public void recycle() {
         LOG.trace("enter MultipartPostMethod.recycle()");

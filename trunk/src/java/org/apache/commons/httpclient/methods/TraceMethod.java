@@ -96,6 +96,8 @@ public class TraceMethod extends HttpMethodBase {
      * 
      * @since 2.0
      * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     public void recycle() {
         super.recycle();

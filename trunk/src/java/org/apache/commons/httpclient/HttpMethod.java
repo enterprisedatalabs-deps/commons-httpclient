@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.39 2004/05/17 21:46:03 olegk Exp $
- * $Revision: 1.39 $
- * $Date: 2004/05/17 21:46:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.40 2004/06/13 20:22:18 olegk Exp $
+ * $Revision: 1.40 $
+ * $Date: 2004/06/13 20:22:18 $
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.39 $ $Date: 2004/05/17 21:46:03 $
+ * @version $Revision: 1.40 $ $Date: 2004/06/13 20:22:18 $
  * 
  * @since 1.0
  */
@@ -458,6 +458,9 @@ public interface HttpMethod {
      * release the connection being used by this HTTP method.
      * 
      * @see #releaseConnection()
+     * 
+     * @deprecated no longer supported and will be removed in the future
+     *             version of HttpClient
      */
     void recycle();
 

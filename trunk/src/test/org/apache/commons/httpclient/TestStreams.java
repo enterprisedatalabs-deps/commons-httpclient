@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.15 2004/03/11 20:55:27 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/03/11 20:55:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.16 2004/06/13 20:22:19 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/06/13 20:22:19 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -73,8 +73,7 @@ public class TestStreams extends TestCase {
         footer = method.getResponseFooter("footer2");
         assertEquals(footer.getValue(), "fghij");
 
-        // recycle the method so that it can be reused below
-        method.recycle();
+        method = new SimpleHttpMethod();
 
         //Test for when buffer is smaller than chunk size.
         in = new ChunkedInputStream(new ByteArrayInputStream(

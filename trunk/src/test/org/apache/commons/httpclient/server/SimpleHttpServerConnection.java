@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.8 2004/05/11 20:43:55 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/05/11 20:43:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.9 2004/06/13 20:22:20 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/06/13 20:22:20 $
  *
  * ====================================================================
  *
@@ -68,7 +68,7 @@ public class SimpleHttpServerConnection implements Runnable {
         this.out = socket.getOutputStream();
     }
 
-    public void destroy() {
+    public synchronized void destroy() {
         try {
             if (socket != null) {
                 in.close();

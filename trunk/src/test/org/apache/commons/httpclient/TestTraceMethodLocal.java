@@ -129,8 +129,7 @@ public class TestTraceMethodLocal extends TestLocalHostBase {
             fail("Unable to execute method : " + t.toString());
         }
 
-        method.recycle();
-        method.setPath("/");
+        method = new TraceMethod("/");
 
         try {
             client.executeMethod(method);
