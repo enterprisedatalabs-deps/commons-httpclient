@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.60 2003/04/27 19:43:41 mbecke Exp $
- * $Revision: 1.60 $
- * $Date: 2003/04/27 19:43:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.61 2003/05/01 01:25:28 mbecke Exp $
+ * $Revision: 1.61 $
+ * $Date: 2003/05/01 01:25:28 $
  *
  * ====================================================================
  *
@@ -110,7 +110,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.60 $ $Date: 2003/04/27 19:43:41 $
+ * @version   $Revision: 1.61 $ $Date: 2003/05/01 01:25:28 $
  */
 public class HttpConnection {
 
@@ -479,7 +479,7 @@ public class HttpConnection {
      * @return <tt>true</tt> if the connection is already closed, or a read would
      * fail.
      */
-    private boolean isStale() {
+    protected boolean isStale() {
         boolean isStale = true;
         if (isOpen) {
             // the connection is open, but now we have to see if we can read it
@@ -1330,7 +1330,7 @@ public class HttpConnection {
     private InputStream lastResponseInputStream = null;
     
     /** Whether or not I am connected. */
-    private boolean isOpen = false;
+    protected boolean isOpen = false;
     
     /** the protocol being used */
     private Protocol protocolInUse;
