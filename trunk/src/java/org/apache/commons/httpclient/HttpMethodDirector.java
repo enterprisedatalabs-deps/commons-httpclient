@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.1 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.2 2003/08/12 18:46:47 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/08/12 18:46:47 $
  *
  * ====================================================================
  *
@@ -510,14 +510,20 @@ class HttpMethodDirector {
 		// handle authentication required
 		Header[] challenges = null;
 		Set realmsUsed = null;
+        String host = null;
 		switch (statusCode) {
 			case HttpStatus.SC_UNAUTHORIZED:
 				challenges = method.getResponseHeaders(HttpAuthenticator.WWW_AUTH);
 				realmsUsed = realms;
+                host = conn.getVirtualHost();
+                if (host == null) {
+                    host = conn.getHost();
+                }
 				break;
 			case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
                 challenges = method.getResponseHeaders(HttpAuthenticator.PROXY_AUTH);
 				realmsUsed = proxyRealms;
+                host = conn.getProxyHost();
 				break;
 		}
 		boolean authenticated = false;
@@ -538,27 +544,27 @@ class HttpMethodDirector {
 				return true;
 			}
         
-			StringBuffer buffer = new StringBuffer();
-			buffer.append(conn.getHost());
-			int port = conn.getPort();
-			if (conn.getProtocol().getDefaultPort() != port) {
-				buffer.append(':');
-				buffer.append(port);
-			}
-			buffer.append('#');
-			buffer.append(authscheme.getID());
-			String realm = buffer.toString();
+            StringBuffer buffer = new StringBuffer();
+            buffer.append(host);
+            buffer.append('#');
+            buffer.append(authscheme.getID());
+            String realm = buffer.toString();
 
-			if (realmsUsed.contains(realm)) {
-				if (LOG.isInfoEnabled()) {
-					LOG.info("Already tried to authenticate to \""
-							 + realm + "\" but still receiving "
-							 + statusCode + ".");
-				}
-				return true;
-			} else {
-				realmsUsed.add(realm);
-			}
+            if (realmsUsed.contains(realm)) {
+                if (LOG.isInfoEnabled()) {
+                    buffer = new StringBuffer();
+                    buffer.append("Already tried to authenticate with '");
+                    buffer.append(authscheme.getRealm());
+                    buffer.append("' authentication realm at ");
+                    buffer.append(host);
+                    buffer.append(", but still receiving: ");
+                    buffer.append(method.getStatusLine().toString());
+                    LOG.info(buffer.toString());
+                }
+                return true;
+            } else {
+                realmsUsed.add(realm);
+            }
 
 			try {
 				//remove preemptive header and reauthenticate
