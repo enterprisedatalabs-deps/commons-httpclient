@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.9 2004/04/13 18:24:03 olegk Exp $
- * $Revision: 1.67.2.9 $
- * $Date: 2004/04/13 18:24:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.67.2.10 2004/06/01 00:52:12 mbecke Exp $
+ * $Revision: 1.67.2.10 $
+ * $Date: 2004/06/01 00:52:12 $
  *
  * ====================================================================
  *
@@ -72,7 +72,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @author Ortwin Glück
+ * @author Ortwin Gl??ck
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -80,7 +80,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.67.2.9 $ $Date: 2004/04/13 18:24:03 $
+ * @version   $Revision: 1.67.2.10 $ $Date: 2004/06/01 00:52:12 $
  */
 public class HttpConnection {
 
@@ -433,7 +433,7 @@ public class HttpConnection {
      * @return <tt>true</tt> if the connection is open
      */
     public boolean isOpen() {
-        if (used && isStaleCheckingEnabled() && isStale()) {
+        if (used && isOpen && isStaleCheckingEnabled() && isStale()) {
             LOG.debug("Connection is stale, closing...");
             close();
         }
