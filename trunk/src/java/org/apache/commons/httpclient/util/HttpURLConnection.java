@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.11 2003/01/31 00:33:37 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/31 00:33:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.12 2003/04/22 18:11:01 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/04/22 18:11:01 $
  *
  * ====================================================================
  *
@@ -95,7 +95,7 @@ import java.security.Permission;
  *
  * @since 2.0
  *
- * @version $Id: HttpURLConnection.java,v 1.11 2003/01/31 00:33:37 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.12 2003/04/22 18:11:01 olegk Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 
@@ -340,7 +340,6 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
 
     /**
      * Not available: the data must have already been retrieved.
-     * @see java.net.HttpURLConnection#setInstanceFollowRedirects(boolean)
      */
     public void setInstanceFollowRedirects(boolean isFollowingRedirects) {
         LOG.trace("enter HttpURLConnection.setInstanceFollowRedirects(boolean)");
@@ -350,7 +349,6 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
 
     /**
      * Not yet implemented.
-     * @see java.net.HttpURLConnection#getInstanceFollowRedirects()
      */
     public boolean getInstanceFollowRedirects() {
         LOG.trace("enter HttpURLConnection.getInstanceFollowRedirects()");
@@ -387,7 +385,6 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
 
     /**
      * Not yet implemented.
-     * @see java.net.HttpURLConnection#getContent(Class[])
      */
     public Object getContent(Class[] classes) throws IOException {
         LOG.trace("enter HttpURLConnection.getContent(Class[])");
