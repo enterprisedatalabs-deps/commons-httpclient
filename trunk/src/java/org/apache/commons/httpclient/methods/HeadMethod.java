@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.2 2001/05/21 19:59:55 rwaldhoff Exp $
- * $Revision: 1.2 $
- * $Date: 2001/05/21 19:59:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3 2001/06/20 15:56:30 remm Exp $
+ * $Revision: 1.3 $
+ * $Date: 2001/06/20 15:56:30 $
  *
  * ====================================================================
  *
@@ -100,13 +100,16 @@ public class HeadMethod
         setFollowRedirects(true);
     }
 
+
     // ---------------------------------------------------------------- Methods
+
 
     // override recycle to reset redirects default
     public void recycle() {
          super.recycle();
          setFollowRedirects(true);
      }
+
 
     // --------------------------------------------------- WebdavMethod Methods
 
@@ -137,6 +140,16 @@ public class HeadMethod
      * @return true if a content-length header will be expected by the server
      */
     public boolean needContentLength() {
+        return false;
+    }
+
+
+    /**
+     * Return true if the method's response is expected to have a body.
+     * 
+     * @return true if a response body should be expected by the client
+     */
+    public boolean hasResponseBody() {
         return false;
     }
 
