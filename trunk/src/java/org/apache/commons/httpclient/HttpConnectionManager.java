@@ -1,0 +1,283 @@
+/*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.1 2002/02/22 19:24:23 marcsaeg Exp $
+ * $Revision: 1.1 $
+ * $Date: 2002/02/22 19:24:23 $
+ * ====================================================================
+ *
+ * The Apache Software License, Version 1.1
+ *
+ * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions
+ * are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright
+ *    notice, this list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright
+ *    notice, this list of conditions and the following disclaimer in
+ *    the documentation and/or other materials provided with the
+ *    distribution.
+ *
+ * 3. The end-user documentation included with the redistribution, if
+ *    any, must include the following acknowlegement:
+ *       "This product includes software developed by the
+ *        Apache Software Foundation (http://www.apache.org/)."
+ *    Alternately, this acknowlegement may appear in the software itself,
+ *    if and wherever such third-party acknowlegements normally appear.
+ *
+ * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ *    Foundation" must not be used to endorse or promote products derived
+ *    from this software without prior written permission. For written
+ *    permission, please contact apache@apache.org.
+ *
+ * 5. Products derived from this software may not be called "Apache"
+ *    nor may "Apache" appear in their names without prior written
+ *    permission of the Apache Group.
+ *
+ * THIS SOFTWARE IS PROVIDED ``AS IS'' AND ANY EXPRESSED OR IMPLIED
+ * WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+ * OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED.  IN NO EVENT SHALL THE APACHE SOFTWARE FOUNDATION OR
+ * ITS CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+ * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+ * LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF
+ * USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT
+ * OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ * SUCH DAMAGE.
+ * ====================================================================
+ *
+ * This software consists of voluntary contributions made by many
+ * individuals on behalf of the Apache Software Foundation.  For more
+ * information on the Apache Software Foundation, please see
+ * <http://www.apache.org/>.
+ *
+ * [Additional notices, if required by prior licensing conditions]
+ *
+ */
+
+package org.apache.commons.httpclient;
+
+import java.net.URL;
+import java.net.MalformedURLException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.LinkedList;
+
+import org.apache.commons.httpclient.log.*;
+
+/**
+ * Manages a set of HttpConnections for various host:ports.  This class is
+ * used by HttpMultiClient.  
+ *
+ * @author Marc A. Saegesser
+ */
+public class HttpConnectionManager
+{
+    // -------------------------------------------------------- Class Variables
+    static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpConnectionManager");
+
+    // ----------------------------------------------------- Instance Variables
+    private HashMap mapHosts = new HashMap();
+    private HashMap mapNumConnections = new HashMap();
+    private int maxConnections = 2;   // Per RFC 2616 sec 8.1.4
+    private String proxyHost = null;
+    private int proxyPort = -1;
+
+    /**
+     * No-args constructor
+     */
+    public HttpConnectionManager()
+    {
+    }
+
+    /**
+     * Set the proxy host to use for all connections.
+     * 
+     * @param proxyHost - the proxy host name
+     */
+    public void setProxyHost(String proxyHost)
+    {
+        this.proxyHost = proxyHost;
+    }
+
+    /**
+     * Get the proxy host.
+     *
+     * @return the proxy host name
+     */
+    public String getProxyHost()
+    {
+        return proxyHost;
+    }
+
+    /**
+     * Set the proxy port to use for all connections.
+     *
+     * @param proxyPort - the proxy port number
+     */
+    public void setProxyPort(int proxyPort)
+    {
+        this.proxyPort = proxyPort;
+    }
+
+    /**
+     * Get the proxy port number.
+     *
+     * @return the proxy port number
+     */
+    public int getProxyPort()
+    {
+        return proxyPort;
+    }
+
+    /**
+     * Set the maximum number of connections allowed for a given host:port.
+     * Per RFC 2616 section 8.1.4, this value defaults to 2.
+     *
+     * @param maxConnections - number of connections allowed for each host:port
+     */
+    public void setMaxConnectionsPerHost(int maxConnections)
+    {
+        this.maxConnections = maxConnections;
+    }
+
+    /**
+     * Get the maximum number of connections allowed for a given host:port.
+     *
+     * @return The maximum number of connections allowed for a given host:port.
+     */
+    public int getMaxConnectionsPerHost()
+    {
+        return maxConnections;
+    }
+
+    /**
+     * Get an HttpConnection for a given URL.  The URL must be fully
+     * specified (i.e. contain a protocol and a host (and optional port number).
+     * If the maximum number of connections for the host has been reached, this
+     * method will block until a connection becomes available.
+     *
+     * @param sURL - a fully specified URL.
+     * @return an HttpConnection for the given host:port
+     * @exception java.net.MalformedURLException
+     */
+    public HttpConnection getConnection(String sURL) throws MalformedURLException
+    {
+        HttpConnection conn = null;
+
+        URL url = null;
+        try{
+            url = new URL(sURL);
+        }catch(MalformedURLException e){
+            log.error("HttpConnectionManager.getConnection:  Invalid url '" + sURL + "'.  Exception = " + e.toString());
+            throw e;
+        }
+
+        // Get the protocol and port (use default port if not specified)
+        String protocol = url.getProtocol();
+        String host = url.getHost();
+        int port = url.getPort();
+        boolean isSecure = protocol.equalsIgnoreCase("HTTPS");
+        if(port == -1){
+            if(isSecure){
+                port = 443;
+            }else{
+                port = 80;
+            }
+        }
+        String key = host + ":" + port;
+
+        // Look for a list of connections for the given host:port
+        LinkedList listConnections = null;
+        synchronized(mapHosts){
+            listConnections = (LinkedList)mapHosts.get(key);
+            if(listConnections == null){
+                // First time for this host:port
+                listConnections = new LinkedList();
+                mapHosts.put(key, listConnections);
+                mapNumConnections.put(key, new Integer(1));
+            }
+        }
+
+        // 
+        synchronized(listConnections){
+            if(listConnections.size() > 0){
+                conn = (HttpConnection)listConnections.removeFirst();
+            }else{
+                Integer numConnections = (Integer)mapNumConnections.get(key);
+                if(numConnections == null){
+                    log.error("HttpConnectionManager.getConnection:  No connection count for " + key);
+                    // This should never happen, but just in case we'll try to recover.
+                    numConnections = new Integer(0);
+                    mapNumConnections.put(key, numConnections);
+                }
+                if(numConnections.intValue() < maxConnections){
+                    // Create a new connection
+                    if(log.isDebugEnabled()){
+                        log.debug("HttpConnectionManager.getConnection:  creating connection for " + host + ":" + port + " via " + proxyHost + ":" + proxyPort);
+                    }
+                    conn = new HttpConnection(proxyHost, proxyPort, host, port, isSecure);
+                    numConnections = new Integer(numConnections.intValue()+1);
+                    mapNumConnections.put(key, numConnections);
+                }else{
+                    // Wait for a connection to be available
+                    while(conn == null){    // spin lock
+                        try{
+                            log.debug("HttpConnectionManager.getConnection:  waiting for connection for " + host + ":" + port);
+                            listConnections.wait();
+                        }catch(InterruptedException e){
+                            log.debug("HttpConnectionManager.getConnection:  Interrupted.");
+                        }
+                        if(listConnections.size() > 0){
+                            conn = (HttpConnection)listConnections.removeFirst();
+                        }
+                    }
+                }
+            }
+        }
+
+        return conn;
+    }
+
+    /**
+     * Make the given HttpConnection available for use by other requests.
+     * If another thread is blocked in getConnection() waiting for a connection
+     * for this host:port, they will be woken up.
+     * 
+     * @param conn - The HttpConnection to make available.
+     */
+    public void releaseConnection(HttpConnection conn)
+    {
+        String host = conn.getHost();
+        int port = conn.getPort();
+        String key = host + ":" + port;
+
+        if(log.isDebugEnabled()){
+            log.debug("HttpConnectionManager.releaseConnection:  Release connection for " + host + ":" + port);
+        }
+
+        LinkedList listConnections = null;
+        synchronized(mapHosts){
+            listConnections = (LinkedList)mapHosts.get(key);
+            if(listConnections == null){
+                // This is an error, but we'll try to recover
+                log.error("HttpConnectionManager.releaseConnection:  No connect list for " + key);
+                listConnections = new LinkedList();
+                mapHosts.put(key, listConnections);
+                mapNumConnections.put(key, new Integer(1));
+            }
+        }
+
+        synchronized(listConnections){
+            // Put the connect back in the available list and notify a waiter
+            listConnections.addFirst(conn);
+            listConnections.notify();
+        }
+    }
+}
+
