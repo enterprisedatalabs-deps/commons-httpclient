@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.33 2004/10/10 00:00:35 mbecke Exp $
  * $Revision: 1.159.2.33 $
- * $Date: 2004/10/10 00:00:35 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -106,7 +106,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.33 $ $Date: 2004/10/10 00:00:35 $
+ * @version $Revision: 1.159.2.33 $ $Date$
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2075,22 +2075,25 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
             int expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
-                if (canResponseHaveBody(statusLine.getStatusCode())) {
-                    Header connectionHeader = responseHeaders.getFirstHeader("Connection");
-                    String connectionDirective = null;
-                    if (connectionHeader != null) {
-                        connectionDirective = connectionHeader.getValue();
-                    }
-                    if (isHttp11() && !"close".equalsIgnoreCase(connectionDirective)) {
-                        LOG.info("Response content length is not known");
-                        setConnectionCloseForced(true);
-                    }
-                    result = is;            
+                Header connectionHeader = responseHeaders.getFirstHeader("Connection");
+                String connectionDirective = null;
+                if (connectionHeader != null) {
+                    connectionDirective = connectionHeader.getValue();
                 }
+                if (isHttp11() && !"close".equalsIgnoreCase(connectionDirective)) {
+                    LOG.info("Response content length is not known");
+                    setConnectionCloseForced(true);
+                }
+                result = is;            
             } else {
                 result = new ContentLengthInputStream(is, expectedLength);
             }
         } 
+
+        // See if the response is supposed to have a response body
+        if (!canResponseHaveBody(statusLine.getStatusCode())) {
+            result = null;
+        }
         // if there is a result - ALWAYS wrap it in an observer which will
         // close the underlying stream as soon as it is consumed, and notify
         // the watcher that the stream has been consumed.
