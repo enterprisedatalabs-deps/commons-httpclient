@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.10 2002/01/05 11:15:59 vmassol Exp $
- * $Revision: 1.10 $
- * $Date: 2002/01/05 11:15:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.11 2002/02/07 14:03:51 dion Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/02/07 14:03:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,8 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.10 $ $Date: 2002/01/05 11:15:59 $
+ * @author dIon Gillard
+ * @version $Revision: 1.11 $ $Date: 2002/02/07 14:03:51 $
  */
 
 public class Cookie extends NameValuePair implements Serializable {
@@ -155,6 +156,9 @@ public class Cookie extends NameValuePair implements Serializable {
     /**
      * Returns my expiration {@link Date}, or <tt>null</tt>
      * if none exists.
+     * <p><strong>Note:</strong> the object returned by this method is 
+     * considered immutable. Changing it (e.g. using setTime()) could result
+     * in undefined behaviour. Do so at your peril. </p>
      * @return my expiration {@link Date}, or <tt>null</tt>.
      */
     public Date getExpiryDate() {
@@ -174,6 +178,9 @@ public class Cookie extends NameValuePair implements Serializable {
      * implement to this specification should be aware of "old" cookies and
      * Expires.
      * </p>
+     * <p><strong>Note:</strong> the object returned by this method is considered
+     * immutable. Changing it (e.g. using setTime()) could result in undefined 
+     * behaviour. Do so at your peril.</p>
      * @param expiryDate the {@link Date} after which this cookie is no longer valid.
      */
     public void setExpiryDate (Date expiryDate) {
