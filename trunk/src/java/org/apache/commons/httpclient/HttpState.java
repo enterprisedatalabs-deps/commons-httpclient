@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.28 2003/10/20 22:17:12 olegk Exp $
- * $Revision: 1.28 $
- * $Date: 2003/10/20 22:17:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.29 2003/10/29 03:12:27 mbecke Exp $
+ * $Revision: 1.29 $
+ * $Date: 2003/10/29 03:12:27 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.28 $ $Date: 2003/10/20 22:17:12 $
+ * @version $Revision: 1.29 $ $Date: 2003/10/29 03:12:27 $
  * 
  */
 public class HttpState {
@@ -504,9 +504,9 @@ public class HttpState {
     /**
      * Returns a string representation of the proxy credentials
      * @param proxyCredMap The proxy credentials
-     * @return StringBuffer The string representation.
+     * @return The string representation.
      */
-    private static StringBuffer getProxyCredentialsStringRepresentation(final Map proxyCredMap) {
+    private static String getProxyCredentialsStringRepresentation(final Map proxyCredMap) {
         StringBuffer sbResult = new StringBuffer();
         Iterator iter = proxyCredMap.keySet().iterator();
         while (iter.hasNext()) {
@@ -519,15 +519,15 @@ public class HttpState {
             sbResult.append("#");
             sbResult.append(cred.toString());
         }
-        return sbResult;
+        return sbResult.toString();
     }
     
     /**
      * Returns a string representation of the credentials.
      * @param credMap The credentials.
-     * @return StringBuffer The string representation.
+     * @return The string representation.
      */
-    private static StringBuffer getCredentialsStringRepresentation(final Map credMap) {
+    private static String getCredentialsStringRepresentation(final Map credMap) {
         StringBuffer sbResult = new StringBuffer();
         Iterator iter = credMap.keySet().iterator();
         while (iter.hasNext()) {
@@ -540,15 +540,15 @@ public class HttpState {
             sbResult.append("#");
             sbResult.append(cred.toString());
         }
-        return sbResult;
+        return sbResult.toString();
     }
     
     /**
      * Returns a string representation of the cookies.
      * @param cookies The cookies
-     * @return StringBuffer The string representation.
+     * @return The string representation.
      */
-    private static StringBuffer getCookiesStringRepresentation(final List cookies) {
+    private static String getCookiesStringRepresentation(final List cookies) {
         StringBuffer sbResult = new StringBuffer();
         Iterator iter = cookies.iterator();
         while (iter.hasNext()) {
@@ -558,6 +558,6 @@ public class HttpState {
             }
             sbResult.append(ck.toExternalForm());
         }
-        return sbResult;
+        return sbResult.toString();
     }
 }
