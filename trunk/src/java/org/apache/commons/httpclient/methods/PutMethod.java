@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.13 2002/08/08 21:51:36 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2002/08/08 21:51:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.14 2002/09/05 04:07:46 dion Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/09/05 04:07:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -248,7 +248,8 @@ public class PutMethod extends HttpMethodBase {
     throws IOException, HttpException {
         log.trace("enter PutMethod.writeRequestBody(HttpState, HttpConnection)");
 
-        if(null != getRequestHeader("expect") && getStatusCode() != HttpStatus.SC_CONTINUE) {
+        if(null != getRequestHeader("expect") && getStatusLine() != null &&
+                getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
             return false;
         }
         OutputStream out = conn.getRequestOutputStream((isHttp11() && (null == getRequestHeader("Content-Length"))));

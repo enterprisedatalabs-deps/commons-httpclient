@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.57 2002/09/05 03:37:55 jsdever Exp $
- * $Revision: 1.57 $
- * $Date: 2002/09/05 03:37:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.58 2002/09/05 04:07:46 dion Exp $
+ * $Revision: 1.58 $
+ * $Date: 2002/09/05 04:07:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.57 $ $Date: 2002/09/05 03:37:55 $
+ * @version $Revision: 1.58 $ $Date: 2002/09/05 04:07:46 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -2040,8 +2040,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (!bodySent) {
                 bodySent = writeRequestBody(state, connection);
             } else {
-                log.warn("Received status CONTINUE but he body has already been"
-                    + "sent");
+                log.warn("Received status CONTINUE but the body has already "
+                    + "been sent");
                 // According to RFC 2616 this respose should be ignored
             }
             readResponse(state, connection);
