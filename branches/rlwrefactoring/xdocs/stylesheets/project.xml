@@ -4,29 +4,29 @@
     <logo href="/images/logo.jpg">Commons</logo>
     <body>
        <menu name="Home">
-           <item name="Jakarta&#xA0;Commons"          href="http://jakarta.apache.org/commons/index.html" />
+           <item name="Jakarta&#xA0;Commons&#xA0;@"          href="http://jakarta.apache.org/commons/index.html" />
            <item name="HTTP&#xA0;Client"              href="/index.html" />
        </menu>
        <menu name="Information">
            <item name="News"                          href="/news.html"/>
-           <item name="API&#xA0;Documentation"        href="/api/index.html"/>
            <item name="Features"                      href="/features.html"/>
+           <item name="API&#xA0;Documentation"        href="/api/index.html"/>
            <item name="Applications"                  href="/applications.html"/>
        </menu>
        <menu name="Project Files">
            <item name="Status"                        href="/status.html"/>
            <item name="Downloads"                     href="/downloads.html"/>
-           <item name="CVS"                           href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/"/>
+           <item name="CVS&#xA0;@"                           href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/"/>
            <item name="Original&#xA0;Proposal"        href="/PROPOSAL.html"/>
        </menu>
        <menu name="About Us">
            <item name="Contributors"                  href="/contributors.html"/>
-           <item name="License"                       href="http://jakarta.apache.org/commons/license.html"/>
+           <item name="License&#xA0;@"                       href="http://jakarta.apache.org/commons/license.html"/>
        </menu>
        <menu name="Jakarta Community">
-           <item name="Get&#xA0;Involved"             href="http://jakarta.apache.org/site/getinvolved.html"/>
-           <item name="Mailing&#xA0;Lists"            href="http://jakarta.apache.org/site/mail.html"/>
-           <item name="CVS&#xA0;Repositories"         href="http://jakarta.apache.org/site/cvsindex.html"/>
+           <item name="Get&#xA0;Involved&#xA0;@"             href="http://jakarta.apache.org/site/getinvolved.html"/>
+           <item name="Mailing&#xA0;Lists&#xA0;@"            href="http://jakarta.apache.org/site/mail.html"/>
+           <item name="CVS&#xA0;Repositories&#xA0;@"         href="http://jakarta.apache.org/site/cvsindex.html"/>
        </menu>
     </body>
 </project>

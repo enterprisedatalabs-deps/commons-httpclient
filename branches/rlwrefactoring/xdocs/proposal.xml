@@ -4,7 +4,7 @@
       <title>Proposal</title>
       <author email="jakarta-commons@jakarta.apache.org">Commons Documentation Team</author>
       <author email="remy@apache.org">Remy Maucherat</author>
-      <revision>$Id: proposal.xml,v 1.1.2.1 2001/08/20 17:26:44 rwaldhoff Exp $</revision>
+      <revision>$Id: proposal.xml,v 1.1.2.2 2001/08/20 18:12:54 rwaldhoff Exp $</revision>
    </properties>
 
 <body>
@@ -89,7 +89,7 @@ category, with appropriate version identifiers as needed.</li>
 </ul>
 </section>
 
-<section name="Required Jakarta-Commons Resources">
+<section name="Initial Committers">
 <p>The initial committers on the HTTP Client component shall be:</p>
 
 <ul>
