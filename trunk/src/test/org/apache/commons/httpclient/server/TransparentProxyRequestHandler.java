@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.2 2003/12/05 21:23:14 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/05 21:23:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/TransparentProxyRequestHandler.java,v 1.3 2003/12/11 09:19:18 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/12/11 09:19:18 $
  *
  * ====================================================================
  *
@@ -77,54 +77,57 @@ import org.apache.commons.httpclient.HttpURL;
 import org.apache.commons.httpclient.URI;
 
 /**
- * This request handler can handle the CONNECT method. It does
- * nothing for any other HTTP methods.
+ * This request handler can handle the CONNECT method. It does nothing for any
+ * other HTTP methods.
  * 
  * @author Ortwin Glueck
  */
 public class TransparentProxyRequestHandler implements HttpRequestHandler {
 
-	/* (non-Javadoc)
-	 * @see org.apache.commons.httpclient.server.HttpRequestHandler#processRequest(org.apache.commons.httpclient.server.SimpleHttpServerConnection)
-	 */
-	public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
-		RequestLine line = conn.getRequestLine();
-		String method = line.getMethod();
-		if (!"CONNECT".equalsIgnoreCase(method)) return false;
-		URI url = new HttpURL(line.getUri());
-		handshake(conn, url);
-		return true;
-	}
+    /*
+     * (non-Javadoc)
+     * 
+     * @see org.apache.commons.httpclient.server.HttpRequestHandler#processRequest(org.apache.commons.httpclient.server.SimpleHttpServerConnection)
+     */
+    public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
+        RequestLine line = conn.getRequestLine();
+        String method = line.getMethod();
+        if (!"CONNECT".equalsIgnoreCase(method))
+            return false;
+        URI url = new HttpURL(line.getUri());
+        handshake(conn, url);
+        return true;
+    }
 
-	private void handshake(SimpleHttpServerConnection conn, URI url) throws IOException  {
-		Socket targetSocket = new Socket(url.getHost(), url.getPort());
-		InputStream sourceIn = conn.getInputStream();
-		OutputStream sourceOut = conn.getOutputStream();
-		InputStream targetIn = targetSocket.getInputStream();
-		OutputStream targetOut = targetSocket.getOutputStream();
+    private void handshake(SimpleHttpServerConnection conn, URI url) throws IOException {
+        Socket targetSocket = new Socket(url.getHost(), url.getPort());
+        InputStream sourceIn = conn.getInputStream();
+        OutputStream sourceOut = conn.getOutputStream();
+        InputStream targetIn = targetSocket.getInputStream();
+        OutputStream targetOut = targetSocket.getOutputStream();
 
-		ResponseWriter out = conn.getWriter();
-		out.println("HTTP/1.1 200 Connection established");
-		out.flush();
+        ResponseWriter out = conn.getWriter();
+        out.println("HTTP/1.1 200 Connection established");
+        out.flush();
 
-		BidiStreamProxy bdsp = new BidiStreamProxy(sourceIn, sourceOut, targetIn, targetOut);
-		bdsp.start();
-		try {
-			bdsp.block();
-		} catch (InterruptedException e) {
-			throw new IOException(e.toString());
-		}
-	}
-	
-	private void sendHeaders(Header[] headers, OutputStream os) throws IOException {
-		Writer out;
-		try {
-			out = new OutputStreamWriter(os, HttpConstants.HTTP_ELEMENT_CHARSET);
-		} catch (UnsupportedEncodingException e) {
-			throw new RuntimeException(e.toString());
-		}
-		for (int i=0; i<headers.length; i++) {
-			out.write(headers[i].toExternalForm());
-		}
-	}
+        BidiStreamProxy bdsp = new BidiStreamProxy(sourceIn, sourceOut, targetIn, targetOut);
+        bdsp.start();
+        try {
+            bdsp.block();
+        } catch (InterruptedException e) {
+            throw new IOException(e.toString());
+        }
+    }
+
+    private void sendHeaders(Header[] headers, OutputStream os) throws IOException {
+        Writer out;
+        try {
+            out = new OutputStreamWriter(os, HttpConstants.HTTP_ELEMENT_CHARSET);
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e.toString());
+        }
+        for (int i = 0; i < headers.length; i++) {
+            out.write(headers[i].toExternalForm());
+        }
+    }
 }

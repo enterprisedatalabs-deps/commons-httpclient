@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.2 2003/12/05 21:23:15 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/05 21:23:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.3 2003/12/11 09:19:18 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/12/11 09:19:18 $
  *
  * ====================================================================
  *
@@ -77,26 +77,26 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * A connection to the SimpleHttpServer. 
+ * A connection to the SimpleHttpServer.
  * 
  * @author Christian Kohlschuetter
  */
 public class SimpleHttpServerConnection implements Runnable {
-    
+
     private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
-    
+
     private SimpleHttpServer server;
     private Socket socket;
     private InputStream in;
     private OutputStream out;
 
     private int requestNo = 0;
-    
+
     private boolean keepAlive = false;
 
-	private RequestLine requestLine;
+    private RequestLine requestLine;
 
-	private Header[] headers;
+    private Header[] headers;
 
     public SimpleHttpServerConnection(SimpleHttpServer server, Socket socket) throws IOException {
         this.server = server;
@@ -107,13 +107,13 @@ public class SimpleHttpServerConnection implements Runnable {
 
     public void destroy() {
         try {
-            if(socket != null) {
+            if (socket != null) {
                 in.close();
                 out.close();
                 socket.close();
                 socket = null;
-            } 
-        } catch(IOException e) {
+            }
+        } catch (IOException e) {
             // fail("Unexpected exception: " + e);
         }
         server.removeConnection(this);
@@ -124,10 +124,10 @@ public class SimpleHttpServerConnection implements Runnable {
         try {
             do {
                 keepAlive = false;
-                
+
                 ++this.requestNo;
                 readRequest();
-            } while(keepAlive);
+            } while (keepAlive);
         } catch (SocketException ignore) {
         } catch (IOException e) {
             LOG.error("ServerConnection read error", e);
@@ -136,7 +136,7 @@ public class SimpleHttpServerConnection implements Runnable {
             destroy();
         }
     }
-    
+
     /**
      * Requests to close connection after processing this request.
      */
@@ -146,43 +146,44 @@ public class SimpleHttpServerConnection implements Runnable {
 
     /**
      * Requests to keep the connection alive after processing this request
-     * (must be re-issued for every request if permanent keep-alive is desired).
-     * 
+     * (must be re-issued for every request if permanent keep-alive is
+     * desired).
+     *  
      */
     public void connectionKeepAlive() {
         keepAlive = true;
     }
-    
+
     /**
      * Returns the ResponseWriter used to write the output to the socket.
      * 
-     * @return  This connection's ResponseWriter
+     * @return This connection's ResponseWriter
      */
     public ResponseWriter getWriter() {
         try {
-			return new ResponseWriter(out);
-		} catch (UnsupportedEncodingException e) {
-			throw new RuntimeException(e.toString());
-		}
+            return new ResponseWriter(out);
+        } catch (UnsupportedEncodingException e) {
+            throw new RuntimeException(e.toString());
+        }
     }
-    
+
     /**
-     * Returns the number of requests processed (including the current one)
-     * for this connection.
+     * Returns the number of requests processed (including the current one) for
+     * this connection.
      * 
      * @return
      */
     public int getRequestNumber() {
         return requestNo;
     }
-            
+
     private void readRequest() throws IOException {
         String line;
         do {
             line = HttpParser.readLine(in);
-        } while(line != null && line.length() == 0);
-        
-        if(line == null) {
+        } while (line != null && line.length() == 0);
+
+        if (line == null) {
             connectionClose();
             return;
         }
@@ -190,30 +191,30 @@ public class SimpleHttpServerConnection implements Runnable {
         try {
             requestLine = RequestLine.parseLine(line);
             headers = HttpParser.parseHeaders(in);
-        } catch(IOException e) {
+        } catch (IOException e) {
             connectionClose();
             ErrorResponse.getInstance().getResponse(HttpStatus.SC_BAD_REQUEST).processRequest(this);
-            return;     
+            return;
         }
         server.processRequest(this);
         out.flush();
     }
-    
+
     public Header[] getHeaders() {
-    	Header[] copy = new Header[headers.length];
-    	System.arraycopy(headers, 0, copy, 0, headers.length);
-    	return copy;
+        Header[] copy = new Header[headers.length];
+        System.arraycopy(headers, 0, copy, 0, headers.length);
+        return copy;
     }
-    
+
     public RequestLine getRequestLine() {
-    	return requestLine;
+        return requestLine;
     }
 
-	public InputStream getInputStream() {
-		return in;
-	}
+    public InputStream getInputStream() {
+        return in;
+    }
 
-	public OutputStream getOutputStream() {
-		return out;
-	}
+    public OutputStream getOutputStream() {
+        return out;
+    }
 }

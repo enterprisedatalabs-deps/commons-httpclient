@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.2 2003/12/05 21:23:14 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/05 21:23:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.3 2003/12/11 09:19:19 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/12/11 09:19:19 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,60 +71,68 @@ import junit.framework.TestSuite;
 
 /**
  * Tests for proxied connections.
+ * 
  * @author Ortwin Glueck
  */
 public class TestProxy extends TestCase {
 
-	public TestProxy(String testName) {
-		super(testName);
-	}
-	
-	public static Test suite() {
-		return new TestSuite(TestProxy.class);
-	}	
+    public TestProxy(String testName) {
+        super(testName);
+    }
 
-	protected void setUp() throws Exception {
-		/*
-		System.setProperty("org.apache.commons.logging.Log", "org.apache.commons.logging.impl.SimpleLog");
-		System.setProperty("org.apache.commons.logging.simplelog.showdatetime", "true");
-		System.setProperty("org.apache.commons.logging.simplelog.log.httpclient.wire", "debug");
-		System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient", "debug");
-		*/
-	}
-	
-	public void testSimpleGet() throws Exception {
-		SimpleProxy proxy = new SimpleProxy();
-		
-		HttpClient client = new HttpClient();
-		HostConfiguration hc = new HostConfiguration();
-		hc.setHost(System.getProperty("httpclient.test.localHost", "localhost"), 
-						Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")), 
-						Protocol.getProtocol("http"));
-		hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
-		client.setHostConfiguration(hc);
-		
-		GetMethod get = new GetMethod("/");
-		client.executeMethod(get);
-		assertEquals(200, get.getStatusCode());
-		get.releaseConnection();
-	}
-	
-	public void testAuthGet() throws Exception {
-		Credentials creds = new UsernamePasswordCredentials("user", "password");
-		SimpleProxy proxy = new SimpleProxy();
-		proxy.requireCredentials(creds);
-		
-		HttpClient client = new HttpClient();
-		HostConfiguration hc = new HostConfiguration();
-		hc.setHost(System.getProperty("httpclient.test.localHost", "localhost"), 
-				Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")), 
-				Protocol.getProtocol("http"));		hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
-		client.setHostConfiguration(hc);
-		client.getState().setProxyCredentials(null, null, creds);
-		
-		GetMethod get = new GetMethod("/");
-		client.executeMethod(get);
-		assertEquals(200, get.getStatusCode());
-		get.releaseConnection();
-	}
+    public static Test suite() {
+        return new TestSuite(TestProxy.class);
+    }
+
+    protected void setUp() throws Exception {
+        /*
+	 * System.setProperty("org.apache.commons.logging.Log",
+	 * "org.apache.commons.logging.impl.SimpleLog");
+	 * System.setProperty("org.apache.commons.logging.simplelog.showdatetime",
+	 * "true");
+	 * System.setProperty("org.apache.commons.logging.simplelog.log.httpclient.wire",
+	 * "debug");
+	 * System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient",
+	 * "debug");
+	 */
+    }
+
+    public void testSimpleGet() throws Exception {
+        SimpleProxy proxy = new SimpleProxy();
+
+        HttpClient client = new HttpClient();
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(
+        System.getProperty("httpclient.test.localHost", "localhost"),
+        Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")),
+        Protocol.getProtocol("http"));
+        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
+        client.setHostConfiguration(hc);
+
+        GetMethod get = new GetMethod("/");
+        client.executeMethod(get);
+        assertEquals(200, get.getStatusCode());
+        get.releaseConnection();
+    }
+
+    public void testAuthGet() throws Exception {
+        Credentials creds = new UsernamePasswordCredentials("user", "password");
+        SimpleProxy proxy = new SimpleProxy();
+        proxy.requireCredentials(creds);
+
+        HttpClient client = new HttpClient();
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(
+        System.getProperty("httpclient.test.localHost", "localhost"),
+        Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")),
+        Protocol.getProtocol("http"));
+        hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
+        client.setHostConfiguration(hc);
+        client.getState().setProxyCredentials(null, null, creds);
+
+        GetMethod get = new GetMethod("/");
+        client.executeMethod(get);
+        assertEquals(200, get.getStatusCode());
+        get.releaseConnection();
+    }
 }

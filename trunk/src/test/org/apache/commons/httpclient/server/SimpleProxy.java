@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.2 2003/12/05 21:23:15 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/05 21:23:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.3 2003/12/11 09:19:18 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/12/11 09:19:18 $
  *
  * ====================================================================
  *
@@ -68,39 +68,38 @@ import java.io.IOException;
 import org.apache.commons.httpclient.Credentials;
 
 /**
- * Simple server that registers default request handlers to act as
- * a proxy.
+ * Simple server that registers default request handlers to act as a proxy.
+ * 
  * @author Ortwin Glueck
  */
 public class SimpleProxy extends SimpleHttpServer {
-	private HttpRequestHandlerChain chain = new SimpleChain();
-	
-    /**
-	 * @throws IOException
-	 */
-	public SimpleProxy() throws IOException {
-		setRequestHandler(chain);
-	}
-	
-	/**
-	 * 
-	 * @param port The local TCP port to listen on
-	 * @throws IOException
-	 */
-	public SimpleProxy(int port) throws IOException {
-		super(port);
-	}
-	
-	public void requireCredentials(Credentials creds) {
-		chain.prependHandler(new ProxyAuthRequestHandler(creds));
-	}
-	
-	private class SimpleChain extends HttpRequestHandlerChain {
-		public SimpleChain() {
-			appendHandler(new TransparentProxyRequestHandler());
-			appendHandler(new ProxyRequestHandler());
-		}
-	}
+    private HttpRequestHandlerChain chain = new SimpleChain();
 
+    /**
+     * @throws IOException
+     */
+    public SimpleProxy() throws IOException {
+        setRequestHandler(chain);
+    }
+
+    /**
+     * @param port
+     *                The local TCP port to listen on
+     * @throws IOException
+     */
+    public SimpleProxy(int port) throws IOException {
+        super(port);
+    }
+
+    public void requireCredentials(Credentials creds) {
+        chain.prependHandler(new ProxyAuthRequestHandler(creds));
+    }
+
+    private class SimpleChain extends HttpRequestHandlerChain {
+        public SimpleChain() {
+            appendHandler(new TransparentProxyRequestHandler());
+            appendHandler(new ProxyRequestHandler());
+        }
+    }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.3 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.4 2003/12/11 09:19:18 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/12/11 09:19:18 $
  *
  * ====================================================================
  *
@@ -73,95 +73,100 @@ import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
 
 /**
- * This request handler guards access to a proxy when used in a 
- * request handler chain. It checks the headers for valid credentials
- * and performs the authentication handshake if necessary.
+ * This request handler guards access to a proxy when used in a request handler
+ * chain. It checks the headers for valid credentials and performs the
+ * authentication handshake if necessary.
  * 
  * @author Ortwin Glueck
  */
 public class ProxyAuthRequestHandler implements HttpRequestHandler {
-	private Credentials credentials;
-	
-	/**
-	 * TODO replace creds parameter with a class specific to an auth scheme encapsulating all required information for a specific scheme
-	 * @param creds
-	 */
-	public ProxyAuthRequestHandler(Credentials creds)  {
-		if (creds == null) throw new IllegalArgumentException("Credentials can not be null");
-		this.credentials = creds;
-	}
+    private Credentials credentials;
 
-	public boolean processRequest(SimpleHttpServerConnection conn)
-		throws IOException {
-		Header[] headers = conn.getHeaders();
-		Header clientAuth = findHeader(headers, HttpAuthenticator.PROXY_AUTH_RESP);
-		if (clientAuth != null) {
-			boolean ok = checkAuthorization(clientAuth);
-			if (ok) conn.connectionKeepAlive();
-			return !ok;
-		} else {
-			performHandshake(conn);
-		}
-		return true;
-	}
-	
-	/**
-	 * @param conn
-	 */
-	private void performHandshake(SimpleHttpServerConnection conn) throws IOException {
-		Header challenge = createChallenge();
-		ResponseWriter out = conn.getWriter();
-		out.println("HTTP/1.1 407 Proxy Authentication Required");
-		out.print(challenge.toExternalForm());
-		out.print(new Header("Proxy-Connection", "Keep-Alive").toExternalForm());
-		out.print(new Header("Content-Length", "0").toExternalForm());
-		out.println();
-		out.flush();
-		conn.connectionKeepAlive();
-	}
+    /**
+     * TODO replace creds parameter with a class specific to an auth scheme
+     * encapsulating all required information for a specific scheme
+     * 
+     * @param creds
+     */
+    public ProxyAuthRequestHandler(Credentials creds) {
+        if (creds == null)
+            throw new IllegalArgumentException("Credentials can not be null");
+        this.credentials = creds;
+    }
 
-	/**
-	 * 
-	 * @return
-	 */
-	private Header createChallenge() {
-		Header header = new Header();
-		header.setName(HttpAuthenticator.PROXY_AUTH);
-		//TODO add more auth schemes
-		String challenge = "basic realm=test";
-		header.setValue(challenge);
-		return header;
-	}
+    public boolean processRequest(SimpleHttpServerConnection conn) throws IOException {
+        Header[] headers = conn.getHeaders();
+        Header clientAuth = findHeader(headers, HttpAuthenticator.PROXY_AUTH_RESP);
+        if (clientAuth != null) {
+            boolean ok = checkAuthorization(clientAuth);
+            if (ok)
+                conn.connectionKeepAlive();
+            return !ok;
+        } else {
+            performHandshake(conn);
+        }
+        return true;
+    }
 
-	/**
-	 * Checks if the credentials provided by the client match the required credentials
-	 * @return true if the client is authorized, false if not.
-	 * @param clientAuth
-	 */
-	private boolean checkAuthorization(Header clientAuth) {
-		// TODO Auto-generated method stub
-		BasicScheme scheme;
-		try {
-			scheme = new BasicScheme();
+    /**
+     * @param conn
+     */
+    private void performHandshake(SimpleHttpServerConnection conn) throws IOException {
+        Header challenge = createChallenge();
+        ResponseWriter out = conn.getWriter();
+        out.println("HTTP/1.1 407 Proxy Authentication Required");
+        out.print(challenge.toExternalForm());
+        out.print(new Header("Proxy-Connection", "Keep-Alive").toExternalForm());
+        out.print(new Header("Content-Length", "0").toExternalForm());
+        out.println();
+        out.flush();
+        conn.connectionKeepAlive();
+    }
+
+    /**
+     * @return
+     */
+    private Header createChallenge() {
+        Header header = new Header();
+        header.setName(HttpAuthenticator.PROXY_AUTH);
+        //TODO add more auth schemes
+        String challenge = "basic realm=test";
+        header.setValue(challenge);
+        return header;
+    }
+
+    /**
+     * Checks if the credentials provided by the client match the required
+     * credentials
+     * 
+     * @return true if the client is authorized, false if not.
+     * @param clientAuth
+     */
+    private boolean checkAuthorization(Header clientAuth) {
+        // TODO Auto-generated method stub
+        BasicScheme scheme;
+        try {
+            scheme = new BasicScheme();
             scheme.processChallenge("basic realm=test");
-			String expectedAuthString = scheme.authenticate(credentials, null, null);
-			return expectedAuthString.equals(clientAuth.getValue());
-		} catch (MalformedChallengeException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (AuthenticationException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
-		return false;
-	}
+            String expectedAuthString = scheme.authenticate(credentials, null, null);
+            return expectedAuthString.equals(clientAuth.getValue());
+        } catch (MalformedChallengeException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        } catch (AuthenticationException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
+        return false;
+    }
 
-	private Header findHeader(Header[] headers, String name) {
-		for(int i=0; i<headers.length; i++) {
-			Header header = headers[i];
-			if (header.getName().equalsIgnoreCase(name)) return header;
-		}
-		return null;
-	}
+    private Header findHeader(Header[] headers, String name) {
+        for (int i = 0; i < headers.length; i++) {
+            Header header = headers[i];
+            if (header.getName().equalsIgnoreCase(name))
+                return header;
+        }
+        return null;
+    }
 
 }
