@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.201 2004/03/09 14:01:02 olegk Exp $
- * $Revision: 1.201 $
- * $Date: 2004/03/09 14:01:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.202 2004/03/25 20:37:19 olegk Exp $
+ * $Revision: 1.202 $
+ * $Date: 2004/03/25 20:37:19 $
  *
  * ====================================================================
  *
@@ -36,6 +36,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
@@ -90,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.201 $ $Date: 2004/03/09 14:01:02 $
+ * @version $Revision: 1.202 $ $Date: 2004/03/25 20:37:19 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -138,6 +139,12 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** HTTP protocol parameters. */
     private HttpMethodParams params = new HttpMethodParams();
+
+    /** Host authentication state */
+    private AuthState hostAuthState = new AuthState();
+
+    /** Proxy authentication state */
+    private AuthState proxyAuthState = new AuthState();
 
     /** True if this method has already been executed. */
     private boolean used = false;
@@ -998,6 +1005,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         responseBody = null;
         recoverableExceptionCount = 0;
         connectionCloseForced = false;
+        hostAuthState.invalidate();
+        proxyAuthState.invalidate();
     }
 
     /**
@@ -1039,6 +1048,18 @@ public abstract class HttpMethodBase implements HttpMethod {
             getRequestHeaderGroup().removeHeader(headers[i]);
         }
         
+    }
+    
+    /**
+     * Removes the given request header.
+     * 
+     * @param header the header
+     */
+    public void removeRequestHeader(final Header header) {
+        if (header == null) {
+            return;
+        }
+        getRequestHeaderGroup().removeHeader(header);
     }
 
     // ---------------------------------------------------------------- Queries
@@ -2039,27 +2060,27 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * @deprecated no longer used
-     * 
      * Returns proxy authentication realm, if it has been used during authentication process. 
      * Otherwise returns <tt>null</tt>.
      * 
      * @return proxy authentication realm
+     * 
+     * @deprecated use #getProxyAuthState()
      */
     public String getProxyAuthenticationRealm() {
-        return null;
+        return this.proxyAuthState.getRealm();
     }
 
     /**
-     * @deprecated no longer used
-     * 
      * Returns authentication realm, if it has been used during authentication process. 
      * Otherwise returns <tt>null</tt>.
      * 
      * @return authentication realm
+     * 
+     * @deprecated use #getHostAuthState()
      */
     public String getAuthenticationRealm() {
-        return null;
+        return this.hostAuthState.getRealm();
     }
 
     /**
@@ -2241,4 +2262,25 @@ public abstract class HttpMethodBase implements HttpMethod {
         this.responseStream = responseStream;
     }
     
+    /**
+     * Returns the target host {@link AuthState authentication state}
+     * 
+     * @return host authentication state
+     * 
+     * @since 3.0
+     */
+    public AuthState getHostAuthState() {
+        return this.hostAuthState;
+    }
+
+    /**
+     * Returns the proxy {@link AuthState authentication state}
+     * 
+     * @return host authentication state
+     * 
+     * @since 3.0
+     */
+    public AuthState getProxyAuthState() {
+        return this.proxyAuthState;
+    }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.34 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.34 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.35 2004/03/25 20:37:19 olegk Exp $
+ * $Revision: 1.35 $
+ * $Date: 2004/03/25 20:37:19 $
  *
  * ====================================================================
  *
@@ -34,6 +34,7 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.params.*;
 
 
@@ -48,7 +49,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.34 $ $Date: 2004/02/22 18:08:45 $
+ * @version $Revision: 1.35 $ $Date: 2004/03/25 20:37:19 $
  * 
  * @since 1.0
  */
@@ -209,6 +210,13 @@ public interface HttpMethod {
      * @param headerName the header name
      */
     void removeRequestHeader(String headerName);
+
+    /**
+     * Removes the given request header.
+     * 
+     * @param header the header
+     */
+    void removeRequestHeader(Header header);
 
     /**
      * Returns <tt>true</tt> if the HTTP method should automatically follow HTTP redirects 
@@ -531,5 +539,23 @@ public interface HttpMethod {
      * @param handler the methodRetryHandler to use when this method executed
      */
     public void setMethodRetryHandler(MethodRetryHandler handler);
+
+    /**
+     * Returns the target host {@link AuthState authentication state}
+     * 
+     * @return host authentication state
+     * 
+     * @since 3.0
+     */
+    public AuthState getHostAuthState();
+
+    /**
+     * Returns the proxy {@link AuthState authentication state}
+     * 
+     * @return host authentication state
+     * 
+     * @since 3.0
+     */
+    public AuthState getProxyAuthState();
 
 }

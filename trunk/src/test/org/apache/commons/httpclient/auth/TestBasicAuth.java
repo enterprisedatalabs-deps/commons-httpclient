@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.1 2004/02/27 19:04:32 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/02/27 19:04:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestBasicAuth.java,v 1.2 2004/03/25 20:37:20 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/03/25 20:37:20 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -53,7 +53,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestBasicAuth.java,v 1.1 2004/02/27 19:04:32 olegk Exp $
+ * @version $Id: TestBasicAuth.java,v 1.2 2004/03/25 20:37:20 olegk Exp $
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
@@ -216,6 +216,10 @@ public class TestBasicAuth extends HttpClientTestBase {
             this.client.executeMethod(httpget);
             assertNotNull(httpget.getStatusLine());
             assertEquals(HttpStatus.SC_UNAUTHORIZED, httpget.getStatusLine().getStatusCode());
+            AuthState authstate = httpget.getHostAuthState();
+            assertNotNull(authstate.getAuthScheme());
+            assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+            assertEquals("test", authstate.getRealm());
         } finally {
             httpget.releaseConnection();
         }
@@ -262,6 +266,10 @@ public class TestBasicAuth extends HttpClientTestBase {
         String expected = "Basic " + EncodingUtil.getAsciiString(
             Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
         assertEquals(expected, auth.getValue());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
     }
 
     public void testBasicAuthentication() throws Exception {
@@ -286,6 +294,10 @@ public class TestBasicAuth extends HttpClientTestBase {
         String expected = "Basic " + EncodingUtil.getAsciiString(
             Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
         assertEquals(expected, auth.getValue());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
     }
 
     public void testBasicAuthenticationWithInvalidCredentials() throws Exception {
@@ -305,6 +317,10 @@ public class TestBasicAuth extends HttpClientTestBase {
         }
         assertNotNull(httpget.getStatusLine());
         assertEquals(HttpStatus.SC_FORBIDDEN, httpget.getStatusLine().getStatusCode());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
     }
 
     public void testBasicAuthenticationWithMutlipleRealms() throws Exception {
@@ -335,6 +351,10 @@ public class TestBasicAuth extends HttpClientTestBase {
             String expected = "Basic " + EncodingUtil.getAsciiString(
                 Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
             assertEquals(expected, auth.getValue());
+            AuthState authstate = httpget.getHostAuthState();
+            assertNotNull(authstate.getAuthScheme());
+            assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+            assertEquals("test", authstate.getRealm());
         }
         {
             this.server.setHttpService(new BasicAuthService2());
@@ -351,6 +371,10 @@ public class TestBasicAuth extends HttpClientTestBase {
             String expected = "Basic " + EncodingUtil.getAsciiString(
                 Base64.encodeBase64(EncodingUtil.getAsciiBytes("test2:test2")));
             assertEquals(expected, auth.getValue());
+            AuthState authstate = httpget.getHostAuthState();
+            assertNotNull(authstate.getAuthScheme());
+            assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+            assertEquals("test2", authstate.getRealm());
         }
     }
 
@@ -373,6 +397,11 @@ public class TestBasicAuth extends HttpClientTestBase {
         String expected = "Basic " + EncodingUtil.getAsciiString(
             Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
         assertEquals(expected, auth.getValue());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertNull(authstate.getRealm());
+        assertTrue(authstate.isPreemptive());
     }
 
     public void testBasicAuthenticationCaseInsensitivity() throws Exception {
@@ -397,5 +426,21 @@ public class TestBasicAuth extends HttpClientTestBase {
         String expected = "Basic " + EncodingUtil.getAsciiString(
             Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
         assertEquals(expected, auth.getValue());
+    }
+
+
+    public void testCustomAuthorizationHeader() throws Exception {
+        String authResponse = "Basic " + EncodingUtil.getAsciiString(
+            Base64.encodeBase64(EncodingUtil.getAsciiBytes("test:test")));
+        this.server.setHttpService(new BasicAuthService());
+        GetMethod httpget = new GetMethod("/test/");
+        httpget.addRequestHeader(new Header("Authorization", authResponse));
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+            httpget.releaseConnection();
+        }
+        assertNotNull(httpget.getStatusLine());
+        assertEquals(HttpStatus.SC_OK, httpget.getStatusLine().getStatusCode());
     }
 }

@@ -1,4 +1,7 @@
 /*
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/auth/TestChallengeParser.java,v 1.1 2004/03/25 20:37:20 olegk Exp $
+ * $Revision: 1.1 $
+ * $Date: 2004/03/25 20:37:20 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -25,7 +28,7 @@
  *
  */
 
-package org.apache.commons.httpclient;
+package org.apache.commons.httpclient.auth;
 
 import junit.framework.Test;
 import junit.framework.TestCase;

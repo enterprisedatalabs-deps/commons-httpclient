@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.32 2004/02/27 19:01:33 olegk Exp $
- * $Revision: 1.32 $
- * $Date: 2004/02/27 19:01:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.33 2004/03/25 20:37:20 olegk Exp $
+ * $Revision: 1.33 $
+ * $Date: 2004/03/25 20:37:20 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -35,6 +35,8 @@ import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.auth.TestBasicAuth;
+import org.apache.commons.httpclient.auth.TestChallengeParser;
+import org.apache.commons.httpclient.auth.TestChallengeProcessor;
 
 /**
  * Tests that don't require any external host.
@@ -44,7 +46,7 @@ import org.apache.commons.httpclient.auth.TestBasicAuth;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.32 $ $Date: 2004/02/27 19:01:33 $
+ * @version $Revision: 1.33 $ $Date: 2004/03/25 20:37:20 $
  */
 public class TestNoHost extends TestCase {
 
@@ -61,6 +63,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestParameterParser.suite());
         suite.addTest(TestHeaderElement.suite());
         suite.addTest(TestChallengeParser.suite());
+        suite.addTest(TestChallengeProcessor.suite());
         suite.addTest(TestAuthenticator.suite());
         suite.addTest(TestBasicAuth.suite());
         suite.addTest(TestHttpUrlMethod.suite());

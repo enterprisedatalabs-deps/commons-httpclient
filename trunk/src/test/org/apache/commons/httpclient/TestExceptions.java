@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestExceptions.java,v 1.3 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestExceptions.java,v 1.4 2004/03/25 20:37:20 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/03/25 20:37:20 $
  *
  * ====================================================================
  *
@@ -33,6 +33,8 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+
+import org.apache.commons.httpclient.auth.*;
 
 import junit.framework.Test;
 import junit.framework.TestCase;
