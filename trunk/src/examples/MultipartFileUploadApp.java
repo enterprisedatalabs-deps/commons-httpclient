@@ -60,16 +60,28 @@
  *
  */
 
-import org.apache.commons.httpclient.*;
-import org.apache.commons.httpclient.methods.*;
-import java.io.*;
-import java.lang.reflect.InvocationTargetException;
-import java.net.MalformedURLException;
-import java.net.URL;
-import javax.swing.*;
-import java.awt.event.*;
-import java.awt.*;
-import javax.swing.text.html.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.File;
+
+import javax.swing.DefaultComboBoxModel;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+
+import org.apache.commons.httpclient.HttpClient;
+import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.methods.MultipartPostMethod;
 
 /**
  *
@@ -78,141 +90,180 @@ import javax.swing.text.html.*;
  * for uploading files
  *
  * @author Sean C. Sullivan
+ * @author Michael Becke
  *
  */
 public class MultipartFileUploadApp {
 
     public static void main(String[] args) {
-        MultipartFileUploadMainFrame f = new MultipartFileUploadMainFrame();
+        MultipartFileUploadFrame f = new MultipartFileUploadFrame();
         f.setTitle("HTTP multipart file upload application");
-        f.setSize(700, 500);
-        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.pack();
+        f.addWindowListener(
+            new WindowAdapter() {
+                public void windowClosing(WindowEvent e) {
+                    System.exit(0);
+                }
+            }
+        );
         f.setVisible(true);
-    }
+	}
 
-    public static class MultipartFileUploadMainFrame extends javax.swing.JFrame {
-        private MultipartFileUploadPanel m_panel;
+    public static class MultipartFileUploadFrame extends JFrame {
 
-        public MultipartFileUploadMainFrame() {
-            m_panel = new MultipartFileUploadPanel();
-            this.getContentPane().add(m_panel);
-        }
-    }
+        private File targetFile;
+        private JTextArea taTextResponse;
+        private DefaultComboBoxModel cmbURLModel;
 
-    public static class MultipartFileUploadPanel extends JPanel {
-        private static final String strTenSpaces = "          ";
-        private static final String strFortySpaces =
-            strTenSpaces + strTenSpaces + strTenSpaces + strTenSpaces;
-        private static final String strEightySpaces =
-            strFortySpaces + strFortySpaces;
-
-        private File targetFile = null;
-
-        public MultipartFileUploadPanel() {
-            final JPanel panInput = new JPanel();
-
+        public MultipartFileUploadFrame() {
             String[] aURLs = {
-                    "http://localhost:8080/foo/bar"
-                };
-
-            final JComboBox cmbURL = new JComboBox(aURLs);
+                "http://localhost:8080/httpclienttest/fileupload"
+            };
+            
+            cmbURLModel = new DefaultComboBoxModel(aURLs);
+            final JComboBox cmbURL = new JComboBox(cmbURLModel);
             cmbURL.setToolTipText("Enter a URL");
-            cmbURL.setPrototypeDisplayValue(strEightySpaces);
             cmbURL.setEditable(true);
             cmbURL.setSelectedIndex(0);
-
-            final JLabel lblTargetFile = new JLabel();
-            lblTargetFile.setText("");
-
+            
+            JLabel lblTargetFile = new JLabel("Selected file:");
+            
+            final JTextField tfdTargetFile = new JTextField(30);
+            tfdTargetFile.setEditable(false);
+            
             final JButton btnDoUpload = new JButton("Upload");
             btnDoUpload.setEnabled(false);
 
             final JButton btnSelectFile = new JButton("Select a file...");
-            btnSelectFile.addActionListener(new ActionListener() {
-                    public void actionPerformed(final ActionEvent evt) {
-                        final JFileChooser chooser = new JFileChooser();
+            btnSelectFile.addActionListener(
+                new ActionListener() {
+                    public void actionPerformed(ActionEvent evt) {
+                        JFileChooser chooser = new JFileChooser();
                         chooser.setFileHidingEnabled(false);
                         chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
                         chooser.setMultiSelectionEnabled(false);
                         chooser.setDialogType(JFileChooser.OPEN_DIALOG);
                         chooser.setDialogTitle("Choose a file...");
-                        if (chooser.showOpenDialog(MultipartFileUploadPanel.this) == JFileChooser.APPROVE_OPTION) {
+                        if (
+                            chooser.showOpenDialog(MultipartFileUploadFrame.this) 
+                            == JFileChooser.APPROVE_OPTION
+                        ) {
                             targetFile = chooser.getSelectedFile();
-                            lblTargetFile.setText("Selected file:  " + targetFile.toString());
+                            tfdTargetFile.setText(targetFile.toString());
                             btnDoUpload.setEnabled(true);
                         }
                     }
-                });
-
-            final JTextArea taTextResponse = new JTextArea();
+                }
+            );
+			
+            taTextResponse = new JTextArea(10, 40);
             taTextResponse.setEditable(false);
-            taTextResponse.setCaretPosition(0);
 
             final JLabel lblURL = new JLabel("URL:");
 
-
             btnDoUpload.addActionListener(new ActionListener() {
                 public void actionPerformed(ActionEvent ae) {
-                    URL targetURL = null;
-
-                    try {
-                        targetURL = new URL(cmbURL.getSelectedItem().toString());
-                    } catch (MalformedURLException ex) {
-                        // todo - code here
-                        ex.printStackTrace();
+                    String targetURL = cmbURL.getSelectedItem().toString();
+                    // add the URL to the combo model if it's not already there
+                    if (!targetURL
+                        .equals(
+                            cmbURLModel.getElementAt(
+                                cmbURL.getSelectedIndex()))) {
+                        cmbURLModel.addElement(targetURL);
                     }
 
-
-                    MultipartPostMethod filePost = new MultipartPostMethod();
-                    if (targetURL.getPath() == null) {
-                        filePost.setPath("/");
-                    } else {
-                        filePost.setPath(targetURL.getPath());
-                    }
+                    MultipartPostMethod filePost =
+                        new MultipartPostMethod(targetURL);
 
                     try {
-                        filePost.addParameter(
-                                targetFile.getName(),
-                                targetFile);
+                        appendMessage("Uploading " + targetFile.getName() + " to " + targetURL);
+                        filePost.addParameter(targetFile.getName(), targetFile);
                         HttpClient client = new HttpClient();
-                        HostConfiguration hc = new HostConfiguration();
-                        hc.setHost(new URI(targetURL));
-                        client.setHostConfiguration(hc);
-                        client.executeMethod(filePost);
+                        client.setConnectionTimeout(5000);
+                        int status = client.executeMethod(filePost);
+                        if (status == HttpStatus.SC_OK) {
+                            appendMessage(
+                                "Upload complete, response=" + filePost.getResponseBodyAsString()
+                            );
+                        } else {
+                            appendMessage(
+                                "Upload failed, response=" + HttpStatus.getStatusText(status)
+                            );
+                        }
+                    } catch (Exception ex) {
+                        appendMessage("Error: " + ex.getMessage());
+                        ex.printStackTrace();
+                    } finally {
                         filePost.releaseConnection();
-                    } catch (FileNotFoundException ex) {
-                        // todo - put real code here
-                        ex.printStackTrace();
-                    } catch (HttpException ex) {
-                        // todo - put real code here
-                        ex.printStackTrace();
-                    } catch (java.io.IOException ex) {
-                        // todo - put real code here
-                        ex.printStackTrace();
                     }
 
                 }
             });
 
-            JPanel panURLInput = new JPanel();
-            panURLInput.setLayout(new FlowLayout());
-            panURLInput.add(lblURL);
-            panURLInput.add(cmbURL);
+            getContentPane().setLayout(new GridBagLayout());
+            GridBagConstraints c = new GridBagConstraints();
 
-            JPanel panFile = new JPanel();
-            panFile.setLayout(new FlowLayout());
-            panFile.add(lblTargetFile);
-            panFile.add(btnSelectFile);
+            c.anchor = GridBagConstraints.EAST;
+            c.fill = GridBagConstraints.NONE;
+            c.gridheight = 1;
+            c.gridwidth = 1;
+            c.gridx = 0;
+            c.gridy = 0;
+            c.insets = new Insets(10, 5, 5, 0);
+            c.weightx = 1;
+            c.weighty = 1;
+            getContentPane().add(lblURL, c);
 
-            panInput.setLayout(new GridLayout(3, 1));
+            c.anchor = GridBagConstraints.WEST;
+            c.fill = GridBagConstraints.HORIZONTAL;
+            c.gridwidth = 2;
+            c.gridx = 1;
+            c.insets = new Insets(5, 5, 5, 10);
+            getContentPane().add(cmbURL, c);
 
-            panInput.add(panURLInput);
-            panInput.add(panFile);
-            panInput.add(btnDoUpload);
+            c.anchor = GridBagConstraints.EAST;
+            c.fill = GridBagConstraints.NONE;
+            c.insets = new Insets(10, 5, 5, 0);
+            c.gridwidth = 1;
+            c.gridx = 0;
+            c.gridy = 1;
+            getContentPane().add(lblTargetFile, c);
 
-            this.setLayout(new BorderLayout());
+            c.anchor = GridBagConstraints.CENTER;
+            c.fill = GridBagConstraints.HORIZONTAL;
+            c.insets = new Insets(5, 5, 5, 5);
+            c.gridwidth = 1;
+            c.gridx = 1;
+            getContentPane().add(tfdTargetFile, c);
 
-            this.add(panInput, BorderLayout.CENTER);
+            c.anchor = GridBagConstraints.WEST;
+            c.fill = GridBagConstraints.NONE;
+            c.insets = new Insets(5, 5, 5, 10);
+            c.gridwidth = 1;
+            c.gridx = 2;
+            getContentPane().add(btnSelectFile, c);
+
+            c.anchor = GridBagConstraints.CENTER;
+            c.fill = GridBagConstraints.NONE;
+            c.insets = new Insets(10, 10, 10, 10);
+            c.gridwidth = 3;
+            c.gridx = 0;
+            c.gridy = 2;
+            getContentPane().add(btnDoUpload, c);
+
+            c.anchor = GridBagConstraints.CENTER;
+            c.fill = GridBagConstraints.BOTH;
+            c.insets = new Insets(10, 10, 10, 10);
+            c.gridwidth = 3;
+            c.gridheight = 3;
+            c.weighty = 3;
+            c.gridx = 0;
+            c.gridy = 3;
+            getContentPane().add(new JScrollPane(taTextResponse), c);
+		}
+        
+        private void appendMessage(String m) {
+            taTextResponse.append(m + "\n");
         }
-    }
+	}
 }

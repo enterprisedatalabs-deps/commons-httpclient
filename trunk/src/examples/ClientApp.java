@@ -60,191 +60,190 @@
  *
  */
 
-import org.apache.commons.httpclient.*;
-import org.apache.commons.httpclient.methods.*;
-import java.io.*;
-import java.lang.reflect.InvocationTargetException;
-import java.net.MalformedURLException;
-import java.net.URL;
-import javax.swing.*;
-import java.awt.event.*;
-import java.awt.*;
-import javax.swing.text.html.*;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JEditorPane;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.html.HTMLDocument;
+
+import org.apache.commons.httpclient.HttpClient;
+import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
- *
- * This is a Swing application that demonstrates
- * how to use the Jakarta HttpClient API.
+ * A simple Swing application that demonstrates how to use the Jakarta
+ * HttpClient API.  This application loads HTML from servers and displays the
+ * content as text and as rendered HTML.
  *
  * @author Sean C. Sullivan
  * @author Ortwin Glück
+ * @author Michael Becke
  */
 public class ClientApp {
 
     public static void main(String[] args) {
-        HttpClientMainFrame f = new HttpClientMainFrame();
+        HttpClientFrame f = new HttpClientFrame();
         f.setTitle("HttpClient demo application");
         f.setSize(700, 500);
-        f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        f.addWindowListener(
+            new WindowAdapter() {
+                public void windowClosing(WindowEvent e) {
+                    System.exit(0);
+                }
+            }
+        );
         f.setVisible(true);
     }
 
-    public static class HttpClientMainFrame extends javax.swing.JFrame {
-        private HttpClientPanel m_panel;
+    public static class HttpClientFrame extends JFrame {
 
-        public HttpClientMainFrame() {
-            m_panel = new HttpClientPanel();
-            this.getContentPane().add(m_panel);
-        }
-    }
+        private JComboBox cmbURL;     
+        private JTextArea taTextResponse;
+        private JEditorPane htmlPane;
+        
+        private HttpClient client;
+        
+        public HttpClientFrame() {            
+            client = new HttpClient(new MultiThreadedHttpConnectionManager());
+            client.setConnectionTimeout(30000);
 
-    public static class HttpClientPanel extends JPanel {
-        private static final String strTenSpaces = "          ";
-        private static final String strFortySpaces =
-            strTenSpaces + strTenSpaces + strTenSpaces + strTenSpaces;
-        private static final String strEightySpaces =
-            strFortySpaces + strFortySpaces;
-
-        public HttpClientPanel() {
-            final JPanel panInput = new JPanel();
-            panInput.setLayout(new FlowLayout());
-
-            final JPanel panDisplay = new JPanel();
-            panDisplay.setLayout(new BorderLayout());
+            JPanel panInput = new JPanel(new FlowLayout());
 
             String[] aURLs = {
-                    "http://www.apache.org/",
-                    "http://www.google.com/",
-                    "http://www.opensource.org/",
-                    "http://www.anybrowser.org/",
-                    "http://jakarta.apache.org/",
-                    "http://www.w3.org/"
+                "http://www.apache.org/",
+                "http://www.google.com/",
+                "http://www.opensource.org/",
+                "http://www.anybrowser.org/",
+                "http://jakarta.apache.org/",
+                "http://www.w3.org/"
             };
 
-            final JComboBox cmbURL = new JComboBox(aURLs);
-            cmbURL.setToolTipText("Enter a URL");
-            cmbURL.setPrototypeDisplayValue(strEightySpaces);
-            cmbURL.setEditable(true);
-            cmbURL.setSelectedIndex(0);
-
-            final JTextArea taTextResponse = new JTextArea();
-            taTextResponse.setEditable(false);
-            taTextResponse.setCaretPosition(0);
-
-            final JLabel lblURL = new JLabel("URL:");
-
             final JButton btnGET = new JButton("GET");
-
-            cmbURL.addActionListener(new ActionListener() {
-                public void actionPerformed(ActionEvent ae)
-                {
-                    btnGET.doClick();
-                }
-            });
-
-            btnGET.addActionListener(new ActionListener() {
-                public void actionPerformed(ActionEvent ae) {
-                    final String strRawURL = (String) cmbURL.getSelectedItem();
-                    if (strRawURL.length() > 0) {
-                        final URL u;
-                        try {
-                            u = new URL(strRawURL.trim());
-                            Thread t = new Thread() {
-                                public void run() {
-                                    HttpClient client = new HttpClient(new MultiThreadedHttpConnectionManager());
-                                    GetMethod get = new GetMethod();
-                                    HeadMethod head = new HeadMethod();
-                                    HostConfiguration hc = new HostConfiguration();
-                                    try {
-                                        hc.setHost(new URI(u));
-                                    } catch(URIException e) {
-                                        throw new RuntimeException(e.toString());
-                                    }
-                                    client.setHostConfiguration(hc);
-                                    client.setConnectionTimeout(30000);
-                                    int iGetResultCode;
-                                    int iHeadResultCode;
-                                    try {
-                                        //to execute two methods in a row without reading the first method's response
-                                        //we *need* the MultiThreadedHttpConnectionManager as set in the HttpClient's
-                                        //constructor.
-                                        iGetResultCode = client.executeMethod(get);
-                                        iHeadResultCode = client.executeMethod(head);
-
-                                        final String strGetResponseBody =
-                                            get.getResponseBodyAsString();
-                                        get.releaseConnection();
-
-                                        final String strHeadResponseBody =
-                                            head.getResponseBodyAsString();
-                                        head.releaseConnection();
-
-                                        if (strGetResponseBody != null) {
-                                            Runnable r = new Runnable() {
-                                                public void run() {
-                                                    panDisplay.removeAll();
-
-                                                    taTextResponse.setText(
-                                                        strGetResponseBody);
-                                                    taTextResponse.setCaretPosition(0);
-                                                    taTextResponse.requestFocus();
-
-                                                        JEditorPane htmlPane =
-                                                        new JEditorPane("text/html",
-                                                            strGetResponseBody);
-                                                        htmlPane.setEditable(false);
-
-                                                        final JSplitPane splitResponsePane =
-                                                            new JSplitPane(
-                                                                JSplitPane.HORIZONTAL_SPLIT,
-                                                                new JScrollPane(taTextResponse),
-                                                                new JScrollPane(htmlPane));
-                                                        splitResponsePane
-                                                            .setOneTouchExpandable(
-                                                            false);
-                                                        panDisplay.add(
-                                                            splitResponsePane,
-                                                            BorderLayout.CENTER);
-
-                                                        splitResponsePane
-                                                            .setDividerLocation(
-                                                            panDisplay.getWidth() / 2);
-
-                                                        panDisplay.validate();
-                                                    }
-                                            };
-                                            try {
-                                                SwingUtilities.invokeAndWait(r);
-                                            } catch (InvocationTargetException ex) {
-                                                ex.printStackTrace();
-                                            } catch (InterruptedException ex) {
-                                                ex.printStackTrace();
-                                            }
-                                        }
-                                    }
-                                    catch (HttpException ex) {
-                                        ex.printStackTrace();
-                                    } catch (IOException ex) {
-                                        ex.printStackTrace();
-                                    }
-                                }
-                            };
-                            t.start();
-                        } catch (MalformedURLException ignored) {
-                            // ignore
+            btnGET.addActionListener(
+                new ActionListener() {
+                    public void actionPerformed(ActionEvent ae) {
+                        String url = (String) cmbURL.getSelectedItem();
+                        if (url != null && url.length() > 0) {
+                            loadPage(url);
                         }
                     }
                 }
-            });
+            );
+            
+            cmbURL = new JComboBox(aURLs);
+            cmbURL.setToolTipText("Enter a URL");
+            cmbURL.setEditable(true);
+            cmbURL.setSelectedIndex(0);
+
+            JLabel lblURL = new JLabel("URL:");
 
             panInput.add(lblURL);
             panInput.add(cmbURL);
             panInput.add(btnGET);
 
-            this.setLayout(new BorderLayout());
+            taTextResponse = new JTextArea();
+            taTextResponse.setEditable(false);
+            taTextResponse.setCaretPosition(0);
 
-            this.add(panInput, BorderLayout.NORTH);
-            this.add(panDisplay, BorderLayout.CENTER);
+            htmlPane = new JEditorPane();
+            htmlPane.setContentType("text/html");
+            htmlPane.setEditable(false);
+
+            JSplitPane splitResponsePane = new JSplitPane(
+                JSplitPane.HORIZONTAL_SPLIT,
+                new JScrollPane(taTextResponse),
+                new JScrollPane(htmlPane)
+            );
+            splitResponsePane.setOneTouchExpandable(false);
+            splitResponsePane.setDividerLocation(350);
+            // it would be better to set resizeWeight, but this method does
+            // not exist in JRE 1.2.2
+//            splitResponsePane.setResizeWeight(0.5);
+
+            this.getContentPane().setLayout(new BorderLayout());
+            this.getContentPane().add(panInput, BorderLayout.NORTH);
+            this.getContentPane().add(splitResponsePane, BorderLayout.CENTER);
         }
+
+        /**
+         * Sets the HTML content to be displayed.
+         * 
+         * @param content an HTML document
+         */
+        private void setDocumentContent(String content) {
+        
+            HTMLDocument doc = new HTMLDocument();
+            try {
+                doc.remove(0, doc.getLength());
+            } catch (BadLocationException e) {
+                e.printStackTrace();
+            }
+            doc.putProperty("IgnoreCharsetDirective", Boolean.TRUE);
+        
+            try {
+                htmlPane.read(new ByteArrayInputStream(content.getBytes()), doc);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        
+            htmlPane.setDocument(doc);
+            htmlPane.setCaretPosition(0);
+
+            taTextResponse.setText(content);
+            taTextResponse.setCaretPosition(0);
+            taTextResponse.requestFocus();
+        }
+        
+        /**
+         * Loads the page at the given URL from a separate thread.
+         * @param url
+         */
+        private void loadPage(final String url) {
+            // create a new thread to load the URL from
+            new Thread() {
+                public void run() {
+                    GetMethod get = new GetMethod(url);
+                    get.setFollowRedirects(true);
+                    
+                    try {
+                        int iGetResultCode = client.executeMethod(get);
+                        final String strGetResponseBody = get.getResponseBodyAsString();
+
+                        if (strGetResponseBody != null) {
+                            // set the HTML on the UI thread
+                            SwingUtilities.invokeLater(
+                                new Runnable() {
+                                    public void run() {
+                                        setDocumentContent(strGetResponseBody);
+                                    }
+                                }
+                            );
+                        }
+                    } catch (Exception ex) {
+                        ex.printStackTrace();
+                    } finally {
+                        get.releaseConnection();
+                    }
+                }
+            }.start();
+        }
+
     }
+        
 }
