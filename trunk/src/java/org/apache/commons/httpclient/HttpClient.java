@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.95 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.95 $
- * $Date: 2004/05/13 04:03:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.96 2004/06/14 21:25:38 olegk Exp $
+ * $Revision: 1.96 $
+ * $Date: 2004/06/14 21:25:38 $
  *
  * ====================================================================
  *
@@ -54,7 +54,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.95 $ $Date: 2004/05/13 04:03:25 $
+ * @version $Revision: 1.96 $ $Date: 2004/06/14 21:25:38 $
  */
 public class HttpClient {
 
@@ -268,7 +268,7 @@ public class HttpClient {
      *
      */
     public synchronized void setTimeout(int newTimeoutInMilliseconds) {
-        this.httpConnectionManager.getParams().setSoTimeout(newTimeoutInMilliseconds);
+        this.params.setSoTimeout(newTimeoutInMilliseconds);
     }
 
     /**
