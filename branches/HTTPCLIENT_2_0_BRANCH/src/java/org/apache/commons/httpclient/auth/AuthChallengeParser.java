@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.4 2003/04/06 22:31:53 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/04/06 22:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.4.2.1 2003/11/24 08:48:25 oglueck Exp $
+ * $Revision: 1.4.2.1 $
+ * $Date: 2003/11/24 08:48:25 $
  *
  * ====================================================================
  *
@@ -224,7 +224,7 @@ public final class AuthChallengeParser {
                      }
                 }
                 
-                elements.put(name, value);
+                elements.put(name.toLowerCase(), value);
                 parsingName = true;
                 gotIt = false;
             }

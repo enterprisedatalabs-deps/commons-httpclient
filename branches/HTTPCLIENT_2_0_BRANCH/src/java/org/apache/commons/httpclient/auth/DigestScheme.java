@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.4.2.4 2003/10/04 02:31:25 mbecke Exp $
- * $Revision: 1.4.2.4 $
- * $Date: 2003/10/04 02:31:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.4.2.5 2003/11/24 08:48:25 oglueck Exp $
+ * $Revision: 1.4.2.5 $
+ * $Date: 2003/11/24 08:48:25 $
  *
  * ====================================================================
  *
@@ -132,6 +132,12 @@ public class DigestScheme extends RFC2617Scheme {
     public DigestScheme(final String challenge) 
       throws MalformedChallengeException {
         super(challenge);
+        if (this.getParameter("realm") == null) {
+            throw new MalformedChallengeException("realm missing");
+        }
+        if (this.getParameter("nonce") == null) {
+            throw new MalformedChallengeException("nonce missing");
+        }
         this.getParameters().put("nc", "00000001");
     }
 
@@ -332,9 +338,10 @@ public class DigestScheme extends RFC2617Scheme {
 
         sb.append("username=\"" + uname + "\"")
           .append(", realm=\"" + realm + "\"")
-          .append(", nonce=\"" + nonce + "\"").append(", uri=\"" + uri + "\"")
+          .append(", nonce=\"" + nonce + "\"")
+          .append(", uri=\"" + uri + "\"")
           .append(((qop == null) ? "" : ", qop=\"" + qop + "\""))
-          .append(", algorithm=\"" + algorithm + "\"")
+          .append((algorithm == null) ? "" : ", algorithm=\"" + algorithm + "\"")
           .append(((qop == null) ? "" : ", nc=" + nc))
           .append(((qop == null) ? "" : ", cnonce=\"" + cnonce + "\""))
           .append(", response=\"" + response + "\"")
