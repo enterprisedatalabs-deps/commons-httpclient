@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.15 2001/10/05 15:27:22 rwaldhoff Exp $
- * $Revision: 1.15 $
- * $Date: 2001/10/05 15:27:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.16 2001/10/06 00:46:42 rwaldhoff Exp $
+ * $Revision: 1.16 $
+ * $Date: 2001/10/06 00:46:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.15 $ $Date: 2001/10/05 15:27:22 $
+ * @version $Revision: 1.16 $ $Date: 2001/10/06 00:46:42 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -131,22 +131,6 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     // ------------------------------------------- Property Setters and Getters
-
-    /**
-     * Set debug level.
-     * @see org.apache.commons.httpclient.log
-     */
-    public void setDebug(int debug) {
-        log.setLevel(debug);
-    }
-
-    /**
-     * Get debug level.
-     * @see org.apache.commons.httpclient.log
-     */
-    public int getDebug() {
-        return log.getLevel();
-    }
 
     /**
      * Obtain the name of this method, suitable for use in the "request line",
@@ -688,7 +672,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Populates the {@link #requestHeaders} map to
+     * Populates the request headers map to
      * with additional {@link Header headers} to be
      * submitted to the given {@link HttpConnection}.
      * <p>
@@ -875,7 +859,8 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Read the status line from the given {@link HttpConnection},
-     * setting {@link #statusCode} and {@link #statusText}.
+     * setting my {@link #getStatusCode status code} and
+     * {@link #getStatusText status text}.
      * <p>
      * Subclasses may want to override this method to
      * to customize the processing.
@@ -933,8 +918,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * When this method is invoked, the {@link #statusCode}
-     * and {@link #statusText} values will have been set (in other
+     * When this method is invoked, the {@link #getStatusCode status code}
+     * and {@link #getStatusText status text} values will have been set (in other
      * words, {@link #readStatusLine readStatusLine(HttpState,HttpConnection} will
      * have been invoked).
      * <p>
@@ -952,7 +937,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Read response headers from the given {@link HttpConnection},
-     * populating the {@link #responseHeaders} map.
+     * populating the response headers map.
      * <p>
      * Subclasses may want to override this method to
      * to customize the processing.
@@ -1003,7 +988,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * When this method is invoked, the {@link #responseHeaders}
+     * When this method is invoked, the response headers
      * map will have been populated with the response headers
      * (in other words,
      * {@link #readResponseHeaders readResponseHeaders(HttpState,HttpConnection)}
@@ -1165,7 +1150,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Throws an {@link IllegalStateException} if
-     * {@link #used}.
+     * used by not recycled.
      */
     protected void checkNotUsed() {
         if(used) {
@@ -1175,7 +1160,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Throws an {@link IllegalStateException} if
-     * not {@link #used}.
+     * not used since last recycle.
      */
     protected void checkUsed() {
         if(!used) {
