@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.110 2003/02/08 19:22:49 jsdever Exp $
- * $Revision: 1.110 $
- * $Date: 2003/02/08 19:22:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.111 2003/02/11 03:23:05 jsdever Exp $
+ * $Revision: 1.111 $
+ * $Date: 2003/02/11 03:23:05 $
  *
  * ====================================================================
  *
@@ -69,15 +69,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Set;
 import java.util.StringTokenizer;
 
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.util.HeaderParser;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -135,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.110 $ $Date: 2003/02/08 19:22:49 $
+ * @version $Revision: 1.111 $ $Date: 2003/02/11 03:23:05 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -165,16 +163,16 @@ public abstract class HttpMethodBase implements HttpMethod {
     // ----------------------------------------------------- Instance variables 
 
     /** My request headers, if any. */
-    private Map requestHeaders = new HashMap();
+    private HeaderGroup requestHeaders = new HeaderGroup();
 
     /** The Status-Line from the response. */
     private StatusLine statusLine = null;
 
     /** My response headers, if any. */
-    private Map responseHeaders = new HashMap();
+    private HeaderGroup responseHeaders = new HeaderGroup();
 
-    /** My response footers, if any. */
-    private Map responseFooters = null;
+    /** My response trailer headers, if any. */
+    private HeaderGroup responseTrailerHeaders = new HeaderGroup();
 
     /** Realms that we tried to authenticate to */
     private Set realms = null;
@@ -416,12 +414,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Add the specified request header.
-     *
-     * If a header of the same name already exists, the new value will be
-     * appended onto the the existing value list.
-     * A <i>header</i> value of <code>null</code> will be ignored.
-     * Note that header-name matching is case insensitive.
+     * Add the specified request header. A <i>header</i> value of
+     * <code>null</code> will be ignored. Note that header-name matching is case
+     * insensitive.
      *
      * @param header the header to add to the request
      */
@@ -429,9 +424,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("HttpMethodBase.addRequestHeader(Header)");
 
         if (header == null) {
-          LOG.debug("null header value ignored");
+            LOG.debug("null header value ignored");
         } else {
-            addRequestHeader(header.getName(), header.getValue());
+            getRequestHeaderGroup().addHeader(header);
         }
     }
 
@@ -440,10 +435,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param footer The new footer to add.
      */
     public void addResponseFooter(Header footer) {
-        if (responseFooters == null) { 
-            responseFooters = new HashMap();
-        }
-        responseFooters.put(footer.getName().toLowerCase(), footer);
+        getResponseTrailerHeaderGroup().addHeader(footer);
     }
 
     /**
@@ -537,7 +529,15 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param header the header
      */
     public void setRequestHeader(Header header) {
-        requestHeaders.put(header.getName().toLowerCase(), header);
+        
+        Header[] headers = getRequestHeaderGroup().getHeaders(header.getName());
+        
+        for (int i = 0; i < headers.length; i++) {
+            getRequestHeaderGroup().removeHeader(headers[i]);
+        }
+        
+        getRequestHeaderGroup().addHeader(header);
+        
     }
 
     /**
@@ -551,8 +551,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return the matching header
      */
     public Header getRequestHeader(String headerName) {
-        return (headerName == null)
-               ? null : (Header) (requestHeaders.get(headerName.toLowerCase()));
+        if (headerName == null) {
+            return null;
+        } else {
+            return getRequestHeaderGroup().getCondensedHeader(headerName);
+        }
     }
 
     /**
@@ -561,10 +564,43 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return an array of my request headers.
      */
     public Header[] getRequestHeaders() {
-        return (Header[]) (requestHeaders.values().toArray(
-            new Header[requestHeaders.size()]));
+        return getRequestHeaderGroup().getAllHeaders();
     }
 
+    /**
+     * Gets the HeaderGroup storing the request headers.
+     * 
+     * @return a HeaderGroup
+     * 
+     * @since 2.0beta1
+     */
+    protected HeaderGroup getRequestHeaderGroup() {
+        return requestHeaders;
+    }
+
+    /**
+     * Gets the HeaderGroup storing the response trailer headers as per RFC
+     * 2616 section 3.6.1.
+     * 
+     * @return a HeaderGroup
+     * 
+     * @since 2.0beta1
+     */
+    protected HeaderGroup getResponseTrailerHeaderGroup() {
+        return responseTrailerHeaders;
+    }
+
+    /**
+     * Gets the HeaderGroup storing the response headers.
+     * 
+     * @return a HeaderGroup
+     * 
+     * @since 2.0beta1
+     */
+    protected HeaderGroup getResponseHeaderGroup() {
+        return responseHeaders;
+    }
+    
     /**
      * Convenience method top provide access to the status code.
      *
@@ -593,13 +629,12 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Provide access to the response headers
+     * Gets the response headers in the order in which they were read.
      *
      * @return an array of my response headers.
      */
     public Header[] getResponseHeaders() {
-        return (Header[]) (responseHeaders.values().toArray(
-            new Header[responseHeaders.size()]));
+        return getResponseHeaderGroup().getAllHeaders();
     }
 
     /**
@@ -612,10 +647,12 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @return the matching header
      */
-    public Header getResponseHeader(String headerName) {
-        return (headerName == null)
-               ? null
-               : (Header) (responseHeaders.get(headerName.toLowerCase()));
+    public Header getResponseHeader(String headerName) {        
+        if (headerName == null) {
+            return null;
+        } else {
+            return getResponseHeaderGroup().getCondensedHeader(headerName);
+        }        
     }
 
     /**
@@ -690,15 +727,11 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Return an array of response footers.
-     * @return <tt>null</tt> if no footers are available
+     * Gets the response footers in the order in which they were read.
+     * @return an array of headers
      */
     public Header[] getResponseFooters() {
-        if (responseFooters == null) {
-            return null;
-        }
-        return (Header[]) (responseFooters.values().toArray(
-            new Header[responseFooters.size()]));
+        return getResponseTrailerHeaderGroup().getAllHeaders();
     }
 
     /**
@@ -711,11 +744,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return the matching footer
      */
     public Header getResponseFooter(String footerName) {
-        if (responseFooters == null) {
+        if (footerName == null) {
             return null;
+        } else {
+            return getResponseTrailerHeaderGroup().getCondensedHeader(footerName);
         }
-        return (footerName == null) ? null 
-            : (Header) (responseFooters.get(footerName.toLowerCase()));
     }
 
     /**
@@ -768,20 +801,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param headerValue the header's value
      */
     public void addRequestHeader(String headerName, String headerValue) {
-        // "It must be possible to combine the multiple header fields into
-        // one "field-name: field-value" pair, without changing the
-        // semantics of the message, by appending each subsequent field-value
-        // to the first, each separated by a comma."
-        //   - HTTP/1.0 (4.3)
-        Header header = getRequestHeader(headerName);
-        if (null == header) {
-            // header doesn't exist already, simply create with name and value
-            header = new Header(headerName, headerValue);
-        } else {
-            // header exists, add this value to the comma separated list
-            header.setValue(getNewHeaderValue(header, headerValue));
-        }
-        setRequestHeader(header);
+        addRequestHeader(new Header(headerName, headerValue));
     }
 
     /**
@@ -1137,8 +1157,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         followRedirects = false;
         doAuthentication = true;
         queryString = null;
-        requestHeaders.clear();
-        responseHeaders.clear();
+        getRequestHeaderGroup().clear();
+        getResponseHeaderGroup().clear();
+        getResponseTrailerHeaderGroup().clear();
         statusLine = null;
         used = false;
         http11 = true;
@@ -1174,7 +1195,12 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param headerName the header name
      */
     public void removeRequestHeader(String headerName) {
-        requestHeaders.remove(headerName.toLowerCase());
+        
+        Header[] headers = getRequestHeaderGroup().getHeaders(headerName);
+        for (int i = 0; i < headers.length; i++) {
+            getRequestHeaderGroup().removeHeader(headers[i]);
+        }
+        
     }
 
     // ---------------------------------------------------------------- Queries
@@ -1835,55 +1861,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.readResponseHeaders(HttpState,"
             + "HttpConnection)");
 
-        responseHeaders.clear();
-
-        String name = null;
-        String value = null;
-        for (; ;) {
-            String line = conn.readLine();
-            if ((line == null) || (line.length() < 1)) {
-                break;
-            }
-
-            // Parse the header name and value
-            // Check for folded headers first
-            // Detect LWS-char see HTTP/1.0 or HTTP/1.1 Section 2.2
-            // discussion on folded headers
-            boolean isFolded = false;
-            if ((line.charAt(0) == ' ') || (line.charAt(0) == '\t')) {
-                // we have continuation folded header
-                // so append value
-                isFolded = true;
-                value = line.substring(1).trim();
-            } else {
-                // Otherwise we should have normal HTTP header line
-                // Parse the header name and value
-                int colon = line.indexOf(":");
-                if (colon < 0) {
-                    throw new HttpException("Unable to parse header: " + line);
-                }
-                name = line.substring(0, colon).trim();
-                value = line.substring(colon + 1).trim();
-            }
-            Header header = getResponseHeader(name);
-            if (null == header) {
-                header = new Header(name, value);
-            } else {
-                String oldvalue = header.getValue();
-                if (null != oldvalue) {
-                    if (isFolded) {
-                        // LWS becomes space plus extended value
-                        header = new Header(name, oldvalue + " " + value);
-                    } else {
-                        // Append additional header value
-                        header = new Header(name, oldvalue + ", " + value);
-                    }
-                } else {
-                    header = new Header(name, value);
-                }
-            }
-            setResponseHeader(header);
-        }
+        getResponseHeaderGroup().clear();
+        Header[] headers = HeaderParser.parseHeaders(conn.getResponseInputStream());
+        getResponseHeaderGroup().setHeaders(headers);
     }
 
     /**
@@ -2048,9 +2028,10 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.writeRequestHeaders(HttpState,"
             + "HttpConnection)");
         addRequestHeaders(state, conn);
-        Iterator it = requestHeaders.values().iterator();
-        while (it.hasNext()) {
-            conn.print(((Header) it.next()).toExternalForm());
+
+        Header[] headers = getRequestHeaders();
+        for (int i = 0; i < headers.length; i++) {
+            conn.print(headers[i].toExternalForm());
         }
     }
 
@@ -2136,50 +2117,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             return false;
         }
         return true;
-    }
-
-
-    /**
-     * "It must be possible to combine the multiple header fields into one
-     * "field-name: field-value" pair, without changing the semantics of the
-     * message, by appending each subsequent field-value to the first, each
-     * separated by a comma."
-     * //TODO: This method is trying to make up for deficiencies in Header.
-     *
-     * @param existingHeader the current header
-     * @param value DOCUMENT ME!
-     *
-     * @return DOCUMENT ME!
-     */
-    private String getNewHeaderValue(Header existingHeader, String value) {
-        String existingValue = existingHeader.getValue();
-        if (existingValue == null) {
-            existingValue = "";
-        }
-        String newValue = value;
-        if (value == null) {
-            newValue = "";
-        }
-        return existingValue + ", " + newValue;
-    }
-
-    /**
-     * Sets the specified response header.
-     * Logs a warning if the header name is null.
-     *
-     * @param header the header to set.
-     *
-     * @since 2.0
-     */
-    private void setResponseHeader(Header header) {
-        if (header == null) {
-            return;
-        }
-        if (header.getName() == null) {
-            LOG.warn("Invalid header found");
-        } else {
-            responseHeaders.put(header.getName().toLowerCase(), header);
-        }
     }
 
     /**

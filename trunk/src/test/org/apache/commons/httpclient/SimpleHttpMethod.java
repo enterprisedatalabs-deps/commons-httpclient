@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.4 2003/01/23 22:48:25 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpMethod.java,v 1.5 2003/02/11 03:23:05 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/02/11 03:23:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -96,26 +96,48 @@ class SimpleHttpMethod extends HttpMethodBase{
 		return "Simple";
 	}
 
-    public Header getResponseHeader(String name) {
-        try {
-            if(name.equalsIgnoreCase(header.getName())) {
-                return header;
-            } else {
-                return super.getResponseHeader(name);
-            }
-        } catch(NullPointerException e) {
-            return super.getResponseHeader(name);
+    /**
+     * Makes sure any respose header that exists has been added to the response
+     * header group.
+     */
+    private void ensureResponseHeaderIsSet() {
+        if ( header != null ) {
+            super.getResponseHeaderGroup().addHeader(header);
+            header = null;
         }
     }
 
+    /**
+     * @see HttpMethod#execute(HttpState, HttpConnection)
+     */
+    public int execute(HttpState state, HttpConnection connection)
+        throws HttpException, IOException {
+        return super.execute(state, connection);
+    }
 
-	public int execute(HttpState state, HttpConnection conn)
-	throws HttpException, IOException{
-		return super.execute(state, conn);
-	}
+    /**
+     * @see HttpMethod#getResponseHeader(String)
+     * @deprecated
+     */
+    public Header getResponseHeader(String headerName) {
+        ensureResponseHeaderIsSet();
+        return super.getResponseHeader(headerName);
+    }
 
-	public void addRequestHeaders(HttpState state, HttpConnection conn)
-	throws HttpException, IOException{
-		super.addRequestHeaders(state, conn);
-	}
+    /**
+     * @see HttpMethod#getResponseHeaderGroup()
+     */
+    protected HeaderGroup getResponseHeaderGroup() {
+        ensureResponseHeaderIsSet();
+        return super.getResponseHeaderGroup();
+    }
+
+    /**
+     * @see HttpMethod#getResponseHeaders()
+     */
+    public Header[] getResponseHeaders() {
+        ensureResponseHeaderIsSet();
+        return super.getResponseHeaders();
+    }
+
 }

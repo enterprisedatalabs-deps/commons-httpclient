@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.12 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.13 2003/02/11 03:23:05 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/02/11 03:23:05 $
  *
  * ====================================================================
  *
@@ -67,6 +67,8 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.util.HeaderParser;
+
 /**
  * <p>Transparently coalesces chunks of a HTTP stream that uses
  * Transfer-Encoding chunked.</p>
@@ -84,6 +86,7 @@ import java.io.InputStream;
  * @author Martin Elwin
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author Michael Becke
  *
  * @since 2.0
  *
@@ -130,7 +133,7 @@ public class ChunkedInputStream extends InputStream {
         this.chunkSize = getChunkSizeFromInputStream(in);
         if (chunkSize == 0) {
             eof = true;
-            parseFooters();
+            parseTrailerHeaders();
         }
         this.pos = 0;
     }
@@ -140,12 +143,14 @@ public class ChunkedInputStream extends InputStream {
      * is followed by a CRLF. The method returns -1 as soon as a chunksize of 0
      * is detected.</p>
      * 
-     * <p> Footers are read automcatically at the end of the stream and can be
-     * obtained with the getFooters() method.</p>
+     * <p> Trailer headers are read automcatically at the end of the stream and
+     * can be obtained with the getResponseFooters() method.</p>
      *
      * @return -1 of the end of the stream has been reached or the next data
      * byte
      * @throws IOException If an IO problem occurs
+     * 
+     * @see HttpMethod#getResponseFooters()
      */
     public int read() throws IOException {
 
@@ -224,7 +229,7 @@ public class ChunkedInputStream extends InputStream {
         pos = 0;
         if (chunkSize == 0) {
             eof = true;
-            parseFooters();
+            parseTrailerHeaders();
         }
     }
 
@@ -306,46 +311,15 @@ public class ChunkedInputStream extends InputStream {
     }
 
     /**
-     * Stores the footers into map of Headers
+     * Reads and stores the Trailer headers.
      * @throws IOException If an IO problem occurs
      */
-    private void parseFooters() throws IOException {
-        String line = readLine();
-        while ((line != null) && (!line.equals(""))) {
-            int colonPos = line.indexOf(':');
-            if (colonPos != -1) {
-                String key = line.substring(0, colonPos).trim();
-                String val = line.substring(colonPos + 1).trim();
-                Header footer = new Header(key, val);
-                method.addResponseFooter(footer);
-            }
-            line = readLine();
+    private void parseTrailerHeaders() throws IOException {
+        Header[] footers = HeaderParser.parseHeaders(in);
+        
+        for (int i = 0; i < footers.length; i++) {
+            method.addResponseFooter(footers[i]);
         }
-    }
-
-    /**
-     * Read the next line from {@link #in}.
-     * @return String The next line.
-     * @throws IOException If an IO problem occurs.
-     */
-    private String readLine() throws IOException {
-        StringBuffer buf = new StringBuffer();
-        while (true) {
-            int ch = in.read();
-            if (ch < 0) {
-                if (buf.length() == 0) {
-                    return null;
-                } else {
-                    break;
-                }
-            } else if (ch == '\r') {
-                continue;
-            } else if (ch == '\n') {
-                break;
-            }
-            buf.append((char) ch);
-        }
-        return (buf.toString());
     }
 
     /**

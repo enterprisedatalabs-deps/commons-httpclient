@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/01/31 23:23:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.9 2003/02/11 03:23:05 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/11 03:23:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,24 +63,24 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.httpclient.protocol.Protocol;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
-import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.io.StringReader;
+import java.io.OutputStreamWriter;
 import java.util.Vector;
+
+import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 
 /**
  * For test-nohost testing purposes only.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
+ * @author Michael Becke
  */
 class SimpleHttpConnection extends HttpConnection {
 
@@ -90,8 +90,9 @@ class SimpleHttpConnection extends HttpConnection {
 
     Vector headers = new Vector();
     Vector bodies = new Vector();
-    BufferedReader headerReader = null;
-    ByteArrayInputStream bodyInputStream = null;
+
+    ByteArrayInputStream inputStream;
+
     ByteArrayOutputStream bodyOutputStream = null;
 
     public void addResponse(String header) {
@@ -122,26 +123,40 @@ class SimpleHttpConnection extends HttpConnection {
     }
 
     public void assertOpen() throws IllegalStateException {
-        if (bodyInputStream == null) {
+        if (inputStream == null) {
             throw new IllegalStateException();
         }
     }
 
     public void assertNotOpen() throws IllegalStateException{
-        if (bodyInputStream != null) {
+        if (inputStream != null) {
             throw new IllegalStateException();
         }
     }
     
     public void open() throws IOException {
-        if (headerReader != null) return;
+        if (inputStream != null) return;
 
         try{
             log.debug("hit: " + hits);
-            headerReader = new BufferedReader(
-                    new StringReader((String)headers.elementAt(hits)));
-            bodyInputStream = new ByteArrayInputStream(
-              HttpConstants.getContentBytes((String)bodies.elementAt(hits)));
+            
+            // write the header to a byte array
+            ByteArrayOutputStream headerOutputStream = new ByteArrayOutputStream();
+            OutputStreamWriter writer = new OutputStreamWriter( headerOutputStream );
+            writer.write((String) headers.elementAt(hits));
+            // terminate the headers
+            writer.write("\r\n");
+            writer.close();
+
+            byte[] headerContent = headerOutputStream.toByteArray();
+            byte[] bodyContent = HttpConstants.getContentBytes((String)bodies.elementAt(hits));
+
+            // combine the header and body content so they can be read from one steam
+            byte[] content = new byte[headerContent.length + bodyContent.length];
+            System.arraycopy(headerContent, 0, content, 0, headerContent.length);
+            System.arraycopy(bodyContent, 0, content, headerContent.length, bodyContent.length);         
+
+            inputStream = new ByteArrayInputStream( content );
             bodyOutputStream = new ByteArrayOutputStream();
             hits++;
         } catch (ArrayIndexOutOfBoundsException aiofbe) {
@@ -151,13 +166,9 @@ class SimpleHttpConnection extends HttpConnection {
     }
 
     public void close() {
-        if (headerReader != null) {
-            try { headerReader.close(); } catch(IOException e) {}
-            headerReader = null;
-        }
-        if (bodyInputStream != null) {
-            try { bodyInputStream.close(); } catch(IOException e) {}
-            bodyInputStream = null;
+        if (inputStream != null) {
+            try { inputStream.close(); } catch(IOException e) {}
+            inputStream = null;
         }
         if (bodyOutputStream != null) {
             try { bodyOutputStream.close(); } catch(IOException e) {}
@@ -175,7 +186,7 @@ class SimpleHttpConnection extends HttpConnection {
 
     public String readLine()
     throws IOException, IllegalStateException {
-        String str = headerReader.readLine();
+        String str = HttpConnection.readLine(inputStream);
         log.debug("read: " + str);
         return str;
     }
@@ -187,7 +198,7 @@ class SimpleHttpConnection extends HttpConnection {
 
     
     public InputStream getResponseInputStream() {
-        return bodyInputStream;
+        return inputStream;
     }
 
     public OutputStream getRequestOutputStream() {
