@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.21 2003/03/07 18:23:46 olegk Exp $
- * $Revision: 1.21 $
- * $Date: 2003/03/07 18:23:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22 2003/06/12 19:12:16 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/06/12 19:12:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.21 $
+ * @version $Revision: 1.22 $
  */
 public class TestCookie extends TestCase {
 
@@ -293,6 +293,23 @@ public class TestCookie extends TestCase {
         assertTrue("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
         assertEquals("Path","/path",parsed[0].getPath());
+        assertTrue("Secure",!parsed[0].getSecure());
+        assertEquals("Version",0,parsed[0].getVersion());
+    }
+ 
+ 
+    public void testParseSimple2() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value");
+        Cookie[] parsed = cookieParse("127.0.0.1","/path",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertTrue("Comment",null == parsed[0].getComment());
+        assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
+        //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertTrue("isPersistent",!parsed[0].isPersistent());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",0,parsed[0].getVersion());
     }

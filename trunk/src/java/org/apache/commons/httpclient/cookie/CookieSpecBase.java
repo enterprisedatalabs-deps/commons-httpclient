@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.15 2003/05/26 17:58:03 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/05/26 17:58:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.16 2003/06/12 19:12:16 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/06/12 19:12:16 $
  *
  * ====================================================================
  *
@@ -176,7 +176,11 @@ public class CookieSpecBase implements CookieSpec {
     
         String defaultPath = path;    
         int lastSlashIndex = defaultPath.lastIndexOf(PATH_DELIM);
-        if (lastSlashIndex > 0) {
+        if (lastSlashIndex >= 0) {
+            if (lastSlashIndex == 0) {
+                //Do not remove the very first slash
+                lastSlashIndex = 1;
+            }
             defaultPath = defaultPath.substring(0, lastSlashIndex);
         }
         
