@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.92 2004/06/01 00:55:10 mbecke Exp $
- * $Revision: 1.92 $
- * $Date: 2004/06/01 00:55:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.93 2004/06/14 21:21:43 olegk Exp $
+ * $Revision: 1.93 $
+ * $Date: 2004/06/14 21:21:43 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.92 $ $Date: 2004/06/01 00:55:10 $
+ * @version   $Revision: 1.93 $ $Date: 2004/06/14 21:21:43 $
  */
 public class HttpConnection {
 
@@ -1249,12 +1249,12 @@ public class HttpConnection {
          * @param ioe the exception that occurred
          * @return the exception to be thrown
          */
-        private IOException handleException(IOException ioe) {
+        private IOException handleException(final IOException ioe) {
             // keep the original value of used, as it will be set to false by close().
             boolean isRecoverable = HttpConnection.this.used;
             HttpConnection.this.close();
             if (ioe instanceof InterruptedIOException) {
-                return new IOTimeoutException(ioe.getMessage()); 
+                return new IOTimeoutException(ioe.getMessage(), ioe); 
             } else if (isRecoverable) {
                 LOG.debug(
                     "Output exception occurred on a used connection.  Will treat as recoverable.", 
@@ -1333,9 +1333,9 @@ public class HttpConnection {
          * @param ioe the exception that occurred
          * @return the exception to be thrown
          */
-        private IOException handleException(IOException ioe) {
+        private IOException handleException(final IOException ioe) {
             if (ioe instanceof InterruptedIOException) {
-                return new IOTimeoutException(ioe.getMessage()); 
+                return new IOTimeoutException(ioe.getMessage(), ioe); 
             } else {
                 return ioe;
             }            
