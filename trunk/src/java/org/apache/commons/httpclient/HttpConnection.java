@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.104 2004/12/20 19:52:50 olegk Exp $
- * $Revision: 1.104 $
- * $Date: 2004/12/20 19:52:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.105 2005/01/06 19:02:49 olegk Exp $
+ * $Revision: 1.105 $
+ * $Date: 2005/01/06 19:02:49 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
- * @author Ortwin Gl??ck
+ * @author Ortwin Glueck
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.104 $ $Date: 2004/12/20 19:52:50 $
+ * @version   $Revision: 1.105 $ $Date: 2005/01/06 19:02:49 $
  */
 public class HttpConnection {
 
@@ -429,7 +429,7 @@ public class HttpConnection {
      * @since 3.0
      */
     public boolean closeIfStale() throws IOException {
-        if (used && isOpen && isStale()) {
+        if (isOpen && isStale()) {
             LOG.debug("Connection is stale, closing...");
             close();
             return true;
@@ -743,7 +743,6 @@ public class HttpConnection {
             inputStream = new BufferedInputStream(socket.getInputStream(), inbuffersize);
             outputStream = new BufferedOutputStream(socket.getOutputStream(), outbuffersize);
             isOpen = true;
-            used = false;
         } catch (IOException e) {
             // Connection wasn't opened properly
             // so close everything out
@@ -1249,7 +1248,6 @@ public class HttpConnection {
             }
         }
         isOpen = false;
-        used = false;
         tunnelEstablished = false;
         usingSecureSocket = false;
     }
@@ -1319,9 +1317,6 @@ public class HttpConnection {
     private static final Log LOG = LogFactory.getLog(HttpConnection.class);
     
     // ----------------------------------------------------- Instance Variables
-    
-    /** A flag indicating if this connection has been used since being opened */
-    private boolean used = false;
     
     /** My host. */
     private String hostName = null;
