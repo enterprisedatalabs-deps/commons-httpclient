@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.38 2004/05/11 20:43:55 olegk Exp $
- * $Revision: 1.38 $
- * $Date: 2004/05/11 20:43:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.39 2004/09/15 20:42:17 olegk Exp $
+ * $Revision: 1.39 $
+ * $Date: 2004/09/15 20:42:17 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -38,6 +38,7 @@ import org.apache.commons.httpclient.auth.TestBasicAuth;
 import org.apache.commons.httpclient.auth.TestChallengeParser;
 import org.apache.commons.httpclient.auth.TestChallengeProcessor;
 import org.apache.commons.httpclient.cookie.TestCookieAll;
+import org.apache.commons.httpclient.params.TestHttpParams;
 
 /**
  * Tests that don't require any external host.
@@ -47,7 +48,7 @@ import org.apache.commons.httpclient.cookie.TestCookieAll;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.38 $ $Date: 2004/05/11 20:43:55 $
+ * @version $Revision: 1.39 $ $Date: 2004/09/15 20:42:17 $
  */
 public class TestNoHost extends TestCase {
 
@@ -90,6 +91,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestEquals.suite());
         suite.addTestSuite(TestIdleConnectionTimeout.class);
         suite.addTest(TestMethodAbort.suite());
+        suite.addTest(TestHttpParams.suite());
         return suite;
     }
 

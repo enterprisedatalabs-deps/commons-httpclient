@@ -2,6 +2,9 @@ Release 3.0 Alpha 2
 -------------------
 Changes since Alpha 1:
 
+ * 10793 - Configurable default headers
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+           
  * 30652 - Configurable SO_LINGER
            Contributed by Oleg Kalnichevski <olegk at apache.org>
            

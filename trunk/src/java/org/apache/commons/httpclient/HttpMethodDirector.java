@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.29 2004/09/14 20:11:31 olegk Exp $
- * $Revision: 1.29 $
- * $Date: 2004/09/14 20:11:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.30 2004/09/15 20:42:17 olegk Exp $
+ * $Revision: 1.30 $
+ * $Date: 2004/09/15 20:42:17 $
  *
  * ====================================================================
  *
@@ -30,7 +30,9 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 
@@ -44,6 +46,7 @@ import org.apache.commons.httpclient.auth.CredentialsProvider;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.auth.MalformedChallengeException;
+import org.apache.commons.httpclient.params.HostParams;
 import org.apache.commons.httpclient.params.HttpClientParams;
 import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.params.HttpMethodParams;
@@ -130,6 +133,17 @@ class HttpMethodDirector {
         // Global -> HttpClient -> HostConfiguration -> HttpMethod
         this.hostConfiguration.getParams().setDefaults(this.params);
         method.getParams().setDefaults(this.hostConfiguration.getParams());
+        
+        // Generate default request headers
+        Collection defaults = (Collection)this.hostConfiguration.getParams().
+			getParameter(HostParams.DEFAULT_HEADERS);
+        if (defaults != null) {
+        	Iterator i = defaults.iterator();
+        	while (i.hasNext()) {
+        		method.addRequestHeader((Header)i.next());
+        	}
+        }
+        
         try {
             int maxRedirects = this.params.getIntParameter(HttpClientParams.MAX_REDIRECTS, 100);
 
