@@ -4,7 +4,7 @@
    <properties>
       <title>HttpClient Downloads</title>
       <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient Team</author>
-      <revision>$Id: downloads.xml,v 1.19.2.9 2004/02/24 00:27:36 mbecke Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.19.2.10 2004/04/12 03:00:32 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -19,10 +19,12 @@
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
        </ul>
        <p>
-         Nightly source drops and binary builds can be obtained 
-         <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">here</a>.
-         <b>Please note that nightly drops are no longer 2.0 API compatible.</b>
+         Nightly source drops and binary builds can be obtained at the following URLs:
        </p>
+       <ul>
+           <li>STABLE - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient2/">latest from the 2.0 branch</a></li>
+           <li>DEVELOPMENT - <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD</a> - <b>Please note that this code is no longer 2.0 API compatible.</b></li>
+       </ul>
        <p>
          The latest <a href="http://jakarta.apache.org/gump/">Gump</a> generated binary
          can be obtained <a href="http://gump.covalent.net/jars/latest/jakarta-commons/">here</a>.
