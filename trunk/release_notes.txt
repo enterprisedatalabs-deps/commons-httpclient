@@ -20,7 +20,7 @@ Changes on the CVS trunk:
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
  * 28151 - Added stand-alone support for tunneled HTTP proxies via the ProxyClient
-           Contributed by Michael Becke <mbecke at apache.org>
+           Contributed by Michael Sample <m_sample at canada.com>, Michael Becke <mbecke at apache.org>
 
  * 21216 - Fixed the problem of redirect 302 to the same URL causing max redirects exception: circular redirect 
            check added; the circular redirect check is on per default and in lenient mode, is off in strict mode
