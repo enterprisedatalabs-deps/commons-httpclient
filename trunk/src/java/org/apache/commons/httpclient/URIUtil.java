@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.5 2002/01/05 11:16:00 vmassol Exp $
- * $Revision: 1.5 $
- * $Date: 2002/01/05 11:16:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.6 2002/02/22 19:21:11 marcsaeg Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/02/22 19:21:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -85,7 +85,7 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.5 $ $Date: 2002/01/05 11:16:00 $
+ * @version $Revision: 1.6 $ $Date: 2002/02/22 19:21:11 $
  */
 
 public class URIUtil {
@@ -534,6 +534,19 @@ public class URIUtil {
             e.printStackTrace();
             return encode(str.getBytes(), safe, spaceAsPlus);
         }
+    }
+
+
+    /**
+     *
+     */
+    public static final String getPath(String url) throws java.net.MalformedURLException
+    {
+        String path = new java.net.URL(url).getPath();
+        if(path.length() == 0){
+            path = "/";
+        }
+        return path;
     }
 
     // ------------------------------- RFC 2396 Character Sets : Public Methods
