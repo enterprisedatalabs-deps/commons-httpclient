@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.1 2001/07/27 22:52:25 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2001/07/27 22:52:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.1.2.1 2001/08/10 23:05:51 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/10 23:05:51 $
  *
  * ====================================================================
  *
@@ -79,7 +79,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.1 2001/07/27 22:52:25 rwaldhoff Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.1.2.1 2001/08/10 23:05:51 rwaldhoff Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
@@ -145,15 +145,6 @@ public class TestMethodsLocalHost extends TestCase {
 
         HttpClient client = new HttpClient();
         client.startSession(host, port);
-
-        OptionsMethod opmethod = new OptionsMethod("/");
-
-        try {
-            client.executeMethod(opmethod);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
 
         GetMethod method = new GetMethod("/");
         method.setUseDisk(false);
