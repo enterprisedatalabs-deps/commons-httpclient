@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/DefaultProtocolSocketFactory.java,v 1.5 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/DefaultProtocolSocketFactory.java,v 1.5.2.1 2004/01/30 19:23:15 mbecke Exp $
+ * $Revision: 1.5.2.1 $
+ * $Date: 2004/01/30 19:23:15 $
  *
  * ====================================================================
  *
@@ -70,7 +70,7 @@ import java.net.UnknownHostException;
 
 /**
  * The default class for creating protocol sockets.  This class just uses the
- * Protocol constructors.
+ * {@link java.net.Socket socket} constructors.
  * 
  * @author Michael Becke
  * 
@@ -78,6 +78,19 @@ import java.net.UnknownHostException;
  */
 public class DefaultProtocolSocketFactory implements ProtocolSocketFactory {
 
+    /**
+     * The factory singleton.
+     */
+    private static final DefaultProtocolSocketFactory factory = new DefaultProtocolSocketFactory();
+    
+    /**
+     * Gets an singleton instance of the DefaultProtocolSocketFactory.
+     * @return a DefaultProtocolSocketFactory
+     */
+    static DefaultProtocolSocketFactory getSocketFactory() {
+        return factory;
+    }
+    
     /**
      * Constructor for DefaultProtocolSocketFactory.
      */
@@ -103,6 +116,20 @@ public class DefaultProtocolSocketFactory implements ProtocolSocketFactory {
     public Socket createSocket(String host, int port)
         throws IOException, UnknownHostException {
         return new Socket(host, port);
+    }
+
+    /**
+     * All instances of DefaultProtocolSocketFactory are the same.
+     */
+    public boolean equals(Object obj) {
+        return ((obj != null) && obj.getClass().equals(DefaultProtocolSocketFactory.class));
+    }
+
+    /**
+     * All instances of DefaultProtocolSocketFactory have the same hash code.
+     */
+    public int hashCode() {
+        return DefaultProtocolSocketFactory.class.hashCode();
     }
 
 }

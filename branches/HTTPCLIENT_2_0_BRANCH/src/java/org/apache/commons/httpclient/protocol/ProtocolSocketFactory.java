@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.5 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ProtocolSocketFactory.java,v 1.5.2.1 2004/01/30 19:23:15 mbecke Exp $
+ * $Revision: 1.5.2.1 $
+ * $Date: 2004/01/30 19:23:15 $
  *
  * ====================================================================
  *
@@ -70,6 +70,12 @@ import java.net.UnknownHostException;
 
 /**
  * A factory for creating Sockets.
+ * 
+ * <p>Both {@link java.lang.Object#equals(java.lang.Object) Object.equals()} and 
+ * {@link java.lang.Object#hashCode() Object.hashCode()} should be overridden appropriately.  
+ * Protocol socket factories are used to uniquely identify <code>Protocol</code>s and 
+ * <code>HostConfiguration</code>s, and <code>equals()</code> and <code>hashCode()</code> are 
+ * required for the correct operation of some connection managers.</p>
  * 
  * @see Protocol
  * 

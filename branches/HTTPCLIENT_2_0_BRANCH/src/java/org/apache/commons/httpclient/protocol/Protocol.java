@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.5 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.5.2.1 2004/01/30 19:23:15 mbecke Exp $
+ * $Revision: 1.5.2.1 $
+ * $Date: 2004/01/30 19:23:15 $
  *
  * ====================================================================
  *
@@ -165,14 +165,14 @@ public class Protocol {
 
         if ("http".equals(id)) {
             final Protocol http 
-                = new Protocol("http", new DefaultProtocolSocketFactory(), 80);
+                = new Protocol("http", DefaultProtocolSocketFactory.getSocketFactory(), 80);
             Protocol.registerProtocol("http", http);
             return http;
         }
 
         if ("https".equals(id)) {
             final Protocol https 
-                = new Protocol("https", new SSLProtocolSocketFactory(), 443);
+                = new Protocol("https", SSLProtocolSocketFactory.getSocketFactory(), 443);
             Protocol.registerProtocol("https", https);
             return https;
         }
