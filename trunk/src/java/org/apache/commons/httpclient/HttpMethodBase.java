@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.27 2002/04/12 21:13:59 marcsaeg Exp $
- * $Revision: 1.27 $
- * $Date: 2002/04/12 21:13:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.28 2002/04/16 14:30:42 marcsaeg Exp $
+ * $Revision: 1.28 $
+ * $Date: 2002/04/16 14:30:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,7 +111,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.27 $ $Date: 2002/04/12 21:13:59 $
+ * @version $Revision: 1.28 $ $Date: 2002/04/16 14:30:42 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -832,7 +832,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         // add content length or chunking
         int len = getRequestContentLength();
         if (!requestHeaders.containsKey("content-length")) {
-            if (-1 < len) {
+            if (0 < len) {
                 setRequestHeader("Content-Length",String.valueOf(len));
             } else if (http11 && (len < 0)) {
                 setRequestHeader("Transfer-Encoding","chunked");
