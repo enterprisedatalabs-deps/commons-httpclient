@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.63 2002/10/13 19:01:05 sullis Exp $
- * $Revision: 1.63 $
- * $Date: 2002/10/13 19:01:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.64 2002/10/15 13:29:41 oglueck Exp $
+ * $Revision: 1.64 $
+ * $Date: 2002/10/15 13:29:41 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.63 $ $Date: 2002/10/13 19:01:05 $
+ * @version $Revision: 1.64 $ $Date: 2002/10/15 13:29:41 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -889,6 +889,10 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             //close connection if required
             closeConnection(conn);
+            if (conn.isOpen()) {
+                //throw away body to position the stream after the response
+                getResponseBodyAsString();
+            }
         } //end of loop
 
         log.error("Narrowly avoided an infinite loop in execute");
