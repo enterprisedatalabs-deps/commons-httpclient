@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.52 2002/09/02 14:52:47 jsdever Exp $
- * $Revision: 1.52 $
- * $Date: 2002/09/02 14:52:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.53 2002/09/02 16:16:10 jsdever Exp $
+ * $Revision: 1.53 $
+ * $Date: 2002/09/02 16:16:10 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.52 $ $Date: 2002/09/02 14:52:47 $
+ * @version $Revision: 1.53 $ $Date: 2002/09/02 16:16:10 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1408,11 +1408,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         log.trace(
             "enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        readResponseBody(state, conn, out);
-
-        out.close();
-        responseBody = out.toByteArray();
+        setResponseStream(_readResponseBody(state, conn));
     }
 
     /**
