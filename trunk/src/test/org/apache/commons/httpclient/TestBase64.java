@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.7 2003/01/23 22:48:25 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestBase64.java,v 1.8 2003/02/07 14:38:02 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/07 14:38:02 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,8 +69,9 @@ import org.apache.commons.httpclient.util.Base64;
 /**
  * Simple tests of {@link Base64}.
  *
+ * @deprecated The commons-codec Base64 class will be used in HttpClient 2.1
  * @author Rodney Waldhoff
- * @version $Id: TestBase64.java,v 1.7 2003/01/23 22:48:25 jsdever Exp $
+ * @version $Id: TestBase64.java,v 1.8 2003/02/07 14:38:02 jsdever Exp $
  */
 public class TestBase64 extends TestCase {
 

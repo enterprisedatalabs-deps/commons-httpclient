@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/Attic/Base64.java,v 1.5 2003/01/31 00:33:37 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 00:33:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/Attic/Base64.java,v 1.6 2003/02/07 14:38:01 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/02/07 14:38:01 $
  *
  * ====================================================================
  *
@@ -66,18 +66,19 @@ package org.apache.commons.httpclient.util;
 import org.apache.commons.httpclient.HttpConstants;
 
 /**
- * <p>Base64 encoder and decoder.</p>
+ * Base64 encoder and decoder.
  * <p>
  * This class provides encoding/decoding methods for the Base64 encoding as
  * defined by RFC 2045, N. Freed and N. Borenstein. RFC 2045: Multipurpose
  * Internet Mail Extensions (MIME) Part One: Format of Internet Message Bodies.
- * Reference 1996. Available at: <a href="http://www.ietf.org/rfc/rfc2045.txt">
- * http://www.ietf.org/rfc/rfc2045.txt</a>
+ * Reference 1996. Available at: 
+ * <a href="http://www.ietf.org/rfc/rfc2045.txt">http://www.ietf.org/rfc/rfc2045.txt</a>
  * </p>
  * 
+ * @deprecated  The commons-codec Base64 class will be used in HttpClient 2.1
  * @author Jeffrey Rodriguez
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.5 $ $Date: 2003/01/31 00:33:37 $
+ * @version $Revision: 1.6 $ $Date: 2003/02/07 14:38:01 $
  * 
  */
 public final class Base64 {
