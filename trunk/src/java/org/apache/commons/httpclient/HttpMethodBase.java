@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.145 2003/05/08 17:33:51 olegk Exp $
- * $Revision: 1.145 $
- * $Date: 2003/05/08 17:33:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.146 2003/05/12 19:33:42 olegk Exp $
+ * $Revision: 1.146 $
+ * $Date: 2003/05/12 19:33:42 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.145 $ $Date: 2003/05/08 17:33:51 $
+ * @version $Revision: 1.146 $ $Date: 2003/05/12 19:33:42 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -174,8 +174,14 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Realms that we tried to authenticate to */
     private Set realms = null;
 
+    /** Actual authentication realm */
+    private String realm = null;
+
     /** Proxy Realms that we tried to authenticate to */
     private Set proxyRealms = null;
+
+    /** Actual proxy authentication realm */
+    private String proxyRealm = null;
 
     /** My request path. */
     private String path = null;
@@ -195,7 +201,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Whether or not I should automatically follow redirects. */
     private boolean followRedirects = false;
 
-    /** Whether or not I should automatically processs authentication. */
+    /** Whether or not I should automatically process authentication. */
     private boolean doAuthentication = true;
 
     /** Whether or not I should use the HTTP/1.1 protocol. */
@@ -1263,6 +1269,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         path = null;
         followRedirects = false;
         doAuthentication = true;
+        realm = null;
+        proxyRealm = null;
         queryString = null;
         getRequestHeaderGroup().clear();
         getResponseHeaderGroup().clear();
@@ -2420,11 +2428,13 @@ public abstract class HttpMethodBase implements HttpMethod {
                         removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticate(
                             authscheme, this, conn, state);
+                        this.realm = authscheme.getRealm();
                         break;
                     case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
                         removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
                         authenticated = HttpAuthenticator.authenticateProxy(
                             authscheme, this, conn, state);
+                        this.proxyRealm = authscheme.getRealm();
                         break;
                 }
             } catch (AuthenticationException e) {
@@ -2445,6 +2455,26 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         return !authenticated; // finished processing if we aren't authenticated
+    }
+
+    /**
+     * Returns proxy authentication realm, if it has been used during authentication process. 
+     * Otherwise returns <tt>null</tt>.
+     * 
+     * @return proxy authentication realm
+     */
+    public String getProxyAuthenticationRealm() {
+        return this.proxyRealm;
+    }
+
+    /**
+     * Returns authentication realm, if it has been used during authentication process. 
+     * Otherwise returns <tt>null</tt>.
+     * 
+     * @return authentication realm
+     */
+    public String getAuthenticationRealm() {
+        return this.realm;
     }
 
     /**
@@ -2677,5 +2707,4 @@ public abstract class HttpMethodBase implements HttpMethod {
         this.responseBody = null;
         this.responseStream = responseStream;
     }
-
 }
