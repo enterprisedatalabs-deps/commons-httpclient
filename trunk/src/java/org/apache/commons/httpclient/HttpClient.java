@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.8 2001/05/07 20:09:28 morgand Exp $
- * $Revision: 1.8 $
- * $Date: 2001/05/07 20:09:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.9 2001/05/10 11:02:11 jericho Exp $
+ * $Revision: 1.9 $
+ * $Date: 2001/05/10 11:02:11 $
  *
  * ====================================================================
  *
@@ -914,12 +914,17 @@ public class HttpClient {
     protected void parseStatusLine(String statusLine, HttpMethod method)
         throws IOException, HttpException {
 
-        statusLine = statusLine.trim();
+        while (statusLine != null && !statusLine.startsWith("HTTP/")) {
+            statusLine = readLine(input);
+        }
         if (debug > 0) {
             System.out.println();
             System.out.println(statusLine);
         }
-
+        if (statusLine == null)
+            throw new HttpException
+                ("Error in parsing the response: " + statusLine);
+        
         int at = statusLine.indexOf(" ");
         if (at < 0)
             throw new HttpException
