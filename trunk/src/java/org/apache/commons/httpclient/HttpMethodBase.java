@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.86 2002/12/10 04:05:03 jsdever Exp $
- * $Revision: 1.86 $
- * $Date: 2002/12/10 04:05:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.87 2002/12/11 13:21:43 oglueck Exp $
+ * $Revision: 1.87 $
+ * $Date: 2002/12/11 13:21:43 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,7 +68,6 @@ import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -150,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.86 $ $Date: 2002/12/10 04:05:03 $
+ * @version $Revision: 1.87 $ $Date: 2002/12/11 13:21:43 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -966,9 +965,11 @@ public abstract class HttpMethodBase implements HttpMethod {
             return false;
         }
 
-        //update the current location with the redirect location
-        setPath(redirectUrl.getPath());
-        setQueryString(redirectUrl.getQuery());
+        //update the current location with the redirect location.
+        //avoiding use of URL.getPath() and URL.getQuery() to keep
+        //jdk1.2 comliance.
+        setPath( URIUtil.getPath( redirectUrl.toString() ) );
+        setQueryString( URIUtil.getQuery( redirectUrl.toString() ) );
 
         if (log.isDebugEnabled()) {
             log.debug("Redirecting from '" + currentUrl.toExternalForm()
