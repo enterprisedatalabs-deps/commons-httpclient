@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.3 2003/03/05 04:02:56 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2003/03/05 04:02:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.4 2003/09/12 07:34:16 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/09/12 07:34:16 $
  *
  * ====================================================================
  *
@@ -71,7 +71,7 @@ import java.io.*;
  * Webapp tests specific to the PostMethod.
  *
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestWebappPostMethod.java,v 1.3 2003/03/05 04:02:56 mbecke Exp $
+ * @version $Id: TestWebappPostMethod.java,v 1.4 2003/09/12 07:34:16 olegk Exp $
  */
 public class TestWebappPostMethod extends TestWebappBase {
 
@@ -222,6 +222,31 @@ public class TestWebappPostMethod extends TestWebappBase {
         method.removeParameter("pname4");
 
         verifyParams(method);
+    }
+
+    /**
+     * Test the return value of the PostMethod#removeParameter.
+     */
+    public void testRemoveParameterReturnValue() throws Exception {
+        PostMethod method = new PostMethod(paramsPath);
+
+        method.addParameter("param", "whatever");
+        assertTrue("Return value of the method is expected to be true", method.removeParameter("param"));
+        assertFalse("Return value of the method is expected to be false", method.removeParameter("param"));
+    }
+
+    /**
+     * Test if setParameter overwrites existing parameter values.
+     */
+    public void testAddParameterFollowedBySetParameter() throws Exception {
+        PostMethod method = new PostMethod(paramsPath);
+
+        method.addParameter("param", "a");
+        method.addParameter("param", "b");
+        method.addParameter("param", "c");
+        assertEquals("param=a&param=b&param=c", method.getRequestBodyAsString());
+        method.setParameter("param", "a");
+        assertEquals("param=a", method.getRequestBodyAsString());
     }
 
 }
