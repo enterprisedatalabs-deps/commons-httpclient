@@ -31,6 +31,8 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.methods.GetMethod;
+
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
@@ -230,4 +232,20 @@ public class TestURI extends TestNoHost {
         
     }
 
+    public void testURIEscaping() throws Exception {
+        String escaped = "http://some.host.com/%41.html";
+        String unescaped = "http://some.host.com/A.html";
+        URI u1 = new URI(escaped, true);
+        GetMethod method = new GetMethod();
+        method.setURI(u1);
+        URI u2 = method.getURI();
+
+        assertEquals(escaped, u1.toString());
+        assertEquals(escaped, new String(u1.getRawURI()));
+        assertEquals(unescaped, u1.getURI());
+        assertEquals(escaped, u2.toString());
+        assertEquals(escaped, new String(u2.getRawURI()));
+        assertEquals(unescaped, u2.getURI());        
+    }
+    
 }
