@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.1 2002/06/21 04:16:03 sullis Exp $
- * $Revision: 1.1 $
- * $Date: 2002/06/21 04:16:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.2 2002/08/07 04:42:57 sullis Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/08/07 04:42:57 $
  * 
  * ====================================================================
  *
@@ -103,29 +103,15 @@ public class PostXML
 		URL u = new URL(strURL);
 		
 		String strXMLFilename = args[1];
+
+		InputStream input = null;
 		
-		FileInputStream fis = new FileInputStream(strXMLFilename);
+		input = new FileInputStream(strXMLFilename);
 
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-		int n = 0;
-
-		byte[] buf = new byte[2048];
-				
-		while (n != -1)
-		{
-			n = fis.read(buf, 0, buf.length);
-			if (n > 0)
-			{
-				baos.write(buf, 0, n);
-			}
-		}
-
-		
 		PostMethod post = new PostMethod();
 
-		String strXMLRequest = new String(baos.toByteArray());
-
-		post.setRequestBody(strXMLRequest);
+		post.setRequestBody(input);
+		
 		if ( (u.getPath() == null) || (u.getPath().length() == 0) )
 		{
 			post.setPath("/");
