@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.32 2004/11/02 19:39:16 olegk Exp $
- * $Revision: 1.32 $
- * $Date: 2004/11/02 19:39:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.33 2004/12/19 16:21:42 olegk Exp $
+ * $Revision: 1.33 $
+ * $Date: 2004/12/19 16:21:42 $
  *
  * ====================================================================
  *
@@ -368,7 +368,7 @@ class HttpMethodDirector {
                 }
                 int timeout = 0;
                 // see if a timeout is given for this method
-                Object param = this.params.getParameter(HttpMethodParams.SO_TIMEOUT);
+                Object param = method.getParams().getParameter(HttpMethodParams.SO_TIMEOUT);
                 if (param == null) {
                     // if not, use the default value
                     param = this.conn.getParams().getParameter(HttpConnectionParams.SO_TIMEOUT);
