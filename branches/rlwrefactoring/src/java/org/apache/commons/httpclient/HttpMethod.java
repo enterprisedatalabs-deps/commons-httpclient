@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.3 2001/08/13 22:37:12 rwaldhoff Exp $
- * $Revision: 1.5.2.3 $
- * $Date: 2001/08/13 22:37:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.4 2001/08/13 23:04:20 rwaldhoff Exp $
+ * $Revision: 1.5.2.4 $
+ * $Date: 2001/08/13 23:04:20 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -43,7 +43,7 @@ public interface HttpMethod {
     // ------------------------------------------- Property Setters and Getters
 
     /**
-     * Obtain name of this method, suitable for use in the "request line",
+     * Obtain the name of this method, suitable for use in the "request line",
      * for example <tt>GET</tt> or <tt>POST</tt>.
      * @return the name of this method
      */
@@ -56,7 +56,7 @@ public interface HttpMethod {
     public void setPath(String path);
 
     /**
-     * Get the path part my request.
+     * Get the path part of my request.
      * @return the path to request
      */
     public String getPath();
@@ -197,9 +197,11 @@ public interface HttpMethod {
      * Execute this method.
      *
      * @param state state information to associate with this request
-     * @param request the stream to write the request to
-     * @param response the stream to read the response from
+     * @param connection the {@link HttpConnection} to write to/read from
      * @param baseHeaders an intitial set of headers to use
+     *
+     * @throws IOException if an IO error occurs
+     * @throws HttpException
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
