@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.11 2003/04/07 19:23:36 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/04/07 19:23:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.12 2003/05/05 16:36:20 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/05/05 16:36:20 $
  *
  * ====================================================================
  *
@@ -84,6 +84,7 @@ public class TrivialApp
 
     private static final void printUsage()
     {
+        System.out.println();
         System.out.println("Usage: java -classpath <classpath> [-Dorg.apache.commons.logging.simplelog.defaultlog=<loglevel>] TrivialApp <url> [<username> <password>]");
         System.out.println("<classpath> - must contain the commons-httpclient.jar and commons-logging.jar");
         System.out.println("<loglevel> - one of error, warn, info, debug, trace");
@@ -111,9 +112,9 @@ public class TrivialApp
         //establish a connection within 5 seconds
         client.setConnectionTimeout(5000);
 
-        //set username / password
+        //set the default credentials
         if (creds != null) {
-            client.getState().setCredentials(null, null, creds);
+            client.getState().setCredentials(null, creds);
         }
 
         String url = args[0];
@@ -147,7 +148,7 @@ public class TrivialApp
         //write out the request headers
         System.out.println("*** Request ***");
         System.out.println("Request Path: " + method.getPath());
-        System.out.println("Request Path: " + method.getQueryString());
+        System.out.println("Request Query: " + method.getQueryString());
         Header[] requestHeaders = method.getRequestHeaders();
         for (int i=0; i<requestHeaders.length; i++){
             System.out.print(requestHeaders[i]);
