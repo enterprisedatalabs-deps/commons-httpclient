@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4 2003/06/19 23:28:20 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2003/06/19 23:28:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4.2.1 2003/09/23 13:04:14 mbecke Exp $
+ * $Revision: 1.4.2.1 $
+ * $Date: 2003/09/23 13:04:14 $
  *
  * ====================================================================
  *
@@ -83,6 +83,33 @@ public class TestURI extends TestNoHost {
     
     public static Test suite() {
         return new TestSuite(TestURI.class);
+    }
+    
+    public void testIPv4Address() throws URIException {
+
+        URI base = new URI("http://10.0.1.10:8830");
+        
+        URI uri = base;        
+        assertTrue("Should be an IPv4 address", uri.isIPv4address());
+           
+        uri = new URI(base, "/04-1.html");
+        assertTrue("Should be an IPv4 address", uri.isIPv4address());
+
+        uri = new URI("/04-1.html");
+        assertFalse("Should NOT be an IPv4 address", uri.isIPv4address());
+
+        uri = new URI(base, "http://10.0.1.10:8830/04-1.html");
+        assertTrue("Should be an IPv4 address", uri.isIPv4address());
+
+        uri = new URI("http://10.0.1.10:8830/04-1.html");
+        assertTrue("Should be an IPv4 address", uri.isIPv4address());
+
+        uri = new URI(base, "http://host.org/04-1.html");
+        assertFalse("Should NOT be an IPv4 address", uri.isIPv4address());
+
+        uri = new URI("http://host.org/04-1.html");
+        assertFalse("Should NOT be an IPv4 address", uri.isIPv4address());
+        
     }
     
     /**

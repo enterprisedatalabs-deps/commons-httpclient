@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36.2.2 2003/08/01 01:46:00 mbecke Exp $
- * $Revision: 1.36.2.2 $
- * $Date: 2003/08/01 01:46:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36.2.3 2003/09/23 13:04:14 mbecke Exp $
+ * $Revision: 1.36.2.3 $
+ * $Date: 2003/09/23 13:04:14 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import java.net.URL;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.36.2.2 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.36.2.3 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -563,6 +563,9 @@ public class URI implements Cloneable, Comparable, Serializable {
             this._fragment = relative._fragment;
         }
         this.setURI();
+        // reparse the newly built URI, this will ensure that all flags are set correctly.
+        // TODO there must be a better way to do this
+        parseUriReference(new String(_uri), true);
     }
 
     // --------------------------------------------------- Instance Variables
