@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpUrlMethod.java,v 1.3 2002/12/19 10:23:39 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2002/12/19 10:23:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpUrlMethod.java,v 1.4 2003/01/14 10:16:55 oglueck Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/14 10:16:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,7 +75,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * connection or web app.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpUrlMethod.java,v 1.3 2002/12/19 10:23:39 oglueck Exp $
+ * @version $Id: TestHttpUrlMethod.java,v 1.4 2003/01/14 10:16:55 oglueck Exp $
  */
 public class TestHttpUrlMethod extends TestCase {
 
@@ -149,4 +149,16 @@ public class TestHttpUrlMethod extends TestCase {
 
     }
     
+
+    public void testUrlGetMethodWithInvalidProtocol() {
+        try
+        {
+            GetMethod method = new GetMethod("crap://www.fubar.com/");
+            fail("The use of invalid protocol must have resulted in an IllegalStateException");
+        }
+        catch(IllegalStateException e)
+        {
+            //expected exception
+        }
+    }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.93 2002/12/20 09:22:07 oglueck Exp $
- * $Revision: 1.93 $
- * $Date: 2002/12/20 09:22:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.94 2003/01/14 10:16:55 oglueck Exp $
+ * $Revision: 1.94 $
+ * $Date: 2003/01/14 10:16:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.93 $ $Date: 2002/12/20 09:22:07 $
+ * @version $Revision: 1.94 $ $Date: 2003/01/14 10:16:55 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -158,6 +158,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
  * @author Eric Johnson
+ * @author Michael Becke
  */
 public abstract class HttpMethodBase implements HttpMethod {
     //~ Static variables/initializers ··········································
@@ -269,44 +270,43 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Constructor specifying a URI.
      *
      * @param uri either an absolute or relative URI
+     * 
+     * @throws IllegalArgumentException when URI is invalid
+     * @throws IllegalStateException when protocol of the absolute URI is not recognised
      */
     public HttpMethodBase(String uri) {
 
         try {
-            // is this an absolute URI?
-            URL url = new URL( uri );
+
+            // create a URI and allow for null/empty uri values
+            if (uri == null || uri.equals( "" )) {
+                uri = "/";
+            }
+            URI parsedURI = new URI( uri );
+
+            // only set the host if specified by the URI
+            if ( parsedURI.isAbsoluteURI() ) {
+                hostConfiguration = new HostConfiguration();
+                hostConfiguration.setHost(
+                    parsedURI.getHost(),
+                    parsedURI.getPort(),
+                    parsedURI.getScheme()
+                ); 
+            }
 
             // set the path, defaulting to root
             setPath(
-                url.getPath() == null
+                parsedURI.getPath() == null
                 ? "/"
-                : url.getPath()
+                : parsedURI.getPath()
             );
-            setQueryString( url.getQuery() );
-            hostConfiguration = new HostConfiguration();
-            hostConfiguration.setHost(
-                url.getHost(),
-                url.getPort(),
-                url.getProtocol()
+            setQueryString( parsedURI.getQuery() );
+
+        } catch ( URIException e ) {
+            throw new IllegalArgumentException( 
+                "Invalid uri '" + uri + "': " + e.getMessage() 
             );
-
-        } catch ( MalformedURLException e ) {
-            // this is not a URL
-            int pa = uri.indexOf("?");
-
-            if ( !uri.startsWith("/") ) {
-                // this path must be relative to root
-                uri = "/" + uri;
-            }
-
-            if (pa < 0) { //its just a path
-                setPath(uri);
-            } else { //its a path with a query
-                setPath(path.substring(0, pa));
-                setQueryString(uri.substring(pa+1, uri.length()));
-            }
         }
-
     }
 
     //~ Methods ································································
