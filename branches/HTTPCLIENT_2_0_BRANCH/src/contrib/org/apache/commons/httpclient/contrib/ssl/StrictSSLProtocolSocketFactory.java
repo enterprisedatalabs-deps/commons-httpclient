@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java,v 1.1.2.1 2004/02/22 18:21:12 olegk Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2004/02/22 18:21:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java,v 1.1.2.2 2004/06/09 21:07:41 olegk Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2004/06/09 21:07:41 $
  *
  * ====================================================================
  *
@@ -69,11 +69,11 @@ import org.apache.commons.logging.LogFactory;
  * server certificates "Common Name" field of the "SubjectDN" entry.
  *
  * @author <a href="mailto:hauer@psicode.com">Sebastian Hauer</a>
- * @version 1.0
- * 
+ * <p>
  * DISCLAIMER: HttpClient developers DO NOT actively support this component.
  * The component is provided as a reference material, which may be inappropriate
- * to be used without additional customization.
+ * for use without additional customization.
+ * </p>
  */
 public class StrictSSLProtocolSocketFactory 
     implements SecureProtocolSocketFactory {
