@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.8 2002/12/11 13:38:25 oglueck Exp $
- * $Revision: 1.8 $
- * $Date: 2002/12/11 13:38:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.9 2002/12/16 15:19:37 oglueck Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/12/16 15:19:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.8 2002/12/11 13:38:25 oglueck Exp $
+ * @version $Id: TestWebappMethods.java,v 1.9 2002/12/16 15:19:37 oglueck Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -363,10 +363,8 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
     }
 
-    /*
-    //enable this when chunked requests are properly implemented
-    //note: only few servers support this
-    public void testPostBodyChunked() throws Exception {
+
+    public void testPostBodyChunked() {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
@@ -381,9 +379,9 @@ public class TestWebappMethods extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
-        assertEquals(200,method.getStatusCode());
+        assertEquals(200,method.getStatusLine().getStatusCode());
     }
-    */
+
 
     public void testPutBody() throws Exception {
         HttpClient client = new HttpClient();
@@ -419,9 +417,9 @@ public class TestWebappMethods extends TestWebappBase {
         }
         assertEquals(200,method.getStatusLine().getStatusCode());
         String response = method.getResponseBodyAsString();
-        
+
         method.recycle();
-        
+
         method.setPath("/" + context + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestBody(new ByteArrayInputStream(body));

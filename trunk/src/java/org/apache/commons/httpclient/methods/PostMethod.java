@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.29 2002/12/11 13:38:24 oglueck Exp $
- * $Revision: 1.29 $
- * $Date: 2002/12/11 13:38:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.30 2002/12/16 15:19:37 oglueck Exp $
+ * $Revision: 1.30 $
+ * $Date: 2002/12/16 15:19:37 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -735,7 +735,7 @@ public class PostMethod extends GetMethod {
 
         if (this.requestContentLength == CONTENT_LENGTH_CHUNKED) {
             outstream = new ChunkedOutputStream(outstream);
-            }
+        }
         if (this.requestContentLength >= 0) {
             // don't need a watcher here - we're reading from something local,
             // not server-side.
@@ -748,6 +748,9 @@ public class PostMethod extends GetMethod {
         while ((i = instream.read(tmp)) >= 0) {
             outstream.write(tmp, 0, i);
             total += i;
+        }
+        if (outstream instanceof ChunkedOutputStream) {
+            ((ChunkedOutputStream)outstream).writeClosingChunk();
         }
         if ((this.requestContentLength > 0) && (total < this.requestContentLength)) {
             throw new IOException("Unexpected end of input stream after "

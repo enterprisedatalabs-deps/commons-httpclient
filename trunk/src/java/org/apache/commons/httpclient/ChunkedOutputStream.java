@@ -73,8 +73,8 @@ import java.io.*;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @author Oleg Kalnichevski
- * @version $Revision: 1.1 $ $Date: 2002/10/25 10:15:51 $
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @version $Revision: 1.2 $ $Date: 2002/12/16 15:19:37 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -141,11 +141,9 @@ public class ChunkedOutputStream extends OutputStream {
      */
     public void print(String s) throws IOException {
         log.trace("enter ChunckedOutputStream.print(String)");
-
         if (s == null) {
             s = "null";
         }
-
         write(s.getBytes());
     }
 
@@ -177,9 +175,12 @@ public class ChunkedOutputStream extends OutputStream {
      *
      * @param b The byte to be written
      * @throws IOException if an input/output error occurs
+     * @throws IllegalStateException if stream already closed
      */
     public void write(int b) throws IOException {
-
+        if (closed){
+            throw new IllegalStateException("Output stream already closed"); 
+        }
         //FIXME: If using chunking, the chunks are ONE byte long!
         stream.write(ONE, 0, ONE.length);
         stream.write(CRLF, 0, CRLF.length);
@@ -202,6 +203,9 @@ public class ChunkedOutputStream extends OutputStream {
     public void write(byte[] b, int off, int len) throws IOException {
         log.trace("enter ChunckedOutputStream.write(byte[], int, int)");
 
+        if (closed){
+            throw new IllegalStateException("Output stream already closed"); 
+        }
         byte chunkHeader[] = (Integer.toHexString(len) + "\r\n").getBytes();
         stream.write(chunkHeader, 0, chunkHeader.length);
         stream.write(b, off, len);
@@ -221,8 +225,8 @@ public class ChunkedOutputStream extends OutputStream {
      *
      * @throws IOException if an error occurs closing the stream
      */
-    public void close() throws IOException {
-        log.trace("enter ChunkedOutputStream.close()");
+    public void writeClosingChunk() throws IOException {
+        log.trace("enter ChunkedOutputStream.writeClosingChunk()");
 
         if (!closed) {
             try {
@@ -232,18 +236,15 @@ public class ChunkedOutputStream extends OutputStream {
                 stream.write(ENDCHUNK, 0, ENDCHUNK.length);
                 wireLog.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
             } catch (IOException e) {
-                log.debug("Unexpected exception caught when closing output "
-                    + " stream", e);
+                log.debug("Unexpected exception caught when closing output stream", e);
                 throw e;
             } finally {
                 // regardless of what happens, mark the stream as closed.
                 // if there are errors closing it, there's not much we can do
                 // about it
                 closed = true;
-                super.close();
             }
         }
-
     }
 
     /**
@@ -252,5 +253,19 @@ public class ChunkedOutputStream extends OutputStream {
     public void flush() throws java.io.IOException {
         stream.flush();
     }
+
+    /**
+     * Close this output stream, causing any buffered data to be flushed and
+     * any further output data to throw an IOException. The underlying stream
+     * is not closed!
+     *
+     * @throws IOException if an error occurs closing the stream
+     */
+    public void close() throws IOException {
+        log.trace("enter ChunkedOutputStream.close()");
+        writeClosingChunk();
+        super.close();
+    }
+
 
 }
