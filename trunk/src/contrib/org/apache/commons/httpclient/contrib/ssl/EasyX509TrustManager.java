@@ -124,9 +124,9 @@ public class EasyX509TrustManager implements X509TrustManager
      */
     public boolean isServerTrusted(X509Certificate[] certificates) {
         if ((certificates != null) && LOG.isDebugEnabled()) {
-            LOG.debug("Number of server certificates: " + certificates.length);
+            LOG.debug("Server certificate chain:");
             for (int i = 0; i < certificates.length; i++) {
-                LOG.debug(certificates[i].toString());
+                LOG.debug("X509Certificate[" + i + "]=" + certificates[i]);
             }
         }
         if ((certificates != null) && (certificates.length == 1)) {
