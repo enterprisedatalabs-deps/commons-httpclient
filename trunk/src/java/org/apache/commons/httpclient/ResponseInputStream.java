@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.18 2002/08/09 11:38:58 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2002/08/09 11:38:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.19 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.19 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.logging.Log;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.18 $ $Date: 2002/08/09 11:38:58 $
+ * @version $Revision: 1.19 $ $Date: 2002/09/03 01:36:26 $
  *
  * @see RequestOutputStream
  *
@@ -411,7 +411,6 @@ public class ResponseInputStream extends InputStream {
      * until it reads a certain number of bytes or reaches a newline character,
      * which it reads into the array as well.
      *
-     * @param input Input stream on which the bytes are read
      * @return The line that was read, or <code>null</code> if end-of-file
      *  was encountered
      * @exception IOException   if an input or output exception has occurred
@@ -420,24 +419,22 @@ public class ResponseInputStream extends InputStream {
     throws IOException {
         log.trace("enter ResponseInputStream.ReadLineFromStream()");
 
-	//TODO: Reformat this code
         StringBuffer sb = new StringBuffer();
         while (true) {
             int ch = stream.read();
             if (ch < 0) {
-            if (sb.length() == 0) {
-                return (null);
-            } else {
-                break;
-            }
+                if (sb.length() == 0) {
+                    return (null);
+                } else {
+                    break;
+                }
             } else if (ch == '\r') {
-            continue;
+                continue;
             } else if (ch == '\n') {
-            break;
+                break;
             }
             sb.append((char) ch);
         }
         return (sb.toString());
-
     }
 }

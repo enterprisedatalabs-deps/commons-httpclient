@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.4 2002/09/01 01:27:37 dion Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/01 01:27:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpUrlMethod.java,v 1.5 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ public interface HttpUrlMethod extends HttpMethod {
      * HttpMethod.setQueryString() is called.
      * 
      * @param url - the URL for this request.
-     * @throws MalformedURLException when the {@link URL} can't be created
+     * @throws MalformedURLException when the <i>url</i> can't be created
      */
     void setUrl(String url) throws MalformedURLException;
 

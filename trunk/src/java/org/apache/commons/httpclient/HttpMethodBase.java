@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.53 2002/09/02 16:16:10 jsdever Exp $
- * $Revision: 1.53 $
- * $Date: 2002/09/02 16:16:10 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.54 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.54 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.53 $ $Date: 2002/09/02 16:16:10 $
+ * @version $Revision: 1.54 $ $Date: 2002/09/03 01:36:26 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -649,16 +649,14 @@ public abstract class HttpMethodBase implements HttpMethod {
      * exists, the new value will be appended onto the the existing value
      * list.  A <i>header</i> value of <code>null</code> will be ignored. Note
      * that header-name matching is case insensitive.
-     * 
-     * @param header the header to add to the request
      */
     private void closeConnection(HttpConnection connection) {
-        if (shouldCloseConnection(connection)) {
+        if (shouldCloseConnection()) {
             connection.close();
         }
     }
 
-    private boolean shouldCloseConnection(HttpConnection connection) {
+    private boolean shouldCloseConnection() {
         if (!http11) {
             if (getName().equals(ConnectMethod.NAME) && 
                     (statusCode == HttpStatus.SC_OK)) {
@@ -727,7 +725,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             Authenticator.authenticateProxy(this, state);
         }
 
-        Set visited = new HashSet();
+        //Set visited = new HashSet();
         realms = new HashSet();
         proxyRealms = new HashSet();
         int forwardCount = 0; //protect from an infinite loop
@@ -1514,7 +1512,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      *
      * @param state the client state
      * @param conn the {@link HttpConnection} to read the response from
-     * @returns InputStream to read the response body from
+     * @return InputStream to read the response body from
      */
     private InputStream _readResponseBody(HttpState state, HttpConnection conn) throws IOException {
         log.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
@@ -1543,7 +1541,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         if (result == null) return null;
 
-        if (shouldCloseConnection(conn)) {
+        if (shouldCloseConnection()) {
             result = new AutoCloseInputStream(result, conn);
         }
         return result;

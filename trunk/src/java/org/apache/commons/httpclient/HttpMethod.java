@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.15 2002/09/02 14:52:47 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/09/02 14:52:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.16 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,7 @@ import java.io.InputStream;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.15 $ $Date: 2002/09/02 14:52:47 $
+ * @version $Revision: 1.16 $ $Date: 2002/09/03 01:36:26 $
  */
 public interface HttpMethod {
 
@@ -169,7 +169,6 @@ public interface HttpMethod {
      * Remove all request headers associated with the given name.
      * Note that header-name matching is case insensitive.
      * @param headerName the header name
-     * @return the header
      */
     public void removeRequestHeader(String headerName);
 

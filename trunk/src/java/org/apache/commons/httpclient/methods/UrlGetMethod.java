@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.6 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlGetMethod.java,v 1.7 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -105,7 +105,7 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
 
     /**
      * Constructor.
-     * @param path the path to request
+     * @param url the path of the request
      * @param tempDir the directory in which to store temporary files
      * @param tempFile the file (under tempDir) to buffer contents to
      * @exception java.net.MalformedURLException
@@ -118,8 +118,8 @@ public class UrlGetMethod extends GetMethod implements HttpUrlMethod
 
     /**
      * Constructor.
-     * @param path the path to request
-     * @param tempFile the file to buffer contents to
+     * @param url the path of the request
+     * @param fileData the file to buffer contents to
      * @exception java.net.MalformedURLException
      */
     public UrlGetMethod(String url, File fileData) throws MalformedURLException

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.3 2002/08/08 18:21:56 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/08/08 18:21:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.4 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -68,13 +68,23 @@ package org.apache.commons.httpclient;
  * exception may have been caused by a transient error and the request
  * may be retried.
  * </p>
- * @version $Revision: 1.3 $ $Date: 2002/08/08 18:21:56 $
+ * @version $Revision: 1.4 $ $Date: 2002/09/03 01:36:26 $
  */
 public class HttpRecoverableException extends HttpException {
+
+    /**
+     * Creates a new HttpRecoverableException.
+     */
     public HttpRecoverableException() {
         super();
     }
 
+    /**
+     * Creates a new HttpRecoverableException with the
+     * specified message.
+     *
+     * @param message exception message
+     */
     public HttpRecoverableException(String message) {
         super(message);
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlDeleteMethod.java,v 1.6 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlDeleteMethod.java,v 1.7 2002/09/03 01:36:26 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/09/03 01:36:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -88,7 +88,7 @@ public class UrlDeleteMethod extends DeleteMethod implements HttpUrlMethod
 
     /**
      * Path-setting constructor.
-     * @param path the path to request
+     * @param url the path of the request
      */
     public UrlDeleteMethod(String url) throws MalformedURLException {
         super(URIUtil.getPath(url));
