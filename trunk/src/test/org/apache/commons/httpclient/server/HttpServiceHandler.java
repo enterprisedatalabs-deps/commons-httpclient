@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.2 2004/11/04 19:40:51 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/11/04 19:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpServiceHandler.java,v 1.3 2004/11/06 15:50:33 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/11/06 15:50:33 $
  *
  * ====================================================================
  *
@@ -32,6 +32,8 @@ package org.apache.commons.httpclient.server;
 import java.io.IOException;
 
 import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HttpVersion;
+import org.apache.commons.httpclient.methods.RequestEntity;
 
 /**
  * This request handler provides service interface similar to that of Servlet API.
@@ -65,24 +67,33 @@ public class HttpServiceHandler implements HttpRequestHandler {
         
         // Ensure there's a content type header
         if (!response.containsHeader("Content-Type")) {
-            Header header = new Header("Content-Type", "text/plain; charset=ISO-8859-1"); 
-            response.addHeader(header);
+            if (response.getEntity() != null) {
+                Header header = new Header("Content-Type", response.getEntity().getContentType()); 
+                response.addHeader(header);
+            }
         }
         
-        // Ensure there's a content length header
-        if (!response.containsHeader("Content-Length")) {
-
-            String charset = request.getCharSet();
-            if (charset == null) {
-                charset = "ISO-8859-1";
+        // Ensure there's a content length or transfer encoding header
+        if (!response.containsHeader("Content-Length") && !response.containsHeader("Transfer-Encoding")) {
+            RequestEntity entity = response.getEntity();
+            if (entity != null) {
+                long len = entity.getContentLength();
+                if (len < 0) {
+                    if (response.getHttpVersion().lessEquals(HttpVersion.HTTP_1_0)) {
+                        throw new IOException("Chunked encoding not supported for HTTP version " 
+                                + response.getHttpVersion());
+                    }
+                    Header header = new Header("Transfer-Encoding", "chunked"); 
+                    response.addHeader(header);                
+                } else {
+                    Header header = new Header("Content-Length", Long.toString(len)); 
+                    response.addHeader(header);
+                }
+                
+            } else {
+                Header header = new Header("Content-Length", "0"); 
+                response.addHeader(header);                
             }
-            int len = 0;
-            if (response.getBodyString() != null) {
-                byte[] rawbody = response.getBodyString().getBytes(charset);
-                len = rawbody.length;
-            }
-            Header header = new Header("Content-Length", Integer.toString(len)); 
-            response.addHeader(header);
         }
 
         Header connheader = response.getFirstHeader("Connection");

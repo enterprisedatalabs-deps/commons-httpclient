@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.10 2004/11/04 19:40:51 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/11/04 19:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.11 2004/11/06 15:50:33 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/11/06 15:50:33 $
  *
  * ====================================================================
  *
@@ -57,7 +57,6 @@ public class SimpleHttpServer implements Runnable {
     private Set connections = new HashSet();
 
     private HttpRequestHandler requestHandler = null;
-    private HttpService service = null;
 
     /**
      * Creates a new HTTP server instance, using an arbitrary free TCP port
@@ -173,7 +172,7 @@ public class SimpleHttpServer implements Runnable {
     }
 
     public void setHttpService(HttpService service) {
-        this.service = service;
+        setRequestHandler(new HttpServiceHandler(service));
     }
 
     public void removeConnection(SimpleHttpServerConnection conn) {
@@ -185,16 +184,12 @@ public class SimpleHttpServer implements Runnable {
             while (!Thread.interrupted()) {
                 Socket socket = listener.accept();
                 try {
-                    HttpRequestHandler handler = this.requestHandler;
-                    if (handler == null && this.service != null) {
-                        handler = new HttpServiceHandler(this.service);
-                    }
-                    if (handler == null) {
+                    if (this.requestHandler == null) {
                         socket.close();
                         break;
                     }
                     SimpleHttpServerConnection conn = 
-                        new SimpleHttpServerConnection(socket, handler);
+                        new SimpleHttpServerConnection(socket, this.requestHandler);
                     connections.add(conn);
 
                     Thread t = new Thread(tg, conn, "SimpleHttpServer connection");

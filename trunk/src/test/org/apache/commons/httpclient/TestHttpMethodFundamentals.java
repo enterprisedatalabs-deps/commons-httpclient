@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.4 2004/11/01 02:21:15 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2004/11/01 02:21:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpMethodFundamentals.java,v 1.5 2004/11/06 15:50:32 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/06 15:50:32 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import junit.framework.TestSuite;
  * @author Rodney Waldhoff
  * @author Oleg Kalnichevski
  * 
- * @version $Id: TestHttpMethodFundamentals.java,v 1.4 2004/11/01 02:21:15 mbecke Exp $
+ * @version $Id: TestHttpMethodFundamentals.java,v 1.5 2004/11/06 15:50:32 olegk Exp $
  */
 public class TestHttpMethodFundamentals extends HttpClientTestBase {
 
@@ -122,7 +122,6 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
             response.addHeader(new Header("Content-Type", "text/plain"));            
             response.addHeader(new Header("Transfer-Encoding", "chunked")); 
             response.addHeader(new Header("Connection", "close"));            
-            response.setBodyString(null);
             return true;
         }
     }

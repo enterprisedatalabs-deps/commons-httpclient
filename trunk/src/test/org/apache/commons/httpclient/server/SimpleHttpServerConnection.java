@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.14 2004/11/04 19:40:51 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/11/04 19:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.15 2004/11/06 15:50:33 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/11/06 15:50:33 $
  *
  * ====================================================================
  *
@@ -32,18 +32,21 @@ package org.apache.commons.httpclient.server;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 import java.util.Iterator;
 
 import org.apache.commons.httpclient.ChunkedInputStream;
+import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -161,9 +164,15 @@ public class SimpleHttpServerConnection implements Runnable {
                 getResponse(HttpStatus.SC_BAD_REQUEST);
             writeResponse(response);
             return;
+        } catch (InterruptedIOException e) {
+            connectionClose();
+            LOG.debug("Connection timed out", e);
+            return;
         } catch (IOException e) {
             connectionClose();
-            LOG.error("I/O error processing request", e);
+            if (!this.destroyed) {
+                LOG.error("I/O error processing request", e);
+            }
             return;
         }
     }
@@ -172,7 +181,7 @@ public class SimpleHttpServerConnection implements Runnable {
         if (response == null) {
             return;
         }
-        ResponseWriter writer = new ResponseWriter(this.out, response.getCharset());
+        ResponseWriter writer = new ResponseWriter(this.out, "US-ASCII");
         writer.println(response.getStatusLine());
         Iterator item = response.getHeaderIterator();
         while (item.hasNext()) {
@@ -180,10 +189,21 @@ public class SimpleHttpServerConnection implements Runnable {
             writer.print(header.toExternalForm());
         }
         writer.println();
-        if (response.getBodyString() != null) {
-            writer.print(response.getBodyString());   
-        }
         writer.flush();
+        
+        OutputStream outsream = this.out;
+        Header transferenc = response.getFirstHeader("Transfer-Encoding");
+        if (transferenc != null) {
+            if (transferenc.getValue().indexOf("chunked") != -1) {
+                outsream = new ChunkedOutputStream(outsream);
+            }
+        }
+        
+        RequestEntity entity = response.getEntity(); 
+        if (entity != null) {
+            entity.writeRequest(this.out); 
+        }
+        this.out.flush();
     }
     
     /**

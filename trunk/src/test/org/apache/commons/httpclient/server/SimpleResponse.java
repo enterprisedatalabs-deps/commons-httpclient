@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.4 2004/11/04 19:40:51 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/11/04 19:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleResponse.java,v 1.5 2004/11/06 15:50:33 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/06 15:50:33 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
@@ -39,6 +37,8 @@ import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.methods.RequestEntity;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 
 /**
  * A generic HTTP response.
@@ -52,7 +52,7 @@ public class SimpleResponse {
     private int statuscode = HttpStatus.SC_OK;
     private String phrase = HttpStatus.getStatusText(HttpStatus.SC_OK);
     private HeaderGroup headers = new HeaderGroup();
-    private String bodyString = null;
+    private RequestEntity entity = null;
 
     public SimpleResponse() {
         super();
@@ -90,14 +90,10 @@ public class SimpleResponse {
         return this.ver;
     }
 
-    public void setBodyString(String string) {
-        this.bodyString = string;
+    public void setBodyString(final String string) {
+        this.entity = new StringRequestEntity(string);
     }
     
-    public String getBodyString() {
-        return this.bodyString;
-    }
-
     public String getStatusLine() {
         StringBuffer buffer = new StringBuffer();
         buffer.append(this.ver);
@@ -154,6 +150,9 @@ public class SimpleResponse {
     public String getCharset() {
         String charset = "ISO-8859-1";
         Header content = this.headers.getFirstHeader("Content-Type");
+        if (content == null && this.entity != null) {
+            content = new Header("Content-Type", this.entity.getContentType());
+        }
         if (content != null) {
             HeaderElement values[] = content.getElements();
             if (values.length == 1) {
@@ -165,4 +164,9 @@ public class SimpleResponse {
         }
         return charset;
     }
+
+    public RequestEntity getEntity() {
+        return this.entity;
+    }
+    
 }
