@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.9 2002/09/22 05:19:50 jericho Exp $
- * $Revision: 1.9 $
- * $Date: 2002/09/22 05:19:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.10 2002/10/11 19:03:30 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/10/11 19:03:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,9 +67,21 @@ package org.apache.commons.httpclient;
  * <p>
  * Why is it from URIException?
  * To simplify the programming style for the inherited exception instances.
- * <p>
  *
- * @version $Revision: 1.9 $ $Date: 2002/09/22 05:19:50 $
+ * <p>
+ * The usage of the reserved status and reason codes
+ * <ul>
+ *  <li>  -x: Internal and exceptional use for HttpClient
+ *  <li>   0: Unknown reason
+ *  <li>   x: Basic ill-prepared reason
+ *  <li> 1xx: Informational status
+ *  <li> 2xx: Success status
+ *  <li> 3xx: Redirection status
+ *  <li> 4xx: Client error
+ *  <li> 5xx: Server error
+ * </ul>
+ *
+ * @version $Revision: 1.10 $ $Date: 2002/10/11 19:03:30 $
  */
 public class HttpException extends URIException {
 
