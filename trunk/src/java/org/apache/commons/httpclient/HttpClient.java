@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.70 2003/02/24 19:12:06 oglueck Exp $
- * $Revision: 1.70 $
- * $Date: 2003/02/24 19:12:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.71 2003/02/25 09:13:55 oglueck Exp $
+ * $Revision: 1.71 $
+ * $Date: 2003/02/25 09:13:55 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * 
- * @version $Revision: 1.70 $ $Date: 2003/02/24 19:12:06 $
+ * @version $Revision: 1.71 $ $Date: 2003/02/25 09:13:55 $
  */
 
 public class HttpClient {
@@ -552,6 +552,11 @@ public class HttpClient {
         );
 
         try {
+            // Catch all possible exceptions to make sure to release the 
+            // connection, as although the user may call 
+            // Method->releaseConnection(), the method doesn't know about the
+            // connection until HttpMethod.execute() is called.
+            
             method.setStrictMode(strictMode);
         
             if (!connection.isOpen()) {
@@ -562,12 +567,12 @@ public class HttpClient {
                     method = new ConnectMethod(method);
                 }
             }
-        } finally {
-            // make sure to release the 
-            // connection, as although the user may call 
-            // Method->releaseConnection(), the method doesn't know about the
-            // connection until HttpMethod.execute() is called.
+        } catch (IOException e) {
             connection.releaseConnection();
+            throw e;
+        } catch (RuntimeException e) {
+            connection.releaseConnection();
+            throw e;
         }
         
         return method.execute(state, connection);
