@@ -4,7 +4,7 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.5 2001/10/04 17:49:14 rwaldhoff Exp $
+# $Id: build.properties.sample,v 1.6 2002/01/14 11:29:47 jefft Exp $
 # ===================================================================
 
 # ===================================================================
@@ -70,8 +70,14 @@ httpclient.log=org.apache.commons.httpclient.log.SimpleLog
 # ===================================================================
 # Anakia Properties (used by the xdoc target)
 # ===================================================================
-velocity.jar=/cvs/jakarta/jakarta-site2/lib/velocity-1.0.1.jar
-jdom.jar=/cvs/jakarta/jakarta-site2/lib/jdom-b6.jar
-xerces.jar=/cvs/jakarta/jakarta-site2/lib/xerces-1.3.0.jar
+
+velocity.jar=/cvs/jakarta/jakarta-site2/lib/velocity-1.3-dev.jar
+jdom.jar=/cvs/jakarta/jakarta-site2/lib/jdom-b7.jar
+xerces.jar=/cvs/jakarta/jakarta-site2/lib/xerces-1.4.3.jar
+
+# Note: Building the docs won't work if you have an earlier version of
+# velocity.jar (eg 1.0.1) than that specified here. A symptom of this is when
+# your generated HTML contains "[Element: <p/>]"
+
 # set this property to keep xdoc from fetching .vsl file from cvs
 #localstylesheet=true
