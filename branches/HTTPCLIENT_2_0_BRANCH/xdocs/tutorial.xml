@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Tutorial</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: tutorial.xml,v 1.2 2003/03/11 08:03:12 jsdever Exp $</revision>
+    <revision>$Id: tutorial.xml,v 1.2.2.1 2003/09/01 17:06:09 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -40,7 +40,7 @@
         <li>Create an instance of one of the methods (GetMethod in this
         case).  The URL to connect to is passed in to the the method
         constructor.</li>
-        <li>Tell <code>HttpClient</code> to execute the message.</li>
+        <li>Tell <code>HttpClient</code> to execute the method.</li>
         <li>Read the response.</li>
         <li>Release the connection.</li>
         <li>Deal with the response.</li>
@@ -118,9 +118,8 @@
 
         <source><![CDATA[
           int statusCode = -1;
-          int attempt = 0;
           // We will retry up to 3 times.
-          while (statusCode == -1 && attempt < 3) {
+          for (int attempt = 0; statusCode == -1 && attempt < 3; attempt++) {
               try {
                   // execute the method.
                   statusCode = client.executeMethod(method);
