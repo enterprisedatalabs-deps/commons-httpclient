@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.2 2001/08/11 00:03:08 rwaldhoff Exp $
- * $Revision: 1.2.2.2 $
- * $Date: 2001/08/11 00:03:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.3 2001/08/11 00:48:40 rwaldhoff Exp $
+ * $Revision: 1.2.2.3 $
+ * $Date: 2001/08/11 00:48:40 $
  *
  * ====================================================================
  *
@@ -368,6 +368,7 @@ public class GetMethod extends HttpMethodBase {
                     tempFileName = tempFile;
                 }
                 fileData = new File(tempDir, tempFileName);
+                fileData.deleteOnExit(); // ??? any complaints about this?
             }
             out = new FileOutputStream(fileData);
         } else {
