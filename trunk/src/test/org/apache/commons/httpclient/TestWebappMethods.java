@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.7 2002/10/29 09:44:22 jericho Exp $
- * $Revision: 1.7 $
- * $Date: 2002/10/29 09:44:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.8 2002/12/11 13:38:25 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/12/11 13:38:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.7 2002/10/29 09:44:22 jericho Exp $
+ * @version $Id: TestWebappMethods.java,v 1.8 2002/12/11 13:38:25 oglueck Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -109,7 +109,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testGetMethod() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         GetMethod method = new GetMethod("/" + context + "/params");
         method.setUseDisk(false);
         try {
@@ -139,7 +139,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testPostMethod() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/params");
         method.setUseDisk(false);
         try {
@@ -169,7 +169,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testHeadMethod() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         HeadMethod method = new HeadMethod("/" + context + "/params");
         try {
             client.executeMethod(method);
@@ -196,7 +196,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testOptionsMethod() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         OptionsMethod method = new OptionsMethod("/" + context + "/params");
         try {
             client.executeMethod(method);
@@ -225,7 +225,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testOptionsStar() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         OptionsMethod method = new OptionsMethod("*");
         try {
             client.executeMethod(method);
@@ -242,7 +242,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testDeleteMethod() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         DeleteMethod method = new DeleteMethod("/" + context + "/params");
         try {
             client.executeMethod(method);
@@ -269,7 +269,7 @@ public class TestWebappMethods extends TestWebappBase {
      */
     public void testPutMethod() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/params");
         try {
             client.executeMethod(method);
@@ -295,7 +295,7 @@ public class TestWebappMethods extends TestWebappBase {
 
     public void testPostBodyNVP() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         method.addParameter("quote","It was the best of times, it was the worst of times.");
@@ -311,7 +311,7 @@ public class TestWebappMethods extends TestWebappBase {
 
     public void testPostBody() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         method.setRequestBody("quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.");
@@ -328,7 +328,7 @@ public class TestWebappMethods extends TestWebappBase {
 
     public void testPostBodyCustomLength() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
@@ -347,7 +347,7 @@ public class TestWebappMethods extends TestWebappBase {
 
     public void testPostBodyAutoLength() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
@@ -368,7 +368,7 @@ public class TestWebappMethods extends TestWebappBase {
     //note: only few servers support this
     public void testPostBodyChunked() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
@@ -387,7 +387,7 @@ public class TestWebappMethods extends TestWebappBase {
 
     public void testPutBody() throws Exception {
         HttpClient client = new HttpClient();
-        client.startSession(host, port);
+        client.getHostConfiguration().setHost(host, port, "http");
         PutMethod method = new PutMethod("/" + context + "/body");
         method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
         try {
@@ -400,4 +400,39 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
     }
 
+
+    public void testPostMethodRecycle() {
+        HttpClient client = new HttpClient();
+        client.getHostConfiguration().setHost(host, port, "http");
+        PostMethod method = new PostMethod("/" + context + "/body");
+        method.setUseDisk(false);
+        String bodyStr = "Like, hello, and stuff";
+        byte [] body = bodyStr.getBytes();
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestBody(new ByteArrayInputStream(body));
+        method.setRequestContentLength(body.length);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        String response = method.getResponseBodyAsString();
+        
+        method.recycle();
+        
+        method.setPath("/" + context + "/body");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestBody(new ByteArrayInputStream(body));
+        method.setRequestContentLength(body.length);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+    }
 }

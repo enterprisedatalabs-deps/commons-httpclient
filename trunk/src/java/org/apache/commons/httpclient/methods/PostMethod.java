@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.28 2002/12/09 09:16:17 oglueck Exp $
- * $Revision: 1.28 $
- * $Date: 2002/12/09 09:16:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.29 2002/12/11 13:38:24 oglueck Exp $
+ * $Revision: 1.29 $
+ * $Date: 2002/12/11 13:38:24 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -560,6 +560,7 @@ public class PostMethod extends GetMethod {
         requestBody = null;
         requestContentLength = CONTENT_LENGTH_AUTO;
         buffer = null;
+        repeatCount = 0;
         parameters.clear();
     }
 
