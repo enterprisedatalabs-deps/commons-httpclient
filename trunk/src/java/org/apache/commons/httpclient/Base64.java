@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.11 2002/08/05 14:22:44 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/08/05 14:22:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.12 2002/09/14 21:45:21 sullis Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/09/14 21:45:21 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,10 +70,14 @@ package org.apache.commons.httpclient;
  * N. Freed and N. Borenstein.
  * RFC 2045: Multipurpose Internet Mail Extensions (MIME)
  * Part One: Format of Internet Message Bodies. Reference
- * 1996. Available at: http://www.ietf.org/rfc/rfc2045.txt
+ * 1996. Available at: 
+ * <a href="http://www.ietf.org/rfc/rfc2045.txt">
+ * http://www.ietf.org/rfc/rfc2045.txt</a>
  * </p>
+ * 
  * @author Jeffrey Rodriguez
- * @version $Revision: 1.11 $ $Date: 2002/08/05 14:22:44 $
+ * @version $Revision: 1.12 $ $Date: 2002/09/14 21:45:21 $
+ * 
  */
 public final class Base64 {
     private static final int  BASELENGTH         = 255;
@@ -123,6 +127,11 @@ public final class Base64 {
 
     }
 
+	private Base64()
+	{
+		// the constructor is intentionally private
+	}
+	
     public static boolean isBase64(String isValidString) {
         return isArrayByteBase64(isValidString.getBytes());
     }
