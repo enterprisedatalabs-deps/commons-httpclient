@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.16 2003/01/30 05:01:57 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2003/01/30 05:01:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.17 2003/01/31 00:33:37 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/01/31 00:33:37 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.16 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.17 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -298,9 +298,8 @@ public class URIUtil {
             return encode(unescaped, URI.allowed_abs_path, charset);
         }
         // else
-        return  encode(unescaped.substring(0, at), URI.allowed_abs_path,
-                charset) + '?' + encode(unescaped.substring(at + 1),
-                    URI.allowed_query, charset);
+        return  encode(unescaped.substring(0, at), URI.allowed_abs_path, charset)
+            + '?' + encode(unescaped.substring(at + 1), URI.allowed_query, charset);
     }
 
 
@@ -532,8 +531,7 @@ public class URIUtil {
      * @see URI#getProtocolCharset
      */
     public static String toProtocolCharset(String target) throws URIException {
-        return toUsingCharset(target, URI.getDocumentCharset(),
-                URI.getProtocolCharset());
+        return toUsingCharset(target, URI.getDocumentCharset(), URI.getProtocolCharset());
     }
 
 
@@ -629,8 +627,8 @@ public class URIUtil {
          * @exception URIException
          * @return the escaped and encoded string
          */
-        public static char[] encode(String unescapedComponent, BitSet allowed,
-                String charset) throws URIException {
+        public static char[] encode(String unescapedComponent, BitSet allowed, String charset) 
+            throws URIException {
 
             return URI.encode(unescapedComponent, allowed, charset);
         }
@@ -663,8 +661,8 @@ public class URIUtil {
                 if (c > 128) {
                     return false;
                 } else if (c == '%') {
-                    if (Character.digit(original[++i], 16) == -1 ||
-                            Character.digit(original[++i], 16) == -1)
+                    if (Character.digit(original[++i], 16) == -1 
+                        || Character.digit(original[++i], 16) == -1)
                         return false;
                 }
             }

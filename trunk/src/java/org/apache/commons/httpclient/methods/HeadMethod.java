@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.15 2003/01/28 22:25:25 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2003/01/28 22:25:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.16 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -66,7 +66,6 @@ package org.apache.commons.httpclient.methods;
 import java.io.IOException;
 
 import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.logging.Log;
@@ -140,12 +139,11 @@ public class HeadMethod extends HttpMethodBase {
      * @param conn the http connection to read from
      * 
      * @throws IOException when there's an error reading data
-     * @throws HttpException never FIXME
      * 
      * @since 2.0
      */
     protected void readResponseBody(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
+    throws IOException {
         LOG.trace(
             "enter HeadMethod.readResponseBody(HttpState, HttpConnection)");
 

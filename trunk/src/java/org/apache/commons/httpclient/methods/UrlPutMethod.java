@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPutMethod.java,v 1.12 2003/01/30 05:01:56 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/01/30 05:01:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/Attic/UrlPutMethod.java,v 1.13 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -78,6 +78,7 @@ import java.net.MalformedURLException;
  */
 public class UrlPutMethod extends PutMethod implements HttpUrlMethod {
     // ----------------------------------------------------- Instance Variables
+    /** The URL */
     private String url;
 
     /**

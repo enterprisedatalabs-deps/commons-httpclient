@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/Attic/Base64.java,v 1.4 2003/01/30 05:01:57 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/30 05:01:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/Attic/Base64.java,v 1.5 2003/01/31 00:33:37 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/31 00:33:37 $
  *
  * ====================================================================
  *
@@ -68,84 +68,120 @@ import org.apache.commons.httpclient.HttpConstants;
 /**
  * <p>Base64 encoder and decoder.</p>
  * <p>
- * This class provides encoding/decoding methods for
- * the Base64 encoding as defined by RFC 2045,
- * N. Freed and N. Borenstein.
- * RFC 2045: Multipurpose Internet Mail Extensions (MIME)
- * Part One: Format of Internet Message Bodies. Reference
- * 1996. Available at: 
- * <a href="http://www.ietf.org/rfc/rfc2045.txt">
+ * This class provides encoding/decoding methods for the Base64 encoding as
+ * defined by RFC 2045, N. Freed and N. Borenstein. RFC 2045: Multipurpose
+ * Internet Mail Extensions (MIME) Part One: Format of Internet Message Bodies.
+ * Reference 1996. Available at: <a href="http://www.ietf.org/rfc/rfc2045.txt">
  * http://www.ietf.org/rfc/rfc2045.txt</a>
  * </p>
  * 
  * @author Jeffrey Rodriguez
- * @version $Revision: 1.4 $ $Date: 2003/01/30 05:01:57 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.5 $ $Date: 2003/01/31 00:33:37 $
  * 
  */
 public final class Base64 {
-    private static final int  BASELENGTH         = 255;
-    private static final int  LOOKUPLENGTH       = 64;
+
+    /** */
+    private static final int  BASELENGTH = 255;
+
+    /** */
+    private static final int  LOOKUPLENGTH = 64;
+
+    /** */
     private static final int  TWENTYFOURBITGROUP = 24;
-    private static final int  EIGHTBIT           = 8;
-    private static final int  SIXTEENBIT         = 16;
-    private static final int  SIXBIT             = 6;
-    private static final int  FOURBYTE           = 4;
-    private static final int  SIGN               = -128;
-    private static final byte PAD                = (byte) '=';
-    private static byte [] base64Alphabet       = new byte[BASELENGTH];
-    private static byte [] lookUpBase64Alphabet = new byte[LOOKUPLENGTH];
+
+    /** */
+    private static final int  EIGHTBIT = 8;
+
+    /** */
+    private static final int  SIXTEENBIT = 16;
+
+    /** */
+    private static final int  SIXBIT = 6;
+
+    /** */
+    private static final int  FOURBYTE = 4;
+
+    /** The sign bit as an int */
+    private static final int  SIGN = -128;
+
+    /** The padding character */
+    private static final byte PAD = (byte) '=';
+
+    /** The alphabet */
+    private static final byte [] BASE64_ALPHABET = new byte[BASELENGTH];
+
+    /** The lookup alphabet */
+    private static final byte [] LOOKUP_BASE64_ALPHABET = new byte[LOOKUPLENGTH];
 
     static {
 
         for (int i = 0; i < BASELENGTH; i++) {
-            base64Alphabet[i] = -1;
+            BASE64_ALPHABET[i] = -1;
         }
         for (int i = 'Z'; i >= 'A'; i--) {
-            base64Alphabet[i] = (byte) (i - 'A');
+            BASE64_ALPHABET[i] = (byte) (i - 'A');
         }
         for (int i = 'z'; i >= 'a'; i--) {
-            base64Alphabet[i] = (byte) (i - 'a' + 26);
+            BASE64_ALPHABET[i] = (byte) (i - 'a' + 26);
         }
 
         for (int i = '9'; i >= '0'; i--) {
-            base64Alphabet[i] = (byte) (i - '0' + 52);
+            BASE64_ALPHABET[i] = (byte) (i - '0' + 52);
         }
 
-        base64Alphabet['+']  = 62;
-        base64Alphabet['/']  = 63;
+        BASE64_ALPHABET['+']  = 62;
+        BASE64_ALPHABET['/']  = 63;
 
         for (int i = 0; i <= 25; i++) {
-            lookUpBase64Alphabet[i] = (byte) ('A' + i);
+            LOOKUP_BASE64_ALPHABET[i] = (byte) ('A' + i);
         }
 
         for (int i = 26, j = 0; i <= 51; i++, j++) {
-            lookUpBase64Alphabet[i] = (byte) ('a' + j);
+            LOOKUP_BASE64_ALPHABET[i] = (byte) ('a' + j);
         }
 
         for (int i = 52,  j = 0; i <= 61; i++, j++) {
-            lookUpBase64Alphabet[i] = (byte) ('0' + j);
+            LOOKUP_BASE64_ALPHABET[i] = (byte) ('0' + j);
         }
-        lookUpBase64Alphabet[62] = (byte) '+';
-        lookUpBase64Alphabet[63] = (byte) '/';
+        LOOKUP_BASE64_ALPHABET[62] = (byte) '+';
+        LOOKUP_BASE64_ALPHABET[63] = (byte) '/';
 
     }
 
-	private Base64()
-	{
-		// the constructor is intentionally private
-	}
-	
+    /**
+     * Create an instance.
+     */
+    private Base64() {
+        // the constructor is intentionally private
+    }
+
+    /**
+     * Return true if the specified string is base64 encoded.
+     * @param isValidString The string to test.
+     * @return boolean True if the string is base64.
+     */
     public static boolean isBase64(String isValidString) {
         return isArrayByteBase64(HttpConstants.getAsciiBytes(isValidString));
     }
 
 
+    /**
+     * Return true if the specified octect is base64
+     * @param octect The octet to test.
+     * @return boolean True if the octect is base64.
+     */
     static boolean isBase64(byte octect) {
         // Should we ignore white space?
-        return (octect == PAD || base64Alphabet[octect] != -1);
+        return (octect == PAD || BASE64_ALPHABET[octect] != -1);
     }
 
-
+    /**
+     * Return true if the specified byte array is base64
+     * @param arrayOctect The array to test.
+     * @return boolean true if the specified byte array is base64
+     */
     public static boolean isArrayByteBase64(byte[] arrayOctect) {
         int length = arrayOctect.length;
         if (length == 0) {
@@ -198,20 +234,20 @@ public final class Base64 {
             k  = (byte) (b1 & 0x03);
 
             encodedIndex = i * 4;
-            byte val1 = ((b1 & SIGN) == 0) ? (byte) (b1 >> 2) : 
-                (byte) ((b1) >> 2 ^ 0xc0);
+            byte val1 = ((b1 & SIGN) == 0) ? (byte) (b1 >> 2) 
+                : (byte) ((b1) >> 2 ^ 0xc0);
 
-            byte val2 = ((b2 & SIGN) == 0) ? (byte) (b2 >> 4) :
-                (byte) ((b2) >> 4 ^ 0xf0);
-            byte val3 = ((b3 & SIGN) == 0) ? (byte) (b3 >> 6) :
-                (byte) ((b3) >> 6 ^ 0xfc);
+            byte val2 = ((b2 & SIGN) == 0) ? (byte) (b2 >> 4) 
+                : (byte) ((b2) >> 4 ^ 0xf0);
+            byte val3 = ((b3 & SIGN) == 0) ? (byte) (b3 >> 6) 
+                : (byte) ((b3) >> 6 ^ 0xfc);
 
-            encodedData[encodedIndex]   = lookUpBase64Alphabet[val1];
-            encodedData[encodedIndex + 1] = lookUpBase64Alphabet[val2
+            encodedData[encodedIndex]   = LOOKUP_BASE64_ALPHABET[val1];
+            encodedData[encodedIndex + 1] = LOOKUP_BASE64_ALPHABET[val2
                 | (k << 4)];
-            encodedData[encodedIndex + 2] = lookUpBase64Alphabet[(l << 2)
+            encodedData[encodedIndex + 2] = LOOKUP_BASE64_ALPHABET[(l << 2)
                 | val3];
-            encodedData[encodedIndex + 3] = lookUpBase64Alphabet[b3 & 0x3f];
+            encodedData[encodedIndex + 3] = LOOKUP_BASE64_ALPHABET[b3 & 0x3f];
         }
 
         // form integral number of 6-bit groups
@@ -220,10 +256,10 @@ public final class Base64 {
         if (fewerThan24bits == EIGHTBIT) {
             b1 = binaryData[dataIndex];
             k = (byte) (b1 & 0x03);
-            byte val1 = ((b1 & SIGN) == 0) ? (byte) (b1 >> 2) : 
-                (byte) ((b1) >> 2 ^ 0xc0);
-            encodedData[encodedIndex]     = lookUpBase64Alphabet[val1];
-            encodedData[encodedIndex + 1] = lookUpBase64Alphabet[k << 4];
+            byte val1 = ((b1 & SIGN) == 0) ? (byte) (b1 >> 2) 
+                : (byte) ((b1) >> 2 ^ 0xc0);
+            encodedData[encodedIndex]     = LOOKUP_BASE64_ALPHABET[val1];
+            encodedData[encodedIndex + 1] = LOOKUP_BASE64_ALPHABET[k << 4];
             encodedData[encodedIndex + 2] = PAD;
             encodedData[encodedIndex + 3] = PAD;
         } else if (fewerThan24bits == SIXTEENBIT) {
@@ -232,15 +268,15 @@ public final class Base64 {
             l = (byte) (b2 & 0x0f);
             k = (byte) (b1 & 0x03);
 
-            byte val1 = ((b1 & SIGN) == 0) ? (byte) (b1 >> 2) :
-                (byte) ((b1) >> 2 ^ 0xc0);
-            byte val2 = ((b2 & SIGN) == 0) ? (byte) (b2 >> 4) :
-                (byte) ((b2) >> 4 ^ 0xf0);
+            byte val1 = ((b1 & SIGN) == 0) ? (byte) (b1 >> 2) 
+                : (byte) ((b1) >> 2 ^ 0xc0);
+            byte val2 = ((b2 & SIGN) == 0) ? (byte) (b2 >> 4) 
+                : (byte) ((b2) >> 4 ^ 0xf0);
 
-            encodedData[encodedIndex]     = lookUpBase64Alphabet[val1];
-            encodedData[encodedIndex + 1] = lookUpBase64Alphabet[val2 | 
-                (k << 4)];
-            encodedData[encodedIndex + 2] = lookUpBase64Alphabet[l << 2];
+            encodedData[encodedIndex]     = LOOKUP_BASE64_ALPHABET[val1];
+            encodedData[encodedIndex + 1] = LOOKUP_BASE64_ALPHABET[val2 
+                | (k << 4)];
+            encodedData[encodedIndex + 2] = LOOKUP_BASE64_ALPHABET[l << 2];
             encodedData[encodedIndex + 3] = PAD;
         }
         return encodedData;
@@ -282,12 +318,12 @@ public final class Base64 {
             marker0   = base64Data[dataIndex + 2];
             marker1   = base64Data[dataIndex + 3];
 
-            b1 = base64Alphabet[base64Data[dataIndex]];
-            b2 = base64Alphabet[base64Data[dataIndex + 1]];
+            b1 = BASE64_ALPHABET[base64Data[dataIndex]];
+            b2 = BASE64_ALPHABET[base64Data[dataIndex + 1]];
 
             if (marker0 != PAD && marker1 != PAD) {     //No PAD e.g 3cQl
-                b3 = base64Alphabet[marker0];
-                b4 = base64Alphabet[marker1];
+                b3 = BASE64_ALPHABET[marker0];
+                b4 = BASE64_ALPHABET[marker1];
 
                 decodedData[encodedIndex]   = (byte) (b1 << 2 | b2 >> 4);
                 decodedData[encodedIndex + 1] = (byte) (((b2 & 0xf) << 4)
@@ -296,7 +332,7 @@ public final class Base64 {
             } else if (marker0 == PAD) {    //Two PAD e.g. 3c[Pad][Pad]
                 decodedData[encodedIndex]   = (byte) (b1 << 2 | b2 >> 4) ;
             } else if (marker1 == PAD) {    //One PAD e.g. 3cQ[Pad]
-                b3 = base64Alphabet[marker0];
+                b3 = BASE64_ALPHABET[marker0];
                 decodedData[encodedIndex]   = (byte) (b1 << 2 | b2 >> 4);
                 decodedData[encodedIndex + 1] = (byte) (((b2 & 0xf) << 4) 
                     | ((b3 >> 2) & 0xf));
@@ -305,5 +341,4 @@ public final class Base64 {
         }
         return decodedData;
     }
-
 }

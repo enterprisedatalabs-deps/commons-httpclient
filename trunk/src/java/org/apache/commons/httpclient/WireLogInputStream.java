@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.7 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.8 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -63,40 +63,62 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.*;
-import org.apache.commons.logging.*;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * Logs all data read to the wire LOG.
  *
  * @author Ortwin Glück
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 2.0
  */
 
 class WireLogInputStream extends FilterInputStream {
     /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
+    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
+    /**
+     * Create an instance that wraps the specified input stream.
+     * @param in The input stream.
+     */
     public WireLogInputStream(InputStream in) {
         super(in);
     }
 
-    public int read(byte[] b, int off, int len) throws java.io.IOException {
+    /**
+     * 
+     * @see java.io.InputStream#read(byte[], int, int)
+     */
+    public int read(byte[] b, int off, int len) throws IOException {
         int l = super.read(b,  off,  len);
-        wireLog.debug("<< "+ new String(b, off, len));
+        WIRE_LOG.debug("<< " + new String(b, off, len));
         return l;
     }
 
-    public int read() throws java.io.IOException {
+    /**
+     * 
+     * @see java.io.InputStream#read()
+     */
+    public int read() throws IOException {
         int l = super.read();
-        if (l > 0) wireLog.debug("<< "+ (char) l);
+        if (l > 0) { 
+            WIRE_LOG.debug("<< " + (char) l);
+        }
         return l;
     }
 
-    public int read(byte[] b) throws java.io.IOException {
+    /**
+     * 
+     * @see java.io.InputStream#read(byte[])
+     */
+    public int read(byte[] b) throws IOException {
         int l = super.read(b);
-        wireLog.debug("<< "+ HttpConstants.getString(b));
+        WIRE_LOG.debug("<< " + HttpConstants.getString(b));
         return l;
     }
 }

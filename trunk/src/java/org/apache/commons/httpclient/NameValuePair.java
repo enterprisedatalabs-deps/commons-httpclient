@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.13 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.14 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -72,7 +72,7 @@ import java.io.Serializable;
  * @author Sean C. Sullivan
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.13 $ $Date: 2003/01/30 05:01:54 $
+ * @version $Revision: 1.14 $ $Date: 2003/01/31 00:33:36 $
  * 
  */
 public class NameValuePair implements Serializable {
@@ -84,7 +84,7 @@ public class NameValuePair implements Serializable {
      * 
      */
     public NameValuePair() {
-        this (null,null);
+        this (null, null);
     }
 
     /**

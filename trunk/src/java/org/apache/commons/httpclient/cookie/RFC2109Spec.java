@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.11 2003/01/30 05:01:55 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/30 05:01:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.12 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/01/31 00:33:36 $
  * 
  * ====================================================================
  *
@@ -177,7 +177,7 @@ public class RFC2109Spec extends CookieSpecBase {
                 }
                 // host minus domain may not contain any dots
                 String hostWithoutDomain = host.substring(0, host.length() 
-                	- cookie.getDomain().length());
+                    - cookie.getDomain().length());
                 if (hostWithoutDomain.indexOf('.') != -1) {
                     throw new MalformedCookieException("Domain attribute \"" 
                         + cookie.getDomain() 

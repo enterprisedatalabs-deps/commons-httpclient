@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.38 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.38 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.39 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.39 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -104,7 +104,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Jeff Dever
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version   $Revision: 1.38 $ $Date: 2003/01/28 04:40:20 $
+ * @version   $Revision: 1.39 $ $Date: 2003/01/31 00:33:36 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -242,11 +242,11 @@ public class HttpConnection {
             throw new IllegalArgumentException("protocol is null");
         }
 
-        _proxyHost = proxyHost;
-        _proxyPort = proxyPort;
-        _host = host;
-        _port = protocol.resolvePort(port);
-        _protocol = protocol;
+        proxyHostName = proxyHost;
+        proxyPortNumber = proxyPort;
+        hostName = host;
+        portNumber = protocol.resolvePort(port);
+        protocolInUse = protocol;
 
     }
 
@@ -258,7 +258,7 @@ public class HttpConnection {
      * @return my host.
      */
     public String getHost() {
-        return _host;
+        return hostName;
     }
 
     /**
@@ -272,7 +272,7 @@ public class HttpConnection {
             throw new NullPointerException("host parameter is null");
         }
         assertNotOpen();
-        _host = host;
+        hostName = host;
     }
 
     /**
@@ -284,10 +284,10 @@ public class HttpConnection {
      * @return my port.
      */
     public int getPort() {
-        if (_port < 0) {
+        if (portNumber < 0) {
             return isSecure() ? 443 : 80;
         } else {
-            return _port;
+            return portNumber;
         }
     }
 
@@ -299,7 +299,7 @@ public class HttpConnection {
      */
     public void setPort(int port) throws IllegalStateException {
         assertNotOpen();
-        _port = port;
+        portNumber = port;
     }
 
     /**
@@ -308,7 +308,7 @@ public class HttpConnection {
      * @return my proxy host.
      */
     public String getProxyHost() {
-        return _proxyHost;
+        return proxyHostName;
     }
 
     /**
@@ -319,7 +319,7 @@ public class HttpConnection {
      */
     public void setProxyHost(String host) throws IllegalStateException {
         assertNotOpen();
-        _proxyHost = host;
+        proxyHostName = host;
     }
 
     /**
@@ -328,7 +328,7 @@ public class HttpConnection {
      * @return my proxy port.
      */
     public int getProxyPort() {
-        return _proxyPort;
+        return proxyPortNumber;
     }
 
     /**
@@ -339,7 +339,7 @@ public class HttpConnection {
      */
     public void setProxyPort(int port) throws IllegalStateException {
         assertNotOpen();
-        _proxyPort = port;
+        proxyPortNumber = port;
     }
 
     /**
@@ -350,7 +350,7 @@ public class HttpConnection {
      *         secure (HTTPS/SSL) protocol.
      */
     public boolean isSecure() {
-        return _protocol.isSecure();
+        return protocolInUse.isSecure();
     }
 
     /**
@@ -358,7 +358,7 @@ public class HttpConnection {
      * @return HTTPS if secure, HTTP otherwise
      */
     public Protocol getProtocol() {
-        return _protocol;
+        return protocolInUse;
     }
 
     /**
@@ -373,7 +373,7 @@ public class HttpConnection {
      */
     public void setSecure(boolean secure) throws IllegalStateException {
         assertNotOpen();
-        _protocol =
+        protocolInUse =
             (secure
                 ? Protocol.getProtocol("https")
                 : Protocol.getProtocol("http"));
@@ -391,7 +391,7 @@ public class HttpConnection {
             throw new IllegalArgumentException("protocol is null");
         }
 
-        _protocol = protocol;
+        protocolInUse = protocol;
 
     }
 
@@ -402,7 +402,7 @@ public class HttpConnection {
      * @return <tt>true</tt> if I am connected
      */
     public boolean isOpen() {
-        return _open;
+        return isOpen;
     }
 
     /**
@@ -413,7 +413,7 @@ public class HttpConnection {
      *         connected via a proxy, <tt>false</tt> otherwise.
      */
     public boolean isProxied() {
-        return (!(null == _proxyHost || 0 >= _proxyPort));
+        return (!(null == proxyHostName || 0 >= proxyPortNumber));
     }
 
     /**
@@ -427,7 +427,7 @@ public class HttpConnection {
      * @param inStream  The stream associated with an HttpMethod.
      */
     public void setLastResponseInputStream(InputStream inStream) {
-        _lastResponseInput = inStream;
+        lastResponseInputStream = inStream;
     }
 
     /**
@@ -444,7 +444,7 @@ public class HttpConnection {
      *  response.
      */
     public InputStream getLastResponseInputStream() {
-        return _lastResponseInput;
+        return lastResponseInputStream;
     }
 
     // --------------------------------------------------- Other Public Methods
@@ -465,8 +465,8 @@ public class HttpConnection {
         throws SocketException, IllegalStateException {
         LOG.debug("HttpConnection.setSoTimeout(" + timeout + ")");
         soTimeout = timeout;
-        if (_socket != null) {
-            _socket.setSoTimeout(timeout);
+        if (socket != null) {
+            socket.setSoTimeout(timeout);
         }
     }
 
@@ -492,21 +492,21 @@ public class HttpConnection {
 
         assertNotOpen(); // ??? is this worth doing?
         try {
-            if (null == _socket) {
+            if (null == socket) {
 
-                final String host = (null == _proxyHost) ? _host : _proxyHost;
-                final int port = (null == _proxyHost) ? _port : _proxyPort;
+                final String host = (null == proxyHostName) ? hostName : proxyHostName;
+                final int port = (null == proxyHostName) ? portNumber : proxyPortNumber;
 
-                _usingSecureSocket = isSecure() && !isProxied();
+                usingSecureSocket = isSecure() && !isProxied();
 
                 final ProtocolSocketFactory socketFactory =
                     (isSecure()
                         && !isProxied()
-                            ? _protocol.getSocketFactory()
+                            ? protocolInUse.getSocketFactory()
                             : new DefaultProtocolSocketFactory());
 
                 if (connectTimeout == 0) {
-                    _socket = socketFactory.createSocket(host, port);
+                    socket = socketFactory.createSocket(host, port);
                 } else {
                     SocketTask task = new SocketTask() {
                         public void doit() throws IOException {
@@ -514,7 +514,7 @@ public class HttpConnection {
                         }
                     };
                     TimeoutController.execute(task, connectTimeout);
-                    _socket = task.getSocket();
+                    socket = task.getSocket();
                     if (task.exception != null) {
                         throw task.exception;
                     }
@@ -530,11 +530,11 @@ public class HttpConnection {
             situations. In such cases, nagling may be turned off through 
             use of the TCP_NODELAY sockets option." */
 
-            _socket.setTcpNoDelay(soNodelay);
-            _socket.setSoTimeout(soTimeout);
-            _input = _socket.getInputStream();
-            _output = _socket.getOutputStream();
-            _open = true;
+            socket.setTcpNoDelay(soNodelay);
+            socket.setSoTimeout(soTimeout);
+            inputStream = socket.getInputStream();
+            outputStream = socket.getOutputStream();
+            isOpen = true;
         } catch (IOException e) {
             // Connection wasn't opened properly
             // so close everything out
@@ -544,13 +544,13 @@ public class HttpConnection {
             if (LOG.isWarnEnabled()) {
                 LOG.warn(
                     "The host "
-                        + _host
+                        + hostName
                         + ":"
-                        + _port
+                        + portNumber
                         + " (or proxy "
-                        + _proxyHost
+                        + proxyHostName
                         + ":"
-                        + _proxyPort
+                        + proxyPortNumber
                         + ") did not accept the connection "
                         + "within timeout of "
                         + connectTimeout
@@ -579,18 +579,18 @@ public class HttpConnection {
                     + "and proxied to use this feature");
         }
 
-        if (_usingSecureSocket) {
+        if (usingSecureSocket) {
             throw new IllegalStateException("Already using a secure socket");
         }
 
         SecureProtocolSocketFactory socketFactory =
-            (SecureProtocolSocketFactory) _protocol.getSocketFactory();
+            (SecureProtocolSocketFactory) protocolInUse.getSocketFactory();
 
-        _socket = socketFactory.createSocket(_socket, _host, _port, true);
-        _input = _socket.getInputStream();
-        _output = _socket.getOutputStream();
-        _usingSecureSocket = true;
-        _tunnelEstablished = true;
+        socket = socketFactory.createSocket(socket, hostName, portNumber, true);
+        inputStream = socket.getInputStream();
+        outputStream = socket.getOutputStream();
+        usingSecureSocket = true;
+        tunnelEstablished = true;
         LOG.debug("Secure tunnel created");
     }
 
@@ -601,7 +601,7 @@ public class HttpConnection {
      * proxy; false otherwise.
      */
     public boolean isTransparent() {
-        return !isProxied() || _tunnelEstablished;
+        return !isProxied() || tunnelEstablished;
     }
 
     /**
@@ -616,7 +616,7 @@ public class HttpConnection {
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.getRequestOutputStream()");
         assertOpen();
-        return _output;
+        return outputStream;
     }
 
     /**
@@ -636,9 +636,9 @@ public class HttpConnection {
 
         assertOpen();
         if (useChunking) {
-            return new ChunkedOutputStream(_output);
+            return new ChunkedOutputStream(outputStream);
         } else {
-            return _output;
+            return outputStream;
         }
     }
 
@@ -673,7 +673,7 @@ public class HttpConnection {
         throws IOException, IllegalStateException {
         LOG.trace("enter HttpConnection.getResponseInputStream()");
         assertOpen();
-        return _input;
+        return inputStream;
     }
 
     /**
@@ -732,7 +732,7 @@ public class HttpConnection {
             WIRE_LOG.debug(">> \"" + dataString + "\" [\\r\\n]");
         }
         try {
-            _output.write(data, offset, length);
+            outputStream.write(data, offset, length);
         } catch (SocketException se) {
             LOG.debug(
                 "HttpConnection: Socket exception while writing data",
@@ -763,7 +763,7 @@ public class HttpConnection {
             WIRE_LOG.debug(">> \"" + dataString.trim() + "\" [\\r\\n]");
         }
         try {
-            _output.write(data);
+            outputStream.write(data);
             writeLine();
         } catch (SocketException se) {
             LOG.info("SocketException while writing data to output", se);
@@ -788,7 +788,7 @@ public class HttpConnection {
 
         WIRE_LOG.debug(">> [\\r\\n]");
         try {
-            _output.write(CRLF);
+            outputStream.write(CRLF);
         } catch (SocketException se) {
             LOG.warn("HttpConnection: Socket exception while writing data", se);
             throw new HttpRecoverableException(se.toString());
@@ -856,7 +856,7 @@ public class HttpConnection {
         assertOpen();
         StringBuffer buf = new StringBuffer();
         while (true) {
-            int ch = _input.read();
+            int ch = inputStream.read();
             if (ch < 0) {
                 if (buf.length() == 0) {
                     return null;
@@ -890,9 +890,9 @@ public class HttpConnection {
             // we're running in an older VM
             Class[] paramsClasses = new Class[0];
             Method shutdownOutput =
-                _socket.getClass().getMethod("shutdownOutput", paramsClasses);
+                socket.getClass().getMethod("shutdownOutput", paramsClasses);
             Object[] params = new Object[0];
-            shutdownOutput.invoke(_socket, params);
+            shutdownOutput.invoke(socket, params);
         } catch (Exception ex) {
             LOG.debug("Unexpected Exception caught", ex);
             // Ignore, and hope everything goes right
@@ -943,40 +943,40 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.closeSockedAndStreams()");
 
         // no longer care about previous responses...
-        _lastResponseInput = null;
+        lastResponseInputStream = null;
 
-        if (null != _input) {
+        if (null != inputStream) {
             try {
-                _input.close();
+                inputStream.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing input", ex);
                 // ignored
             }
-            _input = null;
+            inputStream = null;
         }
 
-        if (null != _output) {
+        if (null != outputStream) {
             try {
-                _output.close();
+                outputStream.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing output", ex);
                 // ignored
             }
-            _output = null;
+            outputStream = null;
         }
 
-        if (null != _socket) {
+        if (null != socket) {
             try {
-                _socket.close();
+                socket.close();
             } catch (Exception ex) {
                 LOG.debug("Exception caught when closing socket", ex);
                 // ignored
             }
-            _socket = null;
+            socket = null;
         }
-        _open = false;
-        _tunnelEstablished = false;
-        _usingSecureSocket = false;
+        isOpen = false;
+        tunnelEstablished = false;
+        usingSecureSocket = false;
     }
 
     /**
@@ -985,7 +985,7 @@ public class HttpConnection {
      * @throws IllegalStateException if connected
      */
     protected void assertNotOpen() throws IllegalStateException {
-        if (_open) {
+        if (isOpen) {
             throw new IllegalStateException("Connection is open");
         }
     }
@@ -996,7 +996,7 @@ public class HttpConnection {
      * @throws IllegalStateException if not connected
      */
     protected void assertOpen() throws IllegalStateException {
-        if (!_open) {
+        if (!isOpen) {
             throw new IllegalStateException("Connection is not open");
         }
     }
@@ -1054,40 +1054,58 @@ public class HttpConnection {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpConnection.class);
+    
     /** Log for any wire messages. */
     private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
+    
     /** My host. */
-    private String _host = null;
+    private String hostName = null;
+    
     /** My port. */
-    private int _port = -1;
+    private int portNumber = -1;
+    
     /** My proxy host. */
-    private String _proxyHost = null;
+    private String proxyHostName = null;
+    
     /** My proxy port. */
-    private int _proxyPort = -1;
+    private int proxyPortNumber = -1;
+    
     /** My client Socket. */
-    private Socket _socket = null;
+    private Socket socket = null;
+    
     /** My InputStream. */
-    private InputStream _input = null;
+    private InputStream inputStream = null;
+    
     /** My OutputStream. */
-    private OutputStream _output = null;
+    private OutputStream outputStream = null;
+    
     /** An {@link InputStream} for the response to an individual request. */
-    private InputStream _lastResponseInput = null;
+    private InputStream lastResponseInputStream = null;
+    
     /** Whether or not I am connected. */
-    private boolean _open = false;
+    private boolean isOpen = false;
+    
     /** the protocol being used */
-    private Protocol _protocol;
+    private Protocol protocolInUse;
+    
     /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte[] CRLF = HttpConstants.getBytes("\r\n");
+    
     /** SO_TIMEOUT socket value */
     private int soTimeout = 0;
+    
     /** TCP_NODELAY socket value */
     private boolean soNodelay = true;
+    
     /** Whether or not the _socket is a secure one. Note the difference to _ssl */
-    private boolean _usingSecureSocket = false;
+    private boolean usingSecureSocket = false;
+    
     /** Whether I am tunneling a proxy or not */
-    private boolean _tunnelEstablished = false;
+    private boolean tunnelEstablished = false;
+    
     /** Timeout until connection established (Socket created). 0 means no timeout. */
     private int connectTimeout = 0;
+    
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;
 }

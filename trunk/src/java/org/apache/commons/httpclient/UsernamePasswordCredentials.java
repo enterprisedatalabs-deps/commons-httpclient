@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.10 2003/01/28 04:40:21 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 04:40:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.11 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -68,8 +68,9 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.10 $ $Date: 2003/01/28 04:40:21 $
+ * @version $Revision: 1.11 $ $Date: 2003/01/31 00:33:36 $
  * 
  */
 public class UsernamePasswordCredentials implements Credentials {
@@ -86,16 +87,16 @@ public class UsernamePasswordCredentials implements Credentials {
     /**
      * The constructor with the username and password combined string argument.
      *
-     * @param UsernamePassword the username:password formed string
+     * @param usernamePassword the username:password formed string
      * @see #toString
      */
-    public UsernamePasswordCredentials(String UsernamePassword) {
-        int atColon = UsernamePassword.indexOf(':');
+    public UsernamePasswordCredentials(String usernamePassword) {
+        int atColon = usernamePassword.indexOf(':');
         if (atColon >= 0) {
-            this.userName = UsernamePassword.substring(0, atColon);
-            this.password = UsernamePassword.substring(atColon+1);
+            this.userName = usernamePassword.substring(0, atColon);
+            this.password = usernamePassword.substring(atColon + 1);
         } else {
-            this.userName = UsernamePassword;
+            this.userName = usernamePassword;
         }
     }
 

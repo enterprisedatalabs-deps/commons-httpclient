@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.9 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.10 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -93,14 +93,14 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     }
 
     /**
-     * @see org.apache.commons.httpclient.HttpConnectionManager#getConnection(HostConfiguration)
+     * @see HttpConnectionManager#getConnection(HostConfiguration)
      */
     public HttpConnection getConnection(HostConfiguration hostConfiguration) {
         return getConnection(hostConfiguration, 0);
     }
 
     /**
-     * @see org.apache.commons.httpclient.HttpConnectionManager#getConnection(HostConfiguration, long)
+     * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
     public HttpConnection getConnection(
         HostConfiguration hostConfiguration, long timeout) {
@@ -150,7 +150,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     }
 
     /**
-     * @see org.apache.commons.httpclient.HttpConnectionManager#releaseConnection(org.apache.commons.httpclient.HttpConnection)
+     * @see HttpConnectionManager#releaseConnection(org.apache.commons.httpclient.HttpConnection)
      */
     public void releaseConnection(HttpConnection conn) {
         if (conn != httpConnection) {

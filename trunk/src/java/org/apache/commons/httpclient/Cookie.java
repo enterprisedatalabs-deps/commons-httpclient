@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.35 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.35 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.36 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.36 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.35 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.36 $ $Date: 2003/01/31 00:33:36 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -178,7 +178,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #setComment(String)
      */
     public String getComment() {
-        return _comment;
+        return cookieComment;
     }
 
     /**
@@ -188,7 +188,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #getComment()
      */
     public void setComment(String comment) {
-        _comment = comment;
+        cookieComment = comment;
     }
 
     /**
@@ -203,7 +203,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *
      */
     public Date getExpiryDate() {
-        return _expiryDate;
+        return cookieExpiryDate;
     }
 
     /**
@@ -229,7 +229,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *
      */
     public void setExpiryDate (Date expiryDate) {
-        _expiryDate = expiryDate;
+        cookieExpiryDate = expiryDate;
     }
 
 
@@ -241,7 +241,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *         of the "session"; <tt>true</tt> otherwise
      */
     public boolean isPersistent() {
-        return (null != _expiryDate);
+        return (null != cookieExpiryDate);
     }
 
 
@@ -251,7 +251,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #setDomain(java.lang.String)
      */
     public String getDomain() {
-        return _domain;
+        return cookieDomain;
     }
 
     /**
@@ -272,7 +272,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             if (ndx != -1) {
               domain = domain.substring(0, ndx);
             }
-            _domain = domain.toLowerCase();
+            cookieDomain = domain.toLowerCase();
         }
     }
 
@@ -282,7 +282,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #setPath(java.lang.String)
      */
     public String getPath() {
-        return _path;
+        return cookiePath;
     }
 
     /**
@@ -297,7 +297,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *
      */
     public void setPath(String path) {
-        _path = path;
+        cookiePath = path;
     }
 
     /**
@@ -305,7 +305,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #setSecure(boolean)
      */
     public boolean getSecure() {
-        return _secure;
+        return isSecure;
     }
 
     /**
@@ -319,7 +319,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #getSecure()
      */
     public void setSecure (boolean secure) {
-        _secure = secure;
+        isSecure = secure;
     }
 
     /**
@@ -330,7 +330,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *
      */
     public int getVersion() {
-        return _version;
+        return cookieVersion;
     }
 
     /**
@@ -343,7 +343,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *
      */
     public void setVersion(int version) {
-        _version = version;
+        cookieVersion = version;
     }
 
     /**
@@ -351,8 +351,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired() {
-        return (_expiryDate != null  
-            && _expiryDate.getTime() <= System.currentTimeMillis());
+        return (cookieExpiryDate != null  
+            && cookieExpiryDate.getTime() <= System.currentTimeMillis());
     }
 
     /**
@@ -361,8 +361,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired(Date now) {
-        return (_expiryDate != null  
-            && _expiryDate.getTime() <= now.getTime());
+        return (cookieExpiryDate != null  
+            && cookieExpiryDate.getTime() <= now.getTime());
     }
 
 
@@ -378,7 +378,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param value True if the cookie's path came from a Path attribute.
      */
     public void setPathAttributeSpecified(boolean value) {
-        _hasPathAttribute = value;
+        hasPathAttribute = value;
     }
 
     /**
@@ -389,7 +389,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return True if cookie's path was specified in the set-cookie header.
      */
     public boolean isPathAttributeSpecified() {
-        return _hasPathAttribute;
+        return hasPathAttribute;
     }
 
     /**
@@ -404,7 +404,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param value True if the cookie's domain came from a Domain attribute.
      */
     public void setDomainAttributeSpecified(boolean value) {
-        _hasDomainAttribute = value;
+        hasDomainAttribute = value;
     }
 
     /**
@@ -415,7 +415,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return True if cookie's domain was specified in the set-cookie header.
      */
     public boolean isDomainAttributeSpecified() {
-        return _hasDomainAttribute;
+        return hasDomainAttribute;
     }
 
     /**
@@ -425,8 +425,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      */
     public int hashCode() {
         return super.hashCode()
-            ^ (null == _path ? 0 : _path.hashCode())
-            ^ (null == _domain ? 0 : _domain.hashCode());
+            ^ (null == cookiePath ? 0 : cookiePath.hashCode())
+            ^ (null == cookieDomain ? 0 : cookieDomain.hashCode());
     }
 
 
@@ -809,34 +809,34 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
    // ----------------------------------------------------- Instance Variables
 
    /** My comment. */
-   private String  _comment;
+   private String  cookieComment;
 
    /** My domain. */
-   private String  _domain;
+   private String  cookieDomain;
 
    /** My expiration {@link Date}. */
-   private Date    _expiryDate;
+   private Date    cookieExpiryDate;
 
    /** My path. */
-   private String  _path;
+   private String  cookiePath;
 
    /** My secure flag. */
-   private boolean _secure;
+   private boolean isSecure;
 
    /**
     * Specifies if the set-cookie header included a Path attribute for this
     * cookie
     */
-   private boolean _hasPathAttribute = false;
+   private boolean hasPathAttribute = false;
 
    /**
     * Specifies if the set-cookie header included a Domain attribute for this
     * cookie
     */
-   private boolean _hasDomainAttribute = false;
+   private boolean hasDomainAttribute = false;
 
    /** The version of the cookie specification I was created from. */
-   private int     _version = 0;
+   private int     cookieVersion = 0;
 
    // -------------------------------------------------------------- Constants
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.15 2003/01/30 05:01:53 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2003/01/30 05:01:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.16 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
@@ -116,7 +116,7 @@ import java.util.Vector;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 1.0
- * @version $Revision: 1.15 $ $Date: 2003/01/30 05:01:53 $
+ * @version $Revision: 1.16 $ $Date: 2003/01/31 00:33:36 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -233,7 +233,7 @@ public class HeaderElement extends NameValuePair {
     // ----------------------------------------------------- Instance Variables
 
     /** My parameters, if any. */
-    private NameValuePair[] _parameters = null;
+    private NameValuePair[] parameters = null;
 
     // ------------------------------------------------------------- Properties
 
@@ -244,7 +244,7 @@ public class HeaderElement extends NameValuePair {
      * @return parameters as an array of {@link NameValuePair}s
      */
     public NameValuePair[] getParameters() {
-        return this._parameters;
+        return this.parameters;
     }
 
     /**
@@ -252,7 +252,7 @@ public class HeaderElement extends NameValuePair {
      * @param pairs The new parameters.  May be null.
      */
     protected void setParameters(final NameValuePair[] pairs) {
-        _parameters = pairs;
+        parameters = pairs;
     }
     // --------------------------------------------------------- Public Methods
 

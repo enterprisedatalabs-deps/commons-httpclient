@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.3 2003/01/30 05:01:57 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/30 05:01:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.4 2003/01/31 00:33:37 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/31 00:33:37 $
  *
  * ====================================================================
  *
@@ -68,7 +68,8 @@ package org.apache.commons.httpclient.util;
  * Executes a task with a specified timeout.
  * </p>
  * @author Ortwin Glück
- * @version $Revision: 1.3 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.4 $
  * @since 2.0
  */
 
@@ -94,7 +95,7 @@ public final class TimeoutController {
         task.start();
         try {
             task.join(timeout);
-        } catch(InterruptedException e) {
+        } catch (InterruptedException e) {
             /* if somebody interrupts us he knows what he is doing */
         }
         if (task.isAlive()) {
@@ -119,6 +120,7 @@ public final class TimeoutController {
      * Signals that the task timed out.
      */
     public static class TimeoutException extends Exception {
+        /** Create an instance */
         public TimeoutException() {
         }
     }

@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.30 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.30 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.31 2003/01/31 00:33:36 jsdever Exp $
+ * $Revision: 1.31 $
+ * $Date: 2003/01/31 00:33:36 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 2002-2003 the Apache Software Foundation.  All rights 
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -64,6 +64,8 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.util.Locale;
@@ -144,13 +146,13 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.30 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.31 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
 
     // ----------------------------------------------------------- Constructors
-
+    /** Create an instance */
     protected URI() {
     }
 
@@ -160,10 +162,11 @@ public class URI implements Cloneable, Comparable, Serializable {
      * "http://test.com/" and &lt;http://test.com/&gt;
      * 
      * @param escaped the URI character sequence
-     * @exception URIException
+     * @throws URIException If the URI cannot be created.
      * @throws NullPointerException if <code>escaped</code> is <code>null</code>
      */
-    public URI(char[] escaped) throws URIException {
+    public URI(char[] escaped) 
+        throws URIException, NullPointerException {
         parseUriReference(new String(escaped), true);
     }
 
@@ -178,7 +181,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param original the string to be represented to URI character sequence
      * It is one of absoluteURI and relativeURI.
-     * @exception URIException
+     * @throws URIException If the URI cannot be created.
      */
     public URI(String original) throws URIException {
         parseUriReference(original, false);
@@ -188,7 +191,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Construct a URI from a URL.
      *
      * @param url a valid URL.
-     * @throws URIException
+     * @throws URIException If the URI cannot be created.
      * @since 2.0 
      */
     public URI(URL url) throws URIException {
@@ -207,11 +210,11 @@ public class URI implements Cloneable, Comparable, Serializable {
      * &lt;fragment&gt;.
      *
      * @param scheme the scheme string
-     * @param scheme_specific_part scheme_specific_part
+     * @param schemeSpecificPart scheme_specific_part
      * @param fragment the fragment string
-     * @exception URIException
+     * @exception URIException If the URI cannot be created.
      */
-    public URI(String scheme, String scheme_specific_part, String fragment)
+    public URI(String scheme, String schemeSpecificPart, String fragment)
         throws URIException {
 
         // validate and contruct the URI character sequence
@@ -224,7 +227,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         } else {
             throw new URIException(URIException.PARSING, "incorrect scheme");
         }
-        _opaque = encode(scheme_specific_part, allowed_opaque_part);
+        _opaque = encode(schemeSpecificPart, allowed_opaque_part);
         // Set flag
         _is_opaque_part = true;
         _fragment = fragment.toCharArray(); 
@@ -351,9 +354,9 @@ public class URI implements Cloneable, Comparable, Serializable {
     public URI(String scheme, String userinfo, String host, int port,
             String path, String query, String fragment) throws URIException {
 
-        this(scheme, (host == null) ? null :
-                ((userinfo != null) ? userinfo + '@' : "") + host +
-                ((port != -1) ? ":" + port : ""), path, query, fragment);
+        this(scheme, (host == null) ? null 
+            : ((userinfo != null) ? userinfo + '@' : "") + host 
+                + ((port != -1) ? ":" + port : ""), path, query, fragment);
     }
 
 
@@ -446,8 +449,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
         if (base._is_opaque_part || relative._is_opaque_part) {
             this._scheme = base._scheme;
-            this._is_opaque_part = base._is_opaque_part ||
-                relative._is_opaque_part;
+            this._is_opaque_part = base._is_opaque_part 
+                || relative._is_opaque_part;
             this._opaque = relative._opaque;
             this._fragment = relative._fragment;
             this.setURI();
@@ -497,10 +500,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
         // resolve the path and query if necessary
         if (relative._scheme == null && relative._authority == null) {
-            if (
-                ( relative._path == null || relative._path.length == 0 )
-                && relative._query == null
-            ) {
+            if ((relative._path == null || relative._path.length == 0)
+                && relative._query == null) {
                 // handle a reference to the current document, see RFC 2396 
                 // section 5.2 step 2
                 this._path = base._path;
@@ -522,6 +523,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
     // --------------------------------------------------- Instance Variables
 
+    /** Version ID for serialization */
     static final long serialVersionUID = 604752400577948726L;
 
 
@@ -557,7 +559,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             // in order to support backward compatiblity
             _documentCharset = LocaleToCharsetMap.getCharset(locale);
         } else {
-            _documentCharset = (String)AccessController.doPrivileged(
+            _documentCharset = (String) AccessController.doPrivileged(
                     new GetPropertyAction("file.encoding"));
         }
     }
@@ -645,7 +647,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     protected static final BitSet digit = new BitSet(256);
     // Static initializer for digit
     static {
-        for(int i = '0'; i <= '9'; i++) {
+        for (int i = '0'; i <= '9'; i++) {
             digit.set(i);
         }
     }
@@ -694,10 +696,10 @@ public class URI implements Cloneable, Comparable, Serializable {
     // Static initializer for hex
     static {
         hex.or(digit);
-        for(int i = 'a'; i <= 'f'; i++) {
+        for (int i = 'a'; i <= 'f'; i++) {
             hex.set(i);
         }
-        for(int i = 'A'; i <= 'F'; i++) {
+        for (int i = 'A'; i <= 'F'; i++) {
             hex.set(i);
         }
     }
@@ -1525,6 +1527,8 @@ public class URI implements Cloneable, Comparable, Serializable {
 
     // ------------------------------------------- Flags for this URI-reference
 
+    // TODO: Figure out what all these variables are for and provide javadoc
+
     // URI-reference = [ absoluteURI | relativeURI ] [ "#" fragment ]
     // absoluteURI   = scheme ":" ( hier_part | opaque_part )
     protected boolean _is_hier_part;
@@ -1680,7 +1684,9 @@ public class URI implements Cloneable, Comparable, Serializable {
         throws URIException {
 
         // unescape uri characters to octets
-        if (component == null)  return null;
+        if (component == null) {  
+            return null;
+        }
 
         byte[] octets;
         try {
@@ -1693,7 +1699,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         int oi = 0; // output index
         for (int ii = 0; ii < length; oi++) {
             byte aByte = (byte) octets[ii++];
-            if (aByte == '%' && ii+2 <= length)  {
+            if (aByte == '%' && ii + 2 <= length)  {
                 byte high = (byte) Character.digit((char) octets[ii++], 16);
                 byte low = (byte) Character.digit((char) octets[ii++], 16);
                 if (high == -1 || low == -1) {
@@ -1770,16 +1776,17 @@ public class URI implements Cloneable, Comparable, Serializable {
      * if -1, it means the length of the component
      * @param generous those characters that are allowed within a component
      * @return if true, it's the correct URI character sequence
-     * @throws NullPointerException null component
      */
     protected boolean validate(char[] component, int soffset, int eoffset,
             BitSet generous) {
         // validate each component by generous characters
         if (eoffset == -1) {
-            eoffset = component.length -1;
+            eoffset = component.length - 1;
         }
         for (int i = soffset; i <= eoffset; i++) {
-            if (!generous.get(component[i])) return false;
+            if (!generous.get(component[i])) { 
+                return false;
+            }
         }
         return true;
     }
@@ -1813,8 +1820,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param original the original character sequence
      * @param escaped <code>true</code> if <code>original</code> is escaped
-     * @return the original character sequence
-     * @exception URIException
+     * @exception URIException If an error occurs.
      */
     protected void parseUriReference(String original, boolean escaped)
         throws URIException {
@@ -1873,7 +1879,9 @@ public class URI implements Cloneable, Comparable, Serializable {
          * </pre></blockquote><p>
          */
         int at = indexFirstOf(tmp, isStartedFromPath ? "/?#" : ":/?#", from);
-        if (at == -1) at = 0;
+        if (at == -1) { 
+            at = 0;
+        }
 
         /*
          * Parse the scheme.
@@ -1910,8 +1918,8 @@ public class URI implements Cloneable, Comparable, Serializable {
                 // the temporary index to start the search from
                 int next = indexFirstOf(tmp, "/?#", at + 2);
                 if (next == -1) {
-                    next = (tmp.substring(at + 2).length() == 0) ? at + 2 :
-                    tmp.length();
+                    next = (tmp.substring(at + 2).length() == 0) ? at + 2 
+                        : tmp.length();
                 }
                 parseAuthority(tmp.substring(at + 2, next), escaped);
                 from = at = next;
@@ -1940,14 +1948,14 @@ public class URI implements Cloneable, Comparable, Serializable {
             }
             if (!_is_abs_path) {
                 if (!escaped && prevalidate(tmp.substring(from, next),
-                            disallowed_rel_path) || escaped &&
-                        validate(tmp.substring(from, next).toCharArray(),
+                            disallowed_rel_path) || escaped 
+                                && validate(tmp.substring(from, next).toCharArray(),
                             rel_path)) {
                     // Set flag
                     _is_rel_path = true;
                 } else if (!escaped && prevalidate(tmp.substring(from, next),
-                            disallowed_opaque_part) || escaped &&
-                        validate(tmp.substring(from, next).toCharArray(),
+                            disallowed_opaque_part) || escaped 
+                                && validate(tmp.substring(from, next).toCharArray(),
                             opaque_part)) {
                     // Set flag
                     _is_opaque_part = true;
@@ -1972,13 +1980,13 @@ public class URI implements Cloneable, Comparable, Serializable {
          *  ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
          * </pre></blockquote><p>
          */
-        if (0 <= at && at+1 < length && tmp.charAt(at) == '?') {
+        if (0 <= at && at + 1 < length && tmp.charAt(at) == '?') {
             int next = tmp.indexOf('#', at + 1);
             if (next == -1) {
                 next = tmp.length();
             }
-            _query = (escaped) ? tmp.substring(at + 1, next).toCharArray() :
-            encode(tmp.substring(at + 1, next), allowed_query);
+            _query = (escaped) ? tmp.substring(at + 1, next).toCharArray() 
+                : encode(tmp.substring(at + 1, next), allowed_query);
             at = next;
         }
 
@@ -1994,8 +2002,8 @@ public class URI implements Cloneable, Comparable, Serializable {
             if (at + 1 == length) { // empty fragment
                 _fragment = "".toCharArray();
             } else {
-                _fragment = (escaped) ? tmp.substring(at + 1).toCharArray() :
-                encode(tmp.substring(at + 1), allowed_fragment);
+                _fragment = (escaped) ? tmp.substring(at + 1).toCharArray() 
+                    : encode(tmp.substring(at + 1), allowed_fragment);
             }
         }
 
@@ -2071,6 +2079,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param s the character array to be indexed
      * @param delim the delimiter used to index
+     * @param offset The offset.
      * @return the ealier index if there is a delimiter
      */
     protected int indexFirstOf(char[] s, char delim, int offset) {
@@ -2097,7 +2106,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @param original the original character sequence of authority component
      * @param escaped <code>true</code> if <code>original</code> is escaped
-     * @exception URIException
+     * @exception URIException If an error occurs.
      */
     protected void parseAuthority(String original, boolean escaped)
         throws URIException {
@@ -2106,13 +2115,13 @@ public class URI implements Cloneable, Comparable, Serializable {
         _is_reg_name = _is_server =
         _is_hostname = _is_IPv4address = _is_IPv6reference = false;
 
-        boolean has_port = true;
+        boolean hasPort = true;
         int from = 0;
         int next = original.indexOf('@');
         if (next != -1) { // neither -1 and 0
             // each protocol extented from URI supports the specific userinfo
-            _userinfo = (escaped) ? original.substring(0, next).toCharArray() :
-            encode(original.substring(0, next), allowed_userinfo);
+            _userinfo = (escaped) ? original.substring(0, next).toCharArray() 
+                : encode(original.substring(0, next), allowed_userinfo);
             from = next + 1;
         }
         next = original.indexOf('[', from);
@@ -2124,15 +2133,15 @@ public class URI implements Cloneable, Comparable, Serializable {
                 next++;
             }
             // In IPv6reference, '[', ']' should be excluded
-            _host = (escaped) ? original.substring(from, next).toCharArray() :
-            encode(original.substring(from, next), allowed_IPv6reference);
+            _host = (escaped) ? original.substring(from, next).toCharArray() 
+                : encode(original.substring(from, next), allowed_IPv6reference);
             // Set flag
             _is_IPv6reference = true;
         } else { // only for !_is_IPv6reference
             next = original.indexOf(':', from);
             if (next == -1) {
                 next = original.length();
-                has_port = false;
+                hasPort = false;
             }
             // REMINDME: it doesn't need the pre-validation
             _host = original.substring(from, next).toCharArray();
@@ -2152,11 +2161,11 @@ public class URI implements Cloneable, Comparable, Serializable {
             _is_server = _is_hostname = _is_IPv4address =
             _is_IPv6reference = false;
             // set a registry-based naming authority
-            _authority = (escaped) ? original.toString().toCharArray() :
-            encode(original.toString(), allowed_reg_name);
+            _authority = (escaped) ? original.toString().toCharArray() 
+                : encode(original.toString(), allowed_reg_name);
         } else {
-            if (original.length()-1 > next && has_port &&
-                    original.charAt(next) == ':') { // not empty
+            if (original.length() - 1 > next && hasPort 
+                && original.charAt(next) == ':') { // not empty
                 from = next + 1;
                 try {
                     _port = Integer.parseInt(original.substring(from));
@@ -2441,7 +2450,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param charset the default charset for each protocol
      * @throws CharsetChanged charset changed
      */
-    public static void setProtocolCharset(String charset) {
+    public static void setProtocolCharset(String charset) 
+        throws CharsetChanged {
+            
         _protocolCharset = charset;
         throw new CharsetChanged(CharsetChanged.PROTOCOL_CHARSET,
                 "the default protocol charset changed");
@@ -2503,7 +2514,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param charset the default charset for the document
      * @throws CharsetChanged charset changed
      */
-    public static void setDocumentCharset(String charset) {
+    public static void setDocumentCharset(String charset) 
+        throws CharsetChanged {
+            
         _documentCharset = charset;
         throw new CharsetChanged(CharsetChanged.DOCUMENT_CHARSET,
                 "the default document charset changed");
@@ -2551,10 +2564,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      * </pre></blockquote><p>
      *
      * @param escapedAuthority the raw escaped authority
-     * @exception URIException
+     * @exception URIException If {@link 
+     * #parseAuthority(java.lang.String,boolean)} fails
      * @throws NullPointerException null authority
      */
-    public void setRawAuthority(char[] escapedAuthority) throws URIException {
+    public void setRawAuthority(char[] escapedAuthority) 
+        throws URIException, NullPointerException {
+            
         parseAuthority(new String(escapedAuthority), true);
         setURI();
     }
@@ -2566,7 +2582,8 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Note that there is no setAuthority method by the escape encoding reason.
      *
      * @param escapedAuthority the escaped authority string
-     * @exception URIException
+     * @exception URIException If {@link 
+     * #parseAuthority(java.lang.String,boolean)} fails
      */
     public void setEscapedAuthority(String escapedAuthority)
         throws URIException {
@@ -2600,8 +2617,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the authority.
      *
      * @return the authority
-     * @exception URIException
-     * @see #decode
+     * @exception URIException If {@link #decode(char[])} fails
      */
     public String getAuthority() throws URIException {
         return (_authority == null) ? null : decode(_authority);
@@ -2635,8 +2651,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the userinfo.
      *
      * @return the userinfo
-     * @exception URIException
-     * @see #decode
+     * @exception URIException If {@link #decode(char[])} fails
      * @see #getAuthority
      */
     public String getUserinfo() throws URIException {
@@ -2666,8 +2681,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * </pre></blockquote><p>
      *
      * @return the host
-     * @exception URIException
-     * @see #decode
+     * @exception URIException If {@link #decode(char[])} fails
      * @see #getAuthority
      */
     public String getHost() throws URIException {
@@ -2707,28 +2721,34 @@ public class URI implements Cloneable, Comparable, Serializable {
         // remove the fragment identifier
         escapedPath = removeFragmentIdentifier(escapedPath);
         if (_is_net_path || _is_abs_path) {
-            if (escapedPath[0] != '/')
+            if (escapedPath[0] != '/') {
                 throw new URIException(URIException.PARSING,
                         "not absolute path");
-            if (!validate(escapedPath, abs_path))
+            }
+            if (!validate(escapedPath, abs_path)) {
                 throw new URIException(URIException.ESCAPING,
                         "escaped absolute path not valid");
+            }
             _path = escapedPath;
         } else if (_is_rel_path) {
             int at = indexFirstOf(escapedPath, '/');
-            if (at == 0)
+            if (at == 0) {
                 throw new URIException(URIException.PARSING, "incorrect path");
-            if (at > 0 && !validate(escapedPath, 0, at - 1, rel_segment) &&
-                    !validate(escapedPath, at, -1, abs_path) ||
-                    at < 0 && !validate(escapedPath, 0, -1, rel_segment))
+            }
+            if (at > 0 && !validate(escapedPath, 0, at - 1, rel_segment) 
+                && !validate(escapedPath, at, -1, abs_path) 
+                || at < 0 && !validate(escapedPath, 0, -1, rel_segment)) {
+            
                 throw new URIException(URIException.ESCAPING,
                         "escaped relative path not valid");
+            }
             _path = escapedPath;
         } else if (_is_opaque_part) {
-            if (!uric_no_slash.get(escapedPath[0]) &&
-                    !validate(escapedPath, 1, -1, uric))
+            if (!uric_no_slash.get(escapedPath[0]) 
+                && !validate(escapedPath, 1, -1, uric)) {
                 throw new URIException(URIException.ESCAPING,
                     "escaped opaque part not valid");
+            }
             _opaque = escapedPath;
         } else {
             throw new URIException(URIException.PARSING, "incorrect path");
@@ -2773,9 +2793,10 @@ public class URI implements Cloneable, Comparable, Serializable {
         } else if (_is_rel_path) {
             StringBuffer buff = new StringBuffer(path.length());
             int at = path.indexOf('/');
-            if (at == 0) // never 0
+            if (at == 0) { // never 0
                 throw new URIException(URIException.PARSING,
                         "incorrect relative path");
+            }
             if (at > 0) {
                 buff.append(encode(path.substring(0, at), allowed_rel_path));
                 buff.append(encode(path.substring(at), allowed_abs_path));
@@ -2798,31 +2819,31 @@ public class URI implements Cloneable, Comparable, Serializable {
     /**
      * Resolve the base and relative path.
      *
-     * @param base_path a character array of the base_path
-     * @param rel_path a character array of the rel_path
+     * @param basePath a character array of the basePath
+     * @param relPath a character array of the relPath
      * @return the resolved path
      * @exception URIException no more higher path level to be resolved
      */
-    protected char[] resolvePath(char[] base_path, char[] rel_path)
+    protected char[] resolvePath(char[] basePath, char[] relPath)
         throws URIException {
 
         // REMINDME: paths are never null
-        String base = (base_path == null) ? "" : new String(base_path);
+        String base = (basePath == null) ? "" : new String(basePath);
         int at = base.lastIndexOf('/');
         if (at != -1) {
-            base_path = base.substring(0, at + 1).toCharArray();
+            basePath = base.substring(0, at + 1).toCharArray();
         }
         // _path could be empty
-        if (rel_path == null || rel_path.length == 0) {
-            return normalize(base_path);
-        } else if (rel_path[0] == '/') {
-            return rel_path;
+        if (relPath == null || relPath.length == 0) {
+            return normalize(basePath);
+        } else if (relPath[0] == '/') {
+            return relPath;
         } else {
-            StringBuffer buff = new StringBuffer(base.length() +
-                rel_path.length);
+            StringBuffer buff = new StringBuffer(base.length() 
+                + relPath.length);
             if (at != -1) {
                 buff.append(base.substring(0, at + 1));
-                buff.append(rel_path);
+                buff.append(relPath);
             }
             return normalize(buff.toString().toCharArray());
         }
@@ -2967,7 +2988,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      *   path          = [ abs_path | opaque_part ]
      * </pre></blockquote><p>
      * @return the path string
-     * @exception URIException
+     * @exception URIException If {@link #decode(char[])} fails.
      * @see #decode
      */
     public String getPath() throws URIException { 
@@ -2982,7 +3003,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @return the raw-escaped basename
      */
     public char[] getRawName() {
-        if (_path == null) return null;
+        if (_path == null) { 
+            return null;
+        }
 
         int at = 0;
         for (int i = _path.length - 1; i >= 0; i--) {
@@ -3086,9 +3109,10 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
         // remove the fragment identifier
         escapedQuery = removeFragmentIdentifier(escapedQuery);
-        if (!validate(escapedQuery, query))
+        if (!validate(escapedQuery, query)) {
             throw new URIException(URIException.ESCAPING,
                     "escaped query not valid");
+        }
         _query = escapedQuery;
         setURI();
     }
@@ -3183,9 +3207,10 @@ public class URI implements Cloneable, Comparable, Serializable {
             hash = 0;
             return;
         }
-        if (!validate(escapedFragment, fragment))
+        if (!validate(escapedFragment, fragment)) {
             throw new URIException(URIException.ESCAPING,
                     "escaped fragment not valid");
+        }
         _fragment = escapedFragment;
         hash = 0;
     }
@@ -3211,7 +3236,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Set the fragment.
      *
      * @param fragment the fragment string.
-     * @exception URIException
+     * @exception URIException If an error occurs.
      */
     public void setFragment(String fragment) throws URIException {
         if (fragment == null || fragment.length() == 0) {
@@ -3275,7 +3300,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @return the component that the fragment identifier is removed
      */
     protected char[] removeFragmentIdentifier(char[] component) {
-        if (component == null) return null;
+        if (component == null) { 
+            return null;
+        }
         int lastIndex = new String(component).indexOf('#');
         if (lastIndex != -1) {
             component = new String(component).substring(0,
@@ -3294,7 +3321,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      */
     protected char[] normalize(char[] path) throws URIException {
 
-        if (path == null) return null;
+        if (path == null) { 
+            return null;
+        }
 
         String normalized = new String(path);
         boolean endsWithSlash = true;
@@ -3312,15 +3341,15 @@ public class URI implements Cloneable, Comparable, Serializable {
             if (at == -1) {
                 break;
             }
-            normalized = normalized.substring(0, at) +
-            normalized.substring(at + 2);
+            normalized = normalized.substring(0, at) 
+                + normalized.substring(at + 2);
         }
         while (true) {
             // Resolve occurrences of "//" in the normalized path
             int at = normalized.indexOf("//");
             if (at != -1) {
-                normalized = normalized.substring(0, at) +
-                    normalized.substring(at+ 1);
+                normalized = normalized.substring(0, at) 
+                    + normalized.substring(at + 1);
                 continue;
             }
             // Resolve occurrences of "/../" in the normalized path
@@ -3331,7 +3360,7 @@ public class URI implements Cloneable, Comparable, Serializable {
             if (at == 0) {
                 // no more higher path level to be normalized
                 if (!endsWithSlash && normalized.endsWith("/")) {
-                    normalized = normalized.substring(0, normalized.length()-1);
+                    normalized = normalized.substring(0, normalized.length() - 1);
                 } else if (endsWithSlash && !normalized.endsWith("/")) {
                     normalized = normalized + "/";
                 }
@@ -3342,12 +3371,12 @@ public class URI implements Cloneable, Comparable, Serializable {
                 // consider the rel_path
                 normalized = normalized.substring(at + 4);
             } else {
-                normalized = normalized.substring(0, backward) +
-                normalized.substring(at + 3);
+                normalized = normalized.substring(0, backward) 
+                    + normalized.substring(at + 3);
             }
         }
         if (!endsWithSlash && normalized.endsWith("/")) {
-            normalized = normalized.substring(0, normalized.length()-1);
+            normalized = normalized.substring(0, normalized.length() - 1);
         } else if (endsWithSlash && !normalized.endsWith("/")) {
             normalized = normalized + "/";
         }
@@ -3443,8 +3472,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Write the content of this URI.
      *
      * @param oos the object-output stream
+     * @throws IOException If an IO problem occurs.
      */
-    protected void writeObject(java.io.ObjectOutputStream oos)
+    protected void writeObject(ObjectOutputStream oos)
         throws IOException {
 
         oos.defaultWriteObject();
@@ -3455,8 +3485,11 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Read a URI.
      *
      * @param ois the object-input stream
+     * @throws ClassNotFoundException If one of the classes specified in the
+     * input stream cannot be found.
+     * @throws IOException If an IO problem occurs.
      */
-    protected void readObject(java.io.ObjectInputStream ois)
+    protected void readObject(ObjectInputStream ois)
         throws ClassNotFoundException, IOException {
 
         ois.defaultReadObject();
@@ -3496,12 +3529,13 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @return 0, if it's same,
      * -1, if failed, first being compared with in the authority component
      * @exception ClassCastException not URI argument
-     * @throws NullPointerException null object
      */
-    public int compareTo(Object obj) {
+    public int compareTo(Object obj) throws ClassCastException {
 
         URI another = (URI) obj;
-        if (!equals(_authority, another.getRawAuthority())) return -1;
+        if (!equals(_authority, another.getRawAuthority())) { 
+            return -1;
+        }
         return toString().compareTo(another.toString());
     }
 
@@ -3598,8 +3632,12 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @return the URI reference character sequence
      */
     public char[] getRawURIReference() {
-        if (_fragment == null) return _uri;
-        if (_uri == null) return _fragment;
+        if (_fragment == null) { 
+            return _uri;
+        }
+        if (_uri == null) { 
+            return _fragment;
+        }
         // if _uri != null &&  _fragment != null
         String uriReference = new String(_uri) + "#" + new String(_fragment);
         return uriReference.toCharArray();
@@ -3621,8 +3659,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * Get the original URI reference string.
      *
      * @return the original URI reference string
-     * @exception URIException
-     * @see #decode
+     * @throws URIException If {@link #decode(char[])} fails.
      */
     public String getURIReference() throws URIException {
         char[] uriReference = getRawURIReference();
@@ -3657,6 +3694,10 @@ public class URI implements Cloneable, Comparable, Serializable {
     /** 
      * The charset-changed normal operation to represent to be required to
      * alert to user the fact the default charset is changed.
+     * 
+     * TODO: This should be renamed to CharsetChangedException and made a top
+     * level class.  There is no reason (that I can see) to have this as an
+     * inner class.
      */
     public static class CharsetChanged extends RuntimeException {
 
@@ -3676,31 +3717,21 @@ public class URI implements Cloneable, Comparable, Serializable {
 
         // ---------------------------------------------------------- constants
 
-        /*
-         * No specified reason code.
-         */
+        /** No specified reason code. */
         public static final int UNKNOWN = 0;
 
-        /*
-         * Protocol charset changed.
-         */
+        /** Protocol charset changed. */
         public static final int PROTOCOL_CHARSET = 1;
 
-        /*
-         * Document charset changed.
-         */
+        /** Document charset changed. */
         public static final int DOCUMENT_CHARSET = 2;
 
         // ------------------------------------------------- instance variables
 
-        /*
-         * The reason code.
-         */
+        /** The reason code. */
         private int reasonCode;
 
-        /*
-         * The reason message.
-         */
+        /** The reason message. */
         private String reason;
 
         // ------------------------------------------------------------ methods
@@ -3727,72 +3758,75 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /** 
-     * A mapping to determine the (somewhat arbitrarily) preferred charset for 
-     * a given locale.  Supports all locales recognized in JDK 1.1.
+     * A mapping to determine the (somewhat arbitrarily) preferred charset for a
+     * given locale.  Supports all locales recognized in JDK 1.1.
      * <p>
      * The distribution of this class is Servlets.com.    It was originally
      * written by Jason Hunter [jhunter at acm.org] and used by with permission.
      */
     public static class LocaleToCharsetMap {
 
-        private static Hashtable map;
+        /** A mapping of language code to charset */
+        private static final Hashtable LOCALE_TO_CHARSET_MAP;
         static {
-            map = new Hashtable();
-            map.put("ar", "ISO-8859-6");
-            map.put("be", "ISO-8859-5");
-            map.put("bg", "ISO-8859-5");
-            map.put("ca", "ISO-8859-1");
-            map.put("cs", "ISO-8859-2");
-            map.put("da", "ISO-8859-1");
-            map.put("de", "ISO-8859-1");
-            map.put("el", "ISO-8859-7");
-            map.put("en", "ISO-8859-1");
-            map.put("es", "ISO-8859-1");
-            map.put("et", "ISO-8859-1");
-            map.put("fi", "ISO-8859-1");
-            map.put("fr", "ISO-8859-1");
-            map.put("hr", "ISO-8859-2");
-            map.put("hu", "ISO-8859-2");
-            map.put("is", "ISO-8859-1");
-            map.put("it", "ISO-8859-1");
-            map.put("iw", "ISO-8859-8");
-            map.put("ja", "Shift_JIS");
-            map.put("ko", "EUC-KR");
-            map.put("lt", "ISO-8859-2");
-            map.put("lv", "ISO-8859-2");
-            map.put("mk", "ISO-8859-5");
-            map.put("nl", "ISO-8859-1");
-            map.put("no", "ISO-8859-1");
-            map.put("pl", "ISO-8859-2");
-            map.put("pt", "ISO-8859-1");
-            map.put("ro", "ISO-8859-2");
-            map.put("ru", "ISO-8859-5");
-            map.put("sh", "ISO-8859-5");
-            map.put("sk", "ISO-8859-2");
-            map.put("sl", "ISO-8859-2");
-            map.put("sq", "ISO-8859-2");
-            map.put("sr", "ISO-8859-5");
-            map.put("sv", "ISO-8859-1");
-            map.put("tr", "ISO-8859-9");
-            map.put("uk", "ISO-8859-5");
-            map.put("zh", "GB2312");
-            map.put("zh_TW", "Big5");
+            LOCALE_TO_CHARSET_MAP = new Hashtable();
+            LOCALE_TO_CHARSET_MAP.put("ar", "ISO-8859-6");
+            LOCALE_TO_CHARSET_MAP.put("be", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("bg", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("ca", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("cs", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("da", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("de", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("el", "ISO-8859-7");
+            LOCALE_TO_CHARSET_MAP.put("en", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("es", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("et", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("fi", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("fr", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("hr", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("hu", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("is", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("it", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("iw", "ISO-8859-8");
+            LOCALE_TO_CHARSET_MAP.put("ja", "Shift_JIS");
+            LOCALE_TO_CHARSET_MAP.put("ko", "EUC-KR");
+            LOCALE_TO_CHARSET_MAP.put("lt", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("lv", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("mk", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("nl", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("no", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("pl", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("pt", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("ro", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("ru", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("sh", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("sk", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("sl", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("sq", "ISO-8859-2");
+            LOCALE_TO_CHARSET_MAP.put("sr", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("sv", "ISO-8859-1");
+            LOCALE_TO_CHARSET_MAP.put("tr", "ISO-8859-9");
+            LOCALE_TO_CHARSET_MAP.put("uk", "ISO-8859-5");
+            LOCALE_TO_CHARSET_MAP.put("zh", "GB2312");
+            LOCALE_TO_CHARSET_MAP.put("zh_TW", "Big5");
         }
        
         /**
          * Get the preferred charset for the given locale.
          *
          * @param locale the locale
-         * @return the preferred charset
-         * or null if the locale is not recognized
+         * @return the preferred charset or null if the locale is not
+         * recognized.
          */
         public static String getCharset(Locale locale) {
             // try for an full name match (may include country)
-            String charset = (String) map.get(locale.toString());
-            if (charset != null) return charset;
+            String charset = (String) LOCALE_TO_CHARSET_MAP.get(locale.toString());
+            if (charset != null) { 
+                return charset;
+            }
            
             // if a full name didn't match, try just the language
-            charset = (String) map.get(locale.getLanguage());
+            charset = (String) LOCALE_TO_CHARSET_MAP.get(locale.getLanguage());
             return charset;  // may be null
         }
 
