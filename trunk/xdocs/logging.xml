@@ -3,13 +3,13 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.2 2002/08/04 11:53:30 dion Exp $</revision>
+      <revision>$Id: logging.xml,v 1.3 2002/08/08 01:56:44 sullis Exp $</revision>
    </properties>
 
    <body>
       <section name="Logging Practices">
          <p>
-            <em>HttpClient</em> utilized the logging interface provided by the
+            <em>HttpClient</em> utilizes the logging interface provided by the
             <a href="http://jakarta.apache.org/commons/logging.html">
             Jakarta Commons Logging</a> package.  Commons Logging provides
             a simple and generalized 
