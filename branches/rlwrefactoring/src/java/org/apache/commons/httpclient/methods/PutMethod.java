@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.9 2001/08/16 23:55:27 rwaldhoff Exp $
- * $Revision: 1.3.2.9 $
- * $Date: 2001/08/16 23:55:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.10 2001/08/17 19:19:11 rwaldhoff Exp $
+ * $Revision: 1.3.2.10 $
+ * $Date: 2001/08/17 19:19:11 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -197,7 +197,7 @@ public class PutMethod
     protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
         super.generateRequestHeaders(state,conn);
         // Send expectation header
-        if(http11 && !requestHeaders.containsKey("expect")) {
+        if(isHttp11() && null == getRequestHeader("expect")) {
             setRequestHeader("Expect","100-continue");
         }
     }
@@ -209,11 +209,11 @@ public class PutMethod
      * read.
      */
     protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
-        if(requestHeaders.containsKey("expect") && statusCode != HttpStatus.SC_CONTINUE) {
+        if(null != getRequestHeader("expect") && getStatusCode() != HttpStatus.SC_CONTINUE) {
             return false;
         }
         RequestOutputStream out = conn.getRequestOutputStream();
-        if((http11) && (getRequestHeader("Content-Length") == null)) {
+        if(isHttp11() && (null == getRequestHeader("Content-Length"))) {
             out.setUseChunking(true);
         }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.19 2001/08/16 23:59:14 rwaldhoff Exp $
- * $Revision: 1.10.2.19 $
- * $Date: 2001/08/16 23:59:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.20 2001/08/17 19:19:10 rwaldhoff Exp $
+ * $Revision: 1.10.2.20 $
+ * $Date: 2001/08/17 19:19:10 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -62,7 +62,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.19 2001/08/16 23:59:14 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.20 2001/08/17 19:19:10 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -643,7 +643,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         // add default user agent
         if (!requestHeaders.containsKey("user-agent")) {
-            setRequestHeader(HttpClient.USER_AGENT);
+            setRequestHeader(HttpMethodBase.USER_AGENT);
         }
 
         // add host (should do this conditionally?, i.e., don't send to http/1.0?)
@@ -907,7 +907,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         if(setCookieHeader != null) {
             try {
-                Cookie[] cookies = Cookie.parse(conn.getHost(), setCookieHeader);
+                Cookie[] cookies = Cookie.parse(conn.getHost(), getPath(), conn.isSecure(), setCookieHeader);
                 state.addCookies(cookies);
             } catch (Exception e) {
                 log.error("processResponseHeaders(State,HttpConnection)",e);
@@ -1021,6 +1021,14 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     // ---------------------------------------------- Protected Utility Methods
 
+    protected boolean isHttp11() {
+        return http11;
+    }
+
+    protected void setHttp11(boolean http11) {
+        this.http11 = http11;
+    }
+
     /**
      * Throws an {@link IllegalStateException} if
      * {@link #used}.
@@ -1083,17 +1091,26 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     // ----------------------------------------------------- Instance Variables
 
-    protected String path = null;
-    protected boolean followRedirects = false;
-    protected String queryString = null;
-    protected HashMap requestHeaders = new HashMap();
-    protected HashMap responseHeaders = new HashMap();
-    protected int statusCode = -1;
-    protected String statusText = null;
-    protected boolean used = false;
-    protected boolean http11 = true;
-    protected boolean bodySent = false;
-    protected byte[] responseBody = null;
+    private String path = null;
+    private boolean followRedirects = false;
+    private String queryString = null;
+    private HashMap requestHeaders = new HashMap();
+    private HashMap responseHeaders = new HashMap();
+    private int statusCode = -1;
+    private String statusText = null;
+    private boolean used = false;
+    private boolean http11 = true;
+    private boolean bodySent = false;
+    private byte[] responseBody = null;
+
+
+    // -------------------------------------------------------------- Constants
+
+    /**
+     * User Agent header.
+     */
+    public static final Header USER_AGENT =
+        new Header("User-Agent", "Jakarta HTTP Client/1.0");
 
 }
 

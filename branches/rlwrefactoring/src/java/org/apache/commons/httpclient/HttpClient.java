@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.5 2001/08/16 23:56:13 rwaldhoff Exp $
- * $Revision: 1.31.2.5 $
- * $Date: 2001/08/16 23:56:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.31.2.6 2001/08/17 19:19:10 rwaldhoff Exp $
+ * $Revision: 1.31.2.6 $
+ * $Date: 2001/08/17 19:19:10 $
  *
  * ====================================================================
  *
@@ -50,12 +50,6 @@ public class HttpClient {
 
     /** <tt>org.apache.commons.httpclient.HttpClient</tt> log. */
     static private final Log log = LogSource.getInstance("org.apache.commons.httpclient.HttpClient");
-
-    /**
-     * User Agent header.
-     */
-    public static final Header USER_AGENT =
-        new Header("User-Agent", "Jakarta HTTP Client/1.0");
 
     // ----------------------------------------------------------- Constructors
 
