@@ -7,7 +7,7 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: applications.xml,v 1.11 2003/03/05 15:51:41 jsdever Exp $</revision>
+    <revision>$Id: applications.xml,v 1.12 2003/04/06 18:57:52 jsdever Exp $</revision>
   </properties>
 
   <body>
@@ -96,6 +96,13 @@
           is an in-browser web page wrapper develeopment system that returns
           it's extraction result as XML using XSLT generated from intuitive user input.
           Commons HttpClient is used as the robust base of the whole system.
+        </dd>
+
+        <dt><a href="http://furies.sourceforge.net/">Furies</a></dt>
+        <dd>
+            A web site testing tool that uses HttpClient to download web site resource. 
+            Each web site resource can be then tested against one of the pre-packaged tests from 
+            Furies or you can easily write your own.
         </dd>
 
       </dl>
