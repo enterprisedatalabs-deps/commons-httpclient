@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.5 2001/08/13 23:35:29 rwaldhoff Exp $
- * $Revision: 1.2.2.5 $
- * $Date: 2001/08/13 23:35:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.6 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.2.2.6 $
+ * $Date: 2001/08/15 23:19:34 $
  *
  * ====================================================================
  *
@@ -314,11 +314,46 @@ public class GetMethod extends HttpMethodBase {
         setFollowRedirects(true);
     }
 
+   public byte[] getResponseBody() {
+       // should flip this around so AsString uses bytes
+       return getResponseBodyAsString().getBytes();
+   }
+
+   public String getResponseBodyAsString() {
+       // should flip this around so AsString uses bytes
+       checkUsed();
+       if (useDisk) {
+           try {
+               InputStream is = new FileInputStream(fileData);
+               byte[] buffer = new byte[4096];
+               ByteArrayOutputStream os = new ByteArrayOutputStream();
+               int nb = 0;
+               while (true) {
+                   nb = is.read(buffer);
+                   if (nb == -1)
+                       break;
+                   os.write(buffer, 0, nb);
+               }
+               is.close();
+               return os.toString();
+           } catch(IOException e) {
+               log.error("Exception in GetMethod.getResponseBodyAsString() while retrieving data from file \"" + fileData + "\".",e);
+               return null;
+           }
+       } else {
+           if (memoryData != null) {
+               return new String(memoryData);
+           } else {
+               return "";
+           }
+       }
+   }
+
 
     /**
      * Get read data.
      */
-    public InputStream getData()
+    public InputStream getResponseBodyAsStream()
         throws IOException {
 
         checkUsed();
@@ -329,37 +364,6 @@ public class GetMethod extends HttpMethodBase {
             if (memoryData == null)
                 throw new IOException("Data not found");
             return new ByteArrayInputStream(memoryData);
-        }
-
-    }
-
-
-    /**
-     * Get read data as a String.
-     */
-    public String getDataAsString()
-        throws IOException {
-
-        checkUsed();
-
-        if (useDisk) {
-            InputStream is = new FileInputStream(fileData);
-            byte[] buffer = new byte[4096];
-            ByteArrayOutputStream os = new ByteArrayOutputStream();
-            int nb = 0;
-            while (true) {
-                nb = is.read(buffer);
-                if (nb == -1)
-                    break;
-                os.write(buffer, 0, nb);
-            }
-            is.close();
-            return os.toString();
-        } else {
-            if (memoryData != null)
-                return new String(memoryData);
-            else
-                return "";
         }
 
     }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.6 2001/08/15 22:55:04 rwaldhoff Exp $
- * $Revision: 1.5.2.6 $
- * $Date: 2001/08/15 22:55:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.5.2.7 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.5.2.7 $
+ * $Date: 2001/08/15 23:19:34 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -13,7 +13,6 @@
 package org.apache.commons.httpclient;
 
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.Collection;
@@ -161,6 +160,12 @@ public interface HttpMethod {
      * Return the specified response headers.
      */
     public Header getResponseHeader(String headerName);
+
+    public byte[] getResponseBody();
+
+    public String getResponseBodyAsString();
+
+    public InputStream getResponseBodyAsStream() throws IOException;
 
     /**
      * Return <tt>true</tt> if I have been {@link #execute executed}

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.1.2.1 2001/08/10 23:05:51 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/10 23:05:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.1.2.2 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/15 23:19:34 $
  *
  * ====================================================================
  *
@@ -79,7 +79,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.1.2.1 2001/08/10 23:05:51 rwaldhoff Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.1.2.2 2001/08/15 23:19:34 rwaldhoff Exp $
  */
 public class TestMethodsLocalHost extends TestCase {
 
@@ -157,7 +157,7 @@ public class TestMethodsLocalHost extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
             assert("No data returned.",
                    (data.length() > 0));
@@ -178,7 +178,7 @@ public class TestMethodsLocalHost extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             // This enumeration musn't be empty
             assert("No data returned.",
                    (data.length() > 0));

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.1.2.2 2001/08/13 15:57:43 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/13 15:57:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/15 23:19:34 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -31,7 +31,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.localHost" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.1.2.2 2001/08/13 15:57:43 rwaldhoff Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
  */
 public class TestGetMethodLocal extends TestCase {
 
@@ -84,7 +84,7 @@ public class TestGetMethodLocal extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             assert("No data returned.",(data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
@@ -107,7 +107,7 @@ public class TestGetMethodLocal extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             assert("No data returned.",(data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
@@ -130,7 +130,7 @@ public class TestGetMethodLocal extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             assert("No data returned.",(data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();
@@ -149,7 +149,7 @@ public class TestGetMethodLocal extends TestCase {
         }
 
         try {
-            String data = method.getDataAsString();
+            String data = method.getResponseBodyAsString();
             assert("No data returned.",(data.length() > 0));
         } catch (Throwable t) {
             t.printStackTrace();

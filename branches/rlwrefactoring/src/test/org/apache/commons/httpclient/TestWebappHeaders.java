@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/13 16:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.1.2.2 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/15 23:19:34 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.1.2.2 2001/08/15 23:19:34 rwaldhoff Exp $
  */
 public class TestWebappHeaders extends TestCase {
 
@@ -85,8 +85,8 @@ public class TestWebappHeaders extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         // Tomcat 4 at least converts the header name to lower case
-        assert(method.getDataAsString().indexOf("name=\"addrequestheader(header)\";value=\"True\"<br>") >= 0);
-        assert(method.getDataAsString().indexOf("name=\"addrequestheader(string,string)\";value=\"Also True\"<br>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("name=\"addrequestheader(header)\";value=\"True\"<br>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("name=\"addrequestheader(string,string)\";value=\"Also True\"<br>") >= 0);
     }
 
     /**
@@ -106,7 +106,7 @@ public class TestWebappHeaders extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         // Tomcat 4 at least converts the header name to lower case
-        assert(!(method.getDataAsString().indexOf("xxx-a-header") >= 0));
+        assert(!(method.getResponseBodyAsString().indexOf("xxx-a-header") >= 0));
     }
 
     /**
@@ -126,7 +126,7 @@ public class TestWebappHeaders extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         // Tomcat 4 at least converts the header name to lower case
-        assert(method.getDataAsString().indexOf("name=\"xxx-a-header\";value=\"two\"<br>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("name=\"xxx-a-header\";value=\"two\"<br>") >= 0);
     }
 
     /**

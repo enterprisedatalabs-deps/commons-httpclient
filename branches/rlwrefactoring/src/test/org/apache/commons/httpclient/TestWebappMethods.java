@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/14 23:06:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/15 23:19:34 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappMethods.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
+ * @version $Id: TestWebappMethods.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
  */
 public class TestWebappMethods extends TestCase {
 
@@ -83,7 +83,7 @@ public class TestWebappMethods extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
 
         method.recycle();
@@ -95,7 +95,7 @@ public class TestWebappMethods extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
 
@@ -113,7 +113,7 @@ public class TestWebappMethods extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
         assertEquals(200,method.getStatusCode());
 
         method.recycle();
@@ -125,7 +125,7 @@ public class TestWebappMethods extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
 
@@ -272,7 +272,7 @@ public class TestWebappMethods extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        assert(method.getDataAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
 

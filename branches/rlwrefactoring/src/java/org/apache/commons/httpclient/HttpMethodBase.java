@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.16 2001/08/15 22:55:04 rwaldhoff Exp $
- * $Revision: 1.10.2.16 $
- * $Date: 2001/08/15 22:55:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.17 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.10.2.17 $
+ * $Date: 2001/08/15 23:19:34 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -15,6 +15,7 @@ package org.apache.commons.httpclient;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.Iterator;
 import java.util.HashMap;
@@ -67,7 +68,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.16 2001/08/15 22:55:04 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.17 2001/08/15 23:19:34 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -293,6 +294,18 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public Header getResponseHeader(String headerName) {
         return (Header)(responseHeaders.get(headerName.toLowerCase()));
+    }
+
+    public byte[] getResponseBody() {
+        return responseBody;
+    }
+
+    public String getResponseBodyAsString() {
+        return null == responseBody ? null : new String(responseBody);
+    }
+
+    public InputStream getResponseBodyAsStream() throws IOException {
+        return null == responseBody ? null : new ByteArrayInputStream(responseBody);
     }
 
     /**

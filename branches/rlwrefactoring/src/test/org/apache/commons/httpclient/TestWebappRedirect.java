@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/08/14 23:06:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/08/15 23:19:34 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -33,7 +33,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
  */
 public class TestWebappRedirect extends TestCase {
 
@@ -83,7 +83,7 @@ public class TestWebappRedirect extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
     }
 
     public void testRedirectWithQueryString() throws Exception {
@@ -99,8 +99,8 @@ public class TestWebappRedirect extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
-        assert(method.getDataAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
     }
 
     public void testRecursiveRedirect() throws Exception {
@@ -121,8 +121,8 @@ public class TestWebappRedirect extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
-        assert(method.getDataAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
     }
 
     public void testPostRedirect() throws Exception {
@@ -140,10 +140,10 @@ public class TestWebappRedirect extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
-        assert(method.getDataAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
-        assert(method.getDataAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
-        assert(method.getDataAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
-        assert(method.getDataAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<title>Param Servlet: POST</title>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("<p>QueryString=\"foo=bar&bar=foo\"</p>") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("name=\"para\";value=\"meter\"") >= 0);
+        assert(method.getResponseBodyAsString().indexOf("name=\"param\";value=\"eter\"") >= 0);
     }
 
     public void testPutRedirect() throws Exception {
