@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.4 2002/10/10 04:05:54 jericho Exp $
- * $Revision: 1.4 $
- * $Date: 2002/10/10 04:05:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.5 2002/10/21 12:48:00 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/10/21 12:48:00 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.4 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.5 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -328,6 +328,21 @@ public class URIUtil {
         return encode(unescaped, URI.allowed_query, charset);
     }
 
+
+    /**
+     * Escape and encode a given string and the default protocol charset.
+     *
+     * @param unescaped a string
+     * @return the escaped string
+     * @exception URIException
+     * @see URI#getProtocolCharset
+     * @see Coder#encode
+     */
+    public static String encode(String unescaped)
+        throws URIException {
+
+        return encode(unescaped, empty, URI.getProtocolCharset());
+    }
 
     /**
      * Escape and encode a given string with allowed characters not to be
