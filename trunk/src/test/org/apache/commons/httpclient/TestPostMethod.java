@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.4 2004/12/10 16:23:39 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2004/12/10 16:23:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.5 2004/12/12 10:02:38 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/12/12 10:02:38 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -24,8 +24,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -34,6 +32,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 
 import junit.framework.Test;
+import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.PostMethod;
@@ -46,9 +45,9 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * 
- * @version $Id: TestPostMethod.java,v 1.4 2004/12/10 16:23:39 oglueck Exp $
+ * @version $Id: TestPostMethod.java,v 1.5 2004/12/12 10:02:38 olegk Exp $
  */
-public class TestPostMethod extends HttpClientTestBase {
+public class TestPostMethod extends TestCase {
 
     static final String NAME = "name", VALUE = "value";
     static final String NAME0 = "name0", VALUE0 = "value0";
@@ -65,9 +64,7 @@ public class TestPostMethod extends HttpClientTestBase {
     }
 
     public static Test suite() {
-        TestSuite suite = new TestSuite(TestPostMethod.class);
-        ProxyTestDecorator.addTests(suite);
-        return suite;
+        return new TestSuite(TestPostMethod.class);
     }
 
     public static void main(String args[]) {
@@ -94,7 +91,7 @@ public class TestPostMethod extends HttpClientTestBase {
         assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d",
             getRequestAsString(post.getRequestEntity()));
 
-        post.setRequestBody(new NameValuePair[]{ new NameValuePair("escaping", ",.-צהü!+@#*&()=?:;}{[]$") });
+        post.setRequestBody(new NameValuePair[]{ new NameValuePair("escaping", ",.-\u00f6\u00e4\u00fc!+@#*&()=?:;}{[]$") });
         assertEquals("escaping=%2C.-%F6%E4%FC%21%2B%40%23*%26%28%29%3D%3F%3A%3B%7D%7B%5B%5D%24",
             getRequestAsString(post.getRequestEntity()));
         
