@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.7 2002/02/15 06:17:14 dion Exp $
- * $Revision: 1.7 $
- * $Date: 2002/02/15 06:17:14 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.8 2002/02/17 12:15:56 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/02/17 12:15:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,9 +74,9 @@ import org.apache.commons.httpclient.log.*;
  * {@link OutputStream} wrapper supporting the chunked transfer encoding.
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author <a href="mailto:sean@seansullivan.com">Sean C. Sullivan</a>
+ * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.7 $ $Date: 2002/02/15 06:17:14 $
+ * @version $Revision: 1.8 $ $Date: 2002/02/17 12:15:56 $
  */
 public class RequestOutputStream
     extends OutputStream {
@@ -119,7 +119,7 @@ public class RequestOutputStream
 
 
     /**
-     * The underlying input stream from which we should read data.
+     * The underlying output stream to which we will write data.
      */
     private OutputStream stream = null;
 
@@ -274,16 +274,25 @@ public class RequestOutputStream
      */
     public void close() throws IOException {
 
-        if (useChunking) {
-            // Write the final chunk.
-            stream.write(zero, 0, zero.length);
-            stream.write(crlf, 0, crlf.length);
-            stream.write(endChunk, 0, endChunk.length);
-            if(wireLog.isInfoEnabled()) {
-                wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
+        if (this.closed == false) {
+            try {
+	        	if (useChunking) {
+       		     		// Write the final chunk.
+       		     		stream.write(zero, 0, zero.length);
+       		     		stream.write(crlf, 0, crlf.length);
+       		     		stream.write(endChunk, 0, endChunk.length);
+       		     		if(wireLog.isInfoEnabled()) {
+       		       		  wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
+       			     	}
+       			}
+        		super.close();
+            } catch (java.io.IOException ex) {
+                throw ex;
+            } finally {
+                this.closed = true;
             }
         }
-        super.close();
+
     }
 
 }
