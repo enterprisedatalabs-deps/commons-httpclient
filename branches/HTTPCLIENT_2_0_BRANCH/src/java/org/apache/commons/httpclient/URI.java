@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36.2.1 2003/07/11 21:52:07 mbecke Exp $
- * $Revision: 1.36.2.1 $
- * $Date: 2003/07/11 21:52:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.36.2.2 2003/08/01 01:46:00 mbecke Exp $
+ * $Revision: 1.36.2.2 $
+ * $Date: 2003/08/01 01:46:00 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import java.net.URL;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.36.2.1 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.36.2.2 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -3481,13 +3481,19 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * Normalize the path part of this URI.
+     * Normalizes the path part of this URI.  Normalization is only meant to be performed on 
+     * URIs with an absolute path.  Calling this method on a relative path URI will have no
+     * effect.
      *
      * @throws URIException no more higher path level to be normalized
+     * 
+     * @see #isAbsPath()
      */
     public void normalize() throws URIException {
-        _path = normalize(_path);
-        setURI();
+        if (isAbsPath()) {
+            _path = normalize(_path);
+            setURI();
+        }
     }
 
 
