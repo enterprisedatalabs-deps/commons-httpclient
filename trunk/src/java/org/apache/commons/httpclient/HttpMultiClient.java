@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.11 2002/07/23 14:38:31 dion Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/23 14:38:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.12 2002/07/28 06:23:06 dion Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/28 06:23:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,6 +67,8 @@ import java.io.IOException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+import javax.net.ssl.SSLSocketFactory;
+
 /**
  *
  * An Http user-agent that supports multiple connections
@@ -96,6 +98,8 @@ public class HttpMultiClient {
     private int timeoutConnection = 0;
     /** how long to wait for a request to complete */
     private int timeoutRequest = 0;
+
+    private SSLSocketFactory sslSocketFactory = null;
 
     // ----------------------------------------------------------- Constructors
 
@@ -251,6 +255,15 @@ public class HttpMultiClient {
     }
 
     /**
+     * Specifies an alternative factory for SSL sockets.
+     * @see HttpConnection#setSSLSocketFactory(SSLSocketFactory) HttpConnection.setSSLSocketFactory
+     * @param sslSocketFactory a living instance of the alternative SSLSocketFactory
+     */
+    public void setSSLSocketFactory(SSLSocketFactory sslSocketFactory) {
+        this.sslSocketFactory = sslSocketFactory;
+    }
+
+    /**
      * Returns the HTTP proxy server port number
      * 
      * @return the HTTP proxy server port number
@@ -282,7 +295,10 @@ public class HttpMultiClient {
         HttpConnection connection = mgr.getConnection(method.getUrl(), 
             timeoutConnection);
         connection.setSoTimeout(timeoutRequest);
-        
+        if (!connection.isOpen()) {
+            connection.setSSLSocketFactory(sslSocketFactory);
+        }
+
         int status = 0;
 
         method.setStrictMode(strictMode);
