@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.5 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.6 2002/09/05 19:21:47 sullis Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/09/05 19:21:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,7 +66,10 @@ package org.apache.commons.httpclient;
  * <p>Username and password {@link Credentials}.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.5 $ $Date: 2002/07/28 18:08:57 $
+ * @author Sean C. Sullivan
+ * 
+ * @version $Revision: 1.6 $ $Date: 2002/09/05 19:21:47 $
+ * 
  */
 public class UsernamePasswordCredentials implements Credentials {
 
@@ -107,6 +110,9 @@ public class UsernamePasswordCredentials implements Credentials {
      * User name property setter.
      *
      * @param userName
+     * 
+     * @see #getUserName()
+     * 
      */
     public void setUserName(String userName) {
         this.userName = userName;
@@ -116,6 +122,9 @@ public class UsernamePasswordCredentials implements Credentials {
      * User name property getter.
      *
      * @return String userName
+     * 
+     * @see #setUserName(String)
+     * 
      */
     public String getUserName() {
         return userName;
@@ -125,6 +134,9 @@ public class UsernamePasswordCredentials implements Credentials {
      * Password property setter.
      *
      * @param password
+     * 
+     * @see #getPassword()
+     * 
      */
     public void setPassword(String password) {
         this.password = password;
@@ -134,9 +146,42 @@ public class UsernamePasswordCredentials implements Credentials {
      * Password property getter.
      *
      * @return String password
+     * 
+     * @see #setPassword(String)
+     * 
      */
     public String getPassword() {
         return password;
+    }
+    
+    public String toString()
+    {
+    	StringBuffer sbResult = new StringBuffer();
+    	
+    	if (null == this.userName)
+    	{
+    		sbResult.append("null");
+    	}
+    	else
+    	{
+    		sbResult.append(this.userName);
+    	}
+    	
+    	sbResult.append(":");
+    	
+    	if (null == this.password)
+    	{
+    		sbResult.append("null");
+    	}
+    	else
+    	{
+    		sbResult.append(this.password);
+    	}
+    	
+
+    	String strResult = sbResult.toString();
+    	
+    	return strResult;
     }
 
 }
