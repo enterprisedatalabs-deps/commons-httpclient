@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.30 2002/07/12 06:02:52 dion Exp $
- * $Revision: 1.30 $
- * $Date: 2002/07/12 06:02:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.31 2002/07/13 09:06:29 dion Exp $
+ * $Revision: 1.31 $
+ * $Date: 2002/07/13 09:06:29 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -67,6 +67,7 @@ import java.io.OutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.StringTokenizer;
 import java.util.Iterator;
 import java.util.HashMap;
 import java.util.ArrayList;
@@ -112,7 +113,7 @@ import org.apache.commons.httpclient.log.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
- * @version $Revision: 1.30 $ $Date: 2002/07/12 06:02:52 $
+ * @version $Revision: 1.31 $ $Date: 2002/07/13 09:06:29 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -803,9 +804,23 @@ public abstract class HttpMethodBase implements HttpMethod {
      * already exists.
      */
     protected void addHostRequestHeader(HttpState state, HttpConnection conn) throws IOException, HttpException {
-        // add host (should do this conditionally?, i.e., don't send to http/1.0?)
+        // Per 19.6.1.1 of RFC 2616, it is legal for HTTP/1.0 based 
+        // applications to send the Host request-header.
+        // TODO: Add the ability to disable the sending of this header for HTTP/1.0 requests.
+
+        String host = conn.getHost();
+        int port = conn.getPort();
+        
         if (!requestHeaders.containsKey("host")) {
-            setRequestHeader("Host",conn.getHost());
+            if (!isIpAddress(host)) {
+                if (port == 80) {
+                    setRequestHeader("Host", host);
+                } else {
+                    setRequestHeader("Host", host + ":" + port);
+                }
+            } else {
+                setRequestHeader("Host", "");
+            }
         }
     }
 
@@ -1354,6 +1369,41 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
 
         return result;
+    }
+
+    /**
+     * Determines if the provided value is a valid IPv4
+     * internet address.  
+     * @param value - value to check
+     * @return boolean - true if value is valid, otherwise false
+     *       
+     */
+    private static boolean isIpAddress(String value) {
+        value = value.trim();
+
+        // prevent input values of 127.0.0.1. or .127.0.0.1, etc.
+        if (value.startsWith(".") || value.endsWith(".")) {
+            return false;
+        }
+
+        StringTokenizer tokenizer = new StringTokenizer(value, ".");
+        if (tokenizer.countTokens() == 4) {
+            while (tokenizer.hasMoreTokens()) {
+                try {
+                    int i = Integer.parseInt(tokenizer.nextToken());
+                    if (i < 0 || i > 255) {
+                        // parsed section of address is not in the proper range
+                        return false;
+                    }
+                } catch (NumberFormatException nfe) {
+                    return false;
+                }
+            }
+        } else {
+            // wrong number of tokens
+            return false;
+        }
+        return true;
     }
 
     // ----------------------------------------------------- Instance Variables

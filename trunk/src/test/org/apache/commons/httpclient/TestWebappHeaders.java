@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappHeaders.java,v 1.4 2002/07/13 09:07:01 dion Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/07/13 09:07:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,7 @@
 
 package org.apache.commons.httpclient;
 
+import java.net.InetAddress;
 import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
 
@@ -82,7 +83,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappHeaders.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestWebappHeaders.java,v 1.4 2002/07/13 09:07:01 dion Exp $
  */
 public class TestWebappHeaders extends TestWebappBase {
 
@@ -180,5 +181,58 @@ public class TestWebappHeaders extends TestWebappBase {
         Header h = new Header("HeaderSetByServlet","Yes");
         assertEquals(h,method.getResponseHeader("headersetbyservlet"));
     }
+
+    /**
+     * Test {@link HttpMethodBase.addHostRequestHeader}.
+     */
+    public void testHostRequestHeader() throws Exception {
+        InetAddress addr = InetAddress.getByName(host);
+        String ip = addr.getHostAddress();
+        String hostname = addr.getHostName();
+
+        HttpClient client = new HttpClient();
+        GetMethod get = new GetMethod("/" + context);
+
+        // Open connection using IP.  Host header should be
+        // sent, but with no value.
+        client.startSession(ip, port);
+        try {
+            client.executeMethod(get);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        client.endSession();
+        Header hostHeader = get.getRequestHeader("Host");
+        assertTrue(hostHeader != null);
+        assertTrue(hostHeader.getValue().equals(""));
+
+        // reset 
+        get.recycle();
+        get.setPath("/" + context);
+
+        // Open connection using Host.  Host header should
+        // contain this value (this test will fail if DNS
+        // is not available. Additionally, if the port is
+        // something other that 80, then the port value
+        // should also be present in the header.
+        client.startSession(hostname, port);
+        try {
+            client.executeMethod(get);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        client.endSession();
+        hostHeader = get.getRequestHeader("Host");
+        assertTrue(hostHeader != null);
+        if (port == 80) {
+            // no port information should be in the value
+            assertTrue(hostHeader.getValue().equals(hostname));
+        } else {
+            assertTrue(hostHeader.getValue().equals(hostname + ":" + port));
+        }
+    }
+
 }
 
