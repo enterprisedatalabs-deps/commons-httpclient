@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.34 2002/10/29 06:23:25 jsdever Exp $
- * $Revision: 1.34 $
- * $Date: 2002/10/29 06:23:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.35 2002/12/03 15:20:31 jsdever Exp $
+ * $Revision: 1.35 $
+ * $Date: 2002/12/03 15:20:31 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -61,6 +61,8 @@
  */
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.util.Base64;
+
 import java.security.MessageDigest;
 import java.util.Map;
 import java.util.Hashtable;
@@ -96,7 +98,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.34 $ $Date: 2002/10/29 06:23:25 $
+ * @version $Revision: 1.35 $ $Date: 2002/12/03 15:20:31 $
  */
 public class Authenticator {
 

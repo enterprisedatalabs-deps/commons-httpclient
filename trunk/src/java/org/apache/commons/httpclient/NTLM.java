@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.5 2002/10/24 08:27:08 jericho Exp $
- * $Revision: 1.5 $
- * $Date: 2002/10/24 08:27:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.6 2002/12/03 15:20:32 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/12/03 15:20:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,8 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.util.Base64;
+
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -83,7 +85,7 @@ import javax.crypto.spec.*;
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.5 $ $Date: 2002/10/24 08:27:08 $
+ * @version $Revision: 1.6 $ $Date: 2002/12/03 15:20:32 $
  * @since 2.0
  */
 public final class NTLM {

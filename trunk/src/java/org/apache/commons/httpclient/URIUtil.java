@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.14 2002/10/16 16:58:26 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2002/10/16 16:58:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.15 2002/12/03 15:20:32 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/12/03 15:20:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -89,7 +89,9 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.14 $ $Date: 2002/10/16 16:58:26 $
+ * @version $Revision: 1.15 $ $Date: 2002/12/03 15:20:32 $
+ *
+ * @deprecated This class will be removed before 2.0 release.  Use util.URIUtil instead.
  */
 
 public final class URIUtil {

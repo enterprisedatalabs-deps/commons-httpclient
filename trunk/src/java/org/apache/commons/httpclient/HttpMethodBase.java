@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.81 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.81 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.82 2002/12/03 15:20:32 jsdever Exp $
+ * $Revision: 1.82 $
+ * $Date: 2002/12/03 15:20:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,7 +148,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.81 $ $Date: 2002/12/03 05:46:15 $
+ * @version $Revision: 1.82 $ $Date: 2002/12/03 15:20:32 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -503,7 +503,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Provide access to the status code.
      * 
      * @return the status code associated with the latest response.
-     * @deprecated use getStatusLine().getStatusCode()
      */
     public int getStatusCode() {
         return statusLine.getStatusCode();
@@ -665,7 +664,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      * 
      * @return the status text (or "reason phrase") associated with the latest
      *         response.
-     * @deprecated use getStatusLine.getReasonPhrase()
      */
     public String getStatusText() {
         return statusLine.getReasonPhrase();
