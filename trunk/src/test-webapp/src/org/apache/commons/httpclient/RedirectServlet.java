@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.7 2003/02/25 23:33:44 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/25 23:33:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.8 2003/03/04 18:43:26 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/03/04 18:43:26 $
  *
  * ====================================================================
  *
@@ -68,13 +68,12 @@ import java.io.IOException;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpUtils;
 
 public class RedirectServlet extends MultiMethodServlet {
     protected void genericService(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         String to = null;
         if(null != request.getParameter("loop")) {
-            to = HttpUtils.getRequestURL(request).append("?").append(request.getQueryString()).toString();
+            to = request.getRequestURL().append("?").append(request.getQueryString()).toString();
         } else {
             to = request.getParameter("to");
         }
