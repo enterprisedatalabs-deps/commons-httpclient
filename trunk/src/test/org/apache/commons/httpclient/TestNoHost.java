@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.46 2004/11/14 23:38:01 mbecke Exp $
- * $Revision: 1.46 $
- * $Date: 2004/11/14 23:38:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.47 2004/11/20 11:16:48 olegk Exp $
+ * $Revision: 1.47 $
+ * $Date: 2004/11/20 11:16:48 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -43,7 +43,7 @@ import org.apache.commons.httpclient.params.TestHttpParams;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.46 $ $Date: 2004/11/14 23:38:01 $
+ * @version $Revision: 1.47 $ $Date: 2004/11/20 11:16:48 $
  */
 public class TestNoHost extends TestCase {
 
@@ -82,6 +82,7 @@ public class TestNoHost extends TestCase {
         // Redirects
         suite.addTest(TestRedirects.suite());
         // Connection management
+        suite.addTest(TestHttpConnection.suite());
         suite.addTest(TestConnectionPersistence.suite());
         suite.addTest(TestIdleConnectionTimeout.suite());
         suite.addTest(TestMethodAbort.suite());
