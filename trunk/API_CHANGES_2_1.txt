@@ -33,3 +33,5 @@ This document outlines API incompatibilities between 2.0 and 2.1 releases
     - createDigestHeader(String, String)
     
 * Deprecated extra Protocol constructor
+
+* Made dependent on Commons Codec 1.2.0 or above

@@ -221,6 +221,11 @@
       <version>1.0.3</version>
       <url>http://jakarta.apache.org/commons/logging.html</url>
     </dependency>
+    <dependency>
+      <id>commons-codec</id>
+      <version>1.2.0</version>
+      <url>http://jakarta.apache.org/commons/codec/</url>
+    </dependency>
   </dependencies>
 
     <build>
