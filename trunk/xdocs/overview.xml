@@ -2,22 +2,22 @@
 <document>
    <properties>
       <title>Overview</title>
-      <author email="jakarta-commons@jakarta.apache.org">Commons Documentation Team</author>
+      <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
-      <revision>$Id: overview.xml,v 1.2 2001/10/04 17:49:14 rwaldhoff Exp $</revision>
+      <revision>$Id: overview.xml,v 1.3 2001/10/04 18:25:39 rwaldhoff Exp $</revision>
    </properties>
 
    <body>
       <section name="Scope">
          <p>
-            The HTTP Client component supports the client-side of
+            The <em>HTTP Client</em> component supports the client-side of
             <a href="http://www.w3.org/Protocols/rfc1945/rfc1945.txt">RFC 1945 (HTTP/1.0)</a> and
             <a href="http://www.w3.org/Protocols/rfc2616/rfc2616.txt">RFC 2616 (HTTP/1.1)</a>,
             several related specifications
             (<a href="http://www.w3.org/Protocols/rfc2109/rfc2109.txt">RFC 2109 (Cookies)</a>,
             <a href="http://www.ietf.org/rfc/rfc2617.txt">RFC 2617 (HTTP Authentication)</a>,
             etc.), and provides a framework by which new request types (methods) or HTTP
-            extensions can can be easily created or supported.
+            extensions can can be easily created.
          </p>
       </section>
       <section name="The org.apache.commons.httpclient Package">
@@ -46,23 +46,23 @@
             and several simple bean-style classes:
          </p>
          <ul><dl>
-            <dt><a href="./api/org/apache/commons/httpclienthttpclient/Cookie.html">Cookie</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/Cookie.html">Cookie</a></dt>
             <dd>
                represents HTTP cookie.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientCredentials.html">Credentials</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/Credentials.html">Credentials</a></dt>
             <dd>
                an interface representing a set of authentication credentials.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientHeader.html">Header</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/Header.html">Header</a></dt>
             <dd>
                represents an HTTP request or response header.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientHeaderElement.html">HeaderElement</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/HeaderElement.html">HeaderElement</a></dt>
             <dd>
                represents a single element of a multi-part header.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientUsernamePasswordCredentials.html">UsernamePasswordCredentials</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/UsernamePasswordCredentials.html">UsernamePasswordCredentials</a></dt>
             <dd>
                a username and password pair.
             </dd>
@@ -73,39 +73,39 @@
             applications, but whose use is not required.
          </p>
          <p>
-            HTTP Client also provides several utilities that may be
+            <em>HTTP Client</em> also provides several utilities that may be
             useful when extending the framework:
          </p>
          <ul><dl>
-            <dt><a href="./api/org/apache/commons/httpclientAuthenticator.html">Authenticator</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/Authenticator.html">Authenticator</a></dt>
             <dd>
                provides utility methods useful for HTTP authentication.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientBase64.html">Base64</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/Base64.html">Base64</a></dt>
             <dd>
                a Base-64 encoder/decoder.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientHttpMethodBase.html">HttpMethodBase</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/HttpMethodBase.html">HttpMethodBase</a></dt>
             <dd>
                an abstract base implementation of <tt>HttpMethod</tt>,
                which may be extended to create new method types or
                to support additional protocol HTTP features.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientHttpStatus.html">HttpStatus</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/HttpStatus.html">HttpStatus</a></dt>
             <dd>
                an enumeration of HttpStatus codes.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientRequestOutputStream.html">RequestOutputStream</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/RequestOutputStream.html">RequestOutputStream</a></dt>
             <dd>
                an <tt>OutputStream</tt> wrapper supporting the "chunked"
                transfer encoding.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientResponseInputStream.html">ResponseInputStream</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/ResponseInputStream.html">ResponseInputStream</a></dt>
             <dd>
                an <tt>InputStream</tt> wrapper supporting the "chunked"
                transfer encoding.
             </dd>
-            <dt><a href="./api/org/apache/commons/httpclientURIUtil.html">URIUtil</a></dt>
+            <dt><a href="./api/org/apache/commons/httpclient/URIUtil.html">URIUtil</a></dt>
             <dd>
                provides utilities for encoding and decoding URI's in the
                <tt>%HH</tt> format.
