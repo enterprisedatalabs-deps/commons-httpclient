@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.4 2003/07/13 13:54:51 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/07/13 13:54:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.5 2003/07/13 21:29:05 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/07/13 21:29:05 $
  *
  * ====================================================================
  *
@@ -149,8 +149,8 @@ public class DateParser {
         // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
         if (dateValue.length() > 1 
             && dateValue.startsWith("'") 
-            && dateValue.endsWith("'"))
-        {
+            && dateValue.endsWith("'")
+        ) {
             dateValue = dateValue.substring (1, dateValue.length() - 1);
         }
         

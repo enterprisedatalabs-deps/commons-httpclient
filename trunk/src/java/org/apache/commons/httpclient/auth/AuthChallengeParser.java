@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.5 2003/07/13 13:54:51 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2003/07/13 13:54:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthChallengeParser.java,v 1.6 2003/07/13 21:29:05 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/07/13 21:29:05 $
  *
  * ====================================================================
  *
@@ -134,7 +134,7 @@ public final class AuthChallengeParser {
         List params = parser.parse(
             challengeStr.substring(idx + 1, challengeStr.length()), ',');
         for (int i = 0; i < params.size(); i++) {
-            NameValuePair param = (NameValuePair)params.get(i);
+            NameValuePair param = (NameValuePair) params.get(i);
             map.put(param.getName().toLowerCase(), param.getValue());
         }
         return map;

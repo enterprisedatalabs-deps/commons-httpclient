@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.17 2003/07/13 13:54:51 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/07/13 13:54:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.18 2003/07/13 21:29:05 mbecke Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/07/13 21:29:05 $
  *
  * ====================================================================
  *
@@ -189,7 +189,7 @@ public class CookieSpecBase implements CookieSpec {
             try {
                 DateParser.parseDate(header.substring(i1, i2));
                 isNetscapeCookie = true; 
-            } catch(DateParseException e) {
+            } catch (DateParseException e) {
                 // Does not look like a valid expiry date
             }
         }

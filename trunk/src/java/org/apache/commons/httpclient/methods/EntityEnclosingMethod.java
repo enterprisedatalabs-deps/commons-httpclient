@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.19 2003/07/05 18:43:04 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/07/05 18:43:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.20 2003/07/13 21:29:06 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/07/13 21:29:06 $
  *
  * ====================================================================
  *
@@ -86,7 +86,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.19 $
+ * @version $Revision: 1.20 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -306,8 +306,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         LOG.trace("enter HttpMethodBase.addContentLengthRequestHeader("
                   + "HttpState, HttpConnection)");
 
-        if ((getRequestHeader("content-length") == null) &&
-            (getRequestHeader("Transfer-Encoding") == null)) {
+        if ((getRequestHeader("content-length") == null) 
+            && (getRequestHeader("Transfer-Encoding") == null)) {
             int len = getRequestContentLength();
             if (len >= 0) {
                 addRequestHeader("Content-Length", String.valueOf(len));

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.19 2003/07/13 13:54:50 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2003/07/13 13:54:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.20 2003/07/13 21:29:05 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2003/07/13 21:29:05 $
  *
  * ====================================================================
  *
@@ -115,7 +115,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.com">Oleg Kalnichevski</a>
  * 
  * @since 1.0
- * @version $Revision: 1.19 $ $Date: 2003/07/13 13:54:50 $
+ * @version $Revision: 1.20 $ $Date: 2003/07/13 21:29:05 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -165,7 +165,7 @@ public class HeaderElement extends NameValuePair {
         ParameterParser parser = new ParameterParser();
         List params = parser.parse(chars, offset, length, ';');
         if (params.size() > 0) {
-            NameValuePair element = (NameValuePair)params.remove(0);
+            NameValuePair element = (NameValuePair) params.remove(0);
             setName(element.getName());  
             setValue(element.getValue());
             if (params.size() > 0) {
@@ -229,7 +229,7 @@ public class HeaderElement extends NameValuePair {
         int from = 0;
         int len = headerValue.length;
         boolean qouted = false;
-        while(i < len) {
+        while (i < len) {
             char ch = headerValue[i];
             if (ch == '"') {
                 qouted = !qouted;
@@ -257,7 +257,6 @@ public class HeaderElement extends NameValuePair {
      * @param headerValue  the string representation of the header value
      *                     (as received from the web server).
      * @return array of {@link HeaderElement}s.
-     * @throws HttpException if the above syntax rules are violated.
      */
     public static final HeaderElement[] parseElements(String headerValue) {
             

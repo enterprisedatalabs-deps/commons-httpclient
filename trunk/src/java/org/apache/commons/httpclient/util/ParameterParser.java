@@ -117,9 +117,9 @@ public class ParameterParser {
         }
         // Strip away quotes if necessary
         if (quoted) {
-            if (((i2 - i1) >= 2) && 
-                (chars[i1] == '"') &&
-                (chars[i2 - 1] == '"') ) {
+            if (((i2 - i1) >= 2) 
+                && (chars[i1] == '"') 
+                && (chars[i2 - 1] == '"')) {
                 i1++;
                 i2--;
             }
@@ -135,7 +135,7 @@ public class ParameterParser {
     /** Is given character present in the array of characters? */
     private boolean isOneOf(char ch, char[] charray) {
         boolean result = false;
-        for (int i = 0; i < charray.length; i ++) {
+        for (int i = 0; i < charray.length; i++) {
             if (ch == charray[i]) {
                 result = true;
                 break;
@@ -241,7 +241,6 @@ public class ParameterParser {
         
         String paramName = null;
         String paramValue = null;
-        boolean done = false;
         while (hasChar()) {
             paramName = parseToken(new char[] {'=', separator});
             paramValue = null;
