@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.18 2003/06/13 21:32:17 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/06/13 21:32:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsNoHost.java,v 1.19 2003/06/19 20:52:07 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/06/19 20:52:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.methods.HeadMethod;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Ortwin Glück
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.18 $ $Date: 2003/06/13 21:32:17 $
+ * @version $Revision: 1.19 $ $Date: 2003/06/19 20:52:07 $
  */
 public class TestMethodsNoHost extends TestCase {
 
@@ -116,7 +116,7 @@ public class TestMethodsNoHost extends TestCase {
             post.getRequestBodyAsString());
 
         post.setRequestBody(new NameValuePair[]{ PAIR, PAIR1, PAIR2, new NameValuePair("hasSpace", "a b c d") });
-        assertEquals("name=value&name1=value1&name2=value2&hasSpace=a%20b%20c%20d",
+        assertEquals("name=value&name1=value1&name2=value2&hasSpace=a+b+c+d",
             post.getRequestBodyAsString());
 
     }
