@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.5 2001/05/19 22:38:29 remm Exp $
- * $Revision: 1.5 $
- * $Date: 2001/05/19 22:38:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethods.java,v 1.6 2001/07/27 22:52:25 rwaldhoff Exp $
+ * $Revision: 1.6 $
+ * $Date: 2001/07/27 22:52:25 $
  *
  * ====================================================================
  *
@@ -67,238 +67,28 @@ import junit.framework.*;
 import org.apache.commons.httpclient.methods.*;
 
 /**
- * Simple tests for the HTTP client. This test assumes the default
- * configuration of Tomcat 4 is used as the server.
+ * A test-suite encompassing TestMethodsLocalHost and
+ * TestMethodsExtenralHost.
  *
  * @author Remy Maucherat
- * @version $Id: TestMethods.java,v 1.5 2001/05/19 22:38:29 remm Exp $
+ * @author Rodney Waldhoff
+ * @version $Id: TestMethods.java,v 1.6 2001/07/27 22:52:25 rwaldhoff Exp $
  */
 public class TestMethods extends TestCase {
-
-
-    // -------------------------------------------------------------- Constants
-
-
-    private static final String host = "127.0.0.1";
-    private static final int port = 8080;
-
-    // XXX fix me
-    // java.sun.com fails for some reason. We should figure out why,
-    // but in the interest of having a working test suite,
-    // I changed externalHost to jakarta instead.
-    private static final String externalHost = "java.sun.com";
-    //private static final String externalHost = "jakarta.apache.org";
-    private static final int externalPort = 80;
-    private static final String externalPath = "/index.html";
-
-    // ------------------------------------------------------------ Constructor
-
 
     public TestMethods(String testName) {
         super(testName);
     }
 
-
-    // ------------------------------------------------------- TestCase Methods
-
-
     public static Test suite() {
-        return new TestSuite(TestMethods.class);
+        TestSuite suite = new TestSuite();
+        suite.addTest(TestMethodsLocalHost.suite());
+        suite.addTest(TestMethodsExternalHost.suite());
+        return suite;
     }
 
-
-    // ----------------------------------------------------------- OPTIONS Test
-
-    
-    public void testMethodsOptions() {
-
-        HttpClient client = new HttpClient();
-        OptionsMethod method = new OptionsMethod("/");
-
-        try {
-            client.startSession(host, port);
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        Enumeration methodsAllowed = method.getAllowedMethods();
-        // This enumeration musn't be empty
-        assert("No HTTP method allowed : result of OPTIONS is incorrect.",
-               methodsAllowed.hasMoreElements());
-
+    public static void main(String args[]) {
+        String[] testCaseName = { TestMethods.class.getName() };
+        junit.textui.TestRunner.main(testCaseName);
     }
-
-
-    public void testMethodsOptionsExternal() {
-
-        HttpClient client = new HttpClient();
-        client.startSession(externalHost, externalPort);
-        OptionsMethod method = new OptionsMethod(externalPath);
-
-        try {
-            client.startSession(host, port);
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        Enumeration methodsAllowed = method.getAllowedMethods();
-        // This enumeration musn't be empty
-        assert("No HTTP method allowed : result of OPTIONS is incorrect.",
-               methodsAllowed.hasMoreElements());
-
-    }
-
-
-    // --------------------------------------------------------------- GET Test
-
-
-    public void testMethodsGet() {
-
-        HttpClient client = new HttpClient();
-        client.startSession(host, port);
-
-        OptionsMethod opmethod = new OptionsMethod("/");
-
-        try {
-            client.executeMethod(opmethod);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        GetMethod method = new GetMethod("/");
-        method.setUseDisk(false);
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        try {
-            String data = method.getDataAsString();
-            // This enumeration musn't be empty
-            assert("No data returned.",
-                   (data.length() > 0));
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        method.recycle();
-        method.setPath("/index.html");
-        method.setUseDisk(true);
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        try {
-            String data = method.getDataAsString();
-            // This enumeration musn't be empty
-            assert("No data returned.",
-                   (data.length() > 0));
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-    }
-
-
-    // -------------------------------------------------------------- HEAD Test
-
-
-    public void testMethodsHead() {
-
-        HttpClient client = new HttpClient();
-        client.startSession(host, port);
-
-        OptionsMethod opmethod = new OptionsMethod("/");
-
-        try {
-            client.executeMethod(opmethod);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        HeadMethod method = new HeadMethod("/");
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        assert("Method failed : " + method.getStatusCode(),
-               (method.getStatusCode() == 200));
-
-        method.recycle();
-        method.setPath("/index.html");
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        assert("Method failed : " + method.getStatusCode(),
-               (method.getStatusCode() == 200));
-
-    }
-
-    public void testMethodsHeadExternal() {
-
-        HttpClient client = new HttpClient();
-        client.startSession(externalHost, externalPort);
-
-        HeadMethod method = new HeadMethod(externalPath);
-
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-
-        assert("Method failed : " + method.getStatusCode(),
-               (method.getStatusCode() == 200));
-
-    }
-
-    /**
-     * This test proves that bad urls throw an IOException,
-     * and not some other throwable like a NullPointerException.
-     */
-    public void testIOException() {
-
-        HttpClient client = new HttpClient();
-        client.startSession("http://whaturl.com.org", externalPort);
-
-        GetMethod method = new GetMethod("");
-
-        try {
-            client.executeMethod(method);
-        } catch (IOException e) {
-            return; // good
-        } catch (HttpException e) {
-            return; // also good
-        }
-
-        fail("Should have thrown an exception");
-
-    }
-
-
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.1 2001/05/17 23:58:51 rwaldhoff Exp $
- * $Revision: 1.1 $
- * $Date: 2001/05/17 23:58:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.2 2001/07/27 22:52:25 rwaldhoff Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/07/27 22:52:25 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -28,9 +28,10 @@ import org.apache.commons.httpclient.methods.*;
  *    (see build.xml)
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHttps.java,v 1.1 2001/05/17 23:58:51 rwaldhoff Exp $
+ * @version $Id: TestHttps.java,v 1.2 2001/07/27 22:52:25 rwaldhoff Exp $
  */
 public class TestHttps extends TestCase {
+
     // ---------------------------------------------------------------- Members
     private URL _urlWithPort = null;
     private URL _urlWithoutPort = null;
