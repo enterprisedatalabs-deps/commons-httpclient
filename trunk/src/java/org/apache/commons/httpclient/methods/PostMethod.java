@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.1 2001/04/25 18:42:52 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.2 2001/05/08 16:24:14 morgand Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/08 16:24:14 $
  *
  * ====================================================================
  *
@@ -215,9 +215,11 @@ public class PostMethod
      *
      * @param is Input stream
      */
+    /*
     public void parseResponse(InputStream is)
         throws IOException {
     }
+    */
     
     
 }
