@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthenticationException.java,v 1.2 2003/04/06 22:31:53 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2003/04/06 22:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthenticationException.java,v 1.3 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -63,7 +63,7 @@
 
 package org.apache.commons.httpclient.auth;
 
-import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.ProtocolException;
 
 /**
  * Signals a failure in authentication process
@@ -72,19 +72,33 @@ import org.apache.commons.httpclient.HttpException;
  * 
  * @since 2.0
  */
-public class AuthenticationException extends HttpException {
+public class AuthenticationException extends ProtocolException {
 
     /**
-     * @see HttpException#HttpException()
+     * Creates a new AuthenticationException with a <tt>null</tt> detail message. 
      */
     public AuthenticationException() {
         super();
     }
 
     /**
-     * @see HttpException#HttpException(String)
+     * Creates a new AuthenticationException with the specified message.
+     * 
+     * @param message the exception detail message
      */
     public AuthenticationException(String message) {
         super(message);
     }
+
+    /**
+     * Creates a new AuthenticationException with the specified detail message and cause.
+     * 
+     * @param message the exception detail message
+     * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
+     * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     */
+    public AuthenticationException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
 }

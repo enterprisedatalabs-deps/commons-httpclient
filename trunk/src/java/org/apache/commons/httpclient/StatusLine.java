@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.9 2003/04/01 00:25:24 mbecke Exp $
- * $Revision: 1.9 $
- * $Date: 2003/04/01 00:25:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.10 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -84,7 +84,7 @@ package org.apache.commons.httpclient;
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Id: StatusLine.java,v 1.9 2003/04/01 00:25:24 mbecke Exp $
+ * @version $Id: StatusLine.java,v 1.10 2003/07/15 02:19:58 mbecke Exp $
  * @since 2.0
  */
 public class StatusLine {
@@ -122,14 +122,14 @@ public class StatusLine {
 
         //check validity of the Status-Line
         if (!statusLine.startsWith("HTTP")) {
-            throw new HttpException("Status-Line '" + statusLine 
+            throw new ProtocolException("Status-Line '" + statusLine 
                 + "' does not start with HTTP");
         }
 
         //handle the HTTP-Version
         int at = statusLine.indexOf(" ");
         if (at <= 0) {
-            throw new HttpException(
+            throw new ProtocolException(
                     "Unable to parse HTTP-Version from the status line: '"
                     + statusLine + "'");
         }
@@ -148,7 +148,7 @@ public class StatusLine {
         try {
             this.statusCode = Integer.parseInt(statusLine.substring(at, to));
         } catch (NumberFormatException e) {
-            throw new HttpException(
+            throw new ProtocolException(
                 "Unable to parse status code from status line: '" 
                 + statusLine + "'");
         }
@@ -162,7 +162,7 @@ public class StatusLine {
                 this.reasonPhrase = "";
             }
         } catch (StringIndexOutOfBoundsException e) {
-            throw new HttpException("Status text not specified: '" 
+            throw new ProtocolException("Status text not specified: '" 
                     + statusLine + "'");
         }
     }

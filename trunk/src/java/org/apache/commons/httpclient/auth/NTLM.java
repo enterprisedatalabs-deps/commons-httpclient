@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.1 2003/07/05 22:48:19 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/07/05 22:48:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.2 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -93,7 +93,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.1 $ $Date: 2003/07/05 22:48:19 $
+ * @version $Revision: 1.2 $ $Date: 2003/07/15 02:19:58 $
  * @since 2.0alpha2
  */
 final class NTLM {
@@ -173,12 +173,12 @@ final class NTLM {
             ecipher.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(key, "DES"));
             return ecipher;
         } catch (NoSuchAlgorithmException e) {
-            throw new HttpException("DES encryption is not available.");
+            throw new AuthenticationException("DES encryption is not available.", e);
         } catch (InvalidKeyException e) {
-            throw new HttpException("Invalid key for DES encryption.");
+            throw new AuthenticationException("Invalid key for DES encryption.", e);
         } catch (NoSuchPaddingException e) {
-            throw new HttpException(
-                "NoPadding option for DES is not available.");
+            throw new AuthenticationException(
+                "NoPadding option for DES is not available.", e);
         }
     }
 
@@ -224,10 +224,9 @@ final class NTLM {
             byte[] enc = ecipher.doFinal(bytes);
             return enc;
         } catch (IllegalBlockSizeException e) {
-            throw new HttpException("Invalid block size for DES encryption.");
+            throw new AuthenticationException("Invalid block size for DES encryption.", e);
         } catch (BadPaddingException e) {
-            throw new HttpException(
-                    "Data not padded correctly for DES encryption.");
+            throw new AuthenticationException("Data not padded correctly for DES encryption.", e);
         }
     }
 

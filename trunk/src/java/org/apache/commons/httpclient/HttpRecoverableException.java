@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.7 2003/01/28 22:25:21 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 22:25:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.8 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -67,27 +67,38 @@ package org.apache.commons.httpclient;
  * <p>
  * Signals that an HTTP or HttpClient exception has occurred.  This
  * exception may have been caused by a transient error and the request
- * may be retried.
+ * may be retried.  It may be possible to retrieve the underlying transient
+ * error via the inherited {@link TransportException#getCause()} method.
  * </p>
  * @author Unascribed
- * @version $Revision: 1.7 $ $Date: 2003/01/28 22:25:21 $
+ * @version $Revision: 1.8 $ $Date: 2003/07/15 02:19:58 $
  */
-public class HttpRecoverableException extends HttpException {
+public class HttpRecoverableException extends TransportException {
 
     /**
-     * Creates a new HttpRecoverableException.
+     * Creates a new HttpRecoverableException with a <tt>null</tt> detail message.
      */
     public HttpRecoverableException() {
         super();
     }
 
     /**
-     * Creates a new HttpRecoverableException with the
-     * specified message.
+     * Creates a new HttpRecoverableException with the specified detail message.
      *
      * @param message exception message
      */
     public HttpRecoverableException(String message) {
+        super(message);
+    }
+
+    /**
+     * Creates a new HttpRecoverableException with the specified detail message and cause.
+     *
+     * @param message the exception detail message
+     * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
+     * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     */
+    public HttpRecoverableException(String message, Throwable cause) {
         super(message);
     }
 }

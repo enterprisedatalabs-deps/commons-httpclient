@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.13 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.14 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -63,12 +63,13 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
+import java.io.PrintStream;
+import java.io.PrintWriter;
+import java.lang.reflect.Method;
+
 /**
  * Signals that an HTTP or HttpClient exception has occurred.
- * <p>
- * Why is it from URIException?
- * To simplify the programming style for the inherited exception instances.
- *
  * <p>
  * The usage of the reserved status and reason codes
  * <ul>
@@ -83,23 +84,122 @@ package org.apache.commons.httpclient;
  * </ul>
  *
  * @author Unascribed
- * @version $Revision: 1.13 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.14 $ $Date: 2003/07/15 02:19:58 $
  */
-public class HttpException extends URIException {
+public class HttpException extends IOException {
 
     /**
-     * Creates a new HttpException.
+     * Creates a new HttpException with a <tt>null</tt> detail message.
      */
     public HttpException() {
         super();
+        this.cause = null;
     }
 
     /**
-     * Creates a new HttpException with the specified message.
+     * Creates a new HttpException with the specified detail message.
      *
-     * @param message exception message
+     * @param message the exception detail message
      */
     public HttpException(String message) {
         super(message);
+        this.cause = null;
     }
+
+    /**
+     * Creates a new HttpException with the specified detail message and cause.
+     * 
+     * @param message the exception detail message
+     * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
+     * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     */
+    public HttpException(String message, Throwable cause) {
+        super(message);
+        this.cause = cause;
+        
+        // If we're running on JDK 1.4 or later, tell Throwable what the cause was
+        try {
+            Class[] paramsClasses = new Class[] { Throwable.class };
+            Method initCause = Throwable.class.getMethod("initCause", paramsClasses);
+            initCause.invoke(this, new Object[] { cause });
+        } catch (Exception e) {
+            e.printStackTrace();
+            // The setCause method must not be available
+        }
+    }
+
+    /**
+     * Return the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
+     *         if the cause is unavailable, unknown, or not a <tt>Throwable</tt>.
+     * 
+     * @return the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
+     *         if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     */
+    public Throwable getCause() {
+        return cause;
+    }
+
+    /**
+     * Print this HttpException and its stack trace to the standard error stream.
+     */
+    public void printStackTrace() {
+        printStackTrace(System.err);
+    }
+
+    /**
+     * Print this HttpException and its stack trace to the specified print stream.
+     * 
+     * @param s the <tt>PrintStream</tt> to which the exception and its stack trace
+     * should be written
+     */
+    public void printStackTrace(PrintStream s) {
+        try {
+            // JDK 1.4 has a nice printStackTrace method that prints the cause's stack
+            // trace too and prunes out duplicate stack frames.  Call it if possible,
+            // which is determined by checking whether JDK 1.4's getStackTrace method is present 
+            Class[] paramsClasses = new Class[] {  };
+            this.getClass().getMethod("getStackTrace", paramsClasses);
+            super.printStackTrace(s);
+        } catch (Exception ex) {
+            // If that didn't work, print it out ourselves
+            // First print this exception's stack trace.
+            super.printStackTrace(s);
+            if (cause != null) {
+                // Print out the exception that caused this one.
+                // This will recurse if the cause is another HttpException.
+                s.print("Caused by: ");
+                cause.printStackTrace(s);
+            }
+        }
+    }
+
+    /**
+     * Print this HttpException and its stack trace to the specified print writer.
+     * 
+     * @param s the <tt>PrintWriter</tt> to which the exception and its stack trace
+     * should be written
+     */
+    public void printStackTrace(PrintWriter s) {
+        try {
+            // JDK 1.4 has a nice printStackTrace method that prints the cause's stack
+            // trace too and prunes out duplicate stack frames.  Call it if possible,
+            // which is determined by checking whether JDK 1.4's getStackTrace method is present 
+            Class[] paramsClasses = new Class[] {  };
+            this.getClass().getMethod("getStackTrace", paramsClasses);
+            super.printStackTrace(s);
+        } catch (Exception ex) {
+            // If that didn't work, print it out ourselves
+            // First print this exception's stack trace.
+            super.printStackTrace(s);
+            if (cause != null) {
+                // Print out the exception that caused this one.
+                // This will recurse if the cause is another HttpException.
+                s.print("Caused by: ");
+                cause.printStackTrace(s);
+            }
+        }
+    }
+
+    /** The original Throwable representing the cause of this error */
+    private final Throwable cause;
 }

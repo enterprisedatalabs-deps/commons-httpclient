@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.20 2003/07/13 21:29:06 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2003/07/13 21:29:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.21 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -74,6 +74,7 @@ import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.ProtocolException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -86,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.20 $
+ * @version $Revision: 1.21 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -406,7 +407,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         int contentLength = getRequestContentLength();
 
         if ((contentLength == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
-            throw new HttpException(
+            throw new ProtocolException(
                 "Chunked transfer encoding not allowed for HTTP/1.0");
         }
         
@@ -430,7 +431,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         }
 
         if ((this.repeatCount > 0) && (this.contentCache == null)) {
-            throw new HttpException(
+            // TODO: Is this the right exception to throw here?
+            throw new ProtocolException(
                 "Unbuffered entity enclosing request can not be repeated.");
         }
 

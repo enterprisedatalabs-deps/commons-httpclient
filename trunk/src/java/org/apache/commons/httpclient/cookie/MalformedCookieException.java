@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/MalformedCookieException.java,v 1.4 2003/01/27 15:25:47 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/27 15:25:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/MalformedCookieException.java,v 1.5 2003/07/15 02:19:59 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/07/15 02:19:59 $
  *
  * ====================================================================
  *
@@ -63,7 +63,7 @@
 
 package org.apache.commons.httpclient.cookie;
 
-import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.ProtocolException;
 
 /**
  * Signals that a cookie is in some way invalid or illegal in a given
@@ -73,19 +73,32 @@ import org.apache.commons.httpclient.HttpException;
  * 
  * @since 2.0
  */
-public class MalformedCookieException extends HttpException {
+public class MalformedCookieException extends ProtocolException {
 
     /**
-     * @see HttpException#HttpException()
+     * Creates a new MalformedCookieException with a <tt>null</tt> detail message.
      */
     public MalformedCookieException() {
         super();
     }
-
-    /**
-     * @see HttpException#HttpException(String)
+     
+    /** 
+     * Creates a new MalformedCookieException with a specified message string.
+     * 
+     * @param message The exception detail message
      */
     public MalformedCookieException(String message) {
         super(message);
+    }
+
+    /**
+     * Creates a new MalformedCookieException with the specified detail message and cause.
+     * 
+     * @param message the exception detail message
+     * @param cause the <tt>Throwable</tt> that caused this exception, or <tt>null</tt>
+     * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
+     */
+    public MalformedCookieException(String message, Throwable cause) {
+        super(message, cause);
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.7 2003/05/26 21:51:37 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/05/26 21:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.8 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -195,7 +195,7 @@ public class HttpParser {
                 // Parse the header name and value
                 int colon = line.indexOf(":");
                 if (colon < 0) {
-                    throw new HttpException("Unable to parse header: " + line);
+                    throw new ProtocolException("Unable to parse header: " + line);
                 }
                 name = line.substring(0, colon).trim();
                 value = new StringBuffer(line.substring(colon + 1).trim());

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.7 2003/07/05 22:48:19 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/07/05 22:48:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.8 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -77,7 +77,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
@@ -195,7 +195,7 @@ public class NTLMScheme extends AuthSchemeBase {
               credentials.getUserName(), credentials.getPassword(),
               credentials.getHost(), credentials.getDomain());
         } catch (HttpException e) {
-            throw new AuthenticationException(e.getMessage());
+            throw new AuthenticationException(e.getMessage(), e);
         }
         return "NTLM " + s;
     }

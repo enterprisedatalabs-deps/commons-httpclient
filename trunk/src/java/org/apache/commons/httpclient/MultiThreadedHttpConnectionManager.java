@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.18 2003/07/05 22:31:20 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/07/05 22:31:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.19 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -285,7 +285,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                     try {
                         
                         if (useTimeout && timeToWait <= 0) {
-                            throw new HttpException("Timeout waiting for connection");
+                            throw new ConnectTimeoutException("Timeout waiting for connection");
                         }
                         
                         if (LOG.isDebugEnabled()) {

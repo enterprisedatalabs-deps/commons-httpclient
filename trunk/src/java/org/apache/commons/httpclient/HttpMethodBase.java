@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.165 2003/07/13 13:54:50 olegk Exp $
- * $Revision: 1.165 $
- * $Date: 2003/07/13 13:54:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.166 2003/07/15 02:19:58 mbecke Exp $
+ * $Revision: 1.166 $
+ * $Date: 2003/07/15 02:19:58 $
  *
  * ====================================================================
  *
@@ -131,14 +131,14 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
- * @author Ortwin Glück
+ * @author Ortwin Glï¿½ck
  * @author Eric Johnson
  * @author Michael Becke
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.165 $ $Date: 2003/07/13 13:54:50 $
+ * @version $Revision: 1.166 $ $Date: 2003/07/15 02:19:58 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -984,10 +984,10 @@ public abstract class HttpMethodBase implements HttpMethod {
             throw new NullPointerException("HttpConnection parameter");
         }
         if (hasBeenUsed()) {
-            throw new HttpException("Already used, but not recycled.");
+            throw new IllegalStateException("Already used, but not recycled.");
         }
         if (!validate()) {
-            throw new HttpException("Not valid");
+            throw new ProtocolException("HttpMethodBase object not valid");
         }
         if (inExecute) {
             throw new IllegalStateException("Execute invoked recursively, or exited abnormally.");
@@ -1204,7 +1204,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         String oldProtocol = currentUri.getScheme();
         String newProtocol = redirectUri.getScheme();
         if (!oldProtocol.equals(newProtocol)) {
-            throw new HttpException("Redirect from protocol " + oldProtocol
+            throw new ProtocolException("Redirect from protocol " + oldProtocol
                     + " to " + newProtocol + " is not supported");
         }
 
@@ -1212,12 +1212,13 @@ public abstract class HttpMethodBase implements HttpMethod {
             String oldHost = currentUri.getHost();
             String newHost = redirectUri.getHost();
             if (!oldHost.equalsIgnoreCase(newHost)) {
-                throw new HttpException("Redirect from host " + oldHost
+                // TODO: Add an HttpNotImplementedException or some such?
+                throw new ProtocolException("Redirect from host " + oldHost
                         + " to " + newHost + " is not supported");
             }
         } catch (URIException e) {
             LOG.warn("Error getting URI host", e);
-            throw new HttpException("Invalid Redirect URI from: " 
+            throw new ProtocolException("Invalid Redirect URI from: " 
                 + currentUri.getEscapedURI() + " to: " + redirectUri.getEscapedURI()
             );
         }
@@ -1231,7 +1232,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             newPort = getDefaultPort(newProtocol);
         }
         if (oldPort != newPort) {
-            throw new HttpException("Redirect from port " + oldPort
+            throw new ProtocolException("Redirect from port " + oldPort
                     + " to " + newPort + " is not supported");
         }
     }
@@ -2064,7 +2065,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     result = new ChunkedInputStream(is, this);
                 } else {
                     if (isStrictMode()) {
-                        throw new HttpException("Chunk-encoded body declared but not sent");
+                        throw new ProtocolException("Chunk-encoded body declared but not sent");
                     } else {
                         LOG.warn("Chunk-encoded body missing");
                     }
@@ -2204,7 +2205,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             // some servers do not specify the version correctly, we will just assume 1.0
             http11 = false;
         } else {
-            throw new HttpException("Unrecognized server protocol: '"
+            throw new ProtocolException("Unrecognized server protocol: '"
                                     + httpVersion + "'");
         }
 
