@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.14 2004/02/26 20:25:55 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/02/26 20:25:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestResponseHeaders.java,v 1.15 2004/10/16 22:40:08 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/10/16 22:40:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -30,10 +30,18 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
+
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.server.HttpRequestHandler;
+import org.apache.commons.httpclient.server.HttpService;
+import org.apache.commons.httpclient.server.ResponseWriter;
+import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
+import org.apache.commons.httpclient.server.SimpleRequest;
+import org.apache.commons.httpclient.server.SimpleResponse;
 
 /**
  * Tests for reading response headers.
@@ -41,13 +49,21 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
- * @version $Id: TestResponseHeaders.java,v 1.14 2004/02/26 20:25:55 olegk Exp $
+ * @version $Id: TestResponseHeaders.java,v 1.15 2004/10/16 22:40:08 mbecke Exp $
  */
-public class TestResponseHeaders extends TestNoHostBase {
+public class TestResponseHeaders extends HttpClientTestBase {
 
+    private AccessibleHttpConnectionManager connectionManager;
+    
     // ------------------------------------------------------------ Constructor
     public TestResponseHeaders(String testName) {
         super(testName);
+    }
+    
+    public void setUp() throws IOException {
+        super.setUp();
+        this.connectionManager = new AccessibleHttpConnectionManager();
+        this.client.setHttpConnectionManager(connectionManager);
     }
 
     // ------------------------------------------------------------------- Main
@@ -63,16 +79,22 @@ public class TestResponseHeaders extends TestNoHostBase {
 
     // ----------------------------------------------------------- Test Methods
     public void testHeaders() throws Exception {
-        String body = "XXX\r\nYYY\r\nZZZ";
-        String headers =
-                "HTTP/1.1 200 OK\r\n" +
-                "Connection: close\r\n" +
-                "Content-Length: " + body.length() + "\r\n" +
-                "Content-Type: text/xml; charset=utf-8\r\n" +
-                "Date: Wed, 28 Mar 2001 05:05:04 GMT\r\n" +
-                "Server: UserLand Frontier/7.0-WinNT\r\n";
-        HttpMethod method = new SimpleHttpMethod();
-        conn.addResponse(headers, body);
+        final String body = "XXX\r\nYYY\r\nZZZ";
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("Connection", "close"));
+                response.addHeader(new Header("Content-Length", Integer.toString(body.length())));
+                response.addHeader(new Header("Content-Type", "text/xml; charset=utf-8"));
+                response.addHeader(new Header("Date", "Wed, 28 Mar 2001 05:05:04 GMT"));
+                response.addHeader(new Header("Server", "UserLand Frontier/7.0-WinNT"));
+                response.setBodyString(body);
+                return true;
+            }
+        });
+        
+        HttpMethod method = new GetMethod();
         client.executeMethod(method);
         assertEquals("close", method.getResponseHeader("Connection").getValue());
         assertEquals(body.length(), Integer.parseInt(method.getResponseHeader("Content-Length").getValue()));
@@ -86,132 +108,164 @@ public class TestResponseHeaders extends TestNoHostBase {
      */    
     public void testDuplicateContentLength() throws Exception {
         
-        String body = "XXX\r\nYYY\r\nZZZ";
-        String headers =
-                "HTTP/1.1 200 OK\r\n" +
-                "Content-Length: " + body.length() + "\r\n" +
-                "Content-Length: " + body.length() + "\r\n";
-        HttpMethod method = new SimpleHttpMethod();
-        conn.addResponse(headers, body);
+        final String body = "XXX\r\nYYY\r\nZZZ";
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("Content-Length", Integer.toString(body.length())));
+                response.addHeader(new Header("Content-Length", Integer.toString(body.length())));
+                response.setBodyString(body);
+                return true;
+            }
+        });
+        HttpMethod method = new GetMethod();
         client.executeMethod(method);
         assertNotNull( "Response body is null.", method.getResponseBodyAsStream() );
-                
     }
 
     public void testDuplicateProxyConnection() throws Exception {
         
-        client.getHostConfiguration().setProxy("proxy", 1);
-
-        String headers = 
-            "HTTP/1.1 200 OK\r\n"
-            + "proxy-connection: close\r\n"
-            + "proxy-connection: close\r\n"
-            + "Content-Length: 0\r\n"
-            + "\r\n";
-
-        conn.addResponse(headers, "");
+        client.getHostConfiguration().setProxy(server.getLocalAddress(), server.getLocalPort());
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("proxy-connection", "close"));
+                response.addHeader(new Header("proxy-connection", "close"));
+                return true;
+            }
+        });
 
         GetMethod method = new GetMethod("/");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertFalse(conn.isOpen());
+        assertFalse(connectionManager.getConection().isOpen());
         
-        headers = 
-            "HTTP/1.0 200 OK\r\n"
-            + "proxy-connection: keep-alive\r\n"
-            + "proxy-connection: keep-alive\r\n"
-            + "Content-Length: 2\r\n"
-            + "\r\n";
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(HttpVersion.HTTP_1_0, 200);
+                response.addHeader(new Header("proxy-connection", "keep-alive"));
+                response.addHeader(new Header("proxy-connection", "keep-alive"));
+                response.setBodyString("aa");
+                return true;
+            }
+        });
 
-        conn.addResponse(headers, "");
         method = new GetMethod("/");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertTrue(conn.isOpen());        
+        assertTrue(connectionManager.getConection().isOpen());
     }
 
     public void testDuplicateConnection() throws Exception {
         
-        String headers = 
-            "HTTP/1.1 200 OK\r\n"
-            + "Connection: close\r\n"
-            + "Connection: close\r\n"
-            + "Content-Length: 0\r\n"
-            + "\r\n";
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("Connection", "close"));
+                response.addHeader(new Header("Connection", "close"));
+                return true;
+            }
+        });
 
         GetMethod method = new GetMethod("/");
-        conn.addResponse(headers, "");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertFalse(conn.isOpen());
+        assertFalse(connectionManager.getConection().isOpen());
 
-        headers = 
-            "HTTP/1.0 200 OK\r\n"
-            +"Connection: keep-alive\r\n"
-            +"Connection: keep-alive\r\n"
-            + "Content-Length: 2\r\n"
-            +"\r\n";
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(HttpVersion.HTTP_1_0, 200);
+                response.addHeader(new Header("Connection", "keep-alive"));
+                response.addHeader(new Header("Connection", "keep-alive"));
+                response.setBodyString("aa");
+                return true;
+            }
+        });
 
         method = new GetMethod("/");
-        conn.addResponse(headers, "");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertTrue(conn.isOpen());
+        assertTrue(connectionManager.getConection().isOpen());
     }
     
     public void testNoContentLength() throws Exception {
         // test with connection header
-        String headers = 
-            "HTTP/1.1 200 OK\r\n"
-            + "Connection: keep-alive\r\n"
-            + "\r\n";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println("Connection: keep-alive");
+                out.println();
+                out.println("12345");
+                out.flush();
+                return true;
+            }
+        });
 
         GetMethod method = new GetMethod("/");
-        conn.addResponse(headers, "12345");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertFalse(conn.isOpen());
+        assertFalse(connectionManager.getConection().isOpen());
         
         // test without connection header
-        headers = "HTTP/1.1 200 OK\r\n\r\n";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println();
+                out.println("12345");
+                out.flush();
+                return true;
+            }
+        });
 
         // test with connection header
         method = new GetMethod("/");
-        conn.addResponse(headers, "12345");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertFalse(conn.isOpen());
+        assertFalse(connectionManager.getConection().isOpen());
     }
 
     public void testInvalidContentLength1() throws Exception {
-        // test with connection header
-        String headers = "HTTP/1.1 200 OK\r\n"
-            + "Content-Length: 5\r\n"
-            + "Content-Length: stuff\r\n"
-            + "\r\n";
-
-        // test with connection header
-        conn.addResponse(headers, "12345");
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("Content-Length", "5"));
+                response.addHeader(new Header("Content-Length", "stuff"));
+                response.setBodyString("12345");
+                return true;
+            }
+        });
         GetMethod method = new GetMethod("/");
         client.executeMethod(method);
         assertEquals(5, method.getResponseContentLength()); 
     }
 
     public void testInvalidContentLength2() throws Exception {
-        // test with connection header
-        String headers = "HTTP/1.1 200 OK\r\n"
-            + "Content-Length: stuff\r\n"
-            + "Content-Length: 5\r\n"
-            + "\r\n";
-
-        // test with connection header
-        conn.addResponse(headers, "12345");
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("Content-Length", "stuff"));
+                response.addHeader(new Header("Content-Length", "5"));
+                response.setBodyString("12345");
+                return true;
+            }
+        });
         GetMethod method = new GetMethod("/");
         client.executeMethod(method);
         assertEquals(5, method.getResponseContentLength()); 
@@ -219,58 +273,83 @@ public class TestResponseHeaders extends TestNoHostBase {
 
     public void testProxyNoContentLength() throws Exception {
         // test with proxy-connection header
-        String headers =
-            "HTTP/1.1 200 OK\r\n"
-            + "proxy-connection: keep-alive\r\n"
-            + "\r\n";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println("proxy-connection: keep-alive");
+                out.println();
+                out.println("12345");
+                out.flush();
+                return true;
+            }
+        });
 
-        conn.setProxyHost("proxy");
-        conn.setProxyPort(1);
+        client.getHostConfiguration().setProxy(server.getLocalAddress(), server.getLocalPort());
         GetMethod method = new GetMethod("/");
-        conn.addResponse(headers, "12345");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertFalse(conn.isOpen());
+        assertFalse(connectionManager.getConection().isOpen());
 
         // test without proxy-connection header
-        headers = "HTTP/1.1 200 OK\r\n\r\n";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println();
+                out.println("12345");
+                out.flush();
+                return true;
+            }
+        });
 
-        conn.setProxyHost("proxy");
-        conn.setProxyPort(1);
         method = new GetMethod("/");
-        conn.addResponse(headers, "12345");
         client.executeMethod(method);
         method.getResponseBodyAsString();
         
-        assertFalse(conn.isOpen());
+        assertFalse(connectionManager.getConection().isOpen());
     }
 
     public void testNullHeaders() throws Exception {
-        String body = "XXX\r\nYYY\r\nZZZ";
-        String headers =
-                "HTTP/1.1 200 OK\r\n" +
-                "Content-Length: " + body.length() + "\r\n";
-        HttpMethod method = new SimpleHttpMethod();
-        conn.addResponse(headers, body);
+        this.server.setHttpService(new HttpService() {
+            public boolean process(SimpleRequest request,
+                    SimpleResponse response) throws IOException {
+                response.setStatusLine(request.getRequestLine().getHttpVersion(), 200);
+                response.addHeader(new Header("Connection", "close"));
+                response.setBodyString("XXX\r\nYYY\r\nZZZ");
+                return true;
+            }
+        });
+        HttpMethod method = new GetMethod("/");
         client.executeMethod(method);
         assertEquals(null, method.getResponseHeader(null));
         assertEquals(null, method.getResponseHeader("bogus"));
     }
     
     public void testFoldedHeaders() throws Exception {
-        String body = "XXX\r\nYYY\r\nZZZ";
-        String headers =
-                "HTTP/1.1 200 OK\r\n" +
-                "Connection: close\r\n" +
-                "Content-Length: " + body.length() + "\r\n" +
-                "Content-Type: text/xml; charset=utf-8\r\n" +
-                "\tboundary=XXXX\r\n" +
-                "Date: Wed, 28 Mar 2001\r\n" + 
-                " 05:05:04 GMT\r\n" +
-                "Server: UserLand Frontier/7.0-WinNT\r\n";
-        HttpMethod method = new SimpleHttpMethod();
-        conn.addResponse(headers, body);
+        final String body = "XXX\r\nYYY\r\nZZZ";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println("Connection: close");
+                out.println("Content-Length: " + body.length());
+                out.println("Content-Type: text/xml; charset=utf-8");
+                out.println("\tboundary=XXXX");
+                out.println("Date: Wed, 28 Mar 2001");
+                out.println(" 05:05:04 GMT");
+                out.println("Server: UserLand Frontier/7.0-WinNT");
+                out.println();
+                out.println(body);
+                out.flush();
+                return true;
+            }
+        });
+        HttpMethod method = new GetMethod("/");
         client.executeMethod(method);
         assertEquals("close", method.getResponseHeader("Connection").getValue());
         assertEquals(body.length(), Integer.parseInt(method.getResponseHeader("Content-Length").getValue()));
@@ -282,29 +361,43 @@ public class TestResponseHeaders extends TestNoHostBase {
 
 
 	public void testForceCloseConnection() throws Exception {
-		String body = "stuff";
-		String headers =
-				"HTTP/1.1 200 OK\r\n" +
-				"Content-Type: garbage\r\n" +
-                "\r\n";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println("Content-Type: garbage");
+                out.println();
+                out.println("stuff");
+                out.flush();
+                return true;
+            }
+        });
 		SimpleHttpMethod method = new SimpleHttpMethod();
-        conn.addResponse(headers, body);
         client.executeMethod(method);
-		assertTrue("Connection should be closed", method.shouldCloseConnection(conn));
+		assertTrue("Connection should be closed", 
+                method.shouldCloseConnection(connectionManager.getConection()));
 		assertTrue("Connection should be force-closed", method.isConnectionCloseForced());
 	}
     
 	public void testForceCloseConnection2() throws Exception {
-		String body = "stuff";
-		String headers =
-				"HTTP/1.1 200 OK\r\n" +
-				"Content-Type: garbage\r\n" +
-				"Connection: close\r\n" +
-                "\r\n";
+        this.server.setRequestHandler(new HttpRequestHandler() {
+            public boolean processRequest(SimpleHttpServerConnection conn,
+                    SimpleRequest request) throws IOException {
+                ResponseWriter out = conn.getWriter();
+                out.println("HTTP/1.1 200 OK");
+                out.println("Content-Type: garbage");
+                out.println("Connection: close");
+                out.println();
+                out.println("stuff");
+                out.flush();
+                return true;
+            }
+        });
 		SimpleHttpMethod method = new SimpleHttpMethod();
-        conn.addResponse(headers, body);
         client.executeMethod(method);
-		assertTrue("Connection should be closed", method.shouldCloseConnection(conn));
+		assertTrue("Connection should be closed", 
+                method.shouldCloseConnection(connectionManager.getConection()));
 		assertFalse("Connection should NOT be closed", method.isConnectionCloseForced());
 	}
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.22 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.22 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.23 2004/10/16 22:40:08 mbecke Exp $
+ * $Revision: 1.23 $
+ * $Date: 2004/10/16 22:40:08 $
  *
  * ====================================================================
  *
@@ -69,7 +69,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     }
     
     /** The http connection */
-    private HttpConnection httpConnection;
+    protected HttpConnection httpConnection;
 
     /**
      * Collection of parameters associated with this connection manager.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.7 2004/10/07 16:14:16 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/10/07 16:14:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.8 2004/10/16 22:40:08 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/10/16 22:40:08 $
  *
  * ====================================================================
  *
@@ -243,7 +243,7 @@ public class SimpleHttpServer implements Runnable {
                 new Header("Content-Type", buffer.toString(), true)); 
         }
         // @TODO implement HTTP/1.1 persistent connections
-        if (!conn.isKeepAlive()) {
+        if (!conn.isKeepAlive() && !response.containsHeader("Connection")) {
             response.setHeader(
                 new Header("Connection", "close", true)); 
         }
