@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.7 2003/10/22 19:31:00 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/10/22 19:31:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.8 2003/11/10 23:19:49 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/11/10 23:19:49 $
  *
  * ====================================================================
  *
@@ -86,23 +86,20 @@ class HttpMethodDirector {
 
     private static final Log LOG = LogFactory.getLog(HttpMethodDirector.class);
 
-	private HttpMethod method;
+    private HttpMethod method;
+    
+    private HttpState state;
 	
-	private HttpState state;
-	
-	private HostConfiguration hostConfiguration;
+    private HostConfiguration hostConfiguration;
     
     private HttpConnectionManager connectionManager;
     
-    private HttpConnection connection;
-    
     private HttpClientParams params;
+    
+    private HttpConnection conn;
     
     /** A flag to indicate if the connection should be released after the method is executed. */
     private boolean releaseConnection = false;
-
-    /** How many times did this transparently handle a recoverable exception? */
-    private int recoverableExceptionCount = 0;
 
     /** Realms that we tried to authenticate to */
     private Set realms = null;
@@ -115,6 +112,20 @@ class HttpMethodDirector {
 
     /** Actual proxy authentication realm */
     private String proxyRealm = null;
+    
+    public HttpMethodDirector(
+        final HttpConnectionManager connectionManager,
+        final HostConfiguration hostConfiguration,
+        final HttpClientParams params,
+        final HttpState state
+    ) {
+        super();
+        this.connectionManager = connectionManager;
+        this.hostConfiguration = hostConfiguration;
+        this.params = params;
+        this.state = state;
+    }
+    
 	
     /**
      * Executes the method associated with this method director.
@@ -122,10 +133,14 @@ class HttpMethodDirector {
      * @throws IOException
      * @throws HttpException
      */
-    public void executeMethod() throws IOException, HttpException {
+    public void executeMethod(final HttpMethod method) throws IOException, HttpException {
         
-        method.getParams().setDefaults(this.params);
-        
+        if (method == null)
+        {
+            throw new IllegalArgumentException("Method may not be null");
+        }
+        this.method = method;
+        this.method.getParams().setDefaults(this.params);
         try {
             int forwardCount = 0; //protect from an infinite loop
 
@@ -135,8 +150,27 @@ class HttpMethodDirector {
                     LOG.debug("Execute loop try " + forwardCount);
                 }
 
-                executeMethodForHost();
+                // make sure the connection we have is appropriate
+                if (this.conn != null && !hostConfiguration.hostEquals(this.conn)) {
+                    this.conn.setLocked(false);
+                    this.conn.releaseConnection();
+                    this.conn = null;
+                }
+        
+                // get a connection, if we need one
+                if (this.conn == null) {
+                    this.conn = connectionManager.getConnectionWithTimeout(
+                        hostConfiguration,
+                        this.params.getConnectionManagerTimeout() 
+                    );
+                    this.conn.setLocked(true);
 
+                    realms = new HashSet();
+                    proxyRealms = new HashSet();
+            
+                    addPreemtiveAuthenticationHeaders();
+                }
+                executeWithRetry(this.method);
                 if (!isRetryNeeded()) {
                     // nope, no retry needed, exit loop.
                     break;
@@ -145,8 +179,8 @@ class HttpMethodDirector {
                 // retry - close previous stream.  Caution - this causes
                 // responseBodyConsumed to be called, which may also close the
                 // connection.
-                if (method.getResponseBodyAsStream() != null) {
-                    method.getResponseBodyAsStream().close();
+                if (this.method.getResponseBodyAsStream() != null) {
+                    this.method.getResponseBodyAsStream().close();
                 }
 
             } //end of retry loop
@@ -158,8 +192,8 @@ class HttpMethodDirector {
             }
 
         } finally {
-            if (connection != null) {
-                connection.setLocked(false);
+            if (this.conn != null) {
+                this.conn.setLocked(false);
             }
             // If the response has been fully processed, return the connection
             // to the pool.  Use this flag, rather than other tests (like
@@ -167,10 +201,10 @@ class HttpMethodDirector {
             // for example, reading the entire response into a file and then
             // setting the file as the stream.
             if (
-                (releaseConnection || method.getResponseBodyAsStream() == null) 
-                && connection != null
+                (releaseConnection || this.method.getResponseBodyAsStream() == null) 
+                && this.conn != null
             ) {
-                connection.releaseConnection();
+                this.conn.releaseConnection();
             }
         }
 
@@ -189,11 +223,11 @@ class HttpMethodDirector {
             LOG.debug("Preemptively sending default basic credentials");
 
             try {
-                if (HttpAuthenticator.authenticateDefault(method, connection, state)) {
+                if (HttpAuthenticator.authenticateDefault(this.method, this.conn, state)) {
                     LOG.debug("Default basic credentials applied");
                 }
-                if (connection.isProxied()) {
-                    if (HttpAuthenticator.authenticateProxyDefault(method, connection, state)) {
+                if (this.conn.isProxied()) {
+                    if (HttpAuthenticator.authenticateProxyDefault(this.method, this.conn, state)) {
                         LOG.debug("Default basic proxy credentials applied");
                     }
                 }
@@ -205,79 +239,6 @@ class HttpMethodDirector {
     }
     
     /**
-     * Makes sure there is a connection allocated and that it is valid and open.
-     * 
-     * @return <code>true</code> if a valid connection was established, 
-     * <code>false</code> otherwise
-     * 
-     * @throws IOException
-     * @throws HttpException
-     */
-    private boolean establishValidOpenConnection() throws IOException, HttpException {
-        
-        // make sure the connection we have is appropriate
-        if (connection != null && !hostConfiguration.hostEquals(connection)) {
-            connection.setLocked(false);
-            connection.releaseConnection();
-            connection = null;
-        }
-        
-        // get a connection, if we need one
-        if (connection == null) {
-            connection = connectionManager.getConnectionWithTimeout(
-                hostConfiguration,
-                this.params.getConnectionManagerTimeout() 
-            );
-            connection.setLocked(true);
-
-            realms = new HashSet();
-            proxyRealms = new HashSet();
-            
-            addPreemtiveAuthenticationHeaders();
-        }
-
-        try {
-            // Catch all possible exceptions to make sure to release the 
-            // connection, as although the user may call 
-            // Method->releaseConnection(), the method doesn't know about the
-            // connection until HttpMethod.execute() is called.
-            
-            if (!connection.isOpen()) {
-                // this connection must be opened before it can be used
-                connection.open();
-                if (connection.isProxied() && connection.isSecure()) {
-                    // we need to create a secure tunnel before we can execute the real method
-                    if (!executeConnect()) {
-                        // abort, the connect method failed
-                        return false;
-                    }
-                }
-            } else if (
-                !(method instanceof ConnectMethod)
-                && connection.isProxied() 
-                && connection.isSecure() 
-                && !connection.isTransparent()
-            ) {
-                // this connection is open but the secure tunnel has not be created yet,
-                // execute the connect again
-                if (!executeConnect()) {
-                    // abort, the connect method failed
-                    return false;
-                }
-            }
-            
-        } catch (IOException e) {
-            releaseConnection = true;
-            throw e;
-        } catch (RuntimeException e) {
-            releaseConnection = true;
-            throw e;
-        }
-        
-        return true;
-    }
-    
-    /**
      * Executes a method with the current hostConfiguration.
      *
      * @throws IOException if an I/O (transport) error occurs. Some transport exceptions 
@@ -285,8 +246,11 @@ class HttpMethodDirector {
      * @throws HttpException  if a protocol exception occurs. Usually protocol exceptions 
      * cannot be recovered from.
      */
-    private void executeMethodForHost() throws IOException, HttpException {
+    private void executeWithRetry(final HttpMethod curmethod) 
+        throws IOException, HttpException {
         
+        /** How many times did this transparently handle a recoverable exception? */
+        int recoverableExceptionCount = 0;
         int execCount = 0;
         // TODO: how do we get requestSent?
         boolean requestSent = false;
@@ -297,29 +261,50 @@ class HttpMethodDirector {
             execCount++;
             requestSent = false;
 
-            if (!establishValidOpenConnection()) {
-                return;
-            }
-            
             if (LOG.isTraceEnabled()) {
                 LOG.trace("Attempt number " + execCount + " to process request");
             }
+            if (!this.conn.isOpen()) {
+                // this connection must be opened before it can be used
+                // This has nothing to do with opening a secure tunnel
+                try {
+                    this.conn.open();
+                    if (this.conn.isProxied() && this.conn.isSecure() 
+                    && !(curmethod instanceof ConnectMethod)) {
+                        // we need to create a secure tunnel before we can execute the real method
+                        if (!executeConnect()) {
+                            // abort, the connect method failed
+                            break;
+                        }
+                    }
+                } catch (IOException e) {
+                    releaseConnection = true;
+                    throw e;
+                } catch (RuntimeException e) {
+                    releaseConnection = true;
+                    throw e;
+                }
+            }
             try {
-                method.execute(state, connection);
+                curmethod.execute(state, this.conn);
                 break;
             } catch (HttpRecoverableException httpre) {
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Closing the connection.");
                 }
-                connection.close();
+                this.conn.close();
                 LOG.info("Recoverable exception caught when processing request");
                 // update the recoverable exception count.
                 recoverableExceptionCount++;
                 
                 // test if this method should be retried                
-                if (!getMethodRetryHandler().retryMethod(
-                        method, 
-                        connection, 
+                MethodRetryHandler handler = curmethod.getMethodRetryHandler();
+                if (handler == null) {
+                    handler = new DefaultMethodRetryHandler();
+                }
+                if (!handler.retryMethod(
+                        curmethod, 
+                        this.conn, 
                         httpre, 
                         execCount, 
                         requestSent)
@@ -337,15 +322,6 @@ class HttpMethodDirector {
         
     }
     
-    private MethodRetryHandler getMethodRetryHandler() {
-        
-        if (method instanceof HttpMethodBase) {
-            return ((HttpMethodBase) method).getMethodRetryHandler();
-        } else {
-            return new DefaultMethodRetryHandler();
-        }
-    }
-    
     /**
      * Executes a ConnectMethod to establish a tunneled connection.
      * 
@@ -354,27 +330,15 @@ class HttpMethodDirector {
      * @throws IOException
      * @throws HttpException
      */
-    private boolean executeConnect() throws IOException, HttpException {
+    private boolean executeConnect() 
+        throws IOException, HttpException {
 
         ConnectMethod connectMethod = new ConnectMethod();
-        
-        HttpMethod tempMethod = this.method;        
-        this.method = connectMethod;
-        
-        try {
-            executeMethod();
-        } catch (HttpException e) {
-            this.method = tempMethod;
-            throw e;
-        } catch (IOException e) {
-            this.method = tempMethod;
-            throw e;
-        }
-
-        int code = method.getStatusCode();
+        executeWithRetry(connectMethod);
+        int code = connectMethod.getStatusCode();
         
         if ((code >= 200) && (code < 300)) {
-            this.method = tempMethod;
+            this.conn.tunnelCreated();
             return true;
         } else {
             // What is to follow is an ugly hack.
@@ -397,8 +361,8 @@ class HttpMethodDirector {
             // This will happen when the response body is consumed, or when
             // the wrapped method closes the response connection in 
             // releaseConnection().
-            if (tempMethod instanceof HttpMethodBase) {
-                ((HttpMethodBase) tempMethod).fakeResponse(
+            if (this.method instanceof HttpMethodBase) {
+                ((HttpMethodBase) this.method).fakeResponse(
                     connectMethod.getStatusLine(),
                     connectMethod.getResponseHeaderGroup(),
                     connectMethod.getResponseBodyAsStream()
@@ -408,7 +372,6 @@ class HttpMethodDirector {
                 LOG.warn(
                     "Unable to fake response on method as it is not derived from HttpMethodBase.");
             }
-            this.method = tempMethod;
             return false;
         }
     }
@@ -420,17 +383,17 @@ class HttpMethodDirector {
 	 */
 	private boolean processRedirectResponse() {
 
-		if (!method.getFollowRedirects()) {
+		if (!this.method.getFollowRedirects()) {
 			LOG.info("Redirect requested but followRedirects is "
 					+ "disabled");
 			return false;
 		}
 
 		//get the location header to find out where to redirect to
-		Header locationHeader = method.getResponseHeader("location");
+		Header locationHeader = this.method.getResponseHeader("location");
 		if (locationHeader == null) {
 			// got a redirect response, but no location header
-			LOG.error("Received redirect response " + method.getStatusCode()
+			LOG.error("Received redirect response " + this.method.getStatusCode()
 					+ " but no location header");
 			return false;
 		}
@@ -447,15 +410,15 @@ class HttpMethodDirector {
 
 		try {
 			currentUri = new URI(
-				connection.getProtocol().getScheme(),
+				this.conn.getProtocol().getScheme(),
 				null,
-                connection.getHost(), 
-                connection.getPort(), 
-				method.getPath()
+                this.conn.getHost(), 
+                this.conn.getPort(), 
+				this.method.getPath()
 			);
 			redirectUri = new URI(location, true);
 			if (redirectUri.isRelativeURI()) {
-				if (method.isStrictMode()) {
+				if (this.method.isStrictMode()) {
 					LOG.warn("Redirected location '" + location 
 						+ "' is not acceptable in strict mode");
 					return false;
@@ -473,12 +436,12 @@ class HttpMethodDirector {
 		//invalidate the list of authentication attempts
 		this.realms.clear();
 		//remove exisitng authentication headers
-		method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP); 
+		this.method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP); 
 		//update the current location with the redirect location.
 		//avoiding use of URL.getPath() and URL.getQuery() to keep
 		//jdk1.2 comliance.
-		method.setPath(redirectUri.getEscapedPath());
-		method.setQueryString(redirectUri.getEscapedQuery());
+		this.method.setPath(redirectUri.getEscapedPath());
+		this.method.setQueryString(redirectUri.getEscapedQuery());
         hostConfiguration.setHost(redirectUri);
 
 		if (LOG.isDebugEnabled()) {
@@ -498,28 +461,28 @@ class HttpMethodDirector {
 	 * @return <code>true</code> if the request has completed processing, <code>false</code> 
      * if more attempts are needed
 	 */
-	private boolean processAuthenticationResponse(HttpState state, HttpConnection conn) {
+	private boolean processAuthenticationResponse() {
 		LOG.trace("enter HttpMethodBase.processAuthenticationResponse("
 			+ "HttpState, HttpConnection)");
 
-		int statusCode = method.getStatusCode();
+		int statusCode = this.method.getStatusCode();
 		// handle authentication required
 		Header[] challenges = null;
 		Set realmsUsed = null;
         String host = null;
 		switch (statusCode) {
 			case HttpStatus.SC_UNAUTHORIZED:
-				challenges = method.getResponseHeaders(HttpAuthenticator.WWW_AUTH);
+				challenges = this.method.getResponseHeaders(HttpAuthenticator.WWW_AUTH);
 				realmsUsed = realms;
-                host = conn.getVirtualHost();
+                host = this.conn.getVirtualHost();
                 if (host == null) {
-                    host = conn.getHost();
+                    host = this.conn.getHost();
                 }
 				break;
 			case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-                challenges = method.getResponseHeaders(HttpAuthenticator.PROXY_AUTH);
+                challenges = this.method.getResponseHeaders(HttpAuthenticator.PROXY_AUTH);
 				realmsUsed = proxyRealms;
-                host = conn.getProxyHost();
+                host = this.conn.getProxyHost();
 				break;
 		}
 		boolean authenticated = false;
@@ -554,7 +517,7 @@ class HttpMethodDirector {
                     buffer.append("' authentication realm at ");
                     buffer.append(host);
                     buffer.append(", but still receiving: ");
-                    buffer.append(method.getStatusLine().toString());
+                    buffer.append(this.method.getStatusLine().toString());
                     LOG.info(buffer.toString());
                 }
                 return true;
@@ -566,15 +529,15 @@ class HttpMethodDirector {
 				//remove preemptive header and reauthenticate
 				switch (statusCode) {
 					case HttpStatus.SC_UNAUTHORIZED:
-						method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
+                        this.method.removeRequestHeader(HttpAuthenticator.WWW_AUTH_RESP);
 						authenticated = HttpAuthenticator.authenticate(
-							authscheme, method, conn, state);
+							authscheme, this.method, this.conn, this.state);
 						this.realm = authscheme.getRealm();
 						break;
 					case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
-						method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
+                        this.method.removeRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
 						authenticated = HttpAuthenticator.authenticateProxy(
-							authscheme, method, conn, state);
+							authscheme, this.method, this.conn, this.state);
 						this.proxyRealm = authscheme.getRealm();
 						break;
 				}
@@ -611,14 +574,14 @@ class HttpMethodDirector {
 	 * @return boolean <code>true</code> if a retry is needed.
 	 */
 	private boolean isRetryNeeded() {
-		switch (method.getStatusCode()) {
+		switch (this.method.getStatusCode()) {
 			case HttpStatus.SC_UNAUTHORIZED:
 			case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
 				LOG.debug("Authorization required");
-				if (method.getDoAuthentication()) { //process authentication response
+				if (this.method.getDoAuthentication()) { //process authentication response
 					//if the authentication is successful, return the statusCode
 					//otherwise, drop through the switch and try again.
-					if (processAuthenticationResponse(state, connection)) {
+					if (processAuthenticationResponse()) {
 						return false;
 					}
 				} else { //let the client handle the authenticaiton
@@ -653,38 +616,10 @@ class HttpMethodDirector {
     }
 
     /**
-     * @param hostConfiguration
-     */
-    public void setHostConfiguration(HostConfiguration hostConfiguration) {
-        this.hostConfiguration = hostConfiguration;
-    }
-
-    /**
-     * @return
-     */
-    public HttpMethod getMethod() {
-        return method;
-    }
-
-    /**
-     * @param method
-     */
-    public void setMethod(HttpMethod method) {
-        this.method = method;
-    }
-
-    /**
      * @return
      */
     public HttpState getState() {
         return state;
-    }
-
-    /**
-     * @param state
-     */
-    public void setState(HttpState state) {
-        this.state = state;
     }
 
     /**
@@ -695,24 +630,10 @@ class HttpMethodDirector {
     }
 
     /**
-     * @param connectionManager
-     */
-    public void setConnectionManager(HttpConnectionManager connectionManager) {
-        this.connectionManager = connectionManager;
-    }
-
-    /**
      * @return
      */
     public HttpParams getParams() {
         return this.params;
-    }
-
-    /**
-     * @param params
-     */
-    public void setParams(final HttpClientParams params) {
-        this.params = params;
     }
 
 }

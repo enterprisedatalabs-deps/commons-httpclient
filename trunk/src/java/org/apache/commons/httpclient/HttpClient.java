@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.88 2003/10/26 09:49:16 olegk Exp $
- * $Revision: 1.88 $
- * $Date: 2003/10/26 09:49:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.89 2003/11/10 23:19:49 olegk Exp $
+ * $Revision: 1.89 $
+ * $Date: 2003/11/10 23:19:49 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.88 $ $Date: 2003/10/26 09:49:16 $
+ * @version $Revision: 1.89 $ $Date: 2003/11/10 23:19:49 $
  */
 public class HttpClient {
 
@@ -423,21 +423,10 @@ public class HttpClient {
         }
 
         HostConfiguration defaultHostConfiguration = null;
-        HttpMethodDirector methodDirector = new HttpMethodDirector();
-
-        /* access all synchronized data in a single block, this will keeps us
-         * from accessing data asynchronously as well having to regain the lock
-         * for each item.
-         */
         synchronized (this) {
-            methodDirector.setParams(this.params);
-            methodDirector.setState(state == null ? getState() : state);
-            methodDirector.setConnectionManager(this.httpConnectionManager);
             defaultHostConfiguration = getHostConfiguration();
         }
-
         HostConfiguration methodConfiguration = new HostConfiguration(hostConfiguration);
-        
         if (hostConfiguration != defaultHostConfiguration) {
             // we may need to apply some defaults
             if (!methodConfiguration.isHostSet()) {
@@ -463,12 +452,21 @@ public class HttpClient {
             }
         }
         
-        methodDirector.setHostConfiguration(methodConfiguration);
-        methodDirector.setMethod(method);
-        
-        methodDirector.executeMethod();
-        
-        return methodDirector.getMethod().getStatusCode();
+        /* access all synchronized data in a single block, this will keeps us
+         * from accessing data asynchronously as well having to regain the lock
+         * for each item.
+         */
+        HttpMethodDirector methodDirector = null;
+        synchronized (this) {
+            methodDirector = new HttpMethodDirector(
+                this.httpConnectionManager,
+                methodConfiguration,
+                this.params,
+                (state == null ? getState() : state));
+            defaultHostConfiguration = getHostConfiguration();
+        }
+        methodDirector.executeMethod(method);
+        return method.getStatusCode();
     }
 
     /**

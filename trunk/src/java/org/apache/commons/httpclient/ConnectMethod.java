@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.21 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.22 2003/11/10 23:19:49 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/11/10 23:19:49 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.21 $ $Date: 2003/08/12 02:35:17 $
+ * @version $Revision: 1.22 $ $Date: 2003/11/10 23:19:49 $
  */
 public class ConnectMethod extends HttpMethodBase {
     
@@ -196,10 +196,6 @@ public class ConnectMethod extends HttpMethodBase {
         if (LOG.isDebugEnabled()) {
             LOG.debug("CONNECT status code " + code);
         }
-        if ((code >= 200) && (code < 300)) {
-            conn.tunnelCreated();
-        }
-        
         return code;
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.30 2003/10/03 20:57:35 olegk Exp $
- * $Revision: 1.30 $
- * $Date: 2003/10/03 20:57:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.31 2003/11/10 23:19:49 olegk Exp $
+ * $Revision: 1.31 $
+ * $Date: 2003/11/10 23:19:49 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.30 $ $Date: 2003/10/03 20:57:35 $
+ * @version $Revision: 1.31 $ $Date: 2003/11/10 23:19:49 $
  * 
  * @since 1.0
  */
@@ -539,5 +539,19 @@ public interface HttpMethod {
      * @see HttpMethodParams
      */
     public void setParams(final HttpMethodParams params);
+
+    /**
+     * Returns the {@link MethodRetryHandler retry handler} for this HTTP method
+     * 
+     * @return the methodRetryHandler
+     */
+    public MethodRetryHandler getMethodRetryHandler();
+
+    /**
+     * Sets the {@link MethodRetryHandler retry handler} for this HTTP method
+     * 
+     * @param handler the methodRetryHandler to use when this method executed
+     */
+    public void setMethodRetryHandler(MethodRetryHandler handler);
 
 }
