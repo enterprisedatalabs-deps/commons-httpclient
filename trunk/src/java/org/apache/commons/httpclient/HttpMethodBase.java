@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.120 2003/03/06 07:49:03 olegk Exp $
- * $Revision: 1.120 $
- * $Date: 2003/03/06 07:49:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.121 2003/03/07 13:50:52 mbecke Exp $
+ * $Revision: 1.121 $
+ * $Date: 2003/03/07 13:50:52 $
  *
  * ====================================================================
  *
@@ -72,7 +72,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.StringTokenizer;
 
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
@@ -134,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.120 $ $Date: 2003/03/06 07:49:03 $
+ * @version $Revision: 1.121 $ $Date: 2003/03/07 13:50:52 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -806,15 +805,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected boolean shouldCloseConnection() {
         if (!http11) {
-            if (getName().equals(ConnectMethod.NAME) 
-                && (statusLine.getStatusCode() == HttpStatus.SC_OK)) {
-                LOG.debug("Will leave connection open for tunneling");
-                return false;
-            } else {
-                LOG.debug("Should close connection since using HTTP/1.0, " 
-                    + "ConnectMethod and status is OK");
-                return true;
-            }
+            LOG.debug("Should close connection since using HTTP/1.0.");
+            return true;
         } else {
             Header connectionHeader = getResponseHeader("connection");
             if (null != connectionHeader

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.7 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.8 2003/03/07 13:50:53 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/03/07 13:50:53 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.logging.LogFactory;
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
- * @version $Revision: 1.7 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.8 $ $Date: 2003/03/07 13:50:53 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -167,10 +167,29 @@ public class ConnectMethod extends HttpMethodBase {
         conn.printLine(line);
     }
 
+    /**
+     * Does nothing.  This should be handled by the actual method.
+     * 
+     * @see HttpMethodBase#responseBodyConsumed()
+     */
+    protected void responseBodyConsumed() {
+    }
 
+    /**
+     * Returns <code>true</code> if the status code is anything other than
+     * SC_OK, <code>false</code> otherwise.
+     * 
+     * @see HttpMethodBase#shouldCloseConnection()
+     * @see HttpStatus#SC_OK
+     */
+    protected boolean shouldCloseConnection() {
+        return (getStatusCode() != HttpStatus.SC_OK);
+    }
+    
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(ConnectMethod.class);
 
     /** The wrapped method */
     private HttpMethod method;
+
 }
