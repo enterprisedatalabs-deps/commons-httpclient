@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.10.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.2 2001/08/11 00:02:06 rwaldhoff Exp $
+ * $Revision: 1.10.2.2 $
+ * $Date: 2001/08/11 00:02:06 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -225,18 +225,22 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
             writeRequest(state,connection);
             used = true;
+
+            // need to close output?
+
             readResponse(state,connection);
 
             if(!http11) {
                 log.debug("HttpMethodBase.execute(): closing connection since we're using HTTP/1.0");
                 connection.close();
             } else {
-                Header connectionHeader = getRequestHeader("connection");
+                Header connectionHeader = getResponseHeader("connection");
                 if(null != connectionHeader && "close".equalsIgnoreCase(connectionHeader.getValue())) {
                     log.debug("HttpMethodBase.execute(): closing connection since \"Connection: close\" header found.");
                     connection.close();
                 }
             }
+
             if(statusCode < HttpStatus.SC_OK) {
                 if(HttpStatus.SC_CONTINUE == statusCode) {
                     if(!bodySent) {
@@ -477,7 +481,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     // override me if you'd like
     protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HttpMethodBase.writeRequestLine(State,HttpConnection)");
-        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),queryString,parameters,"HTTP/1.1");
+        String requestLine = HttpMethodBase.generateRequestLine(conn, getName(),getPath(),queryString,parameters,(http11 ? "HTTP/1.1" : "HTTP/1.0"));
         conn.print(requestLine);
     }
 
