@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.19 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.20 2004/04/25 21:49:34 mbecke Exp $
+ * $Revision: 1.20 $
+ * $Date: 2004/04/25 21:49:34 $
  *
  * ====================================================================
  *
@@ -117,22 +117,30 @@ public interface HttpConnectionManager {
     void releaseConnection(HttpConnection conn);
 
     /**
+     * Closes connections that have been idle for at least the given amount of time.  Only
+     * connections that are currently owned, not checked out, are subject to idle timeouts.
+     * 
+     * @param idleTime the minimum idle time, in milliseconds, for connections to be closed
+     */
+    void closeIdleConnections(long idleTimeout);
+    
+    /**
      * Returns {@link HttpConnectionManagerParams parameters} associated 
      * with this connection manager.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpConnectionManagerParams
      */
-    public HttpConnectionManagerParams getParams();
+    HttpConnectionManagerParams getParams();
 
     /**
      * Assigns {@link HttpConnectionManagerParams parameters} for this 
      * connection manager.
      * 
-     * @since 2.1
+     * @since 3.0
      * 
      * @see HttpConnectionManagerParams
      */
-    public void setParams(final HttpConnectionManagerParams params);
+    void setParams(final HttpConnectionManagerParams params);
 }

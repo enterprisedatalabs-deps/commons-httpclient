@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/NoHostHttpConnectionManager.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/NoHostHttpConnectionManager.java,v 1.6 2004/04/25 21:49:35 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/04/25 21:49:35 $
  *
  * ====================================================================
  *
@@ -45,9 +45,15 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
     private boolean connectionReleased = false;
     
     private HttpConnectionManagerParams params = new HttpConnectionManagerParams(); 
-
+    
     public NoHostHttpConnectionManager() { 
         setConnection(new SimpleHttpConnection());
+    }
+
+    /**
+     * This method currently does nothing.
+     */
+    public void closeIdleConnections(long idleTimeout) {
     }
 
     /**

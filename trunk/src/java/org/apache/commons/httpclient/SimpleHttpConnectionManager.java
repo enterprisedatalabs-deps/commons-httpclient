@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.18 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.18 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.19 2004/04/25 21:49:34 mbecke Exp $
+ * $Revision: 1.19 $
+ * $Date: 2004/04/25 21:49:34 $
  *
  * ====================================================================
  *
@@ -49,6 +49,25 @@ import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
  */
 public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
+    /**
+     * Since the same connection is about to be reused, make sure the
+     * previous request was completely processed, and if not
+     * consume it now.
+     * @param conn The connection
+     */
+    static void finishLastResponse(HttpConnection conn) {
+        InputStream lastResponse = conn.getLastResponseInputStream();
+        if (lastResponse != null) {
+            conn.setLastResponseInputStream(null);
+            try {
+                lastResponse.close();
+            } catch (IOException ioe) {
+                //FIXME: badness - close to force reconnect.
+                conn.close();
+            }
+        }
+    }
+    
     /** The http connection */
     private HttpConnection httpConnection;
 
@@ -57,6 +76,14 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      */
     private HttpConnectionManagerParams params = new HttpConnectionManagerParams(); 
 
+    /**
+     * The time the connection was made idle.
+     */
+    private long idleStartTime = Long.MAX_VALUE;
+    
+    public SimpleHttpConnectionManager() {
+    }
+    
     /**
      * @see HttpConnectionManager#getConnection(HostConfiguration)
      */
@@ -127,6 +154,9 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
             }
         }
 
+        // remove the connection from the timeout handler
+        idleStartTime = Long.MAX_VALUE;
+        
         return httpConnection;
     }
 
@@ -149,25 +179,9 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         }
 
         finishLastResponse(httpConnection);
-    }
-
-    /**
-     * Since the same connection is about to be reused, make sure the
-     * previous request was completely processed, and if not
-     * consume it now.
-     * @param conn The connection
-     */
-    static void finishLastResponse(HttpConnection conn) {
-        InputStream lastResponse = conn.getLastResponseInputStream();
-        if (lastResponse != null) {
-            conn.setLastResponseInputStream(null);
-            try {
-                lastResponse.close();
-            } catch (IOException ioe) {
-                //FIXME: badness - close to force reconnect.
-                conn.close();
-            }
-        }
+        
+        // track the time the connection was made idle
+        idleStartTime = System.currentTimeMillis();
     }
 
     /**
@@ -195,5 +209,15 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
             throw new IllegalArgumentException("Parameters may not be null");
         }
         this.params = params;
+    }
+    
+    /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.HttpConnectionManager#closeIdleConnections(long)
+     */
+    public void closeIdleConnections(long idleTimeout) {
+        long maxIdleTime = System.currentTimeMillis() - idleTimeout;
+        if (idleStartTime <= maxIdleTime) {
+            httpConnection.close();
+        }
     }
 }

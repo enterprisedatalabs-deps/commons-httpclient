@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.2 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ProxyClient.java,v 1.3 2004/04/25 21:49:34 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/04/25 21:49:34 $
  *
  * ====================================================================
  *
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.params.HttpParams;
  * 
  * @since 3.0
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class ProxyClient {
 
@@ -267,6 +267,9 @@ public class ProxyClient {
         
         private HttpParams connectionParams;
         
+        public void closeIdleConnections(long idleTimeout) {
+        }
+
         public HttpConnection getConnection() {
             return httpConnection;
         }

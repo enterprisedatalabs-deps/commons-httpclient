@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.35 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.35 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.36 2004/04/25 21:49:34 mbecke Exp $
+ * $Revision: 1.36 $
+ * $Date: 2004/04/25 21:49:34 $
  *
  * ====================================================================
  *
@@ -47,6 +47,7 @@ import java.util.WeakHashMap;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.util.IdleConnectionHandler;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -547,6 +548,13 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
     }
 
+    /* (non-Javadoc)
+     * @see org.apache.commons.httpclient.HttpConnectionManager#closeIdleConnections(long)
+     */
+    public void closeIdleConnections(long idleTimeout) {
+        connectionPool.closeIdleConnections(idleTimeout);
+    }
+    
     /**
      * Make the given HttpConnection available for use by other requests.
      * If another thread is blocked in getConnection() that could use this
@@ -640,6 +648,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          */
         private final Map mapHosts = new HashMap();
 
+        private IdleConnectionHandler idleConnectionHandler = new IdleConnectionHandler();        
+        
         /** The number of created connections */
         private int numConnections = 0;
 
@@ -669,6 +679,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             
             // clear out map hosts
             mapHosts.clear();
+            
+            // remove all references to connections
+            idleConnectionHandler.removeAll();
         }
         
         /**
@@ -770,6 +783,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Getting free connection, hostConfig=" + hostConfiguration);
                 }
+
+                // remove the connection from the timeout handler
+                idleConnectionHandler.remove(connection);
             } else if (LOG.isDebugEnabled()) {
                 LOG.debug("There were no free connections to get, hostConfig=" 
                     + hostConfiguration);
@@ -777,6 +793,14 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             return connection;
         }
 
+        /**
+         * Closes idle connections.
+         * @param idleTimeout
+         */
+        public synchronized void closeIdleConnections(long idleTimeout) {
+            idleConnectionHandler.closeIdleConnections(idleTimeout);
+        }
+        
         /**
          * Close and delete an old, unused connection to make room for a new one.
          */
@@ -799,6 +823,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 hostPool.freeConnections.remove(connection);
                 hostPool.numConnections--;
                 numConnections--;
+
+                // remove the connection from the timeout handler
+                idleConnectionHandler.remove(connection);
+            
             } else if (LOG.isDebugEnabled()) {
                 LOG.debug("Attempted to reclaim an unused connection but there were none.");
             }
@@ -892,7 +920,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                               + connectionConfiguration);
                     numConnections = 1;
                 }
-                
+
+                // register the connection with the timeout handler
+                idleConnectionHandler.add(conn);
+
                 notifyWaitingThread(hostPool);
             }
         }
