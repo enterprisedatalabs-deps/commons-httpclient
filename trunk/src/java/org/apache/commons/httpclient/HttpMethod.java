@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.23 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.23 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.24 2003/07/22 18:17:48 olegk Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/07/22 18:17:48 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import java.io.InputStream;
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.23 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.24 $ $Date: 2003/07/22 18:17:48 $
  * @since 1.0
  */
 public interface HttpMethod {
@@ -124,6 +124,15 @@ public interface HttpMethod {
      * @throws URIException if a URI cannot be constructed
      */
     URI getURI() throws URIException;
+
+    /**
+     * Sets the URI for this method. 
+     * 
+     * @param uri URI to be set 
+     * 
+     * @throws URIException if a URI cannot be set
+     */
+    void setURI(URI uri) throws URIException;
 
     /**
      * <p>Turns strict mode on or off.  In strict mode (the default) we

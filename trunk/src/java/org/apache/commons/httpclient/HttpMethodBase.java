@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.171 2003/07/22 18:10:22 olegk Exp $
- * $Revision: 1.171 $
- * $Date: 2003/07/22 18:10:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.172 2003/07/22 18:17:48 olegk Exp $
+ * $Revision: 1.172 $
+ * $Date: 2003/07/22 18:17:48 $
  *
  * ====================================================================
  *
@@ -138,7 +138,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.171 $ $Date: 2003/07/22 18:10:22 $
+ * @version $Revision: 1.172 $ $Date: 2003/07/22 18:17:48 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -267,26 +267,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (uri == null || uri.equals("")) {
                 uri = "/";
             }
-            URI parsedURI = new URI(uri, true);
-            
-            // only set the host if specified by the URI
-            if (parsedURI.isAbsoluteURI()) {
-                hostConfiguration = new HostConfiguration();
-                hostConfiguration.setHost(
-                    parsedURI.getHost(),
-                    parsedURI.getPort(),
-                    parsedURI.getScheme()
-                ); 
-            }
-            
-            // set the path, defaulting to root
-            setPath(
-                parsedURI.getPath() == null
-                ? "/"
-                : parsedURI.getEscapedPath()
-            );
-            setQueryString(parsedURI.getEscapedQuery());
-
+            setURI(new URI(uri, true));
         } catch (URIException e) {
             throw new IllegalArgumentException("Invalid uri '" 
                 + uri + "': " + e.getMessage() 
@@ -338,6 +319,35 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         }
 
+    }
+
+    /**
+     * Sets the URI for this method. 
+     * 
+     * @param uri URI to be set 
+     * 
+     * @throws URIException if a URI cannot be set
+     */
+    public void setURI(URI uri) throws URIException {
+        // only set the host if specified by the URI
+        if (uri.isAbsoluteURI()) {
+            if (this.hostConfiguration == null) {
+                this.hostConfiguration = new HostConfiguration();
+            }
+            this.hostConfiguration.setHost(
+                uri.getHost(),
+                uri.getPort(),
+                uri.getScheme()
+            ); 
+        }
+            
+        // set the path, defaulting to root
+        setPath(
+            uri.getPath() == null
+            ? "/"
+            : uri.getEscapedPath()
+        );
+        setQueryString(uri.getEscapedQuery());
     }
 
     /**
