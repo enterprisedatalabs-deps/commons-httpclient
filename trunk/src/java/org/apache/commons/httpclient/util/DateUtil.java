@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateUtil.java,v 1.1 2004/11/06 19:15:42 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/06 19:15:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateUtil.java,v 1.2 2004/12/24 20:36:13 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/12/24 20:36:13 $
  *
  * ====================================================================
  *
@@ -32,6 +32,7 @@ package org.apache.commons.httpclient.util;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Collection;
 import java.util.Date;
 import java.util.Iterator;
@@ -73,6 +74,14 @@ public class DateUtil {
     private static final Collection DEFAULT_PATTERNS = Arrays.asList(
     		new String[] { PATTERN_ASCTIME, PATTERN_RFC1036, PATTERN_RFC1123 } );
     
+    private static final Date DEFAULT_TWO_DIGIT_YEAR_START;
+    
+    static {
+        Calendar calendar = Calendar.getInstance();
+        calendar.set(2000, Calendar.JANUARY, 1, 0, 0);
+        DEFAULT_TWO_DIGIT_YEAR_START = calendar.getTime(); 
+    }
+    
     /**
      * Parses a date value.  The formats used for parsing the date value are retrieved from
      * the default http params.
@@ -85,7 +94,7 @@ public class DateUtil {
      * supported date formats
      */
     public static Date parseDate(String dateValue) throws DateParseException {
-        return parseDate(dateValue, null);
+        return parseDate(dateValue, null, null);
     }
     
     /**
@@ -98,9 +107,29 @@ public class DateUtil {
      * 
      * @throws DateParseException if none of the dataFormats could parse the dateValue
      */
+    public static Date parseDate(String dateValue, Collection dateFormats) 
+        throws DateParseException {
+        return parseDate(dateValue, dateFormats, null);
+    }
+    
+    /**
+     * Parses the date value using the given date formats.
+     * 
+     * @param dateValue the date value to parse
+     * @param dateFormats the date formats to use
+     * @param startDate During parsing, two digit years will be placed in the range 
+     * <code>startDate</code> to <code>startDate + 100 years</code>. This value may 
+     * be <code>null</code>. When <code>null</code> is given as a parameter, year 
+     * <code>2000</code> will be used. 
+     * 
+     * @return the parsed date
+     * 
+     * @throws DateParseException if none of the dataFormats could parse the dateValue
+     */
     public static Date parseDate(
         String dateValue, 
-        Collection dateFormats
+        Collection dateFormats,
+        Date startDate 
     ) throws DateParseException {
         
         if (dateValue == null) {
@@ -108,6 +137,9 @@ public class DateUtil {
         }
         if (dateFormats == null) {
         	dateFormats = DEFAULT_PATTERNS;
+        }
+        if (startDate == null) {
+            startDate = DEFAULT_TWO_DIGIT_YEAR_START;
         }
         // trim single quotes around date if present
         // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
@@ -126,6 +158,7 @@ public class DateUtil {
             if (dateParser == null) {
                 dateParser = new SimpleDateFormat(format, Locale.US);
                 dateParser.setTimeZone(TimeZone.getTimeZone("GMT"));
+                dateParser.set2DigitYearStart(startDate);
             } else {
                 dateParser.applyPattern(format);                    
             }
