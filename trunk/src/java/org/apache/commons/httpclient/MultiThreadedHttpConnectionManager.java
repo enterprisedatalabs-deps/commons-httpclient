@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.24 2003/09/01 18:06:55 mbecke Exp $
- * $Revision: 1.24 $
- * $Date: 2003/09/01 18:06:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.25 2003/09/26 02:44:18 mbecke Exp $
+ * $Revision: 1.25 $
+ * $Date: 2003/09/26 02:44:18 $
  *
  * ====================================================================
  *
@@ -996,7 +996,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         }
 
         public void releaseConnection() {
-            if (hasConnection()) {
+            if (!isLocked() && hasConnection()) {
                 HttpConnection wrappedConnection = this.wrappedConnection;
                 this.wrappedConnection = null;
                 wrappedConnection.releaseConnection();
