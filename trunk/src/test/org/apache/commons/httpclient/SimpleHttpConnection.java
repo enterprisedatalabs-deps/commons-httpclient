@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.7 2003/01/25 12:52:07 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/25 12:52:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/SimpleHttpConnection.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/31 23:23:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -178,6 +178,11 @@ class SimpleHttpConnection extends HttpConnection {
         String str = headerReader.readLine();
         log.debug("read: " + str);
         return str;
+    }
+
+    public boolean waitForResponse(long timeout_ms)
+        throws IOException, IllegalStateException {
+        return true;
     }
 
     

@@ -1,8 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.20 2003/01/28 22:25:28 jsdever Exp $
- * $Revision: 1.20 $
- * $Date: 2003/01/28 22:25:28 $
- *
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.21 2003/01/31 23:23:16 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2003/01/31 23:23:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,34 +62,16 @@
 
 package org.apache.commons.httpclient.methods;
 
-import org.apache.commons.httpclient.HttpConstants;
-import org.apache.commons.httpclient.HttpConnection;
-import org.apache.commons.httpclient.HttpException;
-import org.apache.commons.httpclient.HttpMethodBase;
-import org.apache.commons.httpclient.HttpState;
-import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.URL;
-
-
 /**
  * PUT Method.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 1.0
  */
-public class PutMethod extends HttpMethodBase {
+public class PutMethod extends EntityEnclosingMethod {
 
 
     // ----------------------------------------------------------- Constructors
@@ -102,7 +83,7 @@ public class PutMethod extends HttpMethodBase {
      * @since 1.0
      */
     public PutMethod() {
-        setFollowRedirects(false);
+        super();
     }
 
 
@@ -115,30 +96,7 @@ public class PutMethod extends HttpMethodBase {
      */
     public PutMethod(String uri) {
         super(uri);
-        setFollowRedirects(false);
     }
-
-
-    // ------------------------------------------------------- Instance Methods
-
-
-    /**
-     * Request body content to be sent.
-     */
-    private byte[] data = null;
-
-
-    /**
-    * Request body content to be sent.
-     */
-    private File file = null;
-
-
-    /**
-     * Request body content to be sent.
-     */
-    private URL url = null;
-
 
     // --------------------------------------------------------- Public Methods
 
@@ -151,187 +109,4 @@ public class PutMethod extends HttpMethodBase {
     public String getName() {
         return "PUT";
     }
-
-    /**
-     * Set my request body content to the contents of a file.
-     *
-     * @param file The file
-     * @throws IOException if an IO problem occurs
-     * @since 2.0
-     */
-    public void setRequestBody(File file) throws IOException {
-        checkNotUsed();
-        this.file = file;
-    }
-
-    /**
-     * Set my request body content to the resource at the specified URL.
-     *
-     * @param url The URL
-     * @throws IOException If an IO problem occurs.
-     * @since 2.0
-     */
-    public void setRequestBody(URL url) throws IOException {
-        checkNotUsed();
-        this.url = url;
-    }
-
-    /**
-     * Set my request body content to the contents of a byte array.
-     *
-     * @param bodydata The new content.
-     * @since 2.0
-     */
-    public void setRequestBody(byte[] bodydata) {
-        checkNotUsed();
-        this.data = bodydata;
-    }
-
-    /**
-     * Set my request body content to the contents of a string.
-     *
-     * @param bodydata The new content
-     * @since 2.0
-     */
-    public void setRequestBody(String bodydata) {
-        checkNotUsed();
-        setRequestBody(HttpConstants.getContentBytes(bodydata, getRequestCharSet()));
-    }
-
-    /**
-     * Set my request body content to the contents of an input stream. The
-     * contents will be buffered into memory. To upload large entities, it is
-     * recommended to first buffer the data into a temporary file, and then send
-     * that file.
-     *
-     * @param is The input stream.
-     * @throws IOException If an IO problem occurs
-     * @since 2.0
-     */
-    public void setRequestBody(InputStream is) throws IOException {
-        LOG.trace("enter PutMethod.setRequestBody(InputStream)");
-
-        checkNotUsed();
-        byte[] buffer = new byte[4096];
-        ByteArrayOutputStream os = new ByteArrayOutputStream();
-        int nb = 0;
-        while (true) {
-            nb = is.read(buffer);
-            if (nb == -1) {
-                break;
-            }
-            os.write(buffer, 0, nb);
-        }
-        data = os.toByteArray();
-    }
-
-
-    // ------------------------------------------------- HttpMethodBase Methods
-
-    /**
-     * Override the method of {@link HttpMethodBase} to set the <tt>Expect</tt>
-     * header if it has not already been set, in addition to the "standard" set
-     * of headers.
-     * 
-     * @param state The state.
-     * @param conn The connection.
-     * @throws IOException If an IO problem occurs
-     * @throws HttpException Never.
-     * @since 2.0
-     */
-    protected void addRequestHeaders(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        // TODO: Determine why this method is declared to throw HttpException
-        // since it never actually does throw it.
-        LOG.trace("enter PutMethod.addRequestHeaders(HttpState, HttpConnection)");
-
-        super.addRequestHeaders(state, conn);
-        // Send expectation header
-        if (isHttp11() && null == getRequestHeader("expect")) {
-            setRequestHeader("Expect", "100-continue");
-        }
-    }
-
-    /**
-     * Override the method of {@link HttpMethodBase} to not send any data until
-     * the <tt>100 Continue</tt> status has not be read.
-     *
-     * @param state The state
-     * @param conn The connection
-     * @return true if the data was written.
-     * @throws IOException If an IO problem occurs
-     * @throws HttpException This doesn't ever seem to be thrown.
-     * @since 2.0
-     */
-    protected boolean writeRequestBody(HttpState state, HttpConnection conn)
-    throws IOException, HttpException {
-        LOG.trace("enter PutMethod.writeRequestBody(HttpState, HttpConnection)");
-         if (getStatusLine() == null) {
-             return false;
-         }
-         if (null != getRequestHeader("expect") 
-             && getStatusLine().getStatusCode() != HttpStatus.SC_CONTINUE) {
-            return false;
-        }
-        OutputStream out = conn.getRequestOutputStream((isHttp11() 
-            && (null == getRequestHeader("Content-Length"))));
-
-        InputStream inputStream = null;
-        if (file != null && file.exists()) {
-            inputStream = new FileInputStream(file);
-        } else if (url != null) {
-            inputStream = url.openConnection().getInputStream();
-        } else if (data != null) {
-            inputStream = new ByteArrayInputStream(data);
-        } else {
-            return true;
-        }
-
-        byte[] buffer = new byte[4096];
-        int nb = 0;
-        while (true) {
-            nb = inputStream.read(buffer);
-            if (nb == -1) {
-                break;
-            }
-            out.write(buffer, 0, nb);
-        }
-        out.flush();
-        return true;
-    }
-
-    /**
-     * Override the method of {@link HttpMethodBase}
-     * to return the appropriate content length.
-     *
-     * @return the content length
-     * @since 2.0
-     */
-    protected int getRequestContentLength() {
-        LOG.trace("enter PutMethod.getRequestContentLength()");
-
-        if (null != data) {
-            return data.length;
-        } else if (null != file && file.exists()) {
-            return (int) (file.length());
-        } else if (url != null) {
-            return -1;
-        } else {
-            return 0;
-        }
-    }
-
-    /**
-     *
-     * @since 1.0
-     */
-    public void recycle() {
-        super.recycle();
-        data = null;
-        url = null;
-        file = null;
-    }
-
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(PutMethod.class);
 }

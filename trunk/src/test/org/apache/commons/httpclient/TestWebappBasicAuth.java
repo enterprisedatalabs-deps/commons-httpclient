@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/31 23:23:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -140,7 +140,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
 	    client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/auth/basic");
-        method.addParameter("testing","one");
+        method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
         method.setUseDisk(false);
         try {
             client.executeMethod(method);
@@ -154,7 +154,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
 
         method.recycle();
         method.setPath("/" + context + "/auth/basic");
-        method.addParameter("testing","one");
+        method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

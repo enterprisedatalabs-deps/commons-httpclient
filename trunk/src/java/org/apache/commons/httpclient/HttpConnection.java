@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.39 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.39 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.40 2003/01/31 23:23:13 olegk Exp $
+ * $Revision: 1.40 $
+ * $Date: 2003/01/31 23:23:13 $
  *
  * ====================================================================
  *
@@ -103,8 +103,9 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Jeff Dever
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version   $Revision: 1.39 $ $Date: 2003/01/31 00:33:36 $
+ * @version   $Revision: 1.40 $ $Date: 2003/01/31 23:23:13 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -674,6 +675,33 @@ public class HttpConnection {
         LOG.trace("enter HttpConnection.getResponseInputStream()");
         assertOpen();
         return inputStream;
+    }
+
+    /**
+     * Waits for the specified number of milliseconds for input data to become available
+     * 
+     * @param timeout_ms Number of milliseconds to wait for input data.
+     * 
+     * @return boolean <tt>true</tt> if input data is availble, <tt>false</tt> otherwise.
+     * 
+     * @throws IOException If an IO problem occurs
+     * @throws IllegalStateException If the connection isn't open.
+     */
+    public boolean waitForResponse(long timeout_ms)
+        throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.waitForResponse(int)");
+        assertOpen();
+        if (timeout_ms < 0) {
+            throw new IllegalArgumentException("Timeout value may not be negative");
+        }
+        long overtime = System.currentTimeMillis() + timeout_ms;
+        while (System.currentTimeMillis() < overtime) {
+            if (inputStream.available() > 0) {
+                return true;
+            }
+        }
+        LOG.debug("Waiting for response timeout");
+        return false;
     }
 
     /**

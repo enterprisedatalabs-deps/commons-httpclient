@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.13 2003/01/23 22:48:28 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2003/01/23 22:48:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.14 2003/01/31 23:23:18 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/01/31 23:23:18 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -90,7 +90,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.13 2003/01/23 22:48:28 jsdever Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.14 2003/01/31 23:23:18 olegk Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     private static final Log log = LogFactory.getLog(TestWebappRedirect.class);
@@ -242,7 +242,7 @@ public class TestWebappRedirect extends TestWebappBase {
             fail("Unable to execute method : " + t.toString());
         }
         //buffered request is okay to redirect
-        assertEquals(HttpStatus.SC_OK,method.getStatusCode());
+        assertEquals(HttpStatus.SC_MOVED_TEMPORARILY,method.getStatusCode());
     }
 
     public void testPutRedirect() throws Exception {

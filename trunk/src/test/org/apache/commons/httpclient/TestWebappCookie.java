@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.7 2003/01/23 22:48:28 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/31 23:23:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Id: TestWebappCookie.java,v 1.7 2003/01/23 22:48:28 jsdever Exp $
+ * @version $Id: TestWebappCookie.java,v 1.8 2003/01/31 23:23:17 olegk Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -131,7 +131,7 @@ public class TestWebappCookie extends TestWebappBase {
         HttpClient client = new HttpClient();
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/cookie/write");
-        method.addParameter("simple","set");
+        method.setRequestBody(new NameValuePair[] { new NameValuePair("simple","set") } );
         method.setUseDisk(false);
         try {
             client.executeMethod(method);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.11 2003/01/23 22:48:28 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/23 22:48:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.12 2003/01/31 23:23:17 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/01/31 23:23:17 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.11 2003/01/23 22:48:28 jsdever Exp $
+ * @version $Id: TestWebappMethods.java,v 1.12 2003/01/31 23:23:17 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -298,7 +298,8 @@ public class TestWebappMethods extends TestWebappBase {
         client.getHostConfiguration().setHost(host, port, "http");
         PostMethod method = new PostMethod("/" + context + "/body");
         method.setUseDisk(false);
-        method.addParameter("quote","It was the best of times, it was the worst of times.");
+        method.setRequestBody(new NameValuePair[] { 
+           new NameValuePair("quote","It was the best of times, it was the worst of times.") } );
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

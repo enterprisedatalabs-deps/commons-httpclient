@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.104 2003/01/30 05:01:53 jsdever Exp $
- * $Revision: 1.104 $
- * $Date: 2003/01/30 05:01:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.105 2003/01/31 23:23:14 olegk Exp $
+ * $Revision: 1.105 $
+ * $Date: 2003/01/31 23:23:14 $
  *
  * ====================================================================
  *
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.104 $ $Date: 2003/01/30 05:01:53 $
+ * @version $Revision: 1.105 $ $Date: 2003/01/31 23:23:14 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -257,6 +257,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** true if we are finished with the connection */
     private boolean doneWithConnection = false;
+
+    /** Number of milliseconds to wait for 100-contunue response */
+    private static long RESPONSE_WAIT_TIME_MS = 3000;
 
     // ----------------------------------------------------------- Constructors
 
@@ -2372,17 +2375,39 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
         } while (retryCount <= maxRetries);
 
-        //try to do the read
-        try {
-            readResponse(state, connection);
-        } catch (HttpRecoverableException httpre) {
-            LOG.warn("Recoverable exception caught when reading response");
-            if (LOG.isDebugEnabled()) {
-                LOG.debug("Closing the connection.");
+        
+        // Should we expect a response at this point?
+        boolean responseExpected = true;
+        if (!this.bodySent) {
+            if (connection.waitForResponse(RESPONSE_WAIT_TIME_MS)) {
+                responseExpected = true;
+                LOG.debug("Response available");
             }
-
-            connection.close();
-            throw httpre;
+            else {
+                responseExpected = false;
+                // Something is wrong. 
+                if (getRequestHeader("Expect") != null) {
+                    // Most probably Expect header is not recongnized
+                    // Remove the header to signal the method 
+                    // that it's okay to go ahead with sending data
+                    removeRequestHeader("Expect");
+                }
+                LOG.debug("Response not available. Send the request body");
+            }
+        }
+        if (responseExpected) {
+            //try to do the read
+            try {
+                readResponse(state, connection);
+            } catch (HttpRecoverableException httpre) {
+                LOG.warn("Recoverable exception caught when reading response");
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Closing the connection.");
+                }
+    
+                connection.close();
+                throw httpre;
+            }
         }
         //everything should be OK at this point
     }
@@ -2404,13 +2429,26 @@ public abstract class HttpMethodBase implements HttpMethod {
     throws HttpException, IOException {
         LOG.trace("enter writeRemainingRequestBody(HttpState, HttpConnection)");
 
-        if (HttpStatus.SC_CONTINUE == statusLine.getStatusCode()) {
+        boolean writeRemaining = false;
+        boolean continueReceived = false;
+        if (statusLine == null) {
+            writeRemaining = true;
+        }
+        else {
+            if (statusLine.getStatusCode() == HttpStatus.SC_CONTINUE) {
+                writeRemaining = true;
+                continueReceived = true;
+            }
+        }
+
+        if (writeRemaining) {
             if (!bodySent) {
                 bodySent = writeRequestBody(state, connection);
             } else {
-                LOG.warn("Received status CONTINUE but the body has already "
-                    + "been sent");
-                // According to RFC 2616 this respose should be ignored
+                if (continueReceived) {
+                    LOG.warn("Received status CONTINUE but the body has already been sent");
+                    // According to RFC 2616 this respose should be ignored
+                }
             }
             readResponse(state, connection);
         }
