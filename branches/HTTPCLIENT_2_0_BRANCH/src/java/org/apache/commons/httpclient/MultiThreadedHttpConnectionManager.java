@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.17.2.8 2004/03/28 21:06:24 mbecke Exp $
  * $Revision: 1.17.2.8 $
- * $Date: 2004/03/28 21:06:24 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -308,7 +308,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Sets the maximum number of connections allowed in the system.
+     * Sets the maximum number of connections allowed for this connection manager.
      *
      * @param maxTotalConnections the maximum number of connections allowed
      */
@@ -317,7 +317,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Gets the maximum number of connections allowed in the system.
+     * Gets the maximum number of connections allowed for this connection manager.
      *
      * @return The maximum number of connections allowed
      */
