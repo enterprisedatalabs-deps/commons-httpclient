@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.136 2003/04/22 17:25:40 olegk Exp $
- * $Revision: 1.136 $
- * $Date: 2003/04/22 17:25:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.137 2003/04/25 18:03:28 olegk Exp $
+ * $Revision: 1.137 $
+ * $Date: 2003/04/25 18:03:28 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.136 $ $Date: 2003/04/22 17:25:40 $
+ * @version $Revision: 1.137 $ $Date: 2003/04/25 18:03:28 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -860,24 +860,47 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Return true if we should close the connection now.  The connection will
-     * only be left open if we are using HTTP1.1
+     * only be left open if we are using HTTP1.1 or if "Connection: keep-alive" 
+     * was sent.
+     * 
      * @return boolean true if we should close the connection.
      */
-    protected boolean shouldCloseConnection() {
-        if (!http11) {
-            LOG.debug("Should close connection since using HTTP/1.0.");
-            return true;
+    protected boolean shouldCloseConnection(HttpConnection conn) {
+
+        Header connectionHeader = null;
+        if (conn.isTransparent()) {
+            connectionHeader = getResponseHeader("connection");
         } else {
-            Header connectionHeader = getResponseHeader("connection");
-            if (null != connectionHeader
-                && "close".equalsIgnoreCase(connectionHeader.getValue())) {
-                LOG.debug("Should close connection since \"Connection: close\" header found.");
+            connectionHeader = getResponseHeader("proxy-connection");
+        }
+        if (connectionHeader != null) {
+            if (connectionHeader.getValue().equalsIgnoreCase("close")) {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Should close connection in response to " + 
+                      connectionHeader.toExternalForm());
+                }
                 return true;
+            } else if (connectionHeader.getValue().equalsIgnoreCase("keep-alive")) {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Should NOT close connection in response to " + 
+                      connectionHeader.toExternalForm());
+                }
+                return false;
+            } else {
+                if (LOG.isDebugEnabled()) {
+                    LOG.debug("Unknown directive: " + connectionHeader.toExternalForm());
+                }
             }
         }
-        return false;
+        LOG.debug("Resorting to protocol version default close connection policy");
+        // missing or invalid connection header, do the default
+        if (http11) {
+            LOG.debug("Should NOT close connection, using HTTP/1.1.");
+        } else {
+            LOG.debug("Should close connection, using HTTP/1.0.");
+        }
+        return !http11;
     }
-    
     
     /**
      * Return true if a retry is needed.
@@ -1914,9 +1937,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
             int expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
-                if (canResponseHaveBody(statusLine.getStatusCode()) 
-                    && !getName().equalsIgnoreCase("connect")
-                ) {
+                if (canResponseHaveBody(statusLine.getStatusCode())) {
                     result = is;            
                 }
             } else {
@@ -2527,7 +2548,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         responseStream = null;
         responseConnection.setLastResponseInputStream(null);
 
-        if (shouldCloseConnection()) {
+        if (shouldCloseConnection(responseConnection)) {
             responseConnection.close();
         }
 
@@ -2591,6 +2612,20 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public void setMethodRetryHandler(MethodRetryHandler handler) {
         methodRetryHandler = handler;
+    }
+
+    /**
+     * This method is a dirty hack intended to work around 
+     * current (2.0) design flaw that prevents the user from
+     * obraining correct status code and headers from the 
+     * preceding HTTP CONNECT method.
+     * 
+     * TODO: Remove this crap as soon as possible
+     */
+
+    protected void fakeResponse(StatusLine statusline, HeaderGroup responseheaders) {
+        this.statusLine = statusline;
+        this.responseHeaders = responseheaders;
     }
 
 }

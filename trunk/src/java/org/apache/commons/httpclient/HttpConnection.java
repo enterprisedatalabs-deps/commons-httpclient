@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.58 2003/04/22 18:11:01 olegk Exp $
- * $Revision: 1.58 $
- * $Date: 2003/04/22 18:11:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.59 2003/04/25 18:03:28 olegk Exp $
+ * $Revision: 1.59 $
+ * $Date: 2003/04/25 18:03:28 $
  *
  * ====================================================================
  *
@@ -109,7 +109,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Michael Becke
  * @author Eric E Johnson
  * 
- * @version   $Revision: 1.58 $ $Date: 2003/04/22 18:11:01 $
+ * @version   $Revision: 1.59 $ $Date: 2003/04/25 18:03:28 $
  */
 public class HttpConnection {
 
@@ -451,7 +451,7 @@ public class HttpConnection {
      * @return <tt>true</tt> if I am connected
      */
     public boolean isOpen() {
-        if (isStale()) {
+        if (used && isStale()) {
             LOG.debug("Connection is stale, closing...");
             close();
         }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.11 2003/04/04 02:37:02 mbecke Exp $
- * $Revision: 1.11 $
- * $Date: 2003/04/04 02:37:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.12 2003/04/25 18:03:28 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/04/25 18:03:28 $
  *
  * ====================================================================
  *
@@ -65,18 +65,18 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 
-import org.apache.commons.httpclient.auth.HttpAuthenticator;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
  * <p>Wraps another method to tunnel through a proxy.</p>
  *
- * @author Ortwin Gl�ck
+ * @author Ortwin Glueck
  * @author dIon Gillard
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.11 $ $Date: 2003/04/04 02:37:02 $
+ * @version $Revision: 1.12 $ $Date: 2003/04/25 18:03:28 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -102,6 +102,92 @@ public class ConnectMethod extends HttpMethodBase {
         return NAME;
     }
 
+
+    /**
+     * This method does nothing. <tt>CONNECT</tt> request is not supposed 
+     * to contain <tt>Authorization</tt> request header.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
+     *  
+     * @see HttpMethodBase#addAuthorizationRequestHeader(HttpState, HttpConnection)
+     */
+    protected void addAuthorizationRequestHeader(HttpState state, HttpConnection conn)
+        throws IOException, HttpException
+    {
+        // Do nothing. Not applicable to CONNECT method
+    }
+
+    /**
+     * This method does nothing. <tt>CONNECT</tt> request is not supposed 
+     * to contain <tt>Content-Length</tt> request header.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
+     *  
+     * @see HttpMethodBase#addContentLengthRequestHeader(HttpState, HttpConnection)
+     */
+    protected void addContentLengthRequestHeader(HttpState state, HttpConnection conn)
+        throws IOException, HttpException
+    {
+        // Do nothing. Not applicable to CONNECT method
+    }
+
+    /**
+     * This method does nothing. <tt>CONNECT</tt> request is not supposed 
+     * to contain <tt>Cookie</tt> request header.
+     *
+     * @param state current state of http requests
+     * @param conn the connection to use for I/O
+     *
+     * @throws IOException when errors occur reading or writing to/from the
+     *         connection
+     * @throws HttpException when a recoverable error occurs
+     *  
+     * @see HttpMethodBase#addCookieRequestHeader(HttpState, HttpConnection)
+     */
+    protected void addCookieRequestHeader(HttpState state, HttpConnection conn)
+        throws IOException, HttpException
+    {
+        // Do nothing. Not applicable to CONNECT method
+    }
+
+
+    /**
+     * Populates the request headers map to with additional {@link Header
+     * headers} to be submitted to the given {@link HttpConnection}.
+     *
+     * <p>
+     * This implementation adds <tt>User-Agent</tt>, <tt>Host</tt>,
+     * and <tt>Proxy-Authorization</tt> headers, when appropriate.
+     * </p>
+     *
+     * @param state the client state
+     * @param conn the {@link HttpConnection} the headers will eventually be
+     *        written to
+     * @throws IOException when an error occurs writing the request
+     * @throws HttpException when a HTTP protocol error occurs
+     *
+     * @see #writeRequestHeaders
+     */
+    protected void addRequestHeaders(HttpState state, HttpConnection conn)
+        throws IOException, HttpException
+    {
+        LOG.trace("enter ConnectMethod.addRequestHeaders(HttpState, "
+            + "HttpConnection)");
+        addUserAgentRequestHeader(state, conn);
+        addHostRequestHeader(state, conn);
+        addProxyAuthorizationRequestHeader(state, conn);
+    }
+
     /**
      * Execute this method by tunnelling and then executing the wrapped method.
      *
@@ -120,42 +206,29 @@ public class ConnectMethod extends HttpMethodBase {
         if ((code >= 200) && (code < 300)) {
             conn.tunnelCreated();
             code = method.execute(state, conn);
-        }
-        return code;
-    }
-
-    /**
-     * Writes a minimal set of headers to the proxy.
-     *
-     * @param state the current http state
-     * @param conn the connection to write to
-     * @throws HttpException when an error occurs writing the headers
-     * @throws IOException when an error occurs writing the headers
-     */
-    protected void writeRequestHeaders(HttpState state, HttpConnection conn) 
-    throws HttpException, IOException {
-        LOG.trace("enter ConnectMethod.writeRequestHeaders(HttpState, "
-            + "HttpConnection)");
-
-        if (method instanceof HttpMethodBase) {
-            ((HttpMethodBase) method).addRequestHeaders(state, conn);
-        }
-        String line = method.getRequestHeader("Host").toExternalForm();
-        conn.print(line);
-        if (Wire.enabled()) {
-            Wire.output(line);
-        }
-        Header header = method.getRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
-        if (header == null) {
-            header = getRequestHeader(HttpAuthenticator.PROXY_AUTH_RESP);
-        }
-        if (header != null) {
-            line = header.toExternalForm();
-            conn.print(line);
-            if (Wire.enabled()) {
-                Wire.output(line);
+        } else {
+            // What is to follow is an ugly hack.
+            // I REALLY hate having to resort to such
+            // an appalling trick
+            // TODO: Connect method must be redesigned.
+            // The only feasible solution is to split monolithic
+            // HttpMethod into HttpRequest/HttpResponse pair.
+            // That would allow to execute CONNECT method 
+            // behind the scene and return CONNECT HttpResponse 
+            // object in response to the original request that 
+            // contains the correct status line, headers & 
+            // response body.
+            
+            LOG.debug("Release connection and fake the response for the original method");
+            releaseConnection();
+            if (method instanceof HttpMethodBase ) {
+                // This sucks
+                ((HttpMethodBase)method).fakeResponse(
+                  this.getStatusLine(), 
+                  this.getResponseHeaderGroup());
             }
         }
+        return code;
     }
 
     /**
@@ -170,22 +243,22 @@ public class ConnectMethod extends HttpMethodBase {
     throws IOException, HttpException {
         int port = conn.getPort();
         if (port == -1) {
-            port = conn.isSecure() ? 443 : 80;
+            port = conn.getProtocol().getDefaultPort();  
         }
-        String line = getName() + " " + conn.getHost() + ":" + port 
-            + " HTTP/1.1";
+        StringBuffer buffer = new StringBuffer();
+        buffer.append(getName()); 
+        buffer.append(' '); 
+        buffer.append(conn.getHost()); 
+        if (port > -1) {
+            buffer.append(':'); 
+            buffer.append(port); 
+        }
+        buffer.append(" HTTP/1.1"); 
+        String line = buffer.toString();
         conn.printLine(line);
         if (Wire.enabled()) {
             Wire.output(line);
         }
-    }
-
-    /**
-     * Does nothing.  This should be handled by the actual method.
-     * 
-     * @see HttpMethodBase#responseBodyConsumed()
-     */
-    protected void responseBodyConsumed() {
     }
 
     /**
