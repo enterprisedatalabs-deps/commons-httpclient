@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.3 2003/04/06 22:31:53 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/04/06 22:31:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.4 2003/04/22 17:00:25 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/04/22 17:00:25 $
  *
  * ====================================================================
  *
@@ -87,6 +87,7 @@ import org.apache.commons.httpclient.Credentials;
  * </p>
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  *
  * @since 2.0beta1
  */
@@ -117,6 +118,24 @@ public interface AuthScheme {
      * @return the authentication realm
      */
     String getRealm();
+    
+    /**
+     * Returns a String identifying the authentication challenge.  This is
+     * used, in combination with the host and port to determine if
+     * authorization has already been attempted or not.  Schemes which
+     * require multiple requests to complete the authentication should
+     * return a different value for each stage in the request.
+     * 
+     * <p>Additionally, the ID should take into account any changes to the
+     * authentication challenge and return a different value when appropriate.
+     * For example when the realm changes in basic authentication it should be
+     * considered a different authentication attempt and a different value should
+     * be returned.</p>
+     * 
+     * @return String a String identifying the authentication challenge.  The
+     * returned value may be null.
+     */
+    String getID();
     
     /**
      * Produces an authorization string for the given set of {@link Credentials},

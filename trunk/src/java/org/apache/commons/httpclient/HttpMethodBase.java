@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.134 2003/04/20 23:26:22 olegk Exp $
- * $Revision: 1.134 $
- * $Date: 2003/04/20 23:26:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.135 2003/04/22 17:00:24 olegk Exp $
+ * $Revision: 1.135 $
+ * $Date: 2003/04/22 17:00:24 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.134 $ $Date: 2003/04/20 23:26:22 $
+ * @version $Revision: 1.135 $ $Date: 2003/04/22 17:00:24 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2333,7 +2333,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 buffer.append(port);
             }
             buffer.append('#');
-            buffer.append(authscheme.getRealm());
+            buffer.append(authscheme.getID());
             String realm = buffer.toString();
 
             if (realmsUsed.contains(realm)) {
