@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.17 2003/02/02 11:05:20 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2003/02/02 11:05:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.18 2003/03/05 04:02:57 mbecke Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/03/05 04:02:57 $
  *
  * ====================================================================
  *
@@ -91,19 +91,17 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.17 2003/02/02 11:05:20 olegk Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.18 2003/03/05 04:02:57 mbecke Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
     private static final Log log = LogFactory.getLog(TestWebappRedirect.class);
 
-    private static final String baseUrl = "http://" + host + ":" + port + "/" + context;
+    private final String redirectUrl = "/" + getWebappContext() + "/redirect";
 
-    private static final String redirectUrl = baseUrl + "/redirect";
+    private final String paramsUrl =  "/" + getWebappContext() + "/params";
 
-    private static final String paramsUrl =  baseUrl + "/params";
-
-    private static final String bodyUrl =  baseUrl + "/body";
+    private final String bodyUrl =  "/" + getWebappContext() + "/body";
 
     public TestWebappRedirect(String testName) {
         super(testName);
@@ -120,7 +118,7 @@ public class TestWebappRedirect extends TestWebappBase {
     }
 
     public void absoluteRedirectHelper(int code) throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString("to=" + paramsUrl + "&code=" + code);
         try {
@@ -153,7 +151,7 @@ public class TestWebappRedirect extends TestWebappBase {
     }
 
     public void testRelativeRedirect() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString("to=params");
         try {
@@ -168,7 +166,7 @@ public class TestWebappRedirect extends TestWebappBase {
 
 
     public void testRedirectWithQueryString() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString(new NameValuePair[] {
             new NameValuePair("to", paramsUrl + "?foo=bar&bar=foo")
@@ -186,7 +184,7 @@ public class TestWebappRedirect extends TestWebappBase {
     }
 
     public void testRecursiveRedirect() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
 
         String qs = paramsUrl + "?foo=bar&bar=foo";
@@ -206,7 +204,7 @@ public class TestWebappRedirect extends TestWebappBase {
     }
 
     public void testDetectRedirectLoop() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString("loop=true");
         try {
@@ -218,21 +216,20 @@ public class TestWebappRedirect extends TestWebappBase {
         assertEquals(302,method.getStatusCode());
         assertTrue(null != method.getResponseHeader("location"));
         assertTrue(null != (method.getResponseHeader("location")).getValue());
-        assertEquals("http://" + host + (port == 80 ? "" : ":" + port) + "/" + context + "/redirect?loop=true",(method.getResponseHeader("location")).getValue());
+        assertEquals(client.getHostConfiguration().getHostURL() + "/" + getWebappContext() + "/redirect?loop=true",(method.getResponseHeader("location")).getValue());
         log.info("Previous redirect loop warining is okay");
     }
 
     public void testPostRedirect() throws Exception {
         String bodyStr = "Hello World";
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         PostMethod method = new PostMethod(redirectUrl);
-        method.setQueryString("to=" + URIUtil.encodeWithinQuery("http://" +
-                    host + ":" + port + "/" + context +
-                    "/params?foo=bar&bar=foo"));
+        method.setQueryString("to=" + URIUtil.encodeWithinQuery(
+                    client.getHostConfiguration().getHostURL() + "/" 
+                    + getWebappContext() + "/params?foo=bar&bar=foo"));
         byte[] body = HttpConstants.getContentBytes(bodyStr);
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(body.length);  //unbuffered request
-        method.setFollowRedirects(true);
         
         try {
             client.executeMethod(method);
@@ -247,7 +244,6 @@ public class TestWebappRedirect extends TestWebappBase {
         method.setQueryString("to=" + URIUtil.encodeWithinQuery(paramsUrl + "?foo=bar&bar=foo"));
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(PostMethod.CONTENT_LENGTH_AUTO); //buffered request
-        method.setFollowRedirects(true);
         
         try {
             client.executeMethod(method);
@@ -260,7 +256,7 @@ public class TestWebappRedirect extends TestWebappBase {
     }
 
     public void testPutRedirect() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         PutMethod method = new PutMethod(redirectUrl);
         method.setQueryString("to=" + URIUtil.encodeWithinQuery(bodyUrl + "?foo=bar&bar=foo"));
         method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");

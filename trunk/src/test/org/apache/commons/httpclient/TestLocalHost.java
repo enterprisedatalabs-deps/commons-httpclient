@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHost.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHost.java,v 1.8 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,15 +62,16 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
+import junit.framework.Test;
+import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 /**
- * A suite composed of only those tests which
- * require the local webserver and
+ * A suite composed of only those tests which require the local webserver and
  * test web application.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestLocalHost.java,v 1.7 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestLocalHost.java,v 1.8 2003/03/05 04:02:56 mbecke Exp $
  */
 public class TestLocalHost extends TestCase {
 
@@ -80,7 +81,6 @@ public class TestLocalHost extends TestCase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite();
-        suite.addTest(TestHttpClientLocalHost.suite());
         suite.addTest(TestHttpConnection.suite());
         suite.addTest(TestMethodsLocalHost.suite());
         suite.addTest(TestGetMethodLocal.suite());

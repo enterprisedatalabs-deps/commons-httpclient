@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.3 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.4 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/03/05 04:02:56 $
  *
  * ====================================================================
  *
@@ -79,10 +79,8 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
 public class TestWebappMultiPostMethod extends TestWebappBase {
 
     HttpClient httpClient; 
-    final static String paramsUrl = "http://" + host + ":" + port
-        + "/" + context + "/params";
-    final static String bodyUrl = "http://" + host + ":" + port
-        + "/" + context + "/body";
+    final String paramsPath = "/" + getWebappContext() + "/params";
+    final String bodyPath = "/" + getWebappContext() + "/body";
 
     public TestWebappMultiPostMethod(String testName) {
         super(testName);
@@ -99,7 +97,7 @@ public class TestWebappMultiPostMethod extends TestWebappBase {
     }
 
     public void setUp() {
-        httpClient = new HttpClient();
+        httpClient = createHttpClient();
     }
 
     // ------------------------------------------------------------------ Tests
@@ -109,7 +107,7 @@ public class TestWebappMultiPostMethod extends TestWebappBase {
      */
 
     public void testPostStringPart() throws Exception {
-        MultipartPostMethod method = new MultipartPostMethod(bodyUrl);
+        MultipartPostMethod method = new MultipartPostMethod(bodyPath);
         method.addPart(new StringPart("param", "Hello", "ISO-8859-1"));
 
         httpClient.executeMethod(method);
@@ -127,7 +125,7 @@ public class TestWebappMultiPostMethod extends TestWebappBase {
      * Test that the body consisting of a file part can be posted.
      */
     public void testPostFilePart() throws Exception {
-        MultipartPostMethod method = new MultipartPostMethod(bodyUrl);
+        MultipartPostMethod method = new MultipartPostMethod(bodyPath);
         byte[] content = "Hello".getBytes();
         method.addPart(
           new FilePart(

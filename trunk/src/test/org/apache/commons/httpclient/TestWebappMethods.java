@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.13 2003/02/02 11:05:20 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2003/02/02 11:05:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.14 2003/03/05 04:02:57 mbecke Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/03/05 04:02:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -84,7 +84,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.13 2003/02/02 11:05:20 olegk Exp $
+ * @version $Id: TestWebappMethods.java,v 1.14 2003/03/05 04:02:57 mbecke Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -108,9 +108,8 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link GetMethod} against /httpclienttest/params.
      */
     public void testGetMethod() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         
         try {
             client.executeMethod(method);
@@ -123,7 +122,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/params");
+        method.setPath("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -138,9 +137,8 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link PostMethod} against /httpclienttest/params.
      */
     public void testPostMethod() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/params");
         
         try {
             client.executeMethod(method);
@@ -153,7 +151,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/params");
+        method.setPath("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -168,9 +166,8 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link HeadMethod} against /httpclienttest/params.
      */
     public void testHeadMethod() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        HeadMethod method = new HeadMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        HeadMethod method = new HeadMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -181,7 +178,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/params");
+        method.setPath("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -195,9 +192,8 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link OptionsMethod} against /httpclienttest/params.
      */
     public void testOptionsMethod() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        OptionsMethod method = new OptionsMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        OptionsMethod method = new OptionsMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -209,7 +205,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/params");
+        method.setPath("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -224,8 +220,7 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link OptionsMethod} against the path "*".
      */
     public void testOptionsStar() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient();
         OptionsMethod method = new OptionsMethod("*");
         try {
             client.executeMethod(method);
@@ -241,9 +236,8 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link DeleteMethod} against /httpclienttest/params.
      */
     public void testDeleteMethod() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        DeleteMethod method = new DeleteMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        DeleteMethod method = new DeleteMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -254,7 +248,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/params");
+        method.setPath("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -268,9 +262,8 @@ public class TestWebappMethods extends TestWebappBase {
      * Simple test of {@link PutMethod} against /httpclienttest/params.
      */
     public void testPutMethod() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PutMethod method = new PutMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        PutMethod method = new PutMethod("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -282,7 +275,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/params");
+        method.setPath("/" + getWebappContext() + "/params");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -294,9 +287,8 @@ public class TestWebappMethods extends TestWebappBase {
     }
 
     public void testPostBodyNVP() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         method.setRequestBody(new NameValuePair[] { 
            new NameValuePair("quote","It was the best of times, it was the worst of times.") } );
@@ -311,9 +303,8 @@ public class TestWebappMethods extends TestWebappBase {
     }
 
     public void testPostBody() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         method.setRequestBody("quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.");
         try {
@@ -328,9 +319,8 @@ public class TestWebappMethods extends TestWebappBase {
 
 
     public void testPostBodyCustomLength() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String bodyStr = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
 		byte[] body = HttpConstants.getContentBytes(bodyStr);
@@ -349,9 +339,8 @@ public class TestWebappMethods extends TestWebappBase {
 
 
     public void testPostBodyAutoLength() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
         method.setRequestBody(body);
@@ -368,9 +357,8 @@ public class TestWebappMethods extends TestWebappBase {
 
 
     public void testPostBodyChunked() {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String body = "quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.";
         method.setRequestBody(body);
@@ -387,9 +375,8 @@ public class TestWebappMethods extends TestWebappBase {
 
 
     public void testPutBody() throws Exception {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PutMethod method = new PutMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PutMethod method = new PutMethod("/" + getWebappContext() + "/body");
         method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
         try {
             client.executeMethod(method);
@@ -403,9 +390,8 @@ public class TestWebappMethods extends TestWebappBase {
 
 
     public void testPostMethodRecycle() {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/body");
         
         String bodyStr = "Like, hello, and stuff";
         byte [] body = HttpConstants.getContentBytes(bodyStr);
@@ -423,7 +409,7 @@ public class TestWebappMethods extends TestWebappBase {
 
         method.recycle();
 
-        method.setPath("/" + context + "/body");
+        method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestBody(new ByteArrayInputStream(body));
         method.setRequestContentLength(body.length);

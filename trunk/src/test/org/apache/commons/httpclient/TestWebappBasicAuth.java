@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/02 11:05:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,6 +66,7 @@ import junit.framework.Test;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
+import org.apache.commons.httpclient.methods.HeadMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.PutMethod;
 
@@ -86,7 +87,7 @@ import org.apache.commons.httpclient.methods.PutMethod;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -107,10 +108,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
     // ------------------------------------------------------------------ Tests
 
     public void testSimpleAuthGet() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/auth/basic");
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         
         try {
             client.executeMethod(method);
@@ -123,7 +123,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<p>You have authenticated as \"jakarta:commons\"</p>") >= 0);
 
         method.recycle();
-        method.setPath("/" + context + "/auth/basic");
+        method.setPath("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -136,10 +136,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
     }
 
     public void testSimpleAuthPost() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
-	    client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/auth/basic");
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
         
         try {
@@ -153,7 +152,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<p>You have authenticated as \"jakarta:commons\"</p>") >= 0);
 
         method.recycle();
-        method.setPath("/" + context + "/auth/basic");
+        method.setPath("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody(new NameValuePair[] { new NameValuePair("testing","one") } );
         try {
             client.executeMethod(method);
@@ -167,10 +166,9 @@ public class TestWebappBasicAuth extends TestWebappBase {
     }
 
     public void testSimpleAuthPut() throws Exception {
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
-	    client.getHostConfiguration().setHost(host, port, "http");
-        PutMethod method = new PutMethod("/" + context + "/auth/basic");
+        PutMethod method = new PutMethod("/" + getWebappContext() + "/auth/basic");
         method.setRequestBody("testing one two three");
         try {
             client.executeMethod(method);
@@ -183,7 +181,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<p>You have authenticated as \"jakarta:commons\"</p>") >= 0);
 
         method.recycle();
-        method.setPath("/" + context + "/auth/basic");
+        method.setPath("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -196,9 +194,8 @@ public class TestWebappBasicAuth extends TestWebappBase {
     }
 
     public void testNoCredAuthRetry() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/auth/basic");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         
         try {
             client.executeMethod(method);
@@ -213,7 +210,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("jakarta","commons"));
 
         method.recycle();
-        method.setPath("/" + context + "/auth/basic");
+        method.setPath("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -226,9 +223,8 @@ public class TestWebappBasicAuth extends TestWebappBase {
     }
 
     public void testBadCredFails() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/auth/basic");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/auth/basic");
         
         try {
             client.executeMethod(method);
@@ -243,7 +239,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         client.getState().setCredentials("BasicAuthServlet",new UsernamePasswordCredentials("bad","creds"));
 
         method.recycle();
-        method.setPath("/" + context + "/auth/basic");
+        method.setPath("/" + getWebappContext() + "/auth/basic");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -254,6 +250,23 @@ public class TestWebappBasicAuth extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString().indexOf("<title>BasicAuth Servlet: GET</title>") >= 0);
         assertTrue(method.getResponseBodyAsString().indexOf("<p>Not authorized. \"Basic YmFkOmNyZWRz\" not recognized.</p>") >= 0);
     }
+    
+    public void testHeadAuth() throws Exception {
+        HttpClient client = new HttpClient();
+        HttpState state = client.getState();
+        System.setProperty(Authenticator.PREEMPTIVE_PROPERTY, Authenticator.PREEMPTIVE_DEFAULT);
+        Credentials cred = new UsernamePasswordCredentials("jakarta", "commons");
+        state.setCredentials(null, cred);
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(getHost(), getPort(), "http");
+        client.setHostConfiguration(hc);
+        client.setState(state);
+        HeadMethod method = new HeadMethod("/"+ getWebappContext() +"/auth/basic");
+        client.executeMethod(method);
+        method.releaseConnection();
+        assertEquals(200, method.getStatusCode());
+    }
+    
 }
 
 

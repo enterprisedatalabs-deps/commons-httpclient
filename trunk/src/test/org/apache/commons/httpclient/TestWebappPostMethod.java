@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.2 2003/02/03 21:21:19 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2003/02/03 21:21:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.3 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/03/05 04:02:56 $
  *
  * ====================================================================
  *
@@ -71,15 +71,13 @@ import java.io.*;
  * Webapp tests specific to the PostMethod.
  *
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestWebappPostMethod.java,v 1.2 2003/02/03 21:21:19 olegk Exp $
+ * @version $Id: TestWebappPostMethod.java,v 1.3 2003/03/05 04:02:56 mbecke Exp $
  */
 public class TestWebappPostMethod extends TestWebappBase {
 
     HttpClient httpClient; 
-    final static String paramsUrl = "http://" + host + ":" + port
-        + "/" + context + "/params";
-    final static String bodyUrl = "http://" + host + ":" + port
-        + "/" + context + "/body";
+    final String paramsPath = "/" + getWebappContext() + "/params";
+    final String bodyPath = "/" + getWebappContext() + "/body";
 
     public TestWebappPostMethod(String testName) {
         super(testName);
@@ -96,7 +94,7 @@ public class TestWebappPostMethod extends TestWebappBase {
     }
 
     public void setUp() {
-        httpClient = new HttpClient();
+        httpClient = createHttpClient();
     }
 
     /**
@@ -135,7 +133,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that the body can be set as a array or parameters the param servlet.
      */
     public void testParametersBodyToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsUrl);
+        PostMethod method = new PostMethod(paramsPath);
         NameValuePair[] parametersBody =  new NameValuePair[] { 
             new NameValuePair("pname1","pvalue1"),
             new NameValuePair("pname2","pvalue2") 
@@ -150,7 +148,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that the body can be set as a String to the param servlet.
      */
     public void testStringBodyToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsUrl);
+        PostMethod method = new PostMethod(paramsPath);
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
         method.setRequestBody(stringBody);
@@ -163,7 +161,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that the body can be set as a String to the body servlet.
      */
     public void testStringBodyToBodyServlet() throws Exception {
-        PostMethod method = new PostMethod(bodyUrl);
+        PostMethod method = new PostMethod(bodyPath);
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
         method.setRequestBody(stringBody);
@@ -175,7 +173,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that the body can be set as a stream to the param servlet.
      */
     public void testStreamBodyToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsUrl);
+        PostMethod method = new PostMethod(paramsPath);
         InputStream streamBody = 
             new ByteArrayInputStream("pname1=pvalue1&pname2=pvalue2".getBytes());
 
@@ -189,7 +187,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that the body can be set as a stream to the body servlet.
      */
     public void testStreamBodyToBodyServlet() throws Exception {
-        PostMethod method = new PostMethod(bodyUrl);
+        PostMethod method = new PostMethod(bodyPath);
         
         InputStream streamBody = 
             new ByteArrayInputStream("pname1=pvalue1&pname2=pvalue2".getBytes());
@@ -202,7 +200,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that parameters can be added.
      */
     public void testAddParametersToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsUrl);
+        PostMethod method = new PostMethod(paramsPath);
 
         method.addParameter(new NameValuePair("pname1","pvalue1"));
         method.addParameter(new NameValuePair("pname2","pvalue2"));
@@ -214,7 +212,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test that parameters can be added and removed.
      */
     public void testAddRemoveParametersToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsUrl);
+        PostMethod method = new PostMethod(paramsPath);
 
         method.addParameter(new NameValuePair("pname0","pvalue0"));
         method.addParameter(new NameValuePair("pname1","pvalue1"));

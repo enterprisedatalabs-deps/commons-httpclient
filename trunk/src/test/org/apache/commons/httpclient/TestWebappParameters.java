@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/02 11:05:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappParameters.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappParameters.java,v 1.9 2003/02/02 11:05:20 olegk Exp $
+ * @version $Id: TestWebappParameters.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
  */
 public class TestWebappParameters extends TestWebappBase {
 
@@ -107,9 +107,8 @@ public class TestWebappParameters extends TestWebappBase {
      * can include a leading question mark.
      */
     public void testGetMethodQueryString() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString("?hadQuestionMark=true");
         
         try {
@@ -128,9 +127,8 @@ public class TestWebappParameters extends TestWebappBase {
      * doesn't have to include a leading question mark.
      */
     public void testGetMethodQueryString2() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString("hadQuestionMark=false");
         
         try {
@@ -149,9 +147,8 @@ public class TestWebappParameters extends TestWebappBase {
      * values get added to the query string.
      */
     public void testGetMethodParameters() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString(new NameValuePair[] { new NameValuePair("param-one","param-value") });
         
         try {
@@ -170,9 +167,8 @@ public class TestWebappParameters extends TestWebappBase {
      * works with multiple parameters.
      */
     public void testGetMethodMultiParameters() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString(new NameValuePair[] {
                                 new NameValuePair("param-one","param-value"),
                                 new NameValuePair("param-two","param-value2"),
@@ -197,9 +193,8 @@ public class TestWebappParameters extends TestWebappBase {
      * works with a parameter name but no value.
      */
     public void testGetMethodParameterWithoutValue() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString(new NameValuePair[] { new NameValuePair("param-without-value",null) });
         
         try {
@@ -218,9 +213,8 @@ public class TestWebappParameters extends TestWebappBase {
      * works with a parameter name that occurs more than once.
      */
     public void testGetMethodParameterAppearsTwice() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString(new NameValuePair[] {
                                   new NameValuePair("foo","one"),
                                   new NameValuePair("foo","two")
@@ -239,9 +233,8 @@ public class TestWebappParameters extends TestWebappBase {
     }
 
     public void testGetMethodOverwriteQueryString() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/params");
         method.setQueryString("query=string");
         method.setQueryString(new NameValuePair[] {
                                   new NameValuePair("param","eter"),
@@ -267,9 +260,8 @@ public class TestWebappParameters extends TestWebappBase {
      * properly.
      */
     public void testPostMethodParameterAndQueryString() throws Exception {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
-        PostMethod method = new PostMethod("/" + context + "/params");
+        HttpClient client = createHttpClient();
+        PostMethod method = new PostMethod("/" + getWebappContext() + "/params");
         method.setQueryString("query=string");
         method.setRequestBody(new NameValuePair[] { 
            new NameValuePair("param","eter"),

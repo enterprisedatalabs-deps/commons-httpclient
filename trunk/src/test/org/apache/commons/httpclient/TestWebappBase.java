@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappBase.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappBase.java,v 1.6 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,7 +62,6 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.TestCase;
 
 /**
  * This suite of tests depends upon the httpclienttest webapp,
@@ -82,28 +81,18 @@ import junit.framework.TestCase;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBase.java,v 1.5 2003/01/23 22:48:27 jsdever Exp $
+ * @version $Id: TestWebappBase.java,v 1.6 2003/03/05 04:02:56 mbecke Exp $
  */
-public abstract class TestWebappBase extends TestCase {
+public abstract class TestWebappBase extends TestLocalHostBase {
+
+    private String context = System.getProperty("httpclient.test.webappContext","httpclienttest");
 
     public TestWebappBase(String testName) {
         super(testName);
     }
 
-    // -------------------------------------------------------------- Constants
-
-    protected static final String context = System.getProperty("httpclient.test.webappContext","httpclienttest");
-    protected static final String host = System.getProperty("httpclient.test.localHost","localhost");
-    protected static final int port;
-    static {
-        String portString = System.getProperty("httpclient.test.localPort","8080");
-        int tempPort = 8080;
-        try {
-            tempPort = Integer.parseInt(portString);
-        } catch(Exception e) {
-            tempPort = 8080;
-        }
-        port = tempPort;
+    public String getWebappContext() {
+        return context;
     }
 
 }

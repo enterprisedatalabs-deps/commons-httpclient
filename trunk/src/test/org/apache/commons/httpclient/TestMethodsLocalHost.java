@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.11 2003/02/02 11:05:20 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/02/02 11:05:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsLocalHost.java,v 1.12 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,7 +65,6 @@ package org.apache.commons.httpclient;
 import java.util.Enumeration;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
@@ -85,19 +84,11 @@ import org.apache.commons.httpclient.methods.OptionsMethod;
  *
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestMethodsLocalHost.java,v 1.11 2003/02/02 11:05:20 olegk Exp $
+ * @version $Id: TestMethodsLocalHost.java,v 1.12 2003/03/05 04:02:56 mbecke Exp $
  */
-public class TestMethodsLocalHost extends TestCase {
-
-
-    // -------------------------------------------------------------- Constants
-
-    private static final String webAppContext = TestGetMethodLocal.getTestContext();
-    private static final String host = TestGetMethodLocal.getTestHost();
-    private static final int port = TestGetMethodLocal.getTestPort();
+public class TestMethodsLocalHost extends TestLocalHostBase {
 
     // ------------------------------------------------------------ Constructor
-
 
     public TestMethodsLocalHost(String testName) {
         super(testName);
@@ -122,11 +113,10 @@ public class TestMethodsLocalHost extends TestCase {
      */
     public void testMethodsOptions() {
 
-        HttpClient client = new HttpClient();
+        HttpClient client = createHttpClient();
         OptionsMethod method = new OptionsMethod("/");
 
         try {
-	        client.getHostConfiguration().setHost(host, port, "http");
             client.executeMethod(method);
         } catch (Throwable t) {
             t.printStackTrace();
@@ -136,7 +126,7 @@ public class TestMethodsLocalHost extends TestCase {
         Enumeration methodsAllowed = method.getAllowedMethods();
         // This enumeration musn't be empty
         assertTrue("No HTTP method allowed : result of OPTIONS is incorrect "
-               + "(make sure the webserver running on port " + port
+               + "(make sure the webserver running on port " + getPort()
                + " supports OPTIONS properly)",
                methodsAllowed.hasMoreElements());
 
@@ -148,8 +138,7 @@ public class TestMethodsLocalHost extends TestCase {
 
     public void testMethodsGet() {
 
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient();
 
         GetMethod method = new GetMethod("/");
         
@@ -199,8 +188,7 @@ public class TestMethodsLocalHost extends TestCase {
 
     public void testMethodsHead() {
 
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient();
 
         OptionsMethod opmethod = new OptionsMethod("/");
 
@@ -211,7 +199,7 @@ public class TestMethodsLocalHost extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
 
-        String path = "/" + webAppContext + "/body";
+        String path = "/";
         HeadMethod method = new HeadMethod(path);
 
         try {
@@ -235,24 +223,6 @@ public class TestMethodsLocalHost extends TestCase {
 
         assertEquals(200, method.getStatusCode());
 
-    }
-
-
-    public void testHeadAuth() throws Exception {
-        HttpClient client = new HttpClient();
-        HttpState state = client.getState();
-        System.setProperty(Authenticator.PREEMPTIVE_PROPERTY, Authenticator.PREEMPTIVE_DEFAULT);
-        Credentials cred = new UsernamePasswordCredentials("jakarta",
-"commons");
-        state.setCredentials(null, cred);
-        HostConfiguration hc = new HostConfiguration();
-        hc.setHost(host, port, "http");
-        client.setHostConfiguration(hc);
-        client.setState(state);
-        HeadMethod method = new HeadMethod("/"+ webAppContext +"/auth/basic");
-        client.executeMethod(method);
-        method.releaseConnection();
-        assertEquals(200, method.getStatusCode());
     }
 
 }

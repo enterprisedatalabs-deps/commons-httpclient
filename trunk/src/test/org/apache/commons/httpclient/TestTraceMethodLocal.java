@@ -63,52 +63,22 @@
 package org.apache.commons.httpclient;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.TraceMethod;
 
 /**
  * 
- * Simple tests of {@link TraceMethod} hitting
- * a local HTTP server.
- * <p>
- * This test suite assumes a webserver is running on
- * port 8080 on the 127.0.0.1 (localhost) host.  It
- * further assumes that this webserver will respond
- * to an HTTP TRACE of <tt>/</tt> with a 200 response.
- * <p>
- * You can change the assumed port by setting the
- * "httpclient.test.localPort" property.
- * You can change the assumed host by setting the
- * "httpclient.test.localHost" property.
- *
- * @author Sean C. Sullivan
+ * Simple tests of {@link TraceMethod}.
  * 
+ * @author Sean C. Sullivan
  * @version $Id: TestGetMethodLocal.java,v 1.3 2002/02/04 15:26:43 dion Exp $
  * 
  */
-public class TestTraceMethodLocal extends TestCase {
+public class TestTraceMethodLocal extends TestLocalHostBase {
 
-
-    // -------------------------------------------------------------- Constants
-
-    private static final String host = System.getProperty("httpclient.test.localHost","127.0.0.1");
-    private static final int port;
-    
-    static {
-        String portString = System.getProperty("httpclient.test.localPort","8080");
-        int tempPort = 8080;
-        try {
-            tempPort = Integer.parseInt(portString);
-        } catch(Exception e) {
-            tempPort = 8080;
-        }
-        port = tempPort;
-    }
 
     // ------------------------------------------------------------ Constructor
-
 
     public TestTraceMethodLocal(String testName) {
         super(testName);
@@ -129,8 +99,7 @@ public class TestTraceMethodLocal extends TestCase {
 
     public void testExecute() {
     	
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient();
 
         TraceMethod method = new TraceMethod("/");
 
@@ -173,8 +142,7 @@ public class TestTraceMethodLocal extends TestCase {
     }
     
     public void testRecycle() {
-        HttpClient client = new HttpClient();
-	    client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient();
 
         TraceMethod method = new TraceMethod("/");
         

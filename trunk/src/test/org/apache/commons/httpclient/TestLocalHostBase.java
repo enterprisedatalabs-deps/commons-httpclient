@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.2 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestLocalHostBase.java,v 1.3 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,22 +64,26 @@ package org.apache.commons.httpclient;
 import junit.framework.TestCase;
 
 /**
- *
- * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * The base class for all tests that need to connection to the localhost
+ * web server.
+ * 
+ * @author Michael Becke
  */
 public abstract class TestLocalHostBase extends TestCase {
 
+    private final String protocol = System.getProperty(
+        "httpclient.test.localHost.protocol",
+        "http"
+    );
+    private final String host = System.getProperty("httpclient.test.localHost","localhost");
+    private final int port;
+    
     /**
      * Constructor for TestLocalHostBase.
      * @param testName
      */
     public TestLocalHostBase(String testName) {
         super(testName);
-    }
-
-    protected static final String host = System.getProperty("httpclient.test.localHost","localhost");
-    protected static final int port;
-    static {
         String portString = System.getProperty("httpclient.test.localPort","8080");
         int tempPort = 8080;
         try {
@@ -88,6 +92,60 @@ public abstract class TestLocalHostBase extends TestCase {
             tempPort = 8080;
         }
         port = tempPort;
+    }
+
+    /**
+     * Gets a new HttpClient instance.  This instance has been configured
+     * with all appropriate host/proxy values.
+     * 
+     * @return a new HttpClient instance
+     */
+    public HttpClient createHttpClient() {
+        return createHttpClient(null);
+    }
+
+    /**
+     * Gets a new HttpClient instance that uses the given connection manager. 
+     * This instance has been configured with all appropriate host/proxy values.
+     * 
+     * @param connectionManager the connection manager to use or <code>null</code>
+     * 
+     * @return a new HttpClient instance
+     */
+    public HttpClient createHttpClient(HttpConnectionManager connectionManager) {
+        
+        HttpClient client = null;
+
+        if (connectionManager == null) {
+            client = new HttpClient();
+        } else {
+            client = new HttpClient(connectionManager);
+        }
+        
+        client.getHostConfiguration().setHost(host, port, protocol);
+
+        return client;
+    }
+
+    /**
+     * @return String
+     */
+    public String getHost() {
+        return host;
+    }
+
+    /**
+     * @return int
+     */
+    public int getPort() {
+        return port;
+    }
+
+    /**
+     * @return String
+     */
+    public String getProtocol() {
+        return protocol;
     }
 
 }

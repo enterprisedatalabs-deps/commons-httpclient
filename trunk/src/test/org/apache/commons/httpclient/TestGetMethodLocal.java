@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/02/02 11:05:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,61 +65,19 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
- * Simple tests of {@link GetMethod} hitting
- * a local webserver.
- * <p>
- * This test suite assumes a webserver is running on
- * port 8080 on the 127.0.0.1 (localhost) host.  It
- * further assumes that this webserver will respond
- * to an HTTP GET of <tt>/</tt> with a 200 response.
- * <p>
- * You can change the assumed port by setting the
- * "httpclient.test.localPort" property.
- * You can change the assumed host by setting the
- * "httpclient.test.localHost" property.
+ * Simple tests of {@link GetMethod}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.9 2003/02/02 11:05:19 olegk Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.10 2003/03/05 04:02:56 mbecke Exp $
  */
-public class TestGetMethodLocal extends TestCase {
-
-
-    // -------------------------------------------------------------- Environment
-
-    public static String getTestHost() {
-        return System.getProperty("httpclient.test.localHost","127.0.0.1");
-    }
-
-    public static int getTestPort() {
-        String portString = System.getProperty("httpclient.test.localPort","8080");
-        int tempPort = 8080;
-        try {
-            tempPort = Integer.parseInt(portString);
-        } catch(Exception e) {
-            tempPort = 8080;
-        }
-        return tempPort;
-
-    }
-
-    public static String getTestContext() {
-        return System.getProperty(CONTEXT_PROPERTY);
-    }
-    // -------------------------------------------------------------- Constants
-
-    private static final String host = getTestHost();
-    private static final String webAppContext = getTestContext();
-    private static final int port = getTestPort();
-    private static final String CONTEXT_PROPERTY = "httpclient.test.webappContext";
+public class TestGetMethodLocal extends TestLocalHostBase {
 
     // ------------------------------------------------------------ Constructor
-
 
     public TestGetMethodLocal(String testName) {
         super(testName);
@@ -128,23 +86,14 @@ public class TestGetMethodLocal extends TestCase {
 
     // ------------------------------------------------------- TestCase Methods
 
-
     public static Test suite() {
         return new TestSuite(TestGetMethodLocal.class);
     }
 
-
     // ------------------------------------------------------------------ Tests
 
-    public void testWebappContextPropertySet() {
-        assertNotNull(
-            "The property \"" + CONTEXT_PROPERTY + "\" should be set",
-            getTestContext());
-    }
-
     public void testGetSlash() {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient();
 
         GetMethod method = new GetMethod("/");
         
@@ -165,9 +114,23 @@ public class TestGetMethodLocal extends TestCase {
         assertEquals(200,method.getStatusCode());
     }
 
+    public void testExecuteMultipleMethods() throws Exception {
+
+        HttpClient client = createHttpClient();
+
+        GetMethod getSlash = new GetMethod("/");
+        for(int i=0;i<10;i++) {
+            assertEquals(200, client.executeMethod(getSlash));
+            String data = getSlash.getResponseBodyAsString();
+            assertTrue(null != data);
+            assertTrue(data.length() > 0);
+            getSlash.recycle();
+            getSlash.setPath("/");
+        }
+    }
+
     public void testRecycle() {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(null);
 
         GetMethod method = new GetMethod("/");
         
@@ -209,8 +172,7 @@ public class TestGetMethodLocal extends TestCase {
     }
 
     public void test404() {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(null);
 
         GetMethod method = new GetMethod("/i/am/assuming/this/path/and/file/doesnt/exist/on/the/web/server.xyzzy");
         
@@ -233,13 +195,11 @@ public class TestGetMethodLocal extends TestCase {
      * triggered.</p>
      */
     public void testGetResponseNotReadAutoRecover() {
-
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(null);
 
         try {
             // issue a GET with a connection: close, and don't parse the body.
-            String path = "/" + webAppContext + "/body";
+            String path = "/";
             GetMethod method1 = new GetMethod(path);
             method1.addRequestHeader("Connection", "close");
             client.executeMethod(method1);

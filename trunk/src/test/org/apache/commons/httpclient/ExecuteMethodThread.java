@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestHttpClientLocalHost.java,v 1.9 2003/01/23 22:48:27 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2003/01/23 22:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/ExecuteMethodThread.java,v 1.1 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.1 $
+ * $Date: 2003/03/05 04:02:56 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -62,79 +63,48 @@
 
 package org.apache.commons.httpclient;
 
-import junit.framework.*;
-import org.apache.commons.httpclient.methods.*;
-
 /**
- * Simple tests for the HTTP client hitting a local webserver.
- *
- * This test assumes a webserver is running on port 8080 on
- * the 127.0.0.1.
- *
- * The default configuration of Tomcat 4 will work fine.
- *
- * @author Rodney Waldhoff
- * @version $Id: TestHttpClientLocalHost.java,v 1.9 2003/01/23 22:48:27 jsdever Exp $
+ * Executes a method from a new thread.
+ * 
+ * @author Michael Becke
  */
-public class TestHttpClientLocalHost extends TestLocalHostBase {
-
-
-    // -------------------------------------------------------------- Constants
-
-    private static final String host = TestGetMethodLocal.getTestHost();
-    private static final String webAppContext = TestGetMethodLocal.getTestContext();
-    private static final int port = TestGetMethodLocal.getTestPort();
-
-    // ------------------------------------------------------------ Constructor
-
-
-    public TestHttpClientLocalHost(String testName) {
-        super(testName);
+class ExecuteMethodThread extends Thread {
+    
+    private HttpMethod method;
+    private HttpClient client;
+    
+    private Exception exception;
+    
+    public ExecuteMethodThread(HttpMethod method, HttpClient client) {
+        this.method = method;
+        this.client = client;            
     }
 
-
-    // ------------------------------------------------------- TestCase Methods
-
-
-    public static Test suite() {
-        return new TestSuite(TestHttpClientLocalHost.class);
-    }
-
-    private HttpClient client = null;
-    private String  getPath = null;
-    private GetMethod getSlash = null;
-
-    public void setUp() {
-        getPath =  "/" + webAppContext + "/body";
-        client = new HttpClient();
-    }
-
-    public void tearDown() {
-        client = null;
-        getSlash = null;
-    }
-
-    public void testExecuteMethod() throws Exception {
-        client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod getSlash = new GetMethod(getPath);
-        assertEquals(200, client.executeMethod(getSlash));
-        String data = getSlash.getResponseBodyAsString();
-        assertTrue(null != data);
-        assertTrue(data.length() > 0);
-    }
-
-
-    public void testExecuteMultipleMethods() throws Exception {
-        client.getHostConfiguration().setHost(host, port, "http");
-        getSlash = new GetMethod(getPath);
-        for(int i=0;i<10;i++) {
-            assertEquals(200, client.executeMethod(getSlash));
-            String data = getSlash.getResponseBodyAsString();
-            assertTrue(null != data);
-            assertTrue(data.length() > 0);
-            getSlash.recycle();
-            getSlash.setPath(getPath);
+    public void run() {
+        try {
+            client.executeMethod(method);
+            method.getResponseBodyAsString();
+        } catch (Exception e) {
+            this.exception = e;
+        } finally {
+            method.releaseConnection();
         }
+    }
+    
+    /**
+     * @return HttpMethod
+     */
+    public HttpMethod getMethod() {
+        return method;
+    }
+    
+    /**
+     * Gets the exception that occurred when executing the method.
+     * 
+     * @return an Exception or <code>null</code> if no exception occurred
+     */
+    public Exception getException() {
+        return exception;
     }
 
 }

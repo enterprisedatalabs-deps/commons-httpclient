@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.5 2003/02/20 01:03:57 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/02/20 01:03:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.6 2003/03/05 04:02:56 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/03/05 04:02:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,15 +70,12 @@ import junit.framework.TestSuite;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
- *
- * Unit tests for {@link HttpConnectionManager}.  These tests
- * do not require any network connection or web app.
+ * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.5 2003/02/20 01:03:57 jsdever Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.6 2003/03/05 04:02:56 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
-    // ----------------------------------------------------- Instance Variables
 
     // ------------------------------------------------------------ Constructor
     public TestHttpConnectionManager(String testName) {
@@ -150,13 +147,11 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
         connectionManager.setMaxConnectionsPerHost(1);
 
-        HttpClient client = new HttpClient(connectionManager);
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
         client.setHttpConnectionFactoryTimeout( 1 );
 
         GetMethod getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
 
         try {
             client.executeMethod(getMethod);
@@ -177,7 +172,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         getMethod.releaseConnection();
 
         getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
 
         try {
             // this should fail quickly if the connection has not been released
@@ -199,13 +193,11 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
         connectionManager.setMaxConnectionsPerHost(1);
 
-        HttpClient client = new HttpClient(connectionManager);
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
         client.setHttpConnectionFactoryTimeout( 1 );
 
         GetMethod getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
 
         try {
             client.executeMethod(getMethod);
@@ -217,7 +209,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         getMethod.getResponseBody();
 
         getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
 
         try {
             // this should fail quickly if the connection has not been released
@@ -235,13 +226,11 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
         connectionManager.setMaxConnectionsPerHost(1);
 
-        HttpClient client = new HttpClient(connectionManager);
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
         client.setHttpConnectionFactoryTimeout( 1 );
 
         GetMethod getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
 
         try {
             client.executeMethod(getMethod);
@@ -250,7 +239,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         }
 
         GetMethod getMethod2 = new GetMethod("/");
-        getMethod2.setFollowRedirects(true);
 
         try {
             // this should fail quickly since the connection has not been released
@@ -268,13 +256,11 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
         connectionManager.setMaxConnectionsPerHost(1);
 
-        HttpClient client = new HttpClient(connectionManager);
-        client.getHostConfiguration().setHost(host, port, "http");
+        HttpClient client = createHttpClient(connectionManager);
         // we shouldn't have to wait if a connection is available
         client.setHttpConnectionFactoryTimeout( 30000 );
 
         GetMethod getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
 
         try {
             client.executeMethod(getMethod);
@@ -283,7 +269,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         }
 
         getMethod = new GetMethod("/");
-        getMethod.setFollowRedirects(true);
         
         Runtime.getRuntime().gc();
 
@@ -298,10 +283,40 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         }
 
     }
+    
+    public void testGetFromMultipleThreads() {
+        
+        HttpClient client = createHttpClient(new MultiThreadedHttpConnectionManager());
+        ExecuteMethodThread[] threads = new ExecuteMethodThread[10];
+        
+        for (int i = 0; i < threads.length; i++) {
+            GetMethod method = new GetMethod("/");
+            method.setFollowRedirects(true);
+            
+            threads[i] = new ExecuteMethodThread(method, client);
+            threads[i].start();
+        }
+        
+        for (int i = 0; i < threads.length; i++) {
+            try {
+                // wait until this thread finishes. we'll give it 10 seconds,
+                // but it shouldn't take that long
+                threads[i].join(10000);
+            } catch (InterruptedException e) {
+            }
+            // make sure an exception did not occur
+            Exception e = threads[i].getException();
+            if (e != null) {
+                fail("An error occured in the get: " + e);
+            }
+            // we should have a 200 status
+            assertEquals(threads[i].getMethod().getStatusCode(), HttpStatus.SC_OK);
+        }
+    }
 
-    public void testTimeout()
-    {
+    public void testTimeout() {
         MultiThreadedHttpConnectionManager mgr = new MultiThreadedHttpConnectionManager();
+        mgr.setMaxConnectionsPerHost(2);
         
         try{
             HostConfiguration hostConfig = new HostConfiguration();
@@ -309,12 +324,13 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             
             HttpConnection conn1 = mgr.getConnection(hostConfig);
             HttpConnection conn2 = mgr.getConnection(hostConfig);
-            HttpConnection conn3 = mgr.getConnection(hostConfig, 5000);
+            HttpConnection conn3 = mgr.getConnection(hostConfig, 1000);
             fail("Expected an HttpException.");
             
         }catch(HttpException e){
             //Expected result
         }
     }
+    
 }
 

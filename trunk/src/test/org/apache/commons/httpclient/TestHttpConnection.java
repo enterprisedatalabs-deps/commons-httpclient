@@ -85,7 +85,6 @@ import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
  *
  */
 public class TestHttpConnection extends TestLocalHostBase {
-    // ----------------------------------------------------- Instance Variables
     
     // ------------------------------------------------------------ Constructor
     public TestHttpConnection(String testName) {
@@ -108,7 +107,7 @@ public class TestHttpConnection extends TestLocalHostBase {
     // ----------------------------------------------------------- Test Methods
 
     public void testConstructThenClose() {
-        HttpConnection conn = new HttpConnection(host,port);
+        HttpConnection conn = new HttpConnection(getHost(), getPort());
         conn.close();
         assertTrue( ! conn.isOpen() );
     }
@@ -122,10 +121,10 @@ public class TestHttpConnection extends TestLocalHostBase {
                 500, 
                 Protocol.getProtocol("http").getSocketFactory()
             ),
-            port
+            getPort()
         );
 
-        HttpConnection conn = new HttpConnection(host, port, testProtocol);
+        HttpConnection conn = new HttpConnection(getHost(), getPort(), testProtocol);
         // 1 ms is short enough to make this fail
         conn.setConnectionTimeout(1);
         try {
@@ -138,7 +137,7 @@ public class TestHttpConnection extends TestLocalHostBase {
     }
 
     public void testForIllegalStateExceptions() {
-        HttpConnection conn = new HttpConnection(host,port);
+        HttpConnection conn = new HttpConnection(getHost(), getPort());
 
         try {
             OutputStream out = conn.getRequestOutputStream();

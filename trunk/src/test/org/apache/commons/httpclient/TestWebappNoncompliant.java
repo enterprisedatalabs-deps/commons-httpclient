@@ -95,9 +95,8 @@ public class TestWebappNoncompliant extends TestWebappBase
      */
     public void testNoncompliantPostMethodString()
     {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        NoncompliantPostMethod method = new NoncompliantPostMethod("/" + context + "/body");
+        HttpClient client = createHttpClient();
+        NoncompliantPostMethod method = new NoncompliantPostMethod("/" + getWebappContext() + "/body");
         method.setRequestBody("This is data to be sent in the body of an HTTP POST.");
         try {
             client.executeMethod(method);
@@ -112,9 +111,8 @@ public class TestWebappNoncompliant extends TestWebappBase
      */
     public void testNoncompliantStatusLine()
     {
-        HttpClient client = new HttpClient();
-        client.getHostConfiguration().setHost(host, port, "http");
-        GetMethod method = new GetMethod("/" + context + "/statusline");
+        HttpClient client = createHttpClient();
+        GetMethod method = new GetMethod("/" + getWebappContext() + "/statusline");
         method.setRequestHeader("Set-StatusCode", 444+"");
         method.setRequestHeader("Set-StatusMessage", "This status message contains\n"
                 + " a newline and a\r"
