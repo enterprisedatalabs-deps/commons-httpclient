@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.10 2003/07/30 21:11:17 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2003/07/30 21:11:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.11 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -65,6 +65,8 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 
+import org.apache.commons.httpclient.util.ExceptionUtil;
+
 /**
  * <p>
  * Signals that an HTTP or HttpClient exception has occurred.  This
@@ -73,7 +75,7 @@ import java.io.IOException;
  * error via the inherited {@link HttpException#getCause()} method.
  * </p>
  * @author Unascribed
- * @version $Revision: 1.10 $ $Date: 2003/07/30 21:11:17 $
+ * @version $Revision: 1.11 $ $Date: 2003/08/05 19:29:30 $
  */
 public class HttpRecoverableException extends IOException {
 
@@ -102,5 +104,7 @@ public class HttpRecoverableException extends IOException {
      */
     public HttpRecoverableException(String message, Throwable cause) {
         super(message);
+        // If we're running on JDK 1.4 or later, tell Throwable what the cause was
+        ExceptionUtil.initCause(this, cause);
     }
 }

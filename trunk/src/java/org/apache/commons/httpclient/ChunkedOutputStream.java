@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.10 2003/04/19 22:29:31 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/04/19 22:29:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.11 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.10 $ $Date: 2003/04/19 22:29:31 $
+ * @version $Revision: 1.11 $ $Date: 2003/08/05 19:29:30 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -121,7 +121,7 @@ public class ChunkedOutputStream extends OutputStream {
      */
     public ChunkedOutputStream(OutputStream stream) {
         if (stream == null) {
-            throw new NullPointerException("stream parameter is null");
+            throw new IllegalArgumentException("Stream parameter may not be null");
         }
         this.stream = stream;
     }

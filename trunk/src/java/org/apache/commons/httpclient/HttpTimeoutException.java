@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpTimeoutException.java,v 1.1 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpTimeoutException.java,v 1.2 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -95,7 +95,7 @@ public class HttpTimeoutException extends HttpRecoverableException {
      * if the cause is unavailable, unknown, or not a <tt>Throwable</tt>
      */
     public HttpTimeoutException(String message, Throwable cause) {
-        super(message);
+        super(message, cause);
     }
 
 }

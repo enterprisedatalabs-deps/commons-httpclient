@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestExceptions.java,v 1.1 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestExceptions.java,v 1.2 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -66,7 +66,9 @@ import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
+import junit.framework.Test;
 import junit.framework.TestCase;
+import junit.framework.TestSuite;
 
 /**
  * 
@@ -75,13 +77,21 @@ import junit.framework.TestCase;
 public class TestExceptions extends TestCase
 {
 
-    /**
-     * Constructor for TestExceptions.
-     * @param arg0
-     */
-    public TestExceptions(String arg0)
-    {
-        super(arg0);
+    // ------------------------------------------------------------ Constructor
+    public TestExceptions(String testName) {
+        super(testName);
+    }
+
+    // ------------------------------------------------------------------- Main
+    public static void main(String args[]) {
+        String[] testCaseName = { TestChallengeParser.class.getName() };
+        junit.textui.TestRunner.main(testCaseName);
+    }
+
+    // ------------------------------------------------------- TestCase Methods
+
+    public static Test suite() {
+        return new TestSuite(TestChallengeParser.class);
     }
 
     /** Make sure that you can retrieve the "cause" from an HttpException */

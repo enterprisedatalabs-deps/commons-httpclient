@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.14 2003/07/15 02:19:58 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/07/15 02:19:58 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.15 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -70,21 +70,10 @@ import java.lang.reflect.Method;
 
 /**
  * Signals that an HTTP or HttpClient exception has occurred.
- * <p>
- * The usage of the reserved status and reason codes
- * <ul>
- *  <li>  -x: Internal use
- *  <li>   0: Unknown reason
- *  <li>   x: Basic ill-prepared reason
- *  <li> 1xx: Informational status
- *  <li> 2xx: Success status
- *  <li> 3xx: Redirection status
- *  <li> 4xx: Client error
- *  <li> 5xx: Server error
- * </ul>
- *
- * @author Unascribed
- * @version $Revision: 1.14 $ $Date: 2003/07/15 02:19:58 $
+ * 
+ * @author Laura Werner
+ * 
+ * @version $Revision: 1.15 $ $Date: 2003/08/05 19:29:30 $
  */
 public class HttpException extends IOException {
 
@@ -123,7 +112,6 @@ public class HttpException extends IOException {
             Method initCause = Throwable.class.getMethod("initCause", paramsClasses);
             initCause.invoke(this, new Object[] { cause });
         } catch (Exception e) {
-            e.printStackTrace();
             // The setCause method must not be available
         }
     }

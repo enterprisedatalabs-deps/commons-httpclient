@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.71 2003/07/31 21:21:06 olegk Exp $
- * $Revision: 1.71 $
- * $Date: 2003/07/31 21:21:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.72 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.72 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -112,7 +112,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.71 $ $Date: 2003/07/31 21:21:06 $
+ * @version   $Revision: 1.72 $ $Date: 2003/08/05 19:29:30 $
  */
 public class HttpConnection {
 
@@ -1211,7 +1211,7 @@ public class HttpConnection {
                     "Output exception occurred on a used connection.  Will treat as recoverable.", 
                     ioe
                 );
-                return new HttpRecoverableException(ioe.toString());                
+                return new HttpRecoverableException(ioe.getMessage(), ioe);                
             } else {
                 return ioe;
             }            

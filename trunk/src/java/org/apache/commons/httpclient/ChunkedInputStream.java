@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.18 2003/07/16 20:48:27 olegk Exp $
- * $Revision: 1.18 $
- * $Date: 2003/07/16 20:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.19 2003/08/05 19:29:30 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/08/05 19:29:30 $
  *
  * ====================================================================
  *
@@ -67,6 +67,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.util.ExceptionUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -337,7 +338,9 @@ public class ChunkedInputStream extends InputStream {
             footers = HttpParser.parseHeaders(in);
         } catch(HttpException e) {
             LOG.error("Error parsing trailer headers", e);
-            throw new IOException(e.getMessage());
+            IOException ioe = new IOException(e.getMessage());
+            ExceptionUtil.initCause(ioe, e); 
+            throw ioe;
         }
         
         for (int i = 0; i < footers.length; i++) {
