@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.39 2002/07/29 23:40:01 jsdever Exp $
- * $Revision: 1.39 $
- * $Date: 2002/07/29 23:40:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.40 2002/07/30 03:01:47 jsdever Exp $
+ * $Revision: 1.40 $
+ * $Date: 2002/07/30 03:01:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -114,7 +114,7 @@ import java.util.StringTokenizer;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
  * @author Ortwin Glück
- * @version $Revision: 1.39 $ $Date: 2002/07/29 23:40:01 $
+ * @version $Revision: 1.40 $ $Date: 2002/07/30 03:01:47 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1337,8 +1337,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (out == null) {
                 throw new IOException("Unable to buffer data");
             }
-            if (wireLog.isInfoEnabled()) {
-                wireLog.info("<< \"" + new String(buffer,0,nb) + "\"");
+            if (wireLog.isDebugEnabled()) {
+                wireLog.debug("<< \"" + new String(buffer, 0, nb) + "\"");
             }
             out.write(buffer, 0, nb);
             foundLength += nb;

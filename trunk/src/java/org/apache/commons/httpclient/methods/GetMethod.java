@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.13 2002/07/28 18:08:59 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2002/07/28 18:08:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.14 2002/07/30 03:01:47 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/07/30 03:01:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -93,9 +93,6 @@ public class GetMethod extends HttpMethodBase {
 
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(GetMethod.class);
-
-    /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
 
     /** Temporary directory. */
     private static final String TEMP_DIR = "temp/";

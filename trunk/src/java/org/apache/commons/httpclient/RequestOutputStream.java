@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.11 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/RequestOutputStream.java,v 1.12 2002/07/30 03:01:47 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/07/30 03:01:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.io.OutputStream;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.11 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.12 $ $Date: 2002/07/30 03:01:47 $
  *
  * @see ResponseInputStream
  *
@@ -243,20 +243,20 @@ public class RequestOutputStream
      */
     public void write(int b) throws IOException {
 
-        //TODO: If using chunking, the chunks are one byte long!
+        //FIXME: If using chunking, the chunks are one byte long!
         if (useChunking) {
             stream.write(one, 0, one.length);
             stream.write(crlf, 0, crlf.length);
             stream.write(b);
             stream.write(endChunk, 0, endChunk.length);
-            if(wireLog.isInfoEnabled()) {
-                wireLog.info(">> byte 1 \\r\\n (chunk length \"header\")");
-                wireLog.info(">> byte " + b + "\\r\\n (chunked byte)");
+            if(wireLog.isDebugEnabled()) {
+                wireLog.debug(">> byte 1 \\r\\n (chunk length \"header\")");
+                wireLog.debug(">> byte " + b + "\\r\\n (chunked byte)");
             }
         } else {
             stream.write(b);
-            if(wireLog.isInfoEnabled()) {
-                wireLog.info(">> byte " + b);
+            if(wireLog.isDebugEnabled()) {
+                wireLog.debug(">> byte " + b);
             }
         }
     }
@@ -273,14 +273,14 @@ public class RequestOutputStream
             stream.write(chunkHeader, 0, chunkHeader.length);
             stream.write(b, off, len);
             stream.write(endChunk, 0, endChunk.length);
-            if(wireLog.isInfoEnabled()) {
-                wireLog.info(">> byte(s)" + len + " \\r\\n (chunk length \"header\")");
-                wireLog.info(">> \"" + new String(b,off,len)+ "\"\\r\\n (chunked bytes)");
+            if(wireLog.isDebugEnabled()) {
+                wireLog.debug(">> byte(s)" + len + " \\r\\n (chunk length \"header\")");
+                wireLog.debug(">> \"" + new String(b,off,len)+ "\"\\r\\n (chunked bytes)");
             }
         } else {
             stream.write(b, off, len);
-            if(wireLog.isInfoEnabled() && len > 0) {
-                wireLog.info(">> \"" + new String(b,off,len) + "\"");
+            if(wireLog.isDebugEnabled() && len > 0) {
+                wireLog.debug(">> \"" + new String(b,off,len) + "\"");
             }
         }
     }
@@ -299,8 +299,8 @@ public class RequestOutputStream
 		  stream.write(zero, 0, zero.length);
 		  stream.write(crlf, 0, crlf.length);
 		  stream.write(endChunk, 0, endChunk.length);
-		  if(wireLog.isInfoEnabled()) {
-		     wireLog.info(">> byte 0 \\r\\n\\r\\n (final chunk)");
+		  if(wireLog.isDebugEnabled()) {
+		     wireLog.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
 		  }
 	       }
 	       super.close();

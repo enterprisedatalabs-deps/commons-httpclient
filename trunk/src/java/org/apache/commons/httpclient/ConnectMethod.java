@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.2 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.3 2002/07/30 03:01:47 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/07/30 03:01:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import org.apache.commons.logging.LogFactory;
 /**
  * <p>Wraps another method to tunnel through a proxy.</p>
  * @author Ortwin Glück
- * @version $Revision: 1.2 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.3 $ $Date: 2002/07/30 03:01:47 $
  */
 
 public class ConnectMethod extends HttpMethodBase {
@@ -132,9 +132,6 @@ public class ConnectMethod extends HttpMethodBase {
 
     /** Log object for this class. */
     private static final Log log = LogFactory.getLog(ConnectMethod.class);
-
-    /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wirelog");
 
     /** The wrapped method */
     private HttpMethod method;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.16 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.16 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.17 2002/07/30 03:01:47 jsdever Exp $
+ * $Revision: 1.17 $
+ * $Date: 2002/07/30 03:01:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.logging.Log;
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.16 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.17 $ $Date: 2002/07/30 03:01:47 $
  *
  * @see RequestOutputStream
  *
@@ -371,11 +371,10 @@ public class ResponseInputStream extends InputStream {
 
                 while (nbRead < length) {
                     try {
-                        currentRead =
-                            stream.read(buffer, nbRead,
+                        currentRead = stream.read(buffer, nbRead,
                                         length - nbRead);
                     } catch (Throwable t) {
-                        t.printStackTrace();
+                        log.debug("Exception thrown reading chunk from response", t);
                         throw new IOException();
                     }
                     if (currentRead < 0) {
@@ -389,7 +388,7 @@ public class ResponseInputStream extends InputStream {
 
             }
 
-        } else {
+        } else { //not using chunking
 
             try {
                 if (buffer == null)
@@ -397,7 +396,7 @@ public class ResponseInputStream extends InputStream {
                 length = stream.read(buffer);
                 count += length;
             } catch (Throwable t) {
-                t.printStackTrace();
+                log.debug("Exception thrown reading from response", t);
                 throw new IOException();
             }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.9 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.10 2002/07/30 03:01:47 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/07/30 03:01:47 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,6 +62,9 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
+
 import java.io.UnsupportedEncodingException;
 import java.util.BitSet;
 
@@ -86,7 +89,7 @@ import java.util.BitSet;
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.9 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.10 $ $Date: 2002/07/30 03:01:47 $
  */
 
 public class URIUtil {
@@ -532,6 +535,7 @@ public class URIUtil {
         try {
             return encode(str.getBytes(enc), safe, spaceAsPlus);
         } catch (UnsupportedEncodingException e) {
+	    log.warn("Unsupported encoding " + enc + " requested, using default");
             e.printStackTrace();
             return encode(str.getBytes(), safe, spaceAsPlus);
         }
@@ -793,5 +797,7 @@ public class URIUtil {
         }
     }
 
+    /** Log object for this class. */
+    private static final Log log = LogFactory.getLog(URIUtil.class);
 }
 
