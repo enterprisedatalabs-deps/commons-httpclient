@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.15 2002/09/05 04:25:00 dion Exp $
- * $Revision: 1.15 $
- * $Date: 2002/09/05 04:25:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.16 2002/10/25 10:15:52 oglueck Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/10/25 10:15:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -276,8 +276,7 @@ public class PutMethod extends HttpMethodBase {
             }
             out.write(buffer, 0, nb);
         }
-        inputStream.close();
-        out.close();
+        out.flush();
         return true;
     }
 

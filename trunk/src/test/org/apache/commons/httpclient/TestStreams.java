@@ -5,6 +5,8 @@ import java.io.*;
 import java.util.Map;
 import junit.framework.*;
 
+import org.apache.commons.httpclient.methods.GetMethod;
+
 
 public class TestStreams extends TestCase {
 
@@ -90,6 +92,26 @@ public class TestStreams extends TestCase {
         out.write(buffer, 0, len);
         String result = new String(out.toByteArray());
         assertEquals(result, "1234567890");
+    }
+
+    public void testChunkedConsitance() throws IOException {
+        String input = "76126;27823abcd;:q38a-\nkjc\rk%1ad\tkh/asdui\r\njkh+?\\suweb";
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        OutputStream out = new ChunkedOutputStream(buffer);
+        out.write(input.getBytes());
+        out.close();
+        buffer.close();
+        InputStream in = new ChunkedInputStream(new ByteArrayInputStream(buffer.toByteArray()), new GetMethod());
+
+        byte[] d = new byte[10];
+        ByteArrayOutputStream result = new ByteArrayOutputStream();
+        int len = 0;
+        while ((len = in.read(d)) > 0) {
+            result.write(d, 0, len);
+        }
+
+        String output = new String(result.toByteArray());
+        assertEquals(input, output);
     }
 
     // ------------------------------------------------------- TestCase Methods

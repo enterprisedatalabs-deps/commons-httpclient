@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.71 2002/10/23 01:39:39 jericho Exp $
- * $Revision: 1.71 $
- * $Date: 2002/10/23 01:39:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.72 2002/10/25 10:15:51 oglueck Exp $
+ * $Revision: 1.72 $
+ * $Date: 2002/10/25 10:15:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -147,7 +147,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.71 $ $Date: 2002/10/23 01:39:39 $
+ * @version $Revision: 1.72 $ $Date: 2002/10/25 10:15:51 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -752,6 +752,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      * 
      * @throws HttpException  if an protocol exception occurs
+     * @throws HttpRecoverableException if too many redirects occur.
      * @throws IOException if an I/O error occurs
      * @throws NullPointerException if the state is null
      */
@@ -916,7 +917,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         } //end of loop
 
         log.error("Narrowly avoided an infinite loop in execute");
-        throw new HttpException("Maximum redirects ("+ maxForwards +") exceeded");
+        throw new HttpRecoverableException("Maximum redirects ("+ maxForwards +") exceeded");
     }
 
 

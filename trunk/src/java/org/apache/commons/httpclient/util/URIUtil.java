@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.6 2002/10/23 01:39:39 jericho Exp $
- * $Revision: 1.6 $
- * $Date: 2002/10/23 01:39:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.7 2002/10/25 10:15:52 oglueck Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/10/25 10:15:52 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.6 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.7 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -91,6 +91,7 @@ public class URIUtil {
         allowed_in_query.clear('=');
         allowed_in_query.clear('&');
         allowed_in_query.clear('#');
+        allowed_in_query.clear('+');
     }
 
     // ---------------------------------------------------------- URI utilities
@@ -371,7 +372,7 @@ public class URIUtil {
     public static String encodeQuery(String unescaped, String charset)
         throws URIException {
 
-        return encode(unescaped, URI.allowed_query, charset);
+        return encode(unescaped, allowed_in_query, charset);
     }
 
 

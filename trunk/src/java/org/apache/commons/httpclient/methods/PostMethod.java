@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.22 2002/10/23 01:39:39 jericho Exp $
- * $Revision: 1.22 $
- * $Date: 2002/10/23 01:39:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.23 2002/10/25 10:15:52 oglueck Exp $
+ * $Revision: 1.23 $
+ * $Date: 2002/10/25 10:15:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -65,6 +65,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Vector;
@@ -75,6 +76,8 @@ import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.URIException;
+import org.apache.commons.httpclient.ChunkedOutputStream;
+import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.util.URIUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -715,26 +718,26 @@ public class PostMethod extends GetMethod {
 
         repeatCount++;
 
-        byte[] data = new byte[10000];
-        int l = requestBody.read(data);
-        int total = 0;
+        InputStream instream = this.requestBody;
+        OutputStream outstream = conn.getRequestOutputStream();
 
-        while (l > 0) {
-            if ((requestContentLength > 0)
-                && (total + l > requestContentLength)) {
-                l = requestContentLength - total;
-                conn.write(data, 0, l);
-
-                break;
+        if (this.requestContentLength == CONTENT_LENGTH_CHUNKED) {
+            outstream = new ChunkedOutputStream(outstream);
             }
-
-            conn.write(data, 0, l);
-            total += l;
-            l = requestBody.read(data);
+        if (this.requestContentLength >= 0) {
+            instream = new ContentLengthInputStream(instream, this.requestContentLength);
         }
 
-        if ((requestContentLength > 0) && (total < requestContentLength)) {
-            throw new IOException("unexpected end of input stream");
+        byte[] tmp = new byte[4096];
+        int total = 0;
+        int i = 0;
+        while ((i = instream.read(tmp)) >= 0) {
+            outstream.write(tmp, 0, i);
+            total += i;
+        }
+        if ((this.requestContentLength > 0) && (total < this.requestContentLength)) {
+            throw new IOException("Unexpected end of input stream after "
+                +total +" bytes (expected "+ this.requestContentLength +" bytes)");
         }
 
         if (buffer != null) {

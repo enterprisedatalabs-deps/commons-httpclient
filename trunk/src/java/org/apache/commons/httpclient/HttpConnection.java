@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.21 2002/09/23 14:01:40 oglueck Exp $
- * $Revision: 1.21 $
- * $Date: 2002/09/23 14:01:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.22 2002/10/25 10:15:51 oglueck Exp $
+ * $Revision: 1.22 $
+ * $Date: 2002/10/25 10:15:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.21 $ $Date: 2002/09/23 14:01:40 $
+ * @version $Revision: 1.22 $ $Date: 2002/10/25 10:15:51 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -418,7 +418,7 @@ public class HttpConnection {
     throws IOException, IllegalStateException {
         log.trace("enter HttpConnection.getRequestOutputStream()");
         assertOpen();
-        return new RequestOutputStream(_output);
+        return _output;
     }
 
     /**
@@ -430,13 +430,18 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      * @throws IOException if an I/O problem occurs
      * @return a stream to write the request to
+     * @deprecated Use new ChunkedOutputStream(httpConnecion.getRequestOutputStream());
      */
     public OutputStream getRequestOutputStream(boolean useChunking) 
         throws IOException, IllegalStateException {
         log.trace("enter HttpConnection.getRequestOutputStream(boolean)");
 
         assertOpen();
-        return new RequestOutputStream(_output, useChunking);
+        if (useChunking) {
+            return new ChunkedOutputStream(_output);
+        } else {
+            return _output;
+        }
     }
 
     /**

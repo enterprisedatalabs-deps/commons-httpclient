@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.12 2002/09/05 00:21:57 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2002/09/05 00:21:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.13 2002/10/25 10:15:52 oglueck Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/10/25 10:15:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,7 @@ import junit.framework.*;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.12 $ $Date: 2002/09/05 00:21:57 $
+ * @version $Revision: 1.13 $ $Date: 2002/10/25 10:15:52 $
  */
 public class TestNoHost extends TestCase {
 
@@ -93,6 +93,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestHttpUrlMethod.suite());
         suite.addTest(TestHttpConnectionManager.suite());
         suite.addTest(TestURIUtil.suite());
+        suite.addTest(TestURIUtil2.suite());
         suite.addTest(TestMethodsNoHost.suite());
         suite.addTest(TestHttpState.suite());
         suite.addTest(TestResponseHeaders.suite());
