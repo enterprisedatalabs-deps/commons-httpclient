@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.5 2003/01/27 15:25:45 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/27 15:25:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.6 2003/01/27 15:57:54 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/27 15:57:54 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -78,7 +78,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
- * @version $Revision: 1.5 $ $Date: 2003/01/27 15:25:45 $
+ * @version $Revision: 1.6 $ $Date: 2003/01/27 15:57:54 $
  *
  * @see ChunkedInputStream
  * @since 2.0

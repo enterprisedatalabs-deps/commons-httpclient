@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.6 2003/01/27 15:25:47 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/27 15:25:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/RFC2109Spec.java,v 1.7 2003/01/27 15:57:55 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/27 15:57:55 $
  * 
  * ====================================================================
  *
@@ -164,7 +164,7 @@ public class RFC2109Spec extends CookieSpecBase {
             }
             // domain must have at least one embedded dot
             int dotIndex = cookie.getDomain().indexOf('.', 1);
-            if(dotIndex < 0 || dotIndex == cookie.getDomain().length() - 1) {
+            if (dotIndex < 0 || dotIndex == cookie.getDomain().length() - 1) {
                 throw new MalformedCookieException("Domain attribute \"" 
                     + cookie.getDomain() 
                     + "\" violates RFC 2109: domain must contain an "

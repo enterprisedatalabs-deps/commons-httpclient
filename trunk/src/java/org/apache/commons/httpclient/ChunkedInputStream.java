@@ -1,18 +1,18 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.10 2003/01/27 15:25:45 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/27 15:25:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.11 2003/01/27 15:57:54 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/01/27 15:57:54 $
  *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
+ * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
+ * reserved.
+ *
  * Redistribution and use in source and binary forms, with or without
  * modification, are permitted provided that the following conditions
  * are met:
- *
- * Copyright (c) 2002-2003 The Apache Software Foundation.  All rights
- * reserved.
  *
  * 1. Redistributions of source code must retain the above copyright
  *    notice, this list of conditions and the following disclaimer.
