@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.8 2002/01/05 11:16:01 vmassol Exp $
- * $Revision: 1.8 $
- * $Date: 2002/01/05 11:16:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.9 2002/04/24 14:44:50 rwaldhoff Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/04/24 14:44:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -141,9 +141,11 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Overrides method of {@link HttpMethodBase}
      * to throw {@link IllegalStateException} if
-     * my request body has already been generated.
+     * my request body has already been
+     * {@link #generateRequestBody generated}
+     * or {@link #setRequestBody set}.
      *
      * @throws IllegalStateException if my request body has already been generated.
      */
@@ -155,9 +157,11 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Overrides method of {@link HttpMethodBase}
      * to throw {@link IllegalStateException} if
-     * my request body has already been generated.
+     * my request body has already been
+     * {@link #generateRequestBody generated}
+     * or {@link #setRequestBody set}.
      *
      * @throws IllegalStateException if my request body has already been generated.
      */
@@ -185,9 +189,11 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Overrides method of {@link HttpMethodBase}
      * to throw {@link IllegalStateException} if
-     * my request body has already been generated.
+     * my request body has already been
+     * {@link #generateRequestBody generated}
+     * or {@link #setRequestBody set}.
      *
      * @throws IllegalStateException if my request body has already been generated.
      */
@@ -199,9 +205,11 @@ public class PostMethod extends GetMethod {
     }
 
     /**
-     * Override method of {@link HttpMethodBase}
+     * Overrides method of {@link HttpMethodBase}
      * to throw {@link IllegalStateException} if
-     * my request body has already been generated.
+     * my request body has already been
+     * {@link #generateRequestBody generated}
+     * or {@link #setRequestBody set}.
      *
      * @throws IllegalStateException if my request body has already been generated.
      */
@@ -226,6 +234,16 @@ public class PostMethod extends GetMethod {
                 }
             }
         }
+    }
+
+    /**
+     * @throws IllegalStateException if request params have been added
+     */
+    public void setRequestBody(String body) {
+        if(!parameters.isEmpty()) {
+            throw new IllegalStateException("Request parameters have already been added.");
+        }
+        requestBody = body;
     }
 
     /**
@@ -269,7 +287,7 @@ public class PostMethod extends GetMethod {
         return requestBody.getBytes().length;
     }
 
-    protected String generateRequestBody(HashMap params) {
+    protected String generateRequestBody(Map params) {
         if (!params.isEmpty()) {
             StringBuffer sb = new StringBuffer();
             Iterator it = parameters.keySet().iterator();

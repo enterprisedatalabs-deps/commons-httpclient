@@ -1,12 +1,12 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.6 2002/04/12 21:17:06 marcsaeg Exp $
- * $Revision: 1.6 $
- * $Date: 2002/04/12 21:17:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.7 2002/04/24 14:44:50 rwaldhoff Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/04/24 14:44:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999 The Apache Software Foundation.  All rights
+ * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -71,7 +71,7 @@ import junit.framework.*;
  * (True unit tests, by some definitions.)
  *
  * @author Rodney Waldhoff
- * @version $Id: TestNoHost.java,v 1.6 2002/04/12 21:17:06 marcsaeg Exp $
+ * @version $Revision: 1.7 $ $Date: 2002/04/24 14:44:50 $
  */
 public class TestNoHost extends TestCase {
 
@@ -87,13 +87,12 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestNVP.suite());
         suite.addTest(TestHeader.suite());
         suite.addTest(TestHeaderElement.suite());
-        // MD5Encoder removed
-        // suite.addTest(TestMD5Encoder.suite());
         suite.addTest(TestAuthenticator.suite());
         suite.addTest(TestHttpClientNoHost.suite());
         suite.addTest(TestHttpUrlMethod.suite());
         suite.addTest(TestHttpConnectionManager.suite());
         suite.addTest(TestURIUtil.suite());
+        suite.addTest(TestMethodsNoHost.suite());
         return suite;
     }
 

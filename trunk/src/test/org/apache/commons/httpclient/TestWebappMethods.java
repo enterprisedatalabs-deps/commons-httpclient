@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.4 2002/04/24 14:44:50 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/04/24 14:44:50 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappMethods.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestWebappMethods.java,v 1.4 2002/04/24 14:44:50 rwaldhoff Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -291,7 +291,7 @@ public class TestWebappMethods extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<title>Param Servlet: PUT</title>") >= 0);
     }
 
-    public void testPostBody() throws Exception {
+    public void testPostBodyNVP() throws Exception {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         PostMethod method = new PostMethod("/" + context + "/body");
@@ -307,6 +307,21 @@ public class TestWebappMethods extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
     }
 
+    public void testPostBody() throws Exception {
+        HttpClient client = new HttpClient();
+        client.startSession(host, port);
+        PostMethod method = new PostMethod("/" + context + "/body");
+        method.setUseDisk(false);
+        method.setRequestBody("quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.");
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertTrue(method.getResponseBodyAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
+        assertEquals(200,method.getStatusCode());
+    }
 
     public void testPutBody() throws Exception {
         HttpClient client = new HttpClient();
@@ -322,6 +337,5 @@ public class TestWebappMethods extends TestWebappBase {
         assertTrue(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
-
 
 }
