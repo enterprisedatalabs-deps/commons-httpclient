@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.188 2003/11/03 23:03:02 olegk Exp $
- * $Revision: 1.188 $
- * $Date: 2003/11/03 23:03:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.189 2003/11/05 20:45:34 olegk Exp $
+ * $Revision: 1.189 $
+ * $Date: 2003/11/05 20:45:34 $
  *
  * ====================================================================
  *
@@ -67,7 +67,6 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InterruptedIOException;
 import java.util.Iterator;
 
 import org.apache.commons.httpclient.auth.AuthScheme;
@@ -125,7 +124,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.188 $ $Date: 2003/11/03 23:03:02 $
+ * @version $Revision: 1.189 $ $Date: 2003/11/05 20:45:34 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1949,7 +1948,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     } else {
                         return;
                     }
-                } catch (InterruptedIOException e) {
+                } catch (IOTimeoutException e) {
                     // Most probably Expect header is not recongnized
                     // Remove the header to signal the method 
                     // that it's okay to go ahead with sending data

@@ -137,7 +137,7 @@ public class TestHttpConnection extends TestLocalHostBase {
             fail("Should have timed out");
         } catch(IOException e) {
             /* should fail */
-            assertTrue(e instanceof HttpConnection.ConnectionTimeoutException);
+            assertTrue(e instanceof ConnectTimeoutException);
             assertTrue(connectionManager.isConnectionReleased());
         }
     }
@@ -162,7 +162,7 @@ public class TestHttpConnection extends TestLocalHostBase {
             conn.open();
             fail("Should have timed out");
         } catch(IOException e) {
-            assertTrue(e instanceof HttpConnection.ConnectionTimeoutException);
+            assertTrue(e instanceof ConnectTimeoutException);
             /* should fail */
         }
     }
