@@ -48,6 +48,12 @@ New features:
 Changes on the CVS trunk:
 -------------------------
 
+ * 24154 - Socket timeout can be specified at the connection manager, connection or method level
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * 16124 - HTTP protocol version can be specified at the client, host or method level
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 28728 - HttpUrl now accepts unescaped passwords
            Contributed by Michael Becke <mbecke at apache.org>
 
