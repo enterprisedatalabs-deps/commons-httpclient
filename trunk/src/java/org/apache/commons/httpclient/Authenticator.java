@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.33 2002/10/24 08:27:08 jericho Exp $
- * $Revision: 1.33 $
- * $Date: 2002/10/24 08:27:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.34 2002/10/29 06:23:25 jsdever Exp $
+ * $Revision: 1.34 $
+ * $Date: 2002/10/29 06:23:25 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.33 $ $Date: 2002/10/24 08:27:08 $
+ * @version $Revision: 1.34 $ $Date: 2002/10/29 06:23:25 $
  */
 public class Authenticator {
 
@@ -169,7 +169,7 @@ public class Authenticator {
      * @return The created digest as string. This will be the response tag's
      *         value in the Authentication HTTP header.
      * @throws HttpException when MD5 is an unsupported algorithm
-     * @todo + Add createDigest() method 
+     * TODO: + Add createDigest() method 
      */
     public static String createDigest(String uname, String pwd,
             Map mapCredentials) throws HttpException {
@@ -234,7 +234,6 @@ public class Authenticator {
      * @throws UnsupportedOperationException when the challenge type is not
      *         supported
      * @see HttpState#setCredentials(String,Credentials)
-     * @see #authenticate(HttpMethod,HttpState,Header,String)
      */
     public static boolean authenticate(HttpMethod method, HttpState state)
         throws HttpException, UnsupportedOperationException {
@@ -258,7 +257,6 @@ public class Authenticator {
      * @throws UnsupportedOperationException when the given challenge type is
      *         not supported
      * @see HttpState#setProxyCredentials(String,Credentials)
-     * @see #authenticate(HttpMethod,HttpState,Header,String)
      */
     public static boolean authenticateProxy(HttpMethod method, HttpState state)
         throws HttpException, UnsupportedOperationException {
@@ -737,7 +735,7 @@ public class Authenticator {
      * 
      * @return The cnonce value as String.
      * @throws HttpException if MD5 algorithm is not supported.
-     * @todo + Add createCnonce() method
+     * TODO: + Add createCnonce() method
      */
     private static String createCnonce() throws HttpException {
         log.trace("enter Authenticator.createCnonce()");
@@ -771,7 +769,7 @@ public class Authenticator {
      *        nonce, nc, cnonce, opaque, qop).
      * @param digest The response tag's value as String.
      * @return The digest-response as String.
-     * @todo + Add createDigestHeader() method 
+     * TODO: + Add createDigestHeader() method 
      */
     private static String createDigestHeader(String uname, Map mapCredentials,
             String digest) {
@@ -815,7 +813,7 @@ public class Authenticator {
      * 
      * @param binaryData array containing the digest
      * @return encoded MD5, or <CODE>null</CODE> if encoding failed
-     * @todo + Add encode() method 
+     * TODO: + Add encode() method 
      */
     private static String encode(byte[] binaryData) {
         log.trace("enter Authenticator.encode(byte[])");
@@ -878,7 +876,7 @@ public class Authenticator {
      * @param token the entry to be processed
      * @param tokens the <CODE>java.util.Map</CODE> into which the processed
      *        entry is placed (only if it has <CODE>"xxx=yyy"</CODE> format).
-     * @todo + Add processDigestToken() method 
+     * TODO: + Add processDigestToken() method 
      */
     private static void processDigestToken(String token, Map tokens) {
         log.trace("enter Authenticator.processDigestToken(String, Map)");
