@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.3 2003/01/07 23:51:01 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/07 23:51:01 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.4 2003/01/22 13:44:01 jericho Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/22 13:44:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * and should be expanded to test more functionality.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestURIUtil.java,v 1.3 2003/01/07 23:51:01 dion Exp $
+ * @version $Id: TestURIUtil.java,v 1.4 2003/01/22 13:44:01 jericho Exp $
  */
 public class TestURIUtil extends TestCase {
     // ----------------------------------------------------- Instance Variables
@@ -87,7 +87,8 @@ public class TestURIUtil extends TestCase {
                                new URITestCase("/noscheme/nohost/path", "/noscheme/nohost/path"),
                                new URITestCase("http://www.server.com", "/"),
                                new URITestCase("https://www.server.com:443/ssl/path", "/ssl/path"),
-                               new URITestCase("http://www.server.com:8080/path/with/port", "/path/with/port")};
+                               new URITestCase("http://www.server.com:8080/path/with/port", "/path/with/port"),
+                               new URITestCase("http://www.server.com/path1/path2?query1=string?1&query2=string2", "/path1/path2")};
 
     URITestCase queryTests[] = {new URITestCase("http://www.server.com/path1/path2", null),
                                 new URITestCase("http://www.server.com/path1/path2?query=string", "query=string"),
@@ -95,7 +96,8 @@ public class TestURIUtil extends TestCase {
                                 new URITestCase("www.noscheme.com/path1/path2#anchor?query=string", "query=string"),
                                 new URITestCase("/noscheme/nohost/path?query1=string1&query2=string2", "query1=string1&query2=string2"),
                                 new URITestCase("https://www.server.com:443/ssl/path?query1=string1&query2=string2", "query1=string1&query2=string2"),
-                                new URITestCase("http://www.server.com:8080/path/with/port?query1=string1&query2=string2", "query1=string1&query2=string2")};
+                                new URITestCase("http://www.server.com:8080/path/with/port?query1=string1&query2=string2", "query1=string1&query2=string2"),
+                                new URITestCase("http://www.server.com/path1/path2?query1=string?1&query2=string2", "query1=string?1&query2=string2")};
 
 
 

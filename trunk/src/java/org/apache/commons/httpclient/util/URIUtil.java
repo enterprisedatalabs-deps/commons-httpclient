@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.13 2003/01/16 10:53:09 oglueck Exp $
- * $Revision: 1.13 $
- * $Date: 2003/01/16 10:53:09 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.14 2003/01/22 13:44:01 jericho Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/01/22 13:44:01 $
  *
  * ====================================================================
  *
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.13 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.14 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -142,8 +142,8 @@ public class URIUtil {
         // the authority part of URI ignored 
         int to = uri.length();
         // check the query
-        if (uri.lastIndexOf("?") > from)
-            to = uri.lastIndexOf("?");
+        if (uri.indexOf('?', from) != -1)
+            to = uri.indexOf('?', from);
         // check the fragment
         if (uri.lastIndexOf("#") > from && uri.lastIndexOf("#") < to)
             to = uri.lastIndexOf("#");
