@@ -1,5 +1,13 @@
 Changes since Beta 1:
 
+ * 32833 - Cookie with domain .mydomain.com were not sent to host mydomain.com
+           in the browser compatibility mode
+           Contributed by David D. Kilzer <ddkilzer at kilzer.net>
+
+ * 33021 - Fixed the bug causing the circular redirect if different query parameters
+           are used in the redirect location.
+           Contributed by Ilya Kharmatsky <ilyak at mainsoft.com>
+
  * 33021 - Fixed the bug causing the circular redirect if different query parameters
            are used in the redirect location.
            Contributed by Ilya Kharmatsky <ilyak at mainsoft.com>
