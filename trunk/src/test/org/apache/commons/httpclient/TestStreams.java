@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.14 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.15 2004/03/11 20:55:27 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/03/11 20:55:27 $
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -157,6 +157,89 @@ public class TestStreams extends TestCase {
 
         String output = EncodingUtil.getString(result.toByteArray(), CONTENT_CHARSET);
         assertEquals(input, output);
+    }
+
+    public void testChunkedOutputStream() throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        ChunkedOutputStream out = new ChunkedOutputStream(buffer, 2);
+        out.write('1');  
+        out.write('2');  
+        out.write('3');  
+        out.write('4');  
+        out.finish();
+        out.close();
+        
+        byte [] rawdata =  buffer.toByteArray();
+        
+        assertEquals(19, rawdata.length);
+        assertEquals('2', rawdata[0]);
+        assertEquals('\r', rawdata[1]);
+        assertEquals('\n', rawdata[2]);
+        assertEquals('1', rawdata[3]);
+        assertEquals('2', rawdata[4]);
+        assertEquals('\r', rawdata[5]);
+        assertEquals('\n', rawdata[6]);
+        assertEquals('2', rawdata[7]);
+        assertEquals('\r', rawdata[8]);
+        assertEquals('\n', rawdata[9]);
+        assertEquals('3', rawdata[10]);
+        assertEquals('4', rawdata[11]);
+        assertEquals('\r', rawdata[12]);
+        assertEquals('\n', rawdata[13]);
+        assertEquals('0', rawdata[14]);
+        assertEquals('\r', rawdata[15]);
+        assertEquals('\n', rawdata[16]);
+        assertEquals('\r', rawdata[17]);
+        assertEquals('\n', rawdata[18]);
+    }
+
+    public void testChunkedOutputStreamLargeChunk() throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        ChunkedOutputStream out = new ChunkedOutputStream(buffer, 2);
+        out.write(new byte[] {'1', '2', '3', '4'});
+        out.finish();
+        out.close();
+        
+        byte [] rawdata =  buffer.toByteArray();
+        
+        assertEquals(14, rawdata.length);
+        assertEquals('4', rawdata[0]);
+        assertEquals('\r', rawdata[1]);
+        assertEquals('\n', rawdata[2]);
+        assertEquals('1', rawdata[3]);
+        assertEquals('2', rawdata[4]);
+        assertEquals('3', rawdata[5]);
+        assertEquals('4', rawdata[6]);
+        assertEquals('\r', rawdata[7]);
+        assertEquals('\n', rawdata[8]);
+        assertEquals('0', rawdata[9]);
+        assertEquals('\r', rawdata[10]);
+        assertEquals('\n', rawdata[11]);
+        assertEquals('\r', rawdata[12]);
+        assertEquals('\n', rawdata[13]);
+    }
+
+    public void testChunkedOutputStreamSmallChunk() throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        ChunkedOutputStream out = new ChunkedOutputStream(buffer, 2);
+        out.write('1');  
+        out.finish();
+        out.close();
+        
+        byte [] rawdata =  buffer.toByteArray();
+        
+        assertEquals(11, rawdata.length);
+        assertEquals('1', rawdata[0]);
+        assertEquals('\r', rawdata[1]);
+        assertEquals('\n', rawdata[2]);
+        assertEquals('1', rawdata[3]);
+        assertEquals('\r', rawdata[4]);
+        assertEquals('\n', rawdata[5]);
+        assertEquals('0', rawdata[6]);
+        assertEquals('\r', rawdata[7]);
+        assertEquals('\n', rawdata[8]);
+        assertEquals('\r', rawdata[9]);
+        assertEquals('\n', rawdata[10]);
     }
 
     // ------------------------------------------------------- TestCase Methods

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.13 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.14 2004/03/11 20:55:27 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/03/11 20:55:27 $
  *
  * ====================================================================
  *
@@ -28,37 +28,22 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.io.OutputStream;
 
 import org.apache.commons.httpclient.util.EncodingUtil;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 /**
- * <p>
- * Wrapper supporting the chunked transfer encoding.
- * </p>
+ * Implements HTTP chunking support. Writes are buffered to an internal buffer (2048 default size).
+ * Chunks are guaranteed to be at least as large as the buffer size (except for the last chunk).
  *
- * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @author Sean C. Sullivan
- * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.13 $ $Date: 2004/02/22 18:08:45 $
- *
- * @see ChunkedInputStream
- * @since 2.0
- *
+ * @author Mohammad Rezaei, Goldman, Sachs & Co.
  */
 public class ChunkedOutputStream extends OutputStream {
 
     // ------------------------------------------------------- Static Variables
-
-    /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte CRLF[] = new byte[] {(byte) 13, (byte) 10};
 
     /** End chunk */
@@ -67,170 +52,132 @@ public class ChunkedOutputStream extends OutputStream {
     /** 0 */
     private static final byte ZERO[] = new byte[] {(byte) '0'};
 
-    /** 1 */
-    private static final byte ONE[] = new byte[] {(byte) '1'};
-
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(ChunkedOutputStream.class);
-
     // ----------------------------------------------------- Instance Variables
-
-    /** Has this stream been closed? */
-    private boolean closed = false;
-
-    /** The underlying output stream to which we will write data */
     private OutputStream stream = null;
 
-    // ----------------------------------------------------------- Constructors
+    private byte[] cache;
 
+    private int cachePosition = 0;
+
+    private boolean wroteLastChunk = false;
+
+    // ----------------------------------------------------------- Constructors
     /**
-     * Construct an output stream wrapping the given stream.
-     * The stream will not use chunking.
-     *
-     * @param stream wrapped output stream. Must be non-null.
+     * Wraps a stream and chunks the output.
+     * @param stream to wrap
+     * @param bufferSize minimum chunk size (excluding last chunk)
+     * @throws IOException
      */
-    public ChunkedOutputStream(OutputStream stream) {
-        if (stream == null) {
-            throw new IllegalArgumentException("Stream parameter may not be null");
-        }
+    public ChunkedOutputStream(OutputStream stream, int bufferSize) throws IOException {
+        this.cache = new byte[bufferSize];
         this.stream = stream;
     }
 
-
-    // --------------------------------------------------------- Public Methods
-
     /**
-     * Writes a <code>String</code> to the client, without a carriage return
-     * line feed (CRLF) character at the end. The platform default encoding is
-     * used!
-     *
-     * @param s the <code>String</code> to send to the client. Must be non-null.
-     * @throws IOException if an input or output exception occurred
+     * Wraps a stream and chunks the output. The default buffer size of 2048 was chosen because
+     * the chunk overhead is less than 0.5%
+     * @param stream
+     * @throws IOException
      */
-    public void print(String s) throws IOException {
-        LOG.trace("enter ChunckedOutputStream.print(String)");
-        if (s == null) {
-            s = "null";
+    public ChunkedOutputStream(OutputStream stream) throws IOException {
+        this(stream, 2048);
+    }
+
+    // ----------------------------------------------------------- Internal methods
+    /**
+     * Writes the cache out onto the underlying stream
+     * @throws IOException
+     */
+    protected void flushCache() throws IOException {
+        if (cachePosition > 0) {
+            byte chunkHeader[] = EncodingUtil.getAsciiBytes(
+                    Integer.toHexString(cachePosition) + "\r\n");
+            stream.write(chunkHeader, 0, chunkHeader.length);
+            stream.write(cache, 0, cachePosition);
+            stream.write(ENDCHUNK, 0, ENDCHUNK.length);
+            cachePosition = 0;
         }
-        write(s.getBytes());
     }
 
     /**
-     * Writes a carriage return-line feed (CRLF) to the client.
-     *
-     * @throws IOException   if an input or output exception occurred
+     * Writes the cache and bufferToAppend to the underlying stream
+     * as one large chunk
+     * @param bufferToAppend
+     * @param off
+     * @param len
+     * @throws IOException
      */
-    public void println() throws IOException {
-        print("\r\n");
+    protected void flushCacheWithAppend(byte bufferToAppend[], int off, int len) throws IOException {
+        byte chunkHeader[] = EncodingUtil.getAsciiBytes(
+                Integer.toHexString(cachePosition + len) + "\r\n");
+        stream.write(chunkHeader, 0, chunkHeader.length);
+        stream.write(cache, 0, cachePosition);
+        stream.write(bufferToAppend, off, len);
+        stream.write(ENDCHUNK, 0, ENDCHUNK.length);
+        cachePosition = 0;
     }
 
+    protected void writeClosingChunk() throws IOException {
+        // Write the final chunk.
+
+        stream.write(ZERO, 0, ZERO.length);
+        stream.write(CRLF, 0, CRLF.length);
+        stream.write(ENDCHUNK, 0, ENDCHUNK.length);
+    }
+
+    // ----------------------------------------------------------- Public Methods
     /**
-     * Writes a <code>String</code> to the client,
-     * followed by a carriage return-line feed (CRLF).
-     *
-     * @param s         the </code>String</code> to write to the client
-     * @exception IOException   if an input or output exception occurred
+     * Must be called to ensure the internal cache is flushed and the closing chunk is written.
+     * @throws IOException
      */
-    public void println(String s) throws IOException {
-        print(s);
-        println();
+    public void finish() throws IOException {
+        if (!wroteLastChunk) {
+            flushCache();
+            writeClosingChunk();
+            wroteLastChunk = true;
+        }
     }
 
     // -------------------------------------------- OutputStream Methods
-
-    /**
-     * Write the specified byte to our output stream.
-     *
-     * @param b The byte to be written
-     * @throws IOException if an input/output error occurs
-     * @throws IllegalStateException if stream already closed
-     */
-    public void write (int b) throws IOException, IllegalStateException {
-        if (closed) {
-            throw new IllegalStateException("Output stream already closed"); 
-        }
-        //FIXME: If using chunking, the chunks are ONE byte long!
-        stream.write(ONE, 0, ONE.length);
-        stream.write(CRLF, 0, CRLF.length);
-        stream.write(b);
-        stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-        LOG.debug("Writing chunk (length: 1)");
+    public void write(int b) throws IOException {
+        cache[cachePosition] = (byte) b;
+        cachePosition++;
+        if (cachePosition == cache.length) flushCache();
     }
 
     /**
-     * Write the specified byte array.
-     *
-     * @param b the byte array to write out
-     * @param off the offset within <code>b</code> to start writing from
-     * @param len the length of data within <code>b</code> to write
-     * @throws IOException when errors occur writing output
+     * Writes the array. If the array does not fit within the buffer, it is
+     * not split, but rather written out as one large chunk.
+     * @param b
+     * @throws IOException
      */
-    public void write (byte[] b, int off, int len) throws IOException {
-        LOG.trace("enter ChunckedOutputStream.write(byte[], int, int)");
+    public void write(byte b[]) throws IOException {
+        this.write(b, 0, b.length);
+    }
 
-        if (closed) {
-            throw new IllegalStateException("Output stream already closed"); 
-        }
-        byte chunkHeader[] = EncodingUtil.getAsciiBytes (
-            Integer.toHexString(len) + "\r\n");
-        stream.write(chunkHeader, 0, chunkHeader.length);
-        stream.write(b, off, len);
-        stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-        if (LOG.isDebugEnabled()) {
-            LOG.debug("Writing chunk (length: " + len + ")");
+    public void write(byte src[], int off, int len) throws IOException {
+        if (len >= cache.length - cachePosition) {
+            flushCacheWithAppend(src, off, len);
+        } else {
+            System.arraycopy(src, off, cache, cachePosition, len);
+            cachePosition += len;
         }
     }
 
     /**
-     * Close this output stream, causing any buffered data to be flushed and
-     * any further output data to throw an IOException. The underlying stream
-     * is not closed!
-     *
-     * @throws IOException if an error occurs closing the stream
-     */
-    public void writeClosingChunk() throws IOException {
-        LOG.trace("enter ChunkedOutputStream.writeClosingChunk()");
-
-        if (!closed) {
-            try {
-                // Write the final chunk.
-                stream.write(ZERO, 0, ZERO.length);
-                stream.write(CRLF, 0, CRLF.length);
-                stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-                LOG.debug("Writing closing chunk");
-            } catch (IOException e) {
-                LOG.debug("Unexpected exception caught when closing "
-                    + "output stream", e);
-                throw e;
-            } finally {
-                // regardless of what happens, mark the stream as closed.
-                // if there are errors closing it, there's not much we can do
-                // about it
-                closed = true;
-            }
-        }
-    }
-
-    /**
-     * Flushes the underlying stream.
-     * @throws IOException If an IO problem occurs.
+     * Flushes the underlying stream, but leaves the internal buffer alone.
+     * @throws IOException
      */
     public void flush() throws IOException {
         stream.flush();
     }
 
     /**
-     * Close this output stream, causing any buffered data to be flushed and
-     * any further output data to throw an IOException. The underlying stream
-     * is not closed!
-     *
-     * @throws IOException if an error occurs closing the stream
+     * Finishes writing to the underlying stream, but does NOT close the underlying stream.
+     * @throws IOException
      */
     public void close() throws IOException {
-        LOG.trace("enter ChunkedOutputStream.close()");
-        writeClosingChunk();
+        finish();
         super.close();
     }
-
-
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.29 2004/02/22 18:08:48 olegk Exp $
- * $Revision: 1.29 $
- * $Date: 2004/02/22 18:08:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.30 2004/03/11 20:55:27 olegk Exp $
+ * $Revision: 1.30 $
+ * $Date: 2004/03/11 20:55:27 $
  *
  * ====================================================================
  *
@@ -56,7 +56,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.29 $
+ * @version $Revision: 1.30 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -490,7 +490,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         }
         // This is hardly the most elegant solution to closing chunked stream
         if (outstream instanceof ChunkedOutputStream) {
-            ((ChunkedOutputStream) outstream).writeClosingChunk();
+            ((ChunkedOutputStream) outstream).finish();
         }
         if ((contentLength > 0) && (total < contentLength)) {
             throw new IOException("Unexpected end of input stream after "
