@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.3 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.4 2001/12/15 01:15:51 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/12/15 01:15:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,6 +63,7 @@
 package org.apache.commons.httpclient;
 
 import java.net.Socket;
+import java.net.SocketException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.IOException;
@@ -77,7 +78,7 @@ import java.lang.reflect.Method;
  * pair, together with the relevant attributes.
  * </p>
  * @author Rod Waldhoff
- * @version $Revision: 1.3 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.4 $ $Date: 2001/12/15 01:15:51 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -243,6 +244,19 @@ public class HttpConnection {
     }
 
     // --------------------------------------------------- Other Public Methods
+
+    /**
+     * Set my {@link Socket}'s timeout, via
+     * {@link Socket#setSoTimeout}.
+     * @throws SocketException - if there is an error in the underlying
+     * protocol, such as a TCP error.
+     * @throws IllegalStateException if I am not connected
+     */
+    public void setSoTimeout(int timeout) throws SocketException, IllegalStateException {
+        log.debug("HttpConnection.setSoTimeout()");
+        assertOpen();
+        _socket.setSoTimeout(timeout);
+    }
 
     /**
      * Open this connection to the current host and port
