@@ -72,6 +72,7 @@ import java.net.UnknownHostException;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
+import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 
@@ -111,6 +112,36 @@ public class TestHttpConnection extends TestLocalHostBase {
         conn.close();
         assertTrue( ! conn.isOpen() );
     }
+
+    public void testConnTimeoutRelease() {
+
+        // create a custom protocol that will delay for 500 milliseconds
+        Protocol testProtocol = new Protocol(
+            "timeout",
+            new DelayedProtocolSocketFactory(
+                500, 
+                Protocol.getProtocol("http").getSocketFactory()
+            ),
+            getPort()
+        );
+
+        NoHostHttpConnectionManager connectionManager = new NoHostHttpConnectionManager();
+        connectionManager.setConnection(new HttpConnection(getHost(), getPort(), testProtocol));
+        HttpClient client = createHttpClient(connectionManager);
+        client.getHostConfiguration().setHost(getHost(), getPort(), testProtocol);
+        client.setConnectionTimeout(1);
+        
+        try {
+            GetMethod get = new GetMethod();
+            client.executeMethod(get);
+            fail("Should have timed out");
+        } catch(IOException e) {
+            /* should fail */
+            assertTrue(e instanceof HttpConnection.ConnectionTimeoutException);
+            assertTrue(connectionManager.isConnectionReleased());
+        }
+    }
+
 
     public void testConnTimeout() {
 

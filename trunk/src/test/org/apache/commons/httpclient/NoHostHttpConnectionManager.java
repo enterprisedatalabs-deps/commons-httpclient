@@ -10,19 +10,24 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * @author mbecke
- *
- * To change the template for this generated type comment go to
- * Window&gt;Preferences&gt;Java&gt;Code Generation&gt;Code and Comments
  */
 public class NoHostHttpConnectionManager implements HttpConnectionManager {
 
     private HttpConnection connection;
+    
+    private boolean connectionReleased = false;
 
     public NoHostHttpConnectionManager() { 
         setConnection(new SimpleHttpConnection());
     }
 
+    /**
+     * @return
+     */
+    public boolean isConnectionReleased() {
+        return connectionReleased;
+    }
+    
     /**
      * @param connection
      */
@@ -54,6 +59,7 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
             finishLastResponse(connection);
         }
         
+        connectionReleased = false;
         return connection;
     }
 
@@ -73,7 +79,8 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
         if (conn != connection) {
             throw new IllegalStateException("Unexpected close on a different connection.");
         }
-
+        
+        connectionReleased = true;
         finishLastResponse(connection);
     }
 
