@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.6 2003/03/05 04:02:56 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2003/03/05 04:02:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.7 2003/04/13 03:51:39 mbecke Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/04/13 03:51:39 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,7 +73,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Unit tests for {@link HttpConnectionManager}.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.6 2003/03/05 04:02:56 mbecke Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.7 2003/04/13 03:51:39 mbecke Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
 
@@ -221,6 +221,124 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
 
     }
     
+    /**
+     * Tests the MultiThreadedHttpConnectionManager's ability to reclaim unused 
+     * connections.
+     */
+    public void testConnectionReclaiming() {
+        
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+        connectionManager.setMaxTotalConnections(1);
+
+        HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        HostConfiguration host2 = new HostConfiguration();
+        host2.setHost("host2", -1, "http");
+
+        HttpConnection connection = connectionManager.getConnection(host1);
+        // now release this connection
+        connection.releaseConnection();
+        connection = null;
+        
+        try {
+            // the connection from host1 should be reclaimed
+            connection = connectionManager.getConnection(host2, 100);
+        } catch (HttpException e) {
+            e.printStackTrace();
+            fail("a httpConnection should have been available: " + e);
+        }        
+    }
+    
+    /**
+     * Tests the MultiThreadedHttpConnectionManager's ability to restrict the maximum number 
+     * of connections.
+     */    
+    public void testMaxConnections() {
+        
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+        connectionManager.setMaxTotalConnections(2);
+
+        HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        HostConfiguration host2 = new HostConfiguration();
+        host2.setHost("host2", -1, "http");
+
+        HttpConnection connection1 = connectionManager.getConnection(host1);
+        HttpConnection connection2 = connectionManager.getConnection(host2);
+    
+        try {
+            // this should fail quickly since the connection has not been released
+            connectionManager.getConnection(host2, 100);
+            fail("a httpConnection should not be available");
+        } catch (HttpException e) {
+            // this should throw an exception
+        }
+        
+        // release one of the connections
+        connection2.releaseConnection();
+        connection2 = null;
+        
+        try {
+            // there should be a connection available now
+            connection2 = connectionManager.getConnection(host2, 100);
+        } catch (HttpException e) {
+            e.printStackTrace();
+            fail("a httpConnection should have been available: " + e);
+        }
+    }    
+
+    public void testHostReusePreference() {
+        
+        final MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.setMaxConnectionsPerHost(1);
+        connectionManager.setMaxTotalConnections(1);
+
+        final HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        final HostConfiguration host2 = new HostConfiguration();
+        host2.setHost("host2", -1, "http");
+
+        HttpConnection connection = connectionManager.getConnection(host1);
+
+        GetConnectionThread getHost1 = new GetConnectionThread(host1, connectionManager, 200);
+        GetConnectionThread getHost2 = new GetConnectionThread(host2, connectionManager, 200);
+        
+        getHost2.start();
+        getHost1.start();
+        
+        // give the threads some time to startup
+        try {
+            Thread.sleep(100);
+        } catch (InterruptedException e1) {
+            e1.printStackTrace();
+        }
+            
+        // after the connection to host1 is released it should be given to getHost1
+        connection.releaseConnection();
+        connection = null;
+
+        try {
+            getHost1.join();
+            getHost2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        assertNotSame(
+            "Connection should have been given to someone", 
+            getHost1.getConnection(),
+            getHost2.getConnection()
+        );        
+        assertNotNull("Connection should have been given to host1", getHost1.getConnection());
+        assertNull("Connection should NOT have been given to host2", getHost2.getConnection());
+        
+    } 
+    
     public void testMaxConnectionsPerServer() {
      
         MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
@@ -324,12 +442,43 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             
             HttpConnection conn1 = mgr.getConnection(hostConfig);
             HttpConnection conn2 = mgr.getConnection(hostConfig);
+            
             HttpConnection conn3 = mgr.getConnection(hostConfig, 1000);
             fail("Expected an HttpException.");
             
         }catch(HttpException e){
             //Expected result
         }
+    }
+    
+    static class GetConnectionThread extends Thread {
+        
+        private HostConfiguration hostConfiguration;
+        private MultiThreadedHttpConnectionManager connectionManager;
+        private HttpConnection connection;
+        private long timeout;
+        
+        public GetConnectionThread(
+            HostConfiguration hostConfiguration, 
+            MultiThreadedHttpConnectionManager connectionManager,
+            long timeout
+        ) {
+            this.hostConfiguration = hostConfiguration;
+            this.connectionManager = connectionManager; 
+            this.timeout = timeout;
+        }
+        
+        public void run() {
+            try {
+                connection = connectionManager.getConnection(hostConfiguration, timeout);
+            } catch (HttpException e) {
+            }            
+        }
+        
+        public HttpConnection getConnection() {
+            return connection;
+        }
+
     }
     
 }
