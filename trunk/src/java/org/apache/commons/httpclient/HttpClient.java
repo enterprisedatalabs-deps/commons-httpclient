@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.46 2002/05/01 07:40:20 rwaldhoff Exp $
- * $Revision: 1.46 $
- * $Date: 2002/05/01 07:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.47 2002/07/14 04:31:27 dion Exp $
+ * $Revision: 1.47 $
+ * $Date: 2002/07/14 04:31:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,12 +63,10 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.util.*;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
-import java.net.Socket;
 import java.net.URL;
-import org.apache.commons.httpclient.log.*;
+
+import org.apache.commons.httpclient.log.Log;
+import org.apache.commons.httpclient.log.LogSource;
 
 /**
  * <p>
@@ -80,7 +78,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.46 $ $Date: 2002/05/01 07:40:20 $
+ * @version $Revision: 1.47 $ $Date: 2002/07/14 04:31:27 $
  */
 public class HttpClient {
 
