@@ -78,7 +78,7 @@
             <name>Jeff Dever</name>
             <id>jsdever</id>
             <email>jsdever@apache.org</email>
-            <organization>Procom Consulting</organization>
+            <organization>Independent consultant</organization>
             <roles>
                 <role>Release Prime</role>
                 <role>Java Developer</role>
@@ -111,13 +111,18 @@
                 <role>Java Developer</role>
             </roles>
         </developer>
+
+        <developer>
+            <name>Oleg Kalnichevski</name>
+            <id>olegk</id>
+            <email>olegk@apache.org</email>
+            <roles>
+                <role>Java Developer</role>
+            </roles>
+        </developer>
     </developers>
 
     <contributors>
-        <contributor>
-            <name>Oleg Kalnichevski</name>
-            <email>o.kalnichevski@dplanet.ch</email>
-        </contributor>
         <contributor>
             <name>Michale Becke</name>
             <email>becke@u.washington.edu</email>
