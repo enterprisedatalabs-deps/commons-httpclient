@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1 2001/05/01 07:39:35 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/05/01 07:39:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.1.2.1 2001/08/17 19:28:05 rwaldhoff Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2001/08/17 19:28:05 $
  *
  * ====================================================================
  *
@@ -71,13 +71,13 @@ import junit.framework.TestSuite;
  * Test cases for Cookie
  *
  * @author BC Holmes
- * @version $Revision: 1.1 $
+ * @author Rod Waldhoff
+ * @version $Revision: 1.1.2.1 $
  */
 public class TestCookie extends TestCase {
 
 
     // -------------------------------------------------------------- Constants
-
 
     private static final String DOMAIN_NAME = "www.apache.org";
 
@@ -85,7 +85,6 @@ public class TestCookie extends TestCase {
     private String[] testValue = { "12345", "John", "Doe, John" };
     private String[] testDomain = { "www.apache.org", ".apache.org",
         ".apache.org" };
-
 
     // ------------------------------------------------------------ Constructor
 
@@ -112,7 +111,7 @@ public class TestCookie extends TestCase {
     public void testParse1() throws Exception {
         String headerValue = "custno = 12345; comment=test; version=1," +
             " name=John; version=1; max-age=600; secure; domain=.apache.org";
-        Cookie[] cookies = Cookie.parse(DOMAIN_NAME, new Header(
+        Cookie[] cookies = Cookie.parse(DOMAIN_NAME,"/", true, new Header(
             "set-cookie", headerValue));
         checkResultsOfParse(cookies, 2, 0);
     }
@@ -152,7 +151,7 @@ public class TestCookie extends TestCase {
     public void testParse2() throws Exception {
         String headerValue = "custno=12345;comment=test; version=1," +
             "name=John;version=1;max-age=600;secure;domain=.apache.org";
-        Cookie[] cookies = Cookie.parse(DOMAIN_NAME, new Header(
+        Cookie[] cookies = Cookie.parse(DOMAIN_NAME, "/", true, new Header(
             "set-cookie", headerValue));
         checkResultsOfParse(cookies, 2, 0);
     }
@@ -167,28 +166,185 @@ public class TestCookie extends TestCase {
     public void testParse3() throws Exception {
         String headerValue =
             "name=\"Doe, John\";version=1;max-age=600;secure;domain=.apache.org";
-        Cookie[] cookies = Cookie.parse(DOMAIN_NAME, new Header(
+        Cookie[] cookies = Cookie.parse(DOMAIN_NAME,"/", true, new Header(
             "set-cookie", headerValue));
         checkResultsOfParse(cookies, 1, 2);
     }
 
+    // ------------------------------------------------------------- More Tests
 
-    /**
-     * Test security error
-     */
     public void testSecurityError() throws Exception {
         String headerValue = "custno=12345;comment=test; version=1," +
             "name=John;version=1;max-age=600;secure;domain=jakarta.apache.org";
-        Exception exception = null;
         try {
-            Cookie[] cookies = Cookie.parse(DOMAIN_NAME, new Header(
+            Cookie[] cookies = Cookie.parse(DOMAIN_NAME, "/", new Header(
                 "set-cookie", headerValue));
+            fail("HttpException exception should have been thrown");
         } catch (HttpException e) {
-            exception = e;
+            // expected
         }
-
-        assert("Webdav exception should have been caught", exception != null);
     }
 
+    public void testParseSimple() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assert("Comment",null == parsed[0].getComment());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assertEquals("Version",1,parsed[0].getVersion());
+    }
 
+    public void testParseNoName() throws Exception {
+        Header setCookie = new Header("Set-Cookie","=cookie-value");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assert("Comment",null == parsed[0].getComment());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assertEquals("Version",1,parsed[0].getVersion());
+    }
+
+    public void testParseNoValue() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assert("Value",null == parsed[0].getValue());
+        assert("Comment",null == parsed[0].getComment());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("isToBeDiscarded",parsed[0].isToBeDiscarded());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assertEquals("Version",1,parsed[0].getVersion());
+    }
+
+    public void testParseWithWhiteSpace() throws Exception {
+        Header setCookie = new Header("Set-Cookie"," cookie-name  =    cookie-value  ");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("Comment",null == parsed[0].getComment());
+    }
+
+    public void testParseWithQuotes() throws Exception {
+        Header setCookie = new Header("Set-Cookie"," cookie-name  =  \" cookie-value \" ;path=/");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value"," cookie-value ",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("Comment",null == parsed[0].getComment());
+    }
+
+    public void testParseWithPath() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; Path=/path/");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/path/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/path/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("Comment",null == parsed[0].getComment());
+    }
+
+    public void testParseWithDomain() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; Domain=127.0.0.1");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("Comment",null == parsed[0].getComment());
+    }
+
+    public void testParseWithSecure() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; secure");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",true,setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",parsed[0].getSecure());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assert("Comment",null == parsed[0].getComment());
+    }
+
+    public void testParseWithComment() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; comment=\"This is a comment.\"");
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/",true,setCookie);
+        assertEquals("Found 1 cookie.",1,parsed.length);
+        assertEquals("Name","cookie-name",parsed[0].getName());
+        assertEquals("Value","cookie-value",parsed[0].getValue());
+        assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
+        assertEquals("Path","/",parsed[0].getPath());
+        assert("Secure",!parsed[0].getSecure());
+        assert("ExpiryDate",null == parsed[0].getExpiryDate());
+        assertEquals("Comment","This is a comment.",parsed[0].getComment());
+    }
+
+    public void testParseWithWrongDomain() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.2","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithWrongPath() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/not/just/root");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithWrongSecure() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithWrongSecure2() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.1","/",false,setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.1 2001/08/14 18:00:37 rwaldhoff Exp $
- * $Revision: 1.4.2.1 $
- * $Date: 2001/08/14 18:00:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.4.2.2 2001/08/17 19:28:05 rwaldhoff Exp $
+ * $Revision: 1.4.2.2 $
+ * $Date: 2001/08/17 19:28:05 $
  *
  * ====================================================================
  *
@@ -78,6 +78,7 @@ import java.text.ParseException;
  * @author	B.C. Holmes
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
+ * @author Rod Waldhoff
  */
 
 public class Cookie extends NameValuePair implements Serializable {
@@ -124,9 +125,7 @@ public class Cookie extends NameValuePair implements Serializable {
      */
     public Cookie(String domain, String name, String value, String path, Date expires, boolean secure) {
         super(name, value);
-        if (name == null)   throw new NullPointerException("missing name");
-        if (value == null)  throw new NullPointerException("missing value");
-        if (domain == null) throw new NullPointerException("missing domain");
+        this.setPath(path);
         this.setDomain(domain);
         this.setExpiryDate(expires);
         this.setSecure(secure);
@@ -204,7 +203,7 @@ public class Cookie extends NameValuePair implements Serializable {
      *         "session"; false otherwise
      */
     public boolean isToBeDiscarded() {
-        return (m_expiryDate != null);
+        return (null == m_expiryDate);
     }
 
 
@@ -337,6 +336,47 @@ public class Cookie extends NameValuePair implements Serializable {
         return string;
     }
 
+    public String toCookieHeaderValue() {
+        StringBuffer buf = new StringBuffer();
+        buf.append(getName()).append("=").append(getValue());
+        if (m_path != null) {
+            buf.append("; $Path=");
+            buf.append(m_path);
+        }
+        if (m_domain != null) {
+            buf.append("; Domain=");
+            buf.append(m_domain);
+        }
+        return buf.toString();
+    }
+
+    public String toSetCookieHeaderValue() {
+        StringBuffer buf = new StringBuffer();
+        buf.append(getName()).append("=").append(getValue());
+        if (m_comment != null) {
+            buf.append(";Comment=");
+            buf.append(m_comment);
+        }
+        if (m_domain != null) {
+            buf.append(";Domain=");
+            buf.append(m_domain);
+        }
+        if (m_expiryDate != null) {
+            buf.append(";Max-Age=");
+            buf.append((m_expiryDate.getTime()/1000L)-System.currentTimeMillis());
+        }
+        if (m_path != null) {
+            buf.append(";Path=");
+            buf.append(m_path);
+        }
+        if (m_secure) {
+            buf.append(";Secure");
+        }
+        buf.append(";Version=");
+        buf.append(m_version);
+        return buf.toString();
+    }
+
     /**
      * Create a <tt>Cookie</tt> header containing
      * all non-expired cookies in <i>cookies</i>,
@@ -402,6 +442,10 @@ public class Cookie extends NameValuePair implements Serializable {
         return toExternalForm();
     }
 
+    public static Cookie[] parse(String domain, String path, Header setCookie) throws HttpException {
+        return Cookie.parse(domain,path,false,setCookie);
+    }
+
     /**
       * Parses the Set-Cookie header into an array of Cookies.
       *
@@ -426,7 +470,7 @@ public class Cookie extends NameValuePair implements Serializable {
       * @return an array of Cookies as parsed from the Set-Cookie header
       * @exception HttpException if an error occurs during parsing
       */
-   public static Cookie[] parse(String domain, Header setCookie)
+   public static Cookie[] parse(String domain, String path, boolean secure, Header setCookie)
             throws HttpException {
 
         HeaderElement[] headerElements =
@@ -436,12 +480,6 @@ public class Cookie extends NameValuePair implements Serializable {
         int index = 0;
         for (int i = 0; i < headerElements.length; i++) {
 
-            if (headerElements[i].getValue() == null)
-                throw new HttpException(
-                        "Bad Set-Cookie header: " + setCookie.getValue() +
-                        "\nMissing value " + "for cookie '" +
-                        headerElements[i].getName() + "'");
-
             Cookie cookie = new Cookie(domain,
                                        headerElements[i].getName(),
                                        headerElements[i].getValue());
@@ -449,80 +487,78 @@ public class Cookie extends NameValuePair implements Serializable {
             // cycle through the parameters
             NameValuePair[] parameters = headerElements[i].getParameters();
             // could be null. In case only a header element and no parameters.
-            if (parameters == null) {
-                cookies[index++] = cookie;
-                // fix me, should be directory of the request, not root dir
-                cookie.setPath("/");
-                // go to the next header element.
-                continue;
-            }
-            boolean discard_set = false, secure_set = false;
-            for (int j = 0; j < parameters.length; j++) {
-                String name = parameters[j].getName().toLowerCase();
+            if (parameters != null) {
+                boolean discard_set = false, secure_set = false;
+                for (int j = 0; j < parameters.length; j++) {
+                    String name = parameters[j].getName().toLowerCase();
 
-                // check for required value parts
-                if ( (name.equals("version") || name.equals("max-age") ||
-                      name.equals("domain") || name.equals("path") ||
-                      name.equals("comment") || name.equals("expires")) &&
-                      parameters[j].getValue() == null) {
-                    throw new HttpException(
-                        "Bad Set-Cookie header: " + setCookie.getValue() +
-                        "\nMissing value for " +
-                        parameters[j].getName() +
-                        " attribute in cookie '" +
-                        headerElements[i].getName() + "'");
-                }
+                    // check for required value parts
+                    if ( (name.equals("version") || name.equals("max-age") ||
+                          name.equals("domain") || name.equals("path") ||
+                          name.equals("comment") || name.equals("expires")) &&
+                          parameters[j].getValue() == null) {
+                        throw new HttpException(
+                            "Bad Set-Cookie header: " + setCookie.getValue() +
+                            "\nMissing value for " +
+                            parameters[j].getName() +
+                            " attribute in cookie '" +
+                            headerElements[i].getName() + "'");
+                    }
 
-                if (name.equals("version")) {
-                    try {
-                       cookie.setVersion(
-                           Integer.parseInt(parameters[j].getValue()));
-                    } catch (NumberFormatException nfe) {
-                        throw new HttpException(
-                                "Bad Set-Cookie header: " +
-                                setCookie.getValue() + "\nVersion '" +
-                                parameters[j].getValue() + "' not a number");
-                    }
-                } else if (name.equals("path")) {
-                    cookie.setPath(parameters[j].getValue());
-                } else if (name.equals("domain")) {
-                    String d = parameters[j].getValue().toLowerCase();
-                    // add leading dot if not present and if domain is
-                    // not the full host name
-                    if (d.charAt(0) != '.' && !d.equals(domain))
-                        cookie.setDomain("." + d);
-                    else
-                        cookie.setDomain(d);
-                } else if (name.equals("max-age")) {
-                    int age;
-                    try {
-                        age = Integer.parseInt(parameters[j].getValue());
-                    } catch (NumberFormatException e) {
-                        throw new HttpException(
-                                "Bad Set-Cookie header: " +
-                                setCookie.getValue() + "\nMax-Age '" +
-                                parameters[j].getValue() + "' not a number");
-                    }
-                    cookie.setExpiryDate(new Date(System.currentTimeMillis() +
-                            age * 1000L));
-                } else if (name.equals("secure")) {
-                    cookie.setSecure(true);
-                } else if (name.equals("comment")) {
-                    cookie.setComment(parameters[j].getValue());
-                } else if (name.equals("expires")) {
-                    /*
-                     * In the RFC 2109 for the cookies,
-                     * the Expires date format is "Wdy, DD-Mon-YY HH:MM:SS GMT".
-                     * There might be one more?  Wdy, DD-Mon-YYYY HH:MM:SS GMT
-                     */
-                    try {
-                        // RFC 1123, 822, Date and time specification is English.
-                        DateFormat formatter = new SimpleDateFormat
-                            ("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
-                        String expiryDate = parameters[j].getValue();
-                        Date date = formatter.parse(expiryDate);
-                        cookie.setExpiryDate(date);
-                    } catch (ParseException e) {
+                    if (name.equals("version")) {
+                        try {
+                           cookie.setVersion(
+                               Integer.parseInt(parameters[j].getValue()));
+                        } catch (NumberFormatException nfe) {
+                            throw new HttpException(
+                                    "Bad Set-Cookie header: " +
+                                    setCookie.getValue() + "\nVersion '" +
+                                    parameters[j].getValue() + "' not a number");
+                        }
+                    } else if (name.equals("path")) {
+                        cookie.setPath(parameters[j].getValue());
+                    } else if (name.equals("domain")) {
+                        String d = parameters[j].getValue().toLowerCase();
+                        // add leading dot if not present and if domain is
+                        // not the full host name
+                        // XXX is this the right thing to do?
+                        //  some (most?) browsers don't see to handle
+                        //  cookies this way XXX
+                        if (d.charAt(0) != '.' && !d.equals(domain))
+                            cookie.setDomain("." + d);
+                        else
+                            cookie.setDomain(d);
+                    } else if (name.equals("max-age")) {
+                        int age;
+                        try {
+                            age = Integer.parseInt(parameters[j].getValue());
+                        } catch (NumberFormatException e) {
+                            throw new HttpException(
+                                    "Bad Set-Cookie header: " +
+                                    setCookie.getValue() + " Max-Age '" +
+                                    parameters[j].getValue() + "' not a number");
+                        }
+                        cookie.setExpiryDate(new Date(System.currentTimeMillis() +
+                                age * 1000L));
+                    } else if (name.equals("secure")) {
+                        cookie.setSecure(true);
+                    } else if (name.equals("comment")) {
+                        cookie.setComment(parameters[j].getValue());
+                    } else if (name.equals("expires")) {
+                        /*
+                         * In the RFC 2109 for the cookies,
+                         * the Expires date format is "Wdy, DD-Mon-YY HH:MM:SS GMT".
+                         * There might be one more?  Wdy, DD-Mon-YYYY HH:MM:SS GMT
+                         */
+                        try {
+                            // RFC 1123, 822, Date and time specification is English.
+                            DateFormat formatter = new SimpleDateFormat
+                                ("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
+                            String expiryDate = parameters[j].getValue();
+                            Date date = formatter.parse(expiryDate);
+                            cookie.setExpiryDate(date);
+                        } catch (ParseException e) {
+                        }
                     }
                 }
             }
@@ -531,7 +567,7 @@ public class Cookie extends NameValuePair implements Serializable {
             if (cookie.getVersion() != 1) {
                 throw new HttpException(
                         "Bad Set-Cookie header: " + setCookie.getValue() +
-                        "\nIllegal Version attribute");
+                        " Illegal Version attribute");
             }
 
             // security check... we musn't allow the server to give us an
@@ -547,7 +583,7 @@ public class Cookie extends NameValuePair implements Serializable {
                 if (!domain.endsWith(cookie.getDomain())){
                     throw new HttpException(
                         "Bad Set-Cookie header: " + setCookie.getValue() +
-                        "\nIllegal domain attribute" + cookie.getDomain());
+                        " Illegal domain attribute" + cookie.getDomain());
                 }
 
                 // host minus domain may not contain any dots
@@ -556,11 +592,35 @@ public class Cookie extends NameValuePair implements Serializable {
                         cookie.getDomain().length()).indexOf('.') != -1) {
                     throw new HttpException(
                         "Bad Set-Cookie header: " + setCookie.getValue() +
-                        "\nIllegal domain attribute" + cookie.getDomain());
+                        " Illegal domain attribute " + cookie.getDomain());
                 }
             }
 
+            // another security check... we musn't allow the server to give us a
+            // secure cookie over an insecure channel
+
+            if(cookie.getSecure() && !secure) {
+                throw new HttpException(
+                    "Bad Set-Cookie header: " + setCookie.getValue() +
+                    " Secure cookie sent over a non-secure channel.");
+            }
+
+            // another security check... we musn't allow the server to give us a
+            // cookie that doesn't match this path
+
+            if(cookie.getPath() != null && (!path.startsWith(cookie.getPath()))) {
+                throw new HttpException(
+                    "Bad Set-Cookie header: " + setCookie.getValue() +
+                    " Header targets a different path, found \"" +
+                    cookie.getPath() + "\" for \"" + path + "\"");
+            }
+
             // looks ok
+
+            if(null == cookie.getPath()) {
+                // fix me, should be directory of the request, not root dir
+                cookie.setPath("/");
+            }
             cookies[index++] = cookie;
         }
 

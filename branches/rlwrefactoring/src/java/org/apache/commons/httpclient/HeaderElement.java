@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.2 2001/08/17 02:24:15 rwaldhoff Exp $
- * $Revision: 1.3.2.2 $
- * $Date: 2001/08/17 02:24:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.3.2.3 2001/08/17 19:28:05 rwaldhoff Exp $
+ * $Revision: 1.3.2.3 $
+ * $Date: 2001/08/17 19:28:05 $
  *
  * ====================================================================
  *
@@ -335,23 +335,15 @@ public class HeaderElement extends NameValuePair {
         if (index >= 0) {
             if ((index + 1) < name.length()) {
                 value = name.substring(index+1).trim();
-
                 // strip quotation marks
                 if (value.startsWith("\"") && value.endsWith("\"")) {
                     value = value.substring(1,value.length()-1);
-                }
-
-                // is there anything left?
-                if (value.length() == 0) {
-                    value = null;
                 }
             }
             name = name.substring(0,index).trim();
         }
 
-        if (name != null && name.length() > 0) {
-            pair = new NameValuePair(name, value);
-        }
+        pair = new NameValuePair(name, value);
 
         return pair;
     }
