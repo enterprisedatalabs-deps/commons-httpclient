@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.43 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.43 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.44 2004/10/31 13:46:54 olegk Exp $
+ * $Revision: 1.44 $
+ * $Date: 2004/10/31 13:46:54 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -31,9 +31,7 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
-import org.apache.commons.httpclient.auth.TestBasicAuth;
-import org.apache.commons.httpclient.auth.TestChallengeParser;
-import org.apache.commons.httpclient.auth.TestChallengeProcessor;
+import org.apache.commons.httpclient.auth.TestAuthAll;
 import org.apache.commons.httpclient.cookie.TestCookieAll;
 import org.apache.commons.httpclient.params.TestHttpParams;
 
@@ -45,7 +43,7 @@ import org.apache.commons.httpclient.params.TestHttpParams;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.43 $ $Date: 2004/10/07 16:14:15 $
+ * @version $Revision: 1.44 $ $Date: 2004/10/31 13:46:54 $
  */
 public class TestNoHost extends TestCase {
 
@@ -79,10 +77,8 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestHttpState.suite());
         suite.addTest(TestCookieAll.suite());
         // Authentication 
-        suite.addTest(TestChallengeParser.suite());
-        suite.addTest(TestChallengeProcessor.suite());
-        suite.addTest(TestAuthenticator.suite());
-        suite.addTest(TestBasicAuth.suite());
+        suite.addTest(TestCredentials.suite());
+        suite.addTest(TestAuthAll.suite());
         // Redirects
         suite.addTest(TestRedirects.suite());
         // Connection management

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestIdleConnectionTimeout.java,v 1.3 2004/07/05 22:46:59 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/07/05 22:46:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestIdleConnectionTimeout.java,v 1.4 2004/10/31 13:46:54 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/10/31 13:46:54 $
  *
  * ====================================================================
  *
@@ -28,13 +28,15 @@
  */
 package org.apache.commons.httpclient;
 
+import junit.framework.TestCase;
+
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.util.IdleConnectionHandler;
 import org.apache.commons.httpclient.util.IdleConnectionTimeoutThread;
 
 /**
  */
-public class TestIdleConnectionTimeout extends TestNoHostBase {
+public class TestIdleConnectionTimeout extends TestCase {
     /**
      * 
      */
