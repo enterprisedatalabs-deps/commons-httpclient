@@ -1,11 +1,11 @@
-<?xml version="1.0"?>
+<?xml version="1.0" encoding="ISO-8859-1"?>
 <document>
    <properties>
       <title>Contributors</title>
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: contributors.xml,v 1.7 2002/08/08 01:54:01 sullis Exp $</revision>
+      <revision>$Id: contributors.xml,v 1.8 2002/10/19 22:32:04 rsitze Exp $</revision>
    </properties>
 
    <body>

@@ -5,3 +5,4 @@ target
 .project
 maven.log
 velocity.log
+bin
