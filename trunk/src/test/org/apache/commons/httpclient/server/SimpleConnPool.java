@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/SimpleConnPool.java,v 1.1 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/Attic/SimpleConnPool.java,v 1.2 2004/11/07 19:57:08 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/11/07 19:57:08 $
  *
  * ====================================================================
  *
@@ -63,7 +63,7 @@ public class SimpleConnPool {
         for (Iterator it = connections.iterator(); it.hasNext();) {
             SimpleHttpServerConnection conn =
                 (SimpleHttpServerConnection) it.next();
-            conn.destroy();
+            conn.close();
         }
     }
 

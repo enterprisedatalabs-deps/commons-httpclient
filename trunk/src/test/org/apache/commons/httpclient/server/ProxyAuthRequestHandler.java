@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.9 2004/02/27 19:01:34 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/02/27 19:01:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.10 2004/11/07 19:57:08 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2004/11/07 19:57:08 $
  *
  * ====================================================================
  *
@@ -79,7 +79,7 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
         if (clientAuth != null) {
             boolean ok = checkAuthorization(clientAuth);
             if (ok)
-                conn.connectionKeepAlive();
+                conn.connectionKeepAlive(true);
             return !ok;
         } else {
             performHandshake(conn);
@@ -99,7 +99,7 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
         out.print(new Header("Content-Length", "0").toExternalForm());
         out.println();
         out.flush();
-        conn.connectionKeepAlive();
+        conn.connectionKeepAlive(true);
     }
 
     /**

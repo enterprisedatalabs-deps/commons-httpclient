@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.8 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.9 2004/11/07 19:57:08 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/11/07 19:57:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.8 2004/11/07 12:31:42 olegk Exp $
+ * @version $Id: TestBadContentLength.java,v 1.9 2004/11/07 19:57:08 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;
@@ -196,7 +196,7 @@ public class TestBadContentLength extends TestNoHost {
                 out.flush();
                 // process max. 2 subsequents requests per connection
                 if (requestNo < 2) {
-                    conn.connectionKeepAlive();
+                    conn.connectionKeepAlive(true);
                 }
             }
             return true;

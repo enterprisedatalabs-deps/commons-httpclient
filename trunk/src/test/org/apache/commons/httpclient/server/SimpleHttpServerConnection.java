@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.17 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.18 2004/11/07 19:57:08 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/11/07 19:57:08 $
  *
  * ====================================================================
  *
@@ -32,7 +32,6 @@ package org.apache.commons.httpclient.server;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
@@ -43,9 +42,7 @@ import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderGroup;
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpParser;
-import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.httpclient.methods.RequestEntity;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -56,54 +53,31 @@ import org.apache.commons.logging.LogFactory;
  * @author Christian Kohlschuetter
  * @author Oleg Kalnichevski
  */
-public class SimpleHttpServerConnection implements Runnable {
+public class SimpleHttpServerConnection {
 
     private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
     
     private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
     public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
-    private String name = null;
     private Socket socket = null;
-    private SimpleConnPool connpool = null;    
     private InputStream in = null;
     private OutputStream out = null;
     private boolean keepAlive = false;
-    private SimpleRequest request = null;
-    private HttpRequestHandler handler = null;
-    transient boolean destroyed; 
 
-    public SimpleHttpServerConnection(
-            final String name,
-            final Socket socket,
-            final SimpleConnPool connpool,
-            final HttpRequestHandler handler) 
+    public SimpleHttpServerConnection(final Socket socket) 
     throws IOException {
         super();
         if (socket == null) {
             throw new IllegalArgumentException("Socket may not be null");
         }
-        if (connpool == null) {
-            throw new IllegalArgumentException("Connection pool not be null");
-        }
-        if (handler == null) {
-            throw new IllegalArgumentException("Request handler may not be null");
-        }
-        this.name = name;
         this.socket = socket;
         this.socket.setSoTimeout(500);
         this.in = socket.getInputStream();
         this.out = socket.getOutputStream();
-        this.connpool = connpool;
-        this.handler = handler;
-        this.destroyed = false; 
     }
 
-    public synchronized void destroy() {
-        if (this.destroyed) {
-            return;
-        }
-        this.destroyed = true; 
+    public synchronized void close() {
         try {
             if (socket != null) {
                 in.close();
@@ -112,45 +86,11 @@ public class SimpleHttpServerConnection implements Runnable {
                 socket = null;
             }
         } catch (IOException e) {
-            // fail("Unexpected exception: " + e);
         }
     }
 
-    public void run() {
-        try {
-            do {
-                this.keepAlive = false;
-                readRequest();
-                if (this.request != null) {
-                    this.handler.processRequest(this, this.request);
-                    this.out.flush();
-                }
-            } while (this.keepAlive);
-        } catch (IOException e) {
-            if (!this.destroyed && LOG.isWarnEnabled()) {
-                LOG.warn("[" + this.name + "] I/O error: " + e.getMessage());
-            }
-        } finally {
-            destroy();
-            this.connpool.removeConnection(this);
-        }
-    }
-
-    /**
-     * Requests to close connection after processing this request.
-     */
-    public void connectionClose() {
-        keepAlive = false;
-    }
-
-    /**
-     * Requests to keep the connection alive after processing this request
-     * (must be re-issued for every request if permanent keep-alive is
-     * desired).
-     *  
-     */
-    public void connectionKeepAlive() {
-        keepAlive = true;
+    public void connectionKeepAlive(boolean b) {
+        this.keepAlive = b;
     }
 
     public boolean isKeepAlive() {
@@ -166,7 +106,7 @@ public class SimpleHttpServerConnection implements Runnable {
         return new ResponseWriter(out);
     }
 
-    private void readRequest() throws IOException {
+    public SimpleRequest readRequest() throws IOException {
         try {
             String line = null;
             do {
@@ -174,28 +114,15 @@ public class SimpleHttpServerConnection implements Runnable {
             } while (line != null && line.length() == 0);
 
             if (line == null) {
-                connectionClose();
-                return;
+                connectionKeepAlive(false);
+                return null;
             }
             RequestLine statusLine = RequestLine.parseLine(line);
             Header[] headers = HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET);
-            this.request = new SimpleRequest(statusLine, headers, getBody(statusLine, headers, in));
-        } catch (HttpException e) {
-            connectionClose();
-            SimpleResponse response = ErrorResponse.getInstance().
-                getResponse(HttpStatus.SC_BAD_REQUEST);
-            writeResponse(response);
-            return;
-        } catch (InterruptedIOException e) {
-            connectionClose();
-            LOG.debug("Connection timed out", e);
-            return;
+            return new SimpleRequest(statusLine, headers, getBody(statusLine, headers, in));
         } catch (IOException e) {
-            connectionClose();
-            if (!this.destroyed) {
-                LOG.error("I/O error processing request", e);
-            }
-            return;
+            close();
+            throw e;
         }
     }
 

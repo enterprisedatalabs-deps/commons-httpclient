@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyRequestHandler.java,v 1.8 2004/11/07 19:57:08 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/11/07 19:57:08 $
  *
  * ====================================================================
  *
@@ -141,7 +141,7 @@ public class ProxyRequestHandler implements HttpRequestHandler {
             
             Header connheader = new Header("Proxy-Connection", "close"); 
             response.setHeader(connheader);
-            conn.connectionClose();
+            conn.connectionKeepAlive(false);
             
             conn.writeResponse(response);
             

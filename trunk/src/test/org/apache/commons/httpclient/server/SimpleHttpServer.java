@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.12 2004/11/07 12:31:42 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.13 2004/11/07 19:57:08 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/11/07 19:57:08 $
  *
  * ====================================================================
  *
@@ -186,14 +186,15 @@ public class SimpleHttpServer implements Runnable {
                         socket.close();
                         break;
                     }
-                    SimpleHttpServerConnection conn = new SimpleHttpServerConnection(
-                                this.testname + " connection " + this.count,
-                                socket, 
-                                this.connections, 
-                                this.requestHandler);
-                    connections.addConnection(conn);
+                    SimpleHttpServerConnection conn = new SimpleHttpServerConnection(socket); 
+                    this.connections.addConnection(conn);
 
-                    Thread t = new Thread(tg, conn, this.testname + " thread " + this.count);
+                    Thread t = new SimpleConnectionThread(
+                            tg,
+                            this.testname + " thread " + this.count,
+                            conn, 
+                            this.connections,
+                            this.requestHandler);
                     t.setDaemon(true);
                     t.start();
                 } catch (IOException e) {
