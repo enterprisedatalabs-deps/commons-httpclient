@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.8 2003/02/17 14:26:35 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/02/17 14:26:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.9 2003/02/19 14:23:08 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/02/19 14:23:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -126,13 +126,13 @@ public class PostXML {
         // Get HTTP client
         HttpClient httpclient = new HttpClient();
         // Execute request
-        int iResultCode = httpclient.executeMethod(post);
+        int result = httpclient.executeMethod(post);
         // Display status code
-        System.out.println("Response status code: " + iResultCode);
+        System.out.println("Response status code: " + result);
         // Display response
         System.out.println("Response body: ");
         System.out.println(post.getResponseBodyAsString());
-        // Release current connection to the connection pool
+        // Release current connection to the connection pool once you are done
         post.releaseConnection();
     }
 }

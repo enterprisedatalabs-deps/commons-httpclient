@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.7 2003/02/13 09:14:43 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/13 09:14:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.8 2003/02/19 14:23:08 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/02/19 14:23:08 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -75,10 +75,10 @@ import java.net.URL;
  * HTTP GET requests.
  *
  * @author Sean C. Sullivan
+ * @author Oleg Kalnichevski
  *
  */
 public class CookieDemoApp {
-    private static final String COOKIE_NAME = "count";
 
     /**
      *
@@ -96,42 +96,35 @@ public class CookieDemoApp {
             System.err.println("<url> The url of a webpage");
             System.exit(1);
         }
-
+        // Get target URL
         String strURL = args[0];
+        System.out.println("Target URL: " + strURL);
 
-        URL u = new URL(strURL);
-
+        // Get initial state object
         HttpState initialState = new HttpState();
-
-        Cookie ck = new Cookie(".foobar.com",
-                COOKIE_NAME,
-                "0");
-
-        initialState.addCookie(ck);
-
-        HttpClient client = new HttpClient();
-        HostConfiguration hc = new HostConfiguration();
-        hc.setHost(new URI(u));
-        client.setHostConfiguration(hc);
-
-        client.setConnectionTimeout(30000);
-        client.setState(initialState);
-
-        for (int i = 0; i < 10; i++) {
-            GetMethod get = new GetMethod("/");
-            int iResultCode = client.executeMethod(get);
-            HttpState state = client.getState();
-            Cookie[] cookies = state.getCookies();
-            for (int k = 0; k < cookies.length; k++) {
-                Cookie currentCookie = cookies[k];
-                if (currentCookie.getName().equals(COOKIE_NAME)) {
-                    Integer iCount = new Integer(currentCookie.getValue());
-                    System.out.println("count value is : " + iCount);
-                    int iNewCount = iCount.intValue() + 1;
-                    currentCookie.setValue("" + iNewCount);
-                }
-            }
-            get.releaseConnection();
+        // Initial set of cookies can be retrieved from persistent storage and 
+        // re-created, using a persistence mechanism of choice,
+        Cookie mycookie = new Cookie(".foobar.com", "mycookie", "stuff", "/", null, false);
+        // and then added to your HTTP state instance
+        initialState.addCookie(mycookie);
+        // Get HTTP client instance
+        HttpClient httpclient = new HttpClient();
+        httpclient.setConnectionTimeout(30000);
+        httpclient.setState(initialState);
+        // Get HTTP GET method
+        GetMethod httpget = new GetMethod(strURL);
+        // Execute HTTP GET
+        int result = httpclient.executeMethod(httpget);
+        // Display status code
+        System.out.println("Response status code: " + result);
+        // Get all the cookies
+        Cookie[] cookies = httpclient.getState().getCookies();
+        // Display the cookies
+        System.out.println("Present cookies: ");
+        for (int i = 0; i < cookies.length; i++) {
+            System.out.println(cookies[i].toExternalForm());
         }
+        // Release current connection to the connection pool once you are done
+        httpget.releaseConnection();
     }
 }
