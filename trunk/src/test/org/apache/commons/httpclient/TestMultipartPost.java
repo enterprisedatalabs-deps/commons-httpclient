@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappMultiPostMethod.java,v 1.5 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMultipartPost.java,v 1.1 2004/10/06 03:39:58 mbecke Exp $
+ * $Revision: 1.1 $
+ * $Date: 2004/10/06 03:39:58 $
  *
  * ====================================================================
  *
@@ -34,9 +34,11 @@ package org.apache.commons.httpclient;
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
-import org.apache.commons.httpclient.methods.MultipartPostMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.multipart.ByteArrayPartSource;
 import org.apache.commons.httpclient.methods.multipart.FilePart;
+import org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity;
+import org.apache.commons.httpclient.methods.multipart.Part;
 import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
@@ -44,28 +46,20 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
  *
  * @author <a href="oleg@ural.ru">Oleg Kalnichevski</a>
  */
-public class TestWebappMultiPostMethod extends TestWebappBase {
+public class TestMultipartPost extends HttpClientTestBase {
 
-    HttpClient httpClient; 
-    final String paramsPath = "/" + getWebappContext() + "/params";
-    final String bodyPath = "/" + getWebappContext() + "/body";
-
-    public TestWebappMultiPostMethod(String testName) {
+    public TestMultipartPost(String testName) {
         super(testName);
     }
 
     public static Test suite() {
-        TestSuite suite = new TestSuite(TestWebappMultiPostMethod.class);
+        TestSuite suite = new TestSuite(TestMultipartPost.class);
         return suite;
     }
 
     public static void main(String args[]) {
-        String[] testCaseName = { TestWebappMultiPostMethod.class.getName() };
+        String[] testCaseName = { TestMultipartPost.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
-    }
-
-    public void setUp() {
-        httpClient = createHttpClient();
     }
 
     // ------------------------------------------------------------------ Tests
@@ -73,12 +67,16 @@ public class TestWebappMultiPostMethod extends TestWebappBase {
     /**
      * Test that the body consisting of a string part can be posted.
      */
-
     public void testPostStringPart() throws Exception {
-        MultipartPostMethod method = new MultipartPostMethod(bodyPath);
-        method.addPart(new StringPart("param", "Hello", "ISO-8859-1"));
-
-        httpClient.executeMethod(method);
+        
+        this.server.setHttpService(new EchoService());
+        
+        PostMethod method = new PostMethod();
+        MultipartRequestEntity entity = new MultipartRequestEntity(
+            new Part[] { new StringPart("param", "Hello", "ISO-8859-1") },
+            method.getParams());
+        method.setRequestEntity(entity);
+        client.executeMethod(method);
 
         assertEquals(200,method.getStatusCode());
         String body = method.getResponseBodyAsString();
@@ -93,16 +91,22 @@ public class TestWebappMultiPostMethod extends TestWebappBase {
      * Test that the body consisting of a file part can be posted.
      */
     public void testPostFilePart() throws Exception {
-        MultipartPostMethod method = new MultipartPostMethod(bodyPath);
-        byte[] content = "Hello".getBytes();
-        method.addPart(
-          new FilePart(
-            "param1", 
-            new ByteArrayPartSource("filename.txt", content), 
-            "text/plain", 
-            "ISO-8859-1"));
+        
+        this.server.setHttpService(new EchoService());
 
-        httpClient.executeMethod(method);
+        PostMethod method = new PostMethod();
+        byte[] content = "Hello".getBytes();
+        MultipartRequestEntity entity = new MultipartRequestEntity(
+            new Part[] { 
+                new FilePart(
+                    "param1", 
+                    new ByteArrayPartSource("filename.txt", content), 
+                    "text/plain", 
+                    "ISO-8859-1") },
+            method.getParams());
+        method.setRequestEntity(entity);
+
+        client.executeMethod(method);
 
         assertEquals(200,method.getStatusCode());
         String body = method.getResponseBodyAsString();

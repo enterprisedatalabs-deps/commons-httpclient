@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleRequest.java,v 1.1 2004/02/27 19:06:19 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/02/27 19:06:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleRequest.java,v 1.2 2004/10/06 03:39:59 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/10/06 03:39:59 $
  *
  * ====================================================================
  *
@@ -31,6 +31,7 @@
 
 package org.apache.commons.httpclient.server;
 
+import java.io.IOException;
 import java.util.Iterator;
 
 import org.apache.commons.httpclient.Header;
@@ -48,7 +49,7 @@ public class SimpleRequest {
     private RequestLine requestLine = null;
     private String contentType = "text/plain";
     private String charSet = null;
-    private String bodyString = null;
+    private byte[] body = null;
     private HeaderGroup headers = new HeaderGroup();
 
     public SimpleRequest() {
@@ -58,13 +59,14 @@ public class SimpleRequest {
     public SimpleRequest(
         final RequestLine requestLine,
         final Header[] headers,
-        final String bodyString)
+        final byte[] body)
     {
         super();
         if (requestLine == null) {
             throw new IllegalArgumentException("Request line may not be null");
         }
         this.requestLine = requestLine;
+        this.body = body;
         if (headers != null) {
             this.headers.setHeaders(headers);
             Header content = this.headers.getFirstHeader("Content-Type");
@@ -79,9 +81,6 @@ public class SimpleRequest {
                 }
             }
         }
-        this.bodyString = bodyString;
-        
-        
     }
 
     public String getContentType() {
@@ -92,8 +91,17 @@ public class SimpleRequest {
         return this.charSet;
     }
     
-    public String getBodyString() {
-        return this.bodyString;
+    public byte[] getBody() {
+        return body;
+    }
+    
+    public String getBodyString() throws IOException {
+        return new String(
+            body, 
+            charSet == null 
+            ? SimpleHttpServerConnection.DEFAULT_CONTENT_CHARSET 
+            : charSet
+            );
     }
 
     public RequestLine getRequestLine() {

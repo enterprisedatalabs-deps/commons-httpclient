@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.14 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/Part.java,v 1.15 2004/10/06 03:39:59 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/10/06 03:39:59 $
  *
  * ====================================================================
  *
@@ -53,13 +53,23 @@ public abstract class Part {
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(Part.class);
 
-    //TODO: Make this configurable
-    
-    /** The boundary */
+    /** 
+     * The boundary 
+     * @deprecated use {@link org.apache.commons.httpclient.params.HttpMethodParams#MULTIPART_BOUNDARY}
+     */
     protected static final String BOUNDARY = "----------------314159265358979323846";
     
-    /** The boundary as a byte array */
+    /** 
+     * The boundary as a byte array.
+     * @deprecated
+     */
     protected static final byte[] BOUNDARY_BYTES = EncodingUtil.getAsciiBytes(BOUNDARY);
+
+    /**
+     * The default boundary to be used if {@link #setBoundaryBytes(byte[])) has not
+     * been called.
+     */
+    private static final byte[] DEFAULT_BOUNDARY_BYTES = BOUNDARY_BYTES;    
     
     /** Carriage return/linefeed */
     protected static final String CRLF = "\r\n";
@@ -112,10 +122,16 @@ public abstract class Part {
     /**
      * Return the boundary string.
      * @return the boundary string
+     * @deprecated 
      */
     public static String getBoundary() {
         return BOUNDARY;
     }
+
+    /**
+     * The ASCII bytes to use as the multipart boundary.
+     */
+    private byte[] boundaryBytes;
     
     /**
      * Return the name of this part.
@@ -143,6 +159,41 @@ public abstract class Part {
     public abstract String getTransferEncoding();
 
     /**
+     * Gets the part boundary to be used.
+     * @return
+     * @since 3.0
+     */
+    protected byte[] getPartBoundary() {
+        if (boundaryBytes == null) {
+            // custom boundary bytes have not been set, use the default.
+            return DEFAULT_BOUNDARY_BYTES;
+        } else {
+            return boundaryBytes;            
+        }
+    }
+    
+    /**
+     * Sets the part boundary.  Only meant to be used by 
+     * {@link Part#sendParts(OutputStream, Part[], byte[])}
+     * and {@link Part#getLengthOfParts(Part[], byte[])}
+     * @param boundaryBytes An array of ASCII bytes.
+     * @since 3.0
+     */
+    void setPartBoundary(byte[] boundaryBytes) {
+        this.boundaryBytes = boundaryBytes;
+    }
+    
+    /**
+     * Tests if this part can be sent more than once.
+     * @return <code>true</code> if {@link #sendData(OutputStream)} can be successfully called 
+     * more than once.
+     * @since 3.0
+     */
+    public boolean isRepeatable() {
+        return true;
+    }
+    
+    /**
      * Write the start to the specified output stream
      * @param out The output stream
      * @throws IOException If an IO problem occurs.
@@ -150,7 +201,7 @@ public abstract class Part {
     protected void sendStart(OutputStream out) throws IOException {
         LOG.trace("enter sendStart(OutputStream out)");
         out.write(EXTRA_BYTES);
-        out.write(BOUNDARY_BYTES);
+        out.write(getPartBoundary());
         out.write(CRLF_BYTES);
     }
     
@@ -291,49 +342,86 @@ public abstract class Part {
     }
 
     /**
-     * Write all parts and the last boundary to the specified output stream
+     * Write all parts and the last boundary to the specified output stream.
      * 
-     * @param out The output stream
-     * @param parts The array of parts to be sent
+     * @param out The stream to write to.
+     * @param parts The parts to write.
      * 
-     * @throws IOException If an IO problem occurs.
+     * @throws IOException If an I/O error occurs while writing the parts.
      */
     public static void sendParts(OutputStream out, final Part[] parts)
-    throws IOException {
-        LOG.trace("enter sendParts(OutputStream out, Parts[])");
-        if (parts == null) {
-            throw new IllegalArgumentException("Parts may not be null"); 
-        }
-        for (int i = 0; i < parts.length; i++) {
-            parts[i].send(out);
-        }
-        out.write(EXTRA_BYTES);
-        out.write(BOUNDARY_BYTES);
-        out.write(EXTRA_BYTES);
-        out.write(CRLF_BYTES);
+        throws IOException {
+        sendParts(out, parts, DEFAULT_BOUNDARY_BYTES);
     }
 
     /**
+     * Write all parts and the last boundary to the specified output stream.
+     * 
+     * @param out The stream to write to.
+     * @param parts The parts to write.
+     * @param partBoundary The ASCII bytes to use as the part boundary.
+     * 
+     * @throws IOException If an I/O error occurs while writing the parts.
+     * 
+     * @since 3.0
+     */
+    public static void sendParts(OutputStream out, Part[] parts, byte[] partBoundary)
+        throws IOException {
+        
+        if (parts == null) {
+            throw new IllegalArgumentException("Parts may not be null"); 
+        }
+        if (partBoundary == null || partBoundary.length == 0) {
+            throw new IllegalArgumentException("partBoundary may not be empty");
+        }
+        for (int i = 0; i < parts.length; i++) {
+            // set the part boundary before the part is sent
+            parts[i].setPartBoundary(partBoundary);
+            parts[i].send(out);
+        }
+        out.write(EXTRA_BYTES);
+        out.write(partBoundary);
+        out.write(EXTRA_BYTES);
+        out.write(CRLF_BYTES);
+    }
+    
+    /**
      * Return the total sum of all parts and that of the last boundary
      * 
-     * @param parts The array of parts
+     * @param parts The parts.
+     * @return The total length
      * 
-     * @return the total length
-     * 
-     * @throws IOException If an IO problem occurs.
+     * @throws IOException If an I/O error occurs while writing the parts.
      */
-    public static long getLengthOfParts(final Part[] parts)
+    public static long getLengthOfParts(Part[] parts)
     throws IOException {
+        return getLengthOfParts(parts, DEFAULT_BOUNDARY_BYTES);
+    }
+    
+    /**
+     * Gets the length of the multipart message including the given parts.
+     * 
+     * @param parts The parts.
+     * @param partBoundary The ASCII bytes to use as the part boundary.
+     * @return The total length
+     * 
+     * @throws IOException If an I/O error occurs while writing the parts.
+     * 
+     * @since 3.0
+     */
+    public static long getLengthOfParts(Part[] parts, byte[] partBoundary) throws IOException {
         LOG.trace("getLengthOfParts(Parts[])");
         if (parts == null) {
             throw new IllegalArgumentException("Parts may not be null"); 
         }
         long total = 0;
         for (int i = 0; i < parts.length; i++) {
+            // set the part boundary before we calculate the part's length
+            parts[i].setPartBoundary(partBoundary);
             total += parts[i].length();
         }
         total += EXTRA_BYTES.length;
-        total += BOUNDARY_BYTES.length;
+        total += partBoundary.length;
         total += EXTRA_BYTES.length;
         total += CRLF_BYTES.length;
         return total;

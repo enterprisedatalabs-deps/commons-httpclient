@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestEffectiveHttpVersion.java,v 1.2 2004/09/14 15:50:40 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/09/14 15:50:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestEffectiveHttpVersion.java,v 1.3 2004/10/06 03:39:58 mbecke Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/10/06 03:39:58 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -36,16 +36,13 @@ import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.params.HttpMethodParams;
-import org.apache.commons.httpclient.server.HttpService;
-import org.apache.commons.httpclient.server.SimpleRequest;
-import org.apache.commons.httpclient.server.SimpleResponse;
 
 /**
  * HTTP protocol versioning tests.
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestEffectiveHttpVersion extends HttpClientTestBase {
 
@@ -64,22 +61,6 @@ public class TestEffectiveHttpVersion extends HttpClientTestBase {
 
     public static Test suite() {
         return new TestSuite(TestEffectiveHttpVersion.class);
-    }
-
-    private class EchoService implements HttpService {
-
-        public EchoService() {
-            super();
-        }
-
-        public boolean process(final SimpleRequest request, final SimpleResponse response)
-            throws IOException
-        {
-            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
-            response.setStatusLine(httpversion, HttpStatus.SC_OK);
-            response.setBodyString(request.getBodyString());
-            return true;
-        }
     }
 
     public void testClientLevelHttpVersion() throws IOException {

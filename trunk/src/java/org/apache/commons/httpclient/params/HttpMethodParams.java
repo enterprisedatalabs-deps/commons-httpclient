@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.15 2004/09/17 08:00:51 oglueck Exp $
- * $Revision: 1.15 $
- * $Date: 2004/09/17 08:00:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.16 2004/10/06 03:39:59 mbecke Exp $
+ * $Revision: 1.16 $
+ * $Date: 2004/10/06 03:39:59 $
  *
  * ====================================================================
  *
@@ -45,7 +45,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.15 $
+ * @version $Revision: 1.16 $
  * 
  * @since 3.0
  */
@@ -256,6 +256,15 @@ public class HttpMethodParams extends DefaultHttpParams {
      * </p>
      */
     public static final String BUFFER_WARN_TRIGGER_LIMIT = "http.method.response.buffer.warnlimit";
+    
+    /**
+     * Sets the value to use as the multipart boundary.
+     * <p>
+     * This parameter expects a value if type {@link String}.
+     * </p>
+     * @see org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity
+     */
+    public static final String MULTIPART_BOUNDARY = "http.method.multipart.boundary";
     
     /**
      * Creates a new collection of parameters with the collection returned

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.26 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.26 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.27 2004/10/06 03:39:59 mbecke Exp $
+ * $Revision: 1.27 $
+ * $Date: 2004/10/06 03:39:59 $
  *
  * ====================================================================
  *
@@ -71,6 +71,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
  * @since 2.0
+ * 
+ * @deprecated Use {@link org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity}
+ * in conjunction with {@link org.apache.commons.httpclient.methods.PostMethod} instead.
  */
 public class MultipartPostMethod extends ExpectContinueMethod {
 

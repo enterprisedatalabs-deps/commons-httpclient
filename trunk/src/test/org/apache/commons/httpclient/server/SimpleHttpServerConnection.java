@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.10 2004/09/14 15:50:41 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/09/14 15:50:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.11 2004/10/06 03:39:59 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/10/06 03:39:59 $
  *
  * ====================================================================
  *
@@ -31,15 +31,20 @@
 
 package org.apache.commons.httpclient.server;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
 
+import org.apache.commons.httpclient.ContentLengthInputStream;
+import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HeaderGroup;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.httpclient.SimpleChunkedInputStream;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -52,6 +57,7 @@ public class SimpleHttpServerConnection implements Runnable {
 
     private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
     private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
+    public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
     private SimpleHttpServer server;
     private Socket socket;
@@ -65,6 +71,7 @@ public class SimpleHttpServerConnection implements Runnable {
     public SimpleHttpServerConnection(SimpleHttpServer server, Socket socket) throws IOException {
         this.server = server;
         this.socket = socket;
+        this.socket.setSoTimeout(2000);
         this.in = socket.getInputStream();
         this.out = socket.getOutputStream();
     }
@@ -152,10 +159,9 @@ public class SimpleHttpServerConnection implements Runnable {
 
         SimpleRequest request = null;
         try {
-            request = new SimpleRequest( 
-                RequestLine.parseLine(line),
-                HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET),
-                null);
+            RequestLine statusLine = RequestLine.parseLine(line);
+            Header[] headers = HttpParser.parseHeaders(in, HTTP_ELEMENT_CHARSET);
+            request = new SimpleRequest(statusLine, headers, getBody(statusLine, headers, in));
         } catch (HttpException e) {
             connectionClose();
             SimpleResponse response = ErrorResponse.getInstance().
@@ -169,6 +175,49 @@ public class SimpleHttpServerConnection implements Runnable {
         }
         server.processRequest(this, request);
         out.flush();
+    }
+    
+    /**
+     * Reads the request body into a byte[].
+     * @param statusLine The request status line.
+     * @param headers The request headers.
+     * @param is The request input stream.
+     * @return The content as an arra of bytes.
+     * @throws IOException
+     */
+    private byte[] getBody(RequestLine statusLine, Header[] headers, InputStream is) throws IOException {
+
+        // only PUT and POST have content
+        if (
+            !statusLine.getMethod().equalsIgnoreCase("POST")
+            && !statusLine.getMethod().equalsIgnoreCase("PUT")
+            ) {
+            return new byte[0];
+        }
+        
+        HeaderGroup headerGroup = new HeaderGroup();
+        headerGroup.setHeaders(headers);
+        Header contentLength = headerGroup.getFirstHeader("Content-Length");
+        InputStream contentStream = is;
+        int length = -1;
+        if (contentLength != null) {
+            length = Integer.parseInt(contentLength.getValue().trim());
+            contentStream = new ContentLengthInputStream(is, (long) length);
+        } else {
+            Header transferEncoding = headerGroup.getFirstHeader("Transfer-Encoding");
+            if (transferEncoding != null && transferEncoding.getValue().indexOf("chunked") != -1) {
+                contentStream = new SimpleChunkedInputStream(is, DEFAULT_CONTENT_CHARSET);
+            }
+        }
+        
+        byte[] buff = new byte[4096];
+        int bytesRead = 0;
+        ByteArrayOutputStream os = new ByteArrayOutputStream(Math.max(length, 4096));
+        while ((bytesRead = contentStream.read(buff)) != -1) {
+            os.write(buff, 0, bytesRead);
+        }
+        
+        return os.toByteArray();
     }
 
     public InputStream getInputStream() {

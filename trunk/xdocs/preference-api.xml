@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient preference architecture and configuration guide</title>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: preference-api.xml,v 1.3 2004/09/22 17:23:33 oglueck Exp $</revision>
+    <revision>$Id: preference-api.xml,v 1.4 2004/10/06 03:39:59 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -387,6 +387,19 @@ global--+                            | DefaultHttpParams
           <td><p>The maximum buffered response size (in bytes) that triggers no warning. Buffered
                  responses exceeding this size will trigger a warning in the log. If not set, the
                  limit is 1 MB.
+              </p>
+          </td>
+          <td>
+            <p><code>&lt;undefined&gt;</code></p>
+          </td>
+        </tr>
+        <tr>
+          <td><p>http.method.multipart.boundary</p></td>
+          <td><p>String</p></td>
+          <td><p>The multipart boundary string to use in conjunction with the 
+                 <a href="apidocs/org/apache/commons/httpclient/params/MultipartRequestEntity.html">
+                 MultipartRequestEntity</a>.
+                 When not set a random value will be generated for each request.
               </p>
           </td>
           <td>

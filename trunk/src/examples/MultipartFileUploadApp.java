@@ -39,8 +39,8 @@ import java.io.File;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -50,7 +50,10 @@ import javax.swing.JTextField;
 
 import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.HttpStatus;
-import org.apache.commons.httpclient.methods.MultipartPostMethod;
+import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.multipart.FilePart;
+import org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity;
+import org.apache.commons.httpclient.methods.multipart.Part;
 import org.apache.commons.httpclient.params.HttpMethodParams;
 
 /**
@@ -147,14 +150,18 @@ public class MultipartFileUploadApp {
                         cmbURLModel.addElement(targetURL);
                     }
 
-                    MultipartPostMethod filePost =
-                        new MultipartPostMethod(targetURL);
+                    PostMethod filePost = new PostMethod(targetURL);
 
                     filePost.getParams().setBooleanParameter(HttpMethodParams.USE_EXPECT_CONTINUE,
                     cbxExpectHeader.isSelected());
                     try {
                         appendMessage("Uploading " + targetFile.getName() + " to " + targetURL);
-                        filePost.addParameter(targetFile.getName(), targetFile);
+                        Part[] parts = {
+                            new FilePart(targetFile.getName(), targetFile)
+                        };
+                        filePost.setRequestEntity(
+                            new MultipartRequestEntity(parts, filePost.getParams())
+                            );
                         HttpClient client = new HttpClient();
                         client.getHttpConnectionManager().
                             getParams().setConnectionTimeout(5000);
