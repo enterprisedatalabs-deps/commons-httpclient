@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient User Guide</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: userguide.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: userguide.xml,v 1.2 2003/08/21 16:08:54 oglueck Exp $</revision>
   </properties>
 
   <body>
@@ -50,7 +50,7 @@
           that are provided by HttpClient and how to use them.</td>
         </tr>
         <tr>
-          <td><a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/examples/">Sample Code</a></td>
+          <td><a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/">Sample Code</a></td>
           <td>This is a link to the sample code for using HttpClient that is
           stored in the CVS repository and is available in source releases
           of HttpClient.</td>
