@@ -1,3 +1,16 @@
+Release 2.0
+-------------------
+Changes since Release Candidate 3:
+
+ * 26500 - Socket timeout is now correctly set on open connections
+ 
+ * 26328 - Fixed getScheme() and getPort() returning wrong defaults for HttpsURL
+
+ * 26139 - Fixed possible connection leak caused by lack of equals() and hashCode() on protocol
+   socket factories
+   
+ * 26688 - Fixed the problem with HttpURL creating wrong authority String when user info is changed
+
 Release 2.0 Release Candidate 3
 -------------------
 Changes since Release Candidate 2:
