@@ -1,5 +1,9 @@
 Changes since Beta 1:
 
+ * 33021 - Fixed the bug causing the circular redirect if different query parameters
+           are used in the redirect location.
+           Contributed by Ilya Kharmatsky <ilyak at mainsoft.com>
+
  * 32955 - Fixed the bug effectively disabling the stale connection check
            Contributed by Oliver Koell <oko at newbase.de>
 
@@ -23,7 +27,7 @@ Changes since Beta 1:
            Contributed by Oleg Kalnichevski <olegk at apache.org>
  
  * 32765 - Fixed NullPointerException in HostConfiguration.setHost(Sting)
-           Contributed by Stuart Herring <apache -at- stuartherring.com>
+           Contributed by Stuart Herring <apache at stuartherring.com>
 
  * 32742 - Fixed the problem with SO_TIMEOUT parameter having no effect
            on the method level.
