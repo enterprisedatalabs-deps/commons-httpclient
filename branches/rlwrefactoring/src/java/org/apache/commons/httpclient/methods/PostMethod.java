@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.6 2001/08/15 22:55:04 rwaldhoff Exp $
- * $Revision: 1.3.2.6 $
- * $Date: 2001/08/15 22:55:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.7 2001/08/16 23:55:47 rwaldhoff Exp $
+ * $Revision: 1.3.2.7 $
+ * $Date: 2001/08/16 23:55:47 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -98,6 +98,7 @@ public class PostMethod extends GetMethod {
     public void recycle() {
         super.recycle();
         requestBody = null;
+        parameters.clear();
     }
 
     /**
