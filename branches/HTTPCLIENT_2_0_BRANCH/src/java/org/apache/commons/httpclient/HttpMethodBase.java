@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.13 2003/10/12 04:02:20 mbecke Exp $
- * $Revision: 1.159.2.13 $
- * $Date: 2003/10/12 04:02:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.14 2003/10/13 12:19:22 mbecke Exp $
+ * $Revision: 1.159.2.14 $
+ * $Date: 2003/10/13 12:19:22 $
  *
  * ====================================================================
  *
@@ -137,7 +137,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.13 $ $Date: 2003/10/12 04:02:20 $
+ * @version $Revision: 1.159.2.14 $ $Date: 2003/10/13 12:19:22 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -868,12 +868,15 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Sets whether or not the connection should be force-closed when no longer 
      * needed. This value should only be set to <code>true</code> in abnormal 
-     * circumstances. 
+     * circumstances, such as HTTP protocol violations. 
      * 
      * @param b <code>true</code> if the connection must be closed, <code>false</code>
      * otherwise.
      */
     protected void setConnectionCloseForced(boolean b) {
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Force-close connection: " + b);
+        }
         this.connectionCloseForced = b;
     }
 
@@ -2053,7 +2056,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     }
                 }
             } else {
-                if (isStrictMode() && LOG.isWarnEnabled()) {
+                if (LOG.isWarnEnabled()) {
                     LOG.warn("Transfer-Encoding is set but does not contain \"chunked\": "
                         + transferEncoding);
                 }
@@ -2066,6 +2069,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             int expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
                 if (canResponseHaveBody(statusLine.getStatusCode())) {
+                    LOG.warn("Response content length is not known");
                     setConnectionCloseForced(true);
                     result = is;            
                 }
