@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.12 2002/07/10 02:24:37 dion Exp $
- * $Revision: 1.12 $
- * $Date: 2002/07/10 02:24:37 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.13 2002/07/10 02:29:32 dion Exp $
+ * $Revision: 1.13 $
+ * $Date: 2002/07/10 02:29:32 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.12 $ $Date: 2002/07/10 02:24:37 $
+ * @version $Revision: 1.13 $ $Date: 2002/07/10 02:29:32 $
  */
 class Authenticator {
     /**
@@ -140,7 +140,17 @@ class Authenticator {
         return authenticate(method, state, challengeHeader, PROXY_AUTH_RESP);
     }
 
-
+    /**
+     * Add requisite authentication credentials to the given
+     * {@link HttpMethod}, if possible, using the given response header
+     *
+     * @param method the {@link HttpMethod http method} to add the authentication
+     *      details to
+     * @param challengeHeader the header the web server created to challenge the
+     *      credentials
+     * @param respHeader the response header to add (e.g. proxy or standard)
+     * @throws HttpException when an error occurs parsing the challenge
+     */
     private static boolean authenticate(HttpMethod method, HttpState state,
                                         Header challengeHeader,
                                         String respHeader)
