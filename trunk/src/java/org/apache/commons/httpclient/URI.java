@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.10 2002/10/26 17:50:56 jericho Exp $
- * $Revision: 1.10 $
- * $Date: 2002/10/26 17:50:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.11 2002/10/29 13:52:09 jericho Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/10/29 13:52:09 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.10 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.11 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -583,12 +583,6 @@ public class URI implements Cloneable, Comparable, Serializable {
      * The root path.
      */
     protected static char[] rootPath = { '/' };
-
-
-    /**
-     * The debug.
-     */
-    protected static int debug = 0;
 
     // ---------------------- Generous characters for each component validation
 
@@ -2849,6 +2843,37 @@ public class URI implements Cloneable, Comparable, Serializable {
     // -------------------------------------------------------------- The query 
 
     /**
+     * Set the raw-escaped query.
+     *
+     * @param escapedQuery the raw-escaped query
+     * @exception URIException escaped query not valid
+     * @throws NullPointerException null query
+     */
+    public void setRawQuery(char[] escapedQuery) throws URIException {
+        if (!validate(escapedQuery, query))
+            throw new URIException("escaped query not valid");
+        _query = escapedQuery;
+        setUriReference();
+    }
+
+
+    /**
+     * Set the escaped query string.
+     *
+     * @param escapedQuery the escaped query string
+     * @exception URIException escaped query not valid
+     * @throws NullPointerException null query
+     */
+    public void setEscapedQuery(String escapedQuery) throws URIException {
+        char[] querySequence = escapedQuery.toCharArray();
+        if (!validate(querySequence, query))
+            throw new URIException("escaped query not valid");
+        _query = querySequence;
+        setUriReference();
+    }
+
+
+    /**
      * Set the query.
      *
      * @param query the query string.
@@ -2898,10 +2923,38 @@ public class URI implements Cloneable, Comparable, Serializable {
     // ----------------------------------------------------------- The fragment 
 
     /**
+     * Set the raw-escaped fragment.
+     *
+     * @param escapedFragment the raw-escaped fragment
+     * @exception URIException escaped fragment not valid
+     * @throws NullPointerException null fragment
+     */
+    public void setRawFragment(char[] escapedFragment) throws URIException {
+        if (!validate(escapedFragment, fragment))
+            throw new URIException("escaped fragment not valid");
+        _fragment = escapedFragment;
+        setUriReference();
+    }
+
+
+    /**
+     * Set the escaped fragment string.
+     *
+     * @param escapedFragment the escaped fragment string
+     * @exception URIException escaped fragment not valid
+     * @throws NullPointerException null fragment
+     */
+    public void setEscapedFragment(String escapedFragment) throws URIException {
+        char[] fragmentSequence = escapedFragment.toCharArray();
+        if (!validate(fragmentSequence, fragment))
+            throw new URIException("escaped fragment not valid");
+        _fragment = fragmentSequence;
+        setUriReference();
+    }
+
+
+    /**
      * Set the fragment.
-     * <p>
-     * An empty URI reference represents the base URI of the current document
-     * and should be replaced by that URI when transformed into a request.
      *
      * @param the fragment string.
      * @exception URIException
@@ -3030,16 +3083,6 @@ public class URI implements Cloneable, Comparable, Serializable {
      */
     public void normalize() {
         _path = normalize(_path);
-    }
-
-
-    /**
-     * Set debug mode
-     *
-     * @param level the level of debug mode
-     */
-    public void setDebug(int level) {
-        debug = level;
     }
 
 
@@ -3273,8 +3316,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * a given locale.  Supports all locales recognized in JDK 1.1.
      * <p>
      * The distribution of this class is Servlets.com.    It was originally
-     * written by Jason Hunter [jhunter@acm.org] and used by the Jakarta commons
-     * HttpClient and Slide project with permission.
+     * written by Jason Hunter [jhunter at acm.org] with permission.
      */
     public static class LocaleToCharsetMap {
 
