@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.6 2003/07/05 18:43:04 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2003/07/05 18:43:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.7 2003/07/26 10:05:31 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/07/26 10:05:31 $
  *
  * ====================================================================
  *
@@ -78,6 +78,17 @@ import org.apache.commons.logging.LogFactory;
  * </p>
  * 
  * <p>
+ * The purpose of the 100 (Continue) status (refer to section 10.1.1 
+ * of the RFC 2616 for more details) is to allow a client that is 
+ * sending a request message with a request body to determine if the 
+ * origin server is willing to accept the request (based on the request 
+ * headers) before the client sends the request body. In some cases,
+ * it might either be inappropriate or highly inefficient for the 
+ * client to send the body if the server will reject the message 
+ * without looking at the body.
+ * </p>
+ * 
+ * <p>
  * 'Expect: 100-continue' handshake should be used with caution,
  * as it may cause problems with HTTP servers and proxies that
  * do not support HTTP/1.1 protocol.
@@ -118,9 +129,17 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
     }
 
     /**
-     * Returns the useExpectHeader.
+     * <p>
+     * Returns <tt>true</tt> if the 'Expect: 100-Continue' handshake
+     * is activated. The purpose of the 'Expect: 100-Continue' 
+     * handshake to allow a client that is sending a request message 
+     * with a request body to determine if the origin server is 
+     * willing to accept the request (based on the request headers) 
+     * before the client sends the request body.
+     * </p>
      * 
-     * @return boolean
+     * @return <tt>true</tt> if 'Expect: 100-Continue' handshake is to
+     * be used, <tt>false</tt> otherwise.
      * 
      * @since 2.0beta1
      */
@@ -129,7 +148,20 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
     }
 
     /**
-     * Sets the useExpectHeader.
+     * <p>
+     * Activates 'Expect: 100-Continue' handshake. The purpose of 
+     * the 'Expect: 100-Continue' handshake to allow a client that is 
+     * sending a request message with a request body to determine if 
+     * the origin server is willing to accept the request (based on 
+     * the request headers) before the client sends the request body.
+     * </p>
+     * 
+     * <p>
+     * The use of the 'Expect: 100-continue' handshake can result in 
+     * noticable peformance improvement for entity enclosing requests
+     * (such as POST and PUT) that require the target server's 
+     * authentication.
+     * </p>
      * 
      * <p>
      * 'Expect: 100-continue' handshake should be used with 
@@ -137,7 +169,7 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
      * proxies that do not support HTTP/1.1 protocol.
      * </p>
      * 
-     * @param value The useExpectHeader to set
+     * @param value boolean value
      * 
      * 
      * @since 2.0beta1
