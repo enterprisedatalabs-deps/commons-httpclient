@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.5 2002/09/04 00:58:26 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/09/04 00:58:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.6 2002/09/05 00:21:57 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/09/05 00:21:57 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,7 +63,6 @@
 package org.apache.commons.httpclient.util;
 
 import org.apache.commons.httpclient.HttpMethod;
-import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.Header;
 
 import org.apache.commons.logging.LogFactory;
@@ -91,7 +90,7 @@ import java.security.Permission;
  *
  * @author <a href="mailto:vmassol@apache.org">Vincent Massol</a>
  *
- * @version $Id: HttpURLConnection.java,v 1.5 2002/09/04 00:58:26 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.6 2002/09/05 00:21:57 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 
@@ -273,13 +272,7 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         // return the status line. Hence the special case below ...
         
         if (position == 0) {
-            if (((HttpMethodBase) this.method).isHttp11()) {
-                return "HTTP/1.1 " + this.method.getStatusCode() 
-                    + " " + this.method.getStatusText();
-            } else {
-                return "HTTP/1.0 " + this.method.getStatusCode() 
-                    + " " + this.method.getStatusText();
-            }
+            return this.method.getStatusLine();
         }
 
         // Note: I hope the header fields are kept in the correct order when

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.55 2002/09/03 11:19:35 jsdever Exp $
- * $Revision: 1.55 $
- * $Date: 2002/09/03 11:19:35 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.56 2002/09/05 00:21:56 jsdever Exp $
+ * $Revision: 1.56 $
+ * $Date: 2002/09/05 00:21:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.55 $ $Date: 2002/09/03 11:19:35 $
+ * @version $Revision: 1.56 $ $Date: 2002/09/05 00:21:56 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -183,6 +183,9 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** My request headers, if any. */
     private HashMap requestHeaders = new HashMap();
 
+    /** The Status-Line from the response. */
+    private StatusLine statusLine = null;
+
     /** My response headers, if any. */
     private HashMap responseHeaders = new HashMap();
 
@@ -200,9 +203,6 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /** My query string, if any. */
     private String queryString = null;
-
-    /** My response status text, if any. */
-    private String statusText = null;
 
     /** The response body, assuming it has not be intercepted by a sub-class. */
     private InputStream responseStream = null;
@@ -231,8 +231,6 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private int maxRetries = 3;
 
-    /** My response status code, if any. */
-    private int statusCode = -1;
 
     //~ Constructors ···························································
 
@@ -446,9 +444,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Provide access to the status code.
      * 
      * @return the status code associated with the latest response.
+     * @deprecated use getStatusLine().getStatusCode()
      */
     public int getStatusCode() {
-        return statusCode;
+        return statusLine.getStatusCode();
     }
 
     /**
@@ -585,9 +584,10 @@ public abstract class HttpMethodBase implements HttpMethod {
      * 
      * @return the status text (or "reason phrase") associated with the latest
      *         response.
+     * @deprecated use getStatusLine.getReasonPhrase()
      */
     public String getStatusText() {
-        return statusText;
+        return statusLine.getReasonPhrase();
     }
 
     /**
@@ -659,7 +659,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     private boolean shouldCloseConnection() {
         if (!http11) {
             if (getName().equals(ConnectMethod.NAME) && 
-                    (statusCode == HttpStatus.SC_OK)) {
+                    (statusLine.getStatusCode() == HttpStatus.SC_OK)) {
                 log.debug("Will leave connection open for tunneling");
                 return false;
             } else {
@@ -741,6 +741,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             //if SC_CONTINUE write the request body
             writeRemainingRequestBody(state, conn);
 
+            int statusCode = statusLine.getStatusCode();
             switch (statusCode) {
                 case HttpStatus.SC_UNAUTHORIZED:
                 case HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED:
@@ -886,8 +887,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         queryString = null;
         requestHeaders.clear();
         responseHeaders.clear();
-        statusCode = -1;
-        statusText = null;
+        statusLine = null;
         used = false;
         http11 = true;
         bodySent = false;
@@ -1425,7 +1425,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param conn the {@link HttpConnection} to read the response from
      * @return InputStream to read the response body from
      */
-    private InputStream _readResponseBody(HttpState state, HttpConnection conn) throws IOException {
+    private InputStream _readResponseBody(HttpState state, HttpConnection conn) 
+    throws IOException {
         log.trace("enter HttpMethodBase.readResponseBody(HttpState, HttpConnection)");
 
         responseBody = null; // is this desired?
@@ -1447,7 +1448,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             if ("chunked".equalsIgnoreCase(transferEncodingHeader.getValue())) {
                 result = new ChunkedInputStream(is, this);
             }
-        } else if(canResponseHaveBody(statusCode) && !getName().equals(ConnectMethod.NAME)){
+        } else if(canResponseHaveBody(statusLine.getStatusCode()) 
+                && !getName().equals(ConnectMethod.NAME)){
             result = is;
         }
         if (result == null) return null;
@@ -1558,63 +1560,40 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @throws HttpRecoverableException when the status line is null and the
      *      request should be retried
      * 
-     * @see #readResponse
-     * @see #processStatusLine
+     * @see StatusLine
      */
     protected void readStatusLine(HttpState state, HttpConnection conn)
     throws IOException, HttpRecoverableException, HttpException {
         log.trace(
             "enter HttpMethodBase.readStatusLine(HttpState, HttpConnection)");
 
-        statusCode = -1;
-        statusText = null;
-
-        String statusLine = conn.readLine();
-
-        while ((statusLine != null) && !statusLine.startsWith("HTTP/")) {
-            statusLine = conn.readLine();
+        //read out the HTTP status string
+        String statusString = conn.readLine();
+        while ((statusString != null) && !statusString.startsWith("HTTP/")) {
+            statusString = conn.readLine();
         }
-        if (statusLine == null) {
-            // A null statusLine means the connection was lost before we got a
+        if (statusString == null) {
+            // A null statusString means the connection was lost before we got a
             // response.  Try again.
             throw new HttpRecoverableException("Error in parsing the status "
                 + " line from the response: unable to find line starting with"
                 + " \"HTTP/\"");
         }
 
-        if ((!statusLine.startsWith("HTTP/1.1")
-                && !statusLine.startsWith("HTTP/1.0"))) {
-            throw new HttpException("Unrecognized server protocol :"
-                                    + statusLine);
+        //create the status line from the status string
+        statusLine = new StatusLine(statusString);
+
+        //check for a valid HTTP-Version
+        String httpVersion = statusLine.getHttpVersion();
+        if (httpVersion.equals("HTTP/1.0")){
+            http11 = false;
+        } else if (httpVersion.equals("HTTP/1.1")){
+            http11 = true;
+        } else {
+            throw new HttpException("Unrecognized server protocol: '"
+                                    + httpVersion + "'");
         }
 
-        http11 = statusLine.startsWith("HTTP/1.1");
-
-        int at = statusLine.indexOf(" ");
-        if (at < 0) {
-            throw new HttpException("Unable to parse the status line: "
-                                    + statusLine);
-        }
-
-        int to = statusLine.indexOf(" ", at + 1);
-        if (to < 0) {
-            to = statusLine.length();
-        }
-
-        try {
-            statusCode = Integer.parseInt(statusLine.substring(at + 1, to));
-        } catch (NumberFormatException e) {
-            throw new HttpException(
-                "Unable to parse status code from status line: " + statusLine);
-        }
-
-        try {
-            if (to < statusLine.length()) {
-                statusText = statusLine.substring(to + 1);
-            }
-        } catch (StringIndexOutOfBoundsException e) {
-            throw new HttpException("Status text not specified: " + statusLine);
-        }
     }
 
     // ------------------------------------------------------ Protected Methods
@@ -1892,6 +1871,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         log.trace("enter HttpMethodBase.processAuthenticationResponse("
             + "HttpState, HttpConnection)");
 
+        int statusCode = statusLine.getStatusCode();
         // handle authentication required
         Header wwwauth = null;
         Set realmsUsed = null;
@@ -2046,7 +2026,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     throws HttpException, IOException {
         log.trace("enter writeRemainingRequestBody(HttpState, HttpConnection)");
 
-        if (HttpStatus.SC_CONTINUE == statusCode) {
+        if (HttpStatus.SC_CONTINUE == statusLine.getStatusCode()) {
             if (!bodySent) {
                 bodySent = writeRequestBody(state, connection);
             } else {
