@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_2_0.txt,v 1.1 2001/08/30 23:43:31 rwaldhoff Exp $
+$Id: RELEASE_PLAN_2_0.txt,v 1.1.2.1 2001/08/31 00:25:33 rwaldhoff Exp $
 
 Release Plan for HTTP Client 2.0
 --------------------------------
@@ -132,4 +132,4 @@ Timeline:
   approval.
 
   A formal release vote may be called before 24 September,
-  but after then end of the Review Period, if appropriate.
+  but after the end of the Review Period, if appropriate.
