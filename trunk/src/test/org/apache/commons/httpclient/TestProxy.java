@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.6 2004/06/13 12:13:08 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/06/13 12:13:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -29,6 +29,7 @@
  */
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.SimpleProxy;
@@ -86,7 +87,7 @@ public class TestProxy extends TestCase {
         hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
         hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
         client.setHostConfiguration(hc);
-        client.getState().setProxyCredentials(null, null, creds);
+        client.getState().setProxyCredentials(AuthScope.ANY, creds);
 
         GetMethod get = new GetMethod("/");
         client.executeMethod(get);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpState.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpState.java,v 1.6 2004/06/13 12:13:08 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/06/13 12:13:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -40,7 +40,7 @@ import junit.framework.*;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Sean C. Sullivan
  * 
- * @version $Id: TestHttpState.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestHttpState.java,v 1.6 2004/06/13 12:13:08 olegk Exp $
  * 
  */
 public class TestHttpState extends TestCase {
@@ -74,8 +74,8 @@ public class TestHttpState extends TestCase {
 
     public void testHttpStateCredentials() {
         HttpState state = new HttpState();
-	state.setCredentials(realm1, null, creds1);
-	state.setCredentials(realm2, null, creds2);
+        state.setCredentials(realm1, null, creds1);
+        state.setCredentials(realm2, null, creds2);
         assertEquals(creds1, state.getCredentials(realm1, null));
         assertEquals(creds2, state.getCredentials(realm2, null));
     }
@@ -129,6 +129,72 @@ public class TestHttpState extends TestCase {
 	state.setProxyCredentials(null, null, creds1);
 	state.setProxyCredentials(realm2, null, creds2);
         assertEquals(creds1, state.getProxyCredentials("bogus", null));
+    }
+
+    // --------------------------------- Test Methods for Selecting Credentials
+    
+    public void testDefaultCredentials() throws Exception {
+        HttpState state = new HttpState();
+        Credentials expected = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials(null, null, expected);
+        Credentials got = state.getCredentials("realm", "host");
+        assertEquals(got, expected);
+    }
+    
+    public void testRealmCredentials() throws Exception {
+        HttpState state = new HttpState();
+        Credentials expected = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials("realm", "host", expected);
+        Credentials got = state.getCredentials("realm", "host");
+        assertEquals(expected, got);
+    }
+    
+    public void testHostCredentials() throws Exception {
+        HttpState state = new HttpState();
+        Credentials expected = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials(null, "host", expected);
+        Credentials got = state.getCredentials("realm", "host");
+        assertEquals(expected, got);
+    }
+    
+    public void testBothCredentials() throws Exception {
+        HttpState state = new HttpState();
+        Credentials expected = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials("realm", "host", expected);
+        Credentials got = state.getCredentials("realm", "host");
+        assertEquals(expected, got);
+    }
+    
+    public void testWrongHostCredentials() throws Exception {
+        HttpState state = new HttpState();
+        Credentials expected = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials(null, "host1", expected);
+        Credentials got = state.getCredentials("realm", "host2");
+        assertNotSame(expected, got);
+    }
+    
+    public void testWrongRealmCredentials() throws Exception {
+        HttpState state = new HttpState();
+        Credentials cred = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials("realm1", "host", cred);
+        Credentials got = state.getCredentials("realm2", "host");
+        assertNotSame(cred, got);
+    }
+    
+    public void testRealmSpoof() throws Exception {
+        HttpState state = new HttpState();
+        Credentials cred = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials(null, "admin.apache.org", cred);
+        Credentials got = state.getCredentials("admin.apache.org", "myhost");
+        assertNotSame(cred, got);
+    }
+    
+    public void testRealmSpoof2() throws Exception {
+        HttpState state = new HttpState();
+        Credentials cred = new UsernamePasswordCredentials("name", "pass");
+        state.setCredentials(null, "whatever", cred);
+        Credentials got = state.getCredentials("nullwhatever", null);
+        assertNotSame(cred, got);
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.42 2004/04/29 14:28:29 olegk Exp $
- * $Revision: 1.42 $
- * $Date: 2004/04/29 14:28:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.43 2004/06/13 12:13:08 olegk Exp $
+ * $Revision: 1.43 $
+ * $Date: 2004/06/13 12:13:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -37,6 +37,7 @@ import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.auth.AuthChallengeParser;
 import org.apache.commons.httpclient.auth.AuthScheme;
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.auth.AuthenticationException;
 import org.apache.commons.httpclient.auth.CredentialsNotAvailableException;
 import org.apache.commons.httpclient.auth.DigestScheme;
@@ -48,7 +49,7 @@ import org.apache.commons.httpclient.auth.NTLMScheme;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.42 2004/04/29 14:28:29 olegk Exp $
+ * @version $Id: TestAuthenticator.java,v 1.43 2004/06/13 12:13:08 olegk Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -89,21 +90,25 @@ public class TestAuthenticator extends TestNoHostBase {
         if (state == null) {
             throw new IllegalArgumentException("HTTP state may not be null");
         }
-        String host = null;
+        String host = AuthScope.ANY_HOST;
+        int port = AuthScope.ANY_PORT;
         if (conn != null) {
             if (proxy) {
                 host = conn.getProxyHost();
+                port = conn.getProxyPort();
             } else {
                 host = conn.getVirtualHost();
                 if (host == null) {
                     host = conn.getHost();
                 }
+                port = conn.getPort();
             }
         }
         String realm = authscheme.getRealm();
+        AuthScope authscope = new AuthScope(host, port, realm); 
         Credentials credentials = proxy 
-            ? state.getProxyCredentials(realm, host) 
-            : state.getCredentials(realm, host);
+            ? state.getProxyCredentials(authscope) 
+            : state.getCredentials(authscope);
         if (credentials == null) {
             throw new CredentialsNotAvailableException("No credentials available");
         }
@@ -222,7 +227,7 @@ public class TestAuthenticator extends TestNoHostBase {
         String challenge = "dIgEsT ReAlM=\"realm1\", nOnCE=\"f2a3F18799759D4f1a1C068b92b573cB\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe", challenge));
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
@@ -235,7 +240,7 @@ public class TestAuthenticator extends TestNoHostBase {
         String challenge = "Digest realm=\"realm1\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
@@ -253,7 +258,7 @@ public class TestAuthenticator extends TestNoHostBase {
         String challenge = "Digest realm=\"realm1\", nonce=\"f2a3f18799759d4f1a1c068b92b573cb\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
@@ -291,7 +296,7 @@ public class TestAuthenticator extends TestNoHostBase {
         conn.addResponse(headers2);
         conn.addResponse(headers3);
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
-        client.getState().setCredentials(null, null, cred);
+        client.getState().setCredentials(AuthScope.ANY, cred);
 
         connectionManager.setConnection(conn);
 
@@ -311,9 +316,9 @@ public class TestAuthenticator extends TestNoHostBase {
         String challenge2 = "Digest realm=\"realm2\", nonce=\"123546\"";
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred = new UsernamePasswordCredentials("username","password");
-        state.setCredentials("realm1", null, cred);
+        state.setCredentials( new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "realm1"), cred);
         UsernamePasswordCredentials cred2 = new UsernamePasswordCredentials("uname2","password2");
-        state.setCredentials("realm2", null, cred2);
+        state.setCredentials(new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "realm2"), cred2);
         AuthScheme authscheme1 = new DigestScheme();
         authscheme1.processChallenge(challenge1);
         AuthScheme authscheme2 = new DigestScheme();
@@ -363,7 +368,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred =
             new UsernamePasswordCredentials(username, password);
-        state.setCredentials(realm, null, cred);
+        state.setCredentials(new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, realm), cred);
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
         HttpMethod method =
@@ -405,7 +410,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred =
             new UsernamePasswordCredentials(username, password);
-        state.setCredentials(realm, null, cred);
+        state.setCredentials(new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, realm), cred);
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
         HttpMethod method =
@@ -447,7 +452,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         UsernamePasswordCredentials cred =
             new UsernamePasswordCredentials(username, password);
-        state.setCredentials(realm, null, cred);
+        state.setCredentials(new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "realm1"), cred);
         try {
             AuthScheme authscheme = new DigestScheme();
             authscheme.processChallenge(challenge);
@@ -493,7 +498,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         NTCredentials cred = new NTCredentials("username","password", "host",
                 "domain");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WwW-AuThEnTiCaTe", challenge));
         AuthScheme authscheme = new NTLMScheme(challenge);
         assertTrue(authenticate(authscheme, method, null, state));
@@ -507,7 +512,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         NTCredentials cred = new NTCredentials("username","password", "host",
                 "domain");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new NTLMScheme(challenge);
         assertTrue(authenticate(authscheme, method, null, state));
@@ -530,7 +535,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         NTCredentials cred = new NTCredentials("username","password", "host",
                 "domain");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         AuthScheme authscheme = new NTLMScheme(challenge);
         assertTrue(authenticate(authscheme, method, null, state));
@@ -552,7 +557,7 @@ public class TestAuthenticator extends TestNoHostBase {
         HttpState state = new HttpState();
         NTCredentials cred = new NTCredentials("username","password", "host",
                 "domain");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
         method.addRequestHeader("Host", "host");
         AuthScheme authscheme = new NTLMScheme(challenge);
@@ -564,7 +569,7 @@ public class TestAuthenticator extends TestNoHostBase {
     
     public void testNTLMAuthenticationRetry() throws Exception {
         NTCredentials cred = new NTCredentials("username", "password", "host", "domain");
-        client.getState().setCredentials(null, null, cred);
+        client.getState().setCredentials(AuthScope.ANY, cred);
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" +
@@ -590,8 +595,9 @@ public class TestAuthenticator extends TestNoHostBase {
      * Test that the Unauthorized response is returned when doAuthentication is false.
      */
     public void testDoAuthenticateFalse() throws Exception {
-        client.getState().setCredentials(null, "Protected",
-                new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "Protected"),
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         method.setDoAuthentication(false);
         conn.addResponse(
@@ -614,7 +620,9 @@ public class TestAuthenticator extends TestNoHostBase {
     /** 
      */
     public void testInvalidCredentials() throws Exception {
-        client.getState().setCredentials(null, "Protected", new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "Protected"), 
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         method.setDoAuthentication(false);
         conn.addResponse(
@@ -631,7 +639,8 @@ public class TestAuthenticator extends TestNoHostBase {
     // --------------------------------- Test Methods for Multiple Authentication
 
     public void testMultipleChallengeBasic() throws Exception {
-        client.getState().setCredentials(null, null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(AuthScope.ANY, 
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
@@ -654,7 +663,8 @@ public class TestAuthenticator extends TestNoHostBase {
     }
 
     public void testMultipleChallengeBasicLongRealm() throws Exception {
-        client.getState().setCredentials(null, null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(AuthScope.ANY, 
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
@@ -680,7 +690,8 @@ public class TestAuthenticator extends TestNoHostBase {
 
 
     public void testMultipleChallengeDigest() throws Exception {
-        client.getState().setCredentials(null, null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setCredentials(AuthScope.ANY, 
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 401 Unauthorized\r\n" + 
@@ -705,7 +716,9 @@ public class TestAuthenticator extends TestNoHostBase {
 
 
     public void testMultipleProxyChallengeBasic() throws Exception {
-        client.getState().setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setProxyCredentials(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "Protected"), 
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
@@ -729,7 +742,9 @@ public class TestAuthenticator extends TestNoHostBase {
 
 
     public void testMultipleProxyChallengeDigest() throws Exception {
-        client.getState().setProxyCredentials("Protected", null, new UsernamePasswordCredentials("name", "pass"));
+        client.getState().setProxyCredentials(
+            new AuthScope(AuthScope.ANY_HOST, AuthScope.ANY_PORT, "Protected"), 
+            new UsernamePasswordCredentials("name", "pass"));
         HttpMethod method = new SimpleHttpMethod();
         conn.addResponse(
             "HTTP/1.1 407 Proxy Authentication Required\r\n" + 
@@ -752,70 +767,4 @@ public class TestAuthenticator extends TestNoHostBase {
         assertTrue(authValue.startsWith("Digest"));
     }
 
-
-    // --------------------------------- Test Methods for Selecting Credentials
-    
-    public void testDefaultCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, null, expected);
-        Credentials got = state.getCredentials("realm", "host");
-        assertEquals(got, expected);
-    }
-    
-    public void testRealmCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials("realm", "host", expected);
-        Credentials got = state.getCredentials("realm", "host");
-        assertEquals(expected, got);
-    }
-    
-    public void testHostCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "host", expected);
-        Credentials got = state.getCredentials("realm", "host");
-        assertEquals(expected, got);
-    }
-    
-    public void testBothCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials("realm", "host", expected);
-        Credentials got = state.getCredentials("realm", "host");
-        assertEquals(expected, got);
-    }
-    
-    public void testWrongHostCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials expected = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "host1", expected);
-        Credentials got = state.getCredentials("realm", "host2");
-        assertNotSame(expected, got);
-    }
-    
-    public void testWrongRealmCredentials() throws Exception {
-        HttpState state = new HttpState();
-        Credentials cred = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials("realm1", "host", cred);
-        Credentials got = state.getCredentials("realm2", "host");
-        assertNotSame(cred, got);
-    }
-    
-    public void testRealmSpoof() throws Exception {
-        HttpState state = new HttpState();
-        Credentials cred = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "admin.apache.org", cred);
-        Credentials got = state.getCredentials("admin.apache.org", "myhost");
-        assertNotSame(cred, got);
-    }
-    
-    public void testRealmSpoof2() throws Exception {
-        HttpState state = new HttpState();
-        Credentials cred = new UsernamePasswordCredentials("name", "pass");
-        state.setCredentials(null, "whatever", cred);
-        Credentials got = state.getCredentials("nullwhatever", null);
-        assertNotSame(cred, got);
-    }
 }

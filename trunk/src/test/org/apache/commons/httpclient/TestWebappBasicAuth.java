@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.17 2004/06/12 22:47:23 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2004/06/12 22:47:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappBasicAuth.java,v 1.18 2004/06/13 12:13:08 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2004/06/13 12:13:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -57,7 +57,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappBasicAuth.java,v 1.17 2004/06/12 22:47:23 olegk Exp $
+ * @version $Id: TestWebappBasicAuth.java,v 1.18 2004/06/13 12:13:08 olegk Exp $
  */
 public class TestWebappBasicAuth extends TestWebappBase {
 
@@ -235,7 +235,7 @@ public class TestWebappBasicAuth extends TestWebappBase {
         HttpClient client = new HttpClient();
         HttpState state = client.getState();
         Credentials cred = new UsernamePasswordCredentials("jakarta", "commons");
-        state.setCredentials(null, null, cred);
+        state.setCredentials(AuthScope.ANY, cred);
         HostConfiguration hc = new HostConfiguration();
         hc.setHost(getHost(), getPort(), getProtocol());
         client.setHostConfiguration(hc);

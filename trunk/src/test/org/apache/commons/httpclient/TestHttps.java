@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.11 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.12 2004/06/13 12:13:08 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2004/06/13 12:13:08 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -34,6 +34,7 @@ import junit.framework.Test;
 import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
+import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
@@ -48,7 +49,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestHttps.java,v 1.11 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestHttps.java,v 1.12 2004/06/13 12:13:08 olegk Exp $
  */
 public class TestHttps extends TestCase {
 
@@ -86,7 +87,7 @@ public class TestHttps extends TestCase {
         if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
-                state.setProxyCredentials(null, null, new UsernamePasswordCredentials(
+                state.setProxyCredentials(AuthScope.ANY, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
@@ -115,7 +116,7 @@ public class TestHttps extends TestCase {
         if (PROXY_HOST != null) {
             if (PROXY_USER != null) {
                 HttpState state = client.getState();
-                state.setProxyCredentials(null, null, new UsernamePasswordCredentials(
+                state.setProxyCredentials(AuthScope.ANY, new UsernamePasswordCredentials(
                     PROXY_USER, PROXY_PASS));
             }
             client.getHostConfiguration().setProxy(PROXY_HOST, Integer.parseInt(PROXY_PORT));
