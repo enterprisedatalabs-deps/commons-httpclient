@@ -6,7 +6,7 @@
       <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
       <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: downloads.xml,v 1.19.2.4 2003/10/12 04:02:20 mbecke Exp $</revision>
+      <revision>$Id: downloads.xml,v 1.19.2.5 2003/11/04 02:17:57 mbecke Exp $</revision>
    </properties>
 
    <body>
@@ -16,12 +16,13 @@
          The following releases are available for download:
        </p>
        <ul>
-         <li><a href="http://jakarta.apache.org/builds/jakarta-commons/release/commons-httpclient/v2.0/">
-             Release 2.0 Release Candidate 2</a> - 13 October 2003</li>
+         <li>2.0 Release Candidate 2 - 13 October 2003 - 
+            <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
+            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a></li>
        </ul>
        <p>
-         Nightly source drops can be obtained 
-         <a href="http://jakarta.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">here</a>.
+         Nightly source drops and binary builds can be obtained 
+         <a href="http://cvs.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">here</a>.
          Please note that nightly drops may no longer be 2.0 API compatible.
        </p>
        <p>
