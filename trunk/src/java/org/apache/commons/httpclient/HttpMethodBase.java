@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.32 2002/07/18 17:05:51 jsdever Exp $
- * $Revision: 1.32 $
- * $Date: 2002/07/18 17:05:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.33 2002/07/19 20:50:36 jsdever Exp $
+ * $Revision: 1.33 $
+ * $Date: 2002/07/19 20:50:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -112,8 +112,9 @@ import org.apache.commons.httpclient.log.*;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.32 $ $Date: 2002/07/18 17:05:51 $
+ * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
+ * @author <a href="mailto:dims@apache.org">Davanum Srinivas</a>
+ * @version $Revision: 1.33 $ $Date: 2002/07/19 20:50:36 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1079,6 +1080,8 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         responseHeaders.clear();
 
+        String name = null;
+        String value = null;
         for(;;) {
             String line = conn.readLine();
             if ((line == null) || (line.length() < 1)) {
@@ -1086,20 +1089,44 @@ public abstract class HttpMethodBase implements HttpMethod {
             }
 
             // Parse the header name and value
+            // Check for folded headers first
+            // Detect LWS-char see HTTP/1.0 or HTTP/1.1 Section 2.2
+            // discussion on folded headers
+
+             boolean isFolded = false;
+             if ( line.charAt(0) == ' ' || line.charAt(0) == '\t' )
+             {
+                 // we have continuation folded header
+                 // so append value
+                 isFolded = true;
+                 value = line.substring(1).trim();
+             }
+             else
+             {
+                 // Otherwise we should have normal HTTP header line
+            // Parse the header name and value
             int colon = line.indexOf(":");
             if (colon < 0) {
                 throw new HttpException("Unable to parse header: " + line);
             }
-            String name = line.substring(0, colon).trim();
+                name = line.substring(0, colon).trim();
+                value = line.substring(colon + 1).trim();
+            }
             String match = name.toLowerCase();
-            String value = line.substring(colon + 1).trim();
             Header header = (Header)(responseHeaders.get(match));
             if (null == header) {
                 header = new Header(name, value);
             } else {
                 String oldvalue =  header.getValue();
                 if (null != oldvalue) {
+                    if ( isFolded ) {
+                        // LWS becomes space plus extended value
+                        header = new Header(name,oldvalue + " " + value);
+                    }
+                    else {
+                        // Append additional header value
                     header = new Header(name,oldvalue + ", " + value);
+                    }
                 } else {
                     header = new Header(name,value);
                 }
