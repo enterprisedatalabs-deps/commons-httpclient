@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.10 2002/10/11 19:03:30 jericho Exp $
- * $Revision: 1.10 $
- * $Date: 2002/10/11 19:03:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.11 2002/10/20 13:48:38 jericho Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/10/20 13:48:38 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -71,7 +71,7 @@ package org.apache.commons.httpclient;
  * <p>
  * The usage of the reserved status and reason codes
  * <ul>
- *  <li>  -x: Internal and exceptional use for HttpClient
+ *  <li>  -x: Internal use
  *  <li>   0: Unknown reason
  *  <li>   x: Basic ill-prepared reason
  *  <li> 1xx: Informational status
@@ -81,7 +81,7 @@ package org.apache.commons.httpclient;
  *  <li> 5xx: Server error
  * </ul>
  *
- * @version $Revision: 1.10 $ $Date: 2002/10/11 19:03:30 $
+ * @version $Revision: 1.11 $ $Date: 2002/10/20 13:48:38 $
  */
 public class HttpException extends URIException {
 
