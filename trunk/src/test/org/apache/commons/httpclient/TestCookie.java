@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.7 2002/03/04 03:22:18 marcsaeg Exp $
- * $Revision: 1.7 $
- * $Date: 2002/03/04 03:22:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.8 2002/03/15 22:52:07 marcsaeg Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/03/15 22:52:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,8 @@ import java.util.Iterator;
  * @author Rod Waldhoff
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
- * @version $Revision: 1.7 $
+ * @author Marc A. Saegesser
+ * @version $Revision: 1.8 $
  */
 public class TestCookie extends TestCase {
 
@@ -198,7 +199,7 @@ public class TestCookie extends TestCase {
 
     public void testParseSimple() throws Exception {
         Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value");
-        Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/path/path",setCookie);
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","cookie-name",parsed[0].getName());
         assertEquals("Value","cookie-value",parsed[0].getValue());
@@ -207,7 +208,7 @@ public class TestCookie extends TestCase {
         //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
         assertTrue("isPersistent",!parsed[0].isPersistent());
         assertEquals("Domain","127.0.0.1",parsed[0].getDomain());
-        assertEquals("Path","/",parsed[0].getPath());
+        assertEquals("Path","/path",parsed[0].getPath());
         assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",0,parsed[0].getVersion());
     }
@@ -272,7 +273,7 @@ public class TestCookie extends TestCase {
 
     public void testParseWithPath() throws Exception {
         Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; Path=/path/");
-        Cookie[] parsed = Cookie.parse("127.0.0.1","/path/",setCookie);
+        Cookie[] parsed = Cookie.parse("127.0.0.1","/path/path",setCookie);
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","cookie-name",parsed[0].getName());
         assertEquals("Value","cookie-value",parsed[0].getValue());
@@ -349,10 +350,90 @@ public class TestCookie extends TestCase {
         assertEquals("Version",1,parsed[0].getVersion());
     }
 
+    public void testParseMultipleDifferentPaths() throws Exception {
+        Header setCookie = new Header("Set-Cookie","name1=value1;Version=1;Path=/commons,name1=value2;Version=1;Path=/commons/httpclient;Version=1");
+        Cookie[] parsed = Cookie.parse(".apache.org","/commons/httpclient",true,setCookie);
+        HttpState state = new HttpState();
+        state.addCookies(parsed);
+        Cookie[] cookies = state.getCookies();
+        assertEquals("Wrong number of cookies.",2,cookies.length);
+        assertEquals("Name","name1",cookies[0].getName());
+        assertEquals("Value","value1",cookies[0].getValue());
+        assertEquals("Name","name1",cookies[1].getName());
+        assertEquals("Value","value2",cookies[1].getValue());
+    }
+
+    public void testParseMultipleSamePaths() throws Exception {
+        Header setCookie = new Header("Set-Cookie","name1=value1;Version=1;Path=/commons,name1=value2;Version=1;Path=/commons");
+        Cookie[] parsed = Cookie.parse(".apache.org","/commons/httpclient",true,setCookie);
+        HttpState state = new HttpState();
+        state.addCookies(parsed);
+        Cookie[] cookies = state.getCookies();
+        assertEquals("Found 1 cookies.",1,cookies.length);
+        assertEquals("Name","name1",cookies[0].getName());
+        assertEquals("Value","value2",cookies[0].getValue());
+    }
+
     public void testParseWithWrongDomain() throws Exception {
-        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1");
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; version=1");
         try {
             Cookie[] parsed = Cookie.parse("127.0.0.2","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithWrongDomain2() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.c.com; version=1");
+        try {
+            Cookie[] parsed = Cookie.parse("a.b.c.com","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    /**
+     * Domain has no embedded dots
+     */
+    public void testParseWithIllegalDomain() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.com; version=1");
+        try {
+            Cookie[] parsed = Cookie.parse("b.com","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    /**
+     * Domain has no embedded dots again
+     */
+    public void testParseWithIllegalDomain2() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.com.; version=1");
+        try {
+            Cookie[] parsed = Cookie.parse("b.com","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithIllegalNetscapeDomain1() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.com");
+        try {
+            Cookie[] parsed = Cookie.parse("a.com","/",setCookie);
+            fail("HttpException exception should have been thrown");
+        } catch (HttpException e) {
+            // expected
+        }
+    }
+
+    public void testParseWithWrongNetscapeDomain2() throws Exception {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=.y.z");
+        try {
+            Cookie[] parsed = Cookie.parse("x.y.z","/",setCookie);
             fail("HttpException exception should have been thrown");
         } catch (HttpException e) {
             // expected
@@ -389,6 +470,54 @@ public class TestCookie extends TestCase {
         }
     }
 
+    public void testParseWithNullDomain() {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+        try {
+            Cookie[] parsed = Cookie.parse(null,"/",false,setCookie);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        } catch (Exception e){
+            fail("Should have thrown IllegalArgumentException.");
+        }
+    }
+
+    public void testParseWithNullPath() {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.1",null,false,setCookie);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        } catch (Exception e){
+            fail("Should have thrown IllegalArgumentException.");
+        }
+    }
+
+    public void testParseWithNullDomainAndPath() {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; domain=127.0.0.1; path=/; secure");
+        try {
+            Cookie[] parsed = Cookie.parse(null,null,false,setCookie);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        } catch (Exception e){
+            fail("Should have thrown IllegalArgumentException.");
+        }
+    }
+    
+    public void testParseWithPathMismatch() {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; path=/path/path/path");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.1","/path",false,setCookie);
+            fail("HttpException should have been thrown.");
+        } catch (HttpException e) {
+            // expected
+        } catch (Exception e){
+            fail("Should have thrown HttpException.");
+        }
+    }
+    
     public void testComparator() throws Exception {
         Header setCookie = null;
         Cookie[] parsed = null;
@@ -451,36 +580,6 @@ public class TestCookie extends TestCase {
         }
     }
     
-    /** Check parse works with no path
-     */
-    public void testParseWithNullPath() throws Exception {
-        Header setCookie = new Header("Set-Cookie",
-                                      TEST_COOKIE + SEP + OLD_EXPIRY);
-        // null path
-        Cookie[] parsed = Cookie.parse(DOMAIN_NAME, null, true, setCookie);
-        assertNull(parsed[0].getPath());
-    }
-    
-    /** Check parse works with no domain
-     */
-    public void testParseWithNullDomain() throws Exception {
-        Header setCookie = new Header("Set-Cookie",
-                                      TEST_COOKIE + SEP + OLD_EXPIRY);
-        // null path
-        Cookie[] parsed = Cookie.parse(null, ROOT_PATH, true, setCookie);
-        assertNull(parsed[0].getDomain());
-    }
-    
-    /** Check parse works with no domain and path
-     */
-    public void testParseWithNullDomainAndPath() throws Exception {
-        Header setCookie = new Header("Set-Cookie",
-                                      TEST_COOKIE + SEP + OLD_EXPIRY);
-        // null path
-        Cookie[] parsed = Cookie.parse(null, null, true, setCookie);
-        assertNull(parsed[0].getDomain());
-    }
-    
     /** Call Cookie.createCookieHeader providing null for domain to match on
      */
     public void testCreateCookieHeaderWithNullDomain() throws Exception {
@@ -488,19 +587,43 @@ public class TestCookie extends TestCase {
                                       TEST_COOKIE + SEP + OLD_EXPIRY);
         Cookie[] parsed = Cookie.parse(DOMAIN_NAME, ROOT_PATH, true, setCookie);
 
-        Header header = Cookie.createCookieHeader(null, ROOT_PATH, false, parsed);
-        assertNotNull(header);
+        try{
+            Header header = Cookie.createCookieHeader(null, ROOT_PATH, false, parsed);
+            fail("IllegalArgumentException should have been thrown.");
+        }catch(IllegalArgumentException e){
+            // Expected
+        }catch(Exception e){
+            fail("Threw wrong type of exception.  Expected IllegalArgumentException.");
+        }
     }
     
     /** Call Cookie.createCookieHeader providing null for path to match on
      */
-    public void testCreateCookieHeaderWithNullPath() throws Exception {
+    public void testCreateCookieHeaderWithNullPath() throws Exception{
         Header setCookie = new Header("Set-Cookie",
                                       TEST_COOKIE + SEP + OLD_EXPIRY);
         Cookie[] parsed = Cookie.parse(DOMAIN_NAME, ROOT_PATH, false, setCookie);
 
-        Header header = Cookie.createCookieHeader(DOMAIN_NAME, null, false, parsed);
-        assertNotNull(header);
+        try{
+            Header header = Cookie.createCookieHeader(DOMAIN_NAME, null, false, parsed);
+            fail("IllegalArgumentException should have been thrown.");
+        }catch(IllegalArgumentException e){
+            // Expected
+        }catch(Exception e){
+            fail("Threw wrong type of exception.  Expected IllegalArgumentException.");
+        }
+    }
+
+    /**
+     * Verify that cookies with no domain or path don't get added to a cookie header.
+     */
+    public void testCreateCookieHeaderWithUninitializedCookies() throws Exception {
+        Cookie cookies[] = new Cookie[2];
+        cookies[0] = new Cookie(null, "name0", "value0");
+        cookies[1] = new Cookie(null, "name1", "value1", null, null, false);
+
+        Header header = Cookie.createCookieHeader(DOMAIN_NAME, ROOT_PATH, false, cookies);
+        assertEquals("createCookieHeader added cookies with null domains or paths", null, header);
     }
 
     /** Call Cookie.createCookieHeader providing null for domain and path to
@@ -511,50 +634,14 @@ public class TestCookie extends TestCase {
                                       TEST_COOKIE + SEP + OLD_EXPIRY);
         Cookie[] parsed = Cookie.parse(DOMAIN_NAME, ROOT_PATH, true, setCookie);
 
-        Header header = Cookie.createCookieHeader(null, null, false, parsed);
-        assertNotNull(header);
+        try{
+            Header header = Cookie.createCookieHeader(null, null, false, parsed);
+            fail("IllegalArgumentException should have been thrown.");
+        }catch(IllegalArgumentException e){
+            // Expected
+        }catch(Exception e){
+            fail("Threw wrong type of exception.  Expected IllegalArgumentException.");
+        }
     }
-
-    /** Call Cookie.createCookieHeader providing null for domain of
-     * a cookie in the array
-     */
-    public void testCreateCookieHeaderWithNullDomainCookie() throws Exception {
-        Cookie c1 = new Cookie(null, "cookieName", "cookieValue");
-        Cookie c2 = new Cookie(DOMAIN_NAME, "cookieName", "cookieValue");
-        Cookie[] parsed = new Cookie[] {c1, c2};
-
-        Header header = Cookie.createCookieHeader(DOMAIN_NAME, ROOT_PATH,
-                                                  false, parsed);
-        assertNotNull(header);
-    }
-
-    /** Call Cookie.createCookieHeader providing null for path of
-     * a cookie in the array
-     */
-    public void testCreateCookieHeaderWithNullPathCookie() throws Exception {
-        Cookie c1 = new Cookie(DOMAIN_NAME, "cookieName", "cookieValue", null, -1,
-                               false);
-        Cookie c2 = new Cookie(DOMAIN_NAME, "cookieName", "cookieValue");
-        Cookie[] parsed = new Cookie[] {c1, c2};
-
-        Header header = Cookie.createCookieHeader(DOMAIN_NAME, ROOT_PATH, false,
-                                                  parsed);
-        assertNotNull(header);
-    }
-    
-    /** Call Cookie.createCookieHeader providing null for domain and path of
-     * a cookie in the array
-     */
-    public void testCreateCookieHeaderWithNullDomainAndPathCookie() throws Exception {
-        Header setCookie = new Header("Set-Cookie",
-                                      TEST_COOKIE + SEP + OLD_EXPIRY);
-        Cookie c1 = new Cookie(null, "cookieName", "cookieValue", null, -1, 
-                               false);
-        Cookie c2 = new Cookie(DOMAIN_NAME, "cookieName", "cookieValue");
-        Cookie[] parsed = new Cookie[] {c1, c2};
-
-        Header header = Cookie.createCookieHeader(DOMAIN_NAME, ROOT_PATH, false, parsed);
-        assertNotNull(header);
-    }
-
 }
+

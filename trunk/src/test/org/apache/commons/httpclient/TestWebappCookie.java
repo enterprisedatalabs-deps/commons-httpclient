@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.3 2002/02/04 15:26:43 dion Exp $
- * $Revision: 1.3 $
- * $Date: 2002/02/04 15:26:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappCookie.java,v 1.4 2002/03/15 22:52:07 marcsaeg Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/03/15 22:52:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,7 +82,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappCookie.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @version $Id: TestWebappCookie.java,v 1.4 2002/03/15 22:52:07 marcsaeg Exp $
  */
 public class TestWebappCookie extends TestWebappBase {
 
@@ -309,7 +309,7 @@ public class TestWebappCookie extends TestWebappBase {
         }
         assertEquals(200,method2.getStatusCode());
         assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-        assertTrue(method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+        assertTrue(method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; simplecookie=value</tt></p>") >= 0);
         assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
     }
 
@@ -345,7 +345,7 @@ public class TestWebappCookie extends TestWebappBase {
         }
         assertEquals(200,method2.getStatusCode());
         assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-        assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+        assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; simplecookie=value; domaincookie=value; $Domain=" + host + "</tt></p>") >= 0);
         assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
         assertTrue(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
     }
@@ -386,7 +386,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method2.getStatusCode());
             assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; simplecookie=value; domaincookie=value; $Domain=" + host + "</tt></p>") >= 0);
             assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
             assertTrue(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
@@ -420,7 +420,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method4.getStatusCode());
             assertTrue(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assertTrue(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; domaincookie=value; $Domain=" + host + "</tt></p>") >= 0);
             assertTrue(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
     }
@@ -461,7 +461,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method2.getStatusCode());
             assertTrue(method2.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
-            assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;simplecookie=value;$Path=/" + context + "/cookie;$Domain=" + host + ";domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method2.getResponseBodyAsString(),method2.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; simplecookie=value; domaincookie=value; $Domain=" + host + "</tt></p>") >= 0);
             assertTrue(method2.getResponseBodyAsString().indexOf("<tt>simplecookie=value</tt><br>") >= 0);
             assertTrue(method2.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
@@ -495,7 +495,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method4.getStatusCode());
             assertTrue(method4.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: PUT</title>") >= 0);
-            assertTrue(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;domaincookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method4.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; domaincookie=value; $Domain=" + host + "</tt></p>") >= 0);
             assertTrue(method4.getResponseBodyAsString().indexOf("<tt>domaincookie=value</tt><br>") >= 0);
         }
     }
@@ -532,7 +532,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method.getStatusCode());
             assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; pathcookie=value; $Path=/</tt></p>") >= 0);
             assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
         }
     }
@@ -569,7 +569,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method.getStatusCode());
             assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + ";$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; pathcookie=value; $Path=/" + context +"</tt></p>") >= 0);
             assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
         }
     }
@@ -606,7 +606,7 @@ public class TestWebappCookie extends TestWebappBase {
             }
             assertEquals(200,method.getStatusCode());
             assertTrue(method.getResponseBodyAsString().indexOf("<title>ReadCookieServlet: GET</title>") >= 0);
-            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1;pathcookie=value;$Path=/" + context + "/cookie;$Domain=" + host + "</tt></p>") >= 0);
+            assertTrue(method.getResponseBodyAsString().indexOf("<p><tt>Cookie: $Version=1; pathcookie=value; $Path=/" + context + "/cookie</tt></p>") >= 0);
             assertTrue(method.getResponseBodyAsString().indexOf("<tt>pathcookie=value</tt><br>") >= 0);
         }
     }
