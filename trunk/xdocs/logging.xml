@@ -3,7 +3,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="jsdever@apache.org">Jeff Dever</author>
-      <revision>$Id: logging.xml,v 1.4 2002/10/03 02:07:54 jsdever Exp $</revision>
+      <revision>$Id: logging.xml,v 1.5 2002/10/03 08:57:21 dion Exp $</revision>
    </properties>
 
    <body>
@@ -34,7 +34,7 @@
             information on authentication routines, you could turn up the 
             logging level for the Authenticator by setting the following 
             property:<br />
-            <code>org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient.Authenticator=trace</code><br \>
+            <code>org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient.Authenticator=trace</code><br />
             The default log level for all classes can be set to a default by
             using the following:<br />
             <code>org.apache.commons.logging.simplelog.defaultlog=info</code><br \>
