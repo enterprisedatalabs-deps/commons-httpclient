@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateUtil.java,v 1.2 2004/12/24 20:36:13 olegk Exp $
  * $Revision: 1.2 $
- * $Date: 2004/12/24 20:36:13 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -142,7 +142,7 @@ public class DateUtil {
             startDate = DEFAULT_TWO_DIGIT_YEAR_START;
         }
         // trim single quotes around date if present
-        // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+        // see issue #5279
         if (dateValue.length() > 1 
             && dateValue.startsWith("'") 
             && dateValue.endsWith("'")

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.11 2004/11/06 19:15:42 mbecke Exp $
  * $Revision: 1.11 $
- * $Date: 2004/11/06 19:15:42 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -111,7 +111,7 @@ public class DateParser {
         	dateFormats = DEFAULT_PATTERNS;
         }
         // trim single quotes around date if present
-        // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+        // see issue #5279
         if (dateValue.length() > 1 
             && dateValue.startsWith("'") 
             && dateValue.endsWith("'")

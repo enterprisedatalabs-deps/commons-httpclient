@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestMethodsExternalHost.java,v 1.15 2004/09/17 07:57:49 oglueck Exp $
  * $Revision: 1.15 $
- * $Date: 2004/09/17 07:57:49 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.methods.*;
  * @author Rodney Waldhoff
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Id: TestMethodsExternalHost.java,v 1.15 2004/09/17 07:57:49 oglueck Exp $
+ * @version $Id$
  */
 public class TestMethodsExternalHost extends TestCase {
 
@@ -194,7 +194,7 @@ public class TestMethodsExternalHost extends TestCase {
 
 
     /**
-     * http://nagoya.apache.org/bugzilla/show_bug.cgi?id=16864
+     * see issue #16864
      */
     public void testDomino_Go_Webserver404() throws Exception {
 

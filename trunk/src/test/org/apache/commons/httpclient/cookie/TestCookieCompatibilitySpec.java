@@ -318,7 +318,7 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
     }
 
 
-    // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+    // see issue #5279
     public void testQuotedExpiresAttribute() throws Exception {
         String headerValue = "custno=12345;Expires='Thu, 01-Jan-2070 00:00:10 GMT'";
 
