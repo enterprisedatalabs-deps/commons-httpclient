@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.21 2003/12/19 06:02:13 mbecke Exp $
- * $Revision: 1.159.2.21 $
- * $Date: 2003/12/19 06:02:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.159.2.22 2004/01/16 21:34:33 mbecke Exp $
+ * $Revision: 1.159.2.22 $
+ * $Date: 2004/01/16 21:34:33 $
  *
  * ====================================================================
  *
@@ -138,7 +138,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.159.2.21 $ $Date: 2003/12/19 06:02:13 $
+ * @version $Revision: 1.159.2.22 $ $Date: 2004/01/16 21:34:33 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -160,7 +160,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         } catch (SecurityException ignore) {
         }
         if (agent == null) {
-            agent = "Jakarta Commons-HttpClient/2.0rc2";
+            agent = "Jakarta Commons-HttpClient/2.0rc3";
         }
         USER_AGENT = new Header("User-Agent", agent);
     }
