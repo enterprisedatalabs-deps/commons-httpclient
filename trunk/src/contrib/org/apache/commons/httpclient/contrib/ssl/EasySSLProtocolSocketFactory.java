@@ -175,4 +175,13 @@ public class EasySSLProtocolSocketFactory implements SecureProtocolSocketFactory
             autoClose
         );
     }
+
+    public boolean equals(Object obj) {
+        return ((obj != null) && obj.getClass().equals(EasySSLProtocolSocketFactory.class));
+    }
+
+    public int hashCode() {
+        return EasySSLProtocolSocketFactory.class.hashCode();
+    }
+
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java,v 1.1 2003/05/17 15:40:00 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/05/17 15:40:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java,v 1.2 2004/01/27 22:18:49 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2004/01/27 22:18:49 $
  *
  * ====================================================================
  *
@@ -299,4 +299,18 @@ public class StrictSSLProtocolSocketFactory
         }
         return dn.substring(0, i);
     }
+    
+    public boolean equals(Object obj) {
+        if ((obj != null) && obj.getClass().equals(StrictSSLProtocolSocketFactory.class)) {
+            return ((StrictSSLProtocolSocketFactory) obj).getHostnameVerification() 
+                == this.verifyHostname;
+        } else {
+            return false;
+        }
+    }
+
+    public int hashCode() {
+        return StrictSSLProtocolSocketFactory.class.hashCode();
+    }
+
 }

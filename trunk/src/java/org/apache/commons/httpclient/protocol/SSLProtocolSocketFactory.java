@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/SSLProtocolSocketFactory.java,v 1.5 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/SSLProtocolSocketFactory.java,v 1.6 2004/01/27 22:18:47 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2004/01/27 22:18:47 $
  *
  * ====================================================================
  *
@@ -81,6 +81,19 @@ import javax.net.ssl.SSLSocketFactory;
 public class SSLProtocolSocketFactory implements SecureProtocolSocketFactory {
 
     /**
+     * The factory singleton.
+     */
+    private static final SSLProtocolSocketFactory factory = new SSLProtocolSocketFactory();
+    
+    /**
+     * Gets an singleton instance of the SSLProtocolSocketFactory.
+     * @return a SSLProtocolSocketFactory
+     */
+    static SSLProtocolSocketFactory getSocketFactory() {
+        return factory;
+    }    
+    
+    /**
      * Constructor for SSLProtocolSocketFactory.
      */
     public SSLProtocolSocketFactory() {
@@ -132,4 +145,18 @@ public class SSLProtocolSocketFactory implements SecureProtocolSocketFactory {
         );
     }
 
+    /**
+     * All instances of SSLProtocolSocketFactory are the same.
+     */
+    public boolean equals(Object obj) {
+        return ((obj != null) && obj.getClass().equals(SSLProtocolSocketFactory.class));
+    }
+
+    /**
+     * All instances of SSLProtocolSocketFactory have the same hash code.
+     */
+    public int hashCode() {
+        return SSLProtocolSocketFactory.class.hashCode();
+    }    
+    
 }
