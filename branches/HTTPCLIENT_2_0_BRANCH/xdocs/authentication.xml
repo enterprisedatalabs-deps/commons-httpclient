@@ -7,7 +7,7 @@
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian.sutton@ephox.com">Adrian Sutton</author>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: authentication.xml,v 1.5.2.4 2004/06/01 20:56:52 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
@@ -181,9 +181,9 @@ client.getState().setCredentials(null, null, defaultcreds);</source>
 	</section>
 
   <section name="Examples">
-      <p>There is an <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/BasicAuthenticationExample.java?rev=1.1.2.3&amp;only_with_tag=HTTPCLIENT_2_0_BRANCH">example</a> 
+      <p>There is an <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/src/examples/BasicAuthenticationExample.java">example</a> 
       of basic authentication available in the       
-      <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/?only_with_tag=HTTPCLIENT_2_0_BRANCH">example directory</a> in CVS.
+      <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/src/examples/">example directory</a> in Subversion.
       </p>
   </section>
   

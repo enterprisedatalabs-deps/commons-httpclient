@@ -4,7 +4,7 @@
   <properties>
     <title>Threading</title>
     <author email="becke@u.washington.edu">Michael Becke</author>
-    <revision>$Id: threading.xml,v 1.1.2.2 2003/10/28 01:56:10 mbecke Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
@@ -15,7 +15,7 @@
       	<li><a href="#MultiThreadedHttpConnectionManager">MultiThreadedHttpConnectionManager</a></li>
 	    <li><a href="#Connection Release">Connection Release</a></li>
 	  </ul>
-      <p>Please see the <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/MultiThreadedExample.java?rev=1.1&amp;content-type=text/vnd.viewcvs-markup">MultiThreadedExample</a>
+      <p>Please see the <a href="http://svn.apache.org/repos/asf/jakarta/commons/proper/httpclient/trunk/src/examples/MultiThreadedExample.java">MultiThreadedExample</a>
       	for a concrete example.</p>
     </section>
 
