@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.19 2002/09/02 14:52:47 jsdever Exp $
- * $Revision: 1.19 $
- * $Date: 2002/09/02 14:52:47 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.20 2002/09/08 05:35:09 sullis Exp $
+ * $Revision: 1.20 $
+ * $Date: 2002/09/08 05:35:09 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import javax.net.ssl.SSLSocketFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.19 $ $Date: 2002/09/02 14:52:47 $
+ * @version $Revision: 1.20 $ $Date: 2002/09/08 05:35:09 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -698,29 +698,36 @@ public class HttpConnection {
      */
     protected void closeSocketAndStreams() {
         log.trace("enter HttpConnection.closeSockedAndStreams()");
-        try {
-            _input.close();
-        } catch(Exception ex) {
-	    log.debug("Exception caught when closing input", ex);
-            // ignored
+        
+        if (null != _input) {
+	        try {
+	            _input.close();
+	        } catch(Exception ex) {
+		    log.debug("Exception caught when closing input", ex);
+	            // ignored
+	        }
+	        _input = null;
         }
-        _input = null;
 
-        try {
-            _output.close();
-        } catch(Exception ex) {
-	    log.debug("Exception caught when closing output", ex);
-            // ignored
-        }
-        _output = null;
+		if (null != _output) {
+	        try {
+	            _output.close();
+	        } catch(Exception ex) {
+		    log.debug("Exception caught when closing output", ex);
+	            // ignored
+	        }
+	        _output = null;
+		}
 
-        try {
-            _socket.close();
-        } catch(Exception ex) {
-	    log.debug("Exception caught when closing socket", ex);
-            // ignored
-        }
-        _socket = null;
+		if (null != _socket) {
+	        try {
+	            _socket.close();
+	        } catch(Exception ex) {
+		    log.debug("Exception caught when closing socket", ex);
+	            // ignored
+	        }
+	        _socket = null;
+		}
         _open = false;
         _tunnelEstablished = false;
         _usingSecureSocket = false;
