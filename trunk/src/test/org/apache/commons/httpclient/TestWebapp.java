@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.7 2003/02/12 12:30:44 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/02/12 12:30:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.8 2003/12/05 21:23:14 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/12/05 21:23:14 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import junit.framework.TestSuite;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebapp.java,v 1.7 2003/02/12 12:30:44 olegk Exp $
+ * @version $Id: TestWebapp.java,v 1.8 2003/12/05 21:23:14 oglueck Exp $
  */
 public class TestWebapp extends TestCase {
 
@@ -102,6 +102,7 @@ public class TestWebapp extends TestCase {
         suite.addTest(TestWebappPostMethod.suite());
         suite.addTest(TestWebappMultiPostMethod.suite());
         suite.addTest(TestWebappNoncompliant.suite());
+        suite.addTest(TestProxy.suite());
         return suite;
     }
 
