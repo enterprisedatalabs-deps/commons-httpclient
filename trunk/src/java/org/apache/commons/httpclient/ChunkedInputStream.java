@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.5 2002/09/26 12:40:33 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2002/09/26 12:40:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.6 2002/10/16 13:14:11 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/10/16 13:14:11 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -106,6 +106,10 @@ public class ChunkedInputStream extends InputStream {
         this.in = in;
         this.method = method;
         this.chunkSize = getChunkSizeFromInputStream(in);
+        if (chunkSize == 0) {
+            eof = true;
+            parseFooters();
+        }
         this.pos = 0;
     }
 
@@ -148,7 +152,7 @@ public class ChunkedInputStream extends InputStream {
     private void nextChunk() throws IOException {
         int cr = in.read();
         int lf = in.read();
-        if ((cr != '\r') &&
+        if ((cr != '\r') ||
             (lf != '\n')) throw new IOException("CRLF expected at end of chunk: "+cr+"/"+lf);
         chunkSize = getChunkSizeFromInputStream(in);
         pos = 0;
