@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.27 2001/08/08 17:45:23 rwaldhoff Exp $
- * $Revision: 1.27 $
- * $Date: 2001/08/08 17:45:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.28 2001/08/08 19:01:18 rwaldhoff Exp $
+ * $Revision: 1.28 $
+ * $Date: 2001/08/08 19:01:18 $
  *
  * ====================================================================
  *
@@ -427,6 +427,8 @@ public class HttpClient {
         boolean methodProcessed = false;
         boolean sentRequestBody = false;
 
+        String wwwAuthenticateValue = null;
+
         openConnection();
 
         while ((retries < 5) && (!methodProcessed)) {
@@ -510,8 +512,11 @@ public class HttpClient {
                 Header authenticateChallenge =
                     (Header) responseHeaders.get("www-authenticate");
                 if (authenticateChallenge != null) {
-                    state.setAuthenticateToken
-                        (authenticateChallenge.getValue());
+                    wwwAuthenticateValue = authenticateChallenge.getValue();
+                    // XXX FIX ME XXX
+                    // need to refactor some other stuff before removing
+                    // this way of passing the wwwAuthenticateValue
+                    state.setAuthenticateToken(wwwAuthenticateValue);
                     if (connectionInterceptor != null) {
                         connectionInterceptor.requiredAuthentication();
                     }
@@ -858,7 +863,7 @@ public class HttpClient {
      */
     protected byte[] sendRequestHeader(HttpMethod method)
         throws IOException, HttpException {
-
+        log.debug("HttpClient.sendRequestHeader(HttpMethod)");
         if (method.hasBeenUsed())
             throw new HttpException("Method has already been used");
 
@@ -906,9 +911,17 @@ public class HttpClient {
             }
         }
 
-        if (state.getAuthenticateToken() != null) {
-
-            String challengeResponse = Authenticator.challengeResponse(state);
+        // XXX FIX ME XXX
+        // need to refactor some other stuff before removing
+        // this way of passing the wwwAuthenticateValue
+        // if (null != wwwAuthenticateValue) {
+        if (null != state.getAuthenticateToken()) {
+            // XXX FIX ME XXX
+            // need to refactor some other stuff before removing
+            // this way of passing the wwwAuthenticateValue
+            // if (null != wwwAuthenticateValue) {
+            // String challengeResponse = Authenticator.challengeResponse(wwwAuthenticateValue,state);
+            String challengeResponse = Authenticator.challengeResponse(state.getAuthenticateToken(),state);
             if (challengeResponse != null) {
                 String authorizationHeader = "Authorization: " +  challengeResponse + "\r\n";
                 wireLog.info(">> \"" + authorizationHeader + "\"");
@@ -917,7 +930,6 @@ public class HttpClient {
                     connectionInterceptor.authenticate();
                 }
             }
-
         }
 
         // Send expectation header

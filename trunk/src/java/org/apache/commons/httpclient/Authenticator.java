@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.4 2001/08/08 16:51:05 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/08/08 16:51:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.5 2001/08/08 19:01:18 rwaldhoff Exp $
+ * $Revision: 1.5 $
+ * $Date: 2001/08/08 19:01:18 $
  *
  * ====================================================================
  *
@@ -94,7 +94,7 @@ public class Authenticator {
      * @param state State
      * @param credentials Credentials to use to answser the challenge
      * @return String response to the challenge
-     * @deprecated
+     * @deprecated Use {@link challengeResponse(java.lang.String,org.apache.commons.httpclient.State)}
      */
     public static String challengeResponse(State state,
                                            Credentials credentials)
@@ -125,12 +125,10 @@ public class Authenticator {
     }
 
 
-    public static String challengeResponse(State state) throws HttpException {
-        log.debug("Authenticator.challengeResponse(State)");
-        String challenge = state.getAuthenticateToken();
-        if (challenge == null) {
-            return null;
-        }
+    public static String challengeResponse(String challenge, State state) throws HttpException {
+        log.debug("Authenticator.challengeResponse(String, State)");
+
+        if(challenge == null) { return null; }
 
         int space = challenge.indexOf(' ');
         if(space < 0) {
@@ -166,7 +164,7 @@ public class Authenticator {
      * Generate a basic response.
      *
      * @param credentials Credentials to use to answser the challenge
-     * @deprecated
+     * @deprecated Use {@link basic(java.lang.String,org.apache.commons.httpclient.State)}
      */
     public static String basic(State state, Credentials credentials) {
         log.debug("Authenticator.basic(State,Credentials)");
