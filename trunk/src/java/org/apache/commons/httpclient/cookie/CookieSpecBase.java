@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.16 2003/06/12 19:12:16 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/06/12 19:12:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.17 2003/07/13 13:54:51 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/07/13 13:54:51 $
  *
  * ====================================================================
  *
@@ -70,7 +70,6 @@ import java.util.List;
 import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderElement;
-import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.util.DateParseException;
 import org.apache.commons.httpclient.util.DateParser;
@@ -166,14 +165,7 @@ public class CookieSpecBase implements CookieSpec {
             path = PATH_DELIM;
         }
         host = host.toLowerCase();
-    
-        HeaderElement[] headerElements = null;
-        try {
-            headerElements = HeaderElement.parse(header);
-        } catch (HttpException e) {
-            throw new MalformedCookieException(e.getMessage());
-        } 
-    
+
         String defaultPath = path;    
         int lastSlashIndex = defaultPath.lastIndexOf(PATH_DELIM);
         if (lastSlashIndex >= 0) {
@@ -182,6 +174,31 @@ public class CookieSpecBase implements CookieSpec {
                 lastSlashIndex = 1;
             }
             defaultPath = defaultPath.substring(0, lastSlashIndex);
+        }
+
+        HeaderElement[] headerElements = null;
+
+        boolean isNetscapeCookie = false; 
+        int i1 = header.toLowerCase().indexOf("expires=");
+        if (i1 != -1) {
+            i1 += "expires=".length();
+            int i2 = header.indexOf(";", i1);
+            if (i2 == -1) {
+                i2 = header.length(); 
+            }
+            try {
+                DateParser.parseDate(header.substring(i1, i2));
+                isNetscapeCookie = true; 
+            } catch(DateParseException e) {
+                // Does not look like a valid expiry date
+            }
+        }
+        if (isNetscapeCookie) {
+            headerElements = new HeaderElement[] {
+                    new HeaderElement(header.toCharArray())
+            };
+        } else {
+            headerElements = HeaderElement.parseElements(header.toCharArray());
         }
         
         Cookie[] cookies = new Cookie[headerElements.length];
@@ -330,14 +347,6 @@ public class CookieSpecBase implements CookieSpec {
             if (paramValue == null) {
                 throw new MalformedCookieException(
                     "Missing value for expires attribute");
-            }
-            // trim single quotes around expiry if present
-            // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
-            if (paramValue.length() > 1 
-                && paramValue.startsWith("'") 
-                && paramValue.endsWith("'")) {
-                paramValue 
-                    = paramValue.substring (1, paramValue.length() - 1);
             }
 
             try {

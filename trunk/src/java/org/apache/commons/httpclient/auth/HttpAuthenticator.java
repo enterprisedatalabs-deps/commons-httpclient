@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.7 2003/05/26 22:07:22 oglueck Exp $
- * $Revision: 1.7 $
- * $Date: 2003/05/26 22:07:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.8 2003/07/13 13:54:51 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/07/13 13:54:51 $
  *
  * ====================================================================
  *
@@ -261,7 +261,7 @@ public final class HttpAuthenticator {
      * 
      * @throws AuthenticationException when a parsing or other error occurs
 
-     * @see HttpState#setCredentials(String,Credentials)
+     * @see HttpState#setCredentials(String,String,Credentials)
      */
     public static boolean authenticateProxyDefault(
         HttpMethod method, 
@@ -342,7 +342,7 @@ public final class HttpAuthenticator {
      * 
      * @throws AuthenticationException when a parsing or other error occurs
 
-     * @see HttpState#setCredentials(String,Credentials)
+     * @see HttpState#setCredentials(String,String,Credentials)
      */
     public static boolean authenticate(
         AuthScheme authscheme, 
@@ -374,7 +374,7 @@ public final class HttpAuthenticator {
      * 
      * @throws AuthenticationException when a parsing or other error occurs
 
-     * @see HttpState#setCredentials(String,Credentials)
+     * @see HttpState#setCredentials(String,String,Credentials)
      */
     public static boolean authenticateProxy(
         AuthScheme authscheme, 

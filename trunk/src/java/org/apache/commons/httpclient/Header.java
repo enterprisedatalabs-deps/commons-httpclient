@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.10 2003/01/28 04:40:20 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2003/01/28 04:40:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.11 2003/07/13 13:54:50 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/07/13 13:54:50 $
  *
  * ====================================================================
  *
@@ -68,7 +68,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.10 $ $Date: 2003/01/28 04:40:20 $
+ * @version $Revision: 1.11 $ $Date: 2003/07/13 13:54:50 $
  */
 public class Header extends NameValuePair {
 
@@ -123,9 +123,23 @@ public class Header extends NameValuePair {
      * @see HeaderElement#parse
      * @throws HttpException When ? occurs
      * @return an array of header elements
+     * 
+     * @deprecated Use #getElements
      */
     public HeaderElement[] getValues() throws HttpException {
         return HeaderElement.parse(getValue());
+    }
+
+    /**
+     * Returns an array of {@link HeaderElement}s
+     * constructed from my value.
+     *
+     * @see HeaderElement#parseElements(String)
+     * 
+     * @return an array of header elements
+     */
+    public HeaderElement[] getElements() {
+        return HeaderElement.parseElements(getValue());
     }
 
 }

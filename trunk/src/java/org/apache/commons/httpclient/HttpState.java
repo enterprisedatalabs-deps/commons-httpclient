@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.24 2003/07/05 22:31:20 olegk Exp $
- * $Revision: 1.24 $
- * $Date: 2003/07/05 22:31:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.25 2003/07/13 13:54:50 olegk Exp $
+ * $Revision: 1.25 $
+ * $Date: 2003/07/13 13:54:50 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.24 $ $Date: 2003/07/05 22:31:20 $
+ * @version $Revision: 1.25 $ $Date: 2003/07/13 13:54:50 $
  * 
  */
 public class HttpState {
@@ -233,7 +233,7 @@ public class HttpState {
      * 
      * @return an array of my {@link Cookie}s.
      * 
-     * @see #getCookies(String, int, String, boolean, java.util.Date)
+     * @see #getCookies(String, int, String, boolean)
      * 
      */
     public synchronized Cookie[] getCookies() {
@@ -251,8 +251,9 @@ public class HttpState {
      * @param secure <code>true</code> when using HTTPS
      * @return an array of my {@link Cookie}s.
      * 
-     * @see Cookie#matches
      * @see #getCookies()
+     * 
+     * @deprecated Use {@link CookieSpec#match(String,int,String,boolean,Cookie)}
      * 
      */
     public synchronized Cookie[] getCookies(
@@ -455,8 +456,8 @@ public class HttpState {
      * @param proxyHost the proxy host
      * @param credentials the authentication credentials for the given realm
      * 
-     * @see #getProxyCredentials(String)
-     * @see #setCredentials(String, Credentials)
+     * @see #getProxyCredentials(String,String)
+     * @see #setCredentials(String, String, Credentials)
      * 
      */
     public synchronized void setProxyCredentials(

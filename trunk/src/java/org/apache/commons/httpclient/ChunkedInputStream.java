@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.16 2003/05/08 17:33:51 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/05/08 17:33:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.17 2003/07/13 13:54:50 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/07/13 13:54:50 $
  *
  * ====================================================================
  *
@@ -77,8 +77,6 @@ import java.io.InputStream;
  * which allows for the seamless invocation of subsequent HTTP 1.1 calls, while
  * not requiring the client to remember to read the entire contents of the
  * response.</p>
- *
- * @see ResponseInputStream
  *
  * @author Ortwin Glück
  * @author Sean C. Sullivan

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.18 2003/04/14 04:06:55 mbecke Exp $
- * $Revision: 1.18 $
- * $Date: 2003/04/14 04:06:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.19 2003/07/13 13:54:50 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/07/13 13:54:50 $
  *
  * ====================================================================
  *
@@ -63,14 +63,12 @@
 
 package org.apache.commons.httpclient;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.commons.httpclient.util.ParameterParser;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-
-import java.util.BitSet;
-import java.util.NoSuchElementException;
-import java.util.StringTokenizer;
-import java.util.Vector;
-
 
 /**
  * <p>One element of an HTTP header's value.</p>
@@ -114,9 +112,10 @@ import java.util.Vector;
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @author <a href="mailto:oleg@ural.com">Oleg Kalnichevski</a>
  * 
  * @since 1.0
- * @version $Revision: 1.18 $ $Date: 2003/04/14 04:06:55 $
+ * @version $Revision: 1.19 $ $Date: 2003/07/13 13:54:50 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -148,87 +147,47 @@ public class HeaderElement extends NameValuePair {
     public HeaderElement(String name, String value,
             NameValuePair[] parameters) {
         super(name, value);
-        setParameters(parameters);
+        this.parameters = parameters;
+    }
+
+    /**
+     * Constructor with array of characters.
+     *
+     * @param chars the array of characters
+     * @param offset - the initial offset.
+     * @param length - the length.
+     */
+    public HeaderElement(char[] chars, int offset, int length) {
+        this();
+        if (chars == null) {
+            return;
+        }
+        ParameterParser parser = new ParameterParser();
+        List params = parser.parse(chars, offset, length, ';');
+        if (params.size() > 0) {
+            NameValuePair element = (NameValuePair)params.remove(0);
+            setName(element.getName());  
+            setValue(element.getValue());
+            if (params.size() > 0) {
+                this.parameters = (NameValuePair[])
+                    params.toArray(new NameValuePair[params.size()]);    
+            }
+        }
+    }
+
+    /**
+     * Constructor with array of characters.
+     *
+     * @param chars the array of characters
+     */
+    public HeaderElement(char[] chars) {
+        this(chars, 0, chars.length);
     }
 
     // -------------------------------------------------------- Constants
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HeaderElement.class);
-
-    /**
-     * Map of numeric values to whether or not the
-     * corresponding character is a "separator
-     * character" (tspecial).
-     */
-    private static final BitSet SEPARATORS = new BitSet(128);
-
-    /**
-     * Map of numeric values to whether or not the
-     * corresponding character is a "token
-     * character".
-     */
-    private static final BitSet TOKEN_CHAR = new BitSet(128);
-
-    /**
-     * Map of numeric values to whether or not the
-     * corresponding character is an "unsafe
-     * character".
-     */
-    private static final BitSet UNSAFE_CHAR = new BitSet(128);
-
-    /**
-     * Static initializer for {@link #SEPARATORS},
-     * {@link #TOKEN_CHAR}, and {@link #UNSAFE_CHAR}.
-     */
-    static {
-        // rfc-2068 tspecial
-        SEPARATORS.set('(');
-        SEPARATORS.set(')');
-        SEPARATORS.set('<');
-        SEPARATORS.set('>');
-        SEPARATORS.set('@');
-        SEPARATORS.set(',');
-        SEPARATORS.set(';');
-        SEPARATORS.set(':');
-        SEPARATORS.set('\\');
-        SEPARATORS.set('"');
-        SEPARATORS.set('/');
-        SEPARATORS.set('[');
-        SEPARATORS.set(']');
-        SEPARATORS.set('?');
-        SEPARATORS.set('=');
-        SEPARATORS.set('{');
-        SEPARATORS.set('}');
-        SEPARATORS.set(' ');
-        SEPARATORS.set('\t');
-
-        // rfc-2068 token
-        for (int ch = 32; ch < 127; ch++) {
-            TOKEN_CHAR.set(ch);
-        }
-        TOKEN_CHAR.xor(SEPARATORS);
-
-        // rfc-1738 unsafe characters, including CTL and SP, and excluding
-        // "#" and "%"
-        for (int ch = 0; ch < 32; ch++) {
-            UNSAFE_CHAR.set(ch);
-        }
-        UNSAFE_CHAR.set(' ');
-        UNSAFE_CHAR.set('<');
-        UNSAFE_CHAR.set('>');
-        UNSAFE_CHAR.set('"');
-        UNSAFE_CHAR.set('{');
-        UNSAFE_CHAR.set('}');
-        UNSAFE_CHAR.set('|');
-        UNSAFE_CHAR.set('\\');
-        UNSAFE_CHAR.set('^');
-        UNSAFE_CHAR.set('~');
-        UNSAFE_CHAR.set('[');
-        UNSAFE_CHAR.set(']');
-        UNSAFE_CHAR.set('`');
-        UNSAFE_CHAR.set(127);
-    }
 
     // ----------------------------------------------------- Instance Variables
 
@@ -247,14 +206,49 @@ public class HeaderElement extends NameValuePair {
         return this.parameters;
     }
 
-    /**
-     * 
-     * @param pairs The new parameters.  May be null.
-     */
-    protected void setParameters(final NameValuePair[] pairs) {
-        parameters = pairs;
-    }
     // --------------------------------------------------------- Public Methods
+
+    /**
+     * This parses the value part of a header. The result is an array of
+     * HeaderElement objects.
+     *
+     * @param headerValue  the array of char representation of the header value
+     *                     (as received from the web server).
+     * @return array of {@link HeaderElement}s.
+     */
+    public static final HeaderElement[] parseElements(char[] headerValue) {
+            
+        LOG.trace("enter HeaderElement.parseElements(char[])");
+
+        if (headerValue == null) {
+            return new HeaderElement[] {};
+        }
+        List elements = new ArrayList(); 
+        
+        int i = 0;
+        int from = 0;
+        int len = headerValue.length;
+        boolean qouted = false;
+        while(i < len) {
+            char ch = headerValue[i];
+            if (ch == '"') {
+                qouted = !qouted;
+            }
+            HeaderElement element = null;
+            if ((!qouted) && (ch == ',')) {
+                element = new HeaderElement(headerValue, from, i);
+                from = i + 1;
+            } else if (i == len - 1) {
+                element = new HeaderElement(headerValue, from, len);
+            }
+            if ((element != null) && (element.getName() != null)) {
+                elements.add(element);
+            }
+            i++;
+        }
+        return (HeaderElement[])
+            elements.toArray(new HeaderElement[elements.size()]);
+    }
 
     /**
      * This parses the value part of a header. The result is an array of
@@ -262,8 +256,29 @@ public class HeaderElement extends NameValuePair {
      *
      * @param headerValue  the string representation of the header value
      *                     (as received from the web server).
-     * @return the header elements containing <code>Header</code> elements.
+     * @return array of {@link HeaderElement}s.
      * @throws HttpException if the above syntax rules are violated.
+     */
+    public static final HeaderElement[] parseElements(String headerValue) {
+            
+        LOG.trace("enter HeaderElement.parseElements(String)");
+
+        if (headerValue == null) {
+            return new HeaderElement[] {};
+        }
+        return parseElements(headerValue.toCharArray());
+    }
+
+    /**
+     * This parses the value part of a header. The result is an array of
+     * HeaderElement objects.
+     *
+     * @param headerValue  the string representation of the header value
+     *                     (as received from the web server).
+     * @return array of {@link HeaderElement}s.
+     * @throws HttpException if the above syntax rules are violated.
+     * 
+     * @deprecated Use #parseElements(String).
      */
     public static final HeaderElement[] parse(String headerValue)
         throws HttpException {
@@ -271,163 +286,11 @@ public class HeaderElement extends NameValuePair {
         LOG.trace("enter HeaderElement.parse(String)");
 
         if (headerValue == null) {
-            return null;
+            return new HeaderElement[] {};
         }
-        
-        Vector elements = new Vector();
-        StringTokenizer tokenizer =
-            new StringTokenizer(headerValue.trim(), ",");
-
-        while (tokenizer.countTokens() > 0) {
-            String nextToken = tokenizer.nextToken();
-
-            // FIXME: refactor into private method named ?
-            // careful... there may have been a comma in a quoted string
-            try {
-                while (HeaderElement.hasOddNumberOfQuotationMarks(nextToken)) {
-                    nextToken += "," + tokenizer.nextToken();
-                }
-            } catch (NoSuchElementException exception) {
-                throw new HttpException(
-                    "Bad header format: wrong number of quotation marks");
-            }
-
-            // FIXME: Refactor out into a private method named ?
-            try {
-                /*
-                 * Following to RFC 2109 and 2965, in order not to conflict
-                 * with the next header element, make it sure to parse tokens.
-                 * the expires date format is "Wdy, DD-Mon-YY HH:MM:SS GMT".
-                 * Notice that there is always comma(',') sign.
-                 * For the general cases, rfc1123-date, rfc850-date.
-                 */
-                if (tokenizer.hasMoreTokens()) {
-                    String s = nextToken.toLowerCase();
-                    if (s.endsWith("mon") 
-                        || s.endsWith("tue")
-                        || s.endsWith("wed") 
-                        || s.endsWith("thu")
-                        || s.endsWith("fri")
-                        || s.endsWith("sat")
-                        || s.endsWith("sun")
-                        || s.endsWith("monday") 
-                        || s.endsWith("tuesday") 
-                        || s.endsWith("wednesday") 
-                        || s.endsWith("thursday") 
-                        || s.endsWith("friday") 
-                        || s.endsWith("saturday") 
-                        || s.endsWith("sunday")) {
-
-                        nextToken += "," + tokenizer.nextToken();
-                    }
-                }
-            } catch (NoSuchElementException exception) {
-                throw new HttpException
-                    ("Bad header format: parsing with wrong header elements");
-            }
-
-            String tmp = nextToken.trim();
-            if (!tmp.endsWith(";")) {
-                tmp += ";";
-            }
-            char[] header = tmp.toCharArray();
-
-            // FIXME: refactor into a private method named? parseElement?
-            boolean inAString = false;
-            int startPos = 0;
-            HeaderElement element = new HeaderElement();
-            Vector paramlist = new Vector();
-            for (int i = 0 ; i < header.length ; i++) {
-                if (header[i] == ';' && !inAString) {
-                    NameValuePair pair = parsePair(header, startPos, i);
-                    if (pair == null) {
-                        throw new HttpException(
-                            "Bad header format: empty name/value pair in" 
-                            + nextToken);
-
-                    // the first name/value pair are handled differently
-                    } else if (startPos == 0) {
-                        element.setName(pair.getName());
-                        element.setValue(pair.getValue());
-                    } else {
-                        paramlist.addElement(pair);
-                    }
-                    startPos = i + 1;
-                } else if (header[i] == '"' 
-                    && !(inAString && i > 0 && header[i - 1] == '\\')) {
-                    inAString = !inAString;
-                }
-            }
-
-            // now let's add all the parameters into the header element
-            if (paramlist.size() > 0) {
-                NameValuePair[] tmp2 = new NameValuePair[paramlist.size()];
-                paramlist.copyInto((NameValuePair[]) tmp2);
-                element.setParameters (tmp2);
-                paramlist.removeAllElements();
-            }
-
-            // and save the header element into the list of header elements
-            elements.addElement(element);
-        }
-
-        HeaderElement[] headerElements = new HeaderElement[elements.size()];
-        elements.copyInto((HeaderElement[]) headerElements);
-        return headerElements;
+        return parseElements(headerValue.toCharArray());
     }
-
-    /**
-     * Return <tt>true</tt> if <i>string</i> has
-     * an odd number of <tt>"</tt> characters.
-     *
-     * @param string the string to test
-     * @return true if there are an odd number of quotation marks, false 
-     *      otherwise
-     */
-    private static final boolean hasOddNumberOfQuotationMarks(String string) {
-        boolean odd = false;
-        int start = -1;
-        while ((start = string.indexOf('"', start + 1)) != -1) {
-            odd = !odd;
-        }
-        return odd;
-    }
-
-    /**
-     * Parse a header character array into a {@link NameValuePair}
-     *
-     * @param header the character array to parse
-     * @param start the starting position of the text within the array
-     * @param end the end position of the text within the array
-     * @return a {@link NameValuePair} representing the header
-     */
-    private static final NameValuePair parsePair(char[] header, 
-        int start, int end) {
-            
-        LOG.trace("enter HeaderElement.parsePair(char[], int, int)");
-
-        NameValuePair pair = null;
-        String name = new String(header, start, end - start).trim();
-        String value = null;
-
-        //TODO: This would certainly benefit from a StringBuffer
-        int index = name.indexOf("=");
-        if (index >= 0) {
-            if ((index + 1) < name.length()) {
-                value = name.substring(index + 1).trim();
-                // strip quotation marks
-                if (value.startsWith("\"") && value.endsWith("\"")) {
-                    value = value.substring(1, value.length() - 1);
-                }
-            }
-            name = name.substring(0, index).trim();
-        }
-
-        pair = new NameValuePair(name, value);
-
-        return pair;
-    }
-
+         
 
     /**
      * Returns parameter with the given name, if found. Otherwise null 
@@ -438,8 +301,11 @@ public class HeaderElement extends NameValuePair {
      */
 
     public NameValuePair getParameterByName(String name) {
+
+        LOG.trace("enter HeaderElement.getParameterByName(String)");
+
         if (name == null) {
-            throw new NullPointerException("Name is null");
+            throw new IllegalArgumentException("Name may not be null");
         } 
         NameValuePair found = null;
         NameValuePair parameters[] = getParameters();
@@ -454,7 +320,6 @@ public class HeaderElement extends NameValuePair {
         }
         return found;
     }
-
 
 }
 

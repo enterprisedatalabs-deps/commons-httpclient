@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeaderElement.java,v 1.5 2003/01/28 04:40:23 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/28 04:40:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeaderElement.java,v 1.6 2003/07/13 13:54:51 olegk Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/07/13 13:54:51 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,8 @@ import junit.framework.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Id: TestHeaderElement.java,v 1.5 2003/01/28 04:40:23 jsdever Exp $
+ * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
+ * @version $Id: TestHeaderElement.java,v 1.6 2003/07/13 13:54:51 olegk Exp $
  */
 public class TestHeaderElement extends TestNVP {
 
@@ -108,7 +109,7 @@ public class TestHeaderElement extends TestNVP {
         // this is derived from the old main method in HeaderElement
         String headerValue = "name1 = value1; name2; name3=\"value3\" , name4=value4; " +
             "name5=value5, name6= ; name7 = value7; name8 = \" value8\"";
-        HeaderElement[] elements = HeaderElement.parse(headerValue);
+        HeaderElement[] elements = HeaderElement.parseElements(headerValue);
         // there are 3 elements
         assertEquals(3,elements.length);
         // 1st element
@@ -129,12 +130,32 @@ public class TestHeaderElement extends TestNVP {
         assertEquals("value5",elements[1].getParameters()[0].getValue());
         // 3rd element
         assertEquals("name6",elements[2].getName());
-        assertTrue(null == elements[2].getValue());
+        assertEquals(null,elements[2].getValue());
         // 3rd element has 2 getParameters()
         assertEquals(2,elements[2].getParameters().length);
         assertEquals("name7",elements[2].getParameters()[0].getName());
         assertEquals("value7",elements[2].getParameters()[0].getValue());
         assertEquals("name8",elements[2].getParameters()[1].getName());
         assertEquals(" value8",elements[2].getParameters()[1].getValue());
+    }
+
+    public void testFringeCase1() throws Exception {
+        String headerValue = "name1 = value1,";
+        HeaderElement[] elements = HeaderElement.parseElements(headerValue);
+        assertEquals("Number of elements", 1, elements.length);
+    }
+
+
+    public void testFringeCase2() throws Exception {
+        String headerValue = "name1 = value1, ";
+        HeaderElement[] elements = HeaderElement.parseElements(headerValue);
+        assertEquals("Number of elements", 1, elements.length);
+    }
+
+
+    public void testFringeCase3() throws Exception {
+        String headerValue = ",, ,, ,";
+        HeaderElement[] elements = HeaderElement.parseElements(headerValue);
+        assertEquals("Number of elements", 0, elements.length);
     }
 }

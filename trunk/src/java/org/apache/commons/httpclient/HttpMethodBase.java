@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.164 2003/07/11 01:07:29 mbecke Exp $
- * $Revision: 1.164 $
- * $Date: 2003/07/11 01:07:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.165 2003/07/13 13:54:50 olegk Exp $
+ * $Revision: 1.165 $
+ * $Date: 2003/07/13 13:54:50 $
  *
  * ====================================================================
  *
@@ -138,7 +138,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.164 $ $Date: 2003/07/11 01:07:29 $
+ * @version $Revision: 1.165 $ $Date: 2003/07/13 13:54:50 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2054,7 +2054,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     LOG.warn("Unsupported transfer encoding: " + transferEncoding);
                 }
             }
-            HeaderElement[] encodings = transferEncodingHeader.getValues();
+            HeaderElement[] encodings = transferEncodingHeader.getElements();
             // The chunked encoding must be the last one applied
             // RFC2616, 14.41
             int len = encodings.length;            
@@ -2655,20 +2655,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter getContentCharSet( Header contentheader )");
         String charset = null;
         if (contentheader != null) {
-            try {
-                HeaderElement values[] = contentheader.getValues();
-                // I expect only one header element to be there
-                // No more. no less
-                if (values.length == 1) {
-                    NameValuePair param = values[0].getParameterByName("charset");
-                    if (param != null) {
-                        // If I get anything "funny" 
-                        // UnsupportedEncondingException will result
-                        charset = param.getValue();
-                    }
+            HeaderElement values[] = contentheader.getElements();
+            // I expect only one header element to be there
+            // No more. no less
+            if (values.length == 1) {
+                NameValuePair param = values[0].getParameterByName("charset");
+                if (param != null) {
+                    // If I get anything "funny" 
+                    // UnsupportedEncondingException will result
+                    charset = param.getValue();
                 }
-            } catch (HttpException e) {
-                LOG.error(e);
             }
         }
         if (charset == null) {
