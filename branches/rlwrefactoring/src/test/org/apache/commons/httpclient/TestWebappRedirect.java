@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
- * $Revision: 1.1.2.3 $
- * $Date: 2001/08/15 23:19:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
+ * $Revision: 1.1.2.4 $
+ * $Date: 2001/08/16 23:59:14 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -33,7 +33,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
  */
 public class TestWebappRedirect extends TestCase {
 
@@ -152,7 +152,7 @@ public class TestWebappRedirect extends TestCase {
         PutMethod method = new PutMethod("/" + context + "/redirect");
         method.setFollowRedirects(true);
         method.setQueryString("to=" + URLEncoder.encode("http://" + host + ":" + port + "/" + context + "/body?foo=bar&bar=foo"));
-        method.setData("This is data to be sent in the body of an HTTP PUT.");
+        method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -163,7 +163,4 @@ public class TestWebappRedirect extends TestCase {
         assertEquals(200,method.getStatusCode());
     }
 }
-
-
-
 

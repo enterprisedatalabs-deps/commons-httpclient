@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
- * $Revision: 1.1.2.3 $
- * $Date: 2001/08/15 23:19:34 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
+ * $Revision: 1.1.2.4 $
+ * $Date: 2001/08/16 23:59:14 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappMethods.java,v 1.1.2.3 2001/08/15 23:19:34 rwaldhoff Exp $
+ * @version $Id: TestWebappMethods.java,v 1.1.2.4 2001/08/16 23:59:14 rwaldhoff Exp $
  */
 public class TestWebappMethods extends TestCase {
 
@@ -281,7 +281,7 @@ public class TestWebappMethods extends TestCase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         PutMethod method = new PutMethod("/" + context + "/body");
-        method.setData("This is data to be sent in the body of an HTTP PUT.");
+        method.setRequestBody("This is data to be sent in the body of an HTTP PUT.");
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

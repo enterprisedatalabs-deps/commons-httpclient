@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.18 2001/08/16 15:04:49 rwaldhoff Exp $
- * $Revision: 1.10.2.18 $
- * $Date: 2001/08/16 15:04:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.19 2001/08/16 23:59:14 rwaldhoff Exp $
+ * $Revision: 1.10.2.19 $
+ * $Date: 2001/08/16 23:59:14 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -62,7 +62,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.18 2001/08/16 15:04:49 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.19 2001/08/16 23:59:14 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -384,6 +384,16 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             readResponse(state,connection);
 
+            if(HttpStatus.SC_CONTINUE == statusCode) {
+                if(!bodySent) {
+                    bodySent = writeRequestBody(state,connection);
+                    readResponse(state,connection);
+                } else {
+                    log.warn("HttpMethodBase.execute(): received 100 response, but I've already sent the response.");
+                    break;
+                }
+            }
+
             if(!http11) {
                 log.debug("HttpMethodBase.execute(): closing connection since we're using HTTP/1.0");
                 connection.close();
@@ -392,16 +402,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                 if(null != connectionHeader && "close".equalsIgnoreCase(connectionHeader.getValue())) {
                     log.debug("HttpMethodBase.execute(): closing connection since \"Connection: close\" header found.");
                     connection.close();
-                }
-            }
-
-            if(HttpStatus.SC_CONTINUE == statusCode) {
-                if(!bodySent) {
-                    bodySent = writeRequestBody(state,connection);
-                    readResponse(state,connection);
-                } else {
-                    log.warn("HttpMethodBase.execute(): received 100 response, but I've already sent the response.");
-                    break;
                 }
             }
 
@@ -418,13 +418,19 @@ public abstract class HttpMethodBase implements HttpMethod {
                         realms.add(foo);
                     }
 
-                    if(null == Authenticator.challengeResponse(wwwauth.getValue(),state)) {
+                    String authresponse = null;
+                    try {
+                        authresponse = Authenticator.challengeResponse(wwwauth.getValue(),state);
+                    } catch(HttpException e) {
+                        // ignored
+                    }
+                    if(null == authresponse) {
                         // won't be able to authenticate to this challenge
                         // without additional information
                         if(log.isDebugEnabled()) {
                             log.debug("HttpMethodBase.execute(): Server demands authentication credentials, but none are available, so aborting.");
                         }
-                        return HttpStatus.SC_UNAUTHORIZED;
+                        break;
                     } else {
                         if(log.isDebugEnabled()) {
                             log.debug("HttpMethodBase.execute(): Server demands authentication credentials, will try again.");
@@ -668,7 +674,12 @@ public abstract class HttpMethodBase implements HttpMethod {
         if(!requestHeaders.containsKey("authorization")) {
             Header wwwAuthenticateHeader = (Header)(responseHeaders.get("www-authenticate"));
             if(null != wwwAuthenticateHeader) {
-                String challengeResponse = Authenticator.challengeResponse(wwwAuthenticateHeader.getValue(),state);
+                String challengeResponse = null;
+                try {
+                    challengeResponse = Authenticator.challengeResponse(wwwAuthenticateHeader.getValue(),state);
+                } catch(HttpException e) {
+                    // ignored
+                }
                 if (challengeResponse != null) {
                     setRequestHeader("Authorization",challengeResponse);
                 }
