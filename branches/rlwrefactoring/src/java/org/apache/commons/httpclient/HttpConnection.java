@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.10 2001/10/01 16:58:02 rwaldhoff Exp $
- * $Revision: 1.1.2.10 $
- * $Date: 2001/10/01 16:58:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.1.2.11 2001/10/01 21:39:36 rwaldhoff Exp $
+ * $Revision: 1.1.2.11 $
+ * $Date: 2001/10/01 21:39:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -77,7 +77,7 @@ import java.lang.reflect.Method;
  * pair, together with the relevant attributes.
  * </p>
  * @author Rod Waldhoff
- * @version $Revision: 1.1.2.10 $ $Date: 2001/10/01 16:58:02 $
+ * @version $Revision: 1.1.2.11 $ $Date: 2001/10/01 21:39:36 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -334,7 +334,7 @@ public class HttpConnection {
     public void write(byte[] data) throws IOException, IllegalStateException {
         log.debug("HttpConnection.write(byte[])");
         assertOpen();
-        if(wireLog.isInfoEnabled() && data.length > 0) {
+        if(wireLog.isInfoEnabled() && (data.length > 0)) {
             wireLog.info(">> \"" + new String(data) + "\"");
         }
         try {
@@ -357,7 +357,7 @@ public class HttpConnection {
     public void writeLine(byte[] data) throws IOException, IllegalStateException {
         log.debug("HttpConnection.writeLine(byte[])");
         assertOpen();
-        if(wireLog.isInfoEnabled() && data.length > 0) {
+        if(wireLog.isInfoEnabled() && (data.length > 0)) {
             wireLog.info(">> \"" + new String(data) + "\"");
         }
         _output.write(data);

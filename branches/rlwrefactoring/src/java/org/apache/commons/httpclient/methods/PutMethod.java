@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.15 2001/10/01 16:58:04 rwaldhoff Exp $
- * $Revision: 1.3.2.15 $
- * $Date: 2001/10/01 16:58:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.16 2001/10/01 21:39:36 rwaldhoff Exp $
+ * $Revision: 1.3.2.16 $
+ * $Date: 2001/10/01 21:39:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -157,17 +157,17 @@ public class PutMethod
     /**
      * Set my request body content to the contents of a byte array.
      */
-    public void setRequestBody(byte[] data) {
+    public void setRequestBody(byte[] bodydata) {
         checkNotUsed();
-        this.data = data;
+        this.data = bodydata;
     }
 
     /**
      * Set my request body content to the contents of a string.
      */
-    public void setRequestBody(String data) {
+    public void setRequestBody(String bodydata) {
         checkNotUsed();
-        setRequestBody(data.getBytes());
+        setRequestBody(bodydata.getBytes());
     }
 
     /**

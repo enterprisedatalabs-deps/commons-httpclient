@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.26 2001/10/01 16:58:02 rwaldhoff Exp $
- * $Revision: 1.10.2.26 $
- * $Date: 2001/10/01 16:58:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.27 2001/10/01 21:39:36 rwaldhoff Exp $
+ * $Revision: 1.10.2.27 $
+ * $Date: 2001/10/01 21:39:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.10.2.26 $ $Date: 2001/10/01 16:58:02 $
+ * @version $Revision: 1.10.2.27 $ $Date: 2001/10/01 21:39:36 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -783,7 +783,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if(!requestHeaders.containsKey("content-length")) {
             if(-1 < len) {
                 setRequestHeader("Content-Length",String.valueOf(len));
-            } else if(http11 && len < 0) {
+            } else if(http11 && (len < 0)) {
                 setRequestHeader("Transfer-Encoding","chunked");
             }
         }
@@ -1189,14 +1189,14 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Generate an HTTP/S request line according to
      * the specified attributes.
      */
-    protected static String generateRequestLine(HttpConnection connection, String name, String path, String queryString, String protocol) {
+    protected static String generateRequestLine(HttpConnection connection, String name, String reqPath, String qString, String protocol) {
         StringBuffer buf = new StringBuffer();
-        buf.append(null == path ? "/" : URIUtil.encode(path,URIUtil.pathSafe()));
-        if(null != queryString) {
-            if(queryString.indexOf("?") < 0) {
+        buf.append(null == reqPath ? "/" : URIUtil.encode(reqPath,URIUtil.pathSafe()));
+        if(null != qString) {
+            if(qString.indexOf("?") < 0) {
                 buf.append("?");
             }
-            buf.append(queryString);
+            buf.append(qString);
         }
 
         if(!connection.isProxied()) {

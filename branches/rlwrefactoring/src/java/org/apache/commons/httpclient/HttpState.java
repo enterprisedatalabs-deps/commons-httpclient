@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.1.2.2 2001/10/01 16:58:03 rwaldhoff Exp $
- * $Revision: 1.1.2.2 $
- * $Date: 2001/10/01 16:58:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.1.2.3 2001/10/01 21:39:36 rwaldhoff Exp $
+ * $Revision: 1.1.2.3 $
+ * $Date: 2001/10/01 21:39:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import java.util.Iterator;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.1.2.2 $ $Date: 2001/10/01 16:58:03 $
+ * @version $Revision: 1.1.2.3 $ $Date: 2001/10/01 21:39:36 $
  */
 public class HttpState {
 
@@ -120,13 +120,13 @@ public class HttpState {
 
     /**
      * Add a number of cookies
-     * If the cookie has already expired, deletes the
-     * corresponding existing cookie, if any.
+     * If a cookie has already expired, deletes any
+     * corresponding existing cookie.
      */
-    public void addCookies(Cookie[] cookies) {
-        if (cookies != null) {
-            for (int i = 0; i < cookies.length; i++) {
-                this.addCookie(cookies[i]);
+    public void addCookies(Cookie[] newcookies) {
+        if (newcookies != null) {
+            for (int i = 0; i < newcookies.length; i++) {
+                this.addCookie(newcookies[i]);
             }
         }
     }

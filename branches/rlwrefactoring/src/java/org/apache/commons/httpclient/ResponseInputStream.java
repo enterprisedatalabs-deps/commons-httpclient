@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.5 2001/10/01 16:58:03 rwaldhoff Exp $
- * $Revision: 1.6.2.5 $
- * $Date: 2001/10/01 16:58:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/ResponseInputStream.java,v 1.6.2.6 2001/10/01 21:39:36 rwaldhoff Exp $
+ * $Revision: 1.6.2.6 $
+ * $Date: 2001/10/01 21:39:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import java.util.Hashtable;
  * <p>{@link InputStream} wrapper supporting the chunked transfer encoding.</p>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
- * @version $Revision: 1.6.2.5 $ $Date: 2001/10/01 16:58:03 $
+ * @version $Revision: 1.6.2.6 $ $Date: 2001/10/01 21:39:36 $
  */
 public class ResponseInputStream extends InputStream {
 
@@ -95,16 +95,16 @@ public class ResponseInputStream extends InputStream {
 
         // Retrieving transfer encoding header
         Header transferEncoding = method.getResponseHeader("transfer-encoding");
-        if((transferEncoding != null)
+        if((null != transferEncoding)
             && (transferEncoding.getValue().indexOf("chunked") != -1))
             chunk = true;
 
         // Retrieving content length header
-        Header contentLength = method.getResponseHeader("content-length");
-        if(contentLength != null) {
+        Header contentLengthHeader = method.getResponseHeader("content-length");
+        if(null != contentLengthHeader) {
             try {
                 this.contentLength =
-                    Integer.parseInt(contentLength.getValue());
+                    Integer.parseInt(contentLengthHeader.getValue());
             } catch (NumberFormatException e) {
             }
         }
