@@ -6,7 +6,7 @@
     <title>HttpClient Cookie Guide</title>
     <author email="adrian@intencha.com">Adrian Sutton</author>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: cookies.xml,v 1.2.2.1 2003/07/21 13:07:33 oglueck Exp $</revision>
+    <revision>$Id: cookies.xml,v 1.2.2.2 2003/10/12 04:02:20 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -77,7 +77,7 @@
            version 2 cookies will be added in the future</p>
 
         <p>RFC2965 is available at
-        <a href="http://www.w3.org/Protocols/rfc2965/rfc2965.txt">http://www.w3.org/Protocols/rfc2965/rfc2965.txt</a>
+        <a href="http://www.zvon.org/tmRFC/RFC2965/Output/">http://www.zvon.org/tmRFC/RFC2965/Output/</a>
         </p>
       </subsection>
       

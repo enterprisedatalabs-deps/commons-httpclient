@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>2.0-rc1</currentVersion>
+  <currentVersion>2.0-rc2</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -34,6 +34,11 @@
   </repository>
 
   <versions>
+    <version>
+      <id>rc2</id>
+      <name>2.0-rc2</name>
+      <tag>HTTPCLIENT_2_0_RC2</tag>
+    </version>
     <version>
       <id>rc1</id>
       <name>2.0-rc1</name>
@@ -211,11 +216,6 @@
   </contributors>
 
   <dependencies>
-    <dependency>
-      <id>junit</id>
-      <version>3.8.1</version>
-      <url>http://www.junit.org/</url>
-    </dependency>
     <dependency>
       <id>commons-logging</id>
       <version>1.0.3</version>

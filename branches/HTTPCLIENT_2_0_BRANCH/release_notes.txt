@@ -2,6 +2,14 @@ Release 2.0 Release Candidate 2
 -------------------
 Changes since Release Candidate 1:
 
+ * 23708 - Added try/catch blocks around calls to System.getProperty().
+
+ * 23431 - Added support for disabling transfer-encoding and content-type headers in
+   multi-part posts. 
+
+ * 23663 - Changed HttpMethodBase to release its HttpConnection when a recoverable 
+   exception occurs.
+
  * Javadoc enhancements.
 
  * 23284 - Fixed bug with URI.isIPv4address(). 
@@ -12,7 +20,7 @@ Changes since Release Candidate 1:
 
  * Improved compliance to RFC 2617
  
- * Added support for digest auth MD5-sess. 
+ * 22926 - Added support for digest auth MD5-sess. 
 
  * 22655 - Added support for stale digest nonce values. 
 
