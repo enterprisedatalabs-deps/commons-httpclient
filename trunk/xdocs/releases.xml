@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.11 2003/06/04 02:52:23 mbecke Exp $</revision>
+    <revision>$Id: releases.xml,v 1.12 2003/07/02 01:28:50 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -44,10 +44,10 @@
           release.<br/><br/></li>
 
         <li>Update the project version number in the <code>build.xml</code>, 
-          <code>project.xml</code>, <code>status.xml</code>, and the HttpMethodBase 
-          useragent string. There is an Ant property named <code>component.version</code> 
-          that would be updated to <code>2.0</code>.  Check in any files you have
-          modified.<br/><br/></li>
+          <code>project.xml</code>, <code>status.xml</code>, <code>downloads.xml</code>, 
+          and the HttpMethodBase useragent string. There is an Ant property named 
+          <code>component.version</code> that would be updated to <code>2.0</code>.  
+          Check in any files you have modified.<br/><br/></li>
 
         <li>In your local repository (or on cvs.apache.org) tag <strong>only</strong> the 
           files in the subdirectory for this package with the package name (in caps) 
