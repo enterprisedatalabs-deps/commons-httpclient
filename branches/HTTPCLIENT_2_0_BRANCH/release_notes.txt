@@ -1,5 +1,8 @@
 Changes since Release 2.0.2
 
+ * 34262 - Fixed broken handling of responses that may not include an entity body
+           (status code 204, 304)
+           
  * 33988 - All classes overriding Object#hashCode & Object#equals methods have been reviewed 
            regarding their hashCode/equals contract compliance
 
