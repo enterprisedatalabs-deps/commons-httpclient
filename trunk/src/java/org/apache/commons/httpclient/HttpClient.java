@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.6 2001/05/03 09:43:57 jericho Exp $
- * $Revision: 1.6 $
- * $Date: 2001/05/03 09:43:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.7 2001/05/07 08:31:01 jericho Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/05/07 08:31:01 $
  *
  * ====================================================================
  *
@@ -548,7 +548,8 @@ public class HttpClient {
                 if (e.getStatusCode() > 0)
                     method.setStatusCode(e.getStatusCode());
                 if (debug > 1)
-                    e.printStackTrace();
+                    System.err.println("HTTP Exception: " + e.getMessage() +
+                                       ", Status Code: " + e.getStatusCode());
                 // If something goes wrong, disconnect, then reconnect
                 try {
                     closeConnection();
