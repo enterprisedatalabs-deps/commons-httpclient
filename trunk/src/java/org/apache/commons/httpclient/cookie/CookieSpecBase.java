@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.20 2003/11/02 18:18:30 mbecke Exp $
- * $Revision: 1.20 $
- * $Date: 2003/11/02 18:18:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.21 2004/01/06 22:10:44 olegk Exp $
+ * $Revision: 1.21 $
+ * $Date: 2004/01/06 22:10:44 $
  *
  * ====================================================================
  *
@@ -428,9 +428,15 @@ public class CookieSpecBase implements CookieSpec {
 
             // domain must match host
             if (!host.endsWith(cookie.getDomain())) {
-                throw new MalformedCookieException(
-                    "Illegal domain attribute \"" + cookie.getDomain() 
-                    + "\". Domain of origin: \"" + host + "\"");
+                String s = cookie.getDomain();
+                if (s.startsWith(".")) {
+                    s = s.substring(1, s.length());
+                }
+                if (!host.equals(s)) { 
+                    throw new MalformedCookieException(
+                        "Illegal domain attribute \"" + cookie.getDomain() 
+                        + "\". Domain of origin: \"" + host + "\"");
+                }
             }
         } else {
             if (!host.equals(cookie.getDomain())) {
