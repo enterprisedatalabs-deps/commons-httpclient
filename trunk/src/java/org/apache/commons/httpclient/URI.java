@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.33 2003/02/17 04:15:32 jericho Exp $
- * $Revision: 1.33 $
- * $Date: 2003/02/17 04:15:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.34 2003/03/05 03:47:25 jericho Exp $
+ * $Revision: 1.34 $
+ * $Date: 2003/03/05 03:47:25 $
  *
  * ====================================================================
  *
@@ -146,7 +146,7 @@ import sun.security.action.GetPropertyAction;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.33 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.34 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -2927,10 +2927,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         } else {
             StringBuffer buff = new StringBuffer(base.length() 
                 + relPath.length);
-            if (at != -1) {
-                buff.append(base.substring(0, at + 1));
-                buff.append(relPath);
-            }
+            buff.append((at != -1) ? base.substring(0, at + 1) : "/");
+            buff.append(relPath);
             return normalize(buff.toString().toCharArray());
         }
     }
