@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/13 16:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/14 23:06:46 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -32,7 +32,7 @@ import org.apache.commons.httpclient.methods.*;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappMethods.java,v 1.1.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
+ * @version $Id: TestWebappMethods.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
  */
 public class TestWebappMethods extends TestCase {
 
@@ -243,6 +243,7 @@ public class TestWebappMethods extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<title>Param Servlet: PUT</title>") >= 0);
 
         method.recycle();
 
@@ -254,6 +255,7 @@ public class TestWebappMethods extends TestCase {
             fail("Unable to execute method : " + t.toString());
         }
         assertEquals(200,method.getStatusCode());
+        assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<title>Param Servlet: PUT</title>") >= 0);
     }
 
 ////
@@ -279,7 +281,6 @@ public class TestWebappMethods extends TestCase {
         HttpClient client = new HttpClient();
         client.startSession(host, port);
         PutMethod method = new PutMethod("/" + context + "/body");
-        //method.setUseDisk(false);
         method.setData("This is data to be sent in the body of an HTTP PUT.");
         try {
             client.executeMethod(method);
@@ -287,11 +288,9 @@ public class TestWebappMethods extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
-        //System.out.println(method.getDataAsString());
-        //assert(method.getDataAsString().indexOf("<tt>quote=It+was+the+best+of+times%2C+it+was+the+worst+of+times.</tt>") >= 0);
+        assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
 
 
 }
-

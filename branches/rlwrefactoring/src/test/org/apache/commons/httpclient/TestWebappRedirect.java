@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.1 2001/08/14 22:39:21 rwaldhoff Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2001/08/14 22:39:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2001/08/14 23:06:46 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -33,7 +33,7 @@ import java.net.URLEncoder;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.1.2.1 2001/08/14 22:39:21 rwaldhoff Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.1.2.2 2001/08/14 23:06:46 rwaldhoff Exp $
  */
 public class TestWebappRedirect extends TestCase {
 
@@ -159,6 +159,7 @@ public class TestWebappRedirect extends TestCase {
             t.printStackTrace();
             fail("Unable to execute method : " + t.toString());
         }
+        assert(method.getResponseBodyAsString(),method.getResponseBodyAsString().indexOf("<tt>This is data to be sent in the body of an HTTP PUT.</tt>") >= 0);
         assertEquals(200,method.getStatusCode());
     }
 }
