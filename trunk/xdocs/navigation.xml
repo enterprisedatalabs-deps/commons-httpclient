@@ -6,7 +6,7 @@
     <title>HttpClient</title>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: navigation.xml,v 1.14 2004/09/20 02:33:14 mbecke Exp $</revision>
+    <revision>$Id: navigation.xml,v 1.15 2004/11/20 21:48:47 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -34,7 +34,6 @@
       </item>
       <item name="Developer Guide" href="/developerguide.html">
         <item name="Release Process" href="/releases.html"/>
-        <item name="Webapp Test Guide" href="/testwebapp.html"/>
       </item>
     </menu>
     

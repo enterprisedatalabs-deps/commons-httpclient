@@ -1,7 +1,7 @@
 <project name="HttpClient" default="compile" basedir=".">
 <!--
         "HttpClient" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.33 2004/09/19 19:38:13 mbecke Exp $
+        $Id: build.xml,v 1.34 2004/11/20 21:48:47 mbecke Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -38,7 +38,7 @@
   <property name="component.title"         value="HttpClient Library"/>
 
   <!-- The current version number of this component -->
-  <property name="component.version"       value="3.0-alpha2"/>
+  <property name="component.version"       value="3.0-beta1"/>
 
 <!-- ========== Properties: Source Directories ============================ -->
 

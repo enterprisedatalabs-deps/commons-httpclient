@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>3.0-alpha2</currentVersion>
+  <currentVersion>3.0-beta1</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -34,6 +34,11 @@
   </repository>
 
   <versions>
+    <version>
+      <id>3.0-beta1</id>
+      <name>3.0-beta1</name>
+      <tag>HTTPCLIENT_3_0_BETA1</tag>
+    </version>
     <version>
       <id>3.0-alpha2</id>
       <name>3.0-alpha2</name>
@@ -99,22 +104,16 @@
 
   <mailingLists>
     <mailingList>
-      <name>HttpClient Mailing List</name>
-      <subscribe> commons-httpclient-dev-subscribe@jakarta.apache.org </subscribe>
-      <unsubscribe> commons-httpclient-dev-unsubscribe@jakarta.apache.org </unsubscribe>
-      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=128</archive>
+      <name>HttpClient Developer List</name>
+      <subscribe>httpclient-dev-subscribe@jakarta.apache.org</subscribe>
+      <unsubscribe>httpclient-dev-unsubscribe@jakarta.apache.org </unsubscribe>
+      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=281</archive>
     </mailingList>
     <mailingList>
-      <name>Commons Developer List</name>
-      <subscribe>commons-dev-subscribe@jakarta.apache.org</subscribe>
-      <unsubscribe>commons-dev-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=15</archive>
-    </mailingList>
-    <mailingList>
-      <name>Commons User List</name>
-      <subscribe>commons-user-subscribe@jakarta.apache.org</subscribe>
-      <unsubscribe>commons-user-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=105</archive>
+      <name>HttpClient User List</name>
+      <subscribe>httpclient-user-subscribe@jakarta.apache.org</subscribe>
+      <unsubscribe>httpclient-user-unsubscribe@jakarta.apache.org</unsubscribe>
+      <archive>http://nagoya.apache.org/eyebrowse/SummarizeList?listId=280</archive>
     </mailingList>
   </mailingLists>
 
@@ -289,7 +288,7 @@
   </dependencies>
 
   <build>
-    <nagEmailAddress>commons-httpclient-dev@jakarta.apache.org</nagEmailAddress>
+    <nagEmailAddress>httpclient-dev@jakarta.apache.org</nagEmailAddress>
     <sourceDirectory>src/java</sourceDirectory>
     <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
     <aspectSourceDirectory/>

@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Developer Guide</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: developerguide.xml,v 1.1 2003/03/10 04:08:06 mbecke Exp $</revision>
+    <revision>$Id: developerguide.xml,v 1.2 2004/11/20 21:48:47 mbecke Exp $</revision>
   </properties>
 
   <body>
@@ -42,11 +42,6 @@
         <tr>
           <td><a href="releases.html">Release Guide</a></td>
           <td>This document describes the release process for HttpClient.</td>
-        </tr>
-        <tr>
-          <td><a href="testwebapp.html">Webapp Test Guide</a></td>
-          <td>This document describes how to setup the testing webapp and run
-          the localhost tests.</td>
         </tr>
       </table>
     </section>

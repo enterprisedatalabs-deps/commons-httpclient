@@ -6,10 +6,22 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.32 2004/11/17 01:43:20 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.33 2004/11/20 21:48:47 mbecke Exp $</revision>
   </properties>
 
   <body>
+        <section name="21 November 2004 - HttpClient 3.0 beta1 released">
+            <p>
+                We are pleased to announce the first beta release of HttpClient 3.0.
+                As of this release the 3.0 API is frozen.  We will now focus on creating additional
+                documentation and test cases.  All current HttpClient 2.0 users are 
+                strongly encouraged to migrate to 3.0. As always we encourage
+                suggestions and bug reports. Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+            <p>The HttpClient 3.0 site can be found 
+               <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.
+            </p>
+        </section>    
         <section name="23 October 2004 - New HttpClient mailing lists">
             <p>
                 Starting today HttpClient has two new mailing lists for 
