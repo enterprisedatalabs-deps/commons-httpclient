@@ -1,5 +1,9 @@
 Changes since Beta 1:
 
+ * 32607 - Fixed the problem with ReflectionSocketFactory ignoring the local address of 
+           HostConfiguration
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 32409 - HttpState now has new methods for clearing all cookies and credentials.
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
