@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.3 2002/10/09 12:48:43 jericho Exp $
- * $Revision: 1.3 $
- * $Date: 2002/10/09 12:48:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.4 2002/10/16 16:58:26 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/10/16 16:58:26 $
  *
  * ====================================================================
  *
@@ -144,7 +144,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.3 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.4 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -605,6 +605,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for digit.
      * <p><blockquote><pre>
      * digit    = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" |
      *            "8" | "9"
@@ -620,6 +621,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for alpha.
      * <p><blockquote><pre>
      * alpha         = lowalpha | upalpha
      * </pre></blockquote><p>
@@ -637,6 +639,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for alphanum (join of alpha &amp; digit).
      * <p><blockquote><pre>
      *  alphanum      = alpha | digit
      * </pre></blockquote><p>
@@ -650,6 +653,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for hex.
      * <p><blockquote><pre>
      * hex           = digit | "A" | "B" | "C" | "D" | "E" | "F" |
      *                         "a" | "b" | "c" | "d" | "e" | "f"
@@ -669,6 +673,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for escaped.
      * <p><blockquote><pre>
      * escaped       = "%" hex hex
      * </pre></blockquote><p>
@@ -682,6 +687,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for mark.
      * <p><blockquote><pre>
      * mark          = "-" | "_" | "." | "!" | "~" | "*" | "'" |
      *                 "(" | ")"
@@ -718,8 +724,9 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for reserved.
      * <p><blockquote><pre>
-     * reserved      = ";" | "/" | "?" | ":" | "@" | "&" | "=" | "+" |
+     * reserved      = ";" | "/" | "?" | ":" | "@" | "&amp;" | "=" | "+" |
      *                 "$" | ","
      * </pre></blockquote><p>
      */
@@ -740,6 +747,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for uric.
      * <p><blockquote><pre>
      * uric          = reserved | unreserved | escaped
      * </pre></blockquote><p>
@@ -754,6 +762,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for fragment (alias for uric).
      * <p><blockquote><pre>
      * fragment      = *uric
      * </pre></blockquote><p>
@@ -762,6 +771,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for query (alias for uric).
      * <p><blockquote><pre>
      * query         = *uric
      * </pre></blockquote><p>
@@ -770,6 +780,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for pchar.
      * <p><blockquote><pre>
      * pchar         = unreserved | escaped |
      *                 ":" | "@" | "&" | "=" | "+" | "$" | ","
@@ -791,6 +802,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for param (alias for pchar).
      * <p><blockquote><pre>
      * param         = *pchar
      * </pre></blockquote><p>
@@ -799,6 +811,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for segment.
      * <p><blockquote><pre>
      * segment       = *pchar *( ";" param )
      * </pre></blockquote><p>
@@ -813,6 +826,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for path segments.
      * <p><blockquote><pre>
      * path_segments = segment *( "/" segment )
      * </pre></blockquote><p>
@@ -826,9 +840,10 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * URI absolute path.
      * <p><blockquote><pre>
      * abs_path      = "/"  path_segments
-     * </pre></blockquote><p>
+     * </pre><blockquote><p>
      */
     protected static final BitSet abs_path = new BitSet(256);
     // Static initializer for abs_path
@@ -839,9 +854,10 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * URI bitset for encoding typical non-slash characters.
      * <p><blockquote><pre>
      * uric_no_slash = unreserved | escaped | ";" | "?" | ":" | "@" |
-     *                 "&" | "=" | "+" | "$" | ","
+     *                 "&amp;" | "=" | "+" | "$" | ","
      * </pre></blockquote><p>
      */
     protected static final BitSet uric_no_slash = new BitSet(256);
@@ -862,6 +878,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     
 
     /**
+     * URI bitset that combines uric_no_slash and uric.
      * <p><blockquote><pre>
      * opaque_part   = uric_no_slash *uric
      * </pre></blockquote><p>
@@ -875,6 +892,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     
 
     /**
+     * URI bitset that combines absolute path and opaque part.
      * <p><blockquote><pre>
      * path          = [ abs_path | opaque_part ]
      * </pre></blockquote><p>
@@ -888,12 +906,13 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * port
+     * Port, a logical alias for digit.
      */
     protected static final BitSet port = digit;
 
 
     /**
+     * Bitset that combines digit and dot fo IPv$address.
      * <p><blockquote><pre>
      * IPv4address   = 1*digit "." 1*digit "." 1*digit "." 1*digit
      * </pre></blockquote><p>
@@ -907,7 +926,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * RFC 2373
+     * RFC 2373.
      * <p><blockquote><pre>
      * IPv6address = hexpart [ ":" IPv4address ]
      * </pre></blockquote><p>
@@ -922,7 +941,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * RFC 2732, 2373
+     * RFC 2732, 2373.
      * <p><blockquote><pre>
      * IPv6reference   = "[" IPv6address "]"
      * </pre></blockquote><p>
@@ -937,6 +956,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for toplabel.
      * <p><blockquote><pre>
      * toplabel      = alpha | alpha *( alphanum | "-" ) alphanum
      * </pre></blockquote><p>
@@ -950,6 +970,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for domainlabel.
      * <p><blockquote><pre>
      * domainlabel   = alphanum | alphanum *( alphanum | "-" ) alphanum
      * </pre></blockquote><p>
@@ -958,6 +979,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for hostname.
      * <p><blockquote><pre>
      * hostname      = *( domainlabel "." ) toplabel [ "." ]
      * </pre></blockquote><p>
@@ -972,6 +994,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for host.
      * <p><blockquote><pre>
      * host          = hostname | IPv4address | IPv6reference
      * </pre></blockquote><p>
@@ -986,6 +1009,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for hostport.
      * <p><blockquote><pre>
      * hostport      = host [ ":" port ]
      * </pre></blockquote><p>
@@ -1000,9 +1024,10 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * Bitset for userinfo.
      * <p><blockquote><pre>
      * userinfo      = *( unreserved | escaped |
-     *                    ";" | ":" | "&" | "=" | "+" | "$" | "," )
+     *                    ";" | ":" | "&amp;" | "=" | "+" | "$" | "," )
      * </pre></blockquote><p>
      */
     protected static final BitSet userinfo = new BitSet(256);
@@ -1021,6 +1046,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * Bitset for server.
      * <p><blockquote><pre>
      * server        = [ [ userinfo "@" ] hostport ]
      * </pre></blockquote><p>
@@ -1035,9 +1061,10 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for reg_name.
      * <p><blockquote><pre>
      * reg_name      = 1*( unreserved | escaped | "$" | "," |
-     *                     ";" | ":" | "@" | "&" | "=" | "+" )
+     *                     ";" | ":" | "@" | "&amp;" | "=" | "+" )
      * </pre></blockquote><p>
      */
     protected static final BitSet reg_name = new BitSet(256);
@@ -1057,6 +1084,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for authority.
      * <p><blockquote><pre>
      * authority     = server | reg_name
      * </pre></blockquote><p>
@@ -1070,6 +1098,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for scheme.
      * <p><blockquote><pre>
      * scheme        = alpha *( alpha | digit | "+" | "-" | "." )
      * </pre></blockquote><p>
@@ -1086,6 +1115,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for rel_segment.
      * <p><blockquote><pre>
      * rel_segment   = 1*( unreserved | escaped |
      *                     ";" | "@" | "&" | "=" | "+" | "$" | "," )
@@ -1107,6 +1137,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for rel_path.
      * <p><blockquote><pre>
      * rel_path      = rel_segment [ abs_path ]
      * </pre></blockquote><p>
@@ -1120,6 +1151,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for net_path.
      * <p><blockquote><pre>
      * net_path      = "//" authority [ abs_path ]
      * </pre></blockquote><p>
@@ -1134,6 +1166,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     
 
     /**
+     * BitSet for hier_part.
      * <p><blockquote><pre>
      * hier_part     = ( net_path | abs_path ) [ "?" query ]
      * </pre></blockquote><p>
@@ -1149,6 +1182,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for relativeURI.
      * <p><blockquote><pre>
      * relativeURI   = ( net_path | abs_path | rel_path ) [ "?" query ]
      * </pre></blockquote><p>
@@ -1165,6 +1199,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for absoluteURI.
      * <p><blockquote><pre>
      * absoluteURI   = scheme ":" ( hier_part | opaque_part )
      * </pre></blockquote><p>
@@ -1180,6 +1215,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * BitSet for URI-reference.
      * <p><blockquote><pre>
      * URI-reference = [ absoluteURI | relativeURI ] [ "#" fragment ]
      * </pre></blockquote><p>
@@ -1197,7 +1233,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     // Excluded US-ASCII Characters are like control, space, delims and unwise
 
     /**
-     * control
+     * BitSet for control.
      */
     public static final BitSet control = new BitSet(256);
     // Static initializer for control
@@ -1209,7 +1245,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     }
 
     /**
-     * space
+     * BitSet for space.
      */
     public static final BitSet space = new BitSet(256);
     // Static initializer for space
@@ -1219,7 +1255,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * delims
+     * BitSet for delims.
      */
     public static final BitSet delims = new BitSet(256);
     // Static initializer for delims
@@ -1233,7 +1269,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * unwise
+     * BitSet for unwise.
      */
     public static final BitSet unwise = new BitSet(256);
     // Static initializer for unwise
@@ -1250,7 +1286,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * disallowed rel_path before escaping
+     * Disallowed rel_path before escaping.
      */
     public static final BitSet disallowed_rel_path = new BitSet(256);
     // Static initializer for disallowed_rel_path
@@ -1261,7 +1297,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
-     * disallowed opaque_part before escaping
+     * Disallowed opaque_part before escaping.
      */
     public static final BitSet disallowed_opaque_part = new BitSet(256);
     // Static initializer for disallowed_opaque_part
@@ -1320,7 +1356,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
     /**
      * Those characters that are allowed within the IPv6reference component.
-     * '[', ']' in IPv6reference should be excluded.
+     * The characters '[', ']' in IPv6reference should be excluded.
      */
     public static final BitSet allowed_IPv6reference = new BitSet(256);
     // Static initializer for allowed_IPv6reference
@@ -1334,7 +1370,7 @@ public class URI implements Cloneable, Comparable, Serializable {
 
     /**
      * Those characters that are allowed within the host component.
-     * '[', ']' in IPv6reference should be excluded.
+     * The characters '[', ']' in IPv6reference should be excluded.
      */
     public static final BitSet allowed_host = new BitSet(256);
     // Static initializer for allowed_host
@@ -1427,6 +1463,8 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * Encodes URI string.
+     *
      * This is a two mapping, one from original characters to octets, and
      * subsequently a second from octets to URI characters:
      * <p><blockquote><pre>
@@ -1510,6 +1548,8 @@ public class URI implements Cloneable, Comparable, Serializable {
 
 
     /**
+     * Decodes URI encoded string.
+     *
      * This is a two mapping, one from URI characters to octets, and
      * subsequently a second from octets to original characters:
      * <p><blockquote><pre>
@@ -1706,6 +1746,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
 
         /**
+	 * Find @ symbol.
          * <p><blockquote><pre>
          *     @@@@@@@@
          *  ^(([^:/?#]+):)?(//([^/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?
@@ -1721,6 +1762,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         int length = tmp.length();
 
         /**
+	 * Find scheme.
          * <p><blockquote><pre>
          *  scheme    =  $2 = http
          *              @
@@ -1738,6 +1780,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
 
         /**
+	 * Find authority.
          * <p><blockquote><pre>
          *  authority =  $4 = jakarta.apache.org
          *                  @@
@@ -1768,6 +1811,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
 
         /**
+	 * Find path.
          * <p><blockquote><pre>
          *  path      =  $5 = /ietf/uri/
          *                                @@@@@@
@@ -1803,6 +1847,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
 
         /**
+	 * Find query.
          * <p><blockquote><pre>
          *  query     =  $7 = <undefined>
          *                                        @@@@@@@@@
@@ -1820,6 +1865,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         }
 
         /**
+	 * Find fragment.
          * <p><blockquote><pre>
          *  fragment  =  $9 = Related
          *                                                   @@@@@@@@

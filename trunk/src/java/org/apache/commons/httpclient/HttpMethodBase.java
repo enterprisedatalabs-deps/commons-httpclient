@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.64 2002/10/15 13:29:41 oglueck Exp $
- * $Revision: 1.64 $
- * $Date: 2002/10/15 13:29:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.65 2002/10/16 16:58:26 jsdever Exp $
+ * $Revision: 1.65 $
+ * $Date: 2002/10/16 16:58:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.64 $ $Date: 2002/10/15 13:29:41 $
+ * @version $Revision: 1.65 $ $Date: 2002/10/16 16:58:26 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -287,7 +287,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Set whether or not I should use the HTTP/1.1 protocol. internal
+     * Set whether or not I should use the HTTP/1.1 protocol.
      * 
      * @param http11 true to use HTTP/1.1, false to use 1.0
      */
@@ -320,7 +320,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     // ---------------------------------------------- Protected Utility Methods
 
     /**
-     * Return <tt>true</tt> if I should use the HTTP/1.1 protocol. internal
+     * Access to flag to determine if client should use 
+     * HTTP/1.1 protocol.
      * 
      * @return <tt>true</tt> if I should use the HTTP/1.1 protocol
      */
@@ -1748,7 +1749,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     }
 
     /**
-     * Write the request body to the given {@link HttpConnection}
+     * Write the request body to the given {@link HttpConnection}.
      * 
      * <p>
      * If an expectation is required, this method should ensure that it has

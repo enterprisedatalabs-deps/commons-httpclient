@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.8 2002/09/05 04:48:15 sullis Exp $
- * $Revision: 1.8 $
- * $Date: 2002/09/05 04:48:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.9 2002/10/16 16:58:26 jsdever Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/10/16 16:58:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,7 @@ import org.apache.commons.logging.Log;
  * 
  * @see StatusLine
  * 
- * @version $Id: HttpStatus.java,v 1.8 2002/09/05 04:48:15 sullis Exp $
+ * @version $Id: HttpStatus.java,v 1.9 2002/10/16 16:58:26 jsdever Exp $
  * 
  */
 public class HttpStatus {
@@ -208,6 +208,7 @@ public class HttpStatus {
     public static final int SC_EXPECTATION_FAILED = 417;
 
     /**
+     * Static constant for a 418 error.
      * <tt>418 Unprocessable Entity</tt> (WebDAV drafts?)
      * or <tt>418 Reauthentication Required</tt> (HTTP/1.1 drafts?)
      */
@@ -215,6 +216,7 @@ public class HttpStatus {
     // public static final int SC_UNPROCESSABLE_ENTITY = 418;
 
     /**
+     * Static constant for a 419 error.
      * <tt>419 Insufficient Space on Resource</tt>
      * (WebDAV - draft-ietf-webdav-protocol-05?)
      * or <tt>419 Proxy Reauthentication Required</tt>
@@ -222,6 +224,7 @@ public class HttpStatus {
      */
     public static final int SC_INSUFFICIENT_SPACE_ON_RESOURCE = 419;
     /**
+     * Static constant for a 420 error.
      * <tt>420 Method Failure</tt>
      * (WebDAV - draft-ietf-webdav-protocol-05?)
      */

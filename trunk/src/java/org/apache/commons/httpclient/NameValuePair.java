@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.9 2002/09/07 16:45:48 sullis Exp $
- * $Revision: 1.9 $
- * $Date: 2002/09/07 16:45:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NameValuePair.java,v 1.10 2002/10/16 16:58:26 jsdever Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/10/16 16:58:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import java.io.Serializable;
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author Sean C. Sullivan
  * 
- * @version $Revision: 1.9 $ $Date: 2002/09/07 16:45:48 $
+ * @version $Revision: 1.10 $ $Date: 2002/10/16 16:58:26 $
  * 
  */
 public class NameValuePair implements Serializable {
@@ -191,8 +191,8 @@ public class NameValuePair implements Serializable {
     }
 
     /**
-     * Returns a hash code for this object such that
-     * if <tt>a.{@link #equals equals}(b)</tt> then
+     * hashCode. Returns a hash code for this object such 
+     * that if <tt>a.{@link #equals equals}(b)</tt> then
      * <tt>a.hashCode() == b.hashCode()</tt>.
      */
     public int hashCode() {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.13 2002/10/10 04:01:52 jericho Exp $
- * $Revision: 1.13 $
- * $Date: 2002/10/10 04:01:52 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/URIUtil.java,v 1.14 2002/10/16 16:58:26 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/10/16 16:58:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,10 +69,7 @@ import java.io.UnsupportedEncodingException;
 import java.util.BitSet;
 
 /**
- * <p>
- * General purpose methods for encoding URI's, as described in
- * <a href="http://www.ietf.org/rfc/rfc2396.txt?number=2396">RFC 2396</a>.
- * </p>
+ * General purpose methods for encoding URIs.
  * <p>
  * This class provides a number of methods useful for encoding and
  * decoding the "%HH" format, as used in various HTTP related
@@ -82,14 +79,17 @@ import java.util.BitSet;
  * of the core JDK {@link java.net.URLEncoder} and
  * {@link java.net.URLDecoder} classes.
  * </p>
- * <p>As well this class provides some useful methods for dealing with URLs</p>
+ * This class is in accordance with
+ * <a href="http://www.ietf.org/rfc/rfc2396.txt">RFC 2396</a>.
+ * As well this class provides some useful methods for dealing with URLs
+ * </p>
  *
  * @author Craig R. McClanahan
  * @author Tim Tye
  * @author Remy Maucherat
  * @author Park, Sung-Gu
  * @author Rodney Waldhoff
- * @version $Revision: 1.13 $ $Date: 2002/10/10 04:01:52 $
+ * @version $Revision: 1.14 $ $Date: 2002/10/16 16:58:26 $
  */
 
 public final class URIUtil {
