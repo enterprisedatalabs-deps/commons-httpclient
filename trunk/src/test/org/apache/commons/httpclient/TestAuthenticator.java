@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.29 2003/09/08 02:00:03 mbecke Exp $
- * $Revision: 1.29 $
- * $Date: 2003/09/08 02:00:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestAuthenticator.java,v 1.30 2003/09/11 09:09:42 oglueck Exp $
+ * $Revision: 1.30 $
+ * $Date: 2003/09/11 09:09:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,7 +76,7 @@ import org.apache.commons.httpclient.util.Base64;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestAuthenticator.java,v 1.29 2003/09/08 02:00:03 mbecke Exp $
+ * @version $Id: TestAuthenticator.java,v 1.30 2003/09/11 09:09:42 oglueck Exp $
  */
 public class TestAuthenticator extends TestNoHostBase {
 
@@ -412,7 +412,39 @@ public class TestAuthenticator extends TestNoHostBase {
             checkAuthorization(cred2, method.getName(), method.getRequestHeader("Authorization").getValue());
         }
     }
-    
+
+    /** 
+     * Test digest authentication using the MD5-sess algorithm.
+     */
+    public void testDigestAuthenticationMD5Sess() throws Exception {
+        // Example using Digest auth with MD5-sess
+
+        String realm="realm";
+        String username="username";
+        String password="password";
+        String nonce="e273f1776275974f1a120d8b92c5b3cb";
+
+        String challenge="Digest realm=\"" + realm + "\", "
+            + nonce + "\"" + nonce + "\", "
+            + "opaque=\"SomeString\", "
+            + "stale=false, "
+            + "algorithm=MD5-sess, "
+            + "qop=\"auth\"";
+
+        HttpState state = new HttpState();
+        UsernamePasswordCredentials cred =
+            new UsernamePasswordCredentials(username, password);
+        state.setCredentials(realm, null, cred);
+        AuthScheme authscheme = new DigestScheme(challenge);
+        HttpMethod method =
+            new SimpleHttpMethod(new Header("WWW-Authenticate", challenge));
+        assertTrue(HttpAuthenticator.authenticate(
+            authscheme, method, null, state));
+        assertTrue(null != method.getRequestHeader("Authorization"));
+        checkAuthorization(cred, method.getName(),
+            method.getRequestHeader("Authorization").getValue());
+    }
+
     // --------------------------------- Test Methods for NTLM Authentication
 
     public void testNTLMAuthenticationWithNoCreds() {

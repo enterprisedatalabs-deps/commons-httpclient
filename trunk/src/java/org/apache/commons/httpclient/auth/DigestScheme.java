@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.7 2003/09/08 02:00:03 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/09/08 02:00:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.8 2003/09/11 09:09:42 oglueck Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/09/11 09:09:42 $
  *
  * ====================================================================
  *
@@ -236,6 +236,12 @@ public class DigestScheme extends RFC2617Scheme {
         String cnonce = (String) params.get("cnonce");
         String qop = (String) params.get("qop");
         String method = (String) params.get("methodname");
+        String algorithm = (String) params.get("algorithm");
+
+        // If an algorithm is not specified, default to MD5.
+        if(algorithm == null) {
+            algorithm="MD5";
+        }
 
         if (qop != null) {
             qop = "auth";
@@ -252,16 +258,35 @@ public class DigestScheme extends RFC2617Scheme {
         }
 
         // Calculating digest according to rfc 2617
-        String a2 = method + ":" + uri;
-        String md5a2 = encode(md5Helper.digest(HttpConstants.getBytes(a2)));
-        String digestValue = uname + ":" + realm + ":" + pwd;
-        String md5a1 
-            = encode(md5Helper.digest(HttpConstants.getBytes(digestValue)));
+
+        String a1 = null;
+        if(algorithm.equals("MD5")) {
+            // unq(username-value) ":" unq(realm-value) ":" passwd
+            a1 = uname + ":" + realm + ":" + pwd;
+        } else if(algorithm.equals("MD5-sess")) {
+            // H( unq(username-value) ":" unq(realm-value) ":" passwd )
+            //      ":" unq(nonce-value)
+            //      ":" unq(cnonce-value)
+
+            String tmp=encode(md5Helper.digest(HttpConstants.getBytes(
+                uname + ":" + realm + ":" + pwd)));
+
+            a1 = tmp + ":" + nonce + ":" + cnonce;
+        } else {
+            LOG.warn("Unhandled algorithm " + algorithm + " requested");
+            a1 = uname + ":" + realm + ":" + pwd;
+        }
+        String md5a1 = encode(md5Helper.digest(HttpConstants.getBytes(a1)));
         String serverDigestValue;
 
+        String a2 = method + ":" + uri;
+        String md5a2 = encode(md5Helper.digest(HttpConstants.getBytes(a2)));
+
         if (qop == null) {
+            LOG.debug("Using null qop method");
             serverDigestValue = md5a1 + ":" + nonce + ":" + md5a2;
         } else {
+            LOG.debug("Using qop method " + qop);
             serverDigestValue = md5a1 + ":" + nonce + ":" + nc + ":" + cnonce
                                 + ":" + qop + ":" + md5a2;
         }
@@ -299,12 +324,11 @@ public class DigestScheme extends RFC2617Scheme {
         String opaque = (String) params.get("opaque");
         String response = digest;
         String qop = (String) params.get("qop");
+        String algorithm = (String) params.get("algorithm");
 
         if (qop != null) {
             qop = "auth"; //we only support auth
         }
-
-        String algorithm = "MD5"; //we only support MD5
 
         sb.append("username=\"" + uname + "\"")
           .append(", realm=\"" + realm + "\"")
