@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.7 2002/09/05 00:42:51 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/09/05 00:42:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.8 2002/09/05 03:37:55 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/09/05 03:37:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -93,7 +93,7 @@ import java.security.Permission;
  *
  * @since 2.0
  *
- * @version $Id: HttpURLConnection.java,v 1.7 2002/09/05 00:42:51 jsdever Exp $
+ * @version $Id: HttpURLConnection.java,v 1.8 2002/09/05 03:37:55 jsdever Exp $
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 
@@ -275,7 +275,7 @@ public class HttpURLConnection extends java.net.HttpURLConnection {
         // return the status line. Hence the special case below ...
         
         if (position == 0) {
-            return this.method.getStatusLine();
+            return this.method.getStatusLine().toString();
         }
 
         // Note: HttpClient does not currently keep headers in the same order

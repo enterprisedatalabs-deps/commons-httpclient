@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.56 2002/09/05 00:21:56 jsdever Exp $
- * $Revision: 1.56 $
- * $Date: 2002/09/05 00:21:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.57 2002/09/05 03:37:55 jsdever Exp $
+ * $Revision: 1.57 $
+ * $Date: 2002/09/05 03:37:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -146,7 +146,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  * 
  * 
- * @version $Revision: 1.56 $ $Date: 2002/09/05 00:21:56 $
+ * @version $Revision: 1.57 $ $Date: 2002/09/05 03:37:55 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -448,6 +448,16 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     public int getStatusCode() {
         return statusLine.getStatusCode();
+    }
+
+    /**
+     * Provide access to the status line.
+     * 
+     * @return the status line object from the latest response.
+     * @since 2.0
+     */
+    public StatusLine getStatusLine() {
+        return statusLine;
     }
 
     /**

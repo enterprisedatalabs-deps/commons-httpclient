@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.17 2002/09/05 00:21:56 jsdever Exp $
- * $Revision: 1.17 $
- * $Date: 2002/09/05 00:21:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.18 2002/09/05 03:37:55 jsdever Exp $
+ * $Revision: 1.18 $
+ * $Date: 2002/09/05 03:37:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,7 +72,7 @@ import java.io.InputStream;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.17 $ $Date: 2002/09/05 00:21:56 $
+ * @version $Revision: 1.18 $ $Date: 2002/09/05 03:37:55 $
  */
 public interface HttpMethod {
 
@@ -300,6 +300,7 @@ public interface HttpMethod {
 
     /**
      * Use this method internally to add footers.
+     * @since 2.0
      */
     public void addResponseFooter(Header footer);
 
@@ -307,5 +308,5 @@ public interface HttpMethod {
      * Return the Status-Line from the response.
      * @since 2.0
      */
-    public String getStatusLine();
+    public StatusLine getStatusLine();
 }
