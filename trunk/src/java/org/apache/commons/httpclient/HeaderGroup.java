@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderGroup.java,v 1.4 2003/08/12 02:55:22 mbecke Exp $
- * $Revision: 1.4 $
- * $Date: 2003/08/12 02:55:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderGroup.java,v 1.5 2003/11/02 12:10:28 olegk Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/11/02 12:10:28 $
  *
  * ====================================================================
  *
@@ -250,4 +250,12 @@ public class HeaderGroup {
         return false;
     }
 
+    /**
+     * Returns an iterator over this group of headers.
+     * 
+     * @return iterator over this group of headers.
+     */
+    public Iterator getIterator() {
+        return this.headers.iterator(); 
+    }
 }
