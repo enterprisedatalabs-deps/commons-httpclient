@@ -6,7 +6,7 @@
     <title>HttpClient SSL Guide</title>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
     <author email="adrian@intencha.com">Adrian Sutton</author>
-    <revision>$Id: sslguide.xml,v 1.2 2003/06/12 22:24:21 adrian Exp $</revision>
+    <revision>$Id: sslguide.xml,v 1.2.2.1 2003/08/21 16:07:31 oglueck Exp $</revision>
   </properties>
 
   <body>
@@ -174,13 +174,13 @@ httpclient.executeMethod(httpget);
     <ul>
 
         <li>
-         <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/EasySSLProtocolSocketFactory.java?rev=HEAD">  
+         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/EasySSLProtocolSocketFactory.java?rev=HEAD">  
           EasySSLProtocolSocketFactory</a> can be used to create SSL connections that allow the target 
           server to authenticate with a self-signed certificate.
         </li>
 
         <li>
-         <a href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java?rev=HEAD">  
+         <a href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/contrib/org/apache/commons/httpclient/contrib/ssl/StrictSSLProtocolSocketFactory.java?rev=HEAD">  
           StrictSSLProtocolSocketFactory</a> can be used to create SSL connections that can optionally perform host name verification in order to help preventing man-in-the-middle type of attacks. 
         </li>
 

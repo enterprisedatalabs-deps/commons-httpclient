@@ -22,7 +22,7 @@
        <menu name="Project Files">
            <item name="Status"                        href="/status.html"/>
            <item name="Downloads"                     href="/downloads.html"/>
-           <item name="CVS"                           href="http://cvs.apache.org/viewcvs/jakarta-commons/httpclient/"/>
+           <item name="CVS"                           href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/"/>
            <item name="Original&#xA0;Proposal"        href="/proposal.html"/>
        </menu>
        <menu name="About Us">
