@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.12 2004/10/10 15:16:44 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/10/10 15:16:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.13 2004/10/31 21:57:15 olegk Exp $
+ * $Revision: 1.13 $
+ * $Date: 2004/10/31 21:57:15 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
@@ -37,6 +35,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.Socket;
+import java.util.Iterator;
 
 import org.apache.commons.httpclient.ChunkedInputStream;
 import org.apache.commons.httpclient.ContentLengthInputStream;
@@ -52,6 +51,7 @@ import org.apache.commons.logging.LogFactory;
  * A connection to the SimpleHttpServer.
  * 
  * @author Christian Kohlschuetter
+ * @author Oleg Kalnichevski
  */
 public class SimpleHttpServerConnection implements Runnable {
 
@@ -59,21 +59,23 @@ public class SimpleHttpServerConnection implements Runnable {
     private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
     public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
-    private SimpleHttpServer server;
     private Socket socket;
     private InputStream in;
     private OutputStream out;
-
-    private int requestNo = 0;
-
     private boolean keepAlive = false;
+    private HttpRequestHandler handler = null;
 
-    public SimpleHttpServerConnection(SimpleHttpServer server, Socket socket) throws IOException {
-        this.server = server;
+    public SimpleHttpServerConnection(final Socket socket, final HttpRequestHandler handler) 
+    throws IOException {
+        super();
+        if (handler == null) {
+            throw new IllegalArgumentException("Handler may not be null");
+        }
         this.socket = socket;
         this.socket.setSoTimeout(2000);
         this.in = socket.getInputStream();
         this.out = socket.getOutputStream();
+        this.handler = handler;
     }
 
     public synchronized void destroy() {
@@ -87,16 +89,12 @@ public class SimpleHttpServerConnection implements Runnable {
         } catch (IOException e) {
             // fail("Unexpected exception: " + e);
         }
-        server.removeConnection(this);
     }
 
     public void run() {
-        requestNo = 0;
         try {
             do {
                 keepAlive = false;
-
-                ++this.requestNo;
                 readRequest();
             } while (keepAlive);
         } catch (IOException e) {
@@ -123,27 +121,17 @@ public class SimpleHttpServerConnection implements Runnable {
         keepAlive = true;
     }
 
+    public boolean isKeepAlive() {
+        return this.keepAlive;
+    }
+
     /**
      * Returns the ResponseWriter used to write the output to the socket.
      * 
      * @return This connection's ResponseWriter
      */
-    public ResponseWriter getWriter() {
-        try {
-            return new ResponseWriter(out);
-        } catch (UnsupportedEncodingException e) {
-            throw new RuntimeException(e.toString());
-        }
-    }
-
-    /**
-     * Returns the number of requests processed (including the current one) for
-     * this connection.
-     * 
-     * @return
-     */
-    public int getRequestNumber() {
-        return requestNo;
+    public ResponseWriter getWriter() throws UnsupportedEncodingException {
+        return new ResponseWriter(out);
     }
 
     private void readRequest() throws IOException {
@@ -166,14 +154,57 @@ public class SimpleHttpServerConnection implements Runnable {
             connectionClose();
             SimpleResponse response = ErrorResponse.getInstance().
                 getResponse(HttpStatus.SC_BAD_REQUEST);
-            server.writeResponse(this, response);
+            writeResponse(response);
             return;
         } catch (IOException e) {
             connectionClose();
             LOG.error("I/O error processing request", e);
             return;
         }
-        server.processRequest(this, request);
+        handler.processRequest(this, request);
+        out.flush();
+    }
+    
+    public void writeResponse(final SimpleResponse response) throws IOException {
+        if (response == null) {
+            return;
+        }
+        ResponseWriter out = getWriter();
+        if (!response.containsHeader("Content-Length")) {
+            int len = 0;
+            if (response.getBodyString() != null) {
+                len = response.getBodyString().length();
+            }
+            response.addHeader(
+                new Header("Content-Length", Integer.toString(len), true)); 
+        }
+        if (!response.containsHeader("Content-Type")) {
+            StringBuffer buffer = new StringBuffer();
+            if (response.getContentType() != null) {
+                buffer.append(response.getContentType());
+                if (out.getEncoding() != null) {
+                    buffer.append("; charset=");
+                    buffer.append(out.getEncoding());
+                }
+            }
+            response.addHeader(
+                new Header("Content-Type", buffer.toString(), true)); 
+        }
+        // @TODO implement HTTP/1.1 persistent connections
+        if (!isKeepAlive() && !response.containsHeader("Connection")) {
+            response.setHeader(
+                new Header("Connection", "close", true)); 
+        }
+        out.println(response.getStatusLine());
+        Iterator item = response.getHeaderIterator();
+        while (item.hasNext()) {
+            Header header = (Header) item.next();
+            out.print(header.toExternalForm());
+        }
+        out.println();
+        if (response.getBodyString() != null) {
+            out.print(response.getBodyString());   
+        }
         out.flush();
     }
     
@@ -226,10 +257,6 @@ public class SimpleHttpServerConnection implements Runnable {
 
     public OutputStream getOutputStream() {
         return out;
-    }
-
-    public boolean isKeepAlive() {
-        return this.keepAlive;
     }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.8 2004/10/16 22:40:08 mbecke Exp $
- * $Revision: 1.8 $
- * $Date: 2004/10/16 22:40:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.9 2004/10/31 21:57:15 olegk Exp $
+ * $Revision: 1.9 $
+ * $Date: 2004/10/31 21:57:15 $
  *
  * ====================================================================
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.server;
@@ -39,8 +37,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
-import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -53,7 +49,7 @@ import org.apache.commons.logging.LogFactory;
 public class SimpleHttpServer implements Runnable {
     private static final Log LOG = LogFactory.getLog(SimpleHttpServer.class);
     
-    private ServerSocket server = null;
+    private ServerSocket listener = null;
     private Thread t;
     private ThreadGroup tg;
     private boolean stopped = false;
@@ -61,7 +57,7 @@ public class SimpleHttpServer implements Runnable {
     private Set connections = new HashSet();
 
     private HttpRequestHandler requestHandler = null;
-    private HttpService serivce = null;
+    private HttpService service = null;
 
     /**
      * Creates a new HTTP server instance, using an arbitrary free TCP port
@@ -79,7 +75,7 @@ public class SimpleHttpServer implements Runnable {
      * @throws IOException  if anything goes wrong during initialization
      */
     public SimpleHttpServer(int port) throws IOException {
-        server = new ServerSocket(port);
+        listener = new ServerSocket(port);
         if(LOG.isDebugEnabled()) {
             LOG.debug("Starting test HTTP server on port " + getLocalPort());
         }
@@ -95,7 +91,7 @@ public class SimpleHttpServer implements Runnable {
      * @return  TCP port, or -1 if not running
      */
     public int getLocalPort() {
-        return server.getLocalPort();
+        return listener.getLocalPort();
     }
     
     /**
@@ -103,7 +99,7 @@ public class SimpleHttpServer implements Runnable {
      * @return String representation of the IP address or <code>null</code> if not running
      */
     public String getLocalAddress() {
-        InetAddress address = server.getInetAddress();
+        InetAddress address = listener.getInetAddress();
         // Ugly work-around for older JDKs
         byte[] octets = address.getAddress();
         if ((octets[0] == 0) 
@@ -143,9 +139,9 @@ public class SimpleHttpServer implements Runnable {
 
         tg.interrupt();
 
-        if (server != null) {
+        if (listener != null) {
             try {
-                server.close();
+                listener.close();
             } catch(IOException e) {
                 
             }
@@ -177,102 +173,27 @@ public class SimpleHttpServer implements Runnable {
     }
 
     public void setHttpService(HttpService service) {
-        this.serivce = service;
+        this.service = service;
     }
 
     public void removeConnection(SimpleHttpServerConnection conn) {
         connections.remove(conn);
     }
 
-    public void processRequest(
-        final SimpleHttpServerConnection conn,
-        final SimpleRequest request) throws IOException
-    {
-        if (conn == null) {
-            throw new IllegalArgumentException("Connection may not be null");
-        }
-        if (request == null) {
-            throw new IllegalArgumentException("Request may not be null");
-        }
-    	boolean complete = false;
-        if (this.requestHandler != null) {
-            complete = requestHandler.processRequest(conn, request);
-            if (complete) {
-                return;
-            }
-        }
-        SimpleResponse response = null;
-        if (this.serivce != null) {
-            response = new SimpleResponse();
-            complete = this.serivce.process(request, response);
-        }
-        if (!complete) {
-            response = ErrorResponse.getInstance().
-                getResponse(HttpStatus.SC_SERVICE_UNAVAILABLE);
-            conn.connectionClose();
-        }
-        writeResponse(conn, response);
-    }
-
-    public void writeResponse(
-        final SimpleHttpServerConnection conn, 
-        final SimpleResponse response) throws IOException 
-   {
-        if (response == null) {
-            return;
-        }
-        ResponseWriter out = conn.getWriter();
-        if (!response.containsHeader("Content-Length")) {
-            int len = 0;
-            if (response.getBodyString() != null) {
-                len = response.getBodyString().length();
-            }
-            response.addHeader(
-                new Header("Content-Length", Integer.toString(len), true)); 
-        }
-        if (!response.containsHeader("Content-Type")) {
-            StringBuffer buffer = new StringBuffer();
-            if (response.getContentType() != null) {
-                buffer.append(response.getContentType());
-                if (out.getEncoding() != null) {
-                    buffer.append("; charset=");
-                    buffer.append(out.getEncoding());
-                }
-            }
-            response.addHeader(
-                new Header("Content-Type", buffer.toString(), true)); 
-        }
-        // @TODO implement HTTP/1.1 persistent connections
-        if (!conn.isKeepAlive() && !response.containsHeader("Connection")) {
-            response.setHeader(
-                new Header("Connection", "close", true)); 
-        }
-        out.println(response.getStatusLine());
-        Iterator item = response.getHeaderIterator();
-        while (item.hasNext()) {
-            Header header = (Header) item.next();
-            out.print(header.toExternalForm());
-        }
-        out.println();
-        if (response.getBodyString() != null) {
-            out.print(response.getBodyString());   
-        }
-        out.flush();
-    }
-
     public void run() {
         try {
             while (!Thread.interrupted()) {
-                Socket socket = server.accept();
+                Socket socket = listener.accept();
                 try {
-
-                    SimpleHttpServerConnection conn =
-                        new SimpleHttpServerConnection(this, socket);
-
+                    HttpRequestHandler handler = this.requestHandler;
+                    if (handler == null && this.service != null) {
+                        handler = new HttpServiceHandler(this.service);
+                    }
+                    SimpleHttpServerConnection conn = 
+                        new SimpleHttpServerConnection(socket, handler);
                     connections.add(conn);
 
-                    Thread t =
-                        new Thread(tg, conn, "SimpleHttpServer connection");
+                    Thread t = new Thread(tg, conn, "SimpleHttpServer connection");
                     t.setDaemon(true);
                     t.start();
                 } catch (IOException e) {
