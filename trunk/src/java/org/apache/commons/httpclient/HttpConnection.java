@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.76 2003/10/22 19:31:00 olegk Exp $
- * $Revision: 1.76 $
- * $Date: 2003/10/22 19:31:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.77 2003/10/28 01:58:17 mbecke Exp $
+ * $Revision: 1.77 $
+ * $Date: 2003/10/28 01:58:17 $
  *
  * ====================================================================
  *
@@ -121,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.76 $ $Date: 2003/10/22 19:31:00 $
+ * @version   $Revision: 1.77 $ $Date: 2003/10/28 01:58:17 $
  */
 public class HttpConnection {
 
@@ -425,6 +425,11 @@ public class HttpConnection {
 
     /**
      * Sets whether or not isStale() will be called when testing if this connection is open.
+     * 
+     * <p>Setting this flag to <code>false</code> will increase performance when reusing
+     * connections, but it will also make them less reliable.  Stale checking ensures that
+     * connections are viable before they are used.  When set to <code>false</code> some
+     * method executions will result in IOExceptions and they will have to be retried.</p>
      * 
      * @param staleCheckEnabled <code>true</code> to enable isStale()
      * 
