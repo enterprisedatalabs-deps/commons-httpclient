@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.6 2001/07/17 19:57:08 morgand Exp $
- * $Revision: 1.6 $
- * $Date: 2001/07/17 19:57:08 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.7 2001/07/18 21:00:02 morgand Exp $
+ * $Revision: 1.7 $
+ * $Date: 2001/07/18 21:00:02 $
  *
  * ====================================================================
  *
@@ -538,7 +538,7 @@ public abstract class HttpMethodBase
         // has been set
         if (!parameters.isEmpty()) {
 
-            if (queryString.indexOf("?") < 0) {
+            if (requestString.indexOf("?") < 0) {
                 requestString += "?";
             }
 
