@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.10 2004/09/14 20:11:32 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/09/14 20:11:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParser.java,v 1.11 2004/11/06 19:15:42 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2004/11/06 19:15:42 $
  *
  * ====================================================================
  *
@@ -48,6 +48,8 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author Christopher Brown
  * @author Michael Becke
+ * 
+ * @deprecated Use {@link org.apache.commons.httpclient.util.DateUtil}
  */
 public class DateParser {
 

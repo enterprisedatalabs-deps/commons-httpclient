@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.14 2004/10/13 00:56:56 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2004/10/13 00:56:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.15 2004/11/06 19:15:42 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2004/11/06 19:15:42 $
  *
  * ====================================================================
  *
@@ -36,7 +36,7 @@ import org.apache.commons.httpclient.DefaultHttpMethodRetryHandler;
 import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.SimpleHttpConnectionManager;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
-import org.apache.commons.httpclient.util.DateParser;
+import org.apache.commons.httpclient.util.DateUtil;
 
 /**
  * TODO: comment type
@@ -80,9 +80,9 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         datePatterns.addAll(
             Arrays.asList(
                 new String[] {
-                    DateParser.PATTERN_RFC1123,
-                    DateParser.PATTERN_RFC1036,
-                    DateParser.PATTERN_ASCTIME,
+                    DateUtil.PATTERN_RFC1123,
+                    DateUtil.PATTERN_RFC1036,
+                    DateUtil.PATTERN_ASCTIME,
                     "EEE, dd-MMM-yyyy HH:mm:ss z",
                     "EEE, dd-MMM-yyyy HH-mm-ss z",
                     "EEE, dd MMM yy HH:mm:ss z",

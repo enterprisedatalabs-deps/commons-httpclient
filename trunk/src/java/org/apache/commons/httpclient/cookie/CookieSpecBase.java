@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.27 2004/09/14 20:11:31 olegk Exp $
- * $Revision: 1.27 $
- * $Date: 2004/09/14 20:11:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.28 2004/11/06 19:15:42 mbecke Exp $
+ * $Revision: 1.28 $
+ * $Date: 2004/11/06 19:15:42 $
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderElement;
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.util.DateParseException;
-import org.apache.commons.httpclient.util.DateParser;
+import org.apache.commons.httpclient.util.DateUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -157,7 +157,7 @@ public class CookieSpecBase implements CookieSpec {
                 i2 = header.length(); 
             }
             try {
-                DateParser.parseDate(header.substring(i1, i2), this.datepatterns);
+                DateUtil.parseDate(header.substring(i1, i2), this.datepatterns);
                 isNetscapeCookie = true; 
             } catch (DateParseException e) {
                 // Does not look like a valid expiry date
@@ -324,7 +324,7 @@ public class CookieSpecBase implements CookieSpec {
             }
 
             try {
-                cookie.setExpiryDate(DateParser.parseDate(paramValue, this.datepatterns));
+                cookie.setExpiryDate(DateUtil.parseDate(paramValue, this.datepatterns));
             } catch (DateParseException dpe) {
                 LOG.debug("Error parsing cookie date", dpe);
                 throw new MalformedCookieException(

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParseException.java,v 1.4 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParseException.java,v 1.5 2004/11/06 19:15:42 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2004/11/06 19:15:42 $
  *
  * ====================================================================
  *
@@ -33,7 +33,7 @@ package org.apache.commons.httpclient.util;
 /**
  * An exception to indicate an error parsing a date string.
  * 
- * @see DateParser
+ * @see DateUtil
  * 
  * @author Michael Becke
  */
