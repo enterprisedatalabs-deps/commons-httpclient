@@ -25,10 +25,8 @@
 
     <developer>
       <name>Rodney Waldhoff</name>
-      <id>rwaldhof</id>
-      <email>rwaldhof@us.britannica.com</email>
-      <organization>Britannica</organization>
-      <roles><role>Java Developer</role></roles>
+      <id>rwaldhoff</id>
+      <email>rwaldhoff (at) apache</email>
     </developer>
 
     <developer>
