@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.83 2003/09/17 23:29:05 mbecke Exp $
- * $Revision: 1.83 $
- * $Date: 2003/09/17 23:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.84 2003/09/23 19:51:48 olegk Exp $
+ * $Revision: 1.84 $
+ * $Date: 2003/09/23 19:51:48 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.83 $ $Date: 2003/09/17 23:29:05 $
+ * @version $Revision: 1.84 $ $Date: 2003/09/23 19:51:48 $
  */
 public class HttpClient {
 
@@ -121,38 +121,80 @@ public class HttpClient {
     // ----------------------------------------------------------- Constructors
 
     /**
-     * Creates an instance of HttpClient using the default connection manager.
+     * Creates an instance of HttpClient using default {@link HttpClientParams parameter set}.
      * 
-     * @see HttpClientParams#getConnectionManagerClass()
+     * @see HttpClientParams
      */
     public HttpClient() {
+        this(new HttpClientParams());
+    }
 
+    /**
+     * Creates an instance of HttpClient using the given 
+     * {@link HttpClientParams parameter set}.
+     * 
+     * @param params The {@link HttpClientParams parameters} to use.
+     * 
+     * @see HttpClientParams
+     * 
+     * @since 2.1
+     */
+    public HttpClient(HttpClientParams params) {
         super();
-        try {
-            this.httpConnectionManager = 
-                (HttpConnectionManager) params.getConnectionManagerClass().newInstance();
-        } catch (Exception e) {
-            LOG.warn("Error instantiating connection manager class, defaulting to"
-                + " SimpleHttpConnectionManager", 
-                e);
+        if (params == null) {
+            throw new IllegalArgumentException("Params may not be null");  
+        }
+        this.params = params;
+        this.httpConnectionManager = null;
+        Class clazz = params.getConnectionManagerClass();
+        if (clazz != null) {
+            try {
+                this.httpConnectionManager = (HttpConnectionManager) clazz.newInstance();
+            } catch (Exception e) {
+                LOG.warn("Error instantiating connection manager class, defaulting to"
+                    + " SimpleHttpConnectionManager", 
+                    e);
+            }
+        }
+        if (this.httpConnectionManager == null) {
             this.httpConnectionManager = new SimpleHttpConnectionManager();
         }
     }
 
     /**
-     * Creates an instance of HttpClient with a user specified connection manager.
+     * Creates an instance of HttpClient with a user specified 
+     * {@link HttpClientParams parameter set} and 
+     * {@link HttpConnectionManager HTTP connection manager}.
+     * 
+     * @param params The {@link HttpClientParams parameters} to use.
+     * @param httpConnectionManager The {@link HttpConnectionManager connection manager}
+     * to use.
+     * 
+     * @since 2.1
+     */
+    public HttpClient(HttpClientParams params, HttpConnectionManager httpConnectionManager) {
+        super();
+        if (httpConnectionManager == null) {
+            throw new IllegalArgumentException("httpConnectionManager cannot be null");  
+        }
+        if (params == null) {
+            throw new IllegalArgumentException("Params may not be null");  
+        }
+        this.params = params; 
+        this.httpConnectionManager = httpConnectionManager;
+    }
+    
+    /**
+     * Creates an instance of HttpClient with a user specified 
+     * {@link HttpConnectionManager HTTP connection manager}.
+     * 
      * @param httpConnectionManager The {@link HttpConnectionManager connection manager}
      * to use.
      * 
      * @since 2.0
      */
     public HttpClient(HttpConnectionManager httpConnectionManager) {
-
-        if (httpConnectionManager == null) {
-            throw new IllegalArgumentException("httpConnectionManager cannot be null");  
-        }
-
-        this.httpConnectionManager = httpConnectionManager;
+        this(new HttpClientParams(), httpConnectionManager);
     }
     
     // ----------------------------------------------------- Instance Variables
@@ -168,7 +210,10 @@ public class HttpClient {
      */
     private HttpState state = new HttpState();
     
-    private HttpClientParams params = new HttpClientParams(); 
+    /**
+     * The {@link HttpClientParams collection of parameters} associated with this HttpClient.
+     */
+    private HttpClientParams params = null; 
 
     /** 
      * The {@link HostConfiguration host configuration} associated with

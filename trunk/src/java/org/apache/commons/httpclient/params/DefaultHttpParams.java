@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParams.java,v 1.2 2003/09/17 23:29:05 mbecke Exp $
- * $Revision: 1.2 $
- * $Date: 2003/09/17 23:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParams.java,v 1.3 2003/09/23 19:51:49 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/09/23 19:51:49 $
  *
  * ====================================================================
  *
@@ -63,6 +63,7 @@
 
 package org.apache.commons.httpclient.params;
 
+import java.io.Serializable;
 import java.util.HashMap;
 
 import org.apache.commons.logging.Log;
@@ -70,21 +71,22 @@ import org.apache.commons.logging.LogFactory;
 
 /**
  * This class represents a collection of HTTP protocol parameters. Protocol parameters
- * may be linked together to form a hierarchy. A parameter may be <tt>off</tt>, <tt>on</tt>
- * or not explicitly defined. If a parameter value has not been explicitly defined, 
- * its default value will be drawn from the upper level collection of parameters.
- *   
+ * may be linked together to form a hierarchy. If a particular parameter value has not been
+ * explicitly defined in the collection itself, its value will be drawn from the parent 
+ * collection of parameters.
+ * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  *
  */
 
-public class DefaultHttpParams implements HttpParams {
+public class DefaultHttpParams implements HttpParams, Serializable, Cloneable {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(DefaultHttpParams.class);
 
+    /** HttpParams class factory. */
     private static HttpParamsFactory httpParamsFactory = new DefaultHttpParamsFactory();
 
     /**
@@ -115,28 +117,35 @@ public class DefaultHttpParams implements HttpParams {
     /** The set of default values to defer to */
     private HttpParams defaults = null;
 
-    /** Hash map of HTTP parameters that this object contains */
+    /** Hash map of HTTP parameters that this collection contains */
     private HashMap parameters = null;
     
+    /**
+     * Creates a new collection of parameters with the given parent. 
+     * The collection will defer to its parent for a default value 
+     * if a particular parameter is not explicitly set in the collection
+     * itself.
+     * 
+     * @param defaults the parent collection to defer to, if a parameter
+     * is not explictly set in the collection itself.
+     */
     public DefaultHttpParams(final HttpParams defaults) {
         super();
         this.defaults = defaults; 
     }
     
     /**
-     * Initializes this class with defaults set to the value returned from 
-     * <code>DefaultHttpParams.getDefaultParams()</code>.
-     *
+     * Creates a new collection of parameters with the collection returned
+     * by {@link #getDefaultParams()} as a parent. The collection will defer
+     * to its parent for a default value if a particular parameter is not 
+     * explicitly set in the collection itself.
+     * 
      * @see #getDefaultParams()
      */
     public DefaultHttpParams() {
         this(getDefaultParams());
     }
     
-    /** 
-     * Returns reference to 
-     * 
-     */
     public synchronized HttpParams getDefaults() {
         return this.defaults;
     }
@@ -176,14 +185,19 @@ public class DefaultHttpParams implements HttpParams {
         }
     }
     
+    /**
+     * Assigns the value to all the parameter with the given names
+     * 
+     * @param names array of parameter name
+     * @param value parameter value
+     */ 
     public synchronized void setParameters(final String[] names, final Object value) {
         for (int i = 0; i < names.length; i++) {
             setParameter(names[i], value);
         }
     }
 
-    public long getLongParameter(final String name, long defaultValue) 
-      throws ClassCastException {
+    public long getLongParameter(final String name, long defaultValue) { 
         Object param = getParameter(name);
         if (param == null) {
             return defaultValue;
@@ -195,8 +209,7 @@ public class DefaultHttpParams implements HttpParams {
         setParameter(name, new Long(value));
     }
 
-    public int getIntParameter(final String name, int defaultValue) 
-      throws ClassCastException {
+    public int getIntParameter(final String name, int defaultValue) { 
         Object param = getParameter(name);
         if (param == null) {
             return defaultValue;
@@ -208,8 +221,7 @@ public class DefaultHttpParams implements HttpParams {
         setParameter(name, new Integer(value));
     }
 
-    public double getDoubleParameter(final String name, double defaultValue) 
-      throws ClassCastException {
+    public double getDoubleParameter(final String name, double defaultValue) { 
         Object param = getParameter(name);
         if (param == null) {
             return defaultValue;
@@ -221,8 +233,7 @@ public class DefaultHttpParams implements HttpParams {
         setParameter(name, new Double(value));
     }
 
-    public boolean getBooleanParameter(final String name, boolean defaultValue) 
-      throws ClassCastException {
+    public boolean getBooleanParameter(final String name, boolean defaultValue) { 
         Object param = getParameter(name);
         if (param == null) {
             return defaultValue;
@@ -239,6 +250,29 @@ public class DefaultHttpParams implements HttpParams {
     }
         
     public boolean isParameterFalse(final String name) {
-        return !getBooleanParameter(name, true);
+        return !getBooleanParameter(name, false);
+    }
+
+    /**
+     * Removes all parameters from this collection. 
+     */
+    public void clear() {
+        this.parameters = null;
+    }
+
+    /**
+     * Clones this collection of parameters. Please note that paramter values
+     * themselves are not cloned. 
+     * 
+     * @see java.io.Serializable
+     * @see java.lang.Object#clone()
+     */
+    public Object clone() throws CloneNotSupportedException
+    {
+        DefaultHttpParams clone = (DefaultHttpParams)super.clone();
+        if (this.parameters != null) {
+            clone.parameters = (HashMap)this.parameters.clone(); 
+        }
+        return clone;
     }
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.1 2003/09/11 20:08:33 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/09/11 20:08:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.2 2003/09/23 19:51:49 olegk Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/09/23 19:51:49 $
  *
  * ====================================================================
  *
@@ -67,33 +67,99 @@ import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
+/**
+ * This class represents a collection of HTTP protocol parameters applicable to 
+ * {@link org.apache.commons.httpclient.HttpMethod HTTP methods}. Protocol 
+ * parameters may be linked together to form a hierarchy. If a particular 
+ * parameter value has not been explicitly defined in the collection itself, 
+ * its value will be drawn from the parent collection of parameters.
+ * 
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * 
+ * @version $Revision: 1.2 $
+ */
 public class HttpMethodParams extends DefaultHttpParams {
 
     /** Log object for this class. */
     private static final Log LOG = LogFactory.getLog(HttpMethodParams.class);
 
+    /**
+     * Defines the content of the <tt>User-Agent</tt> header used by  
+     * {@link org.apache.commons.httpclient.HttpMethod HTTP methods}.
+     * This parameter expects a value of type {@link String}.
+     */
     public static final String USER_AGENT = "http.useragent"; 
+
+    /**
+     * Defines the {@link HttpVersion HTTP protocol version} used by  
+     * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} per
+     * default.
+     * This parameter expects a value of type {@link HttpVersion}.
+     */
     public static final String PROTOCOL_VERSION = "http.protocol.version"; 
 
+    /**
+     * Defines whether {@link org.apache.commons.httpclient.HttpMethod HTTP methods} should
+     * reject ambiguous {@link org.apache.commons.httpclient.StatusLine HTTP status line}.
+     * This parameter expects a value of type {@link Boolean}.
+     */
     public static final String UNAMBIGUOUS_STATUS_LINE = "http.protocol.unambiguous-statusline"; 
+
+    /**
+     * Defines whether {@link org.apache.commons.httpclient.Cookie cookies} should be put on 
+     * a single {@link org.apache.commons.httpclient.Header response header}.
+     * This parameter expects a value of type {@link Boolean}.
+     */
     public static final String SINGLE_COOKIE_HEADER = "http.protocol.single-cookie-header"; 
+
+    /**
+     * Defines whether responses with an invalid <tt>Transfer-Encoding</tt> header should be 
+     * rejected.
+     * This parameter expects a value of type {@link Boolean}.
+     */
     public static final String STRICT_TRANSFER_ENCODING = "http.protocol.strict-transfer-encoding"; 
+
+    /**
+     * Defines whether the content body sent in response to 
+     * {@link org.apache.commons.httpclient.methods.HeadMethod} should be rejected.
+     * This parameter expects a value of type {@link Boolean}.
+     */
     public static final String REJECT_HEAD_BODY = "http.protocol.reject-head-body"; 
 
     /**
+     * Creates a new collection of parameters with the collection returned
+     * by {@link #getDefaultParams()} as a parent. The collection will defer
+     * to its parent for a default value if a particular parameter is not 
+     * explicitly set in the collection itself.
      * 
+     * @see #getDefaultParams()
      */
     public HttpMethodParams() {
         super();
     }
 
     /**
-     * @param defaults
+     * Creates a new collection of parameters with the given parent. 
+     * The collection will defer to its parent for a default value 
+     * if a particular parameter is not explicitly set in the collection
+     * itself.
+     * 
+     * @param defaults the parent collection to defer to, if a parameter
+     * is not explictly set in the collection itself.
+     *
+     * @see #getDefaultParams()
      */
     public HttpMethodParams(HttpParams defaults) {
         super(defaults);
     }
 
+    /**
+     * Returns {@link HttpVersion HTTP protocol version} to be used by the 
+     * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} that 
+     * this collection of parameters applies to. 
+     *
+     * @return {@link HttpVersion HTTP protocol version}
+     */
     public HttpVersion getVersion() { 
         Object param = getParameter(PROTOCOL_VERSION);
         if (param == null) {
@@ -102,7 +168,13 @@ public class HttpMethodParams extends DefaultHttpParams {
         return (HttpVersion)param;
     }
     
-    
+    /**
+     * Assigns the {@link HttpVersion HTTP protocol version} to be used by the 
+     * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} that 
+     * this collection of parameters applies to. 
+     *
+     * @param version the {@link HttpVersion HTTP protocol version}
+     */
     public void setVersion(HttpVersion version) {
         setParameter(PROTOCOL_VERSION, version);
     }
@@ -115,19 +187,25 @@ public class HttpMethodParams extends DefaultHttpParams {
         REJECT_HEAD_BODY
     };
     
-    
+    /**
+     * Makes the {@link org.apache.commons.httpclient.HttpMethod HTTP methods} 
+     * strictly follow the HTTP protocol specification (RFC 2616 and other relevant RFCs).
+     * It must be noted that popular HTTP agents have different degree of HTTP protocol 
+     * compliance and some HTTP serves are programmed to expect the behaviour that does not 
+     * strictly adhere to the HTTP specification.  
+     */
     public void makeStrict() {
         setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(true));
     }
 
-
+    /**
+     * Makes the {@link org.apache.commons.httpclient.HttpMethod HTTP methods}
+     * attempt to mimic the exact behaviour of commonly used HTTP agents, 
+     * which many HTTP servers expect, even though such behaviour may violate   
+     * the HTTP protocol specification (RFC 2616 and other relevant RFCs).
+     */
     public void makeLenient() {
         setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(false));
-    }
-
-
-    public void makeDefault() {
-        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, null);
     }
 
 }
