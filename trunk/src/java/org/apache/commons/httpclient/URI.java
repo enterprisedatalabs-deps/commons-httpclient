@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.15 2002/12/17 01:36:41 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2002/12/17 01:36:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.16 2002/12/18 02:17:05 jericho Exp $
+ * $Revision: 1.16 $
+ * $Date: 2002/12/18 02:17:05 $
  *
  * ====================================================================
  *
@@ -145,7 +145,7 @@ import sun.security.action.GetPropertyAction;
  * </pre><p>
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.15 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.16 $ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 
@@ -228,6 +228,8 @@ public class URI implements Cloneable, Comparable, Serializable {
         _opaque = encode(scheme_specific_part, allowed_opaque_part);
         // Set flag
         _is_opaque_part = true;
+        _fragment = fragment.toCharArray(); 
+
         setUriReference();
     }
 
@@ -3031,7 +3033,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     /**
      * Set the fragment.
      *
-     * @param the fragment string.
+     * @param fragment the fragment string.
      * @exception URIException
      * Or unsupported character encoding
      * @throws NullPointerException null fragment
