@@ -21,8 +21,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient.contrib.ssl;
@@ -54,9 +52,11 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:adrian.sutton@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
+ * <p>
  * DISCLAIMER: HttpClient developers DO NOT actively support this component.
  * The component is provided as a reference material, which may be inappropriate
- * to be used without additional customization.
+ * for use without additional customization.
+ * </p>
  */
 
 public class EasyX509TrustManager implements X509TrustManager

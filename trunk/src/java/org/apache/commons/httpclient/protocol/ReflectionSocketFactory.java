@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ReflectionSocketFactory.java,v 1.2 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ReflectionSocketFactory.java,v 1.3 2004/06/10 18:25:24 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/06/10 18:25:24 $
  *
  * ====================================================================
  *
@@ -64,6 +64,7 @@ public final class ReflectionSocketFactory {
      * using reflection. If the methods are not available or could not be executed
      * <tt>null</tt> is returned
      *   
+     * @param socketfactoryName name of the socket factory class
      * @param host the host name/IP
      * @param port the port on the host
      * @param localAddress the local host name/IP to bind the socket to
