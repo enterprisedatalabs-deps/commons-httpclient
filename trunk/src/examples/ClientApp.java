@@ -1,5 +1,5 @@
 /*
- * $Header: $
+ * $Header $
  * $Revision: 1.2 $
  * $Date: 2002/08/08 01:24:30 $
  * 
@@ -72,7 +72,7 @@ import java.awt.*;
 
 /**
  * 
- * This is a sample application that demonstrates
+ * This is a Swing application that demonstrates
  * how to use the Jakarta HttpClient API.
  * 
  * @author Sean C. Sullivan
@@ -114,15 +114,24 @@ public class ClientApp
 			panDisplay.setLayout(new BorderLayout());
 			
 			final JTextField tfURL = new JTextField(40);
-			tfURL.setText("http://jakarta.apache.org/");
+			tfURL.setText("http://www.yahoo.com/");
 			
 			final JTextArea taResponse = new JTextArea();
 			taResponse.setEditable(false);
+			taResponse.setCaretPosition(0);
 			
 			final JLabel lblURL = new JLabel("URL:");
 			
 			final JButton btnGET = new JButton("GET");
 
+			tfURL.addActionListener(new ActionListener()
+				{
+					public void actionPerformed(ActionEvent ae)
+					{
+						btnGET.doClick();
+					}
+				});
+				
 			btnGET.addActionListener(new ActionListener()
 				{
 					public void actionPerformed(ActionEvent ae)
@@ -146,6 +155,7 @@ public class ClientApp
 									if (strResponseBody != null)
 									{
 										taResponse.setText(strResponseBody);
+										taResponse.setCaretPosition(0);
 									}
 								}
 								catch (HttpException ex)
