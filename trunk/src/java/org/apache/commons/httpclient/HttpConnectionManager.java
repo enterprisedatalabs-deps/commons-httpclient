@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.12 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.13 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,7 +62,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.net.MalformedURLException;
 
 /**
  * An interface for classes that manage HttpConnections.
@@ -88,8 +87,7 @@ public interface HttpConnectionManager {
      * 
      * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration)
-        throws MalformedURLException;
+    public HttpConnection getConnection(HostConfiguration hostConfiguration);
 
     /**
      * Gets an HttpConnection for a given host configuration. If a connection is
@@ -112,7 +110,7 @@ public interface HttpConnectionManager {
      * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
      */
     public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
-        throws HttpException, MalformedURLException;
+        throws HttpException;
 
     /**
      * Releases the given HttpConnection for use by other requests.

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.5 2003/01/16 13:28:39 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/16 13:28:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.6 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -61,9 +61,8 @@
  */
 package org.apache.commons.httpclient;
 
-import java.net.MalformedURLException;
-import java.io.InputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 import org.apache.commons.httpclient.protocol.Protocol;
 
@@ -92,17 +91,14 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     /**
      * @see org.apache.commons.httpclient.HttpConnectionManager#getConnection(HostConfiguration)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration)
-        throws MalformedURLException {
-
+    public HttpConnection getConnection(HostConfiguration hostConfiguration) {
         return getConnection(hostConfiguration, 0);
     }
 
     /**
      * @see org.apache.commons.httpclient.HttpConnectionManager#getConnection(HostConfiguration, long)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
-        throws MalformedURLException {
+    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout) {
 
         Protocol protocol = hostConfiguration.getProtocol();
         String host = hostConfiguration.getHost();

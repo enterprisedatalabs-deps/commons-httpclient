@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.4 2003/01/16 13:28:39 oglueck Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/16 13:28:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.5 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,18 +64,16 @@ package org.apache.commons.httpclient;
 import java.lang.ref.Reference;
 import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
-import java.net.MalformedURLException;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
 
-import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * Manages a set of HttpConnections for various host:ports.
+ * Manages a set of HttpConnections for various HostConfigurations.
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author Eric Johnson
@@ -92,8 +90,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     private Map mapHosts = new HashMap();
     private int maxConnections = 2;   // Per RFC 2616 sec 8.1.4
 
-    // mapping from reference to hostPort
-    private Map referenceToHostPort;
+    // mapping from reference to hostConfiguration
+    private Map referenceToHostConfig;
     // the reference queue used to track when HttpConnections are lost to the
     // garbage collector
     private ReferenceQueue referenceQueue;
@@ -103,7 +101,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     public MultiThreadedHttpConnectionManager() {
 
-        this.referenceToHostPort = Collections.synchronizedMap( new HashMap() );
+        this.referenceToHostConfig = Collections.synchronizedMap( new HashMap() );
         this.referenceQueue = new ReferenceQueue();
 
         new ReferenceQueueThread().start();
@@ -111,19 +109,22 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Set the maximum number of connections allowed for a given host:port.
-     * Per RFC 2616 section 8.1.4, this value defaults to 2.
+     * Sets the maximum number of connections allowed for a given
+     * HostConfiguration. Per RFC 2616 section 8.1.4, this value defaults to 2.
      *
-     * @param maxConnections - number of connections allowed for each host:port
+     * @param maxConnections the number of connections allowed for each
+     * hostConfiguration
      */
     public void setMaxConnectionsPerHost(int maxConnections) {
         this.maxConnections = maxConnections;
     }
 
     /**
-     * Get the maximum number of connections allowed for a given host:port.
+     * Gets the maximum number of connections allowed for a given
+     * hostConfiguration.
      *
-     * @return The maximum number of connections allowed for a given host:port.
+     * @return The maximum number of connections allowed for a given
+     * hostConfiguration.
      */
     public int getMaxConnectionsPerHost() {
         return maxConnections;
@@ -132,8 +133,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     /**
      * @see HttpConnectionManager#getConnection(HostConfiguration)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration)
-    throws MalformedURLException {
+    public HttpConnection getConnection(HostConfiguration hostConfiguration) {
 
         while( true ) {
             try {
@@ -152,35 +152,23 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
     public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
-    throws HttpException, MalformedURLException {
+    throws HttpException {
         log.trace("enter HttpConnectionManager.getConnection(HostConfiguration, long)");
 
         if (hostConfiguration == null) {
-            throw new MalformedURLException("hostConfiguration is null");
+            throw new IllegalArgumentException("hostConfiguration is null");
         }
-
-        // Get the protocol and port (use default port if not specified)
-        Protocol protocol = hostConfiguration.getProtocol();
-        String host = hostConfiguration.getHost();
-        int port = protocol.resolvePort( hostConfiguration.getPort() );
-            
-        String hostAndPort = host + ":" + port;
 
         if (log.isDebugEnabled()) {
-            log.debug("HttpConnectionManager.getConnection:  key = "
-                + hostAndPort);
+            log.debug("HttpConnectionManager.getConnection:  config = "
+                + hostConfiguration + ", timeout = " + timeout);
         }
 
-        // Look for a list of connections for the given host:port
-        HostConnectionPool connectionPool = getConnectionPool(hostAndPort);
-
+        // we get the connection pool with a clone of the hostConfiguration
+        // so that it cannot be changed once the connecton has been retrieved
         HttpConnection conn = getConnection(
-            connectionPool,
-            host,
-            port,
-            protocol,
-            hostConfiguration.getProxyHost(),
-            hostConfiguration.getProxyPort(),
+            getConnectionPool( new HostConfiguration( hostConfiguration ) ),
+            hostConfiguration,
             timeout
         );
 
@@ -193,10 +181,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * maxConnections have been created in the connectionPool.
      *
      * @param connectionPool
-     * @param host
-     * @param port
-     * @param proxyHost
-     * @param proxyPort
+     * @param hostConfiguration
      * @param timeout the number of milliseconds to wait for a connection, 0 to
      * wait indefinitely
      *
@@ -207,11 +192,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     private HttpConnection getConnection(
         HostConnectionPool connectionPool,
-        String host,
-        int port,
-        Protocol protocol,
-        String proxyHost,
-        int proxyPort,
+        HostConfiguration hostConfiguration,
         long timeout
     ) throws HttpException {
 
@@ -226,23 +207,17 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 if (connectionPool.freeConnections.size() > 0) {
                     connection = (HttpConnection)connectionPool.freeConnections.removeFirst();
                 } else {
-                    // get number of connections to host:port
+                    // get number of connections hostConfig
                     if (connectionPool.numConnections < maxConnections) {
                         // Create a new connection
-                        connection = new HttpConnection(
-                            proxyHost,
-                            proxyPort,
-                            host,
-                            port,
-                            protocol
-                        );
+                        connection = new HttpConnection( hostConfiguration );
                         connection.setHttpConnectionManager( this );
                         connectionPool.numConnections++;
 
                         // add a weak reference to this connection
-                        referenceToHostPort.put(
+                        referenceToHostConfig.put(
                             new WeakReference( connection, referenceQueue ),
-                            host + ":" + port
+                            hostConfiguration
                         );
 
                     } else {
@@ -275,37 +250,37 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * Get the pool (list) of connections available for the given host and port
+     * Get the pool (list) of connections available for the given hostConfig.
      *
-     * @param hostAndPort the key for the connection pool
-     * @return a pool (list) of connections available for the given key
+     * @param hostConfiguration the configuraton for the connection pool
+     * @return a pool (list) of connections available for the given config
      */
-    private HostConnectionPool getConnectionPool(String hostAndPort) {
+    private HostConnectionPool getConnectionPool(HostConfiguration hostConfiguration) {
         log.trace("enter HttpConnectionManager.getConnections(String)");
 
-        // Look for a list of connections for the given host:port
+        // Look for a list of connections for the given config
         HostConnectionPool listConnections = null;
         synchronized (mapHosts) {
-            listConnections = (HostConnectionPool) mapHosts.get(hostAndPort);
+            listConnections = (HostConnectionPool) mapHosts.get(hostConfiguration);
             if (listConnections == null) {
-                // First time for this host:port
+                // First time for this config
                 listConnections = new HostConnectionPool();
-                mapHosts.put(hostAndPort, listConnections);
+                mapHosts.put(hostConfiguration, listConnections);
             }
         }
         return listConnections;
     }
 
     /**
-     * Get the number of connections in use for the key
+     * Get the number of connections in use for this configuration.
      *
-     * @param hostAndPort the key that connections are tracked on
-     * @return the number of connections in use for the given key
+     * @param hostConfiguration the key that connections are tracked on
+     * @return the number of connections in use
      */
-    public int getConnectionsInUse(String hostAndPort) {
+    public int getConnectionsInUse(HostConfiguration hostConfiguration) {
         log.trace("enter HttpConnectionManager.getConnectionsInUse(String)");
 
-        HostConnectionPool connectionPool = getConnectionPool(hostAndPort);
+        HostConnectionPool connectionPool = getConnectionPool(hostConfiguration);
         synchronized( connectionPool ) {
             return connectionPool.numConnections;
         }
@@ -314,31 +289,48 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
     /**
      * Make the given HttpConnection available for use by other requests.
-     * If another thread is blocked in getConnection() waiting for a connection
-     * for this host:port, they will be woken up.
+     * If another thread is blocked in getConnection() that could use this
+     * connection, it will be woken up.
      *
-     * @param conn - The HttpConnection to make available.
+     * @param conn the HttpConnection to make available.
      */
     public void releaseConnection(HttpConnection conn) {
         log.trace("enter HttpConnectionManager.releaseConnection(HttpConnection)");
 
         // make sure that the response has been read.
         SimpleHttpConnectionManager.finishLastResponse(conn);
-        String host = conn.getHost();
-        int port = conn.getPort();
-        String key = host + ":" + port;
-
-        if(log.isDebugEnabled()){
-            log.debug("HttpConnectionManager.releaseConnection:  Release connection for " + host + ":" + port);
+        
+        HostConfiguration connectionConfiguration = new HostConfiguration();
+        connectionConfiguration.setHost(
+            conn.getHost(), 
+            conn.getPort(), 
+            conn.getProtocol()
+        );
+        if ( conn.getProxyHost() != null ) {
+            connectionConfiguration.setProxy(
+                conn.getProxyHost(), 
+                conn.getProxyPort()
+            );
         }
 
-        HostConnectionPool listConnections = getConnectionPool(key);
+        if(log.isDebugEnabled()){
+            log.debug(
+                "HttpConnectionManager.releaseConnection:  Release connection for " 
+                + connectionConfiguration
+            );
+        }
+
+        HostConnectionPool listConnections = getConnectionPool(
+            connectionConfiguration
+        );
         synchronized(listConnections){
             // Put the connect back in the available list and notify a waiter
             listConnections.freeConnections.addFirst(conn);
             if ( listConnections.numConnections == 0 ) {
                 // for some reason this connection pool didn't already exist
-                log.error("connection pool not found for host: " + key);
+                log.error(
+                    "connection pool not found for: " + connectionConfiguration
+                );
                 listConnections.numConnections = 1;
             }
             listConnections.notify();
@@ -377,9 +369,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                     Reference ref = referenceQueue.remove();
 
                     if ( ref != null ) {
-                        String hostPort = (String)referenceToHostPort.get(ref);
-                        referenceToHostPort.remove(ref);
-                        HostConnectionPool connectionPool = getConnectionPool(hostPort);
+                        HostConfiguration config = (HostConfiguration)
+                            referenceToHostConfig.get(ref);
+                        referenceToHostConfig.remove(ref);
+                        HostConnectionPool connectionPool = getConnectionPool(config);
                         synchronized( connectionPool ) {
                             connectionPool.numConnections--;
                             connectionPool.notify();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.1 2003/01/16 13:28:40 oglueck Exp $
- * $Revision: 1.1 $
- * $Date: 2003/01/16 13:28:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.2 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -301,4 +301,33 @@ public class Protocol {
         return scheme + ":" + defaultPort;
     }
     
+    /**
+     * @see java.lang.Object#equals(java.lang.Object)
+     */
+    public boolean equals(Object obj) {
+        
+        if ( obj instanceof Protocol ) {
+            
+            Protocol p = (Protocol)obj;
+            
+            return (
+                defaultPort == p.getDefaultPort()
+                && scheme.equalsIgnoreCase( p.getScheme() )
+                && secure == p.isSecure()
+                && socketFactory.equals( p.getSocketFactory() )
+            );
+            
+        } else {
+            return false;
+        }
+        
+    }
+
+    /**
+     * @see java.lang.Object#hashCode()
+     */
+    public int hashCode() {
+        return scheme.hashCode();
+    }
+
 }

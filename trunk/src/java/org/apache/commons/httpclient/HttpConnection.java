@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.32 2003/01/19 15:05:15 oglueck Exp $
- * $Revision: 1.32 $
- * $Date: 2003/01/19 15:05:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.33 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.33 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Rod Waldhoff
  * @author Sean C. Sullivan
  * @author Ortwin Glück
- * @version $Revision: 1.32 $ $Date: 2003/01/19 15:05:15 $
+ * @version $Revision: 1.33 $ $Date: 2003/01/21 09:47:26 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -153,6 +153,21 @@ public class HttpConnection {
             host, 
             port, 
             Protocol.getProtocol( secure ? "https" : "http" )
+        );
+    }
+
+    /**
+     * Creates a new HttpConnection.
+     * 
+     * @param hostConfiguration the host/proxy/protocol to use
+     */
+    public HttpConnection( HostConfiguration hostConfiguration ) {
+        this(
+            hostConfiguration.getProxyHost(),
+            hostConfiguration.getProxyPort(),
+            hostConfiguration.getHost(),
+            hostConfiguration.getPort(),
+            hostConfiguration.getProtocol()        
         );
     }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.5 2003/01/16 13:28:39 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/16 13:28:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.6 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -300,24 +300,59 @@ public class HostConfiguration implements Cloneable{
     /**
      * @see java.lang.Object#equals(java.lang.Object)
      */
-    public boolean equals(Object o) {
+    public synchronized boolean equals(Object o) {
         
         if ( o instanceof HostConfiguration ) {
             
+            // shortcut if we're comparing with ourselves
+            if ( o == this ) return true;
+            
             HostConfiguration config = (HostConfiguration)o;
             
-            return (
-                proxyPort == config.getProxyPort()
-                && ( 
-                    proxyHost == null 
-                    ? config.getProxyHost() == null 
-                    : proxyHost.equals( config.getProxyHost() )
-                )
-                && getHostURL().equals( config.getHostURL() ) 
-            );
+            if ( hostSet ) {
+                if ( 
+                    !host.equalsIgnoreCase( config.getHost() )
+                    || port != config.getPort()
+                    || !protocol.equals( config.getProtocol() )
+                ) {
+                    // either host, port or protocol don't match
+                    return false;
+                }
+            } else if ( config.isHostSet() ) {
+                return false;
+            }
+            if ( proxyHost != null ) {
+                if ( 
+                    !proxyHost.equalsIgnoreCase( config.getProxyHost() )
+                    || proxyPort != config.getProxyPort()
+                ) {
+                    // either proxyHost or proxyPort don't match
+                    return false;
+                }
+            } else if ( config.getProxyHost() != null ) {
+                return false;
+            }            
+
+            // everything matches
+            return true;
 
         } else {
             return false;
+        }
+        
+    }
+
+    /**
+     * @see java.lang.Object#hashCode()
+     */
+    public int hashCode() {
+        
+        if ( host != null ) {
+            return host.hashCode();
+        } else if ( proxyHost != null ) {
+            return proxyHost.hashCode();   
+        } else {
+            return super.hashCode();
         }
         
     }

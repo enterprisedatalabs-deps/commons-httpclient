@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.2 2002/12/03 05:46:16 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/12/03 05:46:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpConnectionManager.java,v 1.3 2003/01/21 09:47:26 oglueck Exp $
+ * $Revision: 1.3 $
+ * $Date: 2003/01/21 09:47:26 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -63,7 +63,6 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-import java.net.MalformedURLException;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
@@ -76,7 +75,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * do not require any network connection or web app.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestHttpConnectionManager.java,v 1.2 2002/12/03 05:46:16 jsdever Exp $
+ * @version $Id: TestHttpConnectionManager.java,v 1.3 2003/01/21 09:47:26 oglueck Exp $
  */
 public class TestHttpConnectionManager extends TestLocalHostBase {
     // ----------------------------------------------------- Instance Variables
@@ -118,36 +117,31 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         HostConfiguration hostConfiguration = new HostConfiguration();
         hostConfiguration.setHost("www.nosuchserver.com", 80, "http");
 
-        try{
-            // Create a new connection
-            HttpConnection conn = mgr.getConnection(hostConfiguration);
-            // Validate the connection properties
-            assertEquals("Host", "www.nosuchserver.com", conn.getHost());
-            assertEquals("Port", 80, conn.getPort());
-            // Release the connection
-            mgr.releaseConnection(conn);
+        // Create a new connection
+        HttpConnection conn = mgr.getConnection(hostConfiguration);
+        // Validate the connection properties
+        assertEquals("Host", "www.nosuchserver.com", conn.getHost());
+        assertEquals("Port", 80, conn.getPort());
+        // Release the connection
+        mgr.releaseConnection(conn);
 
-            // Create a new connection
-            hostConfiguration.setHost("www.nosuchserver.com", -1, "https");
-            conn = mgr.getConnection(hostConfiguration);
-            // Validate the connection properties
-            assertEquals("Host", "www.nosuchserver.com", conn.getHost());
-            assertEquals("Port", 443, conn.getPort());
-            // Release the connection
-            mgr.releaseConnection(conn);
+        // Create a new connection
+        hostConfiguration.setHost("www.nosuchserver.com", -1, "https");
+        conn = mgr.getConnection(hostConfiguration);
+        // Validate the connection properties
+        assertEquals("Host", "www.nosuchserver.com", conn.getHost());
+        assertEquals("Port", 443, conn.getPort());
+        // Release the connection
+        mgr.releaseConnection(conn);
 
-            // Create a new connection
-            hostConfiguration.setHost("www.nowhere.org", 8080, "http");
-            conn = mgr.getConnection(hostConfiguration);
-            // Validate the connection properties
-            assertEquals("Host", "www.nowhere.org", conn.getHost());
-            assertEquals("Port", 8080, conn.getPort());
-            // Release the connection
-            mgr.releaseConnection(conn);
-
-        }catch(MalformedURLException e){
-            fail("Caught unexpected MalformedURLException (" + e.toString() + ")");
-        }
+        // Create a new connection
+        hostConfiguration.setHost("www.nowhere.org", 8080, "http");
+        conn = mgr.getConnection(hostConfiguration);
+        // Validate the connection properties
+        assertEquals("Host", "www.nowhere.org", conn.getHost());
+        assertEquals("Port", 8080, conn.getPort());
+        // Release the connection
+        mgr.releaseConnection(conn);
 
     }
 
@@ -317,24 +311,20 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
         HostConfiguration hostConfig3 = new HostConfiguration();
         hostConfig3.setHost("www.nosuchserver.com", -1, "http");
 
-        try{
-            // Create a new connection
-            HttpConnection conn1 = mgr.getConnection(hostConfig1);
-            // Release the connection
-            mgr.releaseConnection(conn1);
+        // Create a new connection
+        HttpConnection conn1 = mgr.getConnection(hostConfig1);
+        // Release the connection
+        mgr.releaseConnection(conn1);
 
-            // Get the same connection again
-            HttpConnection conn2 = mgr.getConnection(hostConfig2);
-            assertEquals("Same connection", conn1, conn2);
-            // don't release yet
+        // Get the same connection again
+        HttpConnection conn2 = mgr.getConnection(hostConfig2);
+        assertEquals("Same connection", conn1, conn2);
+        // don't release yet
 
-            // Get another new connection
-            HttpConnection conn3 = mgr.getConnection(hostConfig3);
-            assertTrue(conn2 != conn3);
+        // Get another new connection
+        HttpConnection conn3 = mgr.getConnection(hostConfig3);
+        assertTrue(conn2 != conn3);
 
-        }catch(MalformedURLException e){
-            fail("Caught unexpected MalformedURLException (" + e.toString() + ")");
-        }
     }
 
     public void testTimeout()
@@ -350,8 +340,6 @@ public class TestHttpConnectionManager extends TestLocalHostBase {
             HttpConnection conn3 = mgr.getConnection(hostConfig, 5000);
             fail("Expected an HttpException.");
             
-        }catch(MalformedURLException e){
-            fail("Caught unexpected MalformedURLException (" + e.toString() + ")");
         }catch(HttpException e){
             //Expected result
         }
