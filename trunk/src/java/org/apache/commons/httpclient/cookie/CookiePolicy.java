@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.6 2003/01/28 04:40:23 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/28 04:40:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.7 2003/02/01 23:35:43 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/02/01 23:35:43 $
  *
  * ====================================================================
  *
@@ -121,8 +121,10 @@ public abstract class CookiePolicy {
         } else if ("RFC2109".equalsIgnoreCase(s)) {
             setDefaultPolicy(RFC2109);
         } else {
-            LOG.warn("Unrecognized cookiespec property '" + s
-                + "' - using default");
+            if (s != null) {
+                LOG.warn("Unrecognized cookiespec property '" + s
+                    + "' - using default");
+            }
             setDefaultPolicy(defaultPolicy);
         }
     }
