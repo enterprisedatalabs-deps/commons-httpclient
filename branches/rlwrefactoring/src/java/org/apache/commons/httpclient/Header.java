@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.2.2.2 2001/08/14 18:01:29 rwaldhoff Exp $
- * $Revision: 1.2.2.2 $
- * $Date: 2001/08/14 18:01:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Header.java,v 1.2.2.3 2001/08/17 02:09:24 rwaldhoff Exp $
+ * $Revision: 1.2.2.3 $
+ * $Date: 2001/08/17 02:09:24 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -53,7 +53,10 @@ public class Header extends NameValuePair {
      * for use in an HTTP head.
      */
     public String toExternalForm() {
-        return (name + ": " + value + "\r\n");
+        return ((null == name ? "" : name) +
+                ": " +
+                (null == value ? "" : value) +
+                "\r\n");
     }
 
     /**
@@ -62,17 +65,5 @@ public class Header extends NameValuePair {
      */
     public String toString() {
         return toExternalForm();
-    }
-
-    /**
-     * Returns an array of values, as parsed by {@link HeaderElement}.
-     */
-    public String[] getValues() throws HttpException {
-        HeaderElement[] elts = HeaderElement.parse(getValue());
-        String[] values = new String[elts.length];
-        for(int i=0;i<values.length;i++) {
-            values[i] = elts[i].getValue();
-        }
-        return values;
     }
 }
