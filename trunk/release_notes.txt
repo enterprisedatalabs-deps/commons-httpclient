@@ -1,7 +1,10 @@
 Changes since Alpha 2:
 
-* ContentLengthInputStream no longer supports mark() & reset() methods. 
-  Old broken implementation removed.
+ * 31471 - HostConfiguration refactored
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * ContentLengthInputStream no longer supports mark() & reset() methods. 
+   Old broken implementation removed.
            Contributed by Eric Johnson <eric at tibco.com>
 
 Release 3.0 Alpha 2
