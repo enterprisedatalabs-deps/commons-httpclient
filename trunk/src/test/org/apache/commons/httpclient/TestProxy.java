@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.3 2003/12/11 09:19:19 oglueck Exp $
- * $Revision: 1.3 $
- * $Date: 2003/12/11 09:19:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.4 2004/02/09 18:16:28 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/02/09 18:16:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -76,6 +76,9 @@ import junit.framework.TestSuite;
  */
 public class TestProxy extends TestCase {
 
+    private static String TARGET_HOST = null;
+    private static int TARGET_PORT = -1;
+
     public TestProxy(String testName) {
         super(testName);
     }
@@ -85,16 +88,9 @@ public class TestProxy extends TestCase {
     }
 
     protected void setUp() throws Exception {
-        /*
-	 * System.setProperty("org.apache.commons.logging.Log",
-	 * "org.apache.commons.logging.impl.SimpleLog");
-	 * System.setProperty("org.apache.commons.logging.simplelog.showdatetime",
-	 * "true");
-	 * System.setProperty("org.apache.commons.logging.simplelog.log.httpclient.wire",
-	 * "debug");
-	 * System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient",
-	 * "debug");
-	 */
+        super.setUp();
+        TARGET_HOST = System.getProperty("httpclient.test.localHost", "localhost");
+        TARGET_PORT = Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")); 
     }
 
     public void testSimpleGet() throws Exception {
@@ -102,10 +98,7 @@ public class TestProxy extends TestCase {
 
         HttpClient client = new HttpClient();
         HostConfiguration hc = new HostConfiguration();
-        hc.setHost(
-        System.getProperty("httpclient.test.localHost", "localhost"),
-        Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")),
-        Protocol.getProtocol("http"));
+        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
         hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
         client.setHostConfiguration(hc);
 
@@ -122,10 +115,7 @@ public class TestProxy extends TestCase {
 
         HttpClient client = new HttpClient();
         HostConfiguration hc = new HostConfiguration();
-        hc.setHost(
-        System.getProperty("httpclient.test.localHost", "localhost"),
-        Integer.parseInt(System.getProperty("httpclient.test.localPort", "8080")),
-        Protocol.getProtocol("http"));
+        hc.setHost(TARGET_HOST, TARGET_PORT, Protocol.getProtocol("http"));
         hc.setProxy(proxy.getLocalAddress(), proxy.getLocalPort());
         client.setHostConfiguration(hc);
         client.getState().setProxyCredentials(null, null, creds);
@@ -135,4 +125,5 @@ public class TestProxy extends TestCase {
         assertEquals(200, get.getStatusCode());
         get.releaseConnection();
     }
+
 }

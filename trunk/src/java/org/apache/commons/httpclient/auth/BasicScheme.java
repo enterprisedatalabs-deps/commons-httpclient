@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.13 2004/01/14 20:48:43 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/01/14 20:48:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.14 2004/02/09 18:16:28 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2004/02/09 18:16:28 $
  *
  * ====================================================================
  *
@@ -210,6 +210,9 @@ public class BasicScheme extends RFC2617Scheme {
 
         LOG.trace("enter BasicScheme.authenticate(Credentials, HttpMethod)");
 
+        if (method == null) {
+            throw new IllegalArgumentException("Method may not be null");
+        }
         UsernamePasswordCredentials usernamepassword = null;
         try {
             usernamepassword = (UsernamePasswordCredentials) credentials;
@@ -218,7 +221,6 @@ public class BasicScheme extends RFC2617Scheme {
                     "Credentials cannot be used for basic authentication: " 
                     + credentials.getClass().getName());
         }
-        
         return BasicScheme.authenticate(
             usernamepassword, 
             method.getParams().getCredentialCharset());

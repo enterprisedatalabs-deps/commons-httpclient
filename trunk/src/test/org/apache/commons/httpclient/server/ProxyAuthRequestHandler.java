@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.6 2004/01/12 18:50:15 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/01/12 18:50:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/ProxyAuthRequestHandler.java,v 1.7 2004/02/09 18:16:28 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/02/09 18:16:28 $
  *
  * ====================================================================
  *
@@ -67,9 +67,8 @@ import java.io.IOException;
 
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.auth.AuthenticationException;
+import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.auth.BasicScheme;
-import org.apache.commons.httpclient.auth.MalformedChallengeException;
 
 /**
  * This request handler guards access to a proxy when used in a request handler
@@ -77,6 +76,7 @@ import org.apache.commons.httpclient.auth.MalformedChallengeException;
  * authentication handshake if necessary.
  * 
  * @author Ortwin Glueck
+ * @author Oleg Kalnichevski
  */
 public class ProxyAuthRequestHandler implements HttpRequestHandler {
     private Credentials credentials;
@@ -152,21 +152,10 @@ public class ProxyAuthRequestHandler implements HttpRequestHandler {
      * @param clientAuth
      */
     private boolean checkAuthorization(Header clientAuth) {
-        // TODO Auto-generated method stub
-        BasicScheme scheme;
-        try {
-            scheme = new BasicScheme();
-            scheme.processChallenge("basic realm=test");
-            String expectedAuthString = scheme.authenticate(credentials, null);
-            return expectedAuthString.equals(clientAuth.getValue());
-        } catch (MalformedChallengeException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        } catch (AuthenticationException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
-        return false;
+        String expectedAuthString = BasicScheme.authenticate(
+            (UsernamePasswordCredentials)credentials,
+            "ISO-8859-1");
+        return expectedAuthString.equals(clientAuth.getValue());
     }
 
     private Header findHeader(Header[] headers, String name) {

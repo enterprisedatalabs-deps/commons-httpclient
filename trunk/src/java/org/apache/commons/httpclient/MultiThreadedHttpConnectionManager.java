@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.31 2004/01/13 18:47:25 olegk Exp $
- * $Revision: 1.31 $
- * $Date: 2004/01/13 18:47:25 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.32 2004/02/09 18:16:28 olegk Exp $
+ * $Revision: 1.32 $
+ * $Date: 2004/02/09 18:16:28 $
  *
  * ====================================================================
  *
@@ -1404,7 +1404,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @see org.apache.commons.httpclient.HttpConnection#setSocketTimeout(int)
          */
         public void setSocketTimeout(int timeout) throws SocketException, IllegalStateException {
-            // TODO Auto-generated method stub
             if (hasConnection()) {
                 wrappedConnection.setSocketTimeout(timeout);
             } else {

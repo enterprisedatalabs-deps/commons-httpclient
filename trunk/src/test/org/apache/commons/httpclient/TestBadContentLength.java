@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.3 2004/01/06 20:08:56 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/01/06 20:08:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.4 2004/02/09 18:16:28 olegk Exp $
+ * $Revision: 1.4 $
+ * $Date: 2004/02/09 18:16:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,7 +83,7 @@ import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.3 2004/01/06 20:08:56 olegk Exp $
+ * @version $Id: TestBadContentLength.java,v 1.4 2004/02/09 18:16:28 olegk Exp $
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;
@@ -109,26 +109,7 @@ public class TestBadContentLength extends TestNoHost {
     // ----------------------------------------------------------- Test Methods
 
     public void setUp() throws IOException {
-        /*
-         * uncomment to enable wire log
-         */
-        /*       
-        System.setProperty(
-            "org.apache.commons.logging.Log",
-            "org.apache.commons.logging.impl.SimpleLog");
-        System.setProperty(
-            "org.apache.commons.logging.simplelog.showdatetime",
-            "true");
-        System.setProperty(
-            "org.apache.commons.logging.simplelog.log.httpclient.wire",
-            "debug");
-        System.setProperty(
-            "org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient",
-            "debug");
-        */
-
         client = new HttpClient();
-
         server = new SimpleHttpServer(); // use arbitrary port
         server.setRequestHandler(new MyHttpRequestHandler());
     }

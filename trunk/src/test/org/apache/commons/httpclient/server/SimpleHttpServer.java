@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.2 2003/12/05 21:23:15 oglueck Exp $
- * $Revision: 1.2 $
- * $Date: 2003/12/05 21:23:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.3 2004/02/09 18:16:28 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/02/09 18:16:28 $
  *
  * ====================================================================
  *
@@ -64,6 +64,7 @@
 package org.apache.commons.httpclient.server;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketException;
@@ -132,7 +133,17 @@ public class SimpleHttpServer implements Runnable {
      * @return String representation of the IP address or <code>null</code> if not running
      */
     public String getLocalAddress() {
-    	return server.getInetAddress().getHostAddress();
+        InetAddress address = server.getInetAddress();
+        // Ugly work-around for older JDKs
+        byte[] octets = address.getAddress();
+        if ((octets[0] == 0) 
+         && (octets[1] == 0) 
+         && (octets[2] == 0) 
+         && (octets[3] == 0)) {
+            return "localhost"; 
+        } else {
+            return address.getHostAddress();
+        }
     }
 
     /**
