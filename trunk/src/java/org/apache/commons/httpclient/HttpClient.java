@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.74 2003/05/03 11:09:42 olegk Exp $
- * $Revision: 1.74 $
- * $Date: 2003/05/03 11:09:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.75 2003/05/08 18:39:07 olegk Exp $
+ * $Revision: 1.75 $
+ * $Date: 2003/05/08 18:39:07 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author Sam Maloney
  * 
- * @version $Revision: 1.74 $ $Date: 2003/05/03 11:09:42 $
+ * @version $Revision: 1.75 $ $Date: 2003/05/08 18:39:07 $
  */
 
 public class HttpClient {
@@ -141,13 +141,16 @@ public class HttpClient {
         }
 
         this.state = new HttpState();
-        this.state.setHttpConnectionManager(httpConnectionManager);
+        this.httpConnectionManager = httpConnectionManager;
 
         this.hostConfiguration = new HostConfiguration();
         
     }
     
     // ----------------------------------------------------- Instance Variables
+
+    /** The current connection manager */
+    private HttpConnectionManager httpConnectionManager;
 
     /**
      * My {@link HttpState state}.
@@ -592,8 +595,13 @@ public class HttpClient {
                 );   
             }
         }
+        
+        HttpConnectionManager connmanager = this.httpConnectionManager;
+        if (state.getHttpConnectionManager() != null) {
+            connmanager = state.getHttpConnectionManager();
+        }
 
-        HttpConnection connection = state.getHttpConnectionManager().getConnection(
+        HttpConnection connection = connmanager.getConnection(
             methodConfiguration,
             httpConnectionTimeout
         );
@@ -672,6 +680,28 @@ public class HttpClient {
      */
     public synchronized void setHostConfiguration(HostConfiguration hostConfiguration) {
         this.hostConfiguration = hostConfiguration;
+    }
+
+    /**
+     * Returns the httpConnectionManager.
+     * @return HttpConnectionManager
+     * 
+     * @since 2.0
+     */
+    public synchronized HttpConnectionManager getHttpConnectionManager() {
+        return httpConnectionManager;
+    }
+
+    /**
+     * Sets the httpConnectionManager.
+     * @param httpConnectionManager The httpConnectionManager to set
+     * 
+     * @since 2.0
+     */
+    public synchronized void setHttpConnectionManager(
+        HttpConnectionManager httpConnectionManager
+    ) {
+        this.httpConnectionManager = httpConnectionManager;
     }
 
 }

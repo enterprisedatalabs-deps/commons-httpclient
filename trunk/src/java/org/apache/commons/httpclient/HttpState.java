@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.21 2003/04/19 22:29:31 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2003/04/19 22:29:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.22 2003/05/08 18:39:07 olegk Exp $
+ * $Revision: 1.22 $
+ * $Date: 2003/05/08 18:39:07 $
  *
  * ====================================================================
  *
@@ -96,7 +96,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.21 $ $Date: 2003/04/19 22:29:31 $
+ * @version $Revision: 1.22 $ $Date: 2003/05/08 18:39:07 $
  * 
  */
 public class HttpState {
@@ -158,7 +158,6 @@ public class HttpState {
         
         super();
         
-        this.httpConnectionManager = new SimpleHttpConnectionManager();
         this.cookiePolicy = CookiePolicy.getDefaultPolicy();
 
         // check the preemptive policy
@@ -706,6 +705,9 @@ public class HttpState {
      * Returns the httpConnectionManager.
      * @return HttpConnectionManager
      * 
+     * @deprecated Connection manager is controlled by the HttpClient class.
+     * Use {@link HttpClient#getHttpConnectionManager()} instead.
+     * 
      * @since 2.0
      */
     public synchronized HttpConnectionManager getHttpConnectionManager() {
@@ -716,6 +718,9 @@ public class HttpState {
      * Sets the httpConnectionManager.
      * @param httpConnectionManager The httpConnectionManager to set
      * 
+     * @deprecated Connection manager is controlled by the HttpClient class.
+     * Use {@link HttpClient#setHttpConnectionManager(HttpConnectionManager)} instead.
+     *
      * @since 2.0
      */
     public synchronized void setHttpConnectionManager(

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.13 2003/05/03 05:40:31 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2003/05/03 05:40:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpStatus.java,v 1.14 2003/05/08 18:39:07 olegk Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/05/08 18:39:07 $
  *
  * ====================================================================
  *
@@ -63,9 +63,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.util.Hashtable;
-
-
 /**
  * Constants enumerating the HTTP status codes.
  * All status codes defined in RFC1945 (HTTP/1.0, RFC2616 (HTTP/1.1), and
@@ -78,7 +75,7 @@ import java.util.Hashtable;
  * 
  * TODO: Internationalization of reason phrases 
  * 
- * @version $Id: HttpStatus.java,v 1.13 2003/05/03 05:40:31 jsdever Exp $
+ * @version $Id: HttpStatus.java,v 1.14 2003/05/08 18:39:07 olegk Exp $
  */
 public class HttpStatus {
 
