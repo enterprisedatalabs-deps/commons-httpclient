@@ -32,6 +32,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.httpclient.util.LangUtils;
+
 /**
  * A class to encapsulate the specifics of a protocol.  This class class also
  * provides the ability to customize the set and characteristics of the
@@ -283,6 +285,11 @@ public class Protocol {
      * @return The hash code.
      */
     public int hashCode() {
-        return scheme.hashCode();
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.defaultPort);
+        hash = LangUtils.hashCode(hash, this.scheme.toLowerCase());
+        hash = LangUtils.hashCode(hash, this.secure);
+        hash = LangUtils.hashCode(hash, this.socketFactory);
+        return hash;
     }
 }

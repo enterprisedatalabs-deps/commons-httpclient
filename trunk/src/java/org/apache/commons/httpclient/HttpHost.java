@@ -30,6 +30,7 @@
 package org.apache.commons.httpclient;
 
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.util.LangUtils;
 
 /**
  * Holds all of the variables needed to describe an HTTP connection to a host. This includes 
@@ -209,10 +210,11 @@ public class HttpHost implements Cloneable {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        return 
-            this.hostname.hashCode() + 
-			this.port + 
-            this.protocol.hashCode();
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.hostname);
+        hash = LangUtils.hashCode(hash, this.port);
+        hash = LangUtils.hashCode(hash, this.protocol);
+        return hash;
     }
 
 }

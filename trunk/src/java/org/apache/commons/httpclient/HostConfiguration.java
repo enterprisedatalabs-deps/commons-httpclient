@@ -31,6 +31,7 @@ package org.apache.commons.httpclient;
 
 import org.apache.commons.httpclient.params.HostParams;
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.util.LangUtils;
 
 import java.net.InetAddress;
 
@@ -533,13 +534,10 @@ public class HostConfiguration implements Cloneable {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        if (host != null) {
-            return host.hashCode();
-        } else if (proxyHost != null) {
-            return proxyHost.hashCode();   
-        } else {
-            return super.hashCode();
-        }
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.host);
+        hash = LangUtils.hashCode(hash, this.proxyHost);
+        return hash;
     }
 
 }

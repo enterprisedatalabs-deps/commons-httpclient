@@ -29,6 +29,8 @@
 
 package org.apache.commons.httpclient.auth;
 
+import org.apache.commons.httpclient.util.LangUtils;
+
 /** 
  * The class represents an authentication scope consisting of a host name,
  * a port number, a realm name and an authentication scheme name which 
@@ -316,9 +318,11 @@ public class AuthScope {
      * @see java.lang.Object#hashCode()
      */
     public int hashCode() {
-        return ((this.host != null) ? this.host.toLowerCase().hashCode() : 0) + 
-               ((this.port >= 0) ? this.port : -1) +
-               ((this.realm != null) ? this.realm.hashCode() : 0) +
-               ((this.scheme != null) ? this.scheme.toLowerCase().hashCode() : 0);
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.host);
+        hash = LangUtils.hashCode(hash, this.port);
+        hash = LangUtils.hashCode(hash, this.realm);
+        hash = LangUtils.hashCode(hash, this.scheme);
+        return hash;
     }
 }
