@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.37 2003/02/04 20:16:24 olegk Exp $
- * $Revision: 1.37 $
- * $Date: 2003/02/04 20:16:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.38 2003/02/04 21:22:07 olegk Exp $
+ * $Revision: 1.38 $
+ * $Date: 2003/02/04 21:22:07 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.37 $ $Date: 2003/02/04 20:16:24 $
+ * @version $Revision: 1.38 $ $Date: 2003/02/04 21:22:07 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -160,7 +160,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param value  the cookie value
      * @param domain the host this cookie will be sent to
      * @param path   the path prefix for which this cookie will be sent
-     * @param maxAge the number of seconds for which this cookie is valid
+     * @param maxAge the number of seconds for which this cookie is valid.
+     *               maxAge is expected to be a non-negative number. 
+     *               <tt>-1</tt> signifies that the cookie should never expire.
      * @param secure if <tt>true</tt> this cookie will only be sent over secure
      * connections
      */
@@ -168,10 +170,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         int maxAge, boolean secure) {
             
         this(domain, name, value, path, null, secure);
-        if (maxAge < 0) {
-            throw new IllegalArgumentException("Max age name may not be negative");
+        if (maxAge < -1) {
+            throw new IllegalArgumentException("Invalid max age:  " + Integer.toString(maxAge));
         }            
-        setExpiryDate(new Date(System.currentTimeMillis() + maxAge * 1000L));
+        if (maxAge >= 0) {
+            setExpiryDate(new Date(System.currentTimeMillis() + maxAge * 1000L));
+        }
     }
 
     /**
