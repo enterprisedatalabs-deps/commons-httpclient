@@ -61,6 +61,9 @@ public class HttpParser {
         if (WIRE_LOG.isDebugEnabled()) {
             WIRE_LOG.debug("<< \"" + buf.toString() + (ch>0 ? "\" [\\r\\n]" : ""));
         }
+        if (buf.size() == 0) {
+            return null;
+        }
         return buf.toByteArray();
     }
 
@@ -79,6 +82,9 @@ public class HttpParser {
     public static String readLine(InputStream inputStream) throws IOException {
         LOG.trace("enter HttpConnection.readLine()");
         byte[] rawdata = readRawLine(inputStream);
+        if (rawdata == null) {
+            return null;
+        }
         int len = rawdata.length;
         if (( len >= 2) && (rawdata[len - 2] == '\r') && (rawdata[len - 1] == '\n')) {
             return HttpConstants.getString(rawdata, 0, rawdata.length - 2);
