@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.7 2002/07/21 04:12:45 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2002/07/21 04:12:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/HttpMultiClient.java,v 1.8 2002/07/21 05:11:01 dion Exp $
+ * $Revision: 1.8 $
+ * $Date: 2002/07/21 05:11:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -82,9 +82,11 @@ public class HttpMultiClient {
 
     // -------------------------------------------------------- Class Variables
 
+    /** logging output */
     private static final Log log = LogFactory.getLog(HttpMultiClient.class.getName());
 
     // ----------------------------------------------------- Instance Variables
+    /** cookies and other shared state */
     private HttpSharedState state = null;
     private HttpConnectionManager mgr = new HttpConnectionManager();
     private boolean strictMode = true;
@@ -120,8 +122,7 @@ public class HttpMultiClient {
      * @see #getState()
      *
      */
-    public void setState(HttpSharedState state)
-    {
+    public void setState(HttpSharedState state) {
         this.state = state;
     }
 
@@ -133,10 +134,8 @@ public class HttpMultiClient {
      * @see #setState(HttpSharedState)
      *
      */
-    public HttpSharedState getState()
-    {
-        if (state == null)
-        {
+    public HttpSharedState getState() {
+        if (state == null) {
             state = new HttpSharedState();
         }
 
@@ -150,8 +149,7 @@ public class HttpMultiClient {
      * @see #isStrictMode()
      *
      */
-    public void setStrictMode(boolean strictMode)
-    {
+    public void setStrictMode(boolean strictMode) {
         this.strictMode = strictMode;
     }
 
@@ -162,8 +160,7 @@ public class HttpMultiClient {
      * @see #setStrictMode(boolean)
      *
      */
-    public boolean isStrictMode()
-    {
+    public boolean isStrictMode() {
         return strictMode;
     }
 
@@ -177,8 +174,7 @@ public class HttpMultiClient {
      * @see #getConnectionTimeout
      * @see #executeMethod
      */
-    public void setConnectionTimeout(int timeout)
-    {
+    public void setConnectionTimeout(int timeout) {
         this.timeoutConnection = timeout;
     }
 
@@ -188,8 +184,7 @@ public class HttpMultiClient {
      * @return the connection timeout value
      * @see #setConnectionTimeout
      */
-    public int getConnectionTimeout()
-    {
+    public int getConnectionTimeout() {
         return timeoutConnection;
     }
 
@@ -201,8 +196,7 @@ public class HttpMultiClient {
      * @see #getRequestTimeout
      * @see HttpConnection#setSoTimeout
      */
-    public void setRequestTimeout(int timeout)
-    {
+    public void setRequestTimeout(int timeout) {
         this.timeoutRequest = timeout;
     }
 
@@ -212,8 +206,7 @@ public class HttpMultiClient {
      * @return the request timeout
      * @see setRequestTimeout
      */
-    public int getRequestTimeout()
-    {
+    public int getRequestTimeout() {
         return timeoutRequest;
     }
 
@@ -224,8 +217,7 @@ public class HttpMultiClient {
      * @param host The hostname of the HTTP proxy server
      * @see HttpConnectionManager#setProxyHost
      */
-    public void setProxyHost(String host)
-    {
+    public void setProxyHost(String host) {
         mgr.setProxyHost(host);
     }
 
@@ -236,8 +228,7 @@ public class HttpMultiClient {
      * @return the hostname of the HTTP proxy server
      * @see HttpConnectionManager#getProxyHost
      */
-    public String getProxyHost()
-    {
+    public String getProxyHost() {
         return mgr.getProxyHost();
     }
 
@@ -248,8 +239,7 @@ public class HttpMultiClient {
      * @param port the proxy server port number
      * @see HttpConnectionManager#setProxyPort
      */
-    public void setProxyPort(int port)
-    {
+    public void setProxyPort(int port) {
         mgr.setProxyPort(port);
     }
 
@@ -259,8 +249,7 @@ public class HttpMultiClient {
      * @return the HTTP proxy server port number
      * @see HttpConnectionManager#getProxyPort
      */
-    public int getProxyPort()
-    {
+    public int getProxyPort() {
         return mgr.getProxyPort();
     }
 
@@ -276,11 +265,10 @@ public class HttpMultiClient {
      * @throws HttpException if a protocol exception occurs
      *
      */
-    public int executeMethod(HttpUrlMethod method) throws IOException, HttpException
-    {
+    public int executeMethod(HttpUrlMethod method) throws IOException, 
+        HttpException {
 
-        if (null == method)
-        {
+        if (null == method) {
             throw new NullPointerException("method parameter");
         }
 
@@ -291,25 +279,18 @@ public class HttpMultiClient {
 
         method.setStrictMode(strictMode);
 
-        try
-        {
+        try {
             status = method.execute(getState(), connection);
-        }
-        catch (IOException ex)
-        {
+        } catch (IOException ex) {
             throw ex;
-        }
-        catch (HttpException ex)
-        {
+        } catch (HttpException ex) {
             throw ex;
-        }
-        finally
-        {
+        } finally {
             mgr.releaseConnection(connection);
         }
 
-        if (status == 301 || status == 302 || 
-            status == 303 || status == 307) {
+        if (status == 301 || status == 302
+            || status == 303 || status == 307) {
             Header header = method.getResponseHeader("Location");
             String url = header.getValue();
             if (url == null) {
