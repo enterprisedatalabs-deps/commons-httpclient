@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.14 2003/04/28 23:19:57 mbecke Exp $
- * $Revision: 1.14 $
- * $Date: 2003/04/28 23:19:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.15 2003/05/22 18:26:33 olegk Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/05/22 18:26:33 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.14 $ $Date: 2003/04/28 23:19:57 $
+ * @version $Revision: 1.15 $ $Date: 2003/05/22 18:26:33 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -271,12 +271,12 @@ public class ConnectMethod extends HttpMethodBase {
      * Returns <code>true</code> if the status code is anything other than
      * SC_OK, <code>false</code> otherwise.
      * 
-     * @see HttpMethodBase#shouldCloseConnection()
+     * @see HttpMethodBase#shouldCloseConnection(HttpConnection)
      * @see HttpStatus#SC_OK
      * 
      * @return <code>true</code> if the connection should be closed
      */
-    protected boolean shouldCloseConnection() {
+    protected boolean shouldCloseConnection(HttpConnection conn) {
         return (getStatusCode() != HttpStatus.SC_OK);
     }
     
