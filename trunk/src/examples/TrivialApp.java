@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.15 2003/10/26 09:49:16 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2003/10/26 09:49:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.16 2003/11/19 21:11:16 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/11/19 21:11:16 $
  *
  * ====================================================================
  *
@@ -124,7 +124,6 @@ public class TrivialApp
         //create a method object
             method = new GetMethod(url);
             method.setFollowRedirects(true);
-            method.setStrictMode(false);
         //} catch (MalformedURLException murle) {
         //    System.out.println("<url> argument '" + url
         //            + "' is not a valid URL");

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.31 2003/11/10 23:19:49 olegk Exp $
- * $Revision: 1.31 $
- * $Date: 2003/11/10 23:19:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.32 2003/11/19 21:11:16 olegk Exp $
+ * $Revision: 1.32 $
+ * $Date: 2003/11/19 21:11:16 $
  *
  * ====================================================================
  *
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.params.*;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.31 $ $Date: 2003/11/10 23:19:49 $
+ * @version $Revision: 1.32 $ $Date: 2003/11/19 21:11:16 $
  * 
  * @since 1.0
  */
@@ -154,6 +154,9 @@ public interface HttpMethod {
      * 
      * @param strictMode <tt>true</tt> for strict mode, <tt>false</tt> otherwise
      * 
+     * @deprecated Use {@link HttpParams#setParameter(String, Object)} to exercise 
+     * a more granular control over HTTP protocol strictness.
+     * 
      * @see #isStrictMode()
      */
     void setStrictMode(boolean strictMode);
@@ -162,6 +165,9 @@ public interface HttpMethod {
      * Returns the value of the strict mode flag.
      *
      * @return <tt>true</tt> if strict mode is enabled, <tt>false</tt> otherwise
+     * 
+     * @deprecated Use {@link HttpParams#setParameter(String, Object)} to exercise 
+     * a more granular control over HTTP protocol strictness.
      * 
      * @see #setStrictMode(boolean)
      */
