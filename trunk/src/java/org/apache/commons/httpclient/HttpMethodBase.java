@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.117 2003/02/25 23:20:23 mbecke Exp $
- * $Revision: 1.117 $
- * $Date: 2003/02/25 23:20:23 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.118 2003/02/27 23:41:38 mbecke Exp $
+ * $Revision: 1.118 $
+ * $Date: 2003/02/27 23:41:38 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.117 $ $Date: 2003/02/25 23:20:23 $
+ * @version $Revision: 1.118 $ $Date: 2003/02/27 23:41:38 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1852,7 +1852,15 @@ public abstract class HttpMethodBase implements HttpMethod {
         // close the underlying stream as soon as it is consumed, and notify
         // the watcher that the stream has been consumed.
         if (result != null) {
-            result = new AutoCloseInputStream(result, responseWatcher);
+
+            result = new AutoCloseInputStream(
+                result,
+                new ResponseConsumedWatcher() {
+                    public void responseConsumed() {
+                        responseBodyConsumed();
+                    }
+                }
+            );
         }
 
         return result;
@@ -2482,16 +2490,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             responseConnection = null;
         }
     }
-
-    /**
-     * This exists so that the public interface to this class need not include
-     * either the responseConsumed or the responseBodyConsumed methods.
-     */
-    private ResponseConsumedWatcher responseWatcher = new ResponseConsumedWatcher() {
-        public void responseConsumed() {
-            responseBodyConsumed();
-        }
-    };
 
     /**
      * Returns the hostConfiguration.
