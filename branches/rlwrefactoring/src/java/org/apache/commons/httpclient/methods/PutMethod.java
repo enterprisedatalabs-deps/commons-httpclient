@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.5 2001/08/13 23:35:29 rwaldhoff Exp $
- * $Revision: 1.3.2.5 $
- * $Date: 2001/08/13 23:35:29 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.6 2001/08/14 23:06:17 rwaldhoff Exp $
+ * $Revision: 1.3.2.6 $
+ * $Date: 2001/08/14 23:06:17 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -256,6 +256,14 @@ public class PutMethod
         } else {
             return 0;
         }
+    }
+
+    public byte[] getResponseBody() {
+        return responseBody;
+    }
+
+    public String getResponseBodyAsString() {
+        return null == responseBody ? null : new String(responseBody);
     }
 
     public void recycle() {

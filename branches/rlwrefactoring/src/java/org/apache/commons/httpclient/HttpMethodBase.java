@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.14 2001/08/14 22:39:21 rwaldhoff Exp $
- * $Revision: 1.10.2.14 $
- * $Date: 2001/08/14 22:39:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.15 2001/08/14 23:06:17 rwaldhoff Exp $
+ * $Revision: 1.10.2.15 $
+ * $Date: 2001/08/14 23:06:17 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -67,7 +67,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.14 2001/08/14 22:39:21 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.15 2001/08/14 23:06:17 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -931,8 +931,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HttpMethodBase.readResponseBody(State,HttpConnection)");
-
-        //OutputStream out = new ByteArrayOutputStream();
+        responseBody = null;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         int expectedLength = 0;
         int foundLength = 0;
         {
@@ -955,14 +955,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         int nb = 0;
         while(expectedLength == -1 || foundLength < expectedLength) {
             nb = is.read(buffer);
-            if (nb == -1)
+            if(nb == -1) {
                 break;
-            //if (out == null)
-            //    throw new IOException("Unable to buffer data");
+            }
+            if(out == null) {
+                throw new IOException("Unable to buffer data");
+            }
             if(wireLog.isInfoEnabled()) {
                 wireLog.info("<< \"" + new String(buffer,0,nb) + "\"");
             }
-            //out.write(buffer, 0, nb);
+            out.write(buffer, 0, nb);
             foundLength += nb;
             if(expectedLength > -1) {
                 if(foundLength == expectedLength) {
@@ -973,7 +975,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
             }
         }
-        //out.close();
+        out.close();
+        responseBody = out.toByteArray();
     }
 
     /**
@@ -1008,8 +1011,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         statusCode = -1;
         statusText = "Not executed";
         used = false;
-        http11 = false;
+        http11 = true;
         bodySent = false;
+        responseBody = null;
     }
 
     // ---------------------------------------------- Protected Utility Methods
@@ -1121,6 +1125,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected boolean used = false;
     protected boolean http11 = true;
     protected boolean bodySent = false;
+    protected byte[] responseBody = null;
 
 }
 
