@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.49 2002/07/21 04:12:44 jsdever Exp $
- * $Revision: 1.49 $
- * $Date: 2002/07/21 04:12:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.50 2002/07/21 05:13:36 dion Exp $
+ * $Revision: 1.50 $
+ * $Date: 2002/07/21 05:13:36 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -79,7 +79,7 @@ import java.net.URL;
  * @author <a href="mailto:rwaldhoff@apache.org">Rodney Waldhoff</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.49 $ $Date: 2002/07/21 04:12:44 $
+ * @version $Revision: 1.50 $ $Date: 2002/07/21 05:13:36 $
  */
 public class HttpClient {
 
@@ -332,7 +332,7 @@ public class HttpClient {
      */
     public void endSession() throws IOException {
         if (log.isDebugEnabled()) {
-        	log.debug("HttpClient.endSession()");
+            log.debug("HttpClient.endSession()");
         }
         if (null != connection) {
             connection.close();
