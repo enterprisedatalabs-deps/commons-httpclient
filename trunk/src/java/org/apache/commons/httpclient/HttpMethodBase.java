@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.74 2002/10/28 14:20:30 oglueck Exp $
- * $Revision: 1.74 $
- * $Date: 2002/10/28 14:20:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.75 2002/10/29 07:51:40 jsdever Exp $
+ * $Revision: 1.75 $
+ * $Date: 2002/10/29 07:51:40 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * </dl>
  * 
  * 
- * @version $Revision: 1.74 $ $Date: 2002/10/28 14:20:30 $
+ * @version $Revision: 1.75 $ $Date: 2002/10/29 07:51:40 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -254,10 +254,16 @@ public abstract class HttpMethodBase implements HttpMethod {
     /**
      * Path-specifying constructor.
      * 
-     * @param path my path
+     * @param path my path which can include a query
      */
     public HttpMethodBase(String path) {
-        setPath(path);
+        int pa = path.indexOf("?");
+        if (pa < 0) { //its just a path
+            setPath(path);
+        } else { //its a path with a query
+            setPath(path.substring(0, pa));
+            setQueryString(path.substring(pa+1, path.length()));
+        }
     }
 
     //~ Methods ································································
