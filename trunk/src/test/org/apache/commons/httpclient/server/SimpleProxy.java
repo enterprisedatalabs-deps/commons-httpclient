@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleProxy.java,v 1.8 2004/12/11 22:35:26 olegk Exp $
  * $Revision: 1.8 $
- * $Date: 2004/12/11 22:35:26 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -44,9 +44,6 @@ public class SimpleProxy extends SimpleHttpServer {
     private SimpleConnManager connmanager = null; 
     private HttpRequestHandlerChain stdchain = null;
 
-    /**
-     * @throws IOException
-     */
     public SimpleProxy(int port) throws IOException {
         super(port);
         this.connmanager = new SimpleConnManager(); 
@@ -56,11 +53,6 @@ public class SimpleProxy extends SimpleHttpServer {
         setRequestHandler(this.stdchain);
     }
 
-    /**
-     * @param port
-     *                The local TCP port to listen on
-     * @throws IOException
-     */
     public SimpleProxy() throws IOException {
         this(0);
     }
@@ -80,6 +72,10 @@ public class SimpleProxy extends SimpleHttpServer {
     public void destroy() {
         super.destroy();
         this.connmanager.shutdown();
+    }
+    
+    public void addHandler(final HttpRequestHandler handler) {
+        this.stdchain.prependHandler(handler);
     }
     
 }

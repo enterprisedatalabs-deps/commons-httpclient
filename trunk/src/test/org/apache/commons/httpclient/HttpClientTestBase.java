@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/HttpClientTestBase.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
  * $Revision: 1.7 $
- * $Date: 2004/11/07 12:31:42 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -35,8 +35,13 @@ import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.protocol.Protocol;
+import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.server.SimpleHttpServer;
+import org.apache.commons.httpclient.server.SimplePlainSocketFactory;
 import org.apache.commons.httpclient.server.SimpleProxy;
+import org.apache.commons.httpclient.server.SimpleSocketFactory;
+import org.apache.commons.httpclient.ssl.SimpleSSLSocketFactory;
+import org.apache.commons.httpclient.ssl.SimpleSSLTestProtocolSocketFactory;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -47,7 +52,7 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Id: HttpClientTestBase.java,v 1.7 2004/11/07 12:31:42 olegk Exp $
+ * @version $Id$
  */
 public class HttpClientTestBase extends TestCase {
 
@@ -58,6 +63,7 @@ public class HttpClientTestBase extends TestCase {
 
     protected SimpleProxy proxy = null;
     private boolean useProxy = false;
+    private boolean useSSL = false;
     
     // ------------------------------------------------------------ Constructor
     public HttpClientTestBase(final String testName) throws IOException {
@@ -80,18 +86,40 @@ public class HttpClientTestBase extends TestCase {
         this.useProxy = useProxy;
     }
     
+    public void setUseSSL(boolean b) {
+        this.useSSL = b;
+    }
+    
+    public boolean isUseSSL() {
+        return this.useSSL;
+    }
+    
     // ------------------------------------------------- TestCase setup/shutdown
 
     public void setUp() throws IOException {
-        this.server = new SimpleHttpServer(); // use arbitrary port
+        // Configure socket factories
+        SimpleSocketFactory serversocketfactory = null; 
+        Protocol testhttp = null;
+        if (this.useSSL) {
+            serversocketfactory = new SimpleSSLSocketFactory(); 
+            testhttp = new Protocol("https", 
+                    (ProtocolSocketFactory)new SimpleSSLTestProtocolSocketFactory(), 443);
+        } else {
+            serversocketfactory = new SimplePlainSocketFactory(); 
+            testhttp = Protocol.getProtocol("http"); 
+        }
+
+        this.server = new SimpleHttpServer(serversocketfactory, 0); // use arbitrary port
         this.server.setTestname(getName());
 
         this.client = new HttpClient();
+
         this.client.getHostConfiguration().setHost(
-            this.server.getLocalAddress(), 
-            this.server.getLocalPort(),
-            Protocol.getProtocol("http"));
-        if (useProxy) {
+                this.server.getLocalAddress(), 
+                this.server.getLocalPort(),
+                testhttp);
+        
+        if (this.useProxy) {
             this.proxy = new SimpleProxy();
             client.getHostConfiguration().setProxy(
                 proxy.getLocalAddress(), 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestProxy.java,v 1.11 2004/12/11 22:35:26 olegk Exp $
  * $Revision: 1.11 $
- * $Date: 2004/12/11 22:35:26 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -27,7 +27,12 @@
  */
 package org.apache.commons.httpclient;
 
+import java.io.IOException;
 import java.util.Enumeration;
+
+import junit.extensions.TestSetup;
+import junit.framework.Test;
+import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.auth.AuthScheme;
 import org.apache.commons.httpclient.auth.AuthScope;
@@ -36,22 +41,9 @@ import org.apache.commons.httpclient.auth.CredentialsProvider;
 import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
-import org.apache.commons.httpclient.protocol.Protocol;
-import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.server.AuthRequestHandler;
 import org.apache.commons.httpclient.server.HttpRequestHandlerChain;
 import org.apache.commons.httpclient.server.HttpServiceHandler;
-import org.apache.commons.httpclient.server.SimpleHttpServer;
-import org.apache.commons.httpclient.server.SimplePlainSocketFactory;
-import org.apache.commons.httpclient.server.SimpleProxy;
-import org.apache.commons.httpclient.server.SimpleSocketFactory;
-import org.apache.commons.httpclient.ssl.SimpleSSLSocketFactory;
-import org.apache.commons.httpclient.ssl.SimpleSSLTestProtocolSocketFactory;
-
-import junit.extensions.TestSetup;
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
 
 /**
  * Tests for proxied connections.
@@ -59,15 +51,11 @@ import junit.framework.TestSuite;
  * @author Ortwin Glueck
  * @author Oleg Kalnichevski
  */
-public class TestProxy extends TestCase {
+public class TestProxy extends HttpClientTestBase {
 
-    private SimpleProxy proxy = null;
-    private SimpleHttpServer httpserver = null;
-    private HttpClient httpclient = null;
-    private boolean usessl = false;
-
-    public TestProxy(String testName) {
+    public TestProxy(String testName) throws IOException {
         super(testName);
+        setUseProxy(true);
     }
 
     static class SSLDecorator extends TestSetup {
@@ -105,48 +93,6 @@ public class TestProxy extends TestCase {
         return suite;
     }
 
-    protected void setUp() throws Exception {
-        super.setUp();
-        this.httpclient = new HttpClient();
-        this.proxy = new SimpleProxy();
-        this.httpclient.getHostConfiguration().setProxy(
-                this.proxy.getLocalAddress(), 
-                this.proxy.getLocalPort());
-
-        SimpleSocketFactory serversocketfactory = null; 
-        Protocol testhttp = null;
-        if (this.usessl) {
-            serversocketfactory = new SimpleSSLSocketFactory(); 
-            testhttp = new Protocol("https", 
-                    (ProtocolSocketFactory)new SimpleSSLTestProtocolSocketFactory(), 443);
-        } else {
-            serversocketfactory = new SimplePlainSocketFactory(); 
-            testhttp = Protocol.getProtocol("http"); 
-        }
-        this.httpserver = new SimpleHttpServer(serversocketfactory, 0);
-        this.httpclient.getHostConfiguration().setHost(
-                this.httpserver.getLocalAddress(), 
-                this.httpserver.getLocalPort(),
-                testhttp);
-    }
-
-    protected void tearDown() throws Exception {
-        this.httpclient = null;
-        this.proxy.destroy();
-        this.proxy = null;
-        this.httpserver.destroy();
-        this.httpserver = null;
-        super.tearDown();
-    }
-
-    public void setUseSSL(boolean b) {
-        this.usessl = b;
-    }
-    
-    public boolean isUseSSL() {
-        return this.usessl;
-    }
-    
     class GetItWrongThenGetItRight implements CredentialsProvider {
         
         private int hostcount = 0;
@@ -184,10 +130,10 @@ public class TestProxy extends TestCase {
      * Tests GET via non-authenticating proxy
      */
     public void testSimpleGet() throws Exception {
-        this.httpserver.setHttpService(new FeedbackService());
+        this.server.setHttpService(new FeedbackService());
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -202,17 +148,17 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -227,17 +173,17 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -252,20 +198,20 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY,
+        this.client.getState().setCredentials(AuthScope.ANY,
                 new UsernamePasswordCredentials("testuser", "wrongstuff"));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_UNAUTHORIZED, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -280,18 +226,18 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -306,18 +252,18 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -332,20 +278,20 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -359,14 +305,14 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
-        this.httpserver.setHttpService(new FeedbackService());
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.server.setHttpService(new FeedbackService());
 
         this.proxy.requireAuthentication(creds, "test", true);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -381,20 +327,20 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
 
         this.proxy.requireAuthentication(creds, "test", true);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -413,17 +359,17 @@ public class TestProxy extends TestCase {
         handlerchain.appendHandler(new AuthRequestHandler(creds));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY,
+        this.client.getState().setCredentials(AuthScope.ANY,
                 new UsernamePasswordCredentials("testuser", "wrongstuff"));
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_UNAUTHORIZED, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -438,20 +384,20 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
 
         this.proxy.requireAuthentication(creds, "test", true);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -466,20 +412,20 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
         
         GetMethod get = new GetMethod("/");
         try {
-            this.httpclient.executeMethod(get);
+            this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
         } finally {
             get.releaseConnection();
@@ -490,11 +436,11 @@ public class TestProxy extends TestCase {
      * Tests POST via non-authenticating proxy
      */
     public void testSimplePost() throws Exception {
-        this.httpserver.setHttpService(new FeedbackService());
+        this.server.setHttpService(new FeedbackService());
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -509,18 +455,18 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -535,18 +481,18 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -562,21 +508,21 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY,
+        this.client.getState().setCredentials(AuthScope.ANY,
                 new UsernamePasswordCredentials("testuser", "wrongstuff"));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_UNAUTHORIZED, post.getStatusCode());
         } finally {
             post.releaseConnection();
@@ -590,19 +536,19 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -617,19 +563,19 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
                 
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -644,15 +590,15 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
-        this.httpserver.setHttpService(new FeedbackService());
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.server.setHttpService(new FeedbackService());
 
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -667,21 +613,21 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -696,21 +642,21 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY, creds);
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -726,23 +672,23 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpclient.getState().setCredentials(AuthScope.ANY,
+        this.client.getState().setCredentials(AuthScope.ANY,
                 new UsernamePasswordCredentials("testuser", "wrongstuff"));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_UNAUTHORIZED, post.getStatusCode());
         } finally {
             post.releaseConnection();
@@ -756,21 +702,21 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
         
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
@@ -785,21 +731,21 @@ public class TestProxy extends TestCase {
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser", "testpass");
         
-        this.httpclient.getParams().setParameter(CredentialsProvider.PROVIDER, 
+        this.client.getParams().setParameter(CredentialsProvider.PROVIDER, 
                 new GetItWrongThenGetItRight());
                 
         HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
         handlerchain.appendHandler(new AuthRequestHandler(creds, "test", false));
         handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
         
-        this.httpserver.setRequestHandler(handlerchain);
+        this.server.setRequestHandler(handlerchain);
         
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
         post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
         try {
-            this.httpclient.executeMethod(post);
+            this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
             assertNotNull(post.getResponseBodyAsString());
         } finally {
