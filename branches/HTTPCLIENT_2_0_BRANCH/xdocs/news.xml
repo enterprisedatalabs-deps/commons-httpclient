@@ -10,6 +10,17 @@
   </properties>
 
   <body>
+        <section name="06 February 2005 - HttpClient 3.0 RC1 released">
+            <p>
+                We are pleased to announce the HttpClient 3.0 RC1 release.  The 3.0 API is frozen and
+                all known bugs have been fixed.  Assuming no major problems are discovered in RC1 a final 3.0
+                release will follow shortly.  We strongly encourage all current HttpClient users to start migrating. 
+                Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+            <p>The HttpClient 3.0 site can be found 
+               <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.
+            </p>
+        </section>    
         <section name="30 January 2005 - Source control switched to Subversion">
             <p>
                 Along with the rest of the Jakarta Commons projects, HttpClient's version control

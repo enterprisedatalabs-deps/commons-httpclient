@@ -14,23 +14,18 @@
   <body>
 
     <section name="Current Status">
-        <p>Quite a lot of progress had been made in the 3.0 branch and we are nearly ready 
-        for our first beta release.  At this point HttpClient 3.0 is fully feature-complete 
-        and is just a few issue reports short of being code and documentation complete. 
-        We strongly encourage all current HttpClient users to have a look at the new and 
-        improved 3.0 API before we freeze API changes for the first beta release. 
-        Any feedback would be greatly appreciated. </p>
+        <p>The HttpClient 3.0 first release candidate is here.  The 3.0 API is frozen and
+        all known bugs have been fixed.  Assuming no major problems are discovered in RC1 a final 3.0
+        release will follow shortly.  We strongly encourage all current HttpClient users to start migrating.</p>
 
-        <p>The preview of the HttpClient 3.0 site can be found 
+        <p>The HttpClient 3.0 site can be found 
          <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.</p>
 
         <p>HttpClient 2.0 is no longer being actively developed, with the exception of 
         bug fixes and minor enhancements.  2.0.2 is the latest stable release.</p>
         
-        <p>It is important to note that HttpClient Subversion Trunk is no longer fully compatible 
-        with 2.0.x APIs. We encourage using the <tt>HTTPCLIENT_2_0_BRANCH</tt> for production
-        development until the 3.0 APIs are stabilized. API incompatibilities with HttpClient
-        2.0.x are described 
+        <p>It is important to note that HttpClient Subversion Trunk (3.0) is no longer fully compatible 
+        with 2.0.x APIs. API incompatibilities with HttpClient 2.0.x are described 
         <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/API_CHANGES_3_0.txt?view=markup">here</a>.
         </p>
 
@@ -41,7 +36,7 @@
 
     <section name="Release Info">
       <p>Current Development Release: <a href="http://jakarta.apache.org/site/binindex.cgi">
-          Release 3.0-alpha2</a></p>
+          Release 3.0 RC1</a></p>
       <p>Current Stable Release: <a href="http://jakarta.apache.org/site/binindex.cgi">
           Release 2.0.2</a></p>
     </section>
