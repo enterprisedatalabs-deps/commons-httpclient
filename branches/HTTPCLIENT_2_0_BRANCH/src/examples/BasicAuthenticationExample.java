@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.1 2003/08/13 20:30:40 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2003/08/13 20:30:40 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/BasicAuthenticationExample.java,v 1.1.2.1 2003/08/13 20:33:30 olegk Exp $
+ * $Revision: 1.1.2.1 $
+ * $Date: 2003/08/13 20:33:30 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -83,12 +83,11 @@ public class BasicAuthenticationExample {
         HttpClient client = new HttpClient();
 
         // pass our credentials to HttpClient, they will only be used for
-        // authenticating to servers with realm "realm" on the host
-        // "www.verisign.com", to authenticate against
-        // an arbitrary realm or host change the appropriate argument to null.
+        // authenticating to servers with realm "realm", to authenticate agains
+        // an arbitrary realm change this to null.
         client.getState().setCredentials(
-            "realm",
             "www.verisign.com",
+            "realm",
             new UsernamePasswordCredentials("username", "password")
         );
 
