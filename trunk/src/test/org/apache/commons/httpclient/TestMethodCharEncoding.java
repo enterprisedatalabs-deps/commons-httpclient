@@ -28,7 +28,6 @@
 package org.apache.commons.httpclient;
 
 import junit.framework.Test;
-import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import java.io.ByteArrayInputStream;
@@ -51,7 +50,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * @author <a href="mailto:laura@lwerner.org">Laura Werner</a>
  */
 
-public class TestMethodCharEncoding extends TestCase {
+public class TestMethodCharEncoding extends HttpClientTestBase {
 
     static final String CHARSET_DEFAULT = "ISO-8859-1";
     static final String CHARSET_ASCII = "US-ASCII";
@@ -119,40 +118,33 @@ public class TestMethodCharEncoding extends TestCase {
         
     }
 
-    public void testResponseCharEncoding() throws Exception {
+    public void testNoExplicitCharEncoding() throws Exception {
+        this.server.setHttpService(new EchoService());
         
-        SimpleHttpConnection conn = new SimpleHttpConnection();
-        String body = "stuff";
-        String headers1 = "HTTP/1.1 200 OK\r\n"
-                       +"Content-Length: 5\r\n";
-        conn.addResponse(headers1, body);
-        conn.open();
-        GetMethod httpget = new GetMethod("/");
-        httpget.execute(new HttpState(), conn);
-        assertEquals(CHARSET_DEFAULT, httpget.getResponseCharSet());
-        conn.close();
-        
-        httpget = new GetMethod("/");
-        String headers2 = "HTTP/1.1 200 OK\r\n"
-                       +"Content-Type: text/plain\r\n"
-                       +"Content-Length: 5\r\n";
-        conn.addResponse(headers2, body);
-        conn.open();
-        httpget.execute(new HttpState(), conn);
-        assertEquals(CHARSET_DEFAULT, httpget.getResponseCharSet());
-        conn.close();
-
-        httpget = new GetMethod("/");
-        String headers3 = "HTTP/1.1 200 OK\r\n"
-                       +"Content-Type: text/plain; charset=" + CHARSET_UTF8 + "\r\n"
-                       +"Content-Length: 5\r\n";
-        conn.addResponse(headers3, body);
-        conn.open();
-        httpget.execute(new HttpState(), conn);
-        assertEquals(CHARSET_UTF8, httpget.getResponseCharSet());
-        conn.close();
+        GetMethod httpget = new GetMethod("/test/");
+        httpget.setRequestHeader("Content-Type", "text/plain"); 
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            assertEquals(CHARSET_DEFAULT, httpget.getResponseCharSet());
+        } finally {
+            httpget.releaseConnection();
+        }
     }
 
+    public void testExplicitCharEncoding() throws Exception {
+        this.server.setHttpService(new EchoService());
+        
+        GetMethod httpget = new GetMethod("/test/");
+        httpget.setRequestHeader("Content-Type", "text/plain; charset=" + CHARSET_UTF8); 
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            assertEquals(CHARSET_UTF8, httpget.getResponseCharSet());
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
 
     private String constructString(int [] unicodeChars) {
         StringBuffer buffer = new StringBuffer();

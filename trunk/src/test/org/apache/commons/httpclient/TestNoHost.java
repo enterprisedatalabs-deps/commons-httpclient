@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.42 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.42 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.43 2004/10/07 16:14:15 olegk Exp $
+ * $Revision: 1.43 $
+ * $Date: 2004/10/07 16:14:15 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -23,9 +23,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -48,7 +45,7 @@ import org.apache.commons.httpclient.params.TestHttpParams;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.42 $ $Date: 2004/10/06 17:32:04 $
+ * @version $Revision: 1.43 $ $Date: 2004/10/07 16:14:15 $
  */
 public class TestNoHost extends TestCase {
 
@@ -58,40 +55,49 @@ public class TestNoHost extends TestCase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite();
+        // Fundamentals
+        suite.addTest(TestHttpMethodFundamentals.suite());
         suite.addTest(TestHttpStatus.suite());
-        suite.addTest(TestCookieAll.suite());
-        suite.addTest(TestNVP.suite());
+        suite.addTest(TestStatusLine.suite());
+        suite.addTest(TestRequestLine.suite());
         suite.addTest(TestHeader.suite());
-        suite.addTest(TestParameterParser.suite());
         suite.addTest(TestHeaderElement.suite());
-        suite.addTest(TestChallengeParser.suite());
-        suite.addTest(TestChallengeProcessor.suite());
-        suite.addTest(TestAuthenticator.suite());
-        suite.addTest(TestBasicAuth.suite());
-        suite.addTest(TestRedirects.suite());
-        suite.addTest(TestHttpUrlMethod.suite());
-        suite.addTest(TestURI.suite());
-        suite.addTest(TestURIUtil.suite());
-        suite.addTest(TestURIUtil2.suite());
-        suite.addTest(TestMethodsNoHost.suite());
-        suite.addTest(TestHttpState.suite());
         suite.addTest(TestResponseHeaders.suite());
         suite.addTest(TestRequestHeaders.suite());
         suite.addTest(TestStreams.suite());
-        suite.addTest(TestStatusLine.suite());
-        suite.addTest(TestRequestLine.suite());
-        suite.addTest(TestPartsNoHost.suite());
+        suite.addTest(TestParameterParser.suite());
+        suite.addTest(TestNVP.suite());
         suite.addTest(TestMethodCharEncoding.suite());
-        suite.addTest(TestExceptions.suite());
         suite.addTest(TestHttpVersion.suite());
         suite.addTest(TestEffectiveHttpVersion.suite());
         suite.addTest(TestHttpParser.suite());
         suite.addTest(TestBadContentLength.suite());
         suite.addTest(TestEquals.suite());
+        // Exceptions
+        suite.addTest(TestExceptions.suite());        
+        // HTTP state management
+        suite.addTest(TestHttpState.suite());
+        suite.addTest(TestCookieAll.suite());
+        // Authentication 
+        suite.addTest(TestChallengeParser.suite());
+        suite.addTest(TestChallengeProcessor.suite());
+        suite.addTest(TestAuthenticator.suite());
+        suite.addTest(TestBasicAuth.suite());
+        // Redirects
+        suite.addTest(TestRedirects.suite());
+        // Connection management
         suite.addTestSuite(TestIdleConnectionTimeout.class);
         suite.addTest(TestMethodAbort.suite());
+        // Preferences
         suite.addTest(TestHttpParams.suite());
-        suite.addTest(TestVirtualHost.suite());
+        suite.addTest(TestVirtualHost.suite());        
+        // URIs
+        suite.addTest(TestURI.suite());
+        suite.addTest(TestURIUtil.suite());
+        suite.addTest(TestURIUtil2.suite());
+        // Method specific
+        suite.addTest(TestPostMethod.suite());
+        suite.addTest(TestPartsNoHost.suite());
         suite.addTest(TestMultipartPost.suite());
         return suite;
     }

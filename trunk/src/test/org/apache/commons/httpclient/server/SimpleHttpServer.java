@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.6 2004/05/11 20:43:55 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/05/11 20:43:55 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.7 2004/10/07 16:14:16 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2004/10/07 16:14:16 $
  *
  * ====================================================================
  *
@@ -80,8 +80,8 @@ public class SimpleHttpServer implements Runnable {
      */
     public SimpleHttpServer(int port) throws IOException {
         server = new ServerSocket(port);
-        if(LOG.isInfoEnabled()) {
-            LOG.info("New SimpleHttpServer on port " + getLocalPort());
+        if(LOG.isDebugEnabled()) {
+            LOG.debug("Starting test HTTP server on port " + getLocalPort());
         }
         tg = new ThreadGroup("SimpleHttpServer group");
         t = new Thread(tg, this, "SimpleHttpServer connection handler");
@@ -137,8 +137,8 @@ public class SimpleHttpServer implements Runnable {
         }
 
         stopped = true;
-        if(LOG.isInfoEnabled()) {
-            LOG.info("Stopping SimpleHttpServer on port " + getLocalPort());
+        if(LOG.isDebugEnabled()) {
+            LOG.debug("Stopping test HTTP server on port " + getLocalPort());
         }
 
         tg.interrupt();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.97 2004/10/06 17:32:03 olegk Exp $
- * $Revision: 1.97 $
- * $Date: 2004/10/06 17:32:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.98 2004/10/07 16:14:15 olegk Exp $
+ * $Revision: 1.98 $
+ * $Date: 2004/10/07 16:14:15 $
  *
  * ====================================================================
  *
@@ -54,7 +54,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.97 $ $Date: 2004/10/06 17:32:03 $
+ * @version $Revision: 1.98 $ $Date: 2004/10/07 16:14:15 $
  */
 public class HttpClient {
 
@@ -379,8 +379,9 @@ public class HttpClient {
         if (hostConfiguration == null || hostConfiguration == defaulthostconfig) {
             // make a deep copy of the host defaults
             hostConfiguration = new HostConfiguration(defaulthostconfig);
-            if (method.getHost() != null) {
-                hostConfiguration.setHost(method.getHost());
+            URI uri = method.getURI(); 
+            if (uri.isAbsoluteURI()) {
+                hostConfiguration.setHost(uri);
             }
         }
         

@@ -20,9 +20,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -35,7 +32,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
- * @version $Id: TestRequestLine.java,v 1.4 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id: TestRequestLine.java,v 1.5 2004/10/07 16:14:15 olegk Exp $
  */
 public class TestRequestLine extends TestCase {
 
@@ -64,18 +61,14 @@ public class TestRequestLine extends TestCase {
     // ----------------------------------------------------------- Test Methods
 
     public void testRequestLineGeneral() throws Exception {
-        SimpleHttpConnection conn = null;
-        SimpleHttpMethod method = null;
-                
-        conn = new SimpleHttpConnection(null, -1, "localhost", null, 80, Protocol.getProtocol("http"));
-
-        method = new SimpleHttpMethod();
+        HttpConnection conn = new HttpConnection("localhost", 80);
+        SimpleHttpMethod method = new SimpleHttpMethod();
         assertEquals("Simple / HTTP/1.1\r\n", method.getTestRequestLine(conn));
 
         method = new SimpleHttpMethod("stuff");
         assertEquals("Simple stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
 
-        conn = new SimpleHttpConnection("proxy", 8080, "localhost", null, 80, Protocol.getProtocol("http"));
+        conn = new HttpConnection("proxy", 8080, "localhost", 80, Protocol.getProtocol("http"));
 
         method = new SimpleHttpMethod();
         assertEquals("Simple http://localhost/ HTTP/1.1\r\n", method.getTestRequestLine(conn));
@@ -83,7 +76,7 @@ public class TestRequestLine extends TestCase {
         method = new SimpleHttpMethod("stuff");
         assertEquals("Simple http://localhost/stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
 
-        conn = new SimpleHttpConnection("proxy", 8080, "localhost", null, -1, Protocol.getProtocol("http"));
+        conn = new HttpConnection("proxy", 8080, "localhost", -1, Protocol.getProtocol("http"));
 
         method = new SimpleHttpMethod();
         assertEquals("Simple http://localhost/ HTTP/1.1\r\n", method.getTestRequestLine(conn));
@@ -91,7 +84,7 @@ public class TestRequestLine extends TestCase {
         method = new SimpleHttpMethod("stuff");
         assertEquals("Simple http://localhost/stuff HTTP/1.1\r\n", method.getTestRequestLine(conn));
 
-        conn = new SimpleHttpConnection("proxy", 8080, "localhost", null, 666, Protocol.getProtocol("http"));
+        conn = new HttpConnection("proxy", 8080, "localhost", 666, Protocol.getProtocol("http"));
 
         method = new SimpleHttpMethod();
         assertEquals("Simple http://localhost:666/ HTTP/1.1\r\n", method.getTestRequestLine(conn));
@@ -101,33 +94,27 @@ public class TestRequestLine extends TestCase {
     }
 
     public void testRequestLineQuery() throws Exception {
-        SimpleHttpConnection conn = null;
-        SimpleHttpMethod method = null;
-                
-        conn = new SimpleHttpConnection(null, -1, "localhost", null, 80, Protocol.getProtocol("http"));
+        HttpConnection conn = new HttpConnection("localhost", 80);
 
-        method = new SimpleHttpMethod();
+        SimpleHttpMethod method = new SimpleHttpMethod();
         method.setQueryString( new NameValuePair[] {
             new NameValuePair("param1", " !#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~"),
             new NameValuePair("param2", "some stuff")
           } );
         assertEquals("Simple /?param1=+%21%23%24%25%26%27%28%29*%2B%2C-.%2F%3A%3B%3C%3D%3E%3F%40%5B%5C%5D%5E_%60%7B%7C%7D%7E&param2=some+stuff HTTP/1.1\r\n", 
-          method.getTestRequestLine(conn));
+        method.getTestRequestLine(conn));
     }
 
     public void testRequestLinePath() throws Exception {
-        SimpleHttpConnection conn = null;
-        SimpleHttpMethod method = null;
-                
-        conn = new SimpleHttpConnection(null, -1, "localhost", null, 80, Protocol.getProtocol("http"));
+        HttpConnection conn = new HttpConnection("localhost", 80);
 
-        method = new SimpleHttpMethod();
+        SimpleHttpMethod method = new SimpleHttpMethod();
         method.setPath("/some%20stuff/");
         assertEquals("Simple /some%20stuff/ HTTP/1.1\r\n", 
-          method.getTestRequestLine(conn));
+        method.getTestRequestLine(conn));
 
         method = new SimpleHttpMethod("/some%20stuff/");
         assertEquals("Simple /some%20stuff/ HTTP/1.1\r\n", 
-          method.getTestRequestLine(conn));
+        method.getTestRequestLine(conn));
     }
 }

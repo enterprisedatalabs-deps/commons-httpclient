@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.217 2004/10/06 17:32:03 olegk Exp $
- * $Revision: 1.217 $
- * $Date: 2004/10/06 17:32:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.218 2004/10/07 16:14:15 olegk Exp $
+ * $Revision: 1.218 $
+ * $Date: 2004/10/07 16:14:15 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.217 $ $Date: 2004/10/06 17:32:03 $
+ * @version $Revision: 1.218 $ $Date: 2004/10/07 16:14:15 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2277,10 +2277,6 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
     }
 
-    public HttpHost getHost() {
-        return this.httphost;
-    }
-    
     /**
      * Returns the {@link HostConfiguration host configuration}.
      * 
