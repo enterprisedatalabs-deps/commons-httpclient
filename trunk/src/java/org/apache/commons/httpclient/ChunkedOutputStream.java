@@ -1,9 +1,10 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.4 2003/01/23 22:09:33 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:09:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.5 2003/01/27 15:25:45 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/27 15:25:45 $
  *
  * ====================================================================
+ *
  * The Apache Software License, Version 1.1
  *
  * Copyright (c) 1999-2003 The Apache Software Foundation.  All rights
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -62,12 +63,10 @@
 
 package org.apache.commons.httpclient;
 
-
+import java.io.IOException;
+import java.io.OutputStream;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-import java.io.*;
-
-
 
 /**
  * <p>
@@ -78,7 +77,8 @@ import java.io.*;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.4 $ $Date: 2003/01/23 22:09:33 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
+ * @version $Revision: 1.5 $ $Date: 2003/01/27 15:25:45 $
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -104,10 +104,10 @@ public class ChunkedOutputStream extends OutputStream {
     // ------------------------------------------------------- Static Variables
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(ChunkedOutputStream.class);
+    private static final Log LOG = LogFactory.getLog(ChunkedOutputStream.class);
 
     /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
+    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
 
     // ----------------------------------------------------- Instance Variables
 
@@ -144,7 +144,7 @@ public class ChunkedOutputStream extends OutputStream {
      * @throws IOException if an input or output exception occurred
      */
     public void print(String s) throws IOException {
-        log.trace("enter ChunckedOutputStream.print(String)");
+        LOG.trace("enter ChunckedOutputStream.print(String)");
         if (s == null) {
             s = "null";
         }
@@ -181,8 +181,8 @@ public class ChunkedOutputStream extends OutputStream {
      * @throws IOException if an input/output error occurs
      * @throws IllegalStateException if stream already closed
      */
-    public void write(int b) throws IOException {
-        if (closed){
+    public void write (int b) throws IOException, IllegalStateException {
+        if (closed) {
             throw new IllegalStateException("Output stream already closed"); 
         }
         //FIXME: If using chunking, the chunks are ONE byte long!
@@ -190,9 +190,9 @@ public class ChunkedOutputStream extends OutputStream {
         stream.write(CRLF, 0, CRLF.length);
         stream.write(b);
         stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-        if (wireLog.isDebugEnabled()) {
-            wireLog.debug(">> byte 1 \\r\\n (chunk length \"header\")");
-            wireLog.debug(">> byte " + b + "\\r\\n (chunked byte)");
+        if (WIRE_LOG.isDebugEnabled()) {
+            WIRE_LOG.debug(">> byte 1 \\r\\n (chunk length \"header\")");
+            WIRE_LOG.debug(">> byte " + b + "\\r\\n (chunked byte)");
         }
     }
 
@@ -204,20 +204,21 @@ public class ChunkedOutputStream extends OutputStream {
      * @param len the length of data within <code>b</code> to write
      * @throws IOException when errors occur writing output
      */
-    public void write(byte[] b, int off, int len) throws IOException {
-        log.trace("enter ChunckedOutputStream.write(byte[], int, int)");
+    public void write (byte[] b, int off, int len) throws IOException {
+        LOG.trace("enter ChunckedOutputStream.write(byte[], int, int)");
 
-        if (closed){
+        if (closed) {
             throw new IllegalStateException("Output stream already closed"); 
         }
-        byte chunkHeader[] = HttpConstants.getBytes(Integer.toHexString(len) + "\r\n");
+        byte chunkHeader[] = HttpConstants.getBytes (
+            Integer.toHexString(len) + "\r\n");
         stream.write(chunkHeader, 0, chunkHeader.length);
         stream.write(b, off, len);
         stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-        if (wireLog.isDebugEnabled()) {
-            wireLog.debug(">> byte(s)" + len + " \\r\\n (chunk length "
+        if (WIRE_LOG.isDebugEnabled()) {
+            WIRE_LOG.debug(">> byte(s)" + len + " \\r\\n (chunk length "
                 + "\"header\")");
-            wireLog.debug(">> \"" + new String(b, off, len)
+            WIRE_LOG.debug(">> \"" + new String(b, off, len)
                 + "\"\\r\\n (chunked bytes)");
         }
     }
@@ -230,7 +231,7 @@ public class ChunkedOutputStream extends OutputStream {
      * @throws IOException if an error occurs closing the stream
      */
     public void writeClosingChunk() throws IOException {
-        log.trace("enter ChunkedOutputStream.writeClosingChunk()");
+        LOG.trace("enter ChunkedOutputStream.writeClosingChunk()");
 
         if (!closed) {
             try {
@@ -238,9 +239,10 @@ public class ChunkedOutputStream extends OutputStream {
                 stream.write(ZERO, 0, ZERO.length);
                 stream.write(CRLF, 0, CRLF.length);
                 stream.write(ENDCHUNK, 0, ENDCHUNK.length);
-                wireLog.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
+                WIRE_LOG.debug(">> byte 0 \\r\\n\\r\\n (final chunk)");
             } catch (IOException e) {
-                log.debug("Unexpected exception caught when closing output stream", e);
+                LOG.debug("Unexpected exception caught when closing "
+                    + "output stream", e);
                 throw e;
             } finally {
                 // regardless of what happens, mark the stream as closed.
@@ -253,8 +255,9 @@ public class ChunkedOutputStream extends OutputStream {
 
     /**
      * Flushes the underlying stream.
+     * @throws IOException If an IO problem occurs.
      */
-    public void flush() throws java.io.IOException {
+    public void flush() throws IOException {
         stream.flush();
     }
 
@@ -266,7 +269,7 @@ public class ChunkedOutputStream extends OutputStream {
      * @throws IOException if an error occurs closing the stream
      */
     public void close() throws IOException {
-        log.trace("enter ChunkedOutputStream.close()");
+        LOG.trace("enter ChunkedOutputStream.close()");
         writeClosingChunk();
         super.close();
     }

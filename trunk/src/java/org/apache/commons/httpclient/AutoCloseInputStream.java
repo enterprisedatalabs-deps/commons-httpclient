@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/AutoCloseInputStream.java,v 1.5 2003/01/23 22:47:43 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:47:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/AutoCloseInputStream.java,v 1.6 2003/01/27 15:25:45 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/27 15:25:45 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -72,18 +73,26 @@ import java.io.InputStream;
  *
  * @author Ortwin Glück
  * @author Eric Johnson
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
  *
  * @since 2.0
  */
 
 class AutoCloseInputStream extends FilterInputStream {
 
-    // assume that the underlying stream is open until we get an EOF indication.
+    /** 
+     * True if this stream is open.  Assume that the underlying stream 
+     * is open until we get an EOF indication.
+     */
     private boolean streamOpen = true;
 
+    /** True if the stream closed itself. */
     private boolean selfClosed = false;
 
-    /** The watcher is notified when the contents of the stream have been exhausted */
+    /** 
+     * The watcher is notified when the contents of the stream have
+     * been  exhausted
+     */ 
     private ResponseConsumedWatcher watcher = null;
 
     /**
@@ -93,7 +102,8 @@ class AutoCloseInputStream extends FilterInputStream {
      * @param watcher   To be notified when the contents of the stream have been
      *  consumed.
      */
-    public AutoCloseInputStream(InputStream in, ResponseConsumedWatcher watcher) {
+    public AutoCloseInputStream(
+            final InputStream in, final ResponseConsumedWatcher watcher) {
         super(in);
         this.watcher = watcher;
     }
@@ -128,7 +138,7 @@ class AutoCloseInputStream extends FilterInputStream {
     public int read(byte[] b, int off, int len) throws IOException {
         int l = -1;
 
-        if ( isReadAllowed() ) {
+        if (isReadAllowed()) {
             l = super.read(b,  off,  len);
             checkClose(l);
         }
@@ -147,7 +157,7 @@ class AutoCloseInputStream extends FilterInputStream {
     public int read(byte[] b) throws IOException {
         int l = -1;
 
-        if ( isReadAllowed() ) {
+        if (isReadAllowed()) {
             l = super.read(b);
             checkClose(l);
         }
@@ -157,6 +167,7 @@ class AutoCloseInputStream extends FilterInputStream {
     /**
      * Close the stream, and also close the underlying stream if it is not
      * already closed.
+     * @throws IOException If an IO problem occurs.
      */
     public void close() throws IOException {
         if (!selfClosed) {
@@ -169,6 +180,7 @@ class AutoCloseInputStream extends FilterInputStream {
      * Close the underlying stream should the end of the stream arrive.
      *
      * @param readResult    The result of the read operation to check.
+     * @throws IOException If an IO problem occurs.
      */
     private void checkClose(int readResult) throws IOException {
         if (readResult == -1) {
@@ -181,6 +193,7 @@ class AutoCloseInputStream extends FilterInputStream {
      * not, check to see whether our stream has already been closed!
      *
      * @return <code>true</code> if it is still OK to read from the stream.
+     * @throws IOException If an IO problem occurs.
      */
     private boolean isReadAllowed() throws IOException {
         if (!streamOpen && selfClosed) {
@@ -191,14 +204,16 @@ class AutoCloseInputStream extends FilterInputStream {
 
     /**
      * Notify the watcher that the contents have been consumed.
+     * @throws IOException If an IO problem occurs.
      */
     private void notifyWatcher() throws IOException {
         if (streamOpen) {
             super.close();
             streamOpen = false;
 
-            if (watcher != null)
+            if (watcher != null) {
                 watcher.responseConsumed();
+            }
         }
     }
 }

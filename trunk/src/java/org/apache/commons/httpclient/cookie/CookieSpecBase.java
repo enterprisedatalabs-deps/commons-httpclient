@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.7 2003/01/23 22:48:06 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:48:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.8 2003/01/27 15:25:47 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/27 15:25:47 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -58,8 +59,7 @@
  *
  * [Additional notices, if required by prior licensing conditions]
  *
- */
-
+ */ 
 
 package org.apache.commons.httpclient.cookie;
 
@@ -75,7 +75,6 @@ import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HeaderElement;
 import org.apache.commons.httpclient.Cookie;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -92,17 +91,17 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
  * 
  * @since 2.0 
  */
 
-public class CookieSpecBase implements CookieSpec
-{
+public class CookieSpecBase implements CookieSpec {
     /** Log object */
-    protected static final Log log = LogFactory.getLog(CookieSpec.class);
+    protected static final Log LOG = LogFactory.getLog(CookieSpec.class);
 
     /** List of valid date formats for the "expires" cookie attribute. */
-    private static final DateFormat[] expiryFormats = {
+    private static final DateFormat[] EXPIRY_FORMATS = {
        // RFC 1123, 822, Date and time specification is English.
        new SimpleDateFormat("EEE, dd-MMM-yy HH:mm:ss z", Locale.US),
        new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US),
@@ -117,9 +116,7 @@ public class CookieSpecBase implements CookieSpec
     };
 
     /** Default constructor */
-
-    public CookieSpecBase()
-    {
+    public CookieSpecBase() {
         super();
     }
 
@@ -143,39 +140,41 @@ public class CookieSpecBase implements CookieSpec
       *                 |    "Version" "=" 1*DIGIT
       * </PRE>
       *
-      * @param host the host from which the <tt>Set-Cookie</tt> value was received
-      * @param port the port from which the <tt>Set-Cookie</tt> value was received
-      * @param path the path from which the <tt>Set-Cookie</tt> value was received
-      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> value was received over secure conection
+      * @param host the host from which the <tt>Set-Cookie</tt> value was
+      * received
+      * @param port the port from which the <tt>Set-Cookie</tt> value was
+      * received
+      * @param path the path from which the <tt>Set-Cookie</tt> value was
+      * received
+      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> value was
+      * received over secure conection
       * @param header the <tt>Set-Cookie</tt> received from the server
       * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie value
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
       */
+    public Cookie[] parse(String host, int port, String path, 
+        boolean secure, final String header) 
+        throws MalformedCookieException {
+            
+        LOG.trace("enter CookieSpecBase.parse(" 
+            + "String, port, path, boolean, Header)");
 
-    public Cookie[] parse(String host, int port, String path, boolean secure, final String header) 
-      throws MalformedCookieException
-    {
-        log.trace("enter CookieSpecBase.parse(String, port, path, boolean, Header)");
-
-        if(host == null)
-        {
-            throw new IllegalArgumentException("Host of origin may not be null");
+        if (host == null) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be null");
         }
-        if(host.trim().equals(""))
-        {
-            throw new IllegalArgumentException("Host of origin may not be blank");
+        if (host.trim().equals("")) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be blank");
         }
-        if(port < 0)
-        {
+        if (port < 0) {
             throw new IllegalArgumentException("Invalid port: " + port);
         }
-        if(path == null)
-        {
-            throw new IllegalArgumentException("Path of origin may not be null.");
+        if (path == null) {
+            throw new IllegalArgumentException(
+                "Path of origin may not be null.");
         }
-        if(header == null)
-        {
+        if (header == null) {
             throw new IllegalArgumentException("Header may not be null.");
         }
 
@@ -185,19 +184,15 @@ public class CookieSpecBase implements CookieSpec
         host = host.toLowerCase();
     
         HeaderElement[] headerElements = null;
-        try
-        {
+        try {
             headerElements = HeaderElement.parse(header);
-        }
-        catch(HttpException e)
-        {
+        } catch (HttpException e) {
             throw new MalformedCookieException(e.getMessage());
         } 
     
         String defaultPath = path;    
         int lastSlashIndex = defaultPath.lastIndexOf(PATH_DELIM);
-        if(lastSlashIndex > 0)
-        {
+        if (lastSlashIndex > 0) {
             defaultPath = defaultPath.substring(0, lastSlashIndex);
         }
         
@@ -218,8 +213,7 @@ public class CookieSpecBase implements CookieSpec
             // could be null. In case only a header element and no parameters.
             if (parameters != null) {
 
-                for (int j = 0; j < parameters.length; j++)
-                {
+                for (int j = 0; j < parameters.length; j++) {
                     parseAttribute(parameters[j], cookie);
                 }
             }
@@ -230,7 +224,8 @@ public class CookieSpecBase implements CookieSpec
 
 
     /**
-      * Parse the <tt>"Set-Cookie"</tt> {@link Header} into an array of {@link Cookie}s.
+      * Parse the <tt>"Set-Cookie"</tt> {@link Header} into an array of {@link
+      * Cookie}s.
       *
       * <P>The syntax for the Set-Cookie response header is:
       *
@@ -248,22 +243,26 @@ public class CookieSpecBase implements CookieSpec
       *                 |    "Version" "=" 1*DIGIT
       * </PRE>
       *
-      * @param host the host from which the <tt>Set-Cookie</tt> header was received
-      * @param port the port from which the <tt>Set-Cookie</tt> header was received
-      * @param path the path from which the <tt>Set-Cookie</tt> header was received
-      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> header was received over secure conection
+      * @param host the host from which the <tt>Set-Cookie</tt> header was
+      * received
+      * @param port the port from which the <tt>Set-Cookie</tt> header was
+      * received
+      * @param path the path from which the <tt>Set-Cookie</tt> header was
+      * received
+      * @param secure <tt>true</tt> when the <tt>Set-Cookie</tt> header was
+      * received over secure conection
       * @param header the <tt>Set-Cookie</tt> received from the server
-      * @return an array of <tt>Cookie</tt>s parsed from the <tt>"Set-Cookie"</tt> header
+      * @return an array of <tt>Cookie</tt>s parsed from the <tt>"Set-Cookie"
+      * </tt> header
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
       */
-
-    public Cookie[] parse(String host, int port, String path, boolean secure, final Header header)
-      throws MalformedCookieException
-    {
-        log.trace("enter CookieSpecBase.parse(String, port, path, boolean, String)");
-        if(header == null)
-        {
+    public Cookie[] parse(
+        String host, int port, String path, boolean secure, final Header header)
+        throws MalformedCookieException {
+            
+        LOG.trace("enter CookieSpecBase.parse("
+            + "String, port, path, boolean, String)");
+        if (header == null) {
             throw new IllegalArgumentException("Header may not be null.");
         }
         return parse(host, port, path, secure, header.getValue());
@@ -271,95 +270,98 @@ public class CookieSpecBase implements CookieSpec
 
 
     /**
-      * Parse the cookie attribute and update the corresponsing {@link Cookie} properties.
+      * Parse the cookie attribute and update the corresponsing {@link Cookie}
+      * properties.
       *
-      * @param attribute {@link HeaderElement} cookie attribute from the <tt>Set-Cookie</tt>
+      * @param attribute {@link HeaderElement} cookie attribute from the
+      * <tt>Set- Cookie</tt>
       * @param cookie {@link Cookie} to be updated
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
       */
 
-    public void parseAttribute(final NameValuePair attribute, final Cookie cookie)
-      throws MalformedCookieException
-    {
-        if(attribute == null)
-        {
+    public void parseAttribute(
+        final NameValuePair attribute, final Cookie cookie)
+        throws MalformedCookieException {
+            
+        if (attribute == null) {
             throw new IllegalArgumentException("Attribute may not be null.");
         }
-        if(cookie == null)
-        {
+        if (cookie == null) {
             throw new IllegalArgumentException("Cookie may not be null.");
         }
-        String param_name = attribute.getName().toLowerCase();
-        String param_value = attribute.getValue();
+        final String paramName = attribute.getName().toLowerCase();
+        String paramValue = attribute.getValue();
 
-        if (param_name.equals("path")) {
+        if (paramName.equals("path")) {
 
-            if (param_value == null) {
-                throw new MalformedCookieException("Missing value for path attribute");
+            if (paramValue == null) {
+                throw new MalformedCookieException(
+                    "Missing value for path attribute");
             }
-            if (param_value.trim().equals("")) {
-                throw new MalformedCookieException("Blank value for path attribute");
+            if (paramValue.trim().equals("")) {
+                throw new MalformedCookieException(
+                    "Blank value for path attribute");
             }
-            cookie.setPath(param_value);
+            cookie.setPath(paramValue);
             cookie.setPathAttributeSpecified(true);
 
-        } 
-        else if (param_name.equals("domain")) {
+        } else if (paramName.equals("domain")) {
 
-            if (param_value == null) {
-                throw new MalformedCookieException("Missing value for domain attribute");
+            if (paramValue == null) {
+                throw new MalformedCookieException(
+                    "Missing value for domain attribute");
             }
-            if (param_value.trim().equals("")) {
-                throw new MalformedCookieException("Blank value for domain attribute");
+            if (paramValue.trim().equals("")) {
+                throw new MalformedCookieException(
+                    "Blank value for domain attribute");
             }
-            cookie.setDomain(param_value);
+            cookie.setDomain(paramValue);
             cookie.setDomainAttributeSpecified(true);
 
-        } 
-        else if (param_name.equals("max-age")) {
+        } else if (paramName.equals("max-age")) {
 
-            if (param_value == null) {
-                throw new MalformedCookieException("Missing value for max-age attribute");
+            if (paramValue == null) {
+                throw new MalformedCookieException(
+                    "Missing value for max-age attribute");
             }
             int age;
             try {
-                age = Integer.parseInt(param_value);
+                age = Integer.parseInt(paramValue);
             } catch (NumberFormatException e) {
-                throw new MalformedCookieException( "Invalid max-age attribute: " + e.getMessage());
+                throw new MalformedCookieException ("Invalid max-age "
+                    + "attribute: " + e.getMessage());
             }
-            cookie.setExpiryDate(new Date(System.currentTimeMillis() +
-                    age * 1000L));
+            cookie.setExpiryDate(
+                new Date(System.currentTimeMillis() + age * 1000L));
 
-        } 
-        else if (param_name.equals("secure")) {
+        } else if (paramName.equals("secure")) {
 
             cookie.setSecure(true);
 
-        } 
-        else if (param_name.equals("comment")) {
+        } else if (paramName.equals("comment")) {
 
-            cookie.setComment(param_value);
+            cookie.setComment(paramValue);
 
-        } 
-        else if (param_name.equals("expires")) {
+        } else if (paramName.equals("expires")) {
 
-            if (param_value == null) {
-                throw new MalformedCookieException("Missing value for expires attribute");
+            if (paramValue == null) {
+                throw new MalformedCookieException(
+                    "Missing value for expires attribute");
             }
             boolean set = false;
             // trim single quotes around expiry if present
             // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
-            if(param_value.length() > 1 &&
-                    param_value.startsWith("'") &&
-                    param_value.endsWith("'")) {
-                param_value = param_value.substring(1,param_value.length()-1);
+            if (paramValue.length() > 1 
+                && paramValue.startsWith("'") 
+                && paramValue.endsWith("'")) {
+                paramValue 
+                    = paramValue.substring (1, paramValue.length() - 1);
             }
 
-            for(int k=0;k<expiryFormats.length;k++) {
+            for (int k = 0; k < EXPIRY_FORMATS.length; k++) {
 
                 try {
-                    Date date = expiryFormats[k].parse(param_value);
+                    Date date = EXPIRY_FORMATS[k].parse(paramValue);
                     cookie.setExpiryDate(date);
                     set = true;
                     break;
@@ -367,14 +369,15 @@ public class CookieSpecBase implements CookieSpec
                     //Ignore and move on
                 }
             }
-            if(!set) {
-                throw new MalformedCookieException("Unable to parse expiration date parameter: " + param_value);
+            if (!set) {
+                throw new MalformedCookieException(
+                    "Unable to parse expiration date parameter: " 
+                    + paramValue);
             }
-        }
-        else {
-            if (log.isWarnEnabled())
-            {
-                log.warn("Unrecognized cookie attribute: " + attribute.toString());
+        } else {
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unrecognized cookie attribute: " 
+                    + attribute.toString());
             }
         }
     }
@@ -386,103 +389,108 @@ public class CookieSpecBase implements CookieSpec
       * @param host the host from which the {@link Cookie} was received
       * @param port the port from which the {@link Cookie} was received
       * @param path the path from which the {@link Cookie} was received
-      * @param secure <tt>true</tt> when the {@link Cookie} was received using a secure connection
-      * @throws MalformedCookieException if an exception occurs during validation
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      * @param secure <tt>true</tt> when the {@link Cookie} was received using a
+      * secure connection
+      * @param cookie The cookie to validate.
+      * @throws MalformedCookieException if an exception occurs during
+      * validation
       */
     
-    public void validate(String host, int port, String path, boolean secure, final Cookie cookie) throws MalformedCookieException
-    {
-        log.trace("enter CookieSpecBase.validate(String, port, path, boolean, Cookie)");
-        if(host == null)
-        {
-            throw new IllegalArgumentException("Host of origin may not be null");
+    public void validate(String host, int port, String path, 
+        boolean secure, final Cookie cookie) 
+        throws MalformedCookieException {
+            
+        LOG.trace("enter CookieSpecBase.validate("
+            + "String, port, path, boolean, Cookie)");
+        if (host == null) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be null");
         }
-        if(host.trim().equals(""))
-        {
-            throw new IllegalArgumentException("Host of origin may not be blank");
+        if (host.trim().equals("")) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be blank");
         }
-        if(port < 0)
-        {
+        if (port < 0) {
             throw new IllegalArgumentException("Invalid port: " + port);
         }
-        if(path == null)
-        {
-            throw new IllegalArgumentException("Path of origin may not be null.");
+        if (path == null) {
+            throw new IllegalArgumentException(
+                "Path of origin may not be null.");
         }
         if (path.trim().equals("")) {
             path = PATH_DELIM;
         }
         host = host.toLowerCase();
         // check version
-        if (cookie.getVersion() < 0) 
-        {
-            throw new MalformedCookieException( "Illegal version number " + cookie.getValue());
+        if (cookie.getVersion() < 0) {
+            throw new MalformedCookieException ("Illegal version number " 
+                + cookie.getValue());
         }
 
         // security check... we musn't allow the server to give us an
         // invalid domain scope
 
-        // Validate the cookies domain attribute.  NOTE:  Domains without any dots are
-        // allowed to support hosts on private LANs that don't have DNS names.  Since
-        // they have no dots, to domain-match the request-host and domain must be identical
-        // for the cookie to sent back to the origin-server.
-        if (host.indexOf(".") >= 0)
-        {
+        // Validate the cookies domain attribute.  NOTE:  Domains without 
+        // any dots are allowed to support hosts on private LANs that don't 
+        // have DNS names.  Since they have no dots, to domain-match the 
+        // request-host and domain must be identical for the cookie to sent 
+        // back to the origin-server.
+        if (host.indexOf(".") >= 0) {
             // Not required to have at least two dots.  RFC 2965.
             // A Set-Cookie2 with Domain=ajax.com will be accepted.
 
             // domain must match host
-            if (!host.endsWith(cookie.getDomain()))
-            {
+            if (!host.endsWith(cookie.getDomain())) {
                 throw new MalformedCookieException(
-                    "Illegal domain attribute \"" + cookie.getDomain() + "\". Domain of origin: \"" + host + "\"");
+                    "Illegal domain attribute \"" + cookie.getDomain() 
+                    + "\". Domain of origin: \"" + host + "\"");
             }
         }
 
         // another security check... we musn't allow the server to give us a
         // cookie that doesn't match this path
 
-        if(!path.startsWith(cookie.getPath()))
-        {
+        if (!path.startsWith(cookie.getPath())) {
             throw new MalformedCookieException(
-                    "Illegal path attribute \"" + cookie.getPath() + "\". Path of origin: \"" + path + "\"");
+                "Illegal path attribute \"" + cookie.getPath() 
+                + "\". Path of origin: \"" + path + "\"");
         }
     }
 
 
     /**
-     * Return <tt>true</tt> if the cookie should be submitted with a request with
-     * given attributes, <tt>false</tt> otherwise.
+     * Return <tt>true</tt> if the cookie should be submitted with a request
+     * with given attributes, <tt>false</tt> otherwise.
      * @param host the host to which the request is being submitted
      * @param port the port to which the request is being submitted (ignored)
      * @param path the path to which the request is being submitted
      * @param secure <tt>true</tt> if the request is using a secure connection
-     * @param {@link Cookie} to be matched
+     * @param cookie {@link Cookie} to be matched
      * @return true if the cookie matches the criterium
      */
 
-    public boolean match(String host, int port, String path, boolean secure, final Cookie cookie) 
-    {
-        log.trace("enter CookieSpecBase.match(String, int, String, boolean, Cookie");
-        if(host == null)
-        {
-            throw new IllegalArgumentException("Host of origin may not be null");
+    public boolean match(String host, int port, String path, 
+        boolean secure, final Cookie cookie) {
+            
+        LOG.trace("enter CookieSpecBase.match("
+            + "String, int, String, boolean, Cookie");
+            
+        if (host == null) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be null");
         }
-        if(host.trim().equals(""))
-        {
-            throw new IllegalArgumentException("Host of origin may not be blank");
+        if (host.trim().equals("")) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be blank");
         }
-        if(port < 0)
-        {
+        if (port < 0) {
             throw new IllegalArgumentException("Invalid port: " + port);
         }
-        if(path == null)
-        {
-            throw new IllegalArgumentException("Path of origin may not be null.");
+        if (path == null) {
+            throw new IllegalArgumentException(
+                "Path of origin may not be null.");
         }
-        if(cookie == null)
-        {
+        if (cookie == null) {
             throw new IllegalArgumentException("Cookie may not be null");
         }
         if (path.trim().equals("")) {
@@ -490,44 +498,55 @@ public class CookieSpecBase implements CookieSpec
         }
         host = host.toLowerCase();
         if (cookie.getDomain() == null) {
-            log.warn("Invalid cookie state: domain not specified");
+            LOG.warn("Invalid cookie state: domain not specified");
             return false;
         }
         if (cookie.getPath() == null) {
-            log.warn("Invalid cookie state: path not specified");
+            LOG.warn("Invalid cookie state: path not specified");
             return false;
         }
         
-        return (
-                (cookie.getExpiryDate() == null || 
-                 cookie.getExpiryDate().after(new Date())) && // only add the cookie if it hasn't yet expired
-                (domainMatch(host, cookie.getDomain())) &&    // and the domain pattern matches
-                (pathMatch(path, cookie.getPath())) &&        // and the path is null or matching
-                (cookie.getSecure() ? secure : true)          // and if the secure flag is set, only if the request is actually secure
-               );
+        return
+            // only add the cookie if it hasn't yet expired 
+            (cookie.getExpiryDate() == null 
+                || cookie.getExpiryDate().after(new Date()))
+            // and the domain pattern matches 
+            && (domainMatch(host, cookie.getDomain()))
+            // and the path is null or matching
+            && (pathMatch(path, cookie.getPath()))
+            // and if the secure flag is set, only if the request is 
+            // actually secure 
+            && (cookie.getSecure() ? secure : true);      
     }
 
     /**
      * Performs a domain-match as described in RFC2109.
+     * @param host The host to check.
+     * @param domain The domain.
+     * @return true if the specified host matches the given domain.
      */
-    private static boolean domainMatch(String host, String domain)
-    {
-        boolean match = host.equals(domain) ||
-                        (domain.startsWith(".") && host.endsWith(domain));
+    private static boolean domainMatch(String host, String domain) {
+        boolean match = host.equals(domain) 
+            || (domain.startsWith(".") && host.endsWith(domain));
 
         return match;
     }
 
     /**
-     * Performs a path-match slightly smarter than a straight-forward startsWith check.
+     * Performs a path-match slightly smarter than a straight-forward startsWith
+     * check.
+     * @param path The path to check.
+     * @param topmostPath The path to check against.
+     * @return true if the paths match
      */
-    private static boolean pathMatch(final String path, final String topmostPath)
-    {
-        boolean match = path.startsWith( topmostPath );
+    private static boolean pathMatch(
+        final String path, final String topmostPath) {
+            
+        boolean match = path.startsWith (topmostPath);
         
         // if there is a match and these values are not exactly the same we have
         // to make sure we're not matcing "/foobar" and "/foo"
-        if ( match && path.length() != topmostPath.length() ) {
+        if (match && path.length() != topmostPath.length()) {
             if (!topmostPath.endsWith(PATH_DELIM)) {
                 match = (path.charAt(topmostPath.length()) == PATH_DELIM_CHAR);
             }
@@ -536,38 +555,39 @@ public class CookieSpecBase implements CookieSpec
     }
 
     /**
-     * Return an array of {@link Cookie}s that should be submitted with a request with
-     * given attributes, <tt>false</tt> otherwise.
+     * Return an array of {@link Cookie}s that should be submitted with a
+     * request with given attributes, <tt>false</tt> otherwise.
      * @param host the host to which the request is being submitted
-     * @param port the port to which the request is being submitted (currenlty ignored)
+     * @param port the port to which the request is being submitted (currently
+     * ignored)
      * @param path the path to which the request is being submitted
      * @param secure <tt>true</tt> if the request is using a secure protocol
-     * @param an array of <tt>Cookie</tt>s to be matched
+     * @param cookies an array of <tt>Cookie</tt>s to be matched
      * @return an array of <tt>Cookie</tt>s matching the criterium
      */
 
-    public Cookie[] match(String host, int port, String path, boolean secure, final Cookie cookies[])
-    {
-        log.trace("enter CookieSpecBase.match(String, int, String, boolean, Cookie[])");
+    public Cookie[] match(String host, int port, String path, 
+        boolean secure, final Cookie cookies[]) {
+            
+        LOG.trace("enter CookieSpecBase.match("
+            + "String, int, String, boolean, Cookie[])");
 
-        if(host == null)
-        {
-            throw new IllegalArgumentException("Host of origin may not be null");
+        if (host == null) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be null");
         }
-        if(host.trim().equals(""))
-        {
-            throw new IllegalArgumentException("Host of origin may not be blank");
+        if (host.trim().equals("")) {
+            throw new IllegalArgumentException(
+                "Host of origin may not be blank");
         }
-        if(port < 0)
-        {
+        if (port < 0) {
             throw new IllegalArgumentException("Invalid port: " + port);
         }
-        if(path == null)
-        {
-            throw new IllegalArgumentException("Path of origin may not be null.");
+        if (path == null) {
+            throw new IllegalArgumentException(
+                "Path of origin may not be null.");
         }
-        if(cookies == null)
-        {
+        if (cookies == null) {
             throw new IllegalArgumentException("Cookie array may not be null");
         }
         if (path.trim().equals("")) {
@@ -581,33 +601,30 @@ public class CookieSpecBase implements CookieSpec
             return null;
         }
         List matching = new LinkedList();
-        for(int i=0;i<cookies.length;i++)
-        {
-            if(match(host, port, path, secure, cookies[i]))
-            {
+        for (int i = 0; i < cookies.length; i++) {
+            if (match(host, port, path, secure, cookies[i])) {
                 addInPathOrder(matching, cookies[i]);
             }
         }
-        return (Cookie[])matching.toArray(new Cookie[matching.size()]);
+        return (Cookie[]) matching.toArray(new Cookie[matching.size()]);
     }
 
 
     /**
-     * Adds the given cookie into the given list in descending path order.  That is, 
-     * more specific path to least specific paths.  This may not be the fastest
-     * algorythm, but it'll work OK for the small number of cookies we're 
-     * generally dealing with.
+     * Adds the given cookie into the given list in descending path order. That
+     * is, more specific path to least specific paths.  This may not be the
+     * fastest algorythm, but it'll work OK for the small number of cookies
+     * we're generally dealing with.
      *
      * @param list - the list to add the cookie to
      * @param addCookie - the Cookie to add to list
      */
-    private static void addInPathOrder(List list, Cookie addCookie)
-    {
+    private static void addInPathOrder(List list, Cookie addCookie) {
         int i = 0;
 
-        for(i=0;i<list.size();i++){
-            Cookie c = (Cookie)list.get(i);
-            if(addCookie.compare(addCookie, c) > 0){
+        for (i = 0; i < list.size(); i++) {
+            Cookie c = (Cookie) list.get(i);
+            if (addCookie.compare(addCookie, c) > 0) {
                 break;
             }
         }
@@ -616,15 +633,12 @@ public class CookieSpecBase implements CookieSpec
 
     /**
      * Return a string suitable for sending in a <tt>"Cookie"</tt> header
-     * @param a {@link Cookie} to be formatted as string
+     * @param cookie a {@link Cookie} to be formatted as string
      * @return a string suitable for sending in a <tt>"Cookie"</tt> header.
      */
-
-    public String formatCookie(Cookie cookie)
-    {
-        log.trace("enter CookieSpecBase.formatCookie(Cookie)");
-        if(cookie == null)
-        {
+    public String formatCookie(Cookie cookie) {
+        LOG.trace("enter CookieSpecBase.formatCookie(Cookie)");
+        if (cookie == null) {
             throw new IllegalArgumentException("Cookie may not be null");
         }
         StringBuffer buf = new StringBuffer();
@@ -633,31 +647,26 @@ public class CookieSpecBase implements CookieSpec
     }
 
     /**
-     * Create a <tt>"Cookie"</tt> header value containing all {@link Cookie}s in <i>cookies</i>
-     * suitable for sending in a <tt>"Cookie"</tt> header
-     * @param an array of {@link Cookie}s to be formatted
+     * Create a <tt>"Cookie"</tt> header value containing all {@link Cookie}s in
+     * <i>cookies</i> suitable for sending in a <tt>"Cookie"</tt> header
+     * @param cookies an array of {@link Cookie}s to be formatted
      * @return a string suitable for sending in a Cookie header.
-     * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+     * @throws IllegalArgumentException if an input parameter is illegal
      */
 
     public String formatCookies(Cookie[] cookies)
-      throws IllegalArgumentException
-    {
-        log.trace("enter CookieSpecBase.formatCookies(Cookie[])");
-        if(cookies == null)
-        {
+      throws IllegalArgumentException {
+        LOG.trace("enter CookieSpecBase.formatCookies(Cookie[])");
+        if (cookies == null) {
             throw new IllegalArgumentException("Cookie array may not be null");
         }
-        if(cookies.length == 0)
-        {
+        if (cookies.length == 0) {
             throw new IllegalArgumentException("Cookie array may not be empty");
         }
 
         StringBuffer buffer = new StringBuffer();
-        for (int i = 0; i < cookies.length; i++)
-        {
-            if (i > 0)
-            {
+        for (int i = 0; i < cookies.length; i++) {
+            if (i > 0) {
                 buffer.append("; ");
             }
             buffer.append(formatCookie(cookies[i]));
@@ -667,29 +676,26 @@ public class CookieSpecBase implements CookieSpec
 
 
     /**
-     * Create a <tt>"Cookie"</tt> {@link Header} containing all {@link Cookie}s in <i>cookies</i>.
-     * @param an array of {@link Cookie}s to be formatted as a <tt>"Cookie"</tt> header
+     * Create a <tt>"Cookie"</tt> {@link Header} containing all {@link Cookie}s
+     * in <i>cookies</i>.
+     * @param cookies an array of {@link Cookie}s to be formatted as a <tt>"
+     * Cookie"</tt> header
      * @return a <tt>"Cookie"</tt> {@link Header}.
-     * @throws java.lang.IllegalArgumentException if an input parameter is illegal
      */
-
-    public Header formatCookieHeader(Cookie[] cookies)
-    {
-        log.trace("enter CookieSpecBase.formatCookieHeader(Cookie[])");
+    public Header formatCookieHeader(Cookie[] cookies) {
+        LOG.trace("enter CookieSpecBase.formatCookieHeader(Cookie[])");
         return new Header("Cookie", formatCookies(cookies));
     }
 
 
     /**
      * Create a <tt>"Cookie"</tt> {@link Header} containing the {@link Cookie}.
-     * @param <tt>Cookie</tt>s to be formatted as a <tt>Cookie</tt> header
+     * @param cookie <tt>Cookie</tt>s to be formatted as a <tt>Cookie</tt>
+     * header
      * @return a Cookie header.
-     * @throws java.lang.IllegalArgumentException if an input parameter is illegal
      */
-
-    public Header formatCookieHeader(Cookie cookie)
-    {
-        log.trace("enter CookieSpecBase.formatCookieHeader(Cookie)");
+    public Header formatCookieHeader(Cookie cookie) {
+        LOG.trace("enter CookieSpecBase.formatCookieHeader(Cookie)");
         return new Header("Cookie", formatCookie(cookie));
     }
 

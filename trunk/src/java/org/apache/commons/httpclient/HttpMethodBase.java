@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.100 2003/01/27 04:44:30 jericho Exp $
- * $Revision: 1.100 $
- * $Date: 2003/01/27 04:44:30 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.101 2003/01/27 15:25:45 jsdever Exp $
+ * $Revision: 1.101 $
+ * $Date: 2003/01/27 15:25:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -148,7 +148,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.100 $ $Date: 2003/01/27 04:44:30 $
+ * @version $Revision: 1.101 $ $Date: 2003/01/27 15:25:45 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -936,7 +936,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
                 //check to see if we have visited this url before
                 if (visited.contains(generateVisitedKey(conn))) {
-                    log.error("Link " + generateVisitedKey(conn) + "' revisited");
+                    LOG.error("Link " + generateVisitedKey(conn) + "' revisited");
                     return statusCode;
                 }
                 visited.add(generateVisitedKey(conn));
@@ -1023,7 +1023,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         try{
             checkValidRedirect(currentUrl, redirectUrl);
         } catch (HttpException ex) {
-            //log the error and let the client handle the redirect
+            //LOG the error and let the client handle the redirect
             log.warn(ex.getMessage());
             return false;
         }

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.4 2003/01/26 06:59:20 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/26 06:59:20 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookiePolicy.java,v 1.5 2003/01/27 15:25:47 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/27 15:25:47 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -82,6 +83,7 @@ import org.apache.commons.logging.LogFactory;
  *  <tt>COMPATIBILITY</tt>, <tt>NETSCAPE_DRAFT</tt>, <tt>RFC2109</tt>.
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
  *
  * @since 2.0
  */
@@ -107,7 +109,7 @@ public abstract class CookiePolicy {
     private static int defaultPolicy = RFC2109;
 
     /** Log object. */
-    protected static final Log log = LogFactory.getLog(CookiePolicy.class);
+    protected static final Log LOG = LogFactory.getLog(CookiePolicy.class);
 
     static {
         String s = System.getProperty(SYSTEM_PROPERTY);
@@ -119,7 +121,7 @@ public abstract class CookiePolicy {
         } else if ("RFC2109".equalsIgnoreCase(s)) {
             setDefaultPolicy(RFC2109);
         } else {
-            log.warn("Unrecognized cookiespec property '" + s
+            LOG.warn("Unrecognized cookiespec property '" + s
                 + "' - using default");
             setDefaultPolicy(defaultPolicy);
         }

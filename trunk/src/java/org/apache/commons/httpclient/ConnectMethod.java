@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.5 2003/01/23 22:47:45 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:47:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.6 2003/01/27 15:25:45 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/27 15:25:45 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -63,7 +64,6 @@
 package org.apache.commons.httpclient;
 
 import java.io.IOException;
-
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -72,8 +72,9 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Ortwin Glück
  * @author dIon Gillard
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
  * @since 2.0
- * @version $Revision: 1.5 $ $Date: 2003/01/23 22:47:45 $
+ * @version $Revision: 1.6 $ $Date: 2003/01/27 15:25:45 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */
@@ -86,7 +87,7 @@ public class ConnectMethod extends HttpMethodBase {
      *      to the server
      */
     public ConnectMethod(HttpMethod method) {
-        log.trace("enter ConnectMethod(HttpMethod)");
+        LOG.trace("enter ConnectMethod(HttpMethod)");
         this.method = method;
     }
 
@@ -111,9 +112,9 @@ public class ConnectMethod extends HttpMethodBase {
     public int execute(HttpState state, HttpConnection conn) 
     throws IOException, HttpException {
 
-        log.trace("enter ConnectMethod.execute(HttpState, HttpConnection)");
+        LOG.trace("enter ConnectMethod.execute(HttpState, HttpConnection)");
         int code = super.execute(state, conn);
-        log.debug("CONNECT status code " + code);
+        LOG.debug("CONNECT status code " + code);
         if ((code >= 200) && (code < 300)) {
             conn.tunnelCreated();
             code = method.execute(state, conn);
@@ -131,7 +132,7 @@ public class ConnectMethod extends HttpMethodBase {
      */
     protected void writeRequestHeaders(HttpState state, HttpConnection conn) 
     throws HttpException, IOException {
-        log.trace("enter ConnectMethod.writeRequestHeaders(HttpState, "
+        LOG.trace("enter ConnectMethod.writeRequestHeaders(HttpState, "
             + "HttpConnection)");
 
         if (method instanceof HttpMethodBase) {
@@ -168,7 +169,7 @@ public class ConnectMethod extends HttpMethodBase {
 
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(ConnectMethod.class);
+    private static final Log LOG = LogFactory.getLog(ConnectMethod.class);
 
     /** The wrapped method */
     private HttpMethod method;

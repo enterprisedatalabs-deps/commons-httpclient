@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.36 2003/01/25 04:46:39 jsdever Exp $
- * $Revision: 1.36 $
- * $Date: 2003/01/25 04:46:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.37 2003/01/27 15:25:45 jsdever Exp $
+ * $Revision: 1.37 $
+ * $Date: 2003/01/27 15:25:45 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -103,7 +103,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Sean C. Sullivan
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Revision: 1.36 $ $Date: 2003/01/25 04:46:39 $
+ * @version $Revision: 1.37 $ $Date: 2003/01/27 15:25:45 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -824,10 +824,10 @@ public class HttpConnection {
                     break;
                 }
             } else if (ch == '\r') {
-//                log.debug("HttpConnection.readLine() found \\r, continuing");
+//                LOG.debug("HttpConnection.readLine() found \\r, continuing");
                 continue;
             } else if (ch == '\n') {
-//                log.debug("HttpConnection.readLine() found \\n, breaking");
+//                LOG.debug("HttpConnection.readLine() found \\n, breaking");
                 break;
             }
             buf.append((char)ch);

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.5 2003/01/23 22:48:06 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:48:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/NetscapeDraftSpec.java,v 1.6 2003/01/27 15:25:47 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/27 15:25:47 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -83,61 +84,57 @@ import org.apache.commons.httpclient.Cookie;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
  * 
  * @since 2.0 
  */
 
-public class NetscapeDraftSpec extends CookieSpecBase
-{
+public class NetscapeDraftSpec extends CookieSpecBase {
 
     /** Default constructor */
-
-    public NetscapeDraftSpec()
-    {
+    public NetscapeDraftSpec() {
         super();
     }
 
 
     /**
-      * Parse the cookie attribute and update the corresponsing {@link Cookie} properties
-      * as defined by the Netscape draft specification
+      * Parse the cookie attribute and update the corresponsing {@link Cookie}
+      * properties as defined by the Netscape draft specification
       *
-      * @param attribute {@link NameValuePair} cookie attribute from the <tt>Set-Cookie</tt>
+      * @param attribute {@link NameValuePair} cookie attribute from the
+      * <tt>Set- Cookie</tt>
       * @param cookie {@link Cookie} to be updated
       * @throws MalformedCookieException if an exception occurs during parsing
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
       */
-
-    public void parseAttribute(final NameValuePair attribute, final Cookie cookie)
-      throws MalformedCookieException
-    {
-        if(attribute == null)
-        {
+    public void parseAttribute(
+        final NameValuePair attribute, final Cookie cookie)
+        throws MalformedCookieException {
+            
+        if (attribute == null) {
             throw new IllegalArgumentException("Attribute may not be null.");
         }
-        if(cookie == null)
-        {
+        if (cookie == null) {
             throw new IllegalArgumentException("Cookie may not be null.");
         }
-        String param_name = attribute.getName().toLowerCase();
-        String param_value = attribute.getValue();
+        final String paramName = attribute.getName().toLowerCase();
+        final String paramValue = attribute.getValue();
 
-        if (param_name.equals("expires")) {
+        if (paramName.equals("expires")) {
 
-            if (param_value == null) {
-                throw new MalformedCookieException("Missing value for expires attribute");
+            if (paramValue == null) {
+                throw new MalformedCookieException(
+                    "Missing value for expires attribute");
             }
-            try
-            {
-                DateFormat expiryFormat = new SimpleDateFormat("EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
-                Date date = expiryFormat.parse(param_value);
+            try {
+                DateFormat expiryFormat = new SimpleDateFormat(
+                    "EEE, dd-MMM-yyyy HH:mm:ss z", Locale.US);
+                Date date = expiryFormat.parse(paramValue);
                 cookie.setExpiryDate(date);
-            } 
-            catch (ParseException e) {
-                throw new MalformedCookieException("Invalid expires attribute: " + e.getMessage());
+            } catch (ParseException e) {
+                throw new MalformedCookieException("Invalid expires "
+                    + "attribute: " + e.getMessage());
             }
-        }
-        else {
+        } else {
             super.parseAttribute(attribute, cookie);
         }
     }
@@ -148,55 +145,59 @@ public class NetscapeDraftSpec extends CookieSpecBase
       * @param host the host from which the {@link Cookie} was received
       * @param port the port from which the {@link Cookie} was received
       * @param path the path from which the {@link Cookie} was received
-      * @param secure <tt>true</tt> when the {@link Cookie} was received using a secure connection
-      * @throws MalformedCookieException if an exception occurs during validation
-      * @throws java.lang.IllegalArgumentException if an input parameter is illegal
+      * @param secure <tt>true</tt> when the {@link Cookie} was received 
+      * using a secure connection
+      * @param cookie The cookie to validate.
+      * @throws MalformedCookieException if an exception occurs during
+      * validation
       */
-
-    public void validate(String host, int port, String path, boolean secure, final Cookie cookie) throws MalformedCookieException
-    {
-        log.trace("enterNetscapeDraftCookieProcessor RCF2109CookieProcessor.validate(Cookie)");
+    public void validate(String host, int port, String path, 
+        boolean secure, final Cookie cookie) 
+        throws MalformedCookieException {
+            
+        LOG.trace("enterNetscapeDraftCookieProcessor "
+            + "RCF2109CookieProcessor.validate(Cookie)");
         // Perform generic validation
         super.validate(host, port, path, secure, cookie);
         // Perform Netscape Cookie draft specific validation
-        if (host.indexOf(".") >= 0)
-        {
-            int domainParts = new StringTokenizer(cookie.getDomain(), ".").countTokens();
+        if (host.indexOf(".") >= 0) {
+            int domainParts = new StringTokenizer(cookie.getDomain(), ".")
+                .countTokens();
 
-            if (isSpecialDomain(cookie.getDomain()))
-            {
-                if(domainParts < 2)
-                {
-                    throw new MalformedCookieException("Domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification for special domains");
+            if (isSpecialDomain(cookie.getDomain())) {
+                if (domainParts < 2) {
+                    throw new MalformedCookieException("Domain attribute \""
+                        + cookie.getDomain() 
+                        + "\" violates the Netscape cookie specification for "
+                        + "special domains");
                 }
+            } else {
+                if (domainParts < 3) {
+                    throw new MalformedCookieException("Domain attribute \""
+                        + cookie.getDomain() 
+                        + "\" violates the Netscape cookie specification");
+                }            
             }
-            else
-            {
-            if(domainParts < 3)
-            {
-                throw new MalformedCookieException("Domain attribute \""+ cookie.getDomain() + "\" violates the Netscape cookie specification");
-            }            
-        }
         }
     }
     
     /**
      * Checks if the given domain is in one of the seven special
      * top level domains defined by the Netscape cookie specification.
+     * @param domain The domain.
+     * @return True if the specified domain is "special"
      */
-    private static boolean isSpecialDomain(String domain)
-    {
-        String ucDomain = domain.toUpperCase();
-        if(ucDomain.endsWith(".COM") ||
-           ucDomain.endsWith(".EDU") ||
-           ucDomain.endsWith(".NET") ||
-           ucDomain.endsWith(".GOV") ||
-           ucDomain.endsWith(".MIL") ||
-           ucDomain.endsWith(".ORG") ||
-           ucDomain.endsWith(".INT")){
+    private static boolean isSpecialDomain(final String domain) {
+        final String ucDomain = domain.toUpperCase();
+        if (ucDomain.endsWith(".COM") 
+           || ucDomain.endsWith(".EDU")
+           || ucDomain.endsWith(".NET")
+           || ucDomain.endsWith(".GOV")
+           || ucDomain.endsWith(".MIL")
+           || ucDomain.endsWith(".ORG")
+           || ucDomain.endsWith(".INT")) {
             return true;
         }
         return false;
     }
-    
 }

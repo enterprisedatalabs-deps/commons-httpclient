@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.5 2003/01/23 22:47:49 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/23 22:47:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/WireLogInputStream.java,v 1.6 2003/01/27 15:25:46 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/27 15:25:46 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -66,7 +66,7 @@ import java.io.*;
 import org.apache.commons.logging.*;
 
 /**
- * Logs all data read to the wire log.
+ * Logs all data read to the wire LOG.
  *
  * @author Ortwin Glück
  * 

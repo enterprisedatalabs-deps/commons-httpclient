@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.4 2003/01/23 22:47:45 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:47:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.5 2003/01/27 15:25:45 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/27 15:25:45 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -62,20 +63,31 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.*;
+import java.io.FilterInputStream;
+import java.io.IOException;
+import java.io.InputStream;
 
 /**
  * Cuts the wrapped InputStream off after a specified number of bytes.
  *
  * @author Ortwin Glück
  * @author Eric Johnson
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
  * @since 2.0
  */
 
 public class ContentLengthInputStream extends FilterInputStream {
+    
+    /**
+     * The maximum number of bytes that can be read from the stream. Subsequent
+     * read operations will return -1.
+     */
     private int contentLength;
+
+    /** The current position */
     private int pos = 0;
 
+    /** True if the stream is closed. */
     private boolean closed = false;
 
     /**
@@ -91,10 +103,11 @@ public class ContentLengthInputStream extends FilterInputStream {
     }
 
     /**
-     * Reads until the end of the known length of content.
+     * <p>Reads until the end of the known length of content.</p>
      *
      * <p>Does not close the underlying socket input, but instead leaves it
      * primed to parse the next response.</p>
+     * @throws IOException If an IO problem occurs.
      */
     public void close() throws IOException {
         if (!closed) {
@@ -108,12 +121,21 @@ public class ContentLengthInputStream extends FilterInputStream {
         }
     }
 
-    public int read() throws java.io.IOException {
-        if (closed)
-            throw new IOException("Attempted read from closed stream.");
 
-        if (pos >= contentLength)
+    /**
+     * Read the next byte from the stream
+     * @return The next byte or -1 if the end of stream has been reached.
+     * @throws IOException If an IO problem occurs
+     * @see java.io.InputStream#read()
+     */
+    public int read() throws IOException {
+        if (closed) {
+            throw new IOException("Attempted read from closed stream.");
+        }
+
+        if (pos >= contentLength) {
             return -1;
+        }
         pos++;
         return super.read();
     }
@@ -130,12 +152,14 @@ public class ContentLengthInputStream extends FilterInputStream {
      *
      * @throws java.io.IOException Should an error occur on the wrapped stream.
      */
-    public int read(byte[] b, int off, int len) throws java.io.IOException {
-        if (closed)
+    public int read (byte[] b, int off, int len) throws java.io.IOException {
+        if (closed) {
             throw new IOException("Attempted read from closed stream.");
+        }
 
-        if (pos >= contentLength)
+        if (pos >= contentLength) {
             return -1;
+        }
 
         if (pos + len > contentLength) {
             len = contentLength - pos;
@@ -146,7 +170,14 @@ public class ContentLengthInputStream extends FilterInputStream {
     }
 
 
-    public int read(byte[] b) throws java.io.IOException {
+    /**
+     * Read more bytes from the stream.
+     * @param b The byte array to put the new data in.
+     * @return The number of bytes read into the buffer.
+     * @throws IOException If an IO problem occurs
+     * @see java.io.InputStream#read(byte[])
+     */
+    public int read(byte[] b) throws IOException {
         return read(b, 0, b.length);
     }
 
