@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.5 2003/05/26 22:07:22 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2003/05/26 22:07:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.6 2003/06/21 11:15:47 adrian Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/06/21 11:15:47 $
  *
  * ====================================================================
  *
@@ -222,7 +222,7 @@ public class NTLMScheme extends AuthSchemeBase {
             ntcredentials = (NTCredentials) credentials;
         } catch (ClassCastException e) {
             throw new AuthenticationException(
-             "Credentials cannot be used for basic authentication: " 
+             "Credentials cannot be used for NTLM authentication: " 
               + credentials.toString());
         }
         return NTLMScheme.authenticate(ntcredentials, this.ntlmchallenge);
