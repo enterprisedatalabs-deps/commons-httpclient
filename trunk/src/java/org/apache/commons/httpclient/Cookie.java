@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.14 2002/02/22 19:13:51 marcsaeg Exp $
- * $Revision: 1.14 $
- * $Date: 2002/02/22 19:13:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.15 2002/02/24 17:28:53 marcsaeg Exp $
+ * $Revision: 1.15 $
+ * $Date: 2002/02/24 17:28:53 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -87,8 +87,9 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
  * @author dIon Gillard
+ * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
- * @version $Revision: 1.14 $ $Date: 2002/02/22 19:13:51 $
+ * @version $Revision: 1.15 $ $Date: 2002/02/24 17:28:53 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -167,6 +168,9 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * considered immutable. Changing it (e.g. using setTime()) could result
      * in undefined behaviour. Do so at your peril. </p>
      * @return my expiration {@link Date}, or <tt>null</tt>.
+     *
+     * @see #setExpiryDate(java.util.Date)
+     *
      */
     public Date getExpiryDate() {
         return _expiryDate;
@@ -188,7 +192,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <p><strong>Note:</strong> the object returned by this method is considered
      * immutable. Changing it (e.g. using setTime()) could result in undefined 
      * behaviour. Do so at your peril.</p>
+     *
      * @param expiryDate the {@link Date} after which this cookie is no longer valid.
+     *
+     * @see #getExpiryDate
+     *
      */
     public void setExpiryDate (Date expiryDate) {
         _expiryDate = expiryDate;
@@ -240,7 +248,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
 
     /**
-     * Return my path.
+     * @return my path.
      * @see #setPath(java.lang.String)
      */
     public String getPath() {
@@ -253,14 +261,17 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * I should be presented only with requests beginning with this path.
      * See RFC 2109 for a specification of the default behaviour. Basically, URLs
      * in the same "directory" as the one which set the cookie, and in subdirectories,
-     * can all see the cookie unless a different path is set.
+     * can all see the cookie unless a different path is set.</p>
+     *
+     * @see #getPath
+     *
      */
     public void setPath(String path) {
         _path = path;
     }
 
     /**
-     * Return whether this cookie should only be sent over secure connections.
+     * @return <code>true</code> if this cookie should only be sent over secure connections.
      * @see #setSecure(boolean)
      */
     public boolean getSecure() {
@@ -282,7 +293,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Return the version of the HTTP cookie specification I use.
+     *
+     * @return the version of the HTTP cookie specification that I use.
+     * 
+     * @see #setVersion(int)
+     *
      */
     public int getVersion() {
         return _version;
@@ -292,14 +307,17 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * Set the version of the HTTP cookie specification I report.
      * <p>
      * The current implementation only sends version 1 cookies.
-     * (See RFC 2109 for details.)
+     * (See RFC 2109 for details.)</p>
+     *
+     * @see #getVersion
+     *
      */
     public void setVersion(int version) {
         _version = version;
     }
 
     /**
-     * Return <tt>true</tt> if I have expired.
+     * 
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired() {
@@ -308,7 +326,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Return <tt>true</tt> if I have expired.
+     * 
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired(Date now) {
