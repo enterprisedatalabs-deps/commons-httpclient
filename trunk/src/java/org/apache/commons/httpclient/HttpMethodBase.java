@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.173 2003/07/25 18:29:31 olegk Exp $
- * $Revision: 1.173 $
- * $Date: 2003/07/25 18:29:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.174 2003/07/30 21:11:17 olegk Exp $
+ * $Revision: 1.174 $
+ * $Date: 2003/07/30 21:11:17 $
  *
  * ====================================================================
  *
@@ -127,7 +127,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.173 $ $Date: 2003/07/25 18:29:31 $
+ * @version $Revision: 1.174 $ $Date: 2003/07/30 21:11:17 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -196,8 +196,8 @@ public abstract class HttpMethodBase implements HttpMethod {
     /** Whether or not I should automatically process authentication. */
     private boolean doAuthentication = true;
 
-    /** Whether or not I should use the HTTP/1.1 protocol. The default is <tt>true</tt>. */
-    private boolean http11 = true;
+    /** Version of the HTTP protocol to be used. */
+    private HttpVersion version = HttpVersion.HTTP_1_1;  
 
     /** True if we're in strict mode. The default is <tt>false</tt>. */
     private boolean strictMode = false;
@@ -363,9 +363,15 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Set whether or not I should use the HTTP/1.1 protocol.
      *
      * @param http11 true to use HTTP/1.1, false to use 1.0
+     * 
+     * @deprecated Use @{link #setHttpVersion(HttpVersion)}
      */
     public void setHttp11(boolean http11) {
-        this.http11 = http11;
+        if (http11) {
+            this.version = HttpVersion.HTTP_1_1;
+        } else {
+            this.version = HttpVersion.HTTP_1_0;
+        }
     }
 
         /**
@@ -397,9 +403,11 @@ public abstract class HttpMethodBase implements HttpMethod {
      * HTTP/1.1 protocol. The default is <tt>true</tt>. 
      *
      * @return <tt>true</tt> if I should use the HTTP/1.1 protocol
+     * 
+     * @deprecated Use {@link #getHttpVersion()}
      */
     public boolean isHttp11() {
-        return http11;
+        return this.version.equals(HttpVersion.HTTP_1_1);
     }
 
     /**
@@ -894,12 +902,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         LOG.debug("Resorting to protocol version default close connection policy");
         // missing or invalid connection header, do the default
-        if (http11) {
-            LOG.debug("Should NOT close connection, using HTTP/1.1.");
+        if (this.version.greaterEquals(HttpVersion.HTTP_1_1)) {
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Should NOT close connection, using " + this.version.toString());
+            }
         } else {
-            LOG.debug("Should close connection, using HTTP/1.0.");
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Should close connection, using " + this.version.toString());
+            }
         }
-        return !http11;
+        return this.version.lessEquals(HttpVersion.HTTP_1_0);
     }
     
     /**
@@ -1256,7 +1268,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         getResponseTrailerHeaderGroup().clear();
         statusLine = null;
         used = false;
-        http11 = true;
+        version = HttpVersion.HTTP_1_1;
         responseBody = null;
         recoverableExceptionCount = 0;
         inExecute = false;
@@ -2049,19 +2061,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         statusLine = new StatusLine(statusString);
 
         //check for a valid HTTP-Version
-        String httpVersion = statusLine.getHttpVersion();
-        if (httpVersion.equals("HTTP/1.0")) {
-            http11 = false;
-        } else if (httpVersion.equals("HTTP/1.1")) {
-            http11 = true;
-        } else if (httpVersion.equals("HTTP")) {
-            // some servers do not specify the version correctly, we will just assume 1.0
-            http11 = false;
+        String versionStr = statusLine.getHttpVersion();
+        if (!this.strictMode && versionStr.equals("HTTP")) {
+            this.version = HttpVersion.HTTP_1_0;
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Ambiguous status line (HTTP protocol version missing):" +
+                statusLine.toString());
+            }
         } else {
-            throw new ProtocolException("Unrecognized server protocol: '"
-                                    + httpVersion + "'");
+            this.version = HttpVersion.parse(versionStr);
         }
-
     }
 
     // ------------------------------------------------------ Protected Methods
@@ -2266,18 +2275,31 @@ public abstract class HttpMethodBase implements HttpMethod {
      */
     private String getRequestLine(HttpConnection conn) {
         return  HttpMethodBase.generateRequestLine(conn, getName(),
-                getPath(), getQueryString(), getHttpVersion());
+                getPath(), getQueryString(), getHttpVersion().toString());
     }
 
     /**
-     * Get the HTTP version.
+     * Get the HTTP version to be used with this method.
      *
-     * @return HTTP/1.1 if http11, HTTP/1.0 otherwise
+     * @return HTTP version.
      *
-     * @since 2.0
+     * @since 2.1
      */
-    private String getHttpVersion() {
-        return (http11 ? "HTTP/1.1" : "HTTP/1.0");
+    public HttpVersion getHttpVersion() {
+        return this.version;
+    }
+
+    /**
+     * Set the HTTP version to be used with this method.
+     *
+     * @since 2.1
+     */
+    public void setHttpVersion(HttpVersion version) {
+        if (version == null) {
+            this.version = HttpVersion.HTTP_1_1;
+        } else {
+            this.version = version;
+        }
     }
 
     /**

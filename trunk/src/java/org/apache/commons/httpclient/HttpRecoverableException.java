@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.9 2003/07/16 20:48:27 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2003/07/16 20:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.10 2003/07/30 21:11:17 olegk Exp $
+ * $Revision: 1.10 $
+ * $Date: 2003/07/30 21:11:17 $
  *
  * ====================================================================
  *
@@ -70,10 +70,10 @@ import java.io.IOException;
  * Signals that an HTTP or HttpClient exception has occurred.  This
  * exception may have been caused by a transient error and the request
  * may be retried.  It may be possible to retrieve the underlying transient
- * error via the inherited {@link TransportException#getCause()} method.
+ * error via the inherited {@link HttpException#getCause()} method.
  * </p>
  * @author Unascribed
- * @version $Revision: 1.9 $ $Date: 2003/07/16 20:48:27 $
+ * @version $Revision: 1.10 $ $Date: 2003/07/30 21:11:17 $
  */
 public class HttpRecoverableException extends IOException {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.24 2003/07/25 18:29:32 olegk Exp $
- * $Revision: 1.24 $
- * $Date: 2003/07/25 18:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.25 2003/07/30 21:11:17 olegk Exp $
+ * $Revision: 1.25 $
+ * $Date: 2003/07/30 21:11:17 $
  *
  * ====================================================================
  *
@@ -74,6 +74,7 @@ import org.apache.commons.httpclient.ContentLengthInputStream;
 import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.httpclient.ProtocolException;
 import org.apache.commons.httpclient.HttpState;
 import org.apache.commons.logging.Log;
@@ -87,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.24 $
+ * @version $Revision: 1.25 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -367,7 +368,8 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
             long len = getRequestContentLength();
             if (len >= 0) {
                 addRequestHeader("Content-Length", String.valueOf(len));
-            } else if ((len == CONTENT_LENGTH_CHUNKED) && (isHttp11())) {
+            } else if ((len == CONTENT_LENGTH_CHUNKED) 
+                    && (getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1))) {
                 addRequestHeader("Transfer-Encoding", "chunked");
             }
         }
@@ -461,9 +463,11 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
         long contentLength = getRequestContentLength();
 
-        if ((contentLength == CONTENT_LENGTH_CHUNKED) && !isHttp11()) {
+        if ((contentLength == CONTENT_LENGTH_CHUNKED) 
+         && getHttpVersion().lessEquals(HttpVersion.HTTP_1_0)) {
             throw new ProtocolException(
-                "Chunked transfer encoding not allowed for HTTP/1.0");
+                "Chunked transfer encoding not allowed for " +
+                 getHttpVersion().toString());
         }
         
         InputStream instream = null;

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.7 2003/07/26 10:05:31 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2003/07/26 10:05:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.8 2003/07/30 21:11:17 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/07/30 21:11:17 $
  *
  * ====================================================================
  *
@@ -68,6 +68,7 @@ import org.apache.commons.httpclient.HttpConnection;
 import org.apache.commons.httpclient.HttpException;
 import org.apache.commons.httpclient.HttpMethodBase;
 import org.apache.commons.httpclient.HttpState;
+import org.apache.commons.httpclient.HttpVersion;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -210,7 +211,10 @@ public abstract class ExpectContinueMethod extends HttpMethodBase {
         // = HTTP/1.1 or higher
         // = request body present
 
-        if (getUseExpectHeader() && isHttp11() && hasRequestContent()) {
+        if (getUseExpectHeader() 
+        && getHttpVersion().greaterEquals(HttpVersion.HTTP_1_1) 
+        && hasRequestContent())
+        {
             if (!headerPresent) {
                 setRequestHeader("Expect", "100-continue");
             }
