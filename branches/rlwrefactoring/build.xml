@@ -1,7 +1,7 @@
 <project name="HTTP Client" default="compile" basedir=".">
 <!--
         "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.6.2.2 2001/08/20 17:26:45 rwaldhoff Exp $
+        $Id: build.xml,v 1.6.2.3 2001/08/21 01:11:17 rwaldhoff Exp $
 -->
 
 <!-- ========== Properties: Property Files  =============================== -->
@@ -113,6 +113,11 @@
 
   <!-- The default context name for the test webapp -->
   <property name="httpclient.test.webappContext" value="httpclienttest"/>
+
+  <!-- Anakia props -->
+
+  <property name="docs.src" value="./xdocs"/>
+  <property name="docs.dest" value="./docs"/>
 
 <!-- ========== Targets =================================================== -->
 
@@ -333,10 +338,7 @@
 
   <target name="xdoc" depends="xdoc.fetch-stylesheet"
           description="Generates HTML documentation from XML source">
-      <property name="docs.src" value="./xdocs"/>
-      <property name="docs.dest" value="./docs"/>
-      <taskdef name="anakia"
-               classname="org.apache.velocity.anakia.AnakiaTask">
+      <taskdef name="anakia" classname="org.apache.velocity.anakia.AnakiaTask">
           <classpath location="${velocity.jar}"/>
           <classpath location="${jdom.jar}"/>
           <classpath location="${xerces.jar}"/>
