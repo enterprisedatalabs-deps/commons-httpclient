@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.1 2002/09/22 05:19:50 jericho Exp $
- * $Revision: 1.1 $
- * $Date: 2002/09/22 05:19:50 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.2 2002/10/09 12:46:16 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/10/09 12:46:16 $
  *
  * ====================================================================
  *
@@ -73,7 +73,7 @@ import java.io.IOException;
  * <p>
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
- * @version $Revision: 1.1 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.2 $ $Date: 2002/03/14 15:14:01 
  */
 public class URIException extends IOException {
 
@@ -103,7 +103,8 @@ public class URIException extends IOException {
      * @param reason the reason
      */
     public URIException(int reasonCode, String reason) {
-        super(reason);
+        super(reason); // for backward compatibility of Throwable
+        this.reason = reason;
         setReasonCode(reasonCode);
     }
 
@@ -114,7 +115,8 @@ public class URIException extends IOException {
      * @param reason the reason
      */
     public URIException(String reason) {
-        super(reason);
+        super(reason); // for backward compatibility of Throwable
+        this.reason = reason;
         setReasonCode(UNKNOWN);
     }
 
@@ -147,6 +149,12 @@ public class URIException extends IOException {
      */
     protected int reasonCode;
 
+
+    /**
+     * The reason message.
+     */
+    protected String reason;
+
     // ---------------------------------------------------------------- methods
 
     /**
@@ -167,6 +175,27 @@ public class URIException extends IOException {
     public void setReasonCode(int reasonCode) {
         this.reasonCode = reasonCode;
     }
+
+
+    /**
+     * Get the reason message.
+     *
+     * @return the reason message
+     */
+    public String getReason() {
+        return reason;
+    }
+
+
+    /**
+     * Set the reason message.
+     *
+     * @param the reason message
+     */
+    public void setReason(String reason) {
+        this.reason = reason;
+    }
+
 
 }
 
