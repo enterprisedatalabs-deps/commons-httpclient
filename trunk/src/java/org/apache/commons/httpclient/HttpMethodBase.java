@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.192 2003/12/10 21:37:41 olegk Exp $
- * $Revision: 1.192 $
- * $Date: 2003/12/10 21:37:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.193 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.193 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -121,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.192 $ $Date: 2003/12/10 21:37:41 $
+ * @version $Revision: 1.193 $ $Date: 2003/12/11 01:19:32 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1949,13 +1949,15 @@ public abstract class HttpMethodBase implements HttpMethod {
             + "HttpConnection)");
         addRequestHeaders(state, conn);
 
+        String charset = getParams().getHttpElementCharset();
+        
         Header[] headers = getRequestHeaders();
         for (int i = 0; i < headers.length; i++) {
             String s = headers[i].toExternalForm();
             if (Wire.enabled()) {
                 Wire.output(s);
             }
-            conn.print(s);
+            conn.print(s, charset);
         }
     }
 
@@ -1986,7 +1988,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (Wire.enabled()) {
             Wire.output(requestLine);
         }
-        conn.print(requestLine);
+        conn.print(requestLine, getParams().getHttpElementCharset());
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.1 2003/07/15 12:46:33 mbecke Exp $
- * $Revision: 1.1 $
- * $Date: 2003/07/15 12:46:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/EncodingUtil.java,v 1.2 2003/12/11 01:19:33 mbecke Exp $
+ * $Revision: 1.2 $
+ * $Date: 2003/12/11 01:19:33 $
  *
  * ====================================================================
  *
@@ -62,6 +62,7 @@
  */
 package org.apache.commons.httpclient.util;
 
+import java.io.UnsupportedEncodingException;
 import java.util.BitSet;
 
 import org.apache.commons.httpclient.NameValuePair;
@@ -159,6 +160,36 @@ public class EncodingUtil {
         }
         return buf.toString();
     }
+    
+    /**
+     * Converts the specified string to a byte array.  If the charset is not supported the
+     * default system charset is used.
+     *
+     * @param data the string to be encoded
+     * @param charset the desired character encoding
+     * @return The resulting byte array.
+     */
+    public static byte[] getBytes(final String data, String charset) {
+
+        if (data == null) {
+            throw new IllegalArgumentException("data may not be null");
+        }
+
+        if (charset == null || charset.length() == 0) {
+            throw new IllegalArgumentException("charset may not be null or empty");
+        }
+
+        try {
+            return data.getBytes(charset);
+        } catch (UnsupportedEncodingException e) {
+
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unsupported encoding: " + charset + ". System encoding used.");
+            }
+            
+            return data.getBytes();
+        }
+    }    
     
     /**
      * This class should not be instantiated.

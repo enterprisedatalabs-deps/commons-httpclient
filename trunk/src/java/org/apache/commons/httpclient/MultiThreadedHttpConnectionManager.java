@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.28 2003/11/19 00:43:12 mbecke Exp $
- * $Revision: 1.28 $
- * $Date: 2003/11/19 00:43:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.29 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.29 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -1355,6 +1355,41 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         public void setParams(final HttpConnectionParams params) {
             if (hasConnection()) {
                 wrappedConnection.setParams(params);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        /* (non-Javadoc)
+         * @see org.apache.commons.httpclient.HttpConnection#print(java.lang.String, java.lang.String)
+         */
+        public void print(String data, String charset) throws IOException, IllegalStateException {
+            if (hasConnection()) {
+                wrappedConnection.print(data, charset);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        /* (non-Javadoc)
+         * @see org.apache.commons.httpclient.HttpConnection#printLine(java.lang.String, java.lang.String)
+         */
+        public void printLine(String data, String charset)
+            throws IOException, IllegalStateException {
+            if (hasConnection()) {
+                wrappedConnection.printLine(data, charset);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        /* (non-Javadoc)
+         * @see org.apache.commons.httpclient.HttpConnection#setSocketTimeout(int)
+         */
+        public void setSocketTimeout(int timeout) throws SocketException, IllegalStateException {
+            // TODO Auto-generated method stub
+            if (hasConnection()) {
+                wrappedConnection.setSocketTimeout(timeout);
             } else {
                 throw new IllegalStateException("Connection has been released");
             }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.8 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/BasicScheme.java,v 1.9 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.9 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -63,10 +63,12 @@
 
 package org.apache.commons.httpclient.auth;
 
-import org.apache.commons.httpclient.HttpConstants; 
 import org.apache.commons.httpclient.Credentials;
+import org.apache.commons.httpclient.HttpConstants;
+import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
-import org.apache.commons.httpclient.util.Base64; 
+import org.apache.commons.httpclient.util.Base64;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -163,7 +165,39 @@ public class BasicScheme extends RFC2617Scheme {
     }
 
     /**
-     * Return a basic <tt>Authorization</tt> header value for the given 
+     * Produces basic authorization string for the given set of {@link Credentials}.
+     * 
+     * @param credentials The set of credentials to be used for athentication
+     * @param method The method being authenticated
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for this authentication scheme
+     * @throws AuthenticationException if authorization string cannot 
+     *   be generated due to an authentication failure
+     * 
+     * @return a basic authorization string
+     */
+    public String authenticate(Credentials credentials, HttpMethod method) throws AuthenticationException {
+
+        LOG.trace("enter BasicScheme.authenticate(Credentials, HttpMethod)");
+
+        UsernamePasswordCredentials usernamepassword = null;
+        try {
+            usernamepassword = (UsernamePasswordCredentials) credentials;
+        } catch (ClassCastException e) {
+            throw new InvalidCredentialsException(
+                    "Credentials cannot be used for basic authentication: " 
+                    + credentials.getClass().getName());
+        }
+        
+        return BasicScheme.authenticate(
+            usernamepassword, 
+            method.getParams().getCredentialCharset());
+    }
+    
+    /**
+     * @deprecated Use {@link #authenticate(UsernamePasswordCredentials, String)}
+     * 
+     * Returns a basic <tt>Authorization</tt> header value for the given 
      * {@link UsernamePasswordCredentials}.
      * 
      * @param credentials The credentials to encode.
@@ -171,11 +205,27 @@ public class BasicScheme extends RFC2617Scheme {
      * @return a basic authorization string
      */
     public static String authenticate(UsernamePasswordCredentials credentials) {
+        return authenticate(credentials, HttpConstants.DEFAULT_CONTENT_CHARSET);
+    }
 
-        LOG.trace("enter BasicScheme.authenticate(UsernamePasswordCredentials)");
+    /**
+     * Returns a basic <tt>Authorization</tt> header value for the given 
+     * {@link UsernamePasswordCredentials} and charset.
+     * 
+     * @param credentials The credentials to encode.
+     * @param charset The charset to use for encoding the credentials
+     * 
+     * @return a basic authorization string
+     */
+    public static String authenticate(UsernamePasswordCredentials credentials, String charset) {
+
+        LOG.trace("enter BasicScheme.authenticate(UsernamePasswordCredentials, String)");
 
         if (credentials == null) {
             throw new IllegalArgumentException("Credentials may not be null"); 
+        }
+        if (charset == null || charset.length() == 0) {
+            throw new IllegalArgumentException("charset may not be null or empty");
         }
         StringBuffer buffer = new StringBuffer();
         buffer.append(credentials.getUserName());
@@ -183,6 +233,7 @@ public class BasicScheme extends RFC2617Scheme {
         buffer.append(credentials.getPassword());
         
         return "Basic " + HttpConstants.getAsciiString(
-            Base64.encode(HttpConstants.getContentBytes(buffer.toString())));
+                Base64.encode(EncodingUtil.getBytes(buffer.toString(), charset)));
     }
+    
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.23 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.23 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.24 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.24 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -76,7 +76,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.23 $ $Date: 2003/12/10 21:04:13 $
+ * @version $Revision: 1.24 $ $Date: 2003/12/11 01:19:32 $
  */
 public class ConnectMethod extends HttpMethodBase {
     
@@ -222,7 +222,7 @@ public class ConnectMethod extends HttpMethodBase {
         }
         buffer.append(" HTTP/1.1"); 
         String line = buffer.toString();
-        conn.printLine(line);
+        conn.printLine(line, getParams().getHttpElementCharset());
         if (Wire.enabled()) {
             Wire.output(line);
         }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.4 2003/10/20 22:17:12 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2003/10/20 22:17:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.5 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -102,6 +102,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         params.setVersion(HttpVersion.HTTP_1_1);
         params.setConnectionManagerClass(SimpleHttpConnectionManager.class);
         params.setCookiePolicy(CookiePolicy.RFC_2109);
+        params.setHttpElementCharset("US-ASCII");
 
         ArrayList datePatterns = new ArrayList();
         datePatterns.addAll(

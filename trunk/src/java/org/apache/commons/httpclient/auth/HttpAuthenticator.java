@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.14 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.15 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -179,7 +179,6 @@ public final class HttpAuthenticator {
           "Authentication scheme(s) not supported: " + challengemap.toString()); 
     }
     
-
     private static boolean doAuthenticateDefault(
         HttpMethod method, 
         HttpConnection conn,
@@ -206,7 +205,9 @@ public final class HttpAuthenticator {
              "Credentials cannot be used for basic authentication: " 
               + credentials.toString());
         }
-        String auth = BasicScheme.authenticate((UsernamePasswordCredentials) credentials);
+        String auth = BasicScheme.authenticate(
+            (UsernamePasswordCredentials) credentials,
+            method.getParams().getCredentialCharset());
         if (auth != null) {
             String s = proxy ? PROXY_AUTH_RESP : WWW_AUTH_RESP;
             Header header = new Header(s, auth, true);
@@ -329,7 +330,7 @@ public final class HttpAuthenticator {
                 "No credentials available for the '" + realm 
                 + "' authentication realm at " + host);
         }
-        String auth = authscheme.authenticate(credentials, method.getName(), method.getPath());
+        String auth = authscheme.authenticate(credentials, method);
         if (auth != null) {
             String s = proxy ? PROXY_AUTH_RESP : WWW_AUTH_RESP;
             Header header = new Header(s, auth, true);

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.12 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/DigestScheme.java,v 1.13 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -63,14 +63,16 @@
 
 package org.apache.commons.httpclient.auth;
 
-import java.util.StringTokenizer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.StringTokenizer;
 
+import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.HttpClientError;
 import org.apache.commons.httpclient.HttpConstants;
-import org.apache.commons.httpclient.Credentials;
+import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -81,6 +83,14 @@ import org.apache.commons.logging.LogFactory;
  * Currently only qop=auth or no qop is supported. qop=auth-int
  * is unsupported. If auth and auth-int are provided, auth is
  * used.
+ * </p>
+ * <p>
+ * Credential charset is configured via the 
+ * {@link org.apache.commons.httpclient.params.HttpMethodParams#CREDENTIAL_CHARSET credential
+ * charset} parameter.  Since the digest username is included as clear text in the generated 
+ * Authentication header, the charset of the username must be compatible with the 
+ * {@link org.apache.commons.httpclient.params.HttpMethodParams#HTTP_ELEMENT_CHARSET http element 
+ * charset}.
  * </p>
  * TODO: make class more stateful regarding repeated authentication requests
  * 
@@ -282,28 +292,64 @@ public class DigestScheme extends RFC2617Scheme {
         }
         this.getParameters().put("methodname", method);
         this.getParameters().put("uri", uri);
-        String digest = createDigest(usernamepassword.getUserName(),
-                usernamepassword.getPassword());
+        String digest = createDigest(
+            usernamepassword.getUserName(),
+            usernamepassword.getPassword(),
+            HttpConstants.DEFAULT_CONTENT_CHARSET);
 
-        return "Digest " + createDigestHeader(usernamepassword.getUserName(),
-                             digest);
+        return "Digest " + createDigestHeader(usernamepassword.getUserName(), digest);
     }
 
+    /**
+     * Produces a digest authorization string for the given set of 
+     * {@link Credentials}, method name and URI.
+     * 
+     * @param credentials A set of credentials to be used for athentication
+     * @param method The method being authenticated
+     * 
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for this authentication scheme
+     * @throws AuthenticationException if authorization string cannot 
+     *   be generated due to an authentication failure
+     * 
+     * @return a digest authorization string
+     */
+    public String authenticate(Credentials credentials, HttpMethod method)
+    throws AuthenticationException {
+
+        LOG.trace("enter DigestScheme.authenticate(Credentials, HttpMethod)");
+
+        UsernamePasswordCredentials usernamepassword = null;
+        try {
+            usernamepassword = (UsernamePasswordCredentials) credentials;
+        } catch (ClassCastException e) {
+            throw new InvalidCredentialsException(
+                    "Credentials cannot be used for digest authentication: " 
+                    + credentials.getClass().getName());
+        }
+        this.getParameters().put("methodname", method.getName());
+        this.getParameters().put("uri", method.getPath());
+        String digest = createDigest(
+            usernamepassword.getUserName(),
+            usernamepassword.getPassword(), 
+            method.getParams().getCredentialCharset());
+
+        return "Digest " + createDigestHeader(usernamepassword.getUserName(),
+                digest);
+    }
+    
     /**
      * Creates an MD5 response digest.
      * 
      * @param uname Username
      * @param pwd Password
-     * @param params The parameters necessary to construct the digest. 
-     *  The following parameters are expected: <code>uri</code>, 
-     *  <code>realm</code>, <code>nonce</code>, <code>nc</code>, 
-     *  <code>cnonce</code>, <code>qop</code>, <code>methodname</code>.
+     * @param charset The credential charset
      * 
      * @return The created digest as string. This will be the response tag's
      *         value in the Authentication HTTP header.
      * @throws AuthenticationException when MD5 is an unsupported algorithm
      */
-    private String createDigest(String uname, String pwd) throws AuthenticationException {
+    private String createDigest(String uname, String pwd, String charset) throws AuthenticationException {
 
         LOG.trace("enter DigestScheme.createDigest(String, String, Map)");
 
@@ -321,7 +367,6 @@ public class DigestScheme extends RFC2617Scheme {
         if(algorithm == null) {
             algorithm="MD5";
         }
-
 
         if (qopVariant == QOP_AUTH_INT) {
             LOG.warn("qop=auth-int is not supported");
@@ -354,8 +399,7 @@ public class DigestScheme extends RFC2617Scheme {
             //      ":" unq(nonce-value)
             //      ":" unq(cnonce-value)
 
-            String tmp2=encode(md5Helper.digest(HttpConstants.getBytes(
-                a1)));
+            String tmp2=encode(md5Helper.digest(EncodingUtil.getBytes(a1, charset)));
             StringBuffer tmp3 = new StringBuffer(tmp2.length() + nonce.length() + cnonce.length() + 2);
             tmp3.append(tmp2);
             tmp3.append(':');
@@ -366,7 +410,7 @@ public class DigestScheme extends RFC2617Scheme {
         } else if(!algorithm.equals("MD5")) {
             LOG.warn("Unhandled algorithm " + algorithm + " requested");
         }
-        String md5a1 = encode(md5Helper.digest(HttpConstants.getBytes(a1)));
+        String md5a1 = encode(md5Helper.digest(EncodingUtil.getBytes(a1, charset)));
 
         String a2 = null;
         if (qopVariant == QOP_AUTH_INT) {

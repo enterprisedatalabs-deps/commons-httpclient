@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.81 2003/11/11 17:35:07 olegk Exp $
- * $Revision: 1.81 $
- * $Date: 2003/11/11 17:35:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.82 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.82 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -79,6 +79,7 @@ import org.apache.commons.httpclient.protocol.DefaultProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
+import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.httpclient.util.TimeoutController;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -121,7 +122,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.81 $ $Date: 2003/11/11 17:35:07 $
+ * @version   $Revision: 1.82 $ $Date: 2003/12/11 01:19:32 $
  */
 public class HttpConnection {
 
@@ -983,6 +984,8 @@ public class HttpConnection {
     }
 
     /**
+     * @deprecated Use {@link #print(String, String)}
+     * 
      * Writes the specified String (as bytes) to the output stream.
      *
      * @param data the string to be written
@@ -996,6 +999,22 @@ public class HttpConnection {
     }
 
     /**
+     * Writes the specified String (as bytes) to the output stream.
+     *
+     * @param data the string to be written
+     * @params charset the charset to use for writing the data
+     * @throws IllegalStateException if the connection is not open
+     * @throws IOException if an I/O problem occurs
+     */
+    public void print(String data, String charset)
+    	throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.print(String)");
+        write(EncodingUtil.getBytes(data, charset));
+    }
+    
+    /**
+     * @deprecated Use {@link #println(String, String)}
+     * 
      * Writes the specified String (as bytes), followed by
      * <tt>"\r\n".getBytes()</tt> to the output stream.
      *
@@ -1009,6 +1028,21 @@ public class HttpConnection {
         writeLine(HttpConstants.getBytes(data));
     }
 
+    /**
+     * Writes the specified String (as bytes), followed by
+     * <tt>"\r\n".getBytes()</tt> to the output stream.
+     *
+     * @param data the data to be written
+     * @params charset the charset to use for writing the data
+     * @throws IllegalStateException if the connection is not open
+     * @throws IOException if an I/O problem occurs
+     */
+    public void printLine(String data, String charset)
+    	throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.printLine(String)");
+        writeLine(EncodingUtil.getBytes(data, charset));
+    }    
+    
     /**
      * Writes <tt>"\r\n".getBytes()</tt> to the output stream.
      *

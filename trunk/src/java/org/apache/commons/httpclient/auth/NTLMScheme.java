@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.12 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.13 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -64,6 +64,7 @@
 package org.apache.commons.httpclient.auth;
 
 import org.apache.commons.httpclient.Credentials;
+import org.apache.commons.httpclient.HttpMethod;
 import org.apache.commons.httpclient.NTCredentials;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -224,6 +225,40 @@ public class NTLMScheme implements AuthScheme {
         credentials.getHost(), credentials.getDomain());
         return "NTLM " + s;
     }
+
+    /**
+     * Create a NTLM authorization string for the given
+     * challenge and NT credentials.
+     *
+     * @param challenge The challenge.
+     * @param credentials {@link NTCredentials}
+     * @param charset The charset to use for encoding the credentials
+     *
+     * @return a ntlm authorization string
+     * @throws AuthenticationException is thrown if authentication fails
+     */
+    public static String authenticate(
+        final NTCredentials credentials, 
+		final String challenge,
+		String charset
+    ) throws AuthenticationException {
+
+        LOG.trace("enter NTLMScheme.authenticate(NTCredentials, String)");
+
+        if (credentials == null) {
+            throw new IllegalArgumentException("Credentials may not be null");
+        }
+        
+        NTLM ntlm = new NTLM();
+        ntlm.setCredentialCharset(charset);
+        String s = ntlm.getResponseFor(
+            challenge,
+            credentials.getUserName(), 
+			credentials.getPassword(),
+			credentials.getHost(), 
+			credentials.getDomain());
+        return "NTLM " + s;
+    }
     
     /**
      * Produces NTLM authorization string for the given set of 
@@ -252,5 +287,39 @@ public class NTLMScheme implements AuthScheme {
               + credentials.getClass().getName());
         }
         return NTLMScheme.authenticate(ntcredentials, this.ntlmchallenge);
+    }
+    
+    /**
+     * Produces NTLM authorization string for the given set of 
+     * {@link Credentials}.
+     * 
+     * @param credentials The set of credentials to be used for athentication
+     * @param method The method being authenticated
+     * 
+     * @throws InvalidCredentialsException if authentication credentials
+     *         are not valid or not applicable for this authentication scheme
+     * @throws AuthenticationException if authorization string cannot 
+     *   be generated due to an authentication failure
+     * 
+     * @return an NTLM authorization string
+     */
+    public String authenticate(
+        Credentials credentials, 
+        HttpMethod method
+    ) throws AuthenticationException {
+        LOG.trace("enter NTLMScheme.authenticate(Credentials, HttpMethod)");
+
+        NTCredentials ntcredentials = null;
+        try {
+            ntcredentials = (NTCredentials) credentials;
+        } catch (ClassCastException e) {
+            throw new InvalidCredentialsException(
+                    "Credentials cannot be used for NTLM authentication: " 
+                    + credentials.getClass().getName());
+        }
+        return NTLMScheme.authenticate(
+            ntcredentials, 
+            this.ntlmchallenge, 
+			method.getParams().getCredentialCharset());
     }    
 }

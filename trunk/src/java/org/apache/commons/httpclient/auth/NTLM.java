@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.4 2003/08/16 00:41:24 adrian Exp $
- * $Revision: 1.4 $
- * $Date: 2003/08/16 00:41:24 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLM.java,v 1.5 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -63,7 +63,6 @@
 
 package org.apache.commons.httpclient.auth;
 
-import java.io.UnsupportedEncodingException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 
@@ -75,8 +74,7 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.commons.httpclient.HttpConstants;
 import org.apache.commons.httpclient.util.Base64;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
+import org.apache.commons.httpclient.util.EncodingUtil;
 
 /**
  * Provides an implementation of the NTLM authentication protocol.
@@ -97,10 +95,13 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.4 $ $Date: 2003/08/16 00:41:24 $
+ * @version $Revision: 1.5 $ $Date: 2003/12/11 01:19:32 $
  * @since 2.0alpha2
  */
 final class NTLM {
+
+    /** Character encoding */
+    public static final String DEFAULT_CHARSET = "ASCII";
 
     /** The current response */
     private byte[] currentResponse;
@@ -108,12 +109,9 @@ final class NTLM {
     /** The current position */
     private int currentPosition = 0;
 
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(NTLM.class);
-
-    /** Character encoding */
-    public static final String DEFAULT_CHARSET = "ASCII";
-
+    /** The character set to use for encoding the credentials */
+    private String credentialCharset = DEFAULT_CHARSET;
+    
     /**
      * Returns the response for the given message.
      *
@@ -268,14 +266,14 @@ final class NTLM {
     private String getType1Message(String host, String domain) {
         host = host.toUpperCase();
         domain = domain.toUpperCase();
-        byte[] hostBytes = getBytes(host);
-        byte[] domainBytes = getBytes(domain);
+        byte[] hostBytes = EncodingUtil.getBytes(host, DEFAULT_CHARSET);
+        byte[] domainBytes = EncodingUtil.getBytes(domain, DEFAULT_CHARSET);
 
         int finalLength = 32 + hostBytes.length + domainBytes.length;
         prepareResponse(finalLength);
         
         // The initial id string.
-        byte[] protocol = getBytes("NTLMSSP");
+        byte[] protocol = EncodingUtil.getBytes("NTLMSSP", DEFAULT_CHARSET);
         addBytes(protocol);
         addByte((byte) 0);
 
@@ -342,7 +340,7 @@ final class NTLM {
      */
     private byte[] parseType2Message(String message) {
         // Decode the message first.
-        byte[] msg = Base64.decode(getBytes(message));
+        byte[] msg = Base64.decode(EncodingUtil.getBytes(message, DEFAULT_CHARSET));
         byte[] nonce = new byte[8];
         // The nonce is the 8 bytes starting from the byte in position 24.
         for (int i = 0; i < 8; i++) {
@@ -373,16 +371,16 @@ final class NTLM {
         domain = domain.toUpperCase();
         host = host.toUpperCase();
         user = user.toUpperCase();
-        byte[] domainBytes = getBytes(domain);
-        byte[] hostBytes = getBytes(host);
-        byte[] userBytes = getBytes(user);
+        byte[] domainBytes = EncodingUtil.getBytes(domain, DEFAULT_CHARSET);
+        byte[] hostBytes = EncodingUtil.getBytes(host, DEFAULT_CHARSET);
+        byte[] userBytes = EncodingUtil.getBytes(user, credentialCharset);
         int domainLen = domainBytes.length;
         int hostLen = hostBytes.length;
         int userLen = userBytes.length;
         int finalLength = 64 + ntRespLen + lmRespLen + domainLen 
             + userLen + hostLen;
         prepareResponse(finalLength);
-        byte[] ntlmssp = getBytes("NTLMSSP");
+        byte[] ntlmssp = EncodingUtil.getBytes("NTLMSSP", DEFAULT_CHARSET);
         addBytes(ntlmssp);
         addByte((byte) 0);
         addByte((byte) 3);
@@ -465,7 +463,7 @@ final class NTLM {
      */
     private byte[] hashPassword(String password, byte[] nonce)
         throws AuthenticationException {
-        byte[] passw = getBytes(password.toUpperCase());
+        byte[] passw = EncodingUtil.getBytes(password.toUpperCase(), credentialCharset);
         byte[] lmPw1 = new byte[7];
         byte[] lmPw2 = new byte[7];
 
@@ -585,18 +583,17 @@ final class NTLM {
     }
     
     /**
-     * Convert a string to a byte array.
-     * @param s The string
-     * @return byte[] The resulting byte array.
+     * @return Returns the credentialCharset.
      */
-    private static byte[] getBytes(final String s) {
-        if (s == null) {
-            throw new IllegalArgumentException("Parameter may not be null"); 
-        }
-        try {
-            return s.getBytes(DEFAULT_CHARSET); 
-        } catch (UnsupportedEncodingException unexpectedEncodingException) {
-            throw new RuntimeException("NTLM requires ASCII support"); 
-        }
+    public String getCredentialCharset() {
+        return credentialCharset;
     }
+
+    /**
+     * @param credentialCharset The credentialCharset to set.
+     */
+    public void setCredentialCharset(String credentialCharset) {
+        this.credentialCharset = credentialCharset;
+    }
+
 }

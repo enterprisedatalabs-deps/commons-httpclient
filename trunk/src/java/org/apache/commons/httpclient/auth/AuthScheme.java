@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.5 2003/12/10 21:04:13 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2003/12/10 21:04:13 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/AuthScheme.java,v 1.6 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -64,6 +64,7 @@
 package org.apache.commons.httpclient.auth;
 
 import org.apache.commons.httpclient.Credentials;
+import org.apache.commons.httpclient.HttpMethod;
 
 /**
  * <p>
@@ -164,6 +165,8 @@ public interface AuthScheme {
     boolean isConnectionBased();    
     
     /**
+     * @deprecated Use {@link #authenticate(Credentials, String, String, HttpMethodParams)}
+     * 
      * Produces an authorization string for the given set of {@link Credentials},
      * method name and URI using the given authentication scheme in response to 
      * the actual authorization challenge.
@@ -185,5 +188,17 @@ public interface AuthScheme {
      */
     String authenticate(Credentials credentials, String method, String uri) 
       throws AuthenticationException;
-       
+
+    /**
+     * Produces an authorization string for the given set of {@link Credentials}.
+     * 
+     * @param credentials The set of credentials to be used for athentication
+     * @param method The method being authenticated
+     * @throws AuthenticationException if authorization string cannot 
+     *   be generated due to an authentication failure
+     * 
+     * @return the authorization string
+     */
+    String authenticate(Credentials credentials, HttpMethod method) throws AuthenticationException;
+    
 }

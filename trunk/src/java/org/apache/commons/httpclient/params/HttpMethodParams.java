@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.5 2003/10/22 19:31:00 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2003/10/22 19:31:00 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.6 2003/12/11 01:19:32 mbecke Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/12/11 01:19:32 $
  *
  * ====================================================================
  *
@@ -77,7 +77,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.5 $
+ * @version $Revision: 1.6 $
  */
 public class HttpMethodParams extends DefaultHttpParams {
 
@@ -179,6 +179,24 @@ public class HttpMethodParams extends DefaultHttpParams {
     public static final String USE_EXPECT_CONTINUE = "http.protocol.expect-continue"; 
 
     /**
+     * Defines the charset to be used when encoding 
+     * {@link org.apache.commons.httpclient.Credentials}. If not defined then the 
+     * {@link #HTTP_ELEMENT_CHARSET} should be used.
+     * <p>
+     * This parameter expects a value of type {@link String}.
+     * </p>
+     */
+    public static final String CREDENTIAL_CHARSET = "http.protocol.credential-charset"; 
+    
+    /**
+     * Defines the charset to be used for encoding HTTP protocol elements.
+     * <p>
+     * This parameter expects a value of type {@link String}.
+     * </p>
+     */
+    public static final String HTTP_ELEMENT_CHARSET = "http.protocol.element-charset"; 
+    
+    /**
      * Defines {@link CookiePolicy cookie policy} to be used for cookie management.
      * <p>
      * This parameter expects a value of type {@link String}.
@@ -195,7 +213,7 @@ public class HttpMethodParams extends DefaultHttpParams {
      * @see #getDefaultParams()
      */
     public HttpMethodParams() {
-        super(null);
+        super(getDefaultParams());
     }
 
     /**
@@ -213,6 +231,49 @@ public class HttpMethodParams extends DefaultHttpParams {
         super(defaults);
     }
 
+    /**
+     * Returns the charset to be used for writing HTTP headers.
+     * @return The charset
+     */
+    public String getHttpElementCharset() {
+        String charset = (String) getParameter(HTTP_ELEMENT_CHARSET);
+        if (charset == null) {
+            LOG.warn("HTTP element charset not configured, using US-ASCII");
+            charset = "US-ASCII";
+        }
+        return charset;
+    }
+    
+    /**
+     * Sets the charset to be used for writing HTTP headers.
+     * @param charset The charset
+     */
+    public void setHttpElementCharset(String charset) {
+        setParameter(HTTP_ELEMENT_CHARSET, charset);
+    }
+
+    /**
+     * Returns the charset to be used for {@link org.apache.commons.httpclient.Credentials}. If
+     * not configured the {@link #HTTP_ELEMENT_CHARSET HTTP element charset} is used.
+     * @return The charset
+     */
+    public String getCredentialCharset() {
+        String charset = (String) getParameter(CREDENTIAL_CHARSET);
+        if (charset == null) {
+            LOG.debug("Credential charset not configured, using HTTP element charset");
+            charset = getHttpElementCharset();
+        }
+        return charset;
+    }
+    
+    /**
+     * Sets the charset to be used for writing HTTP headers.
+     * @param charset The charset
+     */
+    public void setCredentialCharset(String charset) {
+        setParameter(CREDENTIAL_CHARSET, charset);
+    }
+    
     /**
      * Returns {@link HttpVersion HTTP protocol version} to be used by the 
      * {@link org.apache.commons.httpclient.HttpMethod HTTP methods} that 
