@@ -6,11 +6,27 @@
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: news.xml,v 1.20.2.11 2004/07/27 01:34:49 mbecke Exp $</revision>
+    <revision>$Id: news.xml,v 1.20.2.12 2004/09/19 21:23:22 mbecke Exp $</revision>
   </properties>
 
   <body>
-      <section name="28 July 2004 - HttpClient 2.0.1 released">
+        <section name="19 September 2004 - HttpClient 3.0 alpha2 released">
+            <p>
+                We are pleased to announce the final alpha release of HttpClient 3.0.
+                At this point HttpClient is fully feature-complete and is just a 
+                few issue reports short of being code and documentation complete. 
+                All of the important new features such as the new preferences 
+                architecture and exception handling framework are completely documented. 
+                We strongly encourage comment and criticism of the current API so we can
+                have everything worked out by the first beta release. Following this 
+                release the development effort will focus on stabilizing the 3.0 API 
+                and adding more documentation. Depending on on how well this release is 
+                received, as well as the quality and quantity of feedback, we are looking 
+                at an API freeze in one to two months time.
+            </p>
+            <p>Please <a href="downloads.html">download</a> and enjoy.</p>
+        </section>
+      <section name="1 August 2004 - HttpClient 2.0.1 released">
         <p>We are pleased to announce the latest stable release of HttpClient, 
          version 2.0.1.  This release contains a few minor bug fixes and 
          enhancements.  Please see the <a 
