@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.102 2004/10/19 18:09:45 olegk Exp $
- * $Revision: 1.102 $
- * $Date: 2004/10/19 18:09:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.103 2004/11/03 19:37:10 olegk Exp $
+ * $Revision: 1.103 $
+ * $Date: 2004/11/03 19:37:10 $
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.102 $ $Date: 2004/10/19 18:09:45 $
+ * @version   $Revision: 1.103 $ $Date: 2004/11/03 19:37:10 $
  */
 public class HttpConnection {
 
@@ -688,6 +688,11 @@ public class HttpConnection {
         final String host = (proxyHostName == null) ? hostName : proxyHostName;
         final int port = (proxyHostName == null) ? portNumber : proxyPortNumber;
         assertNotOpen();
+        
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Open connection to " + host + ":" + port);
+        }
+        
         try {
             if (this.socket == null) {
                 usingSecureSocket = isSecure() && !isProxied();
@@ -769,6 +774,10 @@ public class HttpConnection {
         if (usingSecureSocket) {
             throw new IllegalStateException("Already using a secure socket");
         }
+        
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Secure tunnel to " + this.hostName + ":" + this.portNumber);
+        }
 
         SecureProtocolSocketFactory socketFactory =
             (SecureProtocolSocketFactory) protocolInUse.getSocketFactory();
@@ -794,7 +803,6 @@ public class HttpConnection {
         outputStream = new BufferedOutputStream(socket.getOutputStream(), outbuffersize);
         usingSecureSocket = true;
         tunnelEstablished = true;
-        LOG.debug("Secure tunnel created");
     }
 
     /**
