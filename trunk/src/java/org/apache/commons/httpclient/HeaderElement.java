@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.10 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.11 2002/08/07 03:04:01 jsdever Exp $
+ * $Revision: 1.11 $
+ * $Date: 2002/08/07 03:04:01 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -112,7 +112,7 @@ import java.util.Vector;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.10 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.11 $ $Date: 2002/08/07 03:04:01 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -254,8 +254,8 @@ public class HeaderElement extends NameValuePair {
      * @throws HttpException if the above syntax rules are violated.
      */
     public final static HeaderElement[] parse(String headerValue)
-        throws HttpException {
-	 log.trace("enter HeaderElement.parse(String)");
+    throws HttpException {
+        log.trace("enter HeaderElement.parse(String)");
 
         if (headerValue == null) {
             return null;
@@ -271,8 +271,7 @@ public class HeaderElement extends NameValuePair {
             // FIXME: refactor into private method named ?
             // careful... there may have been a comma in a quoted string
             try {
-                while (HeaderElement.hasOddNumberOfQuotationMarks(
-                       nextToken)) {
+                while (HeaderElement.hasOddNumberOfQuotationMarks(nextToken)) {
                     nextToken += "," + tokenizer.nextToken();
                 }
             } catch (NoSuchElementException exception) {
@@ -305,7 +304,7 @@ public class HeaderElement extends NameValuePair {
                         nextToken.endsWith("Saturday") ||
                         nextToken.endsWith("Sunday" )) {
 
-                        nextToken += tokenizer.nextToken(",");
+                        nextToken += "," + tokenizer.nextToken();
                     }
                 }
             } catch (NoSuchElementException exception) {
@@ -372,8 +371,6 @@ public class HeaderElement extends NameValuePair {
      *      otherwise
      */
     private final static boolean hasOddNumberOfQuotationMarks(String string) {
-	 log.trace("enter HeaderElement.hasOddNumberOfQuotationMarks(String)");
-
         boolean odd = false;
         int start = -1;
         while ((start = string.indexOf('"', start+1)) != -1) {
@@ -391,14 +388,14 @@ public class HeaderElement extends NameValuePair {
      * @return a {@link NameValuePair} representing the header
      */
     private final static NameValuePair parsePair(char[] header, int start, int end) {
-	 log.trace("enter HeaderElement.parsePair(char[], int, int)");
+        log.trace("enter HeaderElement.parsePair(char[], int, int)");
 
         boolean done = false;
         NameValuePair pair = null;
         String name = new String(header, start, end - start).trim();
         String value = null;
 
-	//TODO: This would certainly benefit from a StringBuffer
+        //TODO: This would certainly benefit from a StringBuffer
         int index = name.indexOf("=");
         if (index >= 0) {
             if ((index + 1) < name.length()) {
