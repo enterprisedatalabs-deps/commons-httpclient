@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.2 2001/08/13 17:38:56 rwaldhoff Exp $
- * $Revision: 1.3.2.2 $
- * $Date: 2001/08/13 17:38:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/HeadMethod.java,v 1.3.2.3 2001/08/13 23:35:29 rwaldhoff Exp $
+ * $Revision: 1.3.2.3 $
+ * $Date: 2001/08/13 23:35:29 $
  *
  * ====================================================================
  *
@@ -85,7 +85,7 @@ public class HeadMethod
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public HeadMethod() {
         setFollowRedirects(true);
@@ -93,7 +93,8 @@ public class HeadMethod
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public HeadMethod(String path) {
         super(path);
@@ -113,32 +114,23 @@ public class HeadMethod
 
     // --------------------------------------------------- WebdavMethod Methods
 
+    /**
+     * Returns <tt>"HEAD"</tt>.
+     * @return <tt>"HEAD"</tt>
+     */
     public String getName() {
         return "HEAD";
     }
 
     /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
+     * Overrides {@link HttpMethodBase} method to
+     * <i>not</i> read a response body, despite the
+     * presence of a <tt>Content-Length</tt> or
+     * <tt>Transfer-Encoding</tt> header.
      */
-    public boolean needContentLength() {
-        return false;
-    }
-
     protected void readResponseBody(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("HeadMethod.readResponseBody(State,HttpConnection)");
         return; // despite the possible presence of a content-length header, HEAD returns no response body
     }
-
-    /**
-     * Return true if the method's response is expected to have a body.
-     *
-     * @return true if a response body should be expected by the client
-     */
-    public boolean hasResponseBody() {
-        return false;
-    }
-
 
 }

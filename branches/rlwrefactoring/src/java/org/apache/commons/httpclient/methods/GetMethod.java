@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.4 2001/08/13 17:38:56 rwaldhoff Exp $
- * $Revision: 1.2.2.4 $
- * $Date: 2001/08/13 17:38:56 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.2.2.5 2001/08/13 23:35:29 rwaldhoff Exp $
+ * $Revision: 1.2.2.5 $
+ * $Date: 2001/08/13 23:35:29 $
  *
  * ====================================================================
  *
@@ -75,6 +75,7 @@ import org.apache.commons.httpclient.ResponseInputStream;
 
 /**
  * GET Method.
+ * Implements an HTTP GET request.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Sung-Gu Park
@@ -94,7 +95,7 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public GetMethod() {
         setFollowRedirects(true);
@@ -102,7 +103,8 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public GetMethod(String path) {
         super(path);
@@ -111,7 +113,9 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir the directory in which to store temporary files
      */
     public GetMethod(String path, String tempDir) {
         this(path);
@@ -122,7 +126,10 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param useDisk whether or not to buffer contents to disk
+     * @param tempDir the directory in which to store temporary files
      */
     public GetMethod(String path, boolean useDisk, String tempDir) {
         this(path);
@@ -134,7 +141,10 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir the directory in which to store temporary files
+     * @param tempFile the file (under tempDir) to buffer contents to
      */
     public GetMethod(String path, String tempDir, String tempFile) {
         this(path);
@@ -145,7 +155,11 @@ public class GetMethod extends HttpMethodBase {
     }
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param useDisk whether or not to buffer contents to disk
+     * @param tempDir the directory in which to store temporary files
+     * @param tempFile the file to buffer contents to
      */
     public GetMethod(String path, boolean useDisk, String tempDir,
                      String tempFile) {
@@ -160,7 +174,9 @@ public class GetMethod extends HttpMethodBase {
 
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempFile the file to buffer contents to
      */
     public GetMethod(String path, File fileData) {
         this(path);
@@ -283,6 +299,10 @@ public class GetMethod extends HttpMethodBase {
 
     // --------------------------------------------------------- Public Methods
 
+    /**
+     * Returns <tt>"GET"</tt>.
+     * @return <tt>"GET"</tt>
+     */
     public String getName() {
         return "GET";
     }
@@ -347,7 +367,11 @@ public class GetMethod extends HttpMethodBase {
 
     // ----------------------------------------------------- HttpMethod Methods
 
-    public void readResponseBody(State state, HttpConnection conn) throws IOException {
+    /**
+     * Overrides method in {@link HttpMethodBase} to
+     * write data to the appropriate buffer.
+     */
+    protected void readResponseBody(State state, HttpConnection conn) throws IOException {
         log.debug("GetMethod.readResponseBody(State,HttpConnection)");
         OutputStream out = null;
         if (useDisk) {
@@ -418,15 +442,5 @@ public class GetMethod extends HttpMethodBase {
 
         out.close();
     }
-
-    /**
-     * Return true if the method needs a content-length header in the request.
-     *
-     * @return true if a content-length header will be expected by the server
-     */
-    public boolean needContentLength() {
-        return false;
-    }
-
 
 }

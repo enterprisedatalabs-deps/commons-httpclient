@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.4 2001/08/13 22:37:12 rwaldhoff Exp $
- * $Revision: 1.3.2.4 $
- * $Date: 2001/08/13 22:37:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.3.2.5 2001/08/13 23:35:29 rwaldhoff Exp $
+ * $Revision: 1.3.2.5 $
+ * $Date: 2001/08/13 23:35:29 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -34,35 +34,35 @@ public class PostMethod extends GetMethod {
 
     // ----------------------------------------------------------- Constructors
 
-
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public PostMethod() {
         super();
     }
 
-
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public PostMethod(String path) {
         super(path);
     }
 
-
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param tempDir directory to store temp files in
      */
     public PostMethod(String path, String tempDir) {
         super(path, tempDir);
     }
 
-
-
-
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param useDisk whether or not to buffer temporary data to disk
+     * @param tempDir directory to store temp files in
      */
     public PostMethod(String path, boolean useDisk, String tempDir) {
         super(path, useDisk, tempDir);
@@ -70,7 +70,11 @@ public class PostMethod extends GetMethod {
 
 
     /**
-     * Method constructor.
+     * Constructor.
+     * @param path the path to request
+     * @param useDisk whether or not to buffer temporary data to disk
+     * @param tempDir directory to store temp files in
+     * @param tempFile file to store temporary data in
      */
     public PostMethod(String path, boolean useDisk, String tempDir,
                       String tempFile) {
@@ -79,16 +83,30 @@ public class PostMethod extends GetMethod {
 
     // ----------------------------------------------------- HttpMethod Methods
 
+    /**
+     * Returns <tt>"POST"</tt>.
+     * @return <tt>"POST"</tt>
+     */
     public String getName() {
         return "POST";
     }
 
-
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to clear my request body.
+     */
     public void recycle() {
         super.recycle();
         requestBody = null;
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
     public void setParameter(String parameterName, String parameterValue) {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -96,6 +114,13 @@ public class PostMethod extends GetMethod {
         super.setParameter(parameterName,parameterValue);
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
     public void addParameter(String parameterName, String parameterValue) {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -103,6 +128,13 @@ public class PostMethod extends GetMethod {
         super.addParameter(parameterName,parameterValue);
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
     public void removeParameter(String paramName) {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -110,6 +142,13 @@ public class PostMethod extends GetMethod {
         super.removeParameter(paramName);
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to throw {@link IllegalStateException} if
+     * my request body has already been generated.
+     *
+     * @throws IllegalStateException if my request body has already been generated.
+     */
     public void removeParameter(String paramName, String paramValue) {
         if(null != requestBody) {
             throw new IllegalStateException("Request body already generated.");
@@ -117,6 +156,11 @@ public class PostMethod extends GetMethod {
         super.removeParameter(paramName,paramValue);
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to not send request parameters
+     * as part of the query string.
+     */
     protected void writeRequestLine(State state, HttpConnection conn) throws IOException, HttpException {
         // don't send parameters on query string
         log.debug("PostMethod.writeRequestLine(State,HttpConnection)");
@@ -124,6 +168,11 @@ public class PostMethod extends GetMethod {
         conn.print(requestLine);
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to also add <tt>Content-Type</tt> header
+     * when appropriate.
+     */
     protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
         super.generateRequestHeaders(state,conn);
         if(!parameters.isEmpty()) {
@@ -131,6 +180,11 @@ public class PostMethod extends GetMethod {
         }
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to write request parameters as the
+     * request body.
+     */
     protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
         log.debug("PostMethod.writeRequestBody(State,HttpConnection)");
         if(null == requestBody) {
@@ -140,6 +194,14 @@ public class PostMethod extends GetMethod {
         return true;
     }
 
+    /**
+     * Override method of {@link HttpMethodBase}
+     * to return the length of the request body.
+     *
+     * Once this method has been invoked,
+     * the request parameters cannot be altered
+     * until I am {@link #recycle recycled}.
+     */
     protected int getRequestContentLength() {
         if(null == requestBody) {
             requestBody = generateRequestBody(parameters);
@@ -179,18 +241,6 @@ public class PostMethod extends GetMethod {
         } else {
             return "";
         }
-    }
-
-    /**
-     * from RFC1945:<BR>
-     *   A valid Content-Length is required on all HTTP/1.0 POST requests. An
-     *   HTTP/1.0 server should respond with a 400 (bad request) message if it
-     *   cannot determine the length of the request message's content.
-     *
-     * @return true
-     */
-    public boolean needContentLength() {
-      return true;
     }
 
     protected String requestBody = null;

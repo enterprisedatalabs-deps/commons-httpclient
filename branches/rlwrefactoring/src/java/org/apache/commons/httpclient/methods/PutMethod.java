@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.4 2001/08/13 22:37:12 rwaldhoff Exp $
- * $Revision: 1.3.2.4 $
- * $Date: 2001/08/13 22:37:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.3.2.5 2001/08/13 23:35:29 rwaldhoff Exp $
+ * $Revision: 1.3.2.5 $
+ * $Date: 2001/08/13 23:35:29 $
  *
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -44,14 +44,15 @@ public class PutMethod
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public PutMethod() {
     }
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public PutMethod(String path) {
         super(path);
@@ -81,13 +82,17 @@ public class PutMethod
 
     // --------------------------------------------------------- Public Methods
 
+    /**
+     * Return <tt>"PUT"</tt>.
+     * @return <tt>"PUT"</tt>
+     */
     public String getName() {
         return "PUT";
     }
 
     /**
      * Send the contents of a file.
-     * @deprecated
+     * @deprecated use {@link #setData} instead
      */
     public void sendData(File file) throws IOException {
         setData(file);
@@ -95,7 +100,6 @@ public class PutMethod
 
     /**
      * Send the contents of a file.
-     * @deprecated
      */
     public void setData(File file) throws IOException {
         checkNotUsed();
@@ -104,7 +108,7 @@ public class PutMethod
 
     /**
      * Send the contents of the resource at the specified URL.
-     * @deprecated
+     * @deprecated use {@link #setData} instead
      */
     public void sendData(URL url) throws IOException {
         sendData(url);
@@ -112,7 +116,6 @@ public class PutMethod
 
     /**
      * Send the contents of the resource at the specified URL.
-     * @deprecated
      */
     public void setData(URL url) throws IOException {
         checkNotUsed();
@@ -122,7 +125,7 @@ public class PutMethod
 
     /**
      * Send the contents of a byte array.
-     * @deprecated
+     * @deprecated use {@link #setData} instead
      */
     public void sendData(byte[] data) {
         setData(data);
@@ -138,7 +141,7 @@ public class PutMethod
 
     /**
      * Send the contents of a string.
-     * @deprecated
+     * @deprecated use {@link #setData} instead
      */
     public void sendData(String data) {
         setData(data);
@@ -156,7 +159,7 @@ public class PutMethod
      * Send the contents of an input stream. The contents will be buffered into
      * memory. To upload large entities, it is recommended to first buffer the
      * data into a temporary file, and then send that file.
-     * @deprecated
+     * @deprecated use {@link #setData} instead
      */
     public void sendData(InputStream is) throws IOException {
         setData(is);
@@ -183,8 +186,14 @@ public class PutMethod
     }
 
 
-    // ----------------------------------------------------- HttpMethod Methods
+    // ------------------------------------------------- HttpMethodBase Methods
 
+    /**
+     * Override the method of {@link HttpMethodBase}
+     * to set the <tt>Expect</tt> header if it has
+     * not already been set, in addition to the "standard"
+     * set of headers.
+     */
     protected void generateRequestHeaders(State state, HttpConnection conn) throws IOException, HttpException {
         super.generateRequestHeaders(state,conn);
         // Send expectation header
@@ -193,6 +202,12 @@ public class PutMethod
         }
     }
 
+    /**
+     * Override the method of {@link HttpMethodBase}
+     * to not send any data until
+     * the <tt>100 Continue</tt> status has not be
+     * read.
+     */
     protected boolean writeRequestBody(State state, HttpConnection conn) throws IOException, HttpException {
         if(requestHeaders.containsKey("expect") && statusCode != HttpStatus.SC_CONTINUE) {
             return false;
@@ -227,6 +242,10 @@ public class PutMethod
         return true;
     }
 
+    /**
+     * Override the method of {@link HttpMethodBase}
+     * to return the appropriate content length.
+     */
     protected int getRequestContentLength() {
         if(null != data) {
             return data.length;

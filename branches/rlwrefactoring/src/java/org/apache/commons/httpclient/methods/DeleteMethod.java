@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.1.1.1.2.1 2001/08/10 22:27:12 rwaldhoff Exp $
- * $Revision: 1.1.1.1.2.1 $
- * $Date: 2001/08/10 22:27:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.1.1.1.2.2 2001/08/13 23:35:29 rwaldhoff Exp $
+ * $Revision: 1.1.1.1.2.2 $
+ * $Date: 2001/08/13 23:35:29 $
  *
  * ====================================================================
  *
@@ -74,6 +74,7 @@ import org.apache.commons.httpclient.HttpMethodBase;
 
 /**
  * DELETE Method.
+ * Implements an HTTP DELETE request.
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author <a href="mailto:bcholmes@apache.org">B.C. Holmes</a>
@@ -86,14 +87,15 @@ public class DeleteMethod
 
 
     /**
-     * Method constructor.
+     * No-arg constructor.
      */
     public DeleteMethod() {
     }
 
 
     /**
-     * Method constructor.
+     * Path-setting constructor.
+     * @param path the path to request
      */
     public DeleteMethod(String path) {
         super(path);
@@ -102,6 +104,10 @@ public class DeleteMethod
 
     // ----------------------------------------------------- HttpMethod Methods
 
+    /**
+     * Returns <tt>"DELETE"</tt>.
+     * @return <tt>"DELETE"</tt>
+     */
     public String getName() {
         return "DELETE";
     }

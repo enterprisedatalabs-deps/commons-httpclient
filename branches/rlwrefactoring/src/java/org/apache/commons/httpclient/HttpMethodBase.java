@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.8 2001/08/13 23:04:21 rwaldhoff Exp $
- * $Revision: 1.10.2.8 $
- * $Date: 2001/08/13 23:04:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.10.2.9 2001/08/13 23:35:30 rwaldhoff Exp $
+ * $Revision: 1.10.2.9 $
+ * $Date: 2001/08/13 23:35:30 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -31,20 +31,41 @@ import org.apache.commons.httpclient.log.*;
 /**
  * An abstract base implementation of {@link HttpMethod}.
  * <p>
- * Subclasses will typcially want to override:
- * <dl>
+ * At minimum, subclasses will need to override
+ * <ul><dl>
  *  <dt>{@link #getName}</dt>
  *  <dd>to return the approriate name for this method</dd>
+ * </dl></ul>
+ * When a method's request may contain a body,
+ * subclasses will typically want to override:
+ * <ul><dl>
  *  <dt>{@link #getRequestContentLength}</dt>
- *  <dd>when the request may have a body</dd>
+ *  <dd>to indicate the length (in bytes) of that body</dd>
  *  <dt>{@link #writeRequestBody}</dt>
- *  <dd>when the request may have a body</dd>
- *  <dt>...</dt>
- * </dl>
+ *  <dd>to write the body</dd>
+ * </dl></ul>
+ * When a method's response may contain a body,
+ * subclasses may want to override:
+ * <ul><dl>
+ *  <dt>{@link #readResponseBody}</dt>
+ *  <dd>to do something useful with the returned data</dd>
+ * </dl></ul>
+ * When a method requires additional request headers,
+ * subclasses will typically want to override:
+ * <ul><dl>
+ *  <dt>{@link #generateRequestHeaders}</dt>
+ *  <dd>to write those headers</dd>
+ * </dl></ul>
+ * When a method expects specific response headers,
+ * subclasses may want to override:
+ * <ul><dl>
+ *  <dt>{@link #processResponseHeaders}</dt>
+ *  <dd>to handle those headers</dd>
+ * </dl></ul>
  *
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Id: HttpMethodBase.java,v 1.10.2.8 2001/08/13 23:04:21 rwaldhoff Exp $
+ * @version $Id: HttpMethodBase.java,v 1.10.2.9 2001/08/13 23:35:30 rwaldhoff Exp $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
