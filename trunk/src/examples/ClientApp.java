@@ -1,5 +1,5 @@
 /*
- * $Header $
+ * $Header: $
  * $Revision: 1.2 $
  * $Date: 2002/08/08 01:24:30 $
  * 
@@ -78,13 +78,11 @@ import javax.swing.text.html.*;
  * how to use the Jakarta HttpClient API.
  * 
  * @author Sean C. Sullivan
- *
+ * @author Ortwin Glück
  */
-public class ClientApp
-{
+public class ClientApp {
 
-	public static void main(String[] args)
-	{
+    public static void main(String[] args) {
 		HttpClientMainFrame f = new HttpClientMainFrame();
 		f.setTitle("HttpClient demo application");
 		f.setSize(700, 500);
@@ -92,41 +90,37 @@ public class ClientApp
 		f.setVisible(true);
 	}
 
-	public static class HttpClientMainFrame extends javax.swing.JFrame
-	{
+    public static class HttpClientMainFrame extends javax.swing.JFrame {
 		private HttpClientPanel m_panel;
 
-		public HttpClientMainFrame()
-		{
+        public HttpClientMainFrame() {
 			m_panel = new HttpClientPanel();
 			this.getContentPane().add(m_panel);
 		}
 	}
 
-	public static class HttpClientPanel extends JPanel
-	{
+    public static class HttpClientPanel extends JPanel {
 		private static final String strTenSpaces = "          ";
 		private static final String strFortySpaces =
 			strTenSpaces + strTenSpaces + strTenSpaces + strTenSpaces;
 		private static final String strEightySpaces =
 			strFortySpaces + strFortySpaces;
 
-		public HttpClientPanel()
-		{
+        public HttpClientPanel() {
 			final JPanel panInput = new JPanel();
 			panInput.setLayout(new FlowLayout());
 
 			final JPanel panDisplay = new JPanel();
 			panDisplay.setLayout(new BorderLayout());
 
-			String[] aURLs =
-				{
+            String[] aURLs = {
 					"http://www.apache.org/",
 					"http://www.google.com/",
 					"http://www.opensource.org/",
 					"http://www.anybrowser.org/",
 					"http://jakarta.apache.org/",
-					"http://www.w3.org/" };
+                    "http://www.w3.org/"
+            };
 
 			final JComboBox cmbURL = new JComboBox(aURLs);
 			cmbURL.setToolTipText("Enter a URL");
@@ -142,54 +136,53 @@ public class ClientApp
 
 			final JButton btnGET = new JButton("GET");
 
-			cmbURL.addActionListener(new ActionListener()
-			{
+            cmbURL.addActionListener(new ActionListener() {
 				public void actionPerformed(ActionEvent ae)
 				{
 					btnGET.doClick();
 				}
 			});
 
-			btnGET.addActionListener(new ActionListener()
-			{
-				public void actionPerformed(ActionEvent ae)
-				{
+            btnGET.addActionListener(new ActionListener() {
+                public void actionPerformed(ActionEvent ae) {
 					final String strRawURL = (String) cmbURL.getSelectedItem();
-					if (strRawURL.length() > 0)
-					{
+                    if (strRawURL.length() > 0) {
 						final URL u;
-						try
-						{
+                        try {
 							u = new URL(strRawURL.trim());
-							Thread t = new Thread()
-							{
-								public void run()
-								{
-									HttpClient client = new HttpClient();
+                            Thread t = new Thread() {
+                                public void run() {
+                                    HttpClient client = new HttpClient(new MultiThreadedHttpConnectionManager());
 									GetMethod get = new GetMethod();
 									HeadMethod head = new HeadMethod();
-									client.startSession(u);
-									client.setTimeout(30000 /* milliseconds */
-									);
+                                    HostConfiguration hc = new HostConfiguration();
+                                    try {
+                                        hc.setHost(new URI(u));
+                                    } catch(URIException e) {
+                                        throw new RuntimeException(e.toString());
+                                    }
+                                    client.setHostConfiguration(hc);
+                                    client.setConnectionTimeout(30000);
 									int iGetResultCode;
 									int iHeadResultCode;
-									try
-									{
+                                    try {
+                                        //to execute two methods in a row without reading the first method's response
+                                        //we *need* the MultiThreadedHttpConnectionManager as set in the HttpClient's
+                                        //constructor.
 										iGetResultCode = client.executeMethod(get);
 										iHeadResultCode = client.executeMethod(head);
 										
 										final String strGetResponseBody =
 											get.getResponseBodyAsString();
+                                        get.releaseConnection();
 											
 										final String strHeadResponseBody =
 											head.getResponseBodyAsString();
+                                        head.releaseConnection();
 											
-										if (strGetResponseBody != null)
-										{
-											Runnable r = new Runnable()
-											{
-												public void run()
-												{
+                                        if (strGetResponseBody != null) {
+                                            Runnable r = new Runnable() {
+                                                public void run() {
 													panDisplay.removeAll();
 		
 													taTextResponse.setText(
@@ -197,11 +190,9 @@ public class ClientApp
 													taTextResponse.setCaretPosition(0);
 													taTextResponse.requestFocus();
 		
-													try
-													{
 														JEditorPane htmlPane =
-															new JEditorPane(
-																u.toExternalForm());
+                                                        new JEditorPane("text/html",
+                                                            strGetResponseBody);
 														htmlPane.setEditable(false);
 			
 														final JSplitPane splitResponsePane =
@@ -222,40 +213,25 @@ public class ClientApp
 			
 														panDisplay.validate();
 													}
-													catch (java.io.IOException ex)
-													{
-														ex.printStackTrace();
-													}
-												}
 											};
-											try
-											{
+                                            try {
 												SwingUtilities.invokeAndWait(r);
-											}
-											catch (InvocationTargetException ex)
-											{
+                                            } catch (InvocationTargetException ex) {
 												ex.printStackTrace();
-											}
-											catch (InterruptedException ex)
-											{
+                                            } catch (InterruptedException ex) {
 												ex.printStackTrace();
 											}
 										}
 									}
-									catch (HttpException ex)
-									{
+                                    catch (HttpException ex) {
 										ex.printStackTrace();
-									}
-									catch (IOException ex)
-									{
+                                    } catch (IOException ex) {
 										ex.printStackTrace();
 									}
 								}
 							};
 							t.start();
-						}
-						catch (MalformedURLException ignored)
-						{
+                        } catch (MalformedURLException ignored) {
 							// ignore
 						}
 					}

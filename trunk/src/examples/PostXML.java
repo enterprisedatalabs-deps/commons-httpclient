@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.3 2002/09/08 05:19:06 sullis Exp $
- * $Revision: 1.3 $
- * $Date: 2002/09/08 05:19:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.4 2002/12/17 01:28:32 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/12/17 01:28:32 $
  * 
  * ====================================================================
  *
@@ -75,10 +75,9 @@ import java.net.URL;
  * to a remote web server using HTTP POST
  * 
  * @author Sean C. Sullivan
- *
+ * @author Ortwin Glück
  */
-public class PostXML 
-{
+public class PostXML {
 
     /**
      *  
@@ -90,11 +89,14 @@ public class PostXML
      *                 Argument 1 is a local filename
      * 
      */
-	public static void main(String[] args) throws Exception
-	{
-		if (args.length != 2)
-		{
-			System.err.println("missing command line arguments");
+    public static void main(String[] args) throws Exception {
+        if (args.length != 2) {
+            System.out.println("Usage: java -classpath <classpath> [-Dorg.apache.commons.logging.simplelog.defaultlog=<loglevel>] PostXML <url> <filename>]");
+            System.out.println("<classpath> - must contain the commons-httpclient.jar and commons-logging.jar");
+            System.out.println("<loglevel> - one of error, warn, info, debug, trace");
+            System.out.println("<url> - the URL to post the file to");
+            System.out.println("<filename> - file to post to the URL");
+            System.out.println();
 			System.exit(1);
 		}
 		
@@ -112,18 +114,17 @@ public class PostXML
 
 		post.setRequestBody(input);
 		
-		if ( (u.getPath() == null) || (u.getPath().length() == 0) )
-		{
+        if ((u.getPath() == null) || (u.getPath().length() == 0)) {
 			post.setPath("/");
 		}
-		else
-		{
+        else {
 			post.setPath(u.getPath());
 		}
 		post.setRequestHeader("Content-type", "text/xml");
 				
 		HttpClient hc = new HttpClient();
-		hc.startSession(u);
+        HostConfiguration cfg = new HostConfiguration();
+        cfg.setHost(new URI(u));
 		
 		int iResultCode = hc.executeMethod(post);
 		
@@ -135,6 +136,6 @@ public class PostXML
 		
 		System.out.println( new String(yaResponse) );
 
-		hc.endSession();
+        post.releaseConnection();
 	}
 }

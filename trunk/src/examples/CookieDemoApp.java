@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.4 2002/09/29 15:23:28 sullis Exp $
- * $Revision: 1.4 $
- * $Date: 2002/09/29 15:23:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.5 2002/12/17 01:28:32 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2002/12/17 01:28:32 $
  * 
  * ====================================================================
  *
@@ -78,8 +78,7 @@ import java.net.URL;
  * @author Sean C. Sullivan
  *
  */
-public class CookieDemoApp
-{
+public class CookieDemoApp {
 	private static final String COOKIE_NAME = "count";
 
     /**
@@ -92,11 +91,10 @@ public class CookieDemoApp
      *                
      * 
      */
-	public static void main(String[] args) throws Exception
-	{
-		if (args.length != 1)
-		{
-			System.err.println("missing command line argument");
+    public static void main(String[] args) throws Exception {
+        if (args.length != 1) {
+            System.err.println("Usage: java CookieDemoApp <url>");
+            System.err.println("<url> The url of a webpage");
 			System.exit(1);
 		}
 		
@@ -112,32 +110,29 @@ public class CookieDemoApp
 
 		initialState.addCookie(ck);
 
-		HttpClient hc = new HttpClient();
+        HttpClient client = new HttpClient();
+        HostConfiguration hc = new HostConfiguration();
+        hc.setHost(new URI(u));
+        client.setHostConfiguration(hc);
 		
-		hc.startSession(u);
+        client.setConnectionTimeout(30000);
+        client.setState(initialState);
 
-		hc.setTimeout(30000 /* milliseconds */);
-		hc.setState(initialState);
-		
-		for (int i = 0; i < 10; i++)
-		{
+        for (int i = 0; i < 10; i++) {
 			GetMethod get = new GetMethod("/");
-			int iResultCode = hc.executeMethod(get);
-			HttpState state = hc.getState();
+            int iResultCode = client.executeMethod(get);
+            HttpState state = client.getState();
 			Cookie[] cookies = state.getCookies();
-			for (int k = 0; k < cookies.length; k++)
-			{
+            for (int k = 0; k < cookies.length; k++) {
 				Cookie currentCookie = cookies[k];
-				if (currentCookie.getName().equals(COOKIE_NAME))
-				{
+                if (currentCookie.getName().equals(COOKIE_NAME)) {
 					Integer iCount = new Integer(currentCookie.getValue());
 					System.out.println("count value is : " + iCount);
 					int iNewCount = iCount.intValue() + 1;
 					currentCookie.setValue("" + iNewCount);
 				}
 			}
+            get.releaseConnection();
 		}
-		
-		hc.endSession();
 	}
 }

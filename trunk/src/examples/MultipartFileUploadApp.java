@@ -1,5 +1,5 @@
 /*
- * $Header $
+ * $Header:$
  * $Revision: 1.2 $
  * $Date:  $
  * 
@@ -81,11 +81,9 @@ import javax.swing.text.html.*;
  * @author Sean C. Sullivan
  *
  */
-public class MultipartFileUploadApp
-{
+public class MultipartFileUploadApp {
 
-	public static void main(String[] args)
-	{
+    public static void main(String[] args) {
 		MultipartFileUploadMainFrame f = new MultipartFileUploadMainFrame();
 		f.setTitle("HTTP multipart file upload application");
 		f.setSize(700, 500);
@@ -93,19 +91,16 @@ public class MultipartFileUploadApp
 		f.setVisible(true);
 	}
 
-	public static class MultipartFileUploadMainFrame extends javax.swing.JFrame
-	{
+    public static class MultipartFileUploadMainFrame extends javax.swing.JFrame {
 		private MultipartFileUploadPanel m_panel;
 
-		public MultipartFileUploadMainFrame()
-		{
+        public MultipartFileUploadMainFrame() {
 			m_panel = new MultipartFileUploadPanel();
 			this.getContentPane().add(m_panel);
 		}
 	}
 
-	public static class MultipartFileUploadPanel extends JPanel
-	{
+    public static class MultipartFileUploadPanel extends JPanel {
 		private static final String strTenSpaces = "          ";
 		private static final String strFortySpaces =
 			strTenSpaces + strTenSpaces + strTenSpaces + strTenSpaces;
@@ -114,12 +109,10 @@ public class MultipartFileUploadApp
 
 		private File targetFile = null;
 		
-		public MultipartFileUploadPanel()
-		{
+        public MultipartFileUploadPanel() {
 			final JPanel panInput = new JPanel();
 			
-			String[] aURLs =
-				{
+            String[] aURLs = {
 					"http://localhost:8080/foo/bar"
 				};
 
@@ -136,18 +129,15 @@ public class MultipartFileUploadApp
 			btnDoUpload.setEnabled(false);
 
 			final JButton btnSelectFile = new JButton("Select a file...");
-			btnSelectFile.addActionListener(new ActionListener()
-				{
-					public void actionPerformed(final ActionEvent evt)
-					{
+            btnSelectFile.addActionListener(new ActionListener() {
+                    public void actionPerformed(final ActionEvent evt) {
 						final JFileChooser chooser = new JFileChooser();
 						chooser.setFileHidingEnabled(false);
 						chooser.setFileSelectionMode(JFileChooser.FILES_ONLY);
 						chooser.setMultiSelectionEnabled(false);
 						chooser.setDialogType(JFileChooser.OPEN_DIALOG);
 						chooser.setDialogTitle("Choose a file...");
-						if (chooser.showOpenDialog(MultipartFileUploadPanel.this) == JFileChooser.APPROVE_OPTION)
-						{
+                        if (chooser.showOpenDialog(MultipartFileUploadPanel.this) == JFileChooser.APPROVE_OPTION) {
 							targetFile = chooser.getSelectedFile();
 							lblTargetFile.setText("Selected file:  " + targetFile.toString());
 							btnDoUpload.setEnabled(true);
@@ -162,54 +152,42 @@ public class MultipartFileUploadApp
 			final JLabel lblURL = new JLabel("URL:");
 
 
-			btnDoUpload.addActionListener(new ActionListener()
-			{
-				public void actionPerformed(ActionEvent ae)
-				{
+            btnDoUpload.addActionListener(new ActionListener() {
+                public void actionPerformed(ActionEvent ae) {
 					URL targetURL = null;
 
-					try
-					{					
+                    try {
 						targetURL = new URL(cmbURL.getSelectedItem().toString());
-					}
-					catch (MalformedURLException ex)
-					{
+                    } catch (MalformedURLException ex) {
 						// todo - code here
 						ex.printStackTrace();
 					}
 
 										
 					MultipartPostMethod filePost = new MultipartPostMethod();
-					if (targetURL.getPath() == null)
-					{
+                    if (targetURL.getPath() == null) {
 						filePost.setPath("/");
-					}
-					else
-					{
+                    } else {
 						filePost.setPath(targetURL.getPath());
 					}
 					
-					try
-					{
+                    try {
 						filePost.addParameter(
 								targetFile.getName(),
 								targetFile);
 						HttpClient client = new HttpClient();
-						client.startSession(targetURL);
+                        HostConfiguration hc = new HostConfiguration();
+                        hc.setHost(new URI(targetURL));
+                        client.setHostConfiguration(hc);
 						client.executeMethod(filePost);
-					}
-					catch (FileNotFoundException ex)
-					{
+                        filePost.releaseConnection();
+                    } catch (FileNotFoundException ex) {
 						// todo - put real code here
 						ex.printStackTrace();
-					}
-					catch (HttpException ex)
-					{
+                    } catch (HttpException ex) {
 						// todo - put real code here
 						ex.printStackTrace();
-					}
-					catch (java.io.IOException ex)
-					{
+                    } catch (java.io.IOException ex) {
 						// todo - put real code here
 						ex.printStackTrace();
 					}

@@ -1,13 +1,13 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.5 2002/11/26 10:16:03 oglueck Exp $
- * $Revision: 1.5 $
- * $Date: 2002/11/26 10:16:03 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/TrivialApp.java,v 1.6 2002/12/17 01:28:32 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/12/17 01:28:32 $
  * 
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
  *
- * Copyright (c) 1999-2002 The Apache Software Foundation.  All rights
+ * Copyright (c) 2002 The Apache Software Foundation.  All rights
  * reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -61,10 +61,20 @@
  *
  */
 
-import org.apache.commons.httpclient.*;
-import org.apache.commons.httpclient.methods.*;
-import java.net.*;
-import java.io.*;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+
+import org.apache.commons.httpclient.Credentials;
+import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HostConfiguration;
+import org.apache.commons.httpclient.HttpClient;
+import org.apache.commons.httpclient.HttpException;
+import org.apache.commons.httpclient.HttpMethod;
+import org.apache.commons.httpclient.UsernamePasswordCredentials;
+import org.apache.commons.httpclient.URI;
+import org.apache.commons.httpclient.URIException;
+import org.apache.commons.httpclient.methods.GetMethod;
 
 /**
  * 
@@ -72,7 +82,7 @@ import java.io.*;
  * how to use the Jakarta HttpClient API.
  * 
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- *
+ * @author Ortwin Glück
  */
 public class TrivialApp
 {
@@ -96,9 +106,9 @@ public class TrivialApp
         }
 
         URL url = null;
-        try{
+        try {
             url = new URL(args[0]);
-        }catch (MalformedURLException murle){
+        } catch (MalformedURLException murle) {
             System.out.println("<url> argument '" + url
                     + "' is not a valid URL");
             System.exit(-2);
@@ -120,8 +130,16 @@ public class TrivialApp
             client.getState().setCredentials(null, creds);
         }
 
+        //
+        HostConfiguration hc = new HostConfiguration();
+        try {
+            hc.setHost(new URI(url));
+        } catch(URIException e) {
+            throw new RuntimeException(e.toString());
+        }
+
         //start a session with the webserver
-        client.startSession(url);
+        client.setHostConfiguration(hc);
 
         //create a method object
         HttpMethod method = new GetMethod(url.getPath());
@@ -164,6 +182,7 @@ public class TrivialApp
         for (int i=0; i<responseHeaders.length; i++){
             System.out.print(responseHeaders[i]);
         }
+        method.releaseConnection();
 
         System.exit(0);
     }
