@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.13 2002/07/10 02:29:32 dion Exp $
- * $Revision: 1.13 $
- * $Date: 2002/07/10 02:29:32 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.14 2002/07/12 06:02:52 dion Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/07/12 06:02:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -74,7 +74,8 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.13 $ $Date: 2002/07/10 02:29:32 $
+ * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
+ * @version $Revision: 1.14 $ $Date: 2002/07/12 06:02:52 $
  */
 class Authenticator {
     /**
@@ -102,6 +103,7 @@ class Authenticator {
      * {@link HttpMethod}, if possible.
      *
      * @see HttpState#setCredentials(String, Credentials) HttpState.setCredentials
+     * @see #authenticate(HttpMethod,HttpState,Header,String)
      *
      * @param method a {@link HttpMethod} which requires authentication
      * @param state a {@link HttpState} object providing {@link Credentials}
@@ -110,7 +112,9 @@ class Authenticator {
      * @throws UnsupportedOperationException when the given challenge type is not supported
      * @return true if only if a response header was added
      */
-    static boolean authenticate(HttpMethod method, HttpState state) throws HttpException {
+    static boolean authenticate(HttpMethod method, HttpState state) 
+        throws HttpException, UnsupportedOperationException {
+
         log.debug("Authenticator.authenticate(HttpMethod, HttpState)");
 
         Header challengeHeader = method.getResponseHeader(WWW_AUTH);
@@ -124,6 +128,7 @@ class Authenticator {
      * {@link HttpMethod}, if possible.
      *
      * @see HttpState#setProxyCredentials(String, Credentials) HttpState.setProxyCredentials
+     * @see #authenticate(HttpMethod,HttpState,Header,String)
      *
      * @param method a {@link HttpMethod} which requires authentication
      * @param state a {@link HttpState} object providing {@link Credentials}
@@ -132,7 +137,9 @@ class Authenticator {
      * @throws UnsupportedOperationException when the given challenge type is not supported
      * @return true if only if a response header was added
      */
-    static boolean authenticateProxy(HttpMethod method, HttpState state) throws HttpException {
+    static boolean authenticateProxy(HttpMethod method, HttpState state) 
+        throws HttpException, UnsupportedOperationException {
+
         log.debug("Authenticator.authenticateProxy(HttpMethod, HttpState)");
 
         Header challengeHeader = method.getResponseHeader(PROXY_AUTH);
@@ -144,17 +151,21 @@ class Authenticator {
      * Add requisite authentication credentials to the given
      * {@link HttpMethod}, if possible, using the given response header
      *
+     * Currently only <b>Basic</b> authentication is supported.
+     *
      * @param method the {@link HttpMethod http method} to add the authentication
      *      details to
      * @param challengeHeader the header the web server created to challenge the
      *      credentials
+     * @param state a {@link HttpState} object providing {@link Credentials}
      * @param respHeader the response header to add (e.g. proxy or standard)
+     *
      * @throws HttpException when an error occurs parsing the challenge
+     * @throws UnsupportedOperationException when the given challenge type is not supported
+     * @return true if only if a response header was added
      */
-    private static boolean authenticate(HttpMethod method, HttpState state,
-                                        Header challengeHeader,
-                                        String respHeader)
-                                        throws HttpException {
+    private static boolean authenticate(HttpMethod method, HttpState state, Header challengeHeader, String respHeader)
+        throws HttpException, UnsupportedOperationException {
 
         String challenge = challengeHeader.getValue();
         if(null == challenge) { return false; }

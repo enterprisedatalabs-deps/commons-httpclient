@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.29 2002/07/12 01:51:41 dion Exp $
- * $Revision: 1.29 $
- * $Date: 2002/07/12 01:51:41 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.30 2002/07/12 06:02:52 dion Exp $
+ * $Revision: 1.30 $
+ * $Date: 2002/07/12 06:02:52 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -111,7 +111,8 @@ import org.apache.commons.httpclient.log.*;
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
- * @version $Revision: 1.29 $ $Date: 2002/07/12 01:51:41 $
+ * @author <a href="mailto:jsdever@sympatico.ca">Jeff Dever</a>
+ * @version $Revision: 1.30 $ $Date: 2002/07/12 06:02:52 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -521,9 +522,12 @@ public abstract class HttpMethodBase implements HttpMethod {
                     boolean authenticated = false;
                     try {
                         authenticated = Authenticator.authenticate(this,state);
-                    } catch(HttpException e) {
-                        // ignored
+                    } catch (HttpException httpe) {
+                        log.warn(httpe.getMessage());
+                    } catch (UnsupportedOperationException uoe) {
+                        log.warn(uoe.getMessage());
                     }
+
                     if (!authenticated) {
                         // won't be able to authenticate to this challenge
                         // without additional information
@@ -591,7 +595,8 @@ public abstract class HttpMethodBase implements HttpMethod {
                                 url = new URL(currentUrl, location.getValue());
                             } else {
                                 if (log.isDebugEnabled()) {
-                                    log.debug("building url from :" + location.getValue());
+                                    log.debug("building url from :" + location.getValue() +
+                                        ", strict = " + isStrictMode());
                                 }
                                 url = new URL(location.getValue());
                             }                            
