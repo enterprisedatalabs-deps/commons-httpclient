@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Tutorial</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: tutorial.xml,v 1.2.2.5 2004/09/16 06:23:01 olegk Exp $</revision>
+    <revision>$Id: tutorial.xml,v 1.2.2.6 2004/09/17 19:50:47 olegk Exp $</revision>
   </properties>
 
   <body>
@@ -227,7 +227,6 @@ public class HttpClientTutorial {
 
       if (statusCode != HttpStatus.SC_OK) {
         System.err.println("Method failed: " + method.getStatusLine());
-        System.exit(-2);
       }
 
       // Read the response body.
@@ -240,7 +239,6 @@ public class HttpClientTutorial {
     } catch (IOException e) {
       System.err.println("Failed to download file.");
       e.printStackTrace();
-      System.exit(-1);
     } finally {
       // Release the connection.
       method.releaseConnection();
