@@ -579,7 +579,7 @@ public class CookieSpecBase implements CookieSpec
         List matching = new LinkedList();
         for(int i=0;i<cookies.length;i++)
         {
-            if(cookies[i].matches(host, port, path, secure))
+            if(match(host, port, path, secure, cookies[i]))
             {
                 addInPathOrder(matching, cookies[i]);
             }

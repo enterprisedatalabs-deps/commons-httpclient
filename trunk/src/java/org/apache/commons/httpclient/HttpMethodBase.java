@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.92 2002/12/19 10:33:38 oglueck Exp $
- * $Revision: 1.92 $
- * $Date: 2002/12/19 10:33:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.93 2002/12/20 09:22:07 oglueck Exp $
+ * $Revision: 1.93 $
+ * $Date: 2002/12/20 09:22:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -149,7 +149,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.92 $ $Date: 2002/12/19 10:33:38 $
+ * @version $Revision: 1.93 $ $Date: 2002/12/20 09:22:07 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -1276,7 +1276,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         log.trace("enter HttpMethodBase.addCookieRequestHeader(HttpState, "
                   + "HttpConnection)");
 
-        CookieSpec matcher = CookiePolicy.getDefaultSpec();
+        CookieSpec matcher = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
         Cookie[] cookies = matcher.match(
           conn.getHost(),
           conn.getPort(),
@@ -1565,7 +1565,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (setCookieHeader == null) return;
         try {
 
-            CookieSpec parser = CookiePolicy.getDefaultSpec();
+            CookieSpec parser = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
             Cookie[] cookies = parser.parse(
               conn.getHost(),
               conn.getPort(),

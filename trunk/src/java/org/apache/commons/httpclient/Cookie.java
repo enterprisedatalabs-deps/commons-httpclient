@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.30 2002/12/16 01:40:51 jsdever Exp $
- * $Revision: 1.30 $
- * $Date: 2002/12/16 01:40:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.31 2002/12/20 09:22:06 oglueck Exp $
+ * $Revision: 1.31 $
+ * $Date: 2002/12/20 09:22:06 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -88,7 +88,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.30 $ $Date: 2002/12/16 01:40:51 $
+ * @version $Revision: 1.31 $ $Date: 2002/12/20 09:22:06 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -138,10 +138,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             throw new IllegalArgumentException("Cookie name may not be blank");
         }
         if (name.indexOf(' ') != -1) {
-            throw new IllegalArgumentException("Cookie name may contain blanks");
+            throw new IllegalArgumentException("Cookie name may not contain blanks");
         }
         if (name.startsWith("$")) {
-            throw new IllegalArgumentException("Cookie name may start with $");
+            throw new IllegalArgumentException("Cookie name may not start with $");
         }
         this.setPath(path);
         this.setDomain(domain);
@@ -456,6 +456,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param path the path to which the request is being submitted
      * @param secure <tt>true</tt> if the request is using the HTTPS protocol
      * @param date the time at which the request is submitted
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public boolean matches(String domain, int port, String path, boolean secure, Date date)
     {
@@ -470,6 +472,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param domain the host to which the request is being submitted
      * @param port the port to which the request is being submitted (currenlty ignored)
      * @param path the path to which the request is being submitted
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public boolean matches(String domain, int port, String path, boolean secure) {
         log.trace("enter Cookie.matches(String, int, String, boolean");
@@ -484,6 +488,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * secure.
      * <p>
      * If no cookies match, returns null.
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public static Header createCookieHeader(String domain, String path, Cookie[] cookies) {
         log.trace("enter Cookie.createCookieHeader(String, String, Cookie[])");
@@ -498,7 +504,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <p>
      * If no cookies match, returns null.
      * @exception java.lang.IllegalArgumentException if domain or path is null
-     * @deprecated use the version which includes port number and date
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public static Header createCookieHeader(String domain, String path, boolean secure, Cookie[] cookies)
     throws IllegalArgumentException {
@@ -530,6 +537,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <p>
      * If no cookies match, returns null.
      * @exception java.lang.IllegalArgumentException if domain or path is null
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Cookie[] cookies) 
     throws IllegalArgumentException {
@@ -546,6 +555,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <p>
      * If no cookies match, returns null.
      * @exception java.lang.IllegalArgumentException if domain or path is null
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
 
     public static Header createCookieHeader(String domain, int port, String path, boolean secure, Date now, Cookie[] cookies) 
@@ -642,6 +653,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
      * @throws HttpException if an exception occurs during parsing
      * @throws java.lang.IllegalArgumentException if domain or path are null
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public static Cookie[] parse(String domain, String path, Header setCookie) 
     throws HttpException, IllegalArgumentException {
@@ -660,6 +673,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
      * @throws HttpException if an exception occurs during parsing
      * @throws java.lang.IllegalArgumentException if domain or path are null
+     * 
+     * @deprecated use {@link CookieSpec} interface
      */
     public static Cookie[] parse(String domain, String path, boolean secure, Header setCookie) 
     throws HttpException {
@@ -694,6 +709,8 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
       * @return an array of <tt>Cookie</tt>s parsed from the Set-Cookie {@link Header}
       * @throws HttpException if an exception occurs during parsing
       * @throws java.lang.IllegalArgumentException if domain or path are null
+      * 
+      * @deprecated use {@link CookieSpec} interface
       */
     public static Cookie[] parse(String domain, int port, String path, boolean secure, Header setCookie) 
         throws HttpException, IllegalArgumentException {

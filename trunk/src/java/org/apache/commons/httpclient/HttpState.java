@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.13 2002/12/03 05:46:15 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2002/12/03 05:46:15 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.14 2002/12/20 09:22:07 oglueck Exp $
+ * $Revision: 1.14 $
+ * $Date: 2002/12/20 09:22:07 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,6 +69,8 @@ import java.util.Map;
 import java.util.List;
 import java.util.Iterator;
 
+import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -83,8 +85,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author Sean C. Sullivan
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.13 $ $Date: 2002/12/03 05:46:15 $
+ * @version $Revision: 1.14 $ $Date: 2002/12/20 09:22:07 $
  * 
  */
 public class HttpState {
@@ -105,6 +108,10 @@ public class HttpState {
      * My {@link Cookie Cookie}s.
      */
     private ArrayList cookies = new ArrayList();
+    /**
+     * My cookie policy.
+     */
+    private int cookiePolicy = CookiePolicy.RFC2109;
 
     private HttpConnectionManager httpConnectionManager;
 
@@ -121,6 +128,7 @@ public class HttpState {
         super();
         
         this.httpConnectionManager = new SimpleHttpConnectionManager();
+        this.cookiePolicy = CookiePolicy.getDefaultPolicy();
         
     }
 
@@ -202,6 +210,7 @@ public class HttpState {
      * @see Cookie#matches
      * @see #getCookies()
      * 
+     * @deprecated use HttpState.getCookies(String, int, String, boolean)
      */
     public synchronized Cookie[] getCookies(
         String domain, 
@@ -210,18 +219,42 @@ public class HttpState {
         boolean secure, 
         Date now
     ) {
-        log.trace("enter HttpState.getCookies(String, int, String, boolean, Date)");
+        return getCookies(domain, port, path, secure);
+    }
 
+
+    /**
+     * Obtain an array of my {@link Cookie}s that
+     * match the given request parameters.
+     * 
+     * @param domain the request domain
+     * @param port the request port
+     * @param path the request path
+     * @param secure <code>true</code> when using HTTPS
+     * @return an array of my {@link Cookie}s.
+     * 
+     * @see Cookie#matches
+     * @see #getCookies()
+     * 
+     */
+    public synchronized Cookie[] getCookies(
+        String domain, 
+        int port, 
+        String path, 
+        boolean secure
+    ) {
+        log.trace("enter HttpState.getCookies(String, int, String, boolean)");
+
+		CookieSpec matcher = CookiePolicy.getDefaultSpec();
         ArrayList list = new ArrayList(cookies.size());
         for(int i=0,m=cookies.size();i<m;i++) {
-            Cookie c = (Cookie)(cookies.get(i));
-            if(c.matches(domain,port,path,secure,now)) {
-                list.add(c);
+            Cookie cookie = (Cookie)(cookies.get(i));
+            if(matcher.match(domain, port, path, secure, cookie)) {
+                list.add(cookie);
             }
         }
         return (Cookie[])(list.toArray(new Cookie[list.size()]));
     }
-
 
     /**
      * Remove all of my {@link Cookie}s that
@@ -255,6 +288,26 @@ public class HttpState {
             }
         }
         return removed;
+    }
+
+
+    /**
+     * @return cookie policy <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     */
+    
+    public int getCookiePolicy()
+    {
+        return this.cookiePolicy;
+    }
+    
+
+    /**
+     * @param new cookie policy <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
+     */
+    
+    public void setCookiePolicy(int policy)
+    {
+        this.cookiePolicy = policy;
     }
 
 
