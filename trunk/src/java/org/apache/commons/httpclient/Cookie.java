@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.31 2002/12/20 09:22:06 oglueck Exp $
- * $Revision: 1.31 $
- * $Date: 2002/12/20 09:22:06 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.32 2003/01/04 11:36:24 dion Exp $
+ * $Revision: 1.32 $
+ * $Date: 2003/01/04 11:36:24 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,18 +62,16 @@
 
 package org.apache.commons.httpclient;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 import java.io.Serializable;
 import java.text.RuleBasedCollator;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Locale;
-import org.apache.commons.httpclient.cookie.*;
+
+import org.apache.commons.httpclient.cookie.CookiePolicy;
+import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 
 /**
@@ -88,7 +86,7 @@ import org.apache.commons.httpclient.cookie.*;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.31 $ $Date: 2002/12/20 09:22:06 $
+ * @version $Revision: 1.32 $ $Date: 2003/01/04 11:36:24 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
