@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.86 2003/10/11 19:46:51 olegk Exp $
- * $Revision: 1.86 $
- * $Date: 2003/10/11 19:46:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.87 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.87 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.86 $ $Date: 2003/10/11 19:46:51 $
+ * @version $Revision: 1.87 $ $Date: 2003/10/22 19:31:00 $
  */
 public class HttpClient {
 
@@ -161,6 +161,9 @@ public class HttpClient {
         if (this.httpConnectionManager == null) {
             this.httpConnectionManager = new SimpleHttpConnectionManager();
         }
+        if (this.httpConnectionManager != null) {
+            this.httpConnectionManager.getParams().setDefaults(this.params);
+        }
     }
 
     /**
@@ -184,6 +187,9 @@ public class HttpClient {
         }
         this.params = params; 
         this.httpConnectionManager = httpConnectionManager;
+        if (this.httpConnectionManager != null) {
+            this.httpConnectionManager.getParams().setDefaults(this.params);
+        }
     }
     
     /**
@@ -534,6 +540,9 @@ public class HttpClient {
         HttpConnectionManager httpConnectionManager
     ) {
         this.httpConnectionManager = httpConnectionManager;
+        if (this.httpConnectionManager != null) {
+            this.httpConnectionManager.getParams().setDefaults(this.params);
+        }
     }
 
     /**
@@ -555,6 +564,9 @@ public class HttpClient {
      * @see HttpClientParams
      */
     public void setParams(final HttpClientParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
         this.params = params;
     }
 

@@ -157,7 +157,7 @@ public class TestHttpConnection extends TestLocalHostBase {
 
         HttpConnection conn = new HttpConnection(getHost(), getPort(), testProtocol);
         // 1 ms is short enough to make this fail
-        conn.setConnectionTimeout(1);
+        conn.getParams().setConnectionTimeout(1);
         try {
             conn.open();
             fail("Should have timed out");

@@ -9,6 +9,8 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
+
 /**
  */
 public class NoHostHttpConnectionManager implements HttpConnectionManager {
@@ -16,6 +18,8 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
     private HttpConnection connection;
     
     private boolean connectionReleased = false;
+    
+    private HttpConnectionManagerParams params = new HttpConnectionManagerParams(); 
 
     public NoHostHttpConnectionManager() { 
         setConnection(new SimpleHttpConnection());
@@ -34,6 +38,7 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
     public void setConnection(HttpConnection connection) {
         this.connection = connection;
         connection.setHttpConnectionManager(this);
+        connection.getParams().setDefaults(this.params);
     }
 
     public HttpConnection getConnection(HostConfiguration hostConfiguration) {
@@ -63,6 +68,9 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
         return connection;
     }
 
+    /**
+     * @deprecated
+     */
     public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
         throws HttpException {
         return getConnection(hostConfiguration);
@@ -103,5 +111,15 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
         }
     }
 
+    public HttpConnectionManagerParams getParams() {
+        return this.params;
+    }
+
+    public void setParams(final HttpConnectionManagerParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
+        this.params = params;
+    }
 
 }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.6 2003/10/15 02:12:18 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2003/10/15 02:12:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodDirector.java,v 1.7 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -244,8 +244,6 @@ class HttpMethodDirector {
             
             if (!connection.isOpen()) {
                 // this connection must be opened before it can be used
-                connection.setSoTimeout(this.params.getSoTimeout());
-                connection.setConnectionTimeout(this.params.getConnectionTimeout());
                 connection.open();
                 if (connection.isProxied() && connection.isSecure()) {
                     // we need to create a secure tunnel before we can execute the real method

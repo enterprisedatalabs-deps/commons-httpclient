@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.185 2003/10/21 20:13:28 olegk Exp $
- * $Revision: 1.185 $
- * $Date: 2003/10/21 20:13:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.186 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.186 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -124,7 +124,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.185 $ $Date: 2003/10/21 20:13:28 $
+ * @version $Revision: 1.186 $ $Date: 2003/10/22 19:31:00 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1708,7 +1708,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             int len = encodings.length;            
             if ((len > 0) && ("chunked".equalsIgnoreCase(encodings[len - 1].getName()))) { 
                 // if response body is empty
-                if (conn.isResponseAvailable(conn.getSoTimeout())) {
+                if (conn.isResponseAvailable(conn.getParams().getSoTimeout())) {
                     result = new ChunkedInputStream(is, this);
                 } else {
                     if (getParams().isParameterTrue(HttpMethodParams.STRICT_TRANSFER_ENCODING)) {
@@ -1926,9 +1926,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         if ((expectvalue != null) 
          && (expectvalue.compareToIgnoreCase("100-continue") == 0)) {
             if (ver.greaterEquals(HttpVersion.HTTP_1_1)) {
-                int readTimeout = conn.getSoTimeout();
+                int readTimeout = conn.getParams().getSoTimeout();
                 try {
-                    conn.setSoTimeout(RESPONSE_WAIT_TIME_MS);
+                    conn.setSocketTimeout(RESPONSE_WAIT_TIME_MS);
                     readStatusLine(state, conn);
                     processStatusLine(state, conn);
                     readResponseHeaders(state, conn);
@@ -1948,7 +1948,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     removeRequestHeader("Expect");
                     LOG.info("100 (continue) read timeout. Resume sending the request");
                 } finally {
-                    conn.setSoTimeout(readTimeout);
+                    conn.setSocketTimeout(readTimeout);
                 }
                 
             } else {
@@ -2095,6 +2095,9 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @see HttpMethodParams
      */
     public void setParams(final HttpMethodParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
         this.params = params;
     }
 

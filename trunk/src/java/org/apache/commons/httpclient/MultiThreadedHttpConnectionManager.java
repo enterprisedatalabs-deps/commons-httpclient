@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.25 2003/09/26 02:44:18 mbecke Exp $
- * $Revision: 1.25 $
- * $Date: 2003/09/26 02:44:18 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/MultiThreadedHttpConnectionManager.java,v 1.26 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.26 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -77,6 +77,8 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
 
+import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
+import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -104,14 +106,16 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     public static final int DEFAULT_MAX_TOTAL_CONNECTIONS = 20;
 
     // ----------------------------------------------------- Instance Variables
+    /**
+     * Collection of parameters associated with this connection manager.
+     */
+    private HttpConnectionManagerParams params = new HttpConnectionManagerParams(); 
+
     /** Maximum number of connections allowed per host */
     private int maxHostConnections = DEFAULT_MAX_HOST_CONNECTIONS;
 
     /** Maximum number of connections allowed overall */
     private int maxTotalConnections = DEFAULT_MAX_TOTAL_CONNECTIONS;
-
-    /** The value to set when calling setStaleCheckingEnabled() on each connection */
-    private boolean connectionStaleCheckingEnabled = true;
 
     /** Connection Pool */
     private ConnectionPool connectionPool;
@@ -144,9 +148,12 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * @return <code>true</code> if stale checking will be enabled on HttpConections
      * 
      * @see HttpConnection#isStaleCheckingEnabled()
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#isStaleCheckingEnabled()},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public boolean isConnectionStaleCheckingEnabled() {
-        return connectionStaleCheckingEnabled;
+        return this.params.isStaleCheckingEnabled();
     }
 
     /**
@@ -156,9 +163,12 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * on HttpConections
      * 
      * @see HttpConnection#setStaleCheckingEnabled(boolean)
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#setStaleCheckingEnabled(boolean)},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public void setConnectionStaleCheckingEnabled(boolean connectionStaleCheckingEnabled) {
-        this.connectionStaleCheckingEnabled = connectionStaleCheckingEnabled;
+        this.params.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
     }
 
     /**
@@ -438,8 +448,34 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
         return connectionConfiguration;
     }
-    
 
+    /**
+     * Returns {@link HttpConnectionManagerParams parameters} associated 
+     * with this connection manager.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionManagerParams
+     */
+    public HttpConnectionManagerParams getParams() {
+        return this.params;
+    }
+
+    /**
+     * Assigns {@link HttpConnectionManagerParams parameters} for this 
+     * connection manager.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionManagerParams
+     */
+    public void setParams(final HttpConnectionManagerParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
+        this.params = params;
+    }
+    
     /**
      * Global Connection Pool, including per-host pools
      */
@@ -478,7 +514,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                     LOG.debug("Allocating new connection, hostConfig=" + hostConfiguration);
                 }
                 connection = new HttpConnection(hostConfiguration);
-                connection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
+                connection.getParams().setDefaults(MultiThreadedHttpConnectionManager.this.params);
                 connection.setHttpConnectionManager(MultiThreadedHttpConnectionManager.this);
                 numConnections++;
                 hostPool.numConnections++;
@@ -806,6 +842,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public boolean isStaleCheckingEnabled() {
             if (hasConnection()) {
                 return wrappedConnection.isStaleCheckingEnabled();
@@ -821,7 +860,10 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 throw new IllegalStateException("Connection has been released");
             }
         }
-
+    
+        /**
+         * @deprecated 
+         */
         public void setStaleCheckingEnabled(boolean staleCheckEnabled) {
             if (hasConnection()) {
                 wrappedConnection.setStaleCheckingEnabled(staleCheckEnabled);
@@ -1005,6 +1047,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public void setConnectionTimeout(int timeout) {
             if (hasConnection()) {
                 wrappedConnection.setConnectionTimeout(timeout);
@@ -1069,6 +1114,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public void setSoTimeout(int timeout)
             throws SocketException, IllegalStateException {
             if (hasConnection()) {
@@ -1138,6 +1186,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public int getSoTimeout() throws SocketException {
             if (hasConnection()) {
                 return wrappedConnection.getSoTimeout();
@@ -1170,9 +1221,28 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
         }
 
+        /**
+         * @deprecated
+         */
         public void setSendBufferSize(int sendBufferSize) throws SocketException {
             if (hasConnection()) {
                 wrappedConnection.setSendBufferSize(sendBufferSize);
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public HttpConnectionParams getParams() {
+            if (hasConnection()) {
+                return wrappedConnection.getParams();
+            } else {
+                throw new IllegalStateException("Connection has been released");
+            }
+        }
+
+        public void setParams(final HttpConnectionParams params) {
+            if (hasConnection()) {
+                wrappedConnection.setParams(params);
             } else {
                 throw new IllegalStateException("Connection has been released");
             }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.15 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.15 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.16 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -66,6 +66,8 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 
+import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
+
 /**
  * A connection manager that provides access to a single HttpConnection.  This
  * manager makes no attempt to provide exclusive access to the contained
@@ -84,15 +86,10 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     /** The http connection */
     private HttpConnection httpConnection;
 
-    /** The value to set when calling setStaleCheckingEnabled() on connections */
-    private boolean connectionStaleCheckingEnabled = true;
-
     /**
-     * Constructor for SimpleHttpConnectionManager.
+     * Collection of parameters associated with this connection manager.
      */
-    public SimpleHttpConnectionManager() {
-        super();
-    }
+    private HttpConnectionManagerParams params = new HttpConnectionManagerParams(); 
 
     /**
      * @see HttpConnectionManager#getConnection(HostConfiguration)
@@ -107,9 +104,12 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      * @return <code>true</code> if stale checking will be enabled on HttpConections
      * 
      * @see HttpConnection#isStaleCheckingEnabled()
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#isStaleCheckingEnabled()},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public boolean isConnectionStaleCheckingEnabled() {
-        return connectionStaleCheckingEnabled;
+        return this.params.isStaleCheckingEnabled();
     }
 
     /**
@@ -119,9 +119,12 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      * on HttpConections
      * 
      * @see HttpConnection#setStaleCheckingEnabled(boolean)
+     * 
+     * @deprecated Use {@link HttpConnectionManagerParams#setStaleCheckingEnabled(boolean)},
+     * {@link HttpConnectionManager#getParams()}.
      */
     public void setConnectionStaleCheckingEnabled(boolean connectionStaleCheckingEnabled) {
-        this.connectionStaleCheckingEnabled = connectionStaleCheckingEnabled;
+        this.params.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
     }
     
     /**
@@ -133,7 +136,7 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         if (httpConnection == null) {
             httpConnection = new HttpConnection(hostConfiguration);
             httpConnection.setHttpConnectionManager(this);
-            httpConnection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
+            httpConnection.getParams().setDefaults(this.params);
         } else {
 
             // make sure the host and proxy are correct for this connection
@@ -144,8 +147,6 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 if (httpConnection.isOpen()) {
                     httpConnection.close();
                 }
-
-                httpConnection.setStaleCheckingEnabled(connectionStaleCheckingEnabled);
 
                 httpConnection.setHost(hostConfiguration.getHost());
                 httpConnection.setVirtualHost(hostConfiguration.getVirtualHost());
@@ -201,5 +202,32 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                 conn.close();
             }
         }
+    }
+
+    /**
+     * Returns {@link HttpConnectionManagerParams parameters} associated 
+     * with this connection manager.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionManagerParams
+     */
+    public HttpConnectionManagerParams getParams() {
+        return this.params;
+    }
+
+    /**
+     * Assigns {@link HttpConnectionManagerParams parameters} for this 
+     * connection manager.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionManagerParams
+     */
+    public void setParams(final HttpConnectionManagerParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
+        this.params = params;
     }
 }

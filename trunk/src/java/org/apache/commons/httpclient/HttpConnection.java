@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.75 2003/09/10 21:37:48 mbecke Exp $
- * $Revision: 1.75 $
- * $Date: 2003/09/10 21:37:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.76 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.76 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -74,6 +74,7 @@ import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
 
+import org.apache.commons.httpclient.params.HttpConnectionParams;
 import org.apache.commons.httpclient.protocol.DefaultProtocolSocketFactory;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.protocol.ProtocolSocketFactory;
@@ -95,11 +96,19 @@ import org.apache.commons.logging.LogFactory;
  * </tr><tr>
  *    <td>{@link java.net.Socket#setTcpNoDelay(boolean)}
  *    <td>SO_NODELAY
- *    <td>None
+ *    <td>{@link HttpConnectionParams#setTcpNoDelay(boolean)}
  * </tr><tr>
  *    <td>{@link java.net.Socket#setSoTimeout(int)}
  *    <td>SO_TIMEOUT
- *    <td>{@link #setConnectionTimeout(int)}
+ *    <td>{@link HttpConnectionParams#setSoTimeout(int)}
+ * </tr><tr>
+ *    <td>{@link java.net.Socket#setSendBufferSize(int)}
+ *    <td>SO_SNDBUF
+ *    <td>{@link HttpConnectionParams#setSendBufferSize(int)}
+ * </tr><tr>
+ *    <td>{@link java.net.Socket#setReceiveBufferSize(int)}
+ *    <td>SO_RCVBUF
+ *    <td>{@link HttpConnectionParams#setReceiveBufferSize(int)}
  * </tr></table>
  *
  * @author Rod Waldhoff
@@ -112,7 +121,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.75 $ $Date: 2003/09/10 21:37:48 $
+ * @version   $Revision: 1.76 $ $Date: 2003/10/22 19:31:00 $
  */
 public class HttpConnection {
 
@@ -393,7 +402,7 @@ public class HttpConnection {
      * @return <tt>true</tt> if I am connected
      */
     public boolean isOpen() {
-        if (used && isStaleCheckingEnabled() && isStale()) {
+        if (used && this.params.isStaleCheckingEnabled() && isStale()) {
             LOG.debug("Connection is stale, closing...");
             close();
         }
@@ -406,9 +415,12 @@ public class HttpConnection {
      * @return <code>true</code> if enabled
      * 
      * @see #isStale()
+     * 
+     * @deprecated Use {@link HttpConnectionParams#isStaleCheckingEnabled()},
+     * {@link HttpConnection#getParams()}.
      */
     public boolean isStaleCheckingEnabled() {
-        return staleCheckingEnabled;
+        return this.params.isStaleCheckingEnabled();
     }
 
     /**
@@ -418,9 +430,12 @@ public class HttpConnection {
      * 
      * @see #isStale()
      * @see #isOpen()
+     * 
+     * @deprecated Use {@link HttpConnectionParams#setStaleCheckingEnabled(boolean)},
+     * {@link HttpConnection#getParams()}.
      */
     public void setStaleCheckingEnabled(boolean staleCheckEnabled) {
-        this.staleCheckingEnabled = staleCheckEnabled;
+        this.params.setStaleCheckingEnabled(staleCheckEnabled);
     }
 
     /**
@@ -462,7 +477,7 @@ public class HttpConnection {
                             inputStream.unread(byteRead);
                         }
                     } finally {
-                        socket.setSoTimeout(soTimeout);
+                        socket.setSoTimeout(this.params.getSoTimeout());
                     }
                 }
             } catch (InterruptedIOException e) {
@@ -525,6 +540,31 @@ public class HttpConnection {
     // --------------------------------------------------- Other Public Methods
 
     /**
+     * Returns {@link HttpConnectionParams HTTP protocol parameters} associated with this method.
+     *
+     * @return HTTP parameters.
+     *
+     * @since 2.1
+     */
+    public HttpConnectionParams getParams() {
+        return this.params;
+    }
+
+    /**
+     * Assigns {@link HttpConnectionParams HTTP protocol parameters} for this method.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionParams
+     */
+    public void setParams(final HttpConnectionParams params) {
+        if (params == null) {
+            throw new IllegalArgumentException("Parameters may not be null");
+        }
+        this.params = params;
+    }
+
+    /**
      * Set my {@link Socket}'s timeout, via {@link Socket#setSoTimeout}.  If the
      * connection is already open, the SO_TIMEOUT is changed.  If no connection
      * is open, then subsequent connections will use the timeout value.
@@ -535,13 +575,33 @@ public class HttpConnection {
      * @throws SocketException - if there is an error in the underlying
      * protocol, such as a TCP error.
      * @throws IllegalStateException if I am not connected
+     * 
+     * @deprecated Use {@link HttpConnectionParams#setSoTimeout(int)},
+     * {@link HttpConnection#getParams()}.
      */
     public void setSoTimeout(int timeout)
         throws SocketException, IllegalStateException {
-        LOG.debug("HttpConnection.setSoTimeout(" + timeout + ")");
-        soTimeout = timeout;
-        if (socket != null) {
-            socket.setSoTimeout(timeout);
+        this.params.setSoTimeout(timeout);
+        if (this.socket != null) {
+            this.socket.setSoTimeout(timeout);
+        }
+    }
+
+    /**
+     * Sets <code>SO_TIMEOUT</code> value directly on the underlying {@link Socket socket}. 
+     * This method does not change the default read timeout value set via 
+     * {@link HttpConnectionParams}.
+     *
+     * @param timeout the timeout value
+     * @throws SocketException - if there is an error in the underlying
+     * protocol, such as a TCP error.
+     * @throws IllegalStateException if I am not connected
+     */
+    public void setSocketTimeout(int timeout)
+        throws SocketException, IllegalStateException {
+        assertOpen();
+        if (this.socket != null) {
+            this.socket.setSoTimeout(timeout);
         }
     }
 
@@ -553,14 +613,12 @@ public class HttpConnection {
      * Note: This is not a connection timeout but a timeout on network traffic!
      *
      * @return the timeout value
+     * 
+     * @deprecated Use {@link HttpConnectionParams#getSoTimeout()},
+     * {@link HttpConnection#getParams()}.
      */
     public int getSoTimeout() throws SocketException {
-        LOG.debug("HttpConnection.getSoTimeout()");
-        if (this.socket != null) {
-            return this.socket.getSoTimeout();
-        } else {
-            return this.soTimeout;
-        }
+        return this.params.getSoTimeout();
     }
 
     /**
@@ -568,9 +626,12 @@ public class HttpConnection {
      * until a connection is established. The connection will fail after this
      * amount of time.
      * @param timeout The timeout in milliseconds. 0 means timeout is not used.
+     * 
+     * @deprecated Use {@link HttpConnectionParams#setConnectionTimeout(int)},
+     * {@link HttpConnection#getParams()}.
      */
     public void setConnectionTimeout(int timeout) {
-        this.connectTimeout = timeout;
+        this.params.setConnectionTimeout(timeout);
     }
 
     /**
@@ -599,7 +660,7 @@ public class HttpConnection {
                             ? new DefaultProtocolSocketFactory()
                             : protocolInUse.getSocketFactory());
 
-                if (connectTimeout == 0) {
+                if (this.params.getConnectionTimeout() == 0) {
                     if (localAddress != null) {
                         socket = socketFactory.createSocket(host, port, localAddress, 0);
                     } else {
@@ -615,7 +676,7 @@ public class HttpConnection {
                             }
                         }
                     };
-                    TimeoutController.execute(task, connectTimeout);
+                    TimeoutController.execute(task, this.params.getConnectionTimeout());
                     socket = task.getSocket();
                     if (task.exception != null) {
                         throw task.exception;
@@ -632,11 +693,16 @@ public class HttpConnection {
             situations. In such cases, nagling may be turned off through 
             use of the TCP_NODELAY sockets option." */
 
-            socket.setTcpNoDelay(soNodelay);
-            socket.setSoTimeout(soTimeout);
-            if (sendBufferSize != -1) {
-                socket.setSendBufferSize(sendBufferSize);
-            }
+            socket.setTcpNoDelay(this.params.getTcpNoDelay());
+            socket.setSoTimeout(this.params.getSoTimeout());
+            int sndBufSize = this.params.getSendBufferSize();
+            if (sndBufSize >= 0) {
+                socket.setSendBufferSize(sndBufSize);
+            }        
+            int rcvBufSize = this.params.getReceiveBufferSize();
+            if (rcvBufSize >= 0) {
+                socket.setReceiveBufferSize(rcvBufSize);
+            }        
             inputStream = new PushbackInputStream(socket.getInputStream());
             outputStream = new BufferedOutputStream(
                 new WrappedOutputStream(socket.getOutputStream()),
@@ -651,10 +717,19 @@ public class HttpConnection {
             throw e;
         } catch (TimeoutController.TimeoutException e) {
             if (LOG.isWarnEnabled()) {
-                LOG.warn("The host " + hostName + ":" + portNumber
-                        + " (or proxy " + proxyHostName + ":" + proxyPortNumber
-                        + ") did not accept the connection within timeout of "
-                        + connectTimeout + " milliseconds");
+                StringBuffer buffer = new StringBuffer();
+                buffer.append("The host "); 
+                buffer.append(hostName); 
+                buffer.append(":"); 
+                buffer.append(portNumber); 
+                buffer.append(" (or proxy "); 
+                buffer.append(proxyHostName); 
+                buffer.append(":"); 
+                buffer.append(proxyPortNumber); 
+                buffer.append(") did not accept the connection within timeout of "); 
+                buffer.append(this.params.getConnectionTimeout()); 
+                buffer.append(" milliseconds"); 
+                LOG.warn(buffer.toString()); 
             }
             throw new ConnectionTimeoutException();
         }
@@ -687,8 +762,13 @@ public class HttpConnection {
             (SecureProtocolSocketFactory) protocolInUse.getSocketFactory();
 
         socket = socketFactory.createSocket(socket, hostName, portNumber, true);
-        if (sendBufferSize != -1) {
-            socket.setSendBufferSize(sendBufferSize);
+        int sndBufSize = this.params.getSendBufferSize();
+        if (sndBufSize >= 0) {
+            socket.setSendBufferSize(sndBufSize);
+        }        
+        int rcvBufSize = this.params.getReceiveBufferSize();
+        if (rcvBufSize >= 0) {
+            socket.setReceiveBufferSize(rcvBufSize);
         }        
         inputStream = new PushbackInputStream(socket.getInputStream());
         outputStream = new BufferedOutputStream(
@@ -805,7 +885,7 @@ public class HttpConnection {
                 }
             } finally {
                 try {
-                    socket.setSoTimeout(soTimeout);
+                    socket.setSoTimeout(this.params.getSoTimeout());
                 } catch (IOException ioe) {
                     LOG.debug("An error ocurred while resetting soTimeout, we will assume that"
                         + " no response is available.",
@@ -1146,12 +1226,12 @@ public class HttpConnection {
      * @throws SocketException if an error occurs while setting the socket value
      * 
      * @see Socket#setSendBufferSize(int)
+     * 
+     * @deprecated Use {@link HttpConnectionParams#setSendBufferSize(int)},
+     * {@link HttpConnection#getParams()}.
      */
     public void setSendBufferSize(int sendBufferSize) throws SocketException {
-        this.sendBufferSize = sendBufferSize;
-        if (socket != null) {
-            socket.setSendBufferSize(sendBufferSize);
-        }
+        this.params.setSendBufferSize(sendBufferSize);
     }
 
     // -- Timeout Exception
@@ -1323,9 +1403,6 @@ public class HttpConnection {
     /** My OutputStream. */
     private OutputStream outputStream = null;
     
-    /** the size of the buffer to use for the socket OutputStream */
-    private int sendBufferSize = -1;
-    
     /** An {@link InputStream} for the response to an individual request. */
     private InputStream lastResponseInputStream = null;
     
@@ -1335,11 +1412,8 @@ public class HttpConnection {
     /** the protocol being used */
     private Protocol protocolInUse;
     
-    /** SO_TIMEOUT socket value */
-    private int soTimeout = 0;
-    
-    /** TCP_NODELAY socket value */
-    private boolean soNodelay = true;
+    /** Collection of HTTP parameters associated with this HTTP connection*/
+    private HttpConnectionParams params = new HttpConnectionParams();
     
     /** flag to indicate if this connection can be released, if locked the connection cannot be 
      * released */
@@ -1350,12 +1424,6 @@ public class HttpConnection {
     
     /** Whether I am tunneling a proxy or not */
     private boolean tunnelEstablished = false;
-    
-    /** Whether or not isStale() is used by isOpen() */
-    private boolean staleCheckingEnabled = true;    
-
-    /** Timeout until connection established (Socket created). 0 means no timeout. */
-    private int connectTimeout = 0;
     
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;

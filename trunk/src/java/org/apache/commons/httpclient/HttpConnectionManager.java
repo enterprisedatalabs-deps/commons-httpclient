@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.16 2003/07/16 20:48:27 olegk Exp $
- * $Revision: 1.16 $
- * $Date: 2003/07/16 20:48:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.17 2003/10/22 19:31:00 olegk Exp $
+ * $Revision: 1.17 $
+ * $Date: 2003/10/22 19:31:00 $
  *
  * ====================================================================
  *
@@ -62,6 +62,8 @@
  */
 
 package org.apache.commons.httpclient;
+
+import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 
 /**
  * An interface for classes that manage HttpConnections.
@@ -147,4 +149,24 @@ public interface HttpConnectionManager {
      * @param conn - The HttpConnection to make available.
      */
     void releaseConnection(HttpConnection conn);
+
+    /**
+     * Returns {@link HttpConnectionManagerParams parameters} associated 
+     * with this connection manager.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionManagerParams
+     */
+    public HttpConnectionManagerParams getParams();
+
+    /**
+     * Assigns {@link HttpConnectionManagerParams parameters} for this 
+     * connection manager.
+     * 
+     * @since 2.1
+     * 
+     * @see HttpConnectionManagerParams
+     */
+    public void setParams(final HttpConnectionManagerParams params);
 }
