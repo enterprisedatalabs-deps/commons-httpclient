@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpVersion.java,v 1.2 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpVersion.java,v 1.3 2004/05/09 12:16:12 olegk Exp $
+ * $Revision: 1.3 $
+ * $Date: 2004/05/09 12:16:12 $
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -39,7 +39,7 @@ import junit.framework.TestSuite;
  *
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision: 1.3 $
  */
 public class TestHttpVersion extends TestCase {
 
@@ -57,6 +57,21 @@ public class TestHttpVersion extends TestCase {
 
     // ------------------------------------------------------------------ Tests
     
+    public void testHttpVersionInvalidConstructorInput() throws Exception {
+        try {
+            HttpVersion ver = new HttpVersion(-1, -1); 
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+        try {
+            HttpVersion ver = new HttpVersion(0, -1); 
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            // expected
+        }
+    }
+
     public void testHttpVersionParsing() throws Exception {
         String s = "HTTP/1.1";
         HttpVersion version = HttpVersion.parse(s);
@@ -72,6 +87,12 @@ public class TestHttpVersion extends TestCase {
     }
 
     public void testInvalidHttpVersionParsing() throws Exception {
+        try {
+            HttpVersion.parse(null);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+            //expected
+        }
         try {
             HttpVersion.parse("crap");
             fail("ProtocolException should have been thrown");
@@ -108,17 +129,52 @@ public class TestHttpVersion extends TestCase {
         } catch (ProtocolException e) {
             //expected
         }
+        try {
+            HttpVersion.parse("HTTP/whatever.whatever whatever");
+            fail("ProtocolException should have been thrown");
+        } catch (ProtocolException e) {
+            //expected
+        }
+        try {
+            HttpVersion.parse("HTTP/1.whatever whatever");
+            fail("ProtocolException should have been thrown");
+        } catch (ProtocolException e) {
+            //expected
+        }
     }
 
-    public void testHttpVersionComparison() {
+    public void testHttpVersionEquality() throws Exception {
+        HttpVersion ver1 = new HttpVersion(1, 1); 
+        HttpVersion ver2 = new HttpVersion(1, 1); 
+        
+        assertEquals(ver1.hashCode(), ver2.hashCode());
+        assertTrue(ver1.equals(ver1));
+        assertTrue(ver1.equals(ver2));
+        assertTrue(ver1.equals((Object)ver1));
+        assertTrue(ver1.equals((Object)ver2));
+
+        assertFalse(ver1.equals(new Float(1.1)));
+        
+        try {
+            ver1.equals(null);
+            fail("IllegalArgumentException should have been thrown");
+        } catch (IllegalArgumentException e) {
+        }
+
         assertTrue((new HttpVersion(0, 9)).equals(HttpVersion.HTTP_0_9));
         assertTrue((new HttpVersion(1, 0)).equals(HttpVersion.HTTP_1_0));
         assertTrue((new HttpVersion(1, 1)).equals(HttpVersion.HTTP_1_1));
         assertFalse((new HttpVersion(1, 1)).equals(HttpVersion.HTTP_1_0));
+    }
+
+    public void testHttpVersionComparison() {
         assertTrue(HttpVersion.HTTP_0_9.lessEquals(HttpVersion.HTTP_1_1));
         assertTrue(HttpVersion.HTTP_0_9.greaterEquals(HttpVersion.HTTP_0_9));
         assertFalse(HttpVersion.HTTP_0_9.greaterEquals(HttpVersion.HTTP_1_0));
-    }
-
+        
+        assertTrue(HttpVersion.HTTP_1_0.compareTo((Object)HttpVersion.HTTP_1_1) < 0);
+        assertTrue(HttpVersion.HTTP_1_0.compareTo((Object)HttpVersion.HTTP_0_9) > 0);
+        assertTrue(HttpVersion.HTTP_1_0.compareTo((Object)HttpVersion.HTTP_1_0) == 0);
+   }
 }
 
