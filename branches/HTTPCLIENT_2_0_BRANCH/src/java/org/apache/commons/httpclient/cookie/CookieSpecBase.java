@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/CookieSpecBase.java,v 1.16.2.3 2004/02/22 18:21:15 olegk Exp $
  * $Revision: 1.16.2.3 $
- * $Date: 2004/02/22 18:21:15 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -304,7 +304,7 @@ public class CookieSpecBase implements CookieSpec {
                     "Missing value for expires attribute");
             }
             // trim single quotes around expiry if present
-            // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+            // see issue #5279
             if (paramValue.length() > 1 
                 && paramValue.startsWith("'") 
                 && paramValue.endsWith("'")) {

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.22.2.4 2004/06/05 16:32:01 olegk Exp $
  * $Revision: 1.22.2.4 $
- * $Date: 2004/06/05 16:32:01 $
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -227,7 +227,7 @@ public class TestCookie extends TestCase {
 
     // ------------------------------------------------------------- More Tests
 
-    // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5279
+    // see issue #5279
     public void testQuotedExpiresAttribute() throws Exception {
         String headerValue = "custno=12345;Expires='Thu, 01-Jan-2070 00:00:10 GMT'";
         Cookie[] cookies = cookieParse(DOMAIN_NAME,"/",true,new Header(
