@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.11 2003/01/27 15:57:54 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/27 15:57:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedInputStream.java,v 1.12 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/01/28 04:40:20 $
  *
  * ====================================================================
  *
@@ -83,7 +83,7 @@ import java.io.InputStream;
  * @author Sean C. Sullivan
  * @author Martin Elwin
  * @author Eric Johnson
- * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
  * @since 2.0
  *

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.6 2003/01/23 22:47:45 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/23 22:47:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.7 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -65,10 +66,12 @@ package org.apache.commons.httpclient;
 /**
  * <p>Authentication credentials.</p>
  * <p>
- *  This is just a marker interface, the
- *  current implementation has no methods.
+ * This  is just a marker interface, the  current implementation has no methods.
  * </p>
- * @version $Revision: 1.6 $ $Date: 2003/01/23 22:47:45 $
+ * @author Unascribed
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * 
+ * @version $Revision: 1.7 $ $Date: 2003/01/28 04:40:20 $
  */
 public interface Credentials {
 }

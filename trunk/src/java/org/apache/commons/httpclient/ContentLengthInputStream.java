@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.5 2003/01/27 15:25:45 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/01/27 15:25:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ContentLengthInputStream.java,v 1.6 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/01/28 04:40:20 $
  *
  * ====================================================================
  *
@@ -72,7 +72,7 @@ import java.io.InputStream;
  *
  * @author Ortwin Glück
  * @author Eric Johnson
- * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
  */
 

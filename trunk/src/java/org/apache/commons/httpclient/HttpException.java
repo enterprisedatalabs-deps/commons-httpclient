@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.12 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.12 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.13 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.13 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -81,7 +82,8 @@ package org.apache.commons.httpclient;
  *  <li> 5xx: Server error
  * </ul>
  *
- * @version $Revision: 1.12 $ $Date: 2003/01/23 22:47:46 $
+ * @author Unascribed
+ * @version $Revision: 1.13 $ $Date: 2003/01/28 04:40:20 $
  */
 public class HttpException extends URIException {
 

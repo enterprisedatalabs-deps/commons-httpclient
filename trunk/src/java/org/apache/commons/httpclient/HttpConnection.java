@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.37 2003/01/27 15:25:45 jsdever Exp $
- * $Revision: 1.37 $
- * $Date: 2003/01/27 15:25:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.38 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.38 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -77,8 +78,6 @@ import org.apache.commons.httpclient.util.TimeoutController;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
-
-
 /**
  * An abstraction of an HTTP {@link InputStream} and {@link OutputStream}
  * pair, together with the relevant attributes.
@@ -103,7 +102,9 @@ import org.apache.commons.logging.LogFactory;
  * @author Sean C. Sullivan
  * @author Ortwin Glück
  * @author Jeff Dever
- * @version $Revision: 1.37 $ $Date: 2003/01/27 15:25:45 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * 
+ * @version   $Revision: 1.38 $ $Date: 2003/01/28 04:40:20 $
  */
 public class HttpConnection {
     // ----------------------------------------------------------- Constructors
@@ -153,7 +154,11 @@ public class HttpConnection {
      * @param host the host I should connect to
      * @param port the port I should connect to
      */
-    public HttpConnection(String proxyHost, int proxyPort, String host, int port) {
+    public HttpConnection(
+        String proxyHost,
+        int proxyPort,
+        String host,
+        int port) {
         this(proxyHost, proxyPort, host, port, false);
     }
 
@@ -171,15 +176,18 @@ public class HttpConnection {
      * @see #HttpConnection(String, int, String, int, Protocol)
      *  
      */
-    public HttpConnection(String proxyHost, int proxyPort, String host,
-    int port, boolean secure) {
-        this( 
-            proxyHost, 
-            proxyPort, 
-            host, 
-            port, 
-            Protocol.getProtocol( secure ? "https" : "http" )
-        );
+    public HttpConnection(
+        String proxyHost,
+        int proxyPort,
+        String host,
+        int port,
+        boolean secure) {
+        this(
+            proxyHost,
+            proxyPort,
+            host,
+            port,
+            Protocol.getProtocol(secure ? "https" : "http"));
     }
 
     /**
@@ -187,45 +195,59 @@ public class HttpConnection {
      * 
      * @param hostConfiguration the host/proxy/protocol to use
      */
-    public HttpConnection( HostConfiguration hostConfiguration ) {
+    public HttpConnection(HostConfiguration hostConfiguration) {
         this(
             hostConfiguration.getProxyHost(),
             hostConfiguration.getProxyPort(),
             hostConfiguration.getHost(),
             hostConfiguration.getPort(),
-            hostConfiguration.getProtocol()        
-        );
+            hostConfiguration.getProtocol());
     }
 
+    /**
+     * Create an instance
+     * 
+     * @param proxyHost the host I should proxy via
+     * @param proxyPort the port I should proxy via
+     * @param host the host I should connect to. Parameter value must be non-null.
+     * @param port the port I should connect to
+     * @param protocol The protocol to use.
+     */
     public HttpConnection(
-        String proxyHost, 
-        int proxyPort, 
+        String proxyHost,
+        int proxyPort,
         String host,
-        int port, 
-        Protocol protocol
-    ) {
+        int port,
+        Protocol protocol) {
 
-        if( log.isDebugEnabled() ){
-            log.debug(
+        if (LOG.isDebugEnabled()) {
+            LOG.debug(
                 "HttpConnectionManager.getConnection:  creating "
-                + " connection for " + host + ":" + port + " via " + proxyHost
-                + ":" + proxyPort + " using protocol: " + protocol
-            );
+                    + " connection for "
+                    + host
+                    + ":"
+                    + port
+                    + " via "
+                    + proxyHost
+                    + ":"
+                    + proxyPort
+                    + " using protocol: "
+                    + protocol);
         }
-        
-        if ( host == null ) {
+
+        if (host == null) {
             throw new IllegalArgumentException("host parameter is null");
-        }        
-        if ( protocol == null ) {
-            throw new IllegalArgumentException( "protocol is null" );
         }
-        
+        if (protocol == null) {
+            throw new IllegalArgumentException("protocol is null");
+        }
+
         _proxyHost = proxyHost;
         _proxyPort = proxyPort;
         _host = host;
-        _port = protocol.resolvePort( port );
+        _port = protocol.resolvePort(port);
         _protocol = protocol;
-        
+
     }
 
     // ------------------------------------------ Attribute Setters and Getters
@@ -296,8 +318,8 @@ public class HttpConnection {
      * @throws IllegalStateException if I am already connected
      */
     public void setProxyHost(String host) throws IllegalStateException {
-       assertNotOpen();
-       _proxyHost = host;
+        assertNotOpen();
+        _proxyHost = host;
     }
 
     /**
@@ -316,8 +338,8 @@ public class HttpConnection {
      * @throws IllegalStateException if I am already connected
      */
     public void setProxyPort(int port) throws IllegalStateException {
-       assertNotOpen();
-       _proxyPort = port;
+        assertNotOpen();
+        _proxyPort = port;
     }
 
     /**
@@ -351,27 +373,26 @@ public class HttpConnection {
      */
     public void setSecure(boolean secure) throws IllegalStateException {
         assertNotOpen();
-        _protocol = (
-            secure 
-            ? Protocol.getProtocol( "https" ) 
-            : Protocol.getProtocol( "http" )
-        );
+        _protocol =
+            (secure
+                ? Protocol.getProtocol("https")
+                : Protocol.getProtocol("http"));
     }
 
     /**
      * Sets the protocol used by this connection.
      * 
-     * @param protocol
+     * @param protocol The new protocol.
      */
-    public void setProtocol( Protocol protocol ) {
+    public void setProtocol(Protocol protocol) {
         assertNotOpen();
-        
-        if ( protocol == null ) {
-            throw new IllegalArgumentException( "protocol is null" );
+
+        if (protocol == null) {
+            throw new IllegalArgumentException("protocol is null");
         }
-        
+
         _protocol = protocol;
-        
+
     }
 
     /**
@@ -441,10 +462,10 @@ public class HttpConnection {
      * @throws IllegalStateException if I am not connected
      */
     public void setSoTimeout(int timeout)
-    throws SocketException, IllegalStateException {
-        log.debug("HttpConnection.setSoTimeout("+ timeout +")");
-        _so_timeout = timeout;
-        if(_socket != null){
+        throws SocketException, IllegalStateException {
+        LOG.debug("HttpConnection.setSoTimeout(" + timeout + ")");
+        soTimeout = timeout;
+        if (_socket != null) {
             _socket.setSoTimeout(timeout);
         }
     }
@@ -456,7 +477,7 @@ public class HttpConnection {
      * @param timeout The timeout in milliseconds. 0 means timeout is not used.
      */
     public void setConnectionTimeout(int timeout) {
-        this.connect_timeout = timeout;
+        this.connectTimeout = timeout;
     }
 
     /**
@@ -467,38 +488,40 @@ public class HttpConnection {
      * @throws IOException when there are errors opening the connection
      */
     public void open() throws IOException {
-        log.trace("enter HttpConnection.open()");
+        LOG.trace("enter HttpConnection.open()");
 
         assertNotOpen(); // ??? is this worth doing?
         try {
             if (null == _socket) {
-                
+
                 final String host = (null == _proxyHost) ? _host : _proxyHost;
                 final int port = (null == _proxyHost) ? _port : _proxyPort;
-                
-                _usingSecureSocket = isSecure() && !isProxied();                
-                
-                final ProtocolSocketFactory socketFactory = (
-                    isSecure() && !isProxied()
-                    ? _protocol.getSocketFactory()
-                    : new DefaultProtocolSocketFactory()
-                );
-                
-                if (connect_timeout == 0) {
-                    _socket = socketFactory.createSocket(host,port);
+
+                _usingSecureSocket = isSecure() && !isProxied();
+
+                final ProtocolSocketFactory socketFactory =
+                    (isSecure()
+                        && !isProxied()
+                            ? _protocol.getSocketFactory()
+                            : new DefaultProtocolSocketFactory());
+
+                if (connectTimeout == 0) {
+                    _socket = socketFactory.createSocket(host, port);
                 } else {
                     SocketTask task = new SocketTask() {
                         public void doit() throws IOException {
-                            s = socketFactory.createSocket(host,port);
+                            setSocket(socketFactory.createSocket(host, port));
                         }
                     };
-                    TimeoutController.execute(task, connect_timeout);
-                    _socket = task.s;
-                    if (task.exception != null) throw task.exception;
+                    TimeoutController.execute(task, connectTimeout);
+                    _socket = task.getSocket();
+                    if (task.exception != null) {
+                        throw task.exception;
+                    }
                 }
-                
+
             }
-            
+
             /*
             "Nagling has been broadly implemented across networks, 
             including the Internet, and is generally performed by default 
@@ -506,9 +529,9 @@ public class HttpConnection {
             highly interactive environments, such as some client/server 
             situations. In such cases, nagling may be turned off through 
             use of the TCP_NODELAY sockets option." */
-            
-            _socket.setTcpNoDelay(_so_nodelay);
-            _socket.setSoTimeout(_so_timeout);
+
+            _socket.setTcpNoDelay(soNodelay);
+            _socket.setSoTimeout(soTimeout);
             _input = _socket.getInputStream();
             _output = _socket.getOutputStream();
             _open = true;
@@ -518,48 +541,58 @@ public class HttpConnection {
             closeSocketAndStreams();
             throw e;
         } catch (TimeoutController.TimeoutException e) {
-            if (log.isWarnEnabled()) {
-                log.warn("The host "+ _host +":"+ _port +" (or proxy "+
-                 _proxyHost +":"+ _proxyPort +") did not accept the connection "+
-                 "within timeout of "+ connect_timeout +" milliseconds");
+            if (LOG.isWarnEnabled()) {
+                LOG.warn(
+                    "The host "
+                        + _host
+                        + ":"
+                        + _port
+                        + " (or proxy "
+                        + _proxyHost
+                        + ":"
+                        + _proxyPort
+                        + ") did not accept the connection "
+                        + "within timeout of "
+                        + connectTimeout
+                        + " milliseconds");
             }
             throw new ConnectionTimeoutException();
         }
     }
 
     /**
-     * Calling this method indicates that the proxy has successfully created
-     * the tunnel to the host. The socket will be switched to the secure socket.
-     * Subsequent communication is done via the secure socket. The method can only
-     * be called once on a proxied secure connection.
+     * Calling this method indicates that the proxy has successfully created the
+     * tunnel to the host. The socket will be switched to the secure socket.
+     * Subsequent communication is done via the secure socket. The method can
+     * only be called once on a proxied secure connection.
      *
      * @throws IllegalStateException if connection is not secure and proxied or
      * if the socket is already secure.
      * @throws IOException if an error occured creating the secure socket
      */
-    public void tunnelCreated()
-    throws IllegalStateException, IOException {
-        log.trace("enter HttpConnection.tunnelCreated()");
+    public void tunnelCreated() throws IllegalStateException, IOException {
+        LOG.trace("enter HttpConnection.tunnelCreated()");
 
         if (!isSecure() || !isProxied()) {
-            throw new IllegalStateException("Connection must be secure and proxied to use this feature");
+            throw new IllegalStateException(
+                "Connection must be secure "
+                    + "and proxied to use this feature");
         }
-        
+
         if (_usingSecureSocket) {
             throw new IllegalStateException("Already using a secure socket");
         }
 
-        SecureProtocolSocketFactory socketFactory = (SecureProtocolSocketFactory)
-            _protocol.getSocketFactory();
+        SecureProtocolSocketFactory socketFactory =
+            (SecureProtocolSocketFactory) _protocol.getSocketFactory();
 
         _socket = socketFactory.createSocket(_socket, _host, _port, true);
         _input = _socket.getInputStream();
         _output = _socket.getOutputStream();
         _usingSecureSocket = true;
         _tunnelEstablished = true;
-        log.debug("Secure tunnel created");
+        LOG.debug("Secure tunnel created");
     }
-
 
     /**
      * Indicates if the connection is completely transparent from end to end.
@@ -580,8 +613,8 @@ public class HttpConnection {
      * @return a stream to write the request to
      */
     public OutputStream getRequestOutputStream()
-    throws IOException, IllegalStateException {
-        log.trace("enter HttpConnection.getRequestOutputStream()");
+        throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.getRequestOutputStream()");
         assertOpen();
         return _output;
     }
@@ -599,7 +632,7 @@ public class HttpConnection {
      */
     public OutputStream getRequestOutputStream(boolean useChunking)
         throws IOException, IllegalStateException {
-        log.trace("enter HttpConnection.getRequestOutputStream(boolean)");
+        LOG.trace("enter HttpConnection.getRequestOutputStream(boolean)");
 
         assertOpen();
         if (useChunking) {
@@ -625,14 +658,20 @@ public class HttpConnection {
      * @deprecated Use getResponseInputStream() instead.
      */
     public InputStream getResponseInputStream(HttpMethod method)
-    throws IOException, IllegalStateException {
-        log.trace("enter HttpConnection.getResponseInputStream(HttpMethod)");
+        throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.getResponseInputStream(HttpMethod)");
         return getResponseInputStream();
     }
 
+    /**
+     * Return the response input stream
+     * @return InputStream The response input stream.
+     * @throws IOException If an IO problem occurs
+     * @throws IllegalStateException If the connection isn't open.
+     */
     public InputStream getResponseInputStream()
-    throws IOException, IllegalStateException {
-        log.trace("enter HttpConnection.getResponseInputStream()");
+        throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.getResponseInputStream()");
         assertOpen();
         return _input;
     }
@@ -647,11 +686,10 @@ public class HttpConnection {
      * @see #write(byte[],int,int)
      */
     public void write(byte[] data)
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.write(byte[])");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.write(byte[])");
         this.write(data, 0, data.length);
     }
-
 
     /**
      * Write <i>length</i> bytes in <i>data</i> starting at
@@ -670,37 +708,41 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      */
     public void write(byte[] data, int offset, int length)
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.write(byte[], int, int)");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.write(byte[], int, int)");
 
-        if (offset+length > data.length){
-            throw new HttpRecoverableException("Unable to write:" +
-                    " offset=" + offset +
-                    " length=" + length +
-                    " data.length=" + data.length);
-        }else if (data.length <= 0){
-            throw new HttpRecoverableException("Unable to write:" +
-                    " data.length=" + data.length);
+        if (offset + length > data.length) {
+            throw new HttpRecoverableException(
+                "Unable to write:"
+                    + " offset="
+                    + offset
+                    + " length="
+                    + length
+                    + " data.length="
+                    + data.length);
+        } else if (data.length <= 0) {
+            throw new HttpRecoverableException(
+                "Unable to write:" + " data.length=" + data.length);
         }
 
         assertOpen();
 
-        if(wireLog.isDebugEnabled()) {
-            String data_str =  new String(data, offset, length, "ISO-8859-1");
-            wireLog.debug(">> \"" + data_str + "\" [\\r\\n]" );
+        if (WIRE_LOG.isDebugEnabled()) {
+            String dataString = new String(data, offset, length, "ISO-8859-1");
+            WIRE_LOG.debug(">> \"" + dataString + "\" [\\r\\n]");
         }
         try {
             _output.write(data, offset, length);
-        } catch(SocketException se){
-            log.debug("HttpConnection: Socket exception while writing data", se);
+        } catch (SocketException se) {
+            LOG.debug(
+                "HttpConnection: Socket exception while writing data",
+                se);
             throw new HttpRecoverableException(se.toString());
-        } catch(IOException ioe) {
-            log.debug("HttpConnection: Exception while writing data", ioe);
+        } catch (IOException ioe) {
+            LOG.debug("HttpConnection: Exception while writing data", ioe);
             throw ioe;
         }
     }
-
-
 
     /**
      * Write the specified bytes, followed by <tt>"\r\n".getBytes()</tt> to my
@@ -712,22 +754,22 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      */
     public void writeLine(byte[] data)
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.writeLine(byte[])");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.writeLine(byte[])");
 
         assertOpen();
-        if(wireLog.isDebugEnabled() && (data.length > 0)) {
-            String data_str =  HttpConstants.getContentString(data);
-            wireLog.debug(">> \"" + data_str.trim() + "\" [\\r\\n]" );
+        if (WIRE_LOG.isDebugEnabled() && (data.length > 0)) {
+            String dataString = HttpConstants.getContentString(data);
+            WIRE_LOG.debug(">> \"" + dataString.trim() + "\" [\\r\\n]");
         }
-        try{
+        try {
             _output.write(data);
             writeLine();
-        } catch(SocketException se){
-            log.info("SocketException while writing data to output", se);
+        } catch (SocketException se) {
+            LOG.info("SocketException while writing data to output", se);
             throw new HttpRecoverableException(se.toString());
-        } catch(IOException ioe){
-            log.info("IOException while writing data to output", ioe);
+        } catch (IOException ioe) {
+            LOG.info("IOException while writing data to output", ioe);
             throw ioe;
         }
     }
@@ -741,21 +783,20 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      */
     public void writeLine()
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.writeLine()");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.writeLine()");
 
-        wireLog.debug(">> [\\r\\n]");
-        try{
+        WIRE_LOG.debug(">> [\\r\\n]");
+        try {
             _output.write(CRLF);
-        } catch(SocketException se){
-            log.warn("HttpConnection: Socket exception while writing data", se);
+        } catch (SocketException se) {
+            LOG.warn("HttpConnection: Socket exception while writing data", se);
             throw new HttpRecoverableException(se.toString());
-        } catch(IOException ioe){
-            log.warn("HttpConnection: IO exception while writing data", ioe);
+        } catch (IOException ioe) {
+            LOG.warn("HttpConnection: IO exception while writing data", ioe);
             throw ioe;
         }
     }
-
 
     /**
      * Write the specified String (as bytes) to my output stream.
@@ -767,8 +808,8 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      */
     public void print(String data)
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.print(String)");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.print(String)");
         write(HttpConstants.getBytes(data));
     }
 
@@ -783,8 +824,8 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      */
     public void printLine(String data)
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.printLine(String)");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.printLine(String)");
         writeLine(HttpConstants.getBytes(data));
     }
 
@@ -797,8 +838,8 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      */
     public void printLine()
-    throws IOException, IllegalStateException, HttpRecoverableException {
-        log.trace("enter HttpConnection.printLine()");
+        throws IOException, IllegalStateException, HttpRecoverableException {
+        LOG.trace("enter HttpConnection.printLine()");
         writeLine();
     }
 
@@ -809,31 +850,30 @@ public class HttpConnection {
      * @throws IOException if an I/O problem occurs
      * @return a line from the response
      */
-    public String readLine()
-    throws IOException, IllegalStateException {
-        log.trace("enter HttpConnection.readLine()");
+    public String readLine() throws IOException, IllegalStateException {
+        LOG.trace("enter HttpConnection.readLine()");
 
         assertOpen();
         StringBuffer buf = new StringBuffer();
-        for(;;) {
+        while (true) {
             int ch = _input.read();
-            if(ch < 0) {
-                if(buf.length() == 0) {
+            if (ch < 0) {
+                if (buf.length() == 0) {
                     return null;
                 } else {
                     break;
                 }
             } else if (ch == '\r') {
-//                LOG.debug("HttpConnection.readLine() found \\r, continuing");
+                //                LOG.debug("HttpConnection.readLine() found \\r, continuing");
                 continue;
             } else if (ch == '\n') {
-//                LOG.debug("HttpConnection.readLine() found \\n, breaking");
+                //                LOG.debug("HttpConnection.readLine() found \\n, breaking");
                 break;
             }
-            buf.append((char)ch);
+            buf.append((char) ch);
         }
-        if(wireLog.isDebugEnabled() && buf.length() > 0) {
-            wireLog.debug("<< \"" + buf.toString() + "\" [\\r\\n]");
+        if (WIRE_LOG.isDebugEnabled() && buf.length() > 0) {
+            WIRE_LOG.debug("<< \"" + buf.toString() + "\" [\\r\\n]");
         }
         return (buf.toString());
     }
@@ -842,19 +882,19 @@ public class HttpConnection {
      * Shutdown my {@link Socket}'s output, via {@link Socket#shutdownOutput}.
      */
     public void shutdownOutput() {
-        log.trace("enter HttpConnection.shutdownOutput()");
+        LOG.trace("enter HttpConnection.shutdownOutput()");
 
         try {
             // Socket.shutdownOutput is a JDK 1.3
             // method. We'll use reflection in case
             // we're running in an older VM
             Class[] paramsClasses = new Class[0];
-            Method shutdownOutput = _socket.getClass().getMethod
-                ("shutdownOutput", paramsClasses);
+            Method shutdownOutput =
+                _socket.getClass().getMethod("shutdownOutput", paramsClasses);
             Object[] params = new Object[0];
             shutdownOutput.invoke(_socket, params);
         } catch (Exception ex) {
-            log.debug("Unexpected Exception caught", ex);
+            LOG.debug("Unexpected Exception caught", ex);
             // Ignore, and hope everything goes right
         }
         // close output stream?
@@ -864,7 +904,7 @@ public class HttpConnection {
      * Close my socket and streams.
      */
     public void close() {
-        log.trace("enter HttpConnection.close()");
+        LOG.trace("enter HttpConnection.close()");
         closeSocketAndStreams();
     }
 
@@ -883,22 +923,24 @@ public class HttpConnection {
     public void setHttpConnectionManager(HttpConnectionManager httpConnectionManager) {
         this.httpConnectionManager = httpConnectionManager;
     }
-    
+
+    /**
+     * Release the connection.
+     */
     public void releaseConnection() {
-        log.trace("enter HttpConnection.releaseConnection()");
-        if ( httpConnectionManager != null ) {
-            httpConnectionManager.releaseConnection( this );   
-        }   
+        LOG.trace("enter HttpConnection.releaseConnection()");
+        if (httpConnectionManager != null) {
+            httpConnectionManager.releaseConnection(this);
+        }
     }
 
     // ------------------------------------------------------ Protected Methods
-
 
     /**
      * Close everything out.
      */
     protected void closeSocketAndStreams() {
-        log.trace("enter HttpConnection.closeSockedAndStreams()");
+        LOG.trace("enter HttpConnection.closeSockedAndStreams()");
 
         // no longer care about previous responses...
         _lastResponseInput = null;
@@ -906,8 +948,8 @@ public class HttpConnection {
         if (null != _input) {
             try {
                 _input.close();
-            } catch(Exception ex) {
-            log.debug("Exception caught when closing input", ex);
+            } catch (Exception ex) {
+                LOG.debug("Exception caught when closing input", ex);
                 // ignored
             }
             _input = null;
@@ -916,8 +958,8 @@ public class HttpConnection {
         if (null != _output) {
             try {
                 _output.close();
-            } catch(Exception ex) {
-            log.debug("Exception caught when closing output", ex);
+            } catch (Exception ex) {
+                LOG.debug("Exception caught when closing output", ex);
                 // ignored
             }
             _output = null;
@@ -926,8 +968,8 @@ public class HttpConnection {
         if (null != _socket) {
             try {
                 _socket.close();
-            } catch(Exception ex) {
-            log.debug("Exception caught when closing socket", ex);
+            } catch (Exception ex) {
+                LOG.debug("Exception caught when closing socket", ex);
                 // ignored
             }
             _socket = null;
@@ -942,9 +984,8 @@ public class HttpConnection {
      *
      * @throws IllegalStateException if connected
      */
-    protected void assertNotOpen()
-    throws IllegalStateException {
-        if(_open) {
+    protected void assertNotOpen() throws IllegalStateException {
+        if (_open) {
             throw new IllegalStateException("Connection is open");
         }
     }
@@ -954,9 +995,8 @@ public class HttpConnection {
      *
      * @throws IllegalStateException if not connected
      */
-    protected void assertOpen()
-    throws IllegalStateException {
-        if(!_open) {
+    protected void assertOpen() throws IllegalStateException {
+        if (!_open) {
             throw new IllegalStateException("Connection is not open");
         }
     }
@@ -966,32 +1006,56 @@ public class HttpConnection {
      * Signals that a timeout occured while opening the socket.
      */
     public class ConnectionTimeoutException extends IOException {
+        /** Create an instance */
         public ConnectionTimeoutException() {
         }
     }
 
-    // -- Helper
+    /**
+     * Helper class for wrapping socket based tasks.
+     */
     private abstract class SocketTask implements Runnable {
-        public Socket s;
-        public IOException exception;
+        /** The socket */
+        private Socket socket;
+        /** The exception */
+        private IOException exception;
 
+        /**
+         * Set the socket.
+         * @param newSocket The new socket.
+         */
+        protected void setSocket(final Socket newSocket) {
+            socket = newSocket;
+        }
+        /**
+         * Return the socket.
+         * @return Socket The socket.
+         */
+        protected Socket getSocket() {
+            return socket;
+        }
+        /**
+         * Perform the logic.
+         * @throws IOException If an IO problem occurs
+         */
         public abstract void doit() throws IOException;
 
+        /** Execute the logic in this object and keep track of any exceptions. */
         public void run() {
             try {
                 doit();
-            } catch(IOException e) {
+            } catch (IOException e) {
                 exception = e;
             }
         }
     }
-    
+
     // ------------------------------------------------------------- Attributes
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HttpConnection.class);
+    private static final Log LOG = LogFactory.getLog(HttpConnection.class);
     /** Log for any wire messages. */
-    private static final Log wireLog = LogFactory.getLog("httpclient.wire");
+    private static final Log WIRE_LOG = LogFactory.getLog("httpclient.wire");
     /** My host. */
     private String _host = null;
     /** My port. */
@@ -1015,15 +1079,15 @@ public class HttpConnection {
     /** <tt>"\r\n"</tt>, as bytes. */
     private static final byte[] CRLF = HttpConstants.getBytes("\r\n");
     /** SO_TIMEOUT socket value */
-    private int _so_timeout = 0;
+    private int soTimeout = 0;
     /** TCP_NODELAY socket value */
-    private boolean _so_nodelay = true;
+    private boolean soNodelay = true;
     /** Whether or not the _socket is a secure one. Note the difference to _ssl */
     private boolean _usingSecureSocket = false;
     /** Whether I am tunneling a proxy or not */
     private boolean _tunnelEstablished = false;
     /** Timeout until connection established (Socket created). 0 means no timeout. */
-    private int connect_timeout = 0;
+    private int connectTimeout = 0;
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;
 }

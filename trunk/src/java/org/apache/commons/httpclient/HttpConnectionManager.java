@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.14 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnectionManager.java,v 1.15 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.15 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -62,12 +63,14 @@
 
 package org.apache.commons.httpclient;
 
-
 /**
  * An interface for classes that manage HttpConnections.
  * 
  * @see org.apache.commons.httpclient.HttpConnection
  * @see org.apache.commons.httpclient.HttpClient#HttpClient(HttpConnectionManager)
+ *
+ * @author Unascribed
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
  * @since 2.0
  */
@@ -87,7 +90,7 @@ public interface HttpConnectionManager {
      * 
      * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration);
+    HttpConnection getConnection(HostConfiguration hostConfiguration);
 
     /**
      * Gets an HttpConnection for a given host configuration. If a connection is
@@ -104,12 +107,12 @@ public interface HttpConnectionManager {
      * 
      * @return an HttpConnection for the given configuraiton
      * 
-     * @exception org.apache.commons.httpclient.HttpException if no connection
-     * becomes available before the timeout expires
+     * @throws HttpException if no connection becomes available before the
+     * timeout expires
      * 
      * @see HttpConnection#setHttpConnectionManager(HttpConnectionManager)
      */
-    public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
+    HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
         throws HttpException;
 
     /**
@@ -117,6 +120,5 @@ public interface HttpConnectionManager {
      *
      * @param conn - The HttpConnection to make available.
      */
-    public void releaseConnection(HttpConnection conn);
-
+    void releaseConnection(HttpConnection conn);
 }

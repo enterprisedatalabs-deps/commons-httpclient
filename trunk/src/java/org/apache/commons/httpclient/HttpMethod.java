@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.22 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.22 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.23 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -67,14 +68,15 @@ import java.io.InputStream;
 
 /**
  * <p>
- * A request to be applied to an {@link HttpConnection},
- * and a container for the associated response.
+ * A request to be applied to an {@link HttpConnection}, and a container for the
+ * associated response.
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rod Waldhoff
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.22 $ $Date: 2003/01/23 22:47:46 $
+ * @version $Revision: 1.23 $ $Date: 2003/01/28 04:40:20 $
  * @since 1.0
  */
 public interface HttpMethod {
@@ -86,20 +88,20 @@ public interface HttpMethod {
      * for example <tt>"GET"</tt> or <tt>"POST"</tt>.
      * @return the name of this method
      */
-    public String getName();
+    String getName();
 
     /**
      * Gets the host configuration for this method.
      * 
      * @return the HostConfiguration or <code>null</code> if none is set
      */
-    public HostConfiguration getHostConfiguration();
+    HostConfiguration getHostConfiguration();
 
     /**
      * Set the path part of my request.
      * @param path the path to request
      */
-    public void setPath(String path);
+    void setPath(String path);
 
     /**
      * Get the path part of my request.  
@@ -111,7 +113,7 @@ public interface HttpMethod {
      * case, HttpClient returns the 301 or 302 status code).
      * @return the path to request
      */
-    public String getPath();
+    String getPath();
 
     /**
      * Gets the URI for this method.  The URI will be absolute if the host
@@ -121,18 +123,20 @@ public interface HttpMethod {
      * 
      * @throws URIException if a URI cannot be constructed
      */
-    public URI getURI() throws URIException;
+    URI getURI() throws URIException;
 
     /**
-     * Turns strict mode on or off.  In strict mode (the default)
-     * we following the letter of RFC 2616, the Http 1.1 specification.
-     * If strict mode is turned off we attempt to violate the specification
-     * in the same way that most Http user agent's do (and many HTTP servers
-     * expect.
+     * <p>Turns strict mode on or off.  In strict mode (the default) we
+     * following the letter of RFC 2616, the Http 1.1 specification. If strict
+     * mode is turned off we attempt to violate the specification in the same
+     * way that most Http user agent's do (and many HTTP servers expect.</p>
      *
-     * NOTE:  StrictMode is currently experimental and its functionlaity may change in the future.
+     * <p>NOTE:  StrictMode is currently experimental and its functionaity may
+     * change in the future.</p>
+     * 
+     * @param strictMode True to enable strict mode.
      */
-    public void setStrictMode(boolean strictMode);
+    void setStrictMode(boolean strictMode);
 
     /**
      * Returns the value of strictMode.
@@ -141,7 +145,7 @@ public interface HttpMethod {
      *
      * @return true if strict mode is enabled.
      */
-    public boolean isStrictMode();
+    boolean isStrictMode();
      
     /**
      * Set the specified request header, overwriting any
@@ -150,7 +154,7 @@ public interface HttpMethod {
      * @param headerName the header's name
      * @param headerValue the header's value
      */
-    public void setRequestHeader(String headerName, String headerValue);
+    void setRequestHeader(String headerName, String headerValue);
 
     /**
      * Set the specified request header, overwriting any
@@ -158,7 +162,7 @@ public interface HttpMethod {
      * Note that header-name matching is case insensitive.
      * @param header the header
      */
-    public void setRequestHeader(Header header);
+    void setRequestHeader(Header header);
 
     /**
      * Adds the specified request header, NOT overwriting any
@@ -167,7 +171,7 @@ public interface HttpMethod {
      * @param headerName the header's name
      * @param headerValue the header's value
      */
-    public void addRequestHeader(String headerName, String headerValue);
+    void addRequestHeader(String headerName, String headerValue);
 
     /**
      * Adds the specified request header, NOT overwriting any
@@ -175,7 +179,7 @@ public interface HttpMethod {
      * Note that header-name matching is case insensitive.
      * @param header the header
      */
-    public void addRequestHeader(Header header);
+    void addRequestHeader(Header header);
 
     /**
      * Get the request header associated with the given name.
@@ -183,118 +187,131 @@ public interface HttpMethod {
      * @param headerName the header name
      * @return the header
      */
-    public Header getRequestHeader(String headerName);
+    Header getRequestHeader(String headerName);
 
     /**
      * Remove all request headers associated with the given name.
      * Note that header-name matching is case insensitive.
      * @param headerName the header name
      */
-    public void removeRequestHeader(String headerName);
+    void removeRequestHeader(String headerName);
 
     /**
      * Whether or not I should automatically follow
      * HTTP redirects (status code 302, etc.)
      * @return <tt>true</tt> if I will automatically follow HTTP redirects
      */
-    public boolean getFollowRedirects();
+    boolean getFollowRedirects();
 
     /**
-     * Set whether or not I should automatically follow
-     * HTTP redirects (status code 302, etc.)
+     * Set whether or not I should automatically follow HTTP redirects (status
+     * code 302, etc.)
+     * @param followRedirects True if I should automatically follow redirects.
      */
-    public void setFollowRedirects(boolean followRedirects);
+    void setFollowRedirects(boolean followRedirects);
 
     /**
      * Set my query string.
      * @param queryString the query string
      */
-    public void setQueryString(String queryString);
+    void setQueryString(String queryString);
 
     /**
      * Set my query string.
      * @param params an array of {@link NameValuePair}s
      *               to add as query string parameterss
      */
-    public void setQueryString(NameValuePair[] params);
+    void setQueryString(NameValuePair[] params);
 
     /**
      * Get my query string.
      * @return my query string
      */
-    public String getQueryString();
+    String getQueryString();
 
     /**
      * Return an array of my request headers.
+     * @return an array of request headers.
      */
-    public Header[] getRequestHeaders();
+    Header[] getRequestHeaders();
 
     // ---------------------------------------------------------------- Queries
 
     /**
      * Confirm that I am ready to execute.
+     * @return True if I am ready to execute.
      */
-    public boolean validate();
+    boolean validate();
 
     /**
      * Return the status code associated with the latest response.
+     * @return the status code.
      */
-    public int getStatusCode();
+    int getStatusCode();
 
     /**
-     * Return the status text (or "reason phrase") associated with the latest response.
+     * Return the status text (or "reason phrase") associated with the latest
+     * response.
+     * @return The status text.
      */
-    public String getStatusText();
+    String getStatusText();
 
     /**
      * Return an array of my response headers.
+     * @return An array of all the response headers.
      */
-    public Header[] getResponseHeaders();
+    Header[] getResponseHeaders();
 
     /**
-     * Return the specified response header.
-     * Note that header-name matching is case insensitive.
+     * Return the specified response header. Note that header-name matching is
+     * case insensitive.
+     * @param headerName The name of the header to be returned.
+     * @return The specified response header.
      */
-    public Header getResponseHeader(String headerName);
+    Header getResponseHeader(String headerName);
 
     /**
      * Return an array of my response footers
      * @return <tt>null</tt> if no footers are available
      */
-    public Header[] getResponseFooters();
+    Header[] getResponseFooters();
 
     /**
-     * Return the specified response footer.
-     * Note that footer-name matching is case insensitive.
+     * Return the specified response footer. Note that footer-name matching is
+     * case insensitive.
+     * @param footerName The name of the footer.
+     * @return The response footer.
      */
-    public Header getResponseFooter(String footerName);
+    Header getResponseFooter(String footerName);
 
     /**
-     * Return my response body, if any,
-     * as a byte array.
-     * Otherwise return <tt>null</tt>.
+     * Return my response body, if any, as a byte array. Otherwise return
+     * <tt>null</tt>.
+     * @return The response body.
      */
-    public byte[] getResponseBody();
+    byte[] getResponseBody();
 
     /**
-     * Return my response body, if any,
-     * as a {@link String}.
-     * Otherwise return <tt>null</tt>.
+     * Return my response body, if any, as a {@link String}. Otherwise return
+     * <tt>null</tt>.
+     * @return response body.
      */
-    public String getResponseBodyAsString();
+    String getResponseBodyAsString();
 
     /**
-     * Return my response body, if any,
-     * as an {@link InputStream}.
-     * Otherwise return <tt>null</tt>.
+     * Return my response body, if any, as an {@link InputStream}. Otherwise
+     * return <tt>null</tt>.
+     * @return As above.
+     * @throws IOException If an IO problem occurs.
      */
-    public InputStream getResponseBodyAsStream() throws IOException;
+    InputStream getResponseBodyAsStream() throws IOException;
 
     /**
      * Return <tt>true</tt> if I have been {@link #execute executed}
      * but not recycled.
+     * @return true if this has been used.
      */
-    public boolean hasBeenUsed();
+    boolean hasBeenUsed();
 
     // --------------------------------------------------------- Action Methods
 
@@ -309,34 +326,36 @@ public interface HttpMethod {
      *
      * @return the integer status code if one was obtained, or <tt>-1</tt>
      */
-    public int execute(HttpState state, HttpConnection connection) 
-    throws HttpException, IOException;
+    int execute(HttpState state, HttpConnection connection) 
+        throws HttpException, IOException;
 
     /**
      * Recycle this method so that it can be used again.
      * Note that all of my instance variables will be reset
      * once this method has been called.
      */
-    public void recycle();
+    void recycle();
 
     /**
      * Releases the connection being used by this method.  In particular the
      * connection is used to read the response(if there is one) and will be held
      * until the response has been read.
      */
-    public void releaseConnection();
+    void releaseConnection();
 
     /**
      * Use this method internally to add footers.
+     * @param footer The footer to add.
      * @since 2.0
      */
-    public void addResponseFooter(Header footer);
+    void addResponseFooter(Header footer);
 
     /** 
      * Return the Status-Line from the response.
+     * @return The status line
      * @since 2.0
      */
-    public StatusLine getStatusLine();
+    StatusLine getStatusLine();
 
     /**
      * Whether or not I should automatically process responses where
@@ -345,7 +364,7 @@ public interface HttpMethod {
      * @return <tt>true</tt> if authentications will be processed automatically
      * @since 2.0
      */
-    public boolean getDoAuthentication();
+    boolean getDoAuthentication();
 
     /**
      * Set whether or not I should automatically process responses where
@@ -354,6 +373,6 @@ public interface HttpMethod {
      * @param doAuthentication <tt>true</tt> to process authentications
      * @since 2.0
      */
-    public void setDoAuthentication(boolean doAuthentication);
+    void setDoAuthentication(boolean doAuthentication);
       
 }

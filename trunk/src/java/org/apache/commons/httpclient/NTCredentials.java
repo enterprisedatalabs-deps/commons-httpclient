@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.4 2003/01/23 22:47:48 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:47:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NTCredentials.java,v 1.5 2003/01/28 04:40:21 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/28 04:40:21 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -67,7 +68,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.4 $ $Date: 2003/01/23 22:47:48 $
+ * @version $Revision: 1.5 $ $Date: 2003/01/28 04:40:21 $
  * 
  * @since 2.0
  */

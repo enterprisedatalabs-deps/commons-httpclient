@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.67 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.67 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.68 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.68 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -82,8 +83,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author Ortwin Glück
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.67 $ $Date: 2003/01/23 22:47:46 $
+ * @version $Revision: 1.68 $ $Date: 2003/01/28 04:40:20 $
  */
 
 public class HttpClient {
@@ -92,7 +94,7 @@ public class HttpClient {
     // -------------------------------------------------------------- Constants
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HttpClient.class);
+    private static final Log LOG = LogFactory.getLog(HttpClient.class);
 
     // ----------------------------------------------------------- Constructors
 
@@ -102,22 +104,23 @@ public class HttpClient {
      * @see SimpleHttpConnectionManager
      */
     public HttpClient() {
-        this( new SimpleHttpConnectionManager() );
+        this(new SimpleHttpConnectionManager());
     }
 
     /**
      * Creates an HttpClient with a user specified connection manager.
+     * @param httpConnectionManager The connection manager to use.
      * 
      * @since 2.0
      */
-    public HttpClient( HttpConnectionManager httpConnectionManager ) {
+    public HttpClient(HttpConnectionManager httpConnectionManager) {
 
-        if ( httpConnectionManager == null ) {
+        if (httpConnectionManager == null) {
             throw new IllegalArgumentException("httpConnectionManager cannot be null");  
         }
 
         this.state = new HttpState();
-        this.state.setHttpConnectionManager( httpConnectionManager );
+        this.state.setHttpConnectionManager(httpConnectionManager);
 
         this.hostConfiguration = new HostConfiguration();
 
@@ -133,12 +136,16 @@ public class HttpClient {
     /** the timout when waiting for a connection from the connectionManager */
     private long httpConnectionTimeout = 0;
 
+    /** The timeout in milliseconds*/
     private int timeoutInMilliseconds = 0;
 
+    /** The connection timeout. */
     private int connectionTimeout = 0;
 
+    /** The host configuration to use */
     private HostConfiguration hostConfiguration;
     
+    /** True if strict mode is enabled. */
     private boolean strictMode = false;
 
     // ------------------------------------------------------------- Properties
@@ -205,7 +212,7 @@ public class HttpClient {
      * 
      * @see HttpConnectionManager#getConnection(HostConfiguration, long)
      */
-    public synchronized void setHttpConnectionFactoryTimeout( long timeout ) {
+    public synchronized void setHttpConnectionFactoryTimeout(long timeout) {
         this.httpConnectionTimeout = timeout;
     }
 
@@ -233,7 +240,7 @@ public class HttpClient {
      * @see #getHostConfiguration()
      */
     public void startSession(String host, int port) {
-        log.trace("enter HttpClient.startSession(String, int)");
+        LOG.trace("enter HttpClient.startSession(String, int)");
         startSession(host, port, false);
     }
 
@@ -249,18 +256,14 @@ public class HttpClient {
      * @see #getHostConfiguration()
      */    
     public void startSession(String host, int port, boolean https) {
-        log.trace("enter HttpClient.startSession(String, int, boolean)");
+        LOG.trace("enter HttpClient.startSession(String, int, boolean)");
 
-        if (log.isDebugEnabled()) {
-            log.debug("HttpClient.startSession(String,int,boolean): Host:"
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("HttpClient.startSession(String,int,boolean): Host:"
                 + host + " Port:" + port + " HTTPS:" + https);
         }
         
-        this.hostConfiguration.setHost( 
-            host, 
-            port, 
-            https ? "https" : "http"
-        );
+        this.hostConfiguration.setHost(host, port, https ? "https" : "http");
     }
 
     /**
@@ -278,7 +281,7 @@ public class HttpClient {
      * @see #startSession(String, int, Credentials, boolean)
      */
     public void startSession(String host, int port, Credentials creds) {
-        log.trace("enter HttpClient.startSession(String, int, Credentials)");
+        LOG.trace("enter HttpClient.startSession(String, int, Credentials)");
         startSession(host, port, creds, false);
     }
 
@@ -295,12 +298,12 @@ public class HttpClient {
      *
      * @see #getHostConfiguration()
      * @see #getState()
-	 */
+     */
     public void startSession(String host, int port, Credentials creds, boolean https) {
-        log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
+        LOG.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
 
-        if (log.isDebugEnabled()) {
-            log.debug(
+        if (LOG.isDebugEnabled()) {
+            LOG.debug(
                 "Starting HttpClient session"
                 + " Host:" + host
                 + " Port:" + port + " Credentials:" + creds
@@ -327,21 +330,24 @@ public class HttpClient {
      * {@link URI URI} from which the scheme, userinfo, host and port of the
      * session are determined
      *
-     * @exception IllegalStateException not enough information to process
+     * @throws IllegalStateException not enough information to process
+     * @throws URIException If the URI is bad.
      * 
      * @see #getHostConfiguration()
      * @see #getState()
      */
-    public void startSession(URI uri) throws URIException {
-        log.trace("enter HttpClient.startSession(URI)");
+    public void startSession(URI uri) 
+        throws URIException, IllegalStateException {
+            
+        LOG.trace("enter HttpClient.startSession(URI)");
 
         String scheme = uri.getScheme();
         if (scheme == null) {   // it may a URI instance or abs_path
-            log.error("no scheme to start a session");
+            LOG.error("no scheme to start a session");
             throw new IllegalStateException("no scheme to start a session");
         }
 
-        Protocol protocol = Protocol.getProtocol( scheme );
+        Protocol protocol = Protocol.getProtocol(scheme);
 
         String userinfo = uri.getUserinfo();
         if (userinfo != null) {
@@ -350,16 +356,16 @@ public class HttpClient {
         }
         String host = uri.getHost();
         if (host == null || host.length() == 0) {
-            log.error("no host to start a session");
+            LOG.error("no host to start a session");
             throw new IllegalStateException("no host to start a session");
         }
         int port = uri.getPort();
         if (port == -1) {   // neither HttpURL or HttpsURL instance
-            log.error("HttpURL or HttpsURL instance required");
+            LOG.error("HttpURL or HttpsURL instance required");
             throw new IllegalStateException
                 ("HttpURL or HttpsURL instance required");
         }
-        this.hostConfiguration.setHost( host, port, protocol );
+        this.hostConfiguration.setHost(host, port, protocol);
     }
 
     /**
@@ -377,18 +383,13 @@ public class HttpClient {
      *
      * @see #getHostConfiguration()
      */
-    public void startSession(URL url) {
-        log.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
+    public void startSession(URL url) throws IllegalArgumentException {
+        LOG.trace("enter HttpClient.startSession(String, int, Credentials, boolean)");
 
         int port = url.getPort();
-        Protocol protocol = Protocol.getProtocol( url.getProtocol() );
+        Protocol protocol = Protocol.getProtocol(url.getProtocol());
 
-        hostConfiguration.setHost( 
-            url.getHost(), 
-            port,
-            protocol
-        );
-
+        hostConfiguration.setHost(url.getHost(), port, protocol);
     }
 
     /**
@@ -409,8 +410,10 @@ public class HttpClient {
      * @see #getHostConfiguration()   
      * @see #getState()
      */
-    public void startSession(URL url, Credentials creds) {
-        log.trace("enter HttpClient.startSession(URL, Credentials)");
+    public void startSession(URL url, Credentials creds) 
+        throws IllegalArgumentException {
+            
+        LOG.trace("enter HttpClient.startSession(URL, Credentials)");
         getState().setCredentials(null, creds);
         startSession(url);
     }
@@ -429,7 +432,7 @@ public class HttpClient {
      * @see #getHostConfiguration()
      */
     public void startSession(String host, int port, String proxyhost, int proxyport) {
-        log.trace("enter HttpClient.startSession(String, int, String, int)");
+        LOG.trace("enter HttpClient.startSession(String, int, String, int)");
         startSession(host, port, proxyhost, proxyport, false);
     }
 
@@ -447,14 +450,13 @@ public class HttpClient {
      * 
      * @see #getHostConfiguration()
      */
-    public void startSession(String host, int port, String proxyhost, int proxyport, boolean secure) {
-        log.trace("enter HttpClient.startSession(String, int, String, int, boolean)");
-        this.hostConfiguration.setHost(
-            host,
-            port,
-            secure ? "https" : "http"
-        );
-        this.hostConfiguration.setProxy( proxyhost, proxyport );
+    public void startSession(String host, int port, 
+        String proxyhost, int proxyport, boolean secure) {
+            
+        LOG.trace("enter HttpClient.startSession("
+            + "String, int, String, int, boolean)");
+        this.hostConfiguration.setHost (host, port, secure ? "https" : "http");
+        this.hostConfiguration.setProxy(proxyhost, proxyport);
     }
 
     /**
@@ -463,13 +465,13 @@ public class HttpClient {
      * @param method the {@link HttpMethod} to execute.
      * @return the method's response code
      *
-     * @throws java.io.IOException if an I/O error occurs
+     * @throws IOException if an I/O error occurs
      * @throws HttpException if a protocol exception occurs
      */
     public int executeMethod(HttpMethod method)
         throws IOException, HttpException  {
             
-        log.trace("enter HttpClient.executeMethod(HttpMethod)");
+        LOG.trace("enter HttpClient.executeMethod(HttpMethod)");
         // execute this method and use its host configuration, if it has one
         return executeMethod(
             method.getHostConfiguration() != null 
@@ -483,17 +485,19 @@ public class HttpClient {
     /**
      * Executes the given method.
      *
+     * @param hostConfiguration The configuration to use.
      * @param method the {@link HttpMethod} to execute.
      * @return the method's response code
      *
-     * @throws java.io.IOException if an I/O error occurs
+     * @throws IOException if an I/O error occurs
      * @throws HttpException if a protocol exception occurs
-     * 
      * @since 2.0
      */
-    public int executeMethod(HostConfiguration hostConfiguration, HttpMethod method)
+    public int executeMethod(HostConfiguration hostConfiguration, 
+        HttpMethod method)
         throws IOException, HttpException  {
-        log.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod)");
+            
+        LOG.trace("enter HttpClient.executeMethod(HostConfiguration,HttpMethod)");
 
         if (null == method) {
             throw new NullPointerException("HttpMethod parameter");
@@ -510,7 +514,7 @@ public class HttpClient {
          * from accessing data asynchronously as well having to regain the lock
          * for each item.
          */
-        synchronized ( this ) {
+        synchronized (this) {
             soTimeout = this.timeoutInMilliseconds;
             strictMode = this.strictMode;
             connectionTimeout = this.connectionTimeout;
@@ -519,18 +523,21 @@ public class HttpClient {
             defaultHostConfiguration = getHostConfiguration();
         }
 
-        HostConfiguration methodConfiguration = new HostConfiguration(hostConfiguration);
+        HostConfiguration methodConfiguration 
+            = new HostConfiguration(hostConfiguration);
         
-        if ( hostConfiguration != defaultHostConfiguration ) {
+        if (hostConfiguration != defaultHostConfiguration) {
             // we may need to apply some defaults
-            if ( !methodConfiguration.isHostSet() ) {
+            if (!methodConfiguration.isHostSet()) {
                 methodConfiguration.setHost(
                     defaultHostConfiguration.getHost(),
                     defaultHostConfiguration.getPort(),
                     defaultHostConfiguration.getProtocol()
                 );
             }
-            if ( !methodConfiguration.isProxySet() && defaultHostConfiguration.isProxySet() ) {
+            if (!methodConfiguration.isProxySet() 
+                && defaultHostConfiguration.isProxySet()) {
+                    
                 methodConfiguration.setProxy(
                     defaultHostConfiguration.getProxyHost(),
                     defaultHostConfiguration.getProxyPort() 

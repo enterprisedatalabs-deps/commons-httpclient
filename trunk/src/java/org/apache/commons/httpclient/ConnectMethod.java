@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.6 2003/01/27 15:25:45 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/27 15:25:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.7 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/28 04:40:20 $
  *
  * ====================================================================
  *
@@ -72,9 +72,9 @@ import org.apache.commons.logging.LogFactory;
  *
  * @author Ortwin Glück
  * @author dIon Gillard
- * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0
- * @version $Revision: 1.6 $ $Date: 2003/01/27 15:25:45 $
+ * @version $Revision: 1.7 $ $Date: 2003/01/28 04:40:20 $
  */
 public class ConnectMethod extends HttpMethodBase {
     /** the name of this method */

@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.3 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConstants.java,v 1.4 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -59,8 +60,8 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
-package org.apache.commons.httpclient;
 
+package org.apache.commons.httpclient;
 
 import java.io.UnsupportedEncodingException;
 
@@ -72,6 +73,7 @@ import org.apache.commons.logging.LogFactory;
  * DOCUMENT ME!
  *
  * @author Oleg Kalnichevski
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  */
 public class HttpConstants {
 
@@ -82,16 +84,17 @@ public class HttpConstants {
     protected static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HttpConstants.class);
+    private static final Log LOG = LogFactory.getLog(HttpConstants.class);
 
     /**
      * Converts the specified string to a byte array of HTTP element characters.
-     * This method is to be used when encoding content of HTTP elements (such as request headers)
+     * This method is to be used when encoding content of HTTP elements (such as
+     * request headers)
      *
      * @param data the string to be encoded
+     * @return The resulting byte array.
      */
     public static byte[] getBytes(final String data) {
-
         if (data == null) {
             throw new IllegalArgumentException("Parameter may not be null");
         }
@@ -100,8 +103,10 @@ public class HttpConstants {
             return data.getBytes(HTTP_ELEMENT_CHARSET);
         } catch (UnsupportedEncodingException e) {
 
-            if (log.isWarnEnabled()) {
-                log.warn("Unsupported encoding: " + HTTP_ELEMENT_CHARSET + ". System default encoding used");
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unsupported encoding: " 
+                    + HTTP_ELEMENT_CHARSET 
+                    + ". System default encoding used");
             }
 
             return data.getBytes();
@@ -109,10 +114,12 @@ public class HttpConstants {
     }
 
     /**
-     * Converts the byte array of HTTP element characters to a string
-     * This method is to be used when decoding content of HTTP elements (such as response headers)
+     * Converts the byte array of HTTP element characters to a string This
+     * method is to be used when decoding content of HTTP elements (such as
+     * response headers)
      *
      * @param data the byte array to be encoded
+     * @return The resulting string.
      */
     public static String getString(final byte[] data) {
 
@@ -124,8 +131,10 @@ public class HttpConstants {
             return new String(data, HTTP_ELEMENT_CHARSET);
         } catch (UnsupportedEncodingException e) {
 
-            if (log.isWarnEnabled()) {
-                log.warn("Unsupported encoding: " + HTTP_ELEMENT_CHARSET + ". System default encoding used");
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unsupported encoding: " 
+                    + HTTP_ELEMENT_CHARSET 
+                    + ". System default encoding used");
             }
 
             return new String(data);
@@ -140,6 +149,7 @@ public class HttpConstants {
      *
      * @param data the string to be encoded
      * @param charset the desired character encoding
+     * @return The resulting byte array.
      */
     public static byte[] getContentBytes(final String data, String charset) {
 
@@ -155,16 +165,20 @@ public class HttpConstants {
             return data.getBytes(charset);
         } catch (UnsupportedEncodingException e) {
 
-            if (log.isWarnEnabled()) {
-                log.warn("Unsupported encoding: " + charset + ". HTTP default encoding used");
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unsupported encoding: " 
+                    + charset 
+                    + ". HTTP default encoding used");
             }
 
             try {
                 return data.getBytes(DEFAULT_CONTENT_CHARSET);
             } catch (UnsupportedEncodingException e2) {
 
-                if (log.isWarnEnabled()) {
-                    log.warn("Unsupported encoding: " + DEFAULT_CONTENT_CHARSET + ". System encoding used");
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Unsupported encoding: " 
+                        + DEFAULT_CONTENT_CHARSET 
+                        + ". System encoding used");
                 }
 
                 return data.getBytes();
@@ -173,13 +187,14 @@ public class HttpConstants {
     }
 
     /**
-     * Converts the byte array of HTTP content characters to a string
-     * This method is to be used when decoding content of HTTP request/response
-     * If the specified charset is not supported, default HTTP content encoding
+     * Converts the byte array of HTTP content characters to a string This
+     * method is to be used when decoding content of HTTP request/response If
+     * the specified charset is not supported, default HTTP content encoding
      * (ISO-8859-1) is applied
      *
      * @param data the byte array to be encoded
      * @param charset the desired character encoding
+     * @return The result of the conversion.
      */
     public static String getContentString(final byte[] data, String charset) {
 
@@ -195,16 +210,20 @@ public class HttpConstants {
             return new String(data, charset);
         } catch (UnsupportedEncodingException e) {
 
-            if (log.isWarnEnabled()) {
-                log.warn("Unsupported encoding: " + DEFAULT_CONTENT_CHARSET + ". Default HTTP encoding used");
+            if (LOG.isWarnEnabled()) {
+                LOG.warn("Unsupported encoding: " 
+                    + DEFAULT_CONTENT_CHARSET 
+                    + ". Default HTTP encoding used");
             }
 
             try {
                 return new String(data, DEFAULT_CONTENT_CHARSET);
             } catch (UnsupportedEncodingException e2) {
 
-                if (log.isWarnEnabled()) {
-                    log.warn("Unsupported encoding: " + DEFAULT_CONTENT_CHARSET + ". System encoding used");
+                if (LOG.isWarnEnabled()) {
+                    LOG.warn("Unsupported encoding: " 
+                        + DEFAULT_CONTENT_CHARSET 
+                        + ". System encoding used");
                 }
 
                 return new String(data);
@@ -213,22 +232,24 @@ public class HttpConstants {
     }
 
     /**
-     * Converts the specified string to a byte array of HTTP content charachetrs
-     * using default HTTP content encoding (ISO-8859-1)
-     * This method is to be used when encoding content of HTTP request/response
+     * Converts the specified string to a byte array of HTTP content characters
+     * using default HTTP content encoding (ISO-8859-1) This method is to be
+     * used when encoding content of HTTP request/response
      *
      * @param data the string to be encoded
+     * @return The byte array as above.
      */
     public static byte[] getContentBytes(final String data) {
         return getContentBytes(data, null);
     }
 
     /**
-     * Converts the byte array of HTTP content characters to a string using default
-     * HTTP content encoding (ISO-8859-1)
-     * This method is to be used when decoding content of HTTP request/response
+     * Converts the byte array of HTTP content characters to a string using
+     * default HTTP content encoding (ISO-8859-1) This method is to be used when
+     * decoding content of HTTP request/response
      *
      * @param data the byte array to be encoded
+     * @return The string representation of the byte array.
      */
     public static String getContentString(final byte[] data) {
         return getContentString(data, null);
@@ -238,6 +259,7 @@ public class HttpConstants {
      * Converts the specified string to byte array of ASCII characters.
      *
      * @param data the string to be encoded
+     * @return The string as a byte array.
      */
     public static byte[] getAsciiBytes(final String data) {
 
@@ -253,10 +275,12 @@ public class HttpConstants {
     }
 
     /**
-     * Converts the byte array of ASCII characters to a string
-     * This method is to be used when decoding content of HTTP elements (such as response headers)
+     * Converts the byte array of ASCII characters to a string. This method is
+     * to be used when decoding content of HTTP elements (such as response
+     * headers)
      *
      * @param data the byte array to be encoded
+     * @return The string representation of the byte array
      */
     public static String getAsciiString(final byte[] data) {
 

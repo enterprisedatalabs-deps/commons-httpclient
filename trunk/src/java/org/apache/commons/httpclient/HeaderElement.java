@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.13 2003/01/23 22:47:45 jsdever Exp $
- * $Revision: 1.13 $
- * $Date: 2003/01/23 22:47:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.14 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.14 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -112,7 +113,10 @@ import java.util.Vector;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.13 $ $Date: 2003/01/23 22:47:45 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * 
+ * @since 1.0
+ * @version $Revision: 1.14 $ $Date: 2003/01/28 04:40:20 $
  */
 public class HeaderElement extends NameValuePair {
 
@@ -122,7 +126,7 @@ public class HeaderElement extends NameValuePair {
      * Default constructor.
      */
     public HeaderElement() {
-        this(null,null,null);
+        this(null, null, null);
     }
 
     /**
@@ -131,7 +135,7 @@ public class HeaderElement extends NameValuePair {
       * @param value my (possibly <tt>null</tt>) value
       */
     public HeaderElement(String name, String value) {
-        this(name,value,null);
+        this(name, value, null);
     }
 
     /**
@@ -144,13 +148,13 @@ public class HeaderElement extends NameValuePair {
     public HeaderElement(String name, String value,
             NameValuePair[] parameters) {
         super(name, value);
-        this.parameters = parameters;
+        setParameters(parameters);
     }
 
     // -------------------------------------------------------- Constants
 
     /** Log object for this class. */
-    private static final Log log = LogFactory.getLog(HeaderElement.class);
+    private static final Log LOG = LogFactory.getLog(HeaderElement.class);
 
     /**
      * Map of numeric values to whether or not the
@@ -229,19 +233,27 @@ public class HeaderElement extends NameValuePair {
     // ----------------------------------------------------- Instance Variables
 
     /** My parameters, if any. */
-    protected NameValuePair[] parameters = null;
+    private NameValuePair[] _parameters = null;
 
     // ------------------------------------------------------------- Properties
 
     /**
      * Get parameters, if any.
      *
+     * @since 2.0
      * @return parameters as an array of {@link NameValuePair}s
      */
     public NameValuePair[] getParameters() {
-        return this.parameters;
+        return this._parameters;
     }
 
+    /**
+     * 
+     * @param pairs The new parameters.  May be null.
+     */
+    protected void setParameters(final NameValuePair[] pairs) {
+        _parameters = pairs;
+    }
     // --------------------------------------------------------- Public Methods
 
     /**
@@ -253,9 +265,10 @@ public class HeaderElement extends NameValuePair {
      * @return the header elements containing <code>Header</code> elements.
      * @throws HttpException if the above syntax rules are violated.
      */
-    public final static HeaderElement[] parse(String headerValue)
-    throws HttpException {
-        log.trace("enter HeaderElement.parse(String)");
+    public static final HeaderElement[] parse(String headerValue)
+        throws HttpException {
+            
+        LOG.trace("enter HeaderElement.parse(String)");
 
         if (headerValue == null) {
             return null;
@@ -289,20 +302,20 @@ public class HeaderElement extends NameValuePair {
                  * For the general cases, rfc1123-date, rfc850-date.
                  */
                 if (tokenizer.hasMoreTokens()) {
-                    if (nextToken.endsWith("Mon") ||
-                        nextToken.endsWith("Tue") ||
-                        nextToken.endsWith("Wed") ||
-                        nextToken.endsWith("Thu") ||
-                        nextToken.endsWith("Fri") ||
-                        nextToken.endsWith("Sat") ||
-                        nextToken.endsWith("Sun") ||
-                        nextToken.endsWith("Monday") ||
-                        nextToken.endsWith("Tuesday") ||
-                        nextToken.endsWith("Wednesday") ||
-                        nextToken.endsWith("Thursday") ||
-                        nextToken.endsWith("Friday") ||
-                        nextToken.endsWith("Saturday") ||
-                        nextToken.endsWith("Sunday" )) {
+                    if (nextToken.endsWith("Mon") 
+                        || nextToken.endsWith("Tue")
+                        || nextToken.endsWith("Wed") 
+                        || nextToken.endsWith("Thu")
+                        || nextToken.endsWith("Fri")
+                        || nextToken.endsWith("Sat")
+                        || nextToken.endsWith("Sun")
+                        || nextToken.endsWith("Monday") 
+                        || nextToken.endsWith("Tuesday") 
+                        || nextToken.endsWith("Wednesday") 
+                        || nextToken.endsWith("Thursday") 
+                        || nextToken.endsWith("Friday") 
+                        || nextToken.endsWith("Saturday") 
+                        || nextToken.endsWith("Sunday")) {
 
                         nextToken += "," + tokenizer.nextToken();
                     }
@@ -328,8 +341,8 @@ public class HeaderElement extends NameValuePair {
                     NameValuePair pair = parsePair(header, startPos, i);
                     if (pair == null) {
                         throw new HttpException(
-                            "Bad header format: empty name/value pair in" +
-                            nextToken);
+                            "Bad header format: empty name/value pair in" 
+                            + nextToken);
 
                     // the first name/value pair are handled differently
                     } else if (startPos == 0) {
@@ -339,8 +352,8 @@ public class HeaderElement extends NameValuePair {
                         paramlist.addElement(pair);
                     }
                     startPos = i + 1;
-                } else if (header[i] == '"' &&
-                           !(inAString && i > 0 && header[i-1] == '\\')) {
+                } else if (header[i] == '"' 
+                    && !(inAString && i > 0 && header[i - 1] == '\\')) {
                     inAString = !inAString;
                 }
             }
@@ -349,7 +362,7 @@ public class HeaderElement extends NameValuePair {
             if (paramlist.size() > 0) {
                 NameValuePair[] tmp2 = new NameValuePair[paramlist.size()];
                 paramlist.copyInto((NameValuePair[]) tmp2);
-                element.parameters = tmp2;
+                element.setParameters (tmp2);
                 paramlist.removeAllElements();
             }
 
@@ -370,10 +383,10 @@ public class HeaderElement extends NameValuePair {
      * @return true if there are an odd number of quotation marks, false 
      *      otherwise
      */
-    private final static boolean hasOddNumberOfQuotationMarks(String string) {
+    private static final boolean hasOddNumberOfQuotationMarks(String string) {
         boolean odd = false;
         int start = -1;
-        while ((start = string.indexOf('"', start+1)) != -1) {
+        while ((start = string.indexOf('"', start + 1)) != -1) {
             odd = !odd;
         }
         return odd;
@@ -387,10 +400,11 @@ public class HeaderElement extends NameValuePair {
      * @param end the end position of the text within the array
      * @return a {@link NameValuePair} representing the header
      */
-    private final static NameValuePair parsePair(char[] header, int start, int end) {
-        log.trace("enter HeaderElement.parsePair(char[], int, int)");
+    private static final NameValuePair parsePair(char[] header, 
+        int start, int end) {
+            
+        LOG.trace("enter HeaderElement.parsePair(char[], int, int)");
 
-        boolean done = false;
         NameValuePair pair = null;
         String name = new String(header, start, end - start).trim();
         String value = null;
@@ -399,13 +413,13 @@ public class HeaderElement extends NameValuePair {
         int index = name.indexOf("=");
         if (index >= 0) {
             if ((index + 1) < name.length()) {
-                value = name.substring(index+1).trim();
+                value = name.substring(index + 1).trim();
                 // strip quotation marks
                 if (value.startsWith("\"") && value.endsWith("\"")) {
-                    value = value.substring(1,value.length()-1);
+                    value = value.substring(1, value.length() - 1);
                 }
             }
-            name = name.substring(0,index).trim();
+            name = name.substring(0, index).trim();
         }
 
         pair = new NameValuePair(name, value);
@@ -418,6 +432,7 @@ public class HeaderElement extends NameValuePair {
      * Returns parameter with the given name, if found. Otherwise null 
      * is returned
      *
+     * @param name The name to search by.
      * @return NameValuePair parameter with the given name
      */
 
@@ -426,9 +441,10 @@ public class HeaderElement extends NameValuePair {
             throw new NullPointerException("Name is null");
         } 
         NameValuePair found = null;
-        if (this.parameters != null) {
-            for(int i = 0; i < this.parameters.length; i ++) {
-                NameValuePair current = this.parameters[ i ];
+        NameValuePair parameters[] = getParameters();
+        if (parameters != null) {
+            for (int i = 0; i < parameters.length; i++) {
+                NameValuePair current = parameters[ i ];
                 if (current.getName().equalsIgnoreCase(name)) {
                     found = current;
                     break;

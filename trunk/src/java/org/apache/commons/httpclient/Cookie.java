@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.34 2003/01/27 15:25:45 jsdever Exp $
- * $Revision: 1.34 $
- * $Date: 2003/01/27 15:25:45 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.35 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.35 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -76,8 +77,8 @@ import org.apache.commons.logging.LogFactory;
 
 /**
  * <p>An HTTP "magic-cookie", as specified in RFC 2109.</p>
- *
- * @author	B.C. Holmes
+ * 
+ * @author B.C. Holmes
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
@@ -86,8 +87,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
- * @version $Revision: 1.34 $ $Date: 2003/01/27 15:25:45 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * 
+ * @version $Revision: 1.35 $ $Date: 2003/01/28 04:40:20 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -112,7 +114,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param domain  the host this cookie will be sent to
      */
     public Cookie(String domain, String name, String value) {
-        this(domain,name,value,null,null,false);
+        this(domain, name, value, null, null, false);
     }
 
     /**
@@ -125,9 +127,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param expires the {@link Date} at which this cookie expires,
      *                or <tt>null</tt> if the cookie expires at the end
      *                of the session
-     * @param secure  if true this cookie will only be sent over secure connections
+     * @param secure if true this cookie will only be sent over secure
+     * connections
      */
-    public Cookie(String domain, String name, String value, String path, Date expires, boolean secure) {
+    public Cookie(String domain, String name, String value, 
+        String path, Date expires, boolean secure) {
+            
         super(name, value);
         LOG.trace("enter Cookie(String, String, String, String, Date, boolean)");
         if (name == null) {
@@ -151,15 +156,19 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     /**
      * Create a cookie.
      *
-     * @param name    the cookie name
-     * @param value   the cookie value
-     * @param domain  the host this cookie will be sent to
-     * @param path    the path prefix for which this cookie will be sent
-     * @param maxAge  the number of seconds for which this cookie is valid
-     * @param secure  if <tt>true</tt> this cookie will only be sent over secure connections
+     * @param name   the cookie name
+     * @param value  the cookie value
+     * @param domain the host this cookie will be sent to
+     * @param path   the path prefix for which this cookie will be sent
+     * @param maxAge the number of seconds for which this cookie is valid
+     * @param secure if <tt>true</tt> this cookie will only be sent over secure
+     * connections
      */
-    public Cookie(String domain, String name, String value, String path, int maxAge, boolean secure) {
-        this(domain,name,value,path,new Date(System.currentTimeMillis() + maxAge*1000L),secure);
+    public Cookie(String domain, String name, String value, String path, 
+        int maxAge, boolean secure) {
+            
+        this(domain, name, value, path, 
+            new Date(System.currentTimeMillis() + maxAge * 1000L), secure);
     }
 
     /**
@@ -338,21 +347,22 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * 
+     * Return true if this cookie has expired.
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired() {
-        return (_expiryDate != null  &&
-            _expiryDate.getTime() <= System.currentTimeMillis());
+        return (_expiryDate != null  
+            && _expiryDate.getTime() <= System.currentTimeMillis());
     }
 
     /**
-     * 
+     * Return true if this cookie has expired according to the time passed in.
+     * @param now The current time.
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired(Date now) {
-        return (_expiryDate != null  &&
-            _expiryDate.getTime() <= now.getTime());
+        return (_expiryDate != null  
+            && _expiryDate.getTime() <= now.getTime());
     }
 
 
@@ -367,8 +377,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #isPathAttributeSpecified
      * @param value True if the cookie's path came from a Path attribute.
      */
-    public void setPathAttributeSpecified(boolean value)
-    {
+    public void setPathAttributeSpecified(boolean value) {
         _hasPathAttribute = value;
     }
 
@@ -379,8 +388,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #setPathAttributeSpecified
      * @return True if cookie's path was specified in the set-cookie header.
      */
-    public boolean isPathAttributeSpecified()
-    {
+    public boolean isPathAttributeSpecified() {
         return _hasPathAttribute;
     }
 
@@ -395,8 +403,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #isDomainAttributeSpecified
      * @param value True if the cookie's domain came from a Domain attribute.
      */
-    public void setDomainAttributeSpecified(boolean value)
-    {
+    public void setDomainAttributeSpecified(boolean value) {
         _hasDomainAttribute = value;
     }
 
@@ -407,32 +414,42 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @see #setDomainAttributeSpecified
      * @return True if cookie's domain was specified in the set-cookie header.
      */
-    public boolean isDomainAttributeSpecified()
-    {
+    public boolean isDomainAttributeSpecified() {
         return _hasDomainAttribute;
     }
 
     /**
      * Returns a hash code in keeping with the
-     * {@link Object#hashCode general hashCode contract}.
+     * {@link Object#hashCode} general hashCode contract.
+     * @return A hash code
      */
     public int hashCode() {
-        return super.hashCode() ^
-               (null == _path ? 0 : _path.hashCode()) ^
-               (null == _domain ? 0 : _domain.hashCode());
+        return super.hashCode()
+            ^ (null == _path ? 0 : _path.hashCode())
+            ^ (null == _domain ? 0 : _domain.hashCode());
     }
 
 
     /**
      * Two cookies are equal if the name, path and domain match.
+     * @param obj The object to compare against.
+     * @return true if the two objects are equal.
      */
     public boolean equals(Object obj) {
         LOG.trace("enter Cookie.equals(Object)");
+        
         if ((obj != null) && (obj instanceof Cookie)) {
             Cookie that = (Cookie) obj;
-            return (null == this.getName() ? null == that.getName() : this.getName().equals(that.getName())) &&
-                   (null == this.getPath() ? null == that.getPath() : this.getPath().equals(that.getPath())) &&
-                   (null == this.getDomain() ? null == that.getDomain() : this.getDomain().equals(that.getDomain()));
+            return 
+                (null == this.getName() 
+                    ? null == that.getName() 
+                    : this.getName().equals(that.getName())) 
+                && (null == this.getPath() 
+                    ? null == that.getPath() 
+                    : this.getPath().equals(that.getPath())) 
+                && (null == this.getDomain() 
+                    ? null == that.getDomain() 
+                    : this.getDomain().equals(that.getDomain()));
         } else {
             return false;
         }
@@ -444,37 +461,44 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @return a string suitable for sending in a Cookie header.
      */
     public String toExternalForm() {
-        return CookiePolicy.getSpecByVersion(getVersion()).formatCookie(this);
+        return CookiePolicy.getSpecByVersion(
+            getVersion()).formatCookie(this);
     }
 
     /**
-     * Return <tt>true</tt> if I should be submitted with a request with
-     * given attributes, <tt>false</tt> otherwise.
+     * Return <tt>true</tt> if I should be submitted with a request with given
+     * attributes, <tt>false</tt> otherwise.
      * @param domain the host to which the request is being submitted
-     * @param port the port to which the request is being submitted (currenlty ignored)
+     * @param port the port to which the request is being submitted (currently
+     * ignored)
      * @param path the path to which the request is being submitted
      * @param secure <tt>true</tt> if the request is using the HTTPS protocol
      * @param date the time at which the request is submitted
+     * @return true if the cookie matches
      * 
      * @deprecated use {@link CookieSpec} interface
      */
-    public boolean matches(String domain, int port, String path, boolean secure, Date date)
-    {
+    public boolean matches(
+        String domain, int port, String path, boolean secure, Date date) {
+            
         LOG.trace("enter Cookie.matches(Strinng, int, String, boolean, Date");
         CookieSpec matcher = CookiePolicy.getDefaultSpec();
         return matcher.match(domain, port, path, secure, this);
     }
 
     /**
-     * Return <tt>true</tt> if I should be submitted with a request with
-     * given attributes, <tt>false</tt> otherwise.
+     * Return <tt>true</tt> if I should be submitted with a request with given
+     * attributes, <tt>false</tt> otherwise.
      * @param domain the host to which the request is being submitted
-     * @param port the port to which the request is being submitted (currenlty ignored)
+     * @param port the port to which the request is being submitted (currently
+     * ignored)
      * @param path the path to which the request is being submitted
-     * 
+     * @param secure True if this cookie has the secure flag set
+     * @return true if I should be submitted as above.
      * @deprecated use {@link CookieSpec} interface
      */
-    public boolean matches(String domain, int port, String path, boolean secure) {
+    public boolean matches(
+        String domain, int port, String path, boolean secure) {
         LOG.trace("enter Cookie.matches(String, int, String, boolean");
         return matches(domain, port, path, secure, new Date());
     }
@@ -488,11 +512,17 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <p>
      * If no cookies match, returns null.
      * 
+     * @param domain The domain
+     * @param path The path
+     * @param cookies The cookies to use
+     * @return The new header.
      * @deprecated use {@link CookieSpec} interface
      */
-    public static Header createCookieHeader(String domain, String path, Cookie[] cookies) {
-        LOG.trace("enter Cookie.createCookieHeader(String, String, Cookie[])");
-        return Cookie.createCookieHeader(domain,path,false,cookies);
+    public static Header createCookieHeader(String domain, String path, 
+        Cookie[] cookies) {
+            
+        LOG.trace("enter Cookie.createCookieHeader(String,String,Cookie[])");
+        return Cookie.createCookieHeader(domain, path, false, cookies);
     }
 
     /**
@@ -502,30 +532,43 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <i>https</i> setting.
      * <p>
      * If no cookies match, returns null.
-     * @exception java.lang.IllegalArgumentException if domain or path is null
+     * 
+     * @param domain The domain
+     * @param path The path
+     * @param secure True if this cookie has the secure flag set
+     * @param cookies The cookies to use.
+     * @return The new header
+     * @exception IllegalArgumentException if domain or path is null
      * 
      * @deprecated use {@link CookieSpec} interface
      */
-    public static Header createCookieHeader(String domain, String path, boolean secure, Cookie[] cookies)
-    throws IllegalArgumentException {
-	LOG.trace("enter Cookie.createCookieHeader(String, String, boolean, Cookie[])");
+    public static Header createCookieHeader(String domain, String path, 
+        boolean secure, Cookie[] cookies)
+        throws IllegalArgumentException {
+            
+        LOG.trace("enter Cookie.createCookieHeader("
+            + "String, String, boolean, Cookie[])");
 
-        // Make sure domain isn't null here.  Path will be validated in subsequent call to createCookieHeader
-        if(domain == null){
-            throw new IllegalArgumentException("null domain in createCookieHeader.");
+        // Make sure domain isn't null here.  Path will be validated in 
+        // subsequent call to createCookieHeader
+        if (domain == null) {
+            throw new IllegalArgumentException("null domain in "
+                + "createCookieHeader.");
         }
         // parse port from domain, if any
         int port = secure ? 443 : 80;
         int ndx = domain.indexOf(":");
         if (ndx != -1) {
             try {
-                port = Integer.parseInt(domain.substring(ndx+1,domain.length()));
-            } catch(NumberFormatException e){
+                port = Integer.parseInt(domain.substring(ndx + 1, 
+                    domain.length()));
+            } catch (NumberFormatException e) {
                 // ignore?, but at least LOG
-                LOG.warn("Cookie.createCookieHeader():  Invalid port number in domain " + domain);
+                LOG.warn("Cookie.createCookieHeader():  "
+                    + "Invalid port number in domain " + domain);
             }
         }
-        return Cookie.createCookieHeader(domain,port,path,secure,cookies);
+        return Cookie.createCookieHeader(domain, port, path, secure, cookies);
     }
 
     /**
@@ -535,13 +578,21 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * <i>path</i> and <i>https</i> setting.
      * <p>
      * If no cookies match, returns null.
-     * @exception java.lang.IllegalArgumentException if domain or path is null
+     * 
+     * @param domain The domain
+     * @param port The port
+     * @param path The path
+     * @param secure True if this cookie has the secure flag set
+     * @param cookies The cookies to use.
+     * @return The new header
+     * @throws IllegalArgumentException if domain or path is null
      * 
      * @deprecated use {@link CookieSpec} interface
      */
-    public static Header createCookieHeader(String domain, int port, String path, boolean secure, Cookie[] cookies) 
-    throws IllegalArgumentException {
-    LOG.trace("enter Cookie.createCookieHeader(String, int, String, boolean, Cookie[])");
+    public static Header createCookieHeader(String domain, int port, 
+        String path, boolean secure, Cookie[] cookies) 
+        throws IllegalArgumentException {
+        LOG.trace("enter Cookie.createCookieHeader(String, int, String, boolean, Cookie[])");
         return Cookie.createCookieHeader(domain, port, path, secure, new Date(), cookies);
     }
 
@@ -560,7 +611,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param now The date to check for expiry
      * @param cookies The cookies to use.
      * @return The new header
-     * @exception IllegalArgumentException if domain or path is null
+     * @throws IllegalArgumentException if domain or path is null
      * 
      * @deprecated use {@link CookieSpec} interface
      */
@@ -575,8 +626,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         cookies = matcher.match(domain, port, path, secure, cookies);
         if ((cookies != null) && (cookies.length > 0)) {
             return matcher.formatCookieHeader(cookies);
-        }
-        else {
+        } else {
             return null;
         } 
     }
@@ -654,7 +704,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         throws HttpException, IllegalArgumentException {
             
         LOG.trace("enter Cookie.parse(String, int, String, Header)");
-        return Cookie.parse(domain,port,path,false,setCookie);
+        return Cookie.parse(domain, port, path, false, setCookie);
     }
 
     /**

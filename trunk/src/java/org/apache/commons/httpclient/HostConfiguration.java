@@ -1,7 +1,8 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.7 2003/01/23 22:47:46 jsdever Exp $
- * $Revision: 1.7 $
- * $Date: 2003/01/23 22:47:46 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.8 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/01/28 04:40:20 $
+ *
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +29,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
+ * 4. The names "The Jakarta Project", "Commons", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -59,25 +60,38 @@
  * [Additional notices, if required by prior licensing conditions]
  *
  */
+
 package org.apache.commons.httpclient;
 
 import org.apache.commons.httpclient.protocol.Protocol;
 
-
 /**
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @since 2.0 
  */
-public class HostConfiguration implements Cloneable{
+public class HostConfiguration implements Cloneable {
 
+    /** The host to use. */
     private String host;
+
+    /** The port to use. */
     private int port;
+
+    /** The protocol */
     private Protocol protocol;
+
+    /** True if a host has been set */
     private boolean hostSet;
-    
+
+    /** The host name of the proxy server */
     private String proxyHost;
+
+    /** The port number of the proxy server */
     private int proxyPort;
+
+    /** True if a proxy server has been set */
     private boolean proxySet;
     
     /**
@@ -101,11 +115,11 @@ public class HostConfiguration implements Cloneable{
      * 
      * @param hostConfiguration the hostConfiguration to copy
      */
-    public HostConfiguration( HostConfiguration hostConfiguration ) {
+    public HostConfiguration (HostConfiguration hostConfiguration) {
         
         // wrap all of the assignments in a synchronized block to avoid
         // having to negotiate the monitor for each method call
-        synchronized( hostConfiguration ) {            
+        synchronized (hostConfiguration) {            
             this.host = hostConfiguration.getHost();
             this.port = hostConfiguration.getPort();
             this.protocol = hostConfiguration.getProtocol();
@@ -138,13 +152,10 @@ public class HostConfiguration implements Cloneable{
      */
     public synchronized boolean hostEquals(HttpConnection connection) {
         
-        if ( hostSet ) {
-            
-            return ( 
-                host.equalsIgnoreCase(connection.getHost())
+        if (hostSet) {
+            return (host.equalsIgnoreCase(connection.getHost())
                 && port == connection.getPort()
-                && protocol.equals(connection.getProtocol())
-            );
+                && protocol.equals(connection.getProtocol()));
             
         } else {
             return false;   
@@ -164,7 +175,7 @@ public class HostConfiguration implements Cloneable{
      */
     public synchronized boolean proxyEquals(HttpConnection connection) {
         
-        if ( proxyHost == null ) {
+        if (proxyHost == null) {
             return connection.getProxyHost() == null;   
         } else {
             return (
@@ -175,16 +186,22 @@ public class HostConfiguration implements Cloneable{
         
     }    
     
+    /**
+     * Return true if the host is set.
+     * @return boolean True if the host is set.
+     */
     public synchronized boolean isHostSet() {
         return hostSet;
     }
 
-    public synchronized void setHost(
-        String host,
-        int port,
-        String protocol
-    ) {
-        setHost( host, port, Protocol.getProtocol(protocol) );
+    /**
+     *  Set the host
+     * @param host The host.
+     * @param port The port
+     * @param protocol The protocol.
+     */
+    public synchronized void setHost(String host, int port, String protocol) {
+        setHost(host, port, Protocol.getProtocol(protocol));
     }
     
     /**
@@ -194,16 +211,14 @@ public class HostConfiguration implements Cloneable{
      * @param port the host port or -1 to use protocol default
      * @param protocol the protocol
      */
-    public synchronized void setHost( 
-        String host, 
-        int port, 
-        Protocol protocol 
-    ) {
-        if ( host == null ) {
-            throw new IllegalArgumentException( "host must not be null" );   
+    public synchronized void setHost(String host, int port, 
+        Protocol protocol) {
+            
+        if (host == null) {
+            throw new IllegalArgumentException("host must not be null");   
         }
-        if ( protocol == null ) {
-            throw new IllegalArgumentException( "protocol must not be null" );   
+        if (protocol == null) {
+            throw new IllegalArgumentException("protocol must not be null");   
         }
         
         this.host = host;
@@ -221,22 +236,27 @@ public class HostConfiguration implements Cloneable{
     public synchronized void setHost(URI uri) {
         try {
             setHost(uri.getHost(), uri.getPort(), uri.getScheme());
-        } catch(URIException e) {
+        } catch (URIException e) {
             throw new IllegalArgumentException(e.toString());
         }
     }
 
+    /**
+     * Return the host url.
+     * 
+     * @return String The host url.
+     */
     public synchronized String getHostURL() {
         
-        if ( !hostSet ) {
-            throw new IllegalStateException( 
-                "a default host must be set to create a host URL" 
+        if (!hostSet) {
+            throw new IllegalStateException("a default host must be set to "
+                + "create a host URL" 
             );   
         }
         
         String url = protocol.getScheme() + "://" + host;
         
-        if ( port != -1 && port != protocol.getDefaultPort() ) {
+        if (port != -1 && port != protocol.getDefaultPort()) {
             url += ":" + port;
         }
         
@@ -262,23 +282,30 @@ public class HostConfiguration implements Cloneable{
 
     /**
      * Returns the protocol.
-     * @return String
+     * @return String The protocol.
      */
     public synchronized Protocol getProtocol() {
         return protocol;
     }
-    
+
+    /**
+     * @return boolean True if a proxy server has been set.
+     */    
     public synchronized boolean isProxySet() {
         return proxySet;   
     }
 
-    public synchronized void setProxy( String proxyHost, int proxyPort ) {
+    /**
+     * Set the proxy settings.
+     * @param proxyHost The proxy host
+     * @param proxyPort The proxy port
+     */
+    public synchronized void setProxy(String proxyHost, int proxyPort) {
         
         this.proxyHost = proxyHost;
         this.proxyPort = proxyPort;
         
         this.proxySet = true;
-        
     }
 
     /**
@@ -302,34 +329,32 @@ public class HostConfiguration implements Cloneable{
      */
     public synchronized boolean equals(Object o) {
         
-        if ( o instanceof HostConfiguration ) {
+        if (o instanceof HostConfiguration) {
             
             // shortcut if we're comparing with ourselves
-            if ( o == this ) return true;
+            if (o == this) { 
+                return true;
+            }
             
-            HostConfiguration config = (HostConfiguration)o;
+            HostConfiguration config = (HostConfiguration) o;
             
-            if ( hostSet ) {
-                if ( 
-                    !host.equalsIgnoreCase( config.getHost() )
+            if (hostSet) {
+                if (!host.equalsIgnoreCase(config.getHost())
                     || port != config.getPort()
-                    || !protocol.equals( config.getProtocol() )
-                ) {
+                    || !protocol.equals(config.getProtocol())) {
                     // either host, port or protocol don't match
                     return false;
                 }
-            } else if ( config.isHostSet() ) {
+            } else if (config.isHostSet()) {
                 return false;
             }
-            if ( proxyHost != null ) {
-                if ( 
-                    !proxyHost.equalsIgnoreCase( config.getProxyHost() )
-                    || proxyPort != config.getProxyPort()
-                ) {
+            if (proxyHost != null) {
+                if (!proxyHost.equalsIgnoreCase (config.getProxyHost())
+                    || proxyPort != config.getProxyPort()) {
                     // either proxyHost or proxyPort don't match
                     return false;
                 }
-            } else if ( config.getProxyHost() != null ) {
+            } else if (config.getProxyHost() != null) {
                 return false;
             }            
 
@@ -347,14 +372,12 @@ public class HostConfiguration implements Cloneable{
      */
     public int hashCode() {
         
-        if ( host != null ) {
+        if (host != null) {
             return host.hashCode();
-        } else if ( proxyHost != null ) {
+        } else if (proxyHost != null) {
             return proxyHost.hashCode();   
         } else {
             return super.hashCode();
         }
-        
     }
-
 }

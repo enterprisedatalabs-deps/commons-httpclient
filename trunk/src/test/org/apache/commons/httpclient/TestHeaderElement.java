@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeaderElement.java,v 1.4 2003/01/23 22:48:26 jsdever Exp $
- * $Revision: 1.4 $
- * $Date: 2003/01/23 22:48:26 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeaderElement.java,v 1.5 2003/01/28 04:40:23 jsdever Exp $
+ * $Revision: 1.5 $
+ * $Date: 2003/01/28 04:40:23 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -70,7 +70,7 @@ import junit.framework.*;
  * @author Rodney Waldhoff
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Id: TestHeaderElement.java,v 1.4 2003/01/23 22:48:26 jsdever Exp $
+ * @version $Id: TestHeaderElement.java,v 1.5 2003/01/28 04:40:23 jsdever Exp $
  */
 public class TestHeaderElement extends TestNVP {
 
@@ -114,27 +114,27 @@ public class TestHeaderElement extends TestNVP {
         // 1st element
         assertEquals("name1",elements[0].getName());
         assertEquals("value1",elements[0].getValue());
-        // 1st element has 2 parameters
-        assertEquals(2,elements[0].parameters.length);
-        assertEquals("name2",elements[0].parameters[0].getName());
-        assertTrue(null == elements[0].parameters[0].getValue());
-        assertEquals("name3",elements[0].parameters[1].getName());
-        assertEquals("value3",elements[0].parameters[1].getValue());
+        // 1st element has 2 getParameters()
+        assertEquals(2,elements[0].getParameters().length);
+        assertEquals("name2",elements[0].getParameters()[0].getName());
+        assertTrue(null == elements[0].getParameters()[0].getValue());
+        assertEquals("name3",elements[0].getParameters()[1].getName());
+        assertEquals("value3",elements[0].getParameters()[1].getValue());
         // 2nd element
         assertEquals("name4",elements[1].getName());
         assertEquals("value4",elements[1].getValue());
         // 2nd element has 1 parameter
-        assertEquals(1,elements[1].parameters.length);
-        assertEquals("name5",elements[1].parameters[0].getName());
-        assertEquals("value5",elements[1].parameters[0].getValue());
+        assertEquals(1,elements[1].getParameters().length);
+        assertEquals("name5",elements[1].getParameters()[0].getName());
+        assertEquals("value5",elements[1].getParameters()[0].getValue());
         // 3rd element
         assertEquals("name6",elements[2].getName());
         assertTrue(null == elements[2].getValue());
-        // 3rd element has 2 parameters
-        assertEquals(2,elements[2].parameters.length);
-        assertEquals("name7",elements[2].parameters[0].getName());
-        assertEquals("value7",elements[2].parameters[0].getValue());
-        assertEquals("name8",elements[2].parameters[1].getName());
-        assertEquals(" value8",elements[2].parameters[1].getValue());
+        // 3rd element has 2 getParameters()
+        assertEquals(2,elements[2].getParameters().length);
+        assertEquals("name7",elements[2].getParameters()[0].getName());
+        assertEquals("value7",elements[2].getParameters()[0].getValue());
+        assertEquals("name8",elements[2].getParameters()[1].getName());
+        assertEquals(" value8",elements[2].getParameters()[1].getValue());
     }
 }

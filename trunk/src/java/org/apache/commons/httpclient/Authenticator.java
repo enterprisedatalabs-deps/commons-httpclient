@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.38 2003/01/27 15:25:44 jsdever Exp $
- * $Revision: 1.38 $
- * $Date: 2003/01/27 15:25:44 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.39 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.39 $
+ * $Date: 2003/01/28 04:40:20 $
  *
  * ====================================================================
  *
@@ -100,8 +100,8 @@ import org.apache.commons.logging.LogFactory;
  * @author Ortwin Glück
  * @author Sean C. Sullivan
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
- * @version $Revision: 1.38 $ $Date: 2003/01/27 15:25:44 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.39 $ $Date: 2003/01/28 04:40:20 $
  */
 public class Authenticator {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.6 2003/01/27 15:57:54 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2003/01/27 15:57:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.7 2003/01/28 04:40:20 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2003/01/28 04:40:20 $
  *
  * ====================================================================
  *
@@ -77,8 +77,8 @@ import org.apache.commons.logging.LogFactory;
  * @author Sean C. Sullivan
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @author <a href="mailto:mbowler@GargoyleSoftware.com>Mike Bowler</a>
- * @version $Revision: 1.6 $ $Date: 2003/01/27 15:57:54 $
+ * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
+ * @version $Revision: 1.7 $ $Date: 2003/01/28 04:40:20 $
  *
  * @see ChunkedInputStream
  * @since 2.0
