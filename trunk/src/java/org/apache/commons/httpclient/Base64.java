@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.8 2002/01/05 11:15:59 vmassol Exp $
- * $Revision: 1.8 $
- * $Date: 2002/01/05 11:15:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Base64.java,v 1.9 2002/07/10 05:09:16 dion Exp $
+ * $Revision: 1.9 $
+ * $Date: 2002/07/10 05:09:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -73,9 +73,9 @@ package org.apache.commons.httpclient;
  * 1996. Available at: http://www.ietf.org/rfc/rfc2045.txt
  * </p>
  * @author Jeffrey Rodriguez
- * @version $Revision: 1.8 $ $Date: 2002/01/05 11:15:59 $
+ * @version $Revision: 1.9 $ $Date: 2002/07/10 05:09:16 $
  */
-final class Base64 {
+public final class Base64 {
     static private final int  BASELENGTH         = 255;
     static private final int  LOOKUPLENGTH       = 64;
     static private final int  TWENTYFOURBITGROUP = 24;
@@ -120,7 +120,7 @@ final class Base64 {
 
     }
 
-    static boolean isBase64( String isValidString ){
+    public static boolean isBase64( String isValidString ){
         return( isArrayByteBase64( isValidString.getBytes()));
     }
 
@@ -131,13 +131,13 @@ final class Base64 {
     }
 
 
-    static boolean isArrayByteBase64( byte[] arrayOctect ) {
+    public static boolean isArrayByteBase64( byte[] arrayOctect ) {
         int length = arrayOctect.length;
         if ( length == 0 ) {
             return true;
         }
         for ( int i=0; i < length; i++ ) {
-            if ( Base64.isBase64( arrayOctect[i] ) == false)
+            if ( !Base64.isBase64( arrayOctect[i] ))
                 return false;
         }
         return true;
@@ -149,7 +149,7 @@ final class Base64 {
      * @param binaryData Array containing binaryData
      * @return Base64-encoded array
      */
-    static byte[] encode( byte[] binaryData ) {
+    public static byte[] encode( byte[] binaryData ) {
 
         int      lengthDataBits    = binaryData.length*EIGHTBIT;
         int      fewerThan24bits   = lengthDataBits%TWENTYFOURBITGROUP;
@@ -224,7 +224,7 @@ final class Base64 {
      * @param binaryData Byte array containing Base64 data
      * @return Array containing decoded data.
      */
-    static byte[] decode( byte[] base64Data ) {
+    public static byte[] decode( byte[] base64Data ) {
         // Should we throw away anything not in base64Data ?
 
         // handle the edge case, so we don't have to worry about it later
