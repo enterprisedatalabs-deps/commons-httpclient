@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.142 2003/05/01 12:27:42 mbecke Exp $
- * $Revision: 1.142 $
- * $Date: 2003/05/01 12:27:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.143 2003/05/01 19:14:17 olegk Exp $
+ * $Revision: 1.143 $
+ * $Date: 2003/05/01 19:14:17 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.142 $ $Date: 2003/05/01 12:27:42 $
+ * @version $Revision: 1.143 $ $Date: 2003/05/01 19:14:17 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -2085,19 +2085,10 @@ public abstract class HttpMethodBase implements HttpMethod {
 
         //check for a valid HTTP-Version
         String httpVersion = statusLine.getHttpVersion();
-        // TODO: Once a better HTTP protocol versioning scheme is 
-        // introduced, rework the code below 
-        boolean proxied = 
-         statusLine.getStatusCode() == HttpStatus.SC_PROXY_AUTHENTICATION_REQUIRED; 
-        
         if (httpVersion.equals("HTTP/1.0")) {
-            if (!proxied) {
-                http11 = false;
-            }
+            http11 = false;
         } else if (httpVersion.equals("HTTP/1.1")) {
-            if (!proxied) {
-                http11 = true;
-            }
+            http11 = true;
         } else if (httpVersion.equals("HTTP")) {
             // some servers do not specify the version correctly, we will just assume 1.0
             http11 = false;
