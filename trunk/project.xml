@@ -71,7 +71,7 @@
     <developer>
       <name>Michael Becke</name>
       <id>mbecke</id>
-      <email>becke@apache.org</email>
+      <email>mbecke@apache.org</email>
       <organization></organization>
       <roles>
         <role>Java Developer</role>
@@ -97,7 +97,7 @@
       </roles>
     </developer>
     <developer>
-      <name>Ortwin Glück</name>
+      <name>Ortwin Glï¿½ck</name>
       <id>oglueck</id>
       <email>oglueck@apache.org</email>
       <organization>Nose Applied Intelligence AG</organization>
@@ -144,7 +144,7 @@
 
   <contributors>
     <contributor>
-      <name>Armando Antón</name>
+      <name>Armando Antï¿½n</name>
       <email>armando.anton@newknow.com</email>
     </contributor>
     <contributor>
