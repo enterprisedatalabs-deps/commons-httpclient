@@ -1,5 +1,9 @@
 Changes since Release Candidate 1:
 
+ * 33856 - Fixed the problem with the credential-charset parameter not having an effect on
+           the encoding of the NTLM credentials
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+ 
  * 33541 - Fixed the problem with host level parameters having no effect on HTTP CONNECT 
            methods
            Contributed by Oleg Kalnichevski <olegk at apache.org>
