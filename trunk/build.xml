@@ -1,7 +1,7 @@
-<project name="HTTP Client" default="compile" basedir=".">
+<project name="HttpClient" default="compile" basedir=".">
 <!--
-        "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: build.xml,v 1.17 2002/08/07 23:31:26 jsdever Exp $
+        "HttpClient" component of the Jakarta Commons Subproject
+        $Id: build.xml,v 1.18 2002/08/08 18:21:55 jsdever Exp $
         author: Remy Maucherat ( mailto:remm@apache.org )
         author: Rod Waldhoff  ( mailto:rwaldhoff@apache.org )
         author: Vincent Massol ( mailto:vmassol@apache.org )
@@ -28,7 +28,7 @@
   <property name="component.name"          value="httpclient"/>
 
   <!-- The title of this component -->
-  <property name="component.title"         value="HTTP Client Library"/>
+  <property name="component.title"         value="HttpClient Library"/>
 
   <!-- The current version number of this component -->
   <property name="component.version"       value="2.0-alpha1-dev"/>
@@ -291,6 +291,7 @@
       <java classname="${test.runner}" fork="yes" failonerror="${test.failonerror}">
         <jvmarg value="-Djava.protocol.handler.pkgs=${java.protocol.handler.pkgs}"/>
         <jvmarg value="-Dorg.apache.commons.logging.Log=${httpclient.test.log}"/>
+        <jvmarg value="-Dorg.apache.commons.logging.simplelog.defaultlog=info"/>
         <arg value="${test-nohost.entry}"/>
         <classpath refid="test.classpath"/>
       </java>

@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_2_0.txt,v 1.4 2002/08/05 14:06:22 jsdever Exp $
+$Id: RELEASE_PLAN_2_0.txt,v 1.5 2002/08/08 18:21:55 jsdever Exp $
 
 Release Plan for HttpClient 2.0 (revised)
 -----------------------------------------
@@ -145,6 +145,3 @@ patches will be commited to the repository.  These patches must
 only:
 a) fix faults with accompanying test case(s)
 b) improve documentation
-
-
-

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.2 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.2 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.3 2002/08/08 18:21:56 jsdever Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/08/08 18:21:56 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,11 +64,11 @@ package org.apache.commons.httpclient;
 
 /**
  * <p>
- * Signals that an HTTP or HTTP Client exception has occurred.  This
+ * Signals that an HTTP or HttpClient exception has occurred.  This
  * exception may have been caused by a transient error and the request
  * may be retried.
  * </p>
- * @version $Revision: 1.2 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.3 $ $Date: 2002/08/08 18:21:56 $
  */
 public class HttpRecoverableException extends HttpException {
     public HttpRecoverableException() {

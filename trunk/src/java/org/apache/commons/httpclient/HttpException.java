@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.6 2002/07/28 18:08:57 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2002/07/28 18:08:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpException.java,v 1.7 2002/08/08 18:21:55 jsdever Exp $
+ * $Revision: 1.7 $
+ * $Date: 2002/08/08 18:21:55 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -64,9 +64,9 @@ package org.apache.commons.httpclient;
 
 /**
  * <p>
- * Signals that an HTTP or HTTP Client exception has occurred.
+ * Signals that an HTTP or HttpClient exception has occurred.
  * </p>
- * @version $Revision: 1.6 $ $Date: 2002/07/28 18:08:57 $
+ * @version $Revision: 1.7 $ $Date: 2002/08/08 18:21:55 $
  */
 public class HttpException extends Exception {
     public HttpException() {

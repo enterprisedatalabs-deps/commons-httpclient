@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!--
-        "HTTP Client" component of the Jakarta Commons Subproject
-        $Id: application.xml,v 1.1 2002/02/15 05:02:39 dion Exp $
+        "HttpClient" component of the Jakarta Commons Subproject
+        $Id: application.xml,v 1.2 2002/08/08 18:21:56 jsdever Exp $
         author: Mark Paquette ( mailto:mpaquett@covansys.com )
         author: dIon Gillard  ( mailto:trongus@yahoo.com )
 -->
@@ -9,7 +9,7 @@
 <!DOCTYPE application PUBLIC "-//Sun Microsystems, Inc.//DTD J2EE Application 1.2//EN" "http://java.sun.com/j2ee/dtds/application_1_2.dtd">
 
 <application>
-	<display-name>Jakarta Commons HTTP Client test web application</display-name>
+	<display-name>Jakarta Commons HttpClient test web application</display-name>
 	<module>
 		<web>
 			<web-uri>httpclienttest.war</web-uri>

@@ -1,6 +1,6 @@
-$Id: BUILDING.txt,v 1.3 2002/07/21 04:12:44 jsdever Exp $
+$Id: BUILDING.txt,v 1.4 2002/08/08 18:21:55 jsdever Exp $
 ================================================================
-Building HTTP Client
+Building HttpClient
 ================================================================
 
 To compile httpclient, you'll want the excellent Ant utility

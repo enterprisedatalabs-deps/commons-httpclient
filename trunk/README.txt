@@ -1,6 +1,6 @@
-Jakarta Commons HTTP Client
+Jakarta Commons HttpClient
 ===========================
-Welcome to the HTTP Client component of the Jakarta Commons
+Welcome to the HttpClient component of the Jakarta Commons
 project.
 
 See the docs directory, or visit us online at
