@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.15 2004/06/13 20:22:19 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/06/13 20:22:19 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -39,7 +39,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Simple tests of {@link GetMethod}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.15 2004/06/13 20:22:19 olegk Exp $
+ * @version $Id$
  */
 public class TestGetMethodLocal extends TestLocalHostBase {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpParser.java,v 1.13 2005/01/11 13:57:06 oglueck Exp $
- * $Revision: 1.13 $
- * $Date: 2005/01/11 13:57:06 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

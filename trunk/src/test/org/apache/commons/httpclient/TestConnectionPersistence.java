@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestConnectionPersistence.java,v 1.2 2004/12/20 11:42:30 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/12/20 11:42:30 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation
@@ -44,7 +44,7 @@ import junit.framework.TestSuite;
  * 
  * @author Oleg Kalnichevski
  *
- * @version $Id: TestConnectionPersistence.java,v 1.2 2004/12/20 11:42:30 olegk Exp $
+ * @version $Id$
  */
 public class TestConnectionPersistence extends HttpClientTestBase {
     

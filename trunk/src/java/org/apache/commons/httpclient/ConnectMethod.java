@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectMethod.java,v 1.29 2004/06/24 21:39:52 mbecke Exp $
- * $Revision: 1.29 $
+ * $Revision$
  * $Date$
  *
  * ====================================================================
@@ -42,7 +42,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @since 2.0
- * @version $Revision: 1.29 $ $Date$
+ * @version $Revision$ $Date$
  */
 public class ConnectMethod extends HttpMethodBase {
     

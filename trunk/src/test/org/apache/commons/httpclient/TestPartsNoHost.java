@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPartsNoHost.java,v 1.7 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -45,7 +45,7 @@ import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
- * @version $Revision: 1.7 $ $Date: 2004/02/22 18:08:49 $
+ * @version $Revision$ $Date$
  */
 public class TestPartsNoHost extends TestCase {
 

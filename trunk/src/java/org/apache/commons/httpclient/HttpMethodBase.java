@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.222 2005/01/14 21:16:40 olegk Exp $
- * $Revision: 1.222 $
+ * $Revision$
  * $Date$
  *
  * ====================================================================
@@ -92,7 +92,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  * @author Christian Kohlschuetter
  *
- * @version $Revision: 1.222 $ $Date$
+ * @version $Revision$ $Date$
  */
 public abstract class HttpMethodBase implements HttpMethod {
 

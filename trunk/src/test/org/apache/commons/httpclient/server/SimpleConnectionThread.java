@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnectionThread.java,v 1.3 2004/11/13 22:38:27 mbecke Exp $
- * $Revision: 1.3 $
- * $Date: 2004/11/13 22:38:27 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

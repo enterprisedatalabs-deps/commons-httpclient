@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestRequestHeaders.java,v 1.8 2004/10/31 14:04:13 olegk Exp $
- * $Revision: 1.8 $
- * $Date: 2004/10/31 14:04:13 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -40,7 +40,7 @@ import junit.framework.TestSuite;
  * Tests for reading response headers.
  *
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestRequestHeaders.java,v 1.8 2004/10/31 14:04:13 olegk Exp $
+ * @version $Id$
  */
 public class TestRequestHeaders extends TestCase {
 

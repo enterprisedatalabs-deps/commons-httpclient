@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/NTLMScheme.java,v 1.21 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.21 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

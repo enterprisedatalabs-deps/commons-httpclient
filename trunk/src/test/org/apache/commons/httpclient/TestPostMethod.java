@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestPostMethod.java,v 1.5 2004/12/12 10:02:38 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/12/12 10:02:38 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -45,7 +45,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * @author Remy Maucherat
  * @author Rodney Waldhoff
  * 
- * @version $Id: TestPostMethod.java,v 1.5 2004/12/12 10:02:38 olegk Exp $
+ * @version $Id$
  */
 public class TestPostMethod extends TestCase {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/HttpURLConnection.java,v 1.15 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -61,7 +61,7 @@ import java.security.Permission;
  *
  * @since 2.0
  *
- * @version $Id: HttpURLConnection.java,v 1.15 2004/04/18 23:51:38 jsdever Exp $
+ * @version $Id$
  */
 public class HttpURLConnection extends java.net.HttpURLConnection {
 

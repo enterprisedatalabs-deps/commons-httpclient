@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethod.java,v 1.43 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.43 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.43 $ $Date: 2004/10/07 16:14:15 $
+ * @version $Revision$ $Date$
  * 
  * @since 1.0
  */

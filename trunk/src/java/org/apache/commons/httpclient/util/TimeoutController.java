@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/TimeoutController.java,v 1.6 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.6 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -35,7 +35,7 @@ package org.apache.commons.httpclient.util;
  * </p>
  * @author Ortwin Glück
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.6 $
+ * @version $Revision$
  * @since 2.0
  */
 public final class TimeoutController {

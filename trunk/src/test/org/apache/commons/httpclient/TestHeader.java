@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHeader.java,v 1.6 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -36,7 +36,7 @@ import junit.framework.*;
  * Simple tests for {@link NameValuePair}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestHeader.java,v 1.6 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id$
  */
 public class TestHeader extends TestNVP {
 

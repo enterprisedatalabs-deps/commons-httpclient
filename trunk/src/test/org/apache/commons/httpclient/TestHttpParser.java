@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttpParser.java,v 1.3 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -39,7 +39,7 @@ import junit.framework.*;
  * Simple tests for {@link HttpParser}.
  *
  * @author Oleg Kalnichevski
- * @version $Id: TestHttpParser.java,v 1.3 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id$
  */
 public class TestHttpParser extends TestCase {
 

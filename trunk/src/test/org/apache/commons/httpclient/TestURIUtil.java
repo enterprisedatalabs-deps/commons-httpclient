@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil.java,v 1.6 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -42,7 +42,7 @@ import org.apache.commons.httpclient.util.URIUtil;
  * and should be expanded to test more functionality.
  *
  * @author Marc A. Saegesser
- * @version $Id: TestURIUtil.java,v 1.6 2004/02/22 18:08:50 olegk Exp $
+ * @version $Id$
  */
 public class TestURIUtil extends TestCase {
     // ----------------------------------------------------- Instance Variables

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/StatusLine.java,v 1.14 2004/07/19 20:24:21 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/07/19 20:24:21 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -50,7 +50,7 @@ package org.apache.commons.httpclient;
  * @see HttpStatus
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Id: StatusLine.java,v 1.14 2004/07/19 20:24:21 olegk Exp $
+ * @version $Id$
  * @since 2.0
  */
 public class StatusLine {

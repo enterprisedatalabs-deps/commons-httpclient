@@ -35,7 +35,7 @@ import java.io.File;
  * @author <a href="mailto:emdevlin@charter.net">Eric Devlin</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.2 $
+ * @version $Revision$
  * 
  * DISCLAIMER: HttpClient developers DO NOT actively support this component.
  * The component is provided as a reference material, which may be inappropriate

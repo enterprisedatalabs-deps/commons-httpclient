@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.10 2004/11/13 22:38:27 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2004/11/13 22:38:27 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -52,7 +52,7 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  * </p> 
  * 
  * @author Christian Kohlschuetter
- * @version $Id: TestBadContentLength.java,v 1.10 2004/11/13 22:38:27 mbecke Exp $
+ * @version $Id$
  */
 public class TestBadContentLength extends TestNoHost {
     private HttpClient client = null;

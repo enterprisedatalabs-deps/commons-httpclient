@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/DeleteMethod.java,v 1.14 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -48,7 +48,7 @@ import org.apache.commons.httpclient.HttpMethodBase;
  * @author <a href="mailto:bcholmes@apache.org">B.C. Holmes</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.14 $
+ * @version $Revision$
  * @since 1.0
  */
 public class DeleteMethod

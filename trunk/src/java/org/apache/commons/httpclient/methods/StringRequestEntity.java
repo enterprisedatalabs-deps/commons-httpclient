@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/StringRequestEntity.java,v 1.3 2004/07/03 14:27:03 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/07/03 14:27:03 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

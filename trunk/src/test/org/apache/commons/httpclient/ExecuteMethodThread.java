@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/ExecuteMethodThread.java,v 1.2 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

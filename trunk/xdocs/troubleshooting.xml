@@ -5,7 +5,7 @@
   <properties>
     <title>Trouble Shooting HttpClient</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: troubleshooting.xml,v 1.4 2004/12/31 10:24:06 oglueck Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/InputStreamRequestEntity.java,v 1.4 2004/05/17 21:46:03 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/05/17 21:46:03 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

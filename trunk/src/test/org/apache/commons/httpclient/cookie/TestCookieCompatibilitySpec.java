@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieCompatibilitySpec.java,v 1.7 2004/09/14 20:11:32 olegk Exp $
- * $Revision: 1.7 $
+ * $Revision$
  * $Date$
  * ====================================================================
  *
@@ -53,7 +53,7 @@ import org.apache.commons.httpclient.params.HttpParams;
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.7 $
+ * @version $Revision$
  */
 public class TestCookieCompatibilitySpec extends TestCookieBase {
 

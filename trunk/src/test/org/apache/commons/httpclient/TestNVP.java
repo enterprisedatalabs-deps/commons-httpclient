@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNVP.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -36,7 +36,7 @@ import junit.framework.*;
  * Simple tests for {@link NameValuePair}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestNVP.java,v 1.5 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id$
  */
 public class TestNVP extends TestCase {
 

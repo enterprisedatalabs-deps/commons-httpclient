@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/ExpectContinueMethod.java,v 1.13 2004/05/08 10:12:08 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/05/08 10:12:08 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestCredentials.java,v 1.1 2004/10/31 13:46:54 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/10/31 13:46:54 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -39,7 +39,7 @@ import junit.framework.TestSuite;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestCredentials.java,v 1.1 2004/10/31 13:46:54 olegk Exp $
+ * @version $Id$
  */
 public class TestCredentials extends TestCase {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/DateParseException.java,v 1.5 2004/11/06 19:15:42 mbecke Exp $
- * $Revision: 1.5 $
- * $Date: 2004/11/06 19:15:42 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

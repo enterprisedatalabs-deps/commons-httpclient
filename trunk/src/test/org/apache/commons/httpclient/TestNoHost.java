@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestNoHost.java,v 1.48 2004/11/20 17:56:39 olegk Exp $
- * $Revision: 1.48 $
+ * $Revision$
  * $Date$
  * ====================================================================
  *
@@ -43,7 +43,7 @@ import org.apache.commons.httpclient.params.TestParamsAll;
  *
  * @author Rodney Waldhoff
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.48 $ $Date$
+ * @version $Revision$ $Date$
  */
 public class TestNoHost extends TestCase {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleConnSet.java,v 1.1 2004/11/13 12:21:28 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/13 12:21:28 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpHost.java,v 1.3 2005/01/14 21:16:40 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2005/01/14 21:16:40 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

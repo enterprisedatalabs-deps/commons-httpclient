@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpClientParams.java,v 1.7 2004/05/13 04:01:22 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2004/05/13 04:01:22 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -41,7 +41,7 @@ import org.apache.commons.logging.LogFactory;
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.7 $
+ * @version $Revision$
  * 
  * @since 3.0
  */

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpState.java,v 1.38 2004/12/20 11:50:54 olegk Exp $
- * $Revision: 1.38 $
- * $Date: 2004/12/20 11:50:54 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -57,7 +57,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:adrian@intencha.com">Adrian Sutton</a>
  * 
- * @version $Revision: 1.38 $ $Date: 2004/12/20 11:50:54 $
+ * @version $Revision$ $Date$
  * 
  */
 public class HttpState {

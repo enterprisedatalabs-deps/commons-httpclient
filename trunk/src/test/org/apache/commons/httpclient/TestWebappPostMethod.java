@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappPostMethod.java,v 1.7 2004/05/12 20:43:54 olegk Exp $
- * $Revision: 1.7 $
- * $Date: 2004/05/12 20:43:54 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -39,7 +39,7 @@ import java.io.*;
  * Webapp tests specific to the PostMethod.
  *
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
- * @version $Id: TestWebappPostMethod.java,v 1.7 2004/05/12 20:43:54 olegk Exp $
+ * @version $Id$
  */
 public class TestWebappPostMethod extends TestWebappBase {
 

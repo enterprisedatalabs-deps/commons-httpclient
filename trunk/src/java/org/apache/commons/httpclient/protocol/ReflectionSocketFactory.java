@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/ReflectionSocketFactory.java,v 1.4 2004/12/21 23:15:21 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/12/21 23:15:21 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

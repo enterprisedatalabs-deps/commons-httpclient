@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.19 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.19 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

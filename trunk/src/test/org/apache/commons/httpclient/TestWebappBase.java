@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappBase.java,v 1.7 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.7 $
+ * $Revision$
  * $Date$
  * ====================================================================
  *

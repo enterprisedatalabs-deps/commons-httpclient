@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestHttps.java,v 1.12 2004/06/13 12:13:08 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/06/13 12:13:08 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestHttps.java,v 1.12 2004/06/13 12:13:08 olegk Exp $
+ * @version $Id$
  */
 public class TestHttps extends TestCase {
 

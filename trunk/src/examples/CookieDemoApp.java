@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/CookieDemoApp.java,v 1.14 2004/02/22 18:08:45 olegk Exp $
- * $Revision: 1.14 $
- * $Date: 2004/02/22 18:08:45 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation

@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/params/TestHttpParams.java,v 1.4 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.4 $
+ * $Revision$
  * $Date$
  * ====================================================================
  *
@@ -51,7 +51,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision$
  */
 public class TestHttpParams extends HttpClientTestBase {
 

@@ -5,7 +5,7 @@
    <properties>
       <title>HttpClient Logging Practices</title>
       <author email="commons-httpclient-dev@jakarta.apache.org">Commons HttpClient</author>
-      <revision>$Id: logging.xml,v 1.15 2004/09/04 17:02:04 mbecke Exp $</revision>
+      <revision>$Id$</revision>
    </properties>
 
    <body>

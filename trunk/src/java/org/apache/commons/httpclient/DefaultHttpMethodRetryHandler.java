@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/DefaultHttpMethodRetryHandler.java,v 1.3 2004/12/20 11:47:46 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/12/20 11:47:46 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

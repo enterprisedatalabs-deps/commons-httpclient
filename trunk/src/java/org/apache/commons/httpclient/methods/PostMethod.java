@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PostMethod.java,v 1.58 2004/08/08 12:50:09 olegk Exp $
- * $Revision: 1.58 $
- * $Date: 2004/08/08 12:50:09 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -65,7 +65,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  *
- * @version $Revision: 1.58 $
+ * @version $Revision$
  * @since 1.0
  */
 public class PostMethod extends EntityEnclosingMethod {

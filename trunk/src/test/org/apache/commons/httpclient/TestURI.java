@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.12 2004/09/30 17:26:41 oglueck Exp $
- * $Revision: 1.12 $
- * $Date: 2004/09/30 17:26:41 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

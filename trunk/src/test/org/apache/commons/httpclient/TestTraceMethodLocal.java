@@ -1,7 +1,7 @@
 /*
  * $Header: $
- * $Revision: $
- * $Date: $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -40,7 +40,7 @@ import org.apache.commons.httpclient.methods.TraceMethod;
  * Simple tests of {@link TraceMethod}.
  * 
  * @author Sean C. Sullivan
- * @version $Id: TestGetMethodLocal.java,v 1.3 2002/02/04 15:26:43 dion Exp $
+ * @version $Id$
  * 
  */
 public class TestTraceMethodLocal extends TestLocalHostBase {

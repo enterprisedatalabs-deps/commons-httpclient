@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpRecoverableException.java,v 1.15 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -40,7 +40,7 @@ package org.apache.commons.httpclient;
  * @deprecated no longer used
  * 
  * @author Unascribed
- * @version $Revision: 1.15 $ $Date: 2004/07/05 22:46:58 $
+ * @version $Revision$ $Date$
  */
 public class HttpRecoverableException extends HttpException {
 

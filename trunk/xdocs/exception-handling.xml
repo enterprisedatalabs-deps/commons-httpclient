@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient exception handling guide</title>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: exception-handling.xml,v 1.2 2004/09/16 06:24:43 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>

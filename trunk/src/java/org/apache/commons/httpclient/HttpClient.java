@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.98 2004/10/07 16:14:15 olegk Exp $
- * $Revision: 1.98 $
- * $Date: 2004/10/07 16:14:15 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -54,7 +54,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Laura Werner
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.98 $ $Date: 2004/10/07 16:14:15 $
+ * @version $Revision$ $Date$
  */
 public class HttpClient {
 

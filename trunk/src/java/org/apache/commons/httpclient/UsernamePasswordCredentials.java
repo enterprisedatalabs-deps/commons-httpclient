@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/UsernamePasswordCredentials.java,v 1.14 2004/04/18 23:51:35 jsdever Exp $
- * $Revision: 1.14 $
- * $Date: 2004/04/18 23:51:35 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -37,7 +37,7 @@ package org.apache.commons.httpclient;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.14 $ $Date: 2004/04/18 23:51:35 $
+ * @version $Revision$ $Date$
  * 
  */
 public class UsernamePasswordCredentials implements Credentials {

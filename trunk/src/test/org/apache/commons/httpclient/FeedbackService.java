@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/FeedbackService.java,v 1.1 2004/11/20 17:56:39 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/11/20 17:56:39 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

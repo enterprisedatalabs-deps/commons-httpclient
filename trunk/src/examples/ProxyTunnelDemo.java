@@ -10,8 +10,8 @@ import org.apache.commons.httpclient.auth.AuthScope;
 
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/ProxyTunnelDemo.java,v 1.2 2004/06/12 22:47:23 olegk Exp $
- * $Revision: 1.2 $
- * $Date: 2004/06/12 22:47:23 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation

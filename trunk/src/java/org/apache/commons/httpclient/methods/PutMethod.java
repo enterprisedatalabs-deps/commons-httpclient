@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/PutMethod.java,v 1.26 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.26 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -47,7 +47,7 @@ package org.apache.commons.httpclient.methods;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.26 $
+ * @version $Revision$
  * @since 1.0
  */
 public class PutMethod extends EntityEnclosingMethod {

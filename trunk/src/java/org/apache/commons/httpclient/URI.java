@@ -1,6 +1,6 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.47 2004/05/13 04:03:25 mbecke Exp $
- * $Revision: 1.47 $
+ * $Revision$
  * $Date$
  *
  * ====================================================================
@@ -112,7 +112,7 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.47 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision$ $Date: 2002/03/14 15:14:01 
  */
 public class URI implements Cloneable, Comparable, Serializable {
 

@@ -6,7 +6,7 @@
     <title>HttpClient Cookie Guide</title>
     <author email="adrian@intencha.com">Adrian Sutton</author>
     <author email="oleg@ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: cookies.xml,v 1.5 2005/01/22 22:28:45 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>

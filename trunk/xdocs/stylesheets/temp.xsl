@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
 <!-- Temporary Stylesheet for Catalina Developer Documentation -->
-<!-- $Id: temp.xsl,v 1.2 2001/10/04 17:49:15 rwaldhoff Exp $ -->
+<!-- $Id$ -->
 
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   version="1.0">

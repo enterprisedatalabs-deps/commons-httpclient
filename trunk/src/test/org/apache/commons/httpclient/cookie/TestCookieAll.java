@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieAll.java,v 1.3 2004/12/24 20:36:13 olegk Exp $
- * $Revision: 1.3 $
- * $Date: 2004/12/24 20:36:13 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -32,7 +32,7 @@ import junit.framework.*;
 /**
  * @author oleg Kalnichevski 
  * 
- * @version $Id: TestCookieAll.java,v 1.3 2004/12/24 20:36:13 olegk Exp $
+ * @version $Id$
  */
 public class TestCookieAll extends TestCase {
 

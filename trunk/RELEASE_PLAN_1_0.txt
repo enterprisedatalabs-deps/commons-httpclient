@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_1_0.txt,v 1.1 2001/08/29 15:48:02 rwaldhoff Exp $
+$Id$
 
 Release Plan for HTTP Client 1.0
 --------------------------------

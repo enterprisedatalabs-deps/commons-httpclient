@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_2_0.txt,v 1.8 2003/07/18 13:43:29 oglueck Exp $
+$Id$
 
 Release Plan for HttpClient 2.0 (revised)
 -----------------------------------------

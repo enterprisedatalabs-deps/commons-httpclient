@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ConnectionPoolTimeoutException.java,v 1.1 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebapp.java,v 1.15 2004/11/20 17:56:39 olegk Exp $
- * $Revision: 1.15 $
- * $Date: 2004/11/20 17:56:39 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -51,7 +51,7 @@ import junit.framework.TestSuite;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebapp.java,v 1.15 2004/11/20 17:56:39 olegk Exp $
+ * @version $Id$
  */
 public class TestWebapp extends TestCase {
 

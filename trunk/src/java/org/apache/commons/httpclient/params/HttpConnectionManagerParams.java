@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.9 2004/09/13 16:25:20 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/09/13 16:25:20 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -45,7 +45,7 @@ import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version $Revision: 1.9 $
+ * @version $Revision$
  * 
  * @since 3.0
  */

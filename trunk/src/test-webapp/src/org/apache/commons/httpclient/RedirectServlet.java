@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.9 2004/02/22 18:08:52 olegk Exp $
- * $Revision: 1.9 $
- * $Date: 2004/02/22 18:08:52 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

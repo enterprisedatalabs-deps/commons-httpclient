@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpMethodParams.java,v 1.17 2004/10/06 17:32:04 olegk Exp $
- * $Revision: 1.17 $
- * $Date: 2004/10/06 17:32:04 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -45,7 +45,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Christian Kohlschuetter
  * 
- * @version $Revision: 1.17 $
+ * @version $Revision$
  * 
  * @since 3.0
  */

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URIException.java,v 1.12 2004/09/30 18:53:20 olegk Exp $
- * $Revision: 1.12 $
- * $Date: 2004/09/30 18:53:20 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -34,7 +34,7 @@ package org.apache.commons.httpclient;
  *
  * @author <a href="mailto:jericho at apache.org">Sung-Gu</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- * @version $Revision: 1.12 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision$ $Date: 2002/03/14 15:14:01 
  */
 public class URIException extends HttpException {
 

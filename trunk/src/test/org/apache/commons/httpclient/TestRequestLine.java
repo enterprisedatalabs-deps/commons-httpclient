@@ -32,7 +32,7 @@ import junit.framework.*;
  * Simple tests for {@link StatusLine}.
  *
  * @author <a href="mailto:oleg@ural.ru">oleg Kalnichevski</a>
- * @version $Id: TestRequestLine.java,v 1.6 2004/10/31 14:04:13 olegk Exp $
+ * @version $Id$
  */
 public class TestRequestLine extends TestCase {
 

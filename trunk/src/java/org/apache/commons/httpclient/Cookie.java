@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.44 2004/06/05 16:49:20 olegk Exp $
- * $Revision: 1.44 $
- * $Date: 2004/06/05 16:49:20 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -58,7 +58,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.44 $ $Date: 2004/06/05 16:49:20 $
+ * @version $Revision$ $Date$
  */
 public class Cookie extends NameValuePair implements Serializable, Comparator {
 

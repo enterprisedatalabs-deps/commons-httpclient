@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/OptionsMethod.java,v 1.15 2004/04/18 23:51:37 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2004/04/18 23:51:37 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -60,7 +60,7 @@ import java.util.Vector;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
- * @version $Revision: 1.15 $
+ * @version $Revision$
  * @since 1.0
  */
 public class OptionsMethod

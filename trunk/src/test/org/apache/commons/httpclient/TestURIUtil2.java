@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURIUtil2.java,v 1.4 2004/02/22 18:08:50 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/02/22 18:08:50 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation

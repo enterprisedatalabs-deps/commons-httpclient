@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestEffectiveHttpVersion.java,v 1.4 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.4 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -42,7 +42,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
  *
  * @author Oleg Kalnichevski
  * 
- * @version $Revision: 1.4 $
+ * @version $Revision$
  */
 public class TestEffectiveHttpVersion extends HttpClientTestBase {
 

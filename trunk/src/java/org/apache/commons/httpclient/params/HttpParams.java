@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpParams.java,v 1.6 2004/05/13 04:01:22 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/05/13 04:01:22 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -37,7 +37,7 @@ package org.apache.commons.httpclient.params;
  *   
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.6 $
+ * @version $Revision$
  *
  * @since 3.0
  */

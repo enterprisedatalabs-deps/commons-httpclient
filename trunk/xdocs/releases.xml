@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.13 2003/07/26 15:09:27 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>

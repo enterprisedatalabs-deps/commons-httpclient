@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/protocol/Protocol.java,v 1.10 2004/04/18 23:51:38 jsdever Exp $
- * $Revision: 1.10 $
- * $Date: 2004/04/18 23:51:38 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

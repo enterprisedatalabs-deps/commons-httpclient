@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/NoHttpResponseException.java,v 1.1 2004/07/05 22:46:58 olegk Exp $
- * $Revision: 1.1 $
- * $Date: 2004/07/05 22:46:58 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -40,7 +40,7 @@ import org.apache.commons.httpclient.util.ExceptionUtil;
  * 
  * @author <a href="mailto:oleg -at- ural.ru">Oleg Kalnichevski</a>
  * 
- * @version $Revision: 1.1 $
+ * @version $Revision$
  */
 public class NoHttpResponseException extends IOException {
 

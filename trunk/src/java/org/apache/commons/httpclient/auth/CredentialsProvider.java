@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/CredentialsProvider.java,v 1.6 2004/07/05 22:46:59 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/07/05 22:46:59 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

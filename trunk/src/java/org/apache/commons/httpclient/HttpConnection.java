@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.107 2005/01/14 21:30:59 olegk Exp $
- * $Revision: 1.107 $
- * $Date: 2005/01/14 21:30:59 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -88,7 +88,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Eric E Johnson
  * @author Laura Werner
  * 
- * @version   $Revision: 1.107 $ $Date: 2005/01/14 21:30:59 $
+ * @version   $Revision$ $Date$
  */
 public class HttpConnection {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.27 2004/05/05 20:34:01 olegk Exp $
- * $Revision: 1.27 $
- * $Date: 2004/05/05 20:34:01 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -42,7 +42,7 @@ import org.apache.commons.httpclient.URIException;
  * than {@link org.apache.commons.httpclient.URI}.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.27 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision$ $Date: 2002/03/14 15:14:01 
  */
 public class URIUtil {
 

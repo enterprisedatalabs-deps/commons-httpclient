@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/cookie/TestCookieIgnoreSpec.java,v 1.5 2004/10/31 14:42:59 olegk Exp $
- * $Revision: 1.5 $
- * $Date: 2004/10/31 14:42:59 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -49,7 +49,7 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  *
  * @author Michael Becke
  * 
- * @version $Revision: 1.5 $
+ * @version $Revision$
  */
 public class TestCookieIgnoreSpec extends HttpClientTestBase {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAll.java,v 1.10 2004/02/22 18:08:49 olegk Exp $
- * $Revision: 1.10 $
- * $Date: 2004/02/22 18:08:49 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -35,7 +35,7 @@ import junit.framework.*;
 /**
  * @author Remy Maucherat
  * @author Rodney Waldhoff
- * @version $Id: TestAll.java,v 1.10 2004/02/22 18:08:49 olegk Exp $
+ * @version $Id$
  */
 public class TestAll extends TestCase {
 

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/cookie/IgnoreCookiesSpec.java,v 1.6 2004/09/14 20:11:31 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/09/14 20:11:31 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

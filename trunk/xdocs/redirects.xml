@@ -5,7 +5,7 @@
   <properties>
     <title>Cross Host Redirects</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: redirects.xml,v 1.5 2004/09/25 14:28:48 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>

@@ -5,7 +5,7 @@
   <properties>
     <title>HttpClient Developer Guide</title>
     <author email="adrian@ephox.com">Adrian Sutton</author>
-    <revision>$Id: developerguide.xml,v 1.2 2004/11/20 21:48:47 mbecke Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/MalformedChallengeException.java,v 1.6 2004/05/13 04:02:00 mbecke Exp $
- * $Revision: 1.6 $
- * $Date: 2004/05/13 04:02:00 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.13 2004/05/12 20:43:53 olegk Exp $
- * $Revision: 1.13 $
- * $Date: 2004/05/12 20:43:53 $
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 2002-2004 The Apache Software Foundation

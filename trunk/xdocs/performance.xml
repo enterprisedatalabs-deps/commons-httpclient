@@ -3,7 +3,7 @@
   <properties>
     <title>HttpClient Performance Optimization Guide</title>
     <author email="oleg -at- ural.ru">Oleg Kalnichevski</author>
-    <revision>$Id: performance.xml,v 1.1 2005/01/13 20:13:16 olegk Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
   <body>
     <section name="Introduction">

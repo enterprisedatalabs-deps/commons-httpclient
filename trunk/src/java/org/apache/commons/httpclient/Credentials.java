@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Credentials.java,v 1.9 2004/04/18 23:51:34 jsdever Exp $
- * $Revision: 1.9 $
- * $Date: 2004/04/18 23:51:34 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *
@@ -37,7 +37,7 @@ package org.apache.commons.httpclient;
  * @author Unascribed
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.9 $ $Date: 2004/04/18 23:51:34 $
+ * @version $Revision$ $Date$
  */
 public interface Credentials {
 }

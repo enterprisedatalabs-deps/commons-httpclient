@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/HttpRequestHandlerChain.java,v 1.6 2004/11/28 15:44:39 olegk Exp $
- * $Revision: 1.6 $
- * $Date: 2004/11/28 15:44:39 $
+ * $Revision$
+ * $Date$
  *
  * ====================================================================
  *

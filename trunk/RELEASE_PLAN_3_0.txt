@@ -1,4 +1,4 @@
-$Id: RELEASE_PLAN_3_0.txt,v 1.1 2004/05/05 19:13:38 olegk Exp $
+$Id$
 
 Release Plan for HttpClient 3.0
 -----------------------------------------
