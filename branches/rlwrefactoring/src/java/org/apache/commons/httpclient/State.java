@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3 2001/08/08 15:29:05 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/08 15:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/State.java,v 1.3.2.1 2001/08/13 23:59:41 rwaldhoff Exp $
+ * $Revision: 1.3.2.1 $
+ * $Date: 2001/08/13 23:59:41 $
  *
  * ====================================================================
  *
@@ -79,7 +79,6 @@ public class State {
     // ----------------------------------------------------- Instance Variables
 
     protected HashMap credMap = new HashMap();
-    protected Credentials defaultCred = null;
 
     /**
      * Authenticate token.
@@ -225,7 +224,7 @@ public class State {
      * instead.
      */
     public void setDefaultCredentials(Credentials credentials) {
-        defaultCred = credentials;
+        this.setCredentials(null,credentials);
     }
 
 
@@ -233,7 +232,7 @@ public class State {
      * Get the defualt {@link Credentials}.
      */
     public Credentials getDefaultCredentials() {
-        return defaultCred;
+        return this.getCredentials(null);
     }
 
     // --------------------------------------------------------- Public Methods
