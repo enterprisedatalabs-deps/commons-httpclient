@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.1 2002/11/10 08:09:53 jsdever Exp $
- * $Revision: 1.1 $
- * $Date: 2002/11/10 08:09:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePartSource.java,v 1.2 2002/11/17 03:11:27 jsdever Exp $
+ * $Revision: 1.2 $
+ * $Date: 2002/11/17 03:11:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -72,6 +72,7 @@ import java.io.InputStream;
  * A PartSource that reads from a File.
  * 
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
  *   
  * @since 2.0 
  */
@@ -79,6 +80,8 @@ public class FilePartSource implements PartSource {
 
     private File file;
 
+    private String fileName = null;
+    
     /**
      * Constructor for FilePartSource.
      * 
@@ -100,6 +103,26 @@ public class FilePartSource implements PartSource {
     }
 
     /**
+     * Constructor for FilePartSource.
+     * 
+     * @exception FileNotFoundException if the file does not exist or 
+     * cannot be read
+     */
+    public FilePartSource( String fileName, File file ) throws FileNotFoundException {
+        
+        if (! file.isFile()) {
+            throw new FileNotFoundException("File is not a normal file.");
+        }
+    
+        if (! file.canRead()) {
+            throw new FileNotFoundException("File is not readable.");
+        }
+        
+        this.file = file;
+        this.fileName = fileName;
+    }
+    
+    /**
      * @see org.apache.commons.httpclient.methods.multipart.PartSource#getLength()
      */
     public long getLength() {
@@ -110,7 +133,10 @@ public class FilePartSource implements PartSource {
      * @see org.apache.commons.httpclient.methods.multipart.PartSource#getName()
      */
     public String getFileName() {
-        return file.getName();
+        if(fileName == null)
+            return file.getName();
+        else
+            return fileName;
     }
 
     /**

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.5 2002/11/10 08:09:53 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2002/11/10 08:09:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/multipart/FilePart.java,v 1.6 2002/11/17 03:11:27 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/11/17 03:11:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -81,6 +81,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
+ * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
  *   
  * @since 2.0 
  *
@@ -108,6 +109,21 @@ public class FilePart extends Part {
     public FilePart(String name, File file) 
     throws FileNotFoundException {
         this( name, new FilePartSource( file ) );
+    }
+
+     /**
+     * FilePart Constructor.
+     *
+     * @param name
+     * @param fileName
+     * @param file the file to post
+     *
+     * @throws FileNotFoundException if the <i>file</i> is not a normal
+     * file or if it is not readable.
+     */
+    public FilePart(String name, String fileName, File file) 
+    throws FileNotFoundException {
+        this( name, new FilePartSource( fileName, file ) );
     }
     
     /**

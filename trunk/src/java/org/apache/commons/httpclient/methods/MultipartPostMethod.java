@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.3 2002/11/05 17:50:22 jsdever Exp $
- * $Revision: 1.3 $
- * $Date: 2002/11/05 17:50:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/MultipartPostMethod.java,v 1.4 2002/11/17 03:11:27 jsdever Exp $
+ * $Revision: 1.4 $
+ * $Date: 2002/11/17 03:11:27 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,6 +80,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mattalbright@yahoo.com">Matthew Albright</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
+ * @author <a href="mailto:mdiggory@latte.harvard.edu">Mark Diggory</a>
  *
  * @since 2.0
  */
@@ -157,6 +158,13 @@ public class MultipartPostMethod extends GetMethod {
         parameters.add(param);
     }
 
+    public void addParameter(String parameterName, String fileName, File parameterFile) 
+    throws FileNotFoundException {
+        log.trace("enter addParameter(String parameterName, String fileName, File parameterFile)");
+        Part param = new FilePart(parameterName, fileName, parameterFile);
+        parameters.add(param);
+    }
+        
     /**
      * Adds another part to this post.
      */
