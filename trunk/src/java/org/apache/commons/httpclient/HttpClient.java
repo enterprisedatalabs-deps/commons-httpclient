@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.36 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.36 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.37 2001/10/05 17:54:16 rwaldhoff Exp $
+ * $Revision: 1.37 $
+ * $Date: 2001/10/05 17:54:16 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -78,7 +78,7 @@ import org.apache.commons.httpclient.log.*;
  * </p>
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
- * @version $Revision: 1.36 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.37 $ $Date: 2001/10/05 17:54:16 $
  */
 public class HttpClient {
 
@@ -111,22 +111,6 @@ public class HttpClient {
     // ------------------------------------------------------------- Properties
 
     /**
-     * Set debug level.
-     * @see org.apache.commons.httpclient.log
-     */
-    public void setDebug(int debug) {
-        log.setLevel(debug);
-    }
-
-    /**
-     * Get debug level.
-     * @see org.apache.commons.httpclient.log
-     */
-    public int getDebug() {
-        return log.getLevel();
-    }
-
-    /**
      * Get my state.
      */
     public HttpState getState() {
@@ -139,7 +123,7 @@ public class HttpClient {
     /**
      * Set my state.
      */
-    public void setHttpState(HttpState state) {
+    public void setState(HttpState state) {
         this.state = state;
     }
 
@@ -160,9 +144,6 @@ public class HttpClient {
         if(log.isDebugEnabled()) {
             log.debug("HttpClient.startSession(String,int,boolean): Host:" + host + " Port:" + port + " HTTPS:" + https);
         }
-        if(null == state) {
-            state = new HttpState();
-        }
         connection = new HttpConnection(host,port,https);
     }
 
@@ -181,9 +162,6 @@ public class HttpClient {
         log.debug("HttpClient.startSession(String,int,Credentials,boolean): Host:" +
                   host + " Port:" + port + " Credentials:" + creds +
                   " HTTPS:" + https);
-        if(null == state) {
-            state = new HttpState();
-        }
         state.setCredentials(null,creds);
         connection = new HttpConnection(host,port,https);
     }
@@ -220,9 +198,6 @@ public class HttpClient {
      * @param url    URL object containing the target hostname and port
      */
     public void startSession(URL url, Credentials creds) {
-        if(null == state) {
-            state = new HttpState();
-        }
         state.setCredentials(null,creds);
         startSession(url);
     }
@@ -233,9 +208,6 @@ public class HttpClient {
      */
     public void startSession(String host, int port,
                              String proxyhost, int proxyport) {
-        if(null == state) {
-            state = new HttpState();
-        }
         connection = new HttpConnection(proxyhost,proxyport,host,port,false);
     }
 
@@ -251,7 +223,7 @@ public class HttpClient {
         if(!connection.isOpen()) {
             connection.open();
         }
-        method.execute(state,connection);
+        method.execute(getState(),connection);
         connection.close();
     }
 
@@ -263,7 +235,6 @@ public class HttpClient {
         log.debug("HttpClient.endSession()");
         connection.close();
         connection = null;
-        //state = null;
     }
 
 }
