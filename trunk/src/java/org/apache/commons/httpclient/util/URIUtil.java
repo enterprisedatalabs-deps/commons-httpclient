@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.2 2002/09/29 09:02:36 jericho Exp $
- * $Revision: 1.2 $
- * $Date: 2002/09/29 09:02:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/util/URIUtil.java,v 1.3 2002/10/09 12:37:31 jericho Exp $
+ * $Revision: 1.3 $
+ * $Date: 2002/10/09 12:37:31 $
  *
  * ====================================================================
  *
@@ -72,7 +72,7 @@ import org.apache.commons.httpclient.URIException;
  * The URI escape and character encoding and decoding utility.
  *
  * @author <a href="mailto:jericho@apache.org">Sung-Gu</a>
- * @version $Revision: 1.2 $ $Date: 2002/03/14 15:14:01 
+ * @version $Revision: 1.3 $ $Date: 2002/03/14 15:14:01 
  */
 
 public class URIUtil {
@@ -84,12 +84,51 @@ public class URIUtil {
     // ---------------------------------------------------------- URI utilities
 
     /**
+     * Get the basename of an URI.
+     *
+     * @param uri a string regarded an URI
+     * @return the basename string
+     */
+    public static String getName(String uri) {
+        if (uri == null || uri.length() == 0) return uri;
+        int at = uri.lastIndexOf("/");
+        return uri.substring(at + 1);
+    }
+
+
+    /**
+     * Get the query of an URI.
+     *
+     * @param uri a string regarded an URI
+     * @return the query string
+     */
+    public static String getQuery(String uri) {
+        if (uri == null || uri.length() == 0) return uri;
+        // consider of net_path
+        int at = uri.indexOf("//");
+        int from = uri.indexOf("/", at >= 0 ?
+                (uri.lastIndexOf("/", at - 1) >= 0 ? 0 : at + 2) : 0);
+        // the authority part of URI ignored
+        int to = uri.length();
+        // reuse the at and from variables to consider the query
+        at = uri.indexOf("?", from);
+        from = (at > from) ? at + 1 : -1; 
+        // check the fragment
+        if (uri.lastIndexOf("#") > from)
+            to = uri.lastIndexOf("#");
+        // get the path and query.
+        return (from >= 0) ? uri.substring(from, to) : "/";
+    }
+
+
+    /**
      * Get the path of an URI.
      *
      * @param uri a string regarded an URI
      * @return the path string
      */
     public static String getPath(String uri) {
+        if (uri == null || uri.length() == 0) return uri;
         // consider of net_path
         int at = uri.indexOf("//");
         int from = uri.indexOf("/", at >= 0 ?
@@ -115,6 +154,7 @@ public class URIUtil {
      * @return the path and query string
      */
     public static String getPathQuery(String uri) {
+        if (uri == null || uri.length() == 0) return uri;
         // consider of net_path
         int at = uri.indexOf("//");
         int from = uri.indexOf("/", at >= 0 ?
@@ -137,6 +177,7 @@ public class URIUtil {
      * @return the string from the path part
      */
     public static String getFromPath(String uri) {
+        if (uri == null || uri.length() == 0) return uri;
         // consider of net_path
         int at = uri.indexOf("//");
         int from = uri.indexOf("/", at >= 0 ?
