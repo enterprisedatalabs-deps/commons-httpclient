@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.7 2001/10/04 22:20:48 rwaldhoff Exp $
- * $Revision: 1.7 $
- * $Date: 2001/10/04 22:20:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.8 2001/10/05 15:17:28 rwaldhoff Exp $
+ * $Revision: 1.8 $
+ * $Date: 2001/10/05 15:17:28 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.7 $ $Date: 2001/10/04 22:20:48 $
+ * @version $Revision: 1.8 $ $Date: 2001/10/05 15:17:28 $
  */
 
 public class Cookie extends NameValuePair implements Serializable {
@@ -139,7 +139,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @see #setComment(String)
      */
     public String getComment() {
-        return m_comment;
+        return _comment;
     }
 
     /**
@@ -149,7 +149,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @see #getComment()
      */
     public void setComment(String comment) {
-        m_comment = comment;
+        _comment = comment;
     }
 
     /**
@@ -157,7 +157,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @return my expiration {@link Date}, or <tt>null</tt>.
      */
     public Date getExpiryDate() {
-        return m_expiryDate;
+        return _expiryDate;
     }
 
     /**
@@ -176,7 +176,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @param expiryDate the {@link Date} after which this cookie is no longer valid.
      */
     public void setExpiryDate (Date expiryDate) {
-        m_expiryDate = expiryDate;
+        _expiryDate = expiryDate;
     }
 
 
@@ -188,7 +188,7 @@ public class Cookie extends NameValuePair implements Serializable {
      *         of the "session"; <tt>true</tt> otherwise
      */
     public boolean isPersistent() {
-        return (null != m_expiryDate);
+        return (null != _expiryDate);
     }
 
 
@@ -198,7 +198,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @see #setDomain(java.lang.String)
      */
     public String getDomain() {
-        return m_domain;
+        return _domain;
     }
 
     /**
@@ -218,7 +218,7 @@ public class Cookie extends NameValuePair implements Serializable {
         if (ndx != -1) {
           domain = domain.substring(0, ndx);
         }
-        m_domain = domain.toLowerCase();
+        _domain = domain.toLowerCase();
     }
 
 
@@ -227,7 +227,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @see #setPath(java.lang.String)
      */
     public String getPath() {
-        return m_path;
+        return _path;
     }
 
     /**
@@ -239,7 +239,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * can all see the cookie unless a different path is set.
      */
     public void setPath(String path) {
-        m_path = path;
+        _path = path;
     }
 
     /**
@@ -247,7 +247,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * @see #setSecure(boolean)
      */
     public boolean getSecure() {
-        return m_secure;
+        return _secure;
     }
 
     /**
@@ -261,14 +261,14 @@ public class Cookie extends NameValuePair implements Serializable {
      * @see #getSecure()
      */
     public void setSecure (boolean secure) {
-        m_secure = secure;
+        _secure = secure;
     }
 
     /**
      * Return the version of the HTTP cookie specification I use.
      */
     public int getVersion() {
-        return m_version;
+        return _version;
     }
 
     /**
@@ -278,7 +278,7 @@ public class Cookie extends NameValuePair implements Serializable {
      * (See RFC 2109 for details.)
      */
     public void setVersion(int version) {
-        m_version = version;
+        _version = version;
     }
 
     /**
@@ -286,8 +286,8 @@ public class Cookie extends NameValuePair implements Serializable {
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired() {
-        return (m_expiryDate != null  &&
-            m_expiryDate.getTime() <= System.currentTimeMillis());
+        return (_expiryDate != null  &&
+            _expiryDate.getTime() <= System.currentTimeMillis());
     }
 
     /**
@@ -295,8 +295,8 @@ public class Cookie extends NameValuePair implements Serializable {
      * @return <tt>true</tt> if I have expired.
      */
     public boolean isExpired(Date now) {
-        return (m_expiryDate != null  &&
-            m_expiryDate.getTime() <= now.getTime());
+        return (_expiryDate != null  &&
+            _expiryDate.getTime() <= now.getTime());
     }
 
 
@@ -305,8 +305,8 @@ public class Cookie extends NameValuePair implements Serializable {
      */
     public int hashCode() {
         return super.hashCode() ^
-               (null == m_path ? 0 : m_path.hashCode()) ^
-               (null == m_domain ? 0 : m_domain.hashCode());
+               (null == _path ? 0 : _path.hashCode()) ^
+               (null == _domain ? 0 : _domain.hashCode());
     }
 
 
@@ -332,13 +332,13 @@ public class Cookie extends NameValuePair implements Serializable {
     public String toExternalForm() {
         StringBuffer buf = new StringBuffer();
         buf.append(getName()).append("=").append(getValue());
-        if (m_path != null) {
+        if (_path != null) {
             buf.append(";$Path=");
-            buf.append(m_path);
+            buf.append(_path);
         }
-        if (m_domain != null) {
+        if (_domain != null) {
             buf.append(";$Domain=");
-            buf.append(m_domain);
+            buf.append(_domain);
         }
         return buf.toString();
     }
@@ -753,23 +753,23 @@ public class Cookie extends NameValuePair implements Serializable {
    // ----------------------------------------------------- Instance Variables
 
    /** My comment. */
-   private String  m_comment;
+   private String  _comment;
 
    /** My domain. */
-   private String  m_domain;
+   private String  _domain;
 
    /** My expiration {@link Date}. */
-   private Date    m_expiryDate;
+   private Date    _expiryDate;
 
    /** My path. */
-   private String  m_path;
+   private String  _path;
 
    /** My secure flag. */
-   private boolean m_secure;
+   private boolean _secure;
 
    // FIXME: JServ doesn't appear to explicitly set the version
    /** The version of the cookie specification I was created from. */
-   private int     m_version = 1;
+   private int     _version = 1;
 
    // -------------------------------------------------------------- Constants
 
