@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.5 2001/10/04 17:49:12 rwaldhoff Exp $
- * $Revision: 1.5 $
- * $Date: 2001/10/04 17:49:12 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HeaderElement.java,v 1.6 2002/01/05 11:15:59 vmassol Exp $
+ * $Revision: 1.6 $
+ * $Date: 2002/01/05 11:15:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +28,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -109,7 +109,7 @@ import org.apache.commons.httpclient.log.*;
  *
  * @author <a href="mailto:bcholmes@interlog.com">B.C. Holmes</a>
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
- * @version $Revision: 1.5 $ $Date: 2001/10/04 17:49:12 $
+ * @version $Revision: 1.6 $ $Date: 2002/01/05 11:15:59 $
  */
 public class HeaderElement extends NameValuePair {
 

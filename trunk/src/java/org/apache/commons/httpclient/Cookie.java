@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.9 2001/10/06 00:21:27 rwaldhoff Exp $
- * $Revision: 1.9 $
- * $Date: 2001/10/06 00:21:27 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.10 2002/01/05 11:15:59 vmassol Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/01/05 11:15:59 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -28,7 +28,7 @@
  *    Alternately, this acknowlegement may appear in the software itself,
  *    if and wherever such third-party acknowlegements normally appear.
  *
- * 4. The names "The Jakarta Project", "Tomcat", and "Apache Software
+ * 4. The names "The Jakarta Project", "HttpClient", and "Apache Software
  *    Foundation" must not be used to endorse or promote products derived
  *    from this software without prior written permission. For written
  *    permission, please contact apache@apache.org.
@@ -80,7 +80,7 @@ import org.apache.commons.httpclient.log.*;
  * @author <a href="mailto:jericho@thinkfree.com">Park, Sung-Gu</a>
  * @author <a href="mailto:dsale@us.britannica.com">Doug Sale</a>
  * @author Rod Waldhoff
- * @version $Revision: 1.9 $ $Date: 2001/10/06 00:21:27 $
+ * @version $Revision: 1.10 $ $Date: 2002/01/05 11:15:59 $
  */
 
 public class Cookie extends NameValuePair implements Serializable {
