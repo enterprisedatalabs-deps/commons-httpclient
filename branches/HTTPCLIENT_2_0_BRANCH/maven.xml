@@ -3,20 +3,31 @@
 
 <project>
 
+  <!-- 
+    Builds the HttpClient distribution.  Ensures that the site docs are included 
+    in the dist. 
+  -->
+  <goal name="httpclient:dist" prereqs="site:generate, dist"/>
+
   <postGoal name="dist:prepare-bin-filesystem">
-    <echo>Running postGoal </echo>
+
+    <echo>[HttpClient] dist:prepare-bin-filesystem postGoal</echo>
 
     <copy todir="${maven.dist.bin.assembly.dir}/docs">
       <fileset dir="./docs">
         <include name="*.txt"/>
         <include name="*.html"/>
       </fileset>
+      <fileset dir="target/docs">
+        <include name="**/*"/>
+      </fileset>
     </copy>
     
   </postGoal>
 
   <postGoal name="dist:prepare-src-filesystem">
-    <echo>Running postGoal </echo>
+
+    <echo>[HttpClient] dist:prepare-src-filesystem postGoal</echo>
 
     <copy todir="${maven.dist.src.assembly.dir}">
       <fileset dir=".">
@@ -28,6 +39,9 @@
       <fileset dir="./docs">
         <include name="*.txt"/>
         <include name="*.html"/>
+      </fileset>
+      <fileset dir="target/docs">
+        <include name="**/*"/>
       </fileset>
     </copy>
     
