@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.11 2001/05/11 22:04:19 jericho Exp $
- * $Revision: 1.11 $
- * $Date: 2001/05/11 22:04:19 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpClient.java,v 1.12 2001/05/13 20:31:11 remm Exp $
+ * $Revision: 1.12 $
+ * $Date: 2001/05/13 20:31:11 $
  *
  * ====================================================================
  *
@@ -258,6 +258,14 @@ public class HttpClient {
      */
     public void setCredentials(Credentials credentials) {
         this.credentials = credentials;
+    }
+
+
+    /**
+     * Get the credentials used.
+     */
+    public Credentials getCredentials() {
+        return credentials;
     }
 
 
