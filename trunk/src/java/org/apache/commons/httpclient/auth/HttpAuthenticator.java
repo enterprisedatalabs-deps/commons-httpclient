@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.11 2003/08/08 06:47:43 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/08/08 06:47:43 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/auth/HttpAuthenticator.java,v 1.12 2003/08/08 07:58:33 oglueck Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/08/08 07:58:33 $
  *
  * ====================================================================
  *
@@ -305,10 +305,6 @@ public final class HttpAuthenticator {
             }
         }
         String realm = authscheme.getRealm();
-        // TODO: To be removed in the future. Required for backward compatibility
-        if (realm == null) {
-            realm = host;
-        }
         if (LOG.isDebugEnabled()) {
             StringBuffer buffer = new StringBuffer();
             buffer.append("Authenticating with the "); 
@@ -316,7 +312,7 @@ public final class HttpAuthenticator {
                 buffer.append("default");
             } else {
                 buffer.append('\'');
-                buffer.append(authscheme.getRealm());
+                buffer.append(realm);
                 buffer.append('\'');
             }
             buffer.append(" authentication realm at "); 
@@ -327,8 +323,8 @@ public final class HttpAuthenticator {
             ? state.getProxyCredentials(realm, host) 
             : state.getCredentials(realm, host);
         if (credentials == null) {
-            throw new AuthenticationException(
-                "No credentials available for the '" + authscheme.getRealm() 
+            throw new CredentialsNotAvailableException(
+                "No credentials available for the '" + realm 
                 + "' authentication realm at " + host);
         }
         String auth = authscheme.authenticate(credentials, method.getName(), method.getPath());
