@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.153 2003/06/20 13:30:02 adrian Exp $
- * $Revision: 1.153 $
- * $Date: 2003/06/20 13:30:02 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.154 2003/06/20 16:30:58 olegk Exp $
+ * $Revision: 1.154 $
+ * $Date: 2003/06/20 16:30:58 $
  *
  * ====================================================================
  *
@@ -135,7 +135,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.153 $ $Date: 2003/06/20 13:30:02 $
+ * @version $Revision: 1.154 $ $Date: 2003/06/20 16:30:58 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -676,34 +676,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         for (int i = headers.length - 1; i >= 0; i++) {
             Header header = headers[i];
-            String lengthValue = null;
-            // we're using this just in case the content length is duplicated
-            // i.e. '57, 57'
             try {
-                HeaderElement[] lengthElements = header.getValues();
-
-                if (lengthElements.length > 1) {
-                    // looks like the content length header was duplicated. if so
-                    // they won't be key=value pairs so we just want to get
-                    // the name not the value (which should be null)
-                    // take the first value and ignore any others
-                    lengthValue = lengthElements[0].getName();
-                } else {
-                    lengthValue = header.getValue();
-                }
-            } catch (HttpException e) {
+                return Integer.parseInt(header.getValue());
+            } catch (NumberFormatException e) {
                 if (LOG.isWarnEnabled()) {
                     LOG.warn("Invalid content-length value: " + e.getMessage());
-                }
-                lengthValue = null;
-            }
-            if (lengthValue != null) {
-                try {
-                    return Integer.parseInt(lengthValue);
-                } catch (NumberFormatException e) {
-                    if (LOG.isWarnEnabled()) {
-                        LOG.warn("Invalid content-length value: " + e.getMessage());
-                    }
                 }
             }
             // See if we can have better luck with another header, if present
