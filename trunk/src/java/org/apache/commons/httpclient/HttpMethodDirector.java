@@ -188,6 +188,7 @@ class HttpMethodDirector {
                 }
                 if (isAuthenticationNeeded(method)) {
                     if (processAuthenticationResponse(method)) {
+                        LOG.debug("Retry authentication");
                         retry = true;
                     }
                 }
@@ -668,6 +669,7 @@ class HttpMethodDirector {
         Map challenges = AuthChallengeParser.parseChallenges(
             method.getResponseHeaders(WWW_AUTH_CHALLENGE));
         if (challenges.isEmpty()) {
+            LOG.debug("Authentication challenge(s) not found");
             return false; 
         }
         AuthScheme authscheme = null;
@@ -689,8 +691,11 @@ class HttpMethodDirector {
         AuthScope authscope = new AuthScope(
             host, port, 
             authscheme.getRealm(), 
-            authscheme.getSchemeName());  
-
+            authscheme.getSchemeName());
+        
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Authentication scope: " + authscope);
+        }
         if (authstate.isAuthAttempted() && authscheme.isComplete()) {
             // Already tried and failed
             Credentials credentials = promptForCredentials(
@@ -731,6 +736,7 @@ class HttpMethodDirector {
         Map proxyChallenges = AuthChallengeParser.parseChallenges(
             method.getResponseHeaders(PROXY_AUTH_CHALLENGE));
         if (proxyChallenges.isEmpty()) {
+            LOG.debug("Proxy authentication challenge(s) not found");
             return false; 
         }
         AuthScheme authscheme = null;
@@ -749,6 +755,9 @@ class HttpMethodDirector {
             authscheme.getRealm(), 
             authscheme.getSchemeName());  
 
+        if (LOG.isDebugEnabled()) {
+            LOG.debug("Proxy authentication scope: " + authscope);
+        }
         if (authstate.isAuthAttempted() && authscheme.isComplete()) {
             // Already tried and failed
             Credentials credentials = promptForProxyCredentials(
@@ -837,6 +846,7 @@ class HttpMethodDirector {
         final HttpParams params, 
         final AuthScope authscope)
     {
+        LOG.debug("Credentials required");
         Credentials creds = null;
         CredentialsProvider credProvider = 
             (CredentialsProvider)params.getParameter(CredentialsProvider.PROVIDER);
@@ -853,6 +863,8 @@ class HttpMethodDirector {
                     LOG.debug(authscope + " new credentials given");
                 }
             }
+        } else {
+            LOG.debug("Credentials provider not available");
         }
         return creds;
     }
@@ -862,6 +874,7 @@ class HttpMethodDirector {
         final HttpParams params,
         final AuthScope authscope) 
     {
+        LOG.debug("Proxy credentials required");
         Credentials creds = null;
         CredentialsProvider credProvider = 
             (CredentialsProvider)params.getParameter(CredentialsProvider.PROVIDER);
@@ -878,6 +891,8 @@ class HttpMethodDirector {
                     LOG.debug(authscope + " new credentials given");
                 }
             }
+        } else {
+            LOG.debug("Proxy credentials provider not available");
         }
         return creds;
     }

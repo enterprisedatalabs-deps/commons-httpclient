@@ -158,6 +158,7 @@ public final class AuthChallengeProcessor {
                 " authorization challenge expected, but not found");
         }
         authscheme.processChallenge(challenge);
+        LOG.debug("Authorization challenge processed");
         return authscheme;
     }
 }
