@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.11 2003/07/16 20:48:28 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/07/16 20:48:28 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestGetMethodLocal.java,v 1.12 2003/07/17 21:57:42 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/07/17 21:57:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -62,8 +62,6 @@
 
 package org.apache.commons.httpclient;
 
-import java.io.IOException;
-
 import junit.framework.Test;
 import junit.framework.TestSuite;
 
@@ -73,7 +71,7 @@ import org.apache.commons.httpclient.methods.GetMethod;
  * Simple tests of {@link GetMethod}.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestGetMethodLocal.java,v 1.11 2003/07/16 20:48:28 olegk Exp $
+ * @version $Id: TestGetMethodLocal.java,v 1.12 2003/07/17 21:57:42 olegk Exp $
  */
 public class TestGetMethodLocal extends TestLocalHostBase {
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.22 2003/07/15 12:40:57 mbecke Exp $
- * $Revision: 1.22 $
- * $Date: 2003/07/15 12:40:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/EntityEnclosingMethod.java,v 1.23 2003/07/17 21:57:42 olegk Exp $
+ * $Revision: 1.23 $
+ * $Date: 2003/07/17 21:57:42 $
  *
  * ====================================================================
  *
@@ -87,7 +87,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  *
  * @since 2.0beta1
- * @version $Revision: 1.22 $
+ * @version $Revision: 1.23 $
  */
 public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
@@ -97,13 +97,13 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * The content length will be calculated automatically. This implies
      * buffering of the content.
      */
-    public static final int CONTENT_LENGTH_AUTO = -2;
+    public static final long CONTENT_LENGTH_AUTO = -2;
 
     /**
      * The request will use chunked transfer encoding. Content length is not
      * calculated and the content is not buffered.<br>
      */
-    public static final int CONTENT_LENGTH_CHUNKED = -1;
+    public static final long CONTENT_LENGTH_CHUNKED = -1;
 
     /** LOG object for this class. */
     private static final Log LOG = LogFactory.getLog(EntityEnclosingMethod.class);

@@ -59,6 +59,7 @@
 
 import org.apache.commons.httpclient.*;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
+import org.apache.commons.httpclient.cookie.CookieSpec;
 import org.apache.commons.httpclient.methods.*;
 
 /**
@@ -95,8 +96,9 @@ public class FormLoginDemo
         // release any connection resources used by the method
         authget.releaseConnection();
         // See if we got any cookies
-        Cookie[] initcookies = 
-          client.getState().getCookies(LOGON_SITE, LOGON_PORT, "/", false);
+        CookieSpec cookiespec = CookiePolicy.getDefaultSpec();
+        Cookie[] initcookies = cookiespec.match(
+            LOGON_SITE, LOGON_PORT, "/", false, client.getState().getCookies());
         System.out.println("Initial set of cookies:");    
         if (initcookies.length == 0) {
             System.out.println("None");    
@@ -122,8 +124,8 @@ public class FormLoginDemo
         // See if we got any cookies
         // The only way of telling whether logon succeeded is 
         // by finding a session cookie
-        Cookie[] logoncookies = 
-          client.getState().getCookies(LOGON_SITE, LOGON_PORT, "/", false);
+        Cookie[] logoncookies = cookiespec.match(
+            LOGON_SITE, LOGON_PORT, "/", false, client.getState().getCookies());
         System.out.println("Logon cookies:");    
         if (logoncookies.length == 0) {
             System.out.println("None");    

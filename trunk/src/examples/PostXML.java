@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.10 2003/02/25 23:33:48 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/02/25 23:33:48 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/examples/PostXML.java,v 1.11 2003/07/17 21:57:42 olegk Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/07/17 21:57:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -117,7 +117,7 @@ public class PostXML {
         // = content length is explicitly specified
         // = chunk-encoding is used
         if (input.length() < Integer.MAX_VALUE) {
-            post.setRequestContentLength((int)input.length());
+            post.setRequestContentLength(input.length());
         } else {
             post.setRequestContentLength(EntityEnclosingMethod.CONTENT_LENGTH_CHUNKED);
         }

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.17 2003/06/23 23:41:39 mbecke Exp $
- * $Revision: 1.17 $
- * $Date: 2003/06/23 23:41:39 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestWebappMethods.java,v 1.18 2003/07/17 21:57:42 olegk Exp $
+ * $Revision: 1.18 $
+ * $Date: 2003/07/17 21:57:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -86,7 +86,7 @@ import org.apache.commons.httpclient.methods.*;
  *
  * @author Rodney Waldhoff
  * @author Ortwin Glück
- * @version $Id: TestWebappMethods.java,v 1.17 2003/06/23 23:41:39 mbecke Exp $
+ * @version $Id: TestWebappMethods.java,v 1.18 2003/07/17 21:57:42 olegk Exp $
  */
 public class TestWebappMethods extends TestWebappBase {
 
@@ -328,7 +328,7 @@ public class TestWebappMethods extends TestWebappBase {
 		byte[] body = HttpConstants.getContentBytes(bodyStr);
 
         method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength(body.length);
+        method.setRequestContentLength((long)body.length);
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -399,7 +399,7 @@ public class TestWebappMethods extends TestWebappBase {
         byte [] body = HttpConstants.getContentBytes(bodyStr);
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength(body.length);
+        method.setRequestContentLength((long)body.length);
         try {
             client.executeMethod(method);
         } catch (Throwable t) {
@@ -414,7 +414,7 @@ public class TestWebappMethods extends TestWebappBase {
         method.setPath("/" + getWebappContext() + "/body");
         method.setRequestHeader("Content-Type", "text/plain");
         method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength(body.length);
+        method.setRequestContentLength((long)body.length);
         try {
             client.executeMethod(method);
         } catch (Throwable t) {

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.18 2003/03/05 04:02:57 mbecke Exp $
- * $Revision: 1.18 $
- * $Date: 2003/03/05 04:02:57 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.19 2003/07/17 21:57:42 olegk Exp $
+ * $Revision: 1.19 $
+ * $Date: 2003/07/17 21:57:42 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.18 2003/03/05 04:02:57 mbecke Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.19 2003/07/17 21:57:42 olegk Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
@@ -229,7 +229,7 @@ public class TestWebappRedirect extends TestWebappBase {
                     + getWebappContext() + "/params?foo=bar&bar=foo"));
         byte[] body = HttpConstants.getContentBytes(bodyStr);
         method.setRequestBody(new ByteArrayInputStream(body));
-        method.setRequestContentLength(body.length);  //unbuffered request
+        method.setRequestContentLength((long)body.length);  //unbuffered request
         
         try {
             client.executeMethod(method);

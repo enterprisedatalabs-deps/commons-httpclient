@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.11 2003/05/08 17:33:53 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/05/08 17:33:53 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestStreams.java,v 1.12 2003/07/17 21:57:42 olegk Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/07/17 21:57:42 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -154,7 +154,7 @@ public class TestStreams extends TestCase {
 
     public void testContentLengthInputStream() throws IOException {
         String correct = "1234567890123456";
-        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correct)), 10);
+        InputStream in = new ContentLengthInputStream(new ByteArrayInputStream(HttpConstants.getBytes(correct)), 10L);
         byte[] buffer = new byte[50];
         int len = in.read(buffer);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
