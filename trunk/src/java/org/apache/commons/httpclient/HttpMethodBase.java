@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.178 2003/09/03 02:17:49 mbecke Exp $
- * $Revision: 1.178 $
- * $Date: 2003/09/03 02:17:49 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.179 2003/09/04 02:12:13 mbecke Exp $
+ * $Revision: 1.179 $
+ * $Date: 2003/09/04 02:12:13 $
  *
  * ====================================================================
  *
@@ -133,7 +133,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:ggregory@seagullsw.com">Gary Gregory</a>
  *
- * @version $Revision: 1.178 $ $Date: 2003/09/03 02:17:49 $
+ * @version $Revision: 1.179 $ $Date: 2003/09/04 02:12:13 $
  */
 public abstract class HttpMethodBase implements HttpMethod {
 
@@ -1222,12 +1222,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             host = conn.getHost();
         }
         int port = conn.getPort();
-
-        if (getRequestHeader("host") != null) {
-            LOG.debug(
-                "Request to add Host header ignored: header already added");
-            return;
-        }
 
         // Note: RFC 2616 uses the term "internet host name" for what goes on the
         // host line.  It would seem to imply that host should be blank if the

@@ -20,7 +20,7 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
     private HttpConnection connection;
 
     public NoHostHttpConnectionManager() { 
-        this.connection = new SimpleHttpConnection();
+        setConnection(new SimpleHttpConnection());
     }
 
     /**
@@ -28,22 +28,45 @@ public class NoHostHttpConnectionManager implements HttpConnectionManager {
      */
     public void setConnection(HttpConnection connection) {
         this.connection = connection;
+        connection.setHttpConnectionManager(this);
     }
 
     public HttpConnection getConnection(HostConfiguration hostConfiguration) {
+        
+        // make sure the host and proxy are correct for this connection
+        // close it and set the values if they are not
+        if (!hostConfiguration.hostEquals(connection)
+            || !hostConfiguration.proxyEquals(connection)) {
+                
+            if (connection.isOpen()) {
+                connection.close();
+            }
+
+            connection.setHost(hostConfiguration.getHost());
+            connection.setVirtualHost(hostConfiguration.getVirtualHost());
+            connection.setPort(hostConfiguration.getPort());
+            connection.setProtocol(hostConfiguration.getProtocol());
+            connection.setLocalAddress(hostConfiguration.getLocalAddress());
+
+            connection.setProxyHost(hostConfiguration.getProxyHost());
+            connection.setProxyPort(hostConfiguration.getProxyPort());
+        } else {
+            finishLastResponse(connection);
+        }
+        
         return connection;
     }
 
     public HttpConnection getConnection(HostConfiguration hostConfiguration, long timeout)
         throws HttpException {
-        return connection;
+        return getConnection(hostConfiguration);
     }
 
     public HttpConnection getConnectionWithTimeout(
         HostConfiguration hostConfiguration,
         long timeout)
         throws ConnectTimeoutException {
-        return connection;
+        return getConnection(hostConfiguration);
     }
 
     public void releaseConnection(HttpConnection conn) {

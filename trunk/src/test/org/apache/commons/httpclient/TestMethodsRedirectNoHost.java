@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.7 2003/08/12 02:35:17 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2003/08/12 02:35:17 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestMethodsRedirectNoHost.java,v 1.8 2003/09/04 02:12:13 mbecke Exp $
+ * $Revision: 1.8 $
+ * $Date: 2003/09/04 02:12:13 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -69,7 +69,7 @@ import org.apache.commons.httpclient.methods.PostMethod;
 
 /**
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  */
 public class TestMethodsRedirectNoHost extends TestNoHostBase {
 
@@ -209,17 +209,16 @@ public class TestMethodsRedirectNoHost extends TestNoHostBase {
     }
 
     public void testRedirectDifferentHost() throws Exception {
-        conn = new SimpleHttpConnection("oldhost", 80);
+        
         addRedirectResponse("http://newhost/newfile");
         addOkResponse();
-        conn.open();
 
         HttpMethod method = new SimpleHttpMethod("/oldfile");
         method.setFollowRedirects(true);
-        method.execute(new HttpState(), conn);
-        Header locationHeader = method.getResponseHeader("Location");
-        assertEquals(302, method.getStatusCode());
-        assertEquals("/oldfile", method.getPath());
+        client.executeMethod(method);
+        assertEquals(200, method.getStatusCode());
+        assertEquals("/newfile", method.getPath());
+        assertEquals("newhost", method.getRequestHeader("host").getValue());
     }
 
     public void testRedirectDifferentPort() throws Exception {
