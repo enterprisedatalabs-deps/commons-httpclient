@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.11 2002/10/21 14:39:22 oglueck Exp $
- * $Revision: 1.11 $
- * $Date: 2002/10/21 14:39:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestCookie.java,v 1.12 2002/11/27 01:32:34 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2002/11/27 01:32:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -80,7 +80,7 @@ import java.util.Iterator;
  * @author dIon Gillard
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.11 $
+ * @version $Revision: 1.12 $
  */
 public class TestCookie extends TestCase {
 
@@ -92,6 +92,7 @@ public class TestCookie extends TestCase {
     private static final String OLD_EXPIRY = "Expires=Thu, 01-Jan-1970 00:00:10 GMT";
     private static final String SEP = ";";
     private static final String ROOT_PATH = "/";
+    private static final int DEFAULT_PORT = 80;
 
     private String[] testName = { "custno", "name", "name" };
     private String[] testValue = { "12345", "John", "Doe, John" };
@@ -222,7 +223,7 @@ public class TestCookie extends TestCase {
         assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",0,parsed[0].getVersion());
     }
-
+/*
     public void testParseNoName() throws Exception {
         Header setCookie = new Header("Set-Cookie","=cookie-value");
         Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
@@ -238,7 +239,7 @@ public class TestCookie extends TestCase {
         assertTrue("Secure",!parsed[0].getSecure());
         assertEquals("Version",0,parsed[0].getVersion());
     }
-
+*/
     public void testParseNoValue() throws Exception {
         Header setCookie = new Header("Set-Cookie","cookie-name=");
         Cookie[] parsed = Cookie.parse("127.0.0.1","/",setCookie);
@@ -508,6 +509,18 @@ public class TestCookie extends TestCase {
         }
     }
     
+    public void testParseWithPathMismatch2() {
+        Header setCookie = new Header("Set-Cookie","cookie-name=cookie-value; path=/foobar");
+        try {
+            Cookie[] parsed = Cookie.parse("127.0.0.1","/foo",false,setCookie);
+            fail("HttpException should have been thrown.");
+        } catch (HttpException e) {
+            // expected
+        } catch (Exception e){
+            fail("Should have thrown HttpException.");
+        }
+    }
+    
     public void testComparator() throws Exception {
         Header setCookie = null;
         Cookie[] parsed = null;
@@ -578,7 +591,7 @@ public class TestCookie extends TestCase {
         Cookie[] parsed = Cookie.parse(DOMAIN_NAME, ROOT_PATH, true, setCookie);
 
         try{
-            Header header = Cookie.createCookieHeader(null, ROOT_PATH, false, parsed);
+            Header header = Cookie.createCookieHeader(null, DEFAULT_PORT, ROOT_PATH, false, parsed);
             fail("IllegalArgumentException should have been thrown.");
         }catch(IllegalArgumentException e){
             // Expected
@@ -595,7 +608,7 @@ public class TestCookie extends TestCase {
         Cookie[] parsed = Cookie.parse(DOMAIN_NAME, ROOT_PATH, false, setCookie);
 
         try{
-            Header header = Cookie.createCookieHeader(DOMAIN_NAME, null, false, parsed);
+            Header header = Cookie.createCookieHeader(DOMAIN_NAME, DEFAULT_PORT, null, false, parsed);
             fail("IllegalArgumentException should have been thrown.");
         }catch(IllegalArgumentException e){
             // Expected
@@ -612,7 +625,7 @@ public class TestCookie extends TestCase {
         cookies[0] = new Cookie(null, "name0", "value0");
         cookies[1] = new Cookie(null, "name1", "value1", null, null, false);
 
-        Header header = Cookie.createCookieHeader(DOMAIN_NAME, ROOT_PATH, false, cookies);
+        Header header = Cookie.createCookieHeader(DOMAIN_NAME, DEFAULT_PORT, ROOT_PATH, false, cookies);
         assertEquals("createCookieHeader added cookies with null domains or paths", null, header);
     }
 
@@ -625,7 +638,7 @@ public class TestCookie extends TestCase {
         Cookie[] parsed = Cookie.parse(DOMAIN_NAME, ROOT_PATH, true, setCookie);
 
         try{
-            Header header = Cookie.createCookieHeader(null, null, false, parsed);
+            Header header = Cookie.createCookieHeader(null, DEFAULT_PORT, null, false, parsed);
             fail("IllegalArgumentException should have been thrown.");
         }catch(IllegalArgumentException e){
             // Expected
@@ -665,6 +678,12 @@ public class TestCookie extends TestCase {
     private void checkDate(String date) throws Exception {
         Header setCookie = new Header("Set-Cookie", "custno=12345;Expires='"+date+"'");
         Cookie.parse("localhost","/",setCookie);
+    }
+    
+    
+    public void testDefaultConsttuctor() throws Exception {
+        Cookie dummy = new Cookie();
+        assertEquals( dummy.toExternalForm(), "noname=null" );
     }
 }
 

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.24 2002/10/21 14:39:22 oglueck Exp $
- * $Revision: 1.24 $
- * $Date: 2002/10/21 14:39:22 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.25 2002/11/27 01:32:34 jsdever Exp $
+ * $Revision: 1.25 $
+ * $Date: 2002/11/27 01:32:34 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -91,12 +91,23 @@ import java.util.StringTokenizer;
  * @author Sean C. Sullivan
  * @author <a href="mailto:JEvans@Cyveillance.com">John Evans</a>
  * @author Marc A. Saegesser
- * @version $Revision: 1.24 $ $Date: 2002/10/21 14:39:22 $
+ * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @version $Revision: 1.25 $ $Date: 2002/11/27 01:32:34 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
 
     // ----------------------------------------------------------- Constructors
+
+    /**
+     * Create a cookie. Default constructor 
+     * 
+     * The new cookie is assigned 
+     */
+
+    public Cookie() {
+        this(null, "noname", null, null, null, false);
+    }
 
     /**
      * Create a cookie.
@@ -124,6 +135,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     public Cookie(String domain, String name, String value, String path, Date expires, boolean secure) {
         super(name, value);
         log.trace("enter Cookie(String, String, String, String, Date, boolean)");
+        if (name == null) {
+            throw new IllegalArgumentException("Cookie name may not be null");
+        }
+        if (name.equals("")) {
+            throw new IllegalArgumentException("Cookie name may not be blank");
+        }
         this.setPath(path);
         this.setDomain(domain);
         this.setExpiryDate(expires);
@@ -448,7 +465,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      * @param secure <tt>true</tt> if the request is using the HTTPS protocol
      * @param date the time at which the request is submitted
      */
-    public boolean matches(String domain, int port, String path, boolean secure, Date now) {
+    public boolean matches(String domain, int port, String path, boolean secure, Date date) {
         log.trace("enter Cookie.matches(Strinng, int, String, boolean, Date");
         // FIXME: RFC2109 doesn't consider ports when filtering/matching
         //        cookies. Quoting from Section 2 - Terminology:
@@ -464,18 +481,32 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         //
         //        The current implementation doesn't support RFC2965,
         //        and ignores ports when matching cookies.
+        if (domain == null) {
+            throw new IllegalArgumentException("domain parameter may not be null");
+        }
+        if (path == null) {
+            throw new IllegalArgumentException("path parameter may not be null");
+        }
+        if (date == null) {
+            throw new IllegalArgumentException("date parameter may not be null");
+        }
+        if (getDomain() == null) {
+            log.warn("Invalid cookie state: domain not specified");
+            return false;
+        }
+        if (getPath() == null) {
+            log.warn("Invalid cookie state: path not specified");
+            return false;
+        }
+        
         domain = domain.toLowerCase();
 
-        // FIXME: Is path.startsWith(cookie.getPath()) enough?
-        //        Or do we need to check that we are comparing
-        //        at a path-element break?
-        //        E.g.., if "/foo" is the cookie's path,
-        //        should /foobar see the cookie? Probably not.
         return (
-                (getExpiryDate() == null || getExpiryDate().after(now)) && // only add the cookie if it hasn't yet expired
-                (getDomain() != null && domainMatch(domain, getDomain())) &&// and the domain pattern matches
-                ((getPath() != null) && (path.startsWith(getPath()))) &&   // and the path is null or matching
-                (getSecure() ? secure : true)                              // and if the secure flag is set, only if the request is actually secure
+                (getExpiryDate() == null || 
+                 getExpiryDate().after(date)) &&      // only add the cookie if it hasn't yet expired
+                (domainMatch(domain, getDomain())) && // and the domain pattern matches
+                (pathMatch(path, getPath())) &&       // and the path is null or matching
+                (getSecure() ? secure : true)         // and if the secure flag is set, only if the request is actually secure
                );
     }
 
@@ -631,14 +662,14 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             return 0;
         } else if (c1.getPath() == null) {
             // null is assumed to be "/"
-            if (c2.getPath().equals("/")) {
+            if (c2.getPath().equals(PATH_DELIM)) {
                 return 0;
             } else {
                 return -1;
             }
         } else if (c2.getPath() == null) {
             // null is assumed to be "/"
-            if (c1.getPath().equals("/")) {
+            if (c1.getPath().equals(PATH_DELIM)) {
                 return 0;
             } else {
                 return 1;
@@ -750,18 +781,21 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         if(path == null){
             throw new IllegalArgumentException("path may not be null.");
         }
+        if(setCookie == null){
+            throw new IllegalArgumentException("set-cookie header may not be null.");
+        }
 
         /* Build the default path.  Per RFC 2109/4.3.1 this is the 
          * request path up to, but not including, the right-most / charater.
          */
         if(path.length() == 0){
             log.debug("Cookie.parse():  Fixing up empty request path.");
-            path = "/";
+            path = PATH_DELIM;
         }
         String defaultPath = null;
-        int lastSlashIndex = path.lastIndexOf("/");
+        int lastSlashIndex = path.lastIndexOf(PATH_DELIM);
         if(lastSlashIndex == 0){
-            defaultPath = "/";
+            defaultPath = PATH_DELIM;
         }else if(lastSlashIndex > 0){
             defaultPath = path.substring(0, lastSlashIndex);
         }else{
@@ -985,12 +1019,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
             // set path if not otherwise specified
             if(null == cookie.getPath()) {
                 if(null != path) {
-                    if(!path.endsWith("/")) {
-                        int x = path.lastIndexOf("/");
+                    if(!path.endsWith(PATH_DELIM)) {
+                        int x = path.lastIndexOf(PATH_DELIM);
                         if(0 < x) {
                             cookie.setPath(path.substring(0,x));
                         } else {
-                            cookie.setPath("/");
+                            cookie.setPath(PATH_DELIM);
                         }
                     } else {
                         cookie.setPath(path);
@@ -1036,6 +1070,20 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         boolean match = host.equals(domain) ||
                         (domain.startsWith(".") && host.endsWith(domain));
 
+        return match;
+    }
+
+    /**
+     * Performs a path-match slightly smarter than a straight-forward startsWith check.
+     */
+    private static boolean pathMatch(final String path, final String topmostPath)
+    {
+        boolean match = path.startsWith( topmostPath );
+        if (match) {
+            if (!topmostPath.endsWith(PATH_DELIM)) {
+                match = (path.charAt(topmostPath.length()) == PATH_DELIM_CHAR);
+            }
+        }
         return match;
     }
 
@@ -1108,6 +1156,10 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
    private static final RuleBasedCollator stringCollator =
         (RuleBasedCollator)RuleBasedCollator.getInstance(
                                                 new Locale("en", "US", ""));
+
+   /** Path delimiter */
+   private static final String PATH_DELIM = "/";
+   private static final char   PATH_DELIM_CHAR = PATH_DELIM.charAt(0);
 
    /** Log object for this class */
    private static final Log log = LogFactory.getLog(Cookie.class);
