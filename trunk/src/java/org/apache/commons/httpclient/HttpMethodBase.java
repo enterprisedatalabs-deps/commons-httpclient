@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.1 2001/04/25 18:42:51 remm Exp $
- * $Revision: 1.1 $
- * $Date: 2001/04/25 18:42:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.2 2001/05/11 07:49:56 jericho Exp $
+ * $Revision: 1.2 $
+ * $Date: 2001/05/11 07:49:56 $
  *
  * ====================================================================
  *
@@ -98,13 +98,13 @@ public abstract class HttpMethodBase
     /**
      * Status code.
      */
-    protected int statusCode = HttpStatus.SC_OK;
+    protected int statusCode = -1;
 
 
     /**
      * Status text.
      */
-    protected String statusText = "OK";
+    protected String statusText = "Method Not Processed";
 
 
     /**
@@ -374,8 +374,8 @@ public abstract class HttpMethodBase
      */
     public void recycle() {
         path = "/";
-        statusCode = HttpStatus.SC_OK;
-        statusText = "OK";
+        statusCode = -1;
+        statusText = "Method Not Processed";
         requestHeaders.clear();
         responseHeaders.clear();
         parameters.clear();
