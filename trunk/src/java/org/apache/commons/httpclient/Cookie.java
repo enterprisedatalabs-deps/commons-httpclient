@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.36 2003/01/31 00:33:36 jsdever Exp $
- * $Revision: 1.36 $
- * $Date: 2003/01/31 00:33:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Cookie.java,v 1.37 2003/02/04 20:16:24 olegk Exp $
+ * $Revision: 1.37 $
+ * $Date: 2003/02/04 20:16:24 $
  *
  * ====================================================================
  *
@@ -89,7 +89,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * 
- * @version $Revision: 1.36 $ $Date: 2003/01/31 00:33:36 $
+ * @version $Revision: 1.37 $ $Date: 2003/02/04 20:16:24 $
  */
 
 public class Cookie extends NameValuePair implements Serializable, Comparator {
@@ -167,8 +167,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     public Cookie(String domain, String name, String value, String path, 
         int maxAge, boolean secure) {
             
-        this(domain, name, value, path, 
-            new Date(System.currentTimeMillis() + maxAge * 1000L), secure);
+        this(domain, name, value, path, null, secure);
+        if (maxAge < 0) {
+            throw new IllegalArgumentException("Max age name may not be negative");
+        }            
+        setExpiryDate(new Date(System.currentTimeMillis() + maxAge * 1000L));
     }
 
     /**
