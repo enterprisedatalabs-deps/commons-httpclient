@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.3 2001/08/08 15:29:05 rwaldhoff Exp $
- * $Revision: 1.3 $
- * $Date: 2001/08/08 15:29:05 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/Authenticator.java,v 1.4 2001/08/08 16:51:05 rwaldhoff Exp $
+ * $Revision: 1.4 $
+ * $Date: 2001/08/08 16:51:05 $
  *
  * ====================================================================
  *
@@ -113,14 +113,14 @@ public class Authenticator {
         if (space < 0)
             return null;
 
-        String challengeName = challenge.substring(0, space);
+        String authScheme = challenge.substring(0, space);
 
-        if ("basic".equalsIgnoreCase(challengeName)) {
+        if ("basic".equalsIgnoreCase(authScheme)) {
             return basic(state, credentials);
-        } else if ("digest".equalsIgnoreCase(challengeName)) {
+        } else if ("digest".equalsIgnoreCase(authScheme)) {
             throw new UnsupportedOperationException("Digest authentication is not supported.");
         } else {
-            throw new UnsupportedOperationException("Authentication type \"" + challengeName + "\" is not recognized.");
+            throw new UnsupportedOperationException("Authentication type \"" + authScheme + "\" is not recognized.");
         }
     }
 
@@ -132,26 +132,33 @@ public class Authenticator {
             return null;
         }
 
-        StringTokenizer toker = new StringTokenizer(challenge);
-        String challengeName = null;
-        try {
-            challengeName = toker.nextToken();
-        } catch(NoSuchElementException e) {
-            return null;
+        int space = challenge.indexOf(' ');
+        if(space < 0) {
+            throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected space");
         }
+        String authScheme = challenge.substring(0, space);
 
-        if ("basic".equalsIgnoreCase(challengeName)) {
-            String realm = null;
-            try {
-                realm = toker.nextToken();
-            } catch(NoSuchElementException e) {
-                throw new HttpException("Expected realm name in basic authentication challenge.");
+        if ("basic".equalsIgnoreCase(authScheme)) {
+            // parse the realm from the authentication challenge
+            // XXX FIX ME XXX
+            // Note that this won't work if there is more than one
+            // realm within the challenge
+            // We could probably make it a bit more flexiable in
+            // parsing as well.
+            if(challenge.length() < space + 1) {
+                throw new HttpException("Unable to parse authentication challenge \"" + challenge + "\", expected realm");
             }
+            String realmstr = challenge.substring(space+1,challenge.length());
+            realmstr.trim();
+            log.debug("Parsing realm from \"" + realmstr + "\".");
+            String realm = realmstr.substring("realm=\"".length(),realmstr.length()-1);
+            log.debug("Parsed realm \"" + realm + "\" from challenge \"" + challenge + "\".");
+
             return basic(realm,state);
-        } else if ("digest".equalsIgnoreCase(challengeName)) {
+        } else if ("digest".equalsIgnoreCase(authScheme)) {
             throw new UnsupportedOperationException("Digest authentication is not supported.");
         } else {
-            throw new UnsupportedOperationException("Authentication type \"" + challengeName + "\" is not recognized.");
+            throw new UnsupportedOperationException("Authentication type \"" + authScheme + "\" is not recognized.");
         }
     }
 
