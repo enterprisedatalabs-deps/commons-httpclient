@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllExternal.java,v 1.4 2001/08/07 17:42:21 rwaldhoff Exp $
- * $Revision: 1.4 $
- * $Date: 2001/08/07 17:42:21 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllExternal.java,v 1.4.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
+ * $Revision: 1.4.2.1 $
+ * $Date: 2001/08/13 16:02:57 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -15,8 +15,10 @@ package org.apache.commons.httpclient;
 import junit.framework.*;
 
 /**
+ * A suite composed of {@link TestExternalHost} and {@link TestNoHost}.
+ *
  * @author Rodney Waldhoff
- * @version $Id: TestAllExternal.java,v 1.4 2001/08/07 17:42:21 rwaldhoff Exp $
+ * @version $Id: TestAllExternal.java,v 1.4.2.1 2001/08/13 16:02:57 rwaldhoff Exp $
  */
 public class TestAllExternal extends TestCase {
 
@@ -26,14 +28,8 @@ public class TestAllExternal extends TestCase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite();
-        suite.addTest(TestBase64.suite());
-        suite.addTest(TestCookie.suite());
-        suite.addTest(TestHttps.suite());
-        suite.addTest(TestMethodsExternalHost.suite());
-        suite.addTest(TestNVP.suite());
-        suite.addTest(TestHeader.suite());
-        suite.addTest(TestMD5Encoder.suite());
-        suite.addTest(TestAuthenticator.suite());
+        suite.addTest(TestNoHost.suite());
+        suite.addTest(TestExternalHost.suite());
         return suite;
     }
 

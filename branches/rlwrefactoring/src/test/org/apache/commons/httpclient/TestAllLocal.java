@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllLocal.java,v 1.4.2.1 2001/08/11 00:39:16 rwaldhoff Exp $
- * $Revision: 1.4.2.1 $
- * $Date: 2001/08/11 00:39:16 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAllLocal.java,v 1.4.2.2 2001/08/13 16:02:57 rwaldhoff Exp $
+ * $Revision: 1.4.2.2 $
+ * $Date: 2001/08/13 16:02:57 $
  * ====================================================================
  * Copyright (C) The Apache Software Foundation. All rights reserved.
  *
@@ -15,8 +15,9 @@ package org.apache.commons.httpclient;
 import junit.framework.*;
 
 /**
+ * A suite composed of {@link TestLocalHost} and {@link TestNoHost}.
  * @author Rodney Waldhoff
- * @version $Id: TestAllLocal.java,v 1.4.2.1 2001/08/11 00:39:16 rwaldhoff Exp $
+ * @version $Id: TestAllLocal.java,v 1.4.2.2 2001/08/13 16:02:57 rwaldhoff Exp $
  */
 public class TestAllLocal extends TestCase {
 
@@ -26,14 +27,8 @@ public class TestAllLocal extends TestCase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite();
-        suite.addTest(TestBase64.suite());
-        suite.addTest(TestCookie.suite());
-        suite.addTest(TestMethodsLocalHost.suite());
-        suite.addTest(TestNVP.suite());
-        suite.addTest(TestHeader.suite());
-        suite.addTest(TestMD5Encoder.suite());
-        suite.addTest(TestAuthenticator.suite());
-        suite.addTest(TestGetMethodLocal.suite());
+        suite.addTest(TestNoHost.suite());
+        suite.addTest(TestLocalHost.suite());
         return suite;
     }
 
