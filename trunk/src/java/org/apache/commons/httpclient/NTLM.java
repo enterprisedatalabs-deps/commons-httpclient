@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.11 2003/01/30 05:01:54 jsdever Exp $
- * $Revision: 1.11 $
- * $Date: 2003/01/30 05:01:54 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/Attic/NTLM.java,v 1.12 2003/02/11 03:41:14 jsdever Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/02/11 03:41:14 $
  *
  * ====================================================================
  *
@@ -79,20 +79,22 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
 /**
- * <p>Provides an implementation of the NTLM authentication
- * protocol.</p>
- * <p>This class provides methods for generating authentication
+ * Provides an implementation of the NTLM authentication protocol.
+ * <p>
+ * This class provides methods for generating authentication
  * challenge responses for the NTLM authentication protocol.  The NTLM
  * protocol is a proprietary Microsoft protocol and as such no RFC
  * exists for it.  This class is based upon the reverse engineering
  * efforts of a wide range of people.</p>
  *
+ * @deprecated this class will be made package access for 2.0beta2
+ *
  * @author <a href="mailto:adrian@ephox.com">Adrian Sutton</a>
  * @author <a href="mailto:jsdever@apache.org">Jeff Dever</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  *
- * @version $Revision: 1.11 $ $Date: 2003/01/30 05:01:54 $
- * @since 2.0
+ * @version $Revision: 1.12 $ $Date: 2003/02/11 03:41:14 $
+ * @since 2.0alpha2
  */
 public final class NTLM {
 
