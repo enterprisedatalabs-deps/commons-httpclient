@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4.2.6 2004/05/14 09:47:36 oglueck Exp $
- * $Revision: 1.4.2.6 $
- * $Date: 2004/05/14 09:47:36 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.4.2.7 2004/09/30 17:26:27 oglueck Exp $
+ * $Revision: 1.4.2.7 $
+ * $Date: 2004/09/30 17:26:27 $
  *
  * ====================================================================
  *
@@ -188,11 +188,16 @@ public class TestURI extends TestNoHost {
         assertEquals("http://localhost/", url.toString());
         assertEquals("user:password@localhost", url.getAuthority());
 
-        url = new HttpURL("user", "pass#", "localhost", 8080, "/");
+        url = new HttpURL("user#@", "pass#@", "localhost", 8080, "/");
         assertEquals("http://localhost:8080/", url.toString());
-        assertEquals("user:pass#", url.getUserinfo());
-        assertEquals("user:pass%23", url.getEscapedUserinfo());
+        assertEquals("user#@:pass#@", url.getUserinfo());
+        assertEquals("user%23%40:pass%23%40", url.getEscapedUserinfo());
 
+        url = new HttpURL("user%23%40:pass%23%40", "localhost", 8080, "/");
+        assertEquals("http://localhost:8080/", url.toString());
+        assertEquals("user#@:pass#@", url.getUserinfo());
+        assertEquals("user%23%40:pass%23%40", url.getEscapedUserinfo());
+        
         url = new HttpURL("localhost", 8080, "/");
         assertEquals("http://localhost:8080/", url.toString());
         url.setRawUserinfo("user".toCharArray(), "password".toCharArray());
@@ -207,10 +212,15 @@ public class TestURI extends TestNoHost {
         assertEquals("https://localhost/", url.toString());
         assertEquals("user:password@localhost", url.getAuthority());
 
-        url = new HttpsURL("user", "pass#", "localhost", 8080, "/");
+        url = new HttpsURL("user#@", "pass#@", "localhost", 8080, "/");
         assertEquals("https://localhost:8080/", url.toString());
-        assertEquals("user:pass#", url.getUserinfo());
-        assertEquals("user:pass%23", url.getEscapedUserinfo());
+        assertEquals("user#@:pass#@", url.getUserinfo());
+        assertEquals("user%23%40:pass%23%40", url.getEscapedUserinfo());
+        
+        url = new HttpsURL("user%23%40:pass%23%40", "localhost", 8080, "/");
+        assertEquals("https://localhost:8080/", url.toString());
+        assertEquals("user#@:pass#@", url.getUserinfo());
+        assertEquals("user%23%40:pass%23%40", url.getEscapedUserinfo());        
         
         url = new HttpsURL("localhost", 8080, "/");
         assertEquals("https://localhost:8080/", url.toString());
