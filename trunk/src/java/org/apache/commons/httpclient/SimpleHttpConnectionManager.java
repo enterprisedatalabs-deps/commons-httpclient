@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.11 2003/04/09 18:37:59 olegk Exp $
- * $Revision: 1.11 $
- * $Date: 2003/04/09 18:37:59 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/SimpleHttpConnectionManager.java,v 1.12 2003/05/12 02:42:42 mbecke Exp $
+ * $Revision: 1.12 $
+ * $Date: 2003/05/12 02:42:42 $
  *
  * ====================================================================
  *
@@ -66,9 +66,6 @@ package org.apache.commons.httpclient;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.apache.commons.httpclient.protocol.Protocol;
-
-
 /**
  * A connection manager that provides access to a single HttpConnection.  This
  * manager makes no attempt to provide exclusive access to the contained
@@ -78,7 +75,8 @@ import org.apache.commons.httpclient.protocol.Protocol;
  * @author Eric Johnson
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
- *
+ * @author Laura Werner
+ * 
  * @since 2.0
  */
 public class SimpleHttpConnectionManager implements HttpConnectionManager {
@@ -106,30 +104,8 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     public HttpConnection getConnection(
         HostConfiguration hostConfiguration, long timeout) {
 
-        Protocol protocol = hostConfiguration.getProtocol();
-        String host = hostConfiguration.getHost();
-        String virtualHost = hostConfiguration.getVirtualHost();
-        int port = hostConfiguration.getPort();
-
         if (httpConnection == null) {
-
-            if (hostConfiguration.isProxySet()) {
-                httpConnection = new HttpConnection(
-                    hostConfiguration.getProxyHost(),
-                    hostConfiguration.getProxyPort(),
-                    host,
-                    virtualHost,
-                    port,
-                    protocol
-                );
-            } else {
-                httpConnection = new HttpConnection(
-                    host, 
-                    virtualHost, 
-                    port, 
-                    protocol);
-            }
-
+            httpConnection = new HttpConnection(hostConfiguration);
         } else {
 
             // make sure the host and proxy are correct for this connection
@@ -141,10 +117,11 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
                     httpConnection.close();
                 }
 
-                httpConnection.setHost(host);
-                httpConnection.setVirtualHost(virtualHost);
-                httpConnection.setPort(port);
-                httpConnection.setProtocol(protocol);
+                httpConnection.setHost(hostConfiguration.getHost());
+                httpConnection.setVirtualHost(hostConfiguration.getVirtualHost());
+                httpConnection.setPort(hostConfiguration.getPort());
+                httpConnection.setProtocol(hostConfiguration.getProtocol());
+                httpConnection.setLocalAddress(hostConfiguration.getLocalAddress());
 
                 httpConnection.setProxyHost(hostConfiguration.getProxyHost());
                 httpConnection.setProxyPort(hostConfiguration.getProxyPort());

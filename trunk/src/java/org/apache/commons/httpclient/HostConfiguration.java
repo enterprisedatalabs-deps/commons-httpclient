@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.10 2003/04/19 22:29:31 mbecke Exp $
- * $Revision: 1.10 $
- * $Date: 2003/04/19 22:29:31 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HostConfiguration.java,v 1.11 2003/05/12 02:42:42 mbecke Exp $
+ * $Revision: 1.11 $
+ * $Date: 2003/05/12 02:42:42 $
  *
  * ====================================================================
  *
@@ -65,11 +65,15 @@ package org.apache.commons.httpclient;
 
 import org.apache.commons.httpclient.protocol.Protocol;
 
+import java.net.InetAddress;
+
 /**
  *
  * @author <a href="mailto:becke@u.washington.edu">Michael Becke</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author Laura Werner
+ * 
  * @since 2.0 
  */
 public class HostConfiguration implements Cloneable {
@@ -98,6 +102,9 @@ public class HostConfiguration implements Cloneable {
     /** True if a proxy server has been set */
     private boolean proxySet;
     
+    /** The local address to use when creating the socket, or null to use the default */
+    private InetAddress localAddress;
+    
     /**
      * Constructor for HostConfiguration.
      */
@@ -112,7 +119,7 @@ public class HostConfiguration implements Cloneable {
         this.proxyHost = null;
         this.proxyPort = -1;
         this.proxySet = false;
-        
+        this.localAddress = null;
     }
     
     /**
@@ -134,6 +141,7 @@ public class HostConfiguration implements Cloneable {
             this.proxyHost = hostConfiguration.getProxyHost();
             this.proxyPort = hostConfiguration.getProxyPort();
             this.proxySet = hostConfiguration.isProxySet();
+            this.localAddress = hostConfiguration.getLocalAddress();
         }
         
     }
@@ -176,6 +184,15 @@ public class HostConfiguration implements Cloneable {
             }
             if (!this.protocol.equals(connection.getProtocol())) {
                 return false;
+            }
+            if (this.localAddress != null) {
+                if (!this.localAddress.equals(connection.getLocalAddress())) {
+                    return false;
+                }
+            } else {
+                if (connection.getLocalAddress() != null) {
+                    return false; 
+                }
             }
             return true;
         } else {
@@ -389,6 +406,27 @@ public class HostConfiguration implements Cloneable {
     }
 
     /**
+     * Set the local address to be used when creating connections.
+     * If this is unset, the default address will be used.
+     * This is useful for specifying the interface to use on multi-homed or clustered systems.
+     * 
+     * @param localAddress the local address to use
+     */
+    public synchronized void setLocalAddress(InetAddress localAddress) {
+        this.localAddress = localAddress;
+    }
+
+    /**
+     * Return the local address to be used when creating connections.
+     * If this is unset, the default address should be used.
+     * 
+     * @return InetAddress the local address to be used when creating Sockets
+     */
+    public synchronized InetAddress getLocalAddress() {
+        return this.localAddress;
+    }
+    
+    /**
      * @see java.lang.Object#equals(java.lang.Object)
      */
     public synchronized boolean equals(Object o) {
@@ -433,6 +471,15 @@ public class HostConfiguration implements Cloneable {
             } else if (config.getProxyHost() != null) {
                 return false;
             }            
+            if (localAddress != null) {
+                if (!localAddress.equals(config.getLocalAddress())) {
+                    return false;
+                }
+            } else {
+                if (config.getLocalAddress() != null) {
+                    return false; 
+                }
+            }
 
             // everything matches
             return true;

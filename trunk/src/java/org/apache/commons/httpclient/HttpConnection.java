@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.65 2003/05/08 17:33:51 olegk Exp $
- * $Revision: 1.65 $
- * $Date: 2003/05/08 17:33:51 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpConnection.java,v 1.66 2003/05/12 02:42:42 mbecke Exp $
+ * $Revision: 1.66 $
+ * $Date: 2003/05/12 02:42:42 $
  *
  * ====================================================================
  *
@@ -70,6 +70,7 @@ import java.io.InterruptedIOException;
 import java.io.OutputStream;
 import java.io.PushbackInputStream;
 import java.lang.reflect.Method;
+import java.net.InetAddress;
 import java.net.Socket;
 import java.net.SocketException;
 
@@ -109,8 +110,9 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * @author Eric E Johnson
+ * @author Laura Werner
  * 
- * @version   $Revision: 1.65 $ $Date: 2003/05/08 17:33:51 $
+ * @version   $Revision: 1.66 $ $Date: 2003/05/12 02:42:42 $
  */
 public class HttpConnection {
 
@@ -217,6 +219,7 @@ public class HttpConnection {
              hostConfiguration.getVirtualHost(),
              hostConfiguration.getPort(),
              hostConfiguration.getProtocol());
+        this.localAddress = hostConfiguration.getLocalAddress();
     }
 
     /**
@@ -446,6 +449,27 @@ public class HttpConnection {
     }
 
     /**
+     * Return the local address used when creating the connection.
+     * If <tt>null</tt>, the default address is used.
+     * 
+     * @return InetAddress the local address to be used when creating Sockets
+     */
+    public InetAddress getLocalAddress() {
+        return this.localAddress;
+    }
+    
+    /**
+     * Set the local address used when creating the connection.
+     * If unset or <tt>null</tt>, the default address is used.
+     * 
+     * @param localAddress the local address to use
+     */
+    public void setLocalAddress(InetAddress localAddress) {
+        assertNotOpen();
+        this.localAddress = localAddress;
+    }
+
+    /**
      * Return <tt>true</tt> if I am connected,
      * <tt>false</tt> otherwise.
      *
@@ -636,11 +660,19 @@ public class HttpConnection {
                             : protocolInUse.getSocketFactory());
 
                 if (connectTimeout == 0) {
-                    socket = socketFactory.createSocket(host, port);
+                    if (localAddress != null) {
+                        socket = socketFactory.createSocket(host, port, localAddress, 0);
+                    } else {
+                        socket = socketFactory.createSocket(host, port);
+                    }
                 } else {
                     SocketTask task = new SocketTask() {
                         public void doit() throws IOException {
-                            setSocket(socketFactory.createSocket(host, port));
+                            if (localAddress != null) {
+                                setSocket(socketFactory.createSocket(host, port, localAddress, 0));
+                            } else {
+                                setSocket(socketFactory.createSocket(host, port));
+                            }
                         }
                     };
                     TimeoutController.execute(task, connectTimeout);
@@ -1394,4 +1426,7 @@ public class HttpConnection {
     
     /** the connection manager that created this connection or null */
     private HttpConnectionManager httpConnectionManager;
+    
+    /** The local interface on which the connection is created, or null for the default */
+    private InetAddress localAddress;
 }
