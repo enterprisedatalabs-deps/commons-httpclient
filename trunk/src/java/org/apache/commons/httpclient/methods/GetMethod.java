@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.9 2002/02/22 19:22:07 marcsaeg Exp $
- * $Revision: 1.9 $
- * $Date: 2002/02/22 19:22:07 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/GetMethod.java,v 1.10 2002/04/29 16:04:05 jericho Exp $
+ * $Revision: 1.10 $
+ * $Date: 2002/04/29 16:04:05 $
  * ====================================================================
  *
  * The Apache Software License, Version 1.1
@@ -367,9 +367,9 @@ public class GetMethod extends HttpMethodBase {
                 if (tempFile == null) {
                     String encodedPath = URLEncoder.encode(getPath());
                     int length = encodedPath.length();
-                    if (length > 240) {
+                    if (length > 200) {
                         encodedPath =
-                            encodedPath.substring(length - 200, length);
+                            encodedPath.substring(length - 190, length);
                     }
                     tempFileName = System.currentTimeMillis() + "-"
                         + encodedPath + ".tmp";
