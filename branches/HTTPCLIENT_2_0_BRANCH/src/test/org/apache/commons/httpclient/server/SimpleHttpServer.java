@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.1.2.1 2003/11/18 12:26:38 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServer.java,v 1.1.2.2 2003/11/19 00:23:30 mbecke Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/19 00:23:30 $
  *
  * ====================================================================
  *
@@ -82,7 +82,7 @@ import org.apache.commons.logging.LogFactory;
  * @author Christian Kohlschuetter
  */
 public class SimpleHttpServer implements Runnable {
-    private static final Log log = LogFactory.getLog(SimpleHttpServer.class);
+    private static final Log LOG = LogFactory.getLog(SimpleHttpServer.class);
     
     private ServerSocket server = null;
     private Thread t;
@@ -110,8 +110,8 @@ public class SimpleHttpServer implements Runnable {
      */
     public SimpleHttpServer(int port) throws IOException {
         server = new ServerSocket(port);
-        if(log.isInfoEnabled()) {
-            log.info("New SimpleHttpServer on port " + getLocalPort());
+        if(LOG.isInfoEnabled()) {
+            LOG.info("New SimpleHttpServer on port " + getLocalPort());
         }
         tg = new ThreadGroup("SimpleHttpServer group");
         t = new Thread(tg, this, "SimpleHttpServer connection handler");
@@ -149,8 +149,8 @@ public class SimpleHttpServer implements Runnable {
         }
 
         stopped = true;
-        if(log.isInfoEnabled()) {
-            log.info("Stopping SimpleHttpServer on port " + getLocalPort());
+        if(LOG.isInfoEnabled()) {
+            LOG.info("Stopping SimpleHttpServer on port " + getLocalPort());
         }
 
         tg.interrupt();
@@ -225,17 +225,20 @@ public class SimpleHttpServer implements Runnable {
                     t.setDaemon(true);
                     t.start();
                 } catch (IOException e) {
-                    throw new RuntimeException(e);
+                    LOG.error("SimpleHttpServer error", e);
+                    throw new RuntimeException(e.getMessage());
                 }
                 Thread.sleep(100);
             }
         } catch (InterruptedException accept) {
         } catch (SocketException e) {
             if (!stopped) {
-                throw new RuntimeException(e);
+                LOG.error("SimpleHttpServer error", e);
+                throw new RuntimeException(e.getMessage());
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOG.error("SimpleHttpServer error", e);
+            throw new RuntimeException(e.getMessage());
         } finally {
             destroy();
         }

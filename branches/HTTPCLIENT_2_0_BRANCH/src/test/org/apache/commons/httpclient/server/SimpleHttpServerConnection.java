@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.1.2.1 2003/11/18 12:26:38 oglueck Exp $
- * $Revision: 1.1.2.1 $
- * $Date: 2003/11/18 12:26:38 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/server/SimpleHttpServerConnection.java,v 1.1.2.2 2003/11/19 00:23:30 mbecke Exp $
+ * $Revision: 1.1.2.2 $
+ * $Date: 2003/11/19 00:23:30 $
  *
  * ====================================================================
  *
@@ -71,6 +71,8 @@ import java.net.SocketException;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.HttpStatus;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 
 /**
  * A connection to the SimpleHttpServer. 
@@ -78,6 +80,9 @@ import org.apache.commons.httpclient.HttpStatus;
  * @author Christian Kohlschuetter
  */
 public class SimpleHttpServerConnection implements Runnable {
+    
+    private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
+    
     private SimpleHttpServer server;
     private Socket socket;
     private InputStream in;
@@ -120,7 +125,8 @@ public class SimpleHttpServerConnection implements Runnable {
             } while(keepAlive);
         } catch (SocketException ignore) {
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            LOG.error("ServerConnection read error", e);
+            throw new RuntimeException(e.getMessage());
         } finally {
             destroy();
         }
