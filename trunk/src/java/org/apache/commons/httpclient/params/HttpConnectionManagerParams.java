@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.7 2004/07/17 18:58:33 mbecke Exp $
- * $Revision: 1.7 $
- * $Date: 2004/07/17 18:58:33 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/HttpConnectionManagerParams.java,v 1.8 2004/07/19 20:37:43 olegk Exp $
+ * $Revision: 1.8 $
+ * $Date: 2004/07/19 20:37:43 $
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author Michael Becke
  * 
- * @version $Revision: 1.7 $
+ * @version $Revision: 1.8 $
  * 
  * @since 3.0
  */
@@ -107,7 +107,12 @@ public class HttpConnectionManagerParams extends HttpConnectionParams {
         Map currentValues = (Map) getParameter(MAX_HOST_CONNECTIONS);
         // param values are meant to be immutable so we'll make a copy
         // to modify
-        Map newValues = new HashMap(currentValues == null ? Collections.EMPTY_MAP : currentValues);
+        Map newValues = null;
+        if (currentValues == null) {
+            newValues = new HashMap();
+        } else {
+            newValues = new HashMap(currentValues);
+        }
         newValues.put(hostConfiguration, new Integer(maxHostConnections));
         setParameter(MAX_HOST_CONNECTIONS, newValues);
     }
