@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.15 2003/02/01 18:50:42 jsdever Exp $
- * $Revision: 1.15 $
- * $Date: 2003/02/01 18:50:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/Attic/TestWebappRedirect.java,v 1.16 2003/02/01 20:40:03 jsdever Exp $
+ * $Revision: 1.16 $
+ * $Date: 2003/02/01 20:40:03 $
  *
  * ====================================================================
  *
@@ -91,7 +91,7 @@ import org.apache.commons.logging.LogFactory;
  * "httpclient.test.webappContext" property.
  *
  * @author Rodney Waldhoff
- * @version $Id: TestWebappRedirect.java,v 1.15 2003/02/01 18:50:42 jsdever Exp $
+ * @version $Id: TestWebappRedirect.java,v 1.16 2003/02/01 20:40:03 jsdever Exp $
  */
 public class TestWebappRedirect extends TestWebappBase {
     
@@ -119,39 +119,40 @@ public class TestWebappRedirect extends TestWebappBase {
         junit.textui.TestRunner.main(testCaseName);
     }
 
+    public void absoluteRedirectHelper(int code) throws Exception {
+        HttpClient client = new HttpClient();
+        GetMethod method = new GetMethod(redirectUrl);
+        method.setQueryString("to=" + paramsUrl + "&code=" + code);
+        try {
+            client.executeMethod(method);
+        } catch (Throwable t) {
+            t.printStackTrace();
+            fail("Unable to execute method : " + t.toString());
+        }
+        assertEquals(200,method.getStatusCode());
+        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+    }
+
+
     // ------------------------------------------------------------------ Tests
 
-    public void testRedirect() throws Exception {
-        HttpClient client = new HttpClient();
-        GetMethod method = new GetMethod(redirectUrl);
-        method.setQueryString("to=" + paramsUrl);
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-        assertEquals(200,method.getStatusCode());
-        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+    public void testAbsoluteRedirectCode301() throws Exception {
+        absoluteRedirectHelper(301);
     }
 
-    // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=5870
-    public void testRelativeRedirect1() throws Exception {
-        HttpClient client = new HttpClient();
-        GetMethod method = new GetMethod(redirectUrl);
-        method.setQueryString("to=/" + context + "/params");
-        try {
-            client.executeMethod(method);
-        } catch (Throwable t) {
-            t.printStackTrace();
-            fail("Unable to execute method : " + t.toString());
-        }
-        assertEquals(200,method.getStatusCode());
-        assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
+    public void testAbsoluteRedirectCode302() throws Exception {
+        absoluteRedirectHelper(302);
     }
 
-    // see http://nagoya.apache.org/bugzilla/show_bug.cgi?id=16460
-    public void testRelativeRedirect2() throws Exception {
+    public void testAbsoluteRedirectCode303() throws Exception {
+        absoluteRedirectHelper(303);
+    }
+
+    public void testAbsoluteRedirectCode307() throws Exception {
+        absoluteRedirectHelper(307);
+    }
+
+    public void testRelativeRedirect() throws Exception {
         HttpClient client = new HttpClient();
         GetMethod method = new GetMethod(redirectUrl);
         method.setQueryString("to=params");
@@ -164,6 +165,7 @@ public class TestWebappRedirect extends TestWebappBase {
         assertEquals(200,method.getStatusCode());
         assertTrue(method.getResponseBodyAsString().indexOf("<title>Param Servlet: GET</title>") >= 0);
     }
+
 
     public void testRedirectWithQueryString() throws Exception {
         HttpClient client = new HttpClient();

@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.106 2003/02/01 18:50:42 jsdever Exp $
- * $Revision: 1.106 $
- * $Date: 2003/02/01 18:50:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/HttpMethodBase.java,v 1.107 2003/02/01 20:40:02 jsdever Exp $
+ * $Revision: 1.107 $
+ * $Date: 2003/02/01 20:40:02 $
  *
  * ====================================================================
  *
@@ -150,7 +150,7 @@ import org.apache.commons.logging.LogFactory;
  * </dl>
  *
  *
- * @version $Revision: 1.106 $ $Date: 2003/02/01 18:50:42 $
+ * @version $Revision: 1.107 $ $Date: 2003/02/01 20:40:02 $
  * @author <a href="mailto:remm@apache.org">Remy Maucherat</a>
  * @author Rodney Waldhoff
  * @author Sean C. Sullivan
@@ -861,6 +861,7 @@ public abstract class HttpMethodBase implements HttpMethod {
 
             case HttpStatus.SC_MOVED_TEMPORARILY:
             case HttpStatus.SC_MOVED_PERMANENTLY:
+            case HttpStatus.SC_SEE_OTHER:
             case HttpStatus.SC_TEMPORARY_REDIRECT:
                 LOG.debug("Redirect required");
 

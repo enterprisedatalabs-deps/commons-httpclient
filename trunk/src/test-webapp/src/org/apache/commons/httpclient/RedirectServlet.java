@@ -1,7 +1,7 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.5 2003/02/01 18:50:42 jsdever Exp $
- * $Revision: 1.5 $
- * $Date: 2003/02/01 18:50:42 $
+ * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test-webapp/src/org/apache/commons/httpclient/RedirectServlet.java,v 1.6 2003/02/01 20:40:03 jsdever Exp $
+ * $Revision: 1.6 $
+ * $Date: 2003/02/01 20:40:03 $
  *
  * ====================================================================
  *
@@ -79,8 +79,15 @@ public class RedirectServlet extends MultiMethodServlet {
         if(null == to) {
             to = "/";
         }
-        response.setStatus(HttpServletResponse.SC_MOVED_TEMPORARILY);
         response.setHeader("Location",to);
+
+        try {
+            int status = Integer.parseInt(request.getParameter("code"));
+            response.setStatus(status);
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_MOVED_TEMPORARILY);
+        }
+
     }
 }
 
