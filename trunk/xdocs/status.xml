@@ -14,9 +14,9 @@
   <body>
 
     <section name="Current Status">
-        <p>The first HttpClient 3.0 beta release is here.  The 3.0 API has been frozen and
-        all efforts will now be focused on bug fixing, documentation, and test cases.  We
-        strongly encourage all current HttpClient to start migrating.</p>
+        <p>The HttpClient 3.0 first release candidate is here.  The 3.0 API is frozen and
+        all known bugs have been fixed.  Assuming no major problems are discovered in RC1 a final 3.0
+        release will follow shortly.  We strongly encourage all current HttpClient users to start migrating.</p>
 
         <p>The HttpClient 3.0 site can be found 
          <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.</p>
@@ -36,7 +36,7 @@
 
     <section name="Release Info">
       <p>Current Development Release: <a href="http://jakarta.apache.org/site/binindex.cgi">
-          Release 3.0-beta1</a></p>
+          Release 3.0 RC1</a></p>
       <p>Current Stable Release: <a href="http://jakarta.apache.org/site/binindex.cgi">
           Release 2.0.2</a></p>
     </section>

@@ -14,7 +14,7 @@
          The following releases are avilable for download:
        </p>
        <ul>
-         <li>3.0-beta1 - 21 November 2004 - 
+         <li>3.0-RC1 - 06 February 2004 - 
             <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
             <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
@@ -53,8 +53,8 @@
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>3.0-beta1</version>
-    <url>http://jakarta.apache.org/commons/httpclient/</url>
+    <version>3.0-rc1</version>
+    <url>http://jakarta.apache.org/commons/httpclient/3.0/</url>
 </dependency>
          ]]></source>
          <source><![CDATA[

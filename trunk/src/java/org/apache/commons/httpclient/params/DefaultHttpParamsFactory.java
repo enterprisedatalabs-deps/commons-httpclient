@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/params/DefaultHttpParamsFactory.java,v 1.16 2004/11/20 21:48:47 mbecke Exp $
  * $Revision: 1.16 $
- * $Date: 2004/11/20 21:48:47 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -68,7 +68,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
     protected HttpParams createParams() {
         HttpClientParams params = new HttpClientParams(null);
         
-        params.setParameter(HttpMethodParams.USER_AGENT, "Jakarta Commons-HttpClient/3.0-beta1");
+        params.setParameter(HttpMethodParams.USER_AGENT, "Jakarta Commons-HttpClient/3.0-rc1");
         params.setVersion(HttpVersion.HTTP_1_1);
         params.setConnectionManagerClass(SimpleHttpConnectionManager.class);
         params.setCookiePolicy(CookiePolicy.RFC_2109);

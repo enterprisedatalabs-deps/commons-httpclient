@@ -3,13 +3,24 @@
 
   <properties>
     <title>HttpClient News</title>
-    <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
+    <author email="httpclient-dev@jakarta.apache.org">HttpClient Development Team</author>
     <author email="rwaldhoff@apache.org">Rodney Waldhoff</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
     <revision>$Id$</revision>
   </properties>
 
   <body>
+        <section name="06 February 2005 - HttpClient 3.0 RC1 released">
+            <p>
+                We are pleased to announce the HttpClient 3.0 RC1 release.  The 3.0 API is frozen and
+                all known bugs have been fixed.  Assuming no major problems are discovered in RC1 a final 3.0
+                release will follow shortly.  We strongly encourage all current HttpClient users to start migrating. 
+                Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+            <p>The HttpClient 3.0 site can be found 
+               <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.
+            </p>
+        </section>    
         <section name="30 January 2005 - Source control switched to Subversion">
             <p>
                 Along with the rest of the Jakarta Commons projects, HttpClient's version control
@@ -21,7 +32,7 @@
                     <li>HttpClient 2.0 repository - <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/">http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/branches/HTTPCLIENT_2_0_BRANCH/</a></li>
                 </ul>
             </p>
-        </section>    
+        </section>
         <section name="21 November 2004 - HttpClient 3.0 beta1 released">
             <p>
                 We are pleased to announce the first beta release of HttpClient 3.0.
