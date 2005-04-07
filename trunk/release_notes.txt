@@ -1,5 +1,8 @@
 Changes since Release Candidate 1:
 
+ * 34255 - Preemptive authentication no longer causes NTLM auth scheme to fail
+           Contributed by Michael Becke <mbecke at apache.org>
+
  * 33720 - Fixed the problem with HttpMethod#getURI applying URL escaped encoding to
            already encoded URIs
            Contributed by Oleg Kalnichevski <olegk at apache.org>
