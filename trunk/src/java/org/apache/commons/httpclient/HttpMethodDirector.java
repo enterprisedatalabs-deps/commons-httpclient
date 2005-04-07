@@ -665,6 +665,7 @@ class HttpMethodDirector {
         AuthState authstate = method.getHostAuthState();
         if (authstate.isPreemptive()) {
             authstate.invalidate();
+            authstate.setAuthRequested(true);
         }
         Map challenges = AuthChallengeParser.parseChallenges(
             method.getResponseHeaders(WWW_AUTH_CHALLENGE));
@@ -732,6 +733,7 @@ class HttpMethodDirector {
         AuthState authstate = method.getProxyAuthState();
         if (authstate.isPreemptive()) {
             authstate.invalidate();
+            authstate.setAuthRequested(true);
         }
         Map proxyChallenges = AuthChallengeParser.parseChallenges(
             method.getResponseHeaders(PROXY_AUTH_CHALLENGE));
