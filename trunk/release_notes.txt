@@ -1,3 +1,5 @@
+Release 3.0 Release Candidate 2
+-------------------
 Changes since Release Candidate 1:
 
  * 34255 - Preemptive authentication no longer causes NTLM auth scheme to fail
