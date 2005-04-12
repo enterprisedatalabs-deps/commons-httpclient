@@ -10,6 +10,19 @@
   </properties>
 
   <body>
+        <section name="09 April 2005 - HttpClient 3.0 RC2 released">
+            <p>
+                The Jakarta Commons HttpClient project is pleased to announce the second release
+                candidate of HttpClient 3.0. Several minor issues have been fixed since RC1 and 
+                HttpClient 3.0 has made significant progess towards the final release. We are 
+                confident HttpClient 3.0 is ready to replace HttpClient 2.0 as a production
+                quality release. We strongly recommend upgrading to HttpClient 3.0. Please 
+                <a href="downloads.html">download</a> and enjoy.
+            </p>
+            <p>The HttpClient 3.0 site can be found 
+               <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.
+            </p>
+        </section>    
         <section name="06 February 2005 - HttpClient 3.0 RC1 released">
             <p>
                 We are pleased to announce the HttpClient 3.0 RC1 release.  The 3.0 API is frozen and

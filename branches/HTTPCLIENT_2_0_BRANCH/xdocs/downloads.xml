@@ -14,16 +14,14 @@
          The following releases are avilable for download:
        </p>
        <ul>
-         <li>3.0-RC1 - 06 February 2004 - 
-            <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
-            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
+         <li>3.0-RC2 - 09 April 2005 - 
+            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
        </ul>
        <ul>
          <li>2.0.2 - 11 October 2004 - 
-            <a href="http://jakarta.apache.org/site/binindex.cgi">Binary</a> and 
-            <a href="http://jakarta.apache.org/site/sourceindex.cgi">Source</a> - <a 
+            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES-2.0.txt"
              >Release notes</a></li>
        </ul>
@@ -53,7 +51,7 @@
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>3.0-rc1</version>
+    <version>3.0-rc2</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>

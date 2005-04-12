@@ -14,9 +14,8 @@
   <body>
 
     <section name="Current Status">
-        <p>The HttpClient 3.0 first release candidate is here.  The 3.0 API is frozen and
-        all known bugs have been fixed.  Assuming no major problems are discovered in RC1 a final 3.0
-        release will follow shortly.  We strongly encourage all current HttpClient users to start migrating.</p>
+        <p>HttpClient 3.0 is nearly complete.  The 3.0 API is frozen and all known bugs have been fixed.  
+        We strongly encourage all current HttpClient users to start migrating.</p>
 
         <p>The HttpClient 3.0 site can be found 
          <a href="http://jakarta.apache.org/commons/httpclient/3.0/">here</a>.</p>
@@ -30,14 +29,14 @@
         </p>
 
         <p>Bug reports targeted for the next release can be found
-         <a href="http://issues.apache.org/bugzilla/buglist.cgi?bug_status=NEW&amp;bug_status=ASSIGNED&amp;bug_status=REOPENED&amp;email1=&amp;emailtype1=substring&amp;emailassigned_to1=1&amp;email2=&amp;emailtype2=substring&amp;emailreporter2=1&amp;bugidtype=include&amp;bug_id=&amp;changedin=&amp;votes=&amp;chfieldfrom=&amp;chfieldto=Now&amp;chfieldvalue=&amp;product=Commons&amp;component=HttpClient&amp;target_milestone=3.0+Beta+1&amp;short_desc=&amp;short_desc_type=allwordssubstr&amp;long_desc=&amp;long_desc_type=allwordssubstr&amp;bug_file_loc=&amp;bug_file_loc_type=allwordssubstr&amp;keywords=&amp;keywords_type=anywords&amp;field0-0-0=noop&amp;type0-0-0=noop&amp;value0-0-0=&amp;cmdtype=doit&amp;newqueryname=&amp;order=Reuse+same+sort+as+last+time">here</a>.
+         <a href="http://issues.apache.org/bugzilla/buglist.cgi?query_format=advanced&amp;short_desc_type=allwordssubstr&amp;short_desc=&amp;product=HttpClient&amp;component=Commons+HttpClient&amp;target_milestone=3.0+Final&amp;long_desc_type=allwordssubstr&amp;long_desc=&amp;bug_file_loc_type=allwordssubstr&amp;bug_file_loc=&amp;keywords_type=anywords&amp;keywords=&amp;bug_status=NEW&amp;bug_status=ASSIGNED&amp;bug_status=REOPENED&amp;emailassigned_to1=1&amp;emailtype1=substring&amp;email1=&amp;emailreporter2=1&amp;emailtype2=substring&amp;email2=&amp;bugidtype=include&amp;bug_id=&amp;votes=&amp;chfieldfrom=&amp;chfieldto=Now&amp;chfieldvalue=&amp;cmdtype=doit&amp;order=Reuse+same+sort+as+last+time&amp;field0-0-0=noop&amp;type0-0-0=noop&amp;value0-0-0=">here</a>.
        </p>
     </section>
 
     <section name="Release Info">
-      <p>Current Development Release: <a href="http://jakarta.apache.org/site/binindex.cgi">
-          Release 3.0 RC1</a></p>
-      <p>Current Stable Release: <a href="http://jakarta.apache.org/site/binindex.cgi">
+      <p>Current Development Release: <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">
+          Release 3.0 RC2</a></p>
+      <p>Current Stable Release: <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">
           Release 2.0.2</a></p>
     </section>
 
