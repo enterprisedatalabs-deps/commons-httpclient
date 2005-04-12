@@ -103,12 +103,8 @@
         client side implementations written in Java.  The jdk has the HttpUrlConnection
         which is limited and in many ways flawed.  This is one reason why Jakarta, and
         others free and commercial vendors, have implemented independant HTTP clients.
-        To help you choose the right solution, one of those commercial vendors, nogoop, has a fair 
-        <a href="http://www.nogoop.com/product_16.html#compare">product comparison</a>,
-        noting the following recent additions to HttpClient:
-        <ul>
-        	<li>idle connection timeout</li>
-        </ul>
+        To help you choose the right solution, one of those commercial vendors, Oakland Software, has a fair 
+        <a href="http://www.oaklandsoftware.com/product_16.html#compare">product comparison</a>.
       </p>      
     </section>
 
