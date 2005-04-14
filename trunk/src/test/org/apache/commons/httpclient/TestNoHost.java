@@ -96,6 +96,7 @@ public class TestNoHost extends TestCase {
         // Method specific
         suite.addTest(TestEntityEnclosingMethod.suite());
         suite.addTest(TestPostParameterEncoding.suite());
+        suite.addTest(TestPostMethod.suite());
         suite.addTest(TestPartsNoHost.suite());
         suite.addTest(TestMultipartPost.suite());
         // Non compliant behaviour

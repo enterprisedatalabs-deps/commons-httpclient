@@ -39,19 +39,19 @@ import java.io.*;
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
  * @version $Id$
  */
-public class TestWebappPostMethod extends HttpClientTestBase {
+public class TestPostMethod extends HttpClientTestBase {
 
-    public TestWebappPostMethod(String testName) throws IOException {
+    public TestPostMethod(String testName) throws IOException {
         super(testName);
     }
 
     public static Test suite() {
-        TestSuite suite = new TestSuite(TestWebappPostMethod.class);
+        TestSuite suite = new TestSuite(TestPostMethod.class);
         return suite;
     }
 
     public static void main(String args[]) {
-        String[] testCaseName = { TestWebappPostMethod.class.getName() };
+        String[] testCaseName = { TestPostMethod.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
 
