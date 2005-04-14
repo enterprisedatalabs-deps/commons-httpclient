@@ -47,7 +47,7 @@ import org.apache.commons.httpclient.methods.StringRequestEntity;
  * 
  * @version $Id$
  */
-public class TestPostMethod extends TestCase {
+public class TestPostParameterEncoding extends TestCase {
 
     static final String NAME = "name", VALUE = "value";
     static final String NAME0 = "name0", VALUE0 = "value0";
@@ -59,16 +59,16 @@ public class TestPostMethod extends TestCase {
     static final NameValuePair PAIR1 = new NameValuePair(NAME1, VALUE1);
     static final NameValuePair PAIR2 = new NameValuePair(NAME2, VALUE2);
 
-    public TestPostMethod(final String testName) throws IOException {
+    public TestPostParameterEncoding(final String testName) throws IOException {
         super(testName);
     }
 
     public static Test suite() {
-        return new TestSuite(TestPostMethod.class);
+        return new TestSuite(TestPostParameterEncoding.class);
     }
 
     public static void main(String args[]) {
-        String[] testCaseName = { TestPostMethod.class.getName() };
+        String[] testCaseName = { TestPostParameterEncoding.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
     

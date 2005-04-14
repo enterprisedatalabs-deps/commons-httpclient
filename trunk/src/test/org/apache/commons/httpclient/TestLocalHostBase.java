@@ -36,6 +36,8 @@ import junit.framework.TestCase;
  * web server.
  * 
  * @author Michael Becke
+ * 
+ * @deprecated
  */
 public abstract class TestLocalHostBase extends TestCase {
 

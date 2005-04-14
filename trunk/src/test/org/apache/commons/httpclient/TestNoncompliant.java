@@ -178,6 +178,7 @@ public class TestNoncompliant extends HttpClientTestBase {
         this.server.setRequestHandler(new HttpRequestHandler() {
             public boolean processRequest(SimpleHttpServerConnection conn,
                     SimpleRequest request) throws IOException {
+                conn.setSocketTimeout(20000);
                 ResponseWriter out = conn.getWriter();
                 out.println("HTTP/1.1 304 OK");
                 out.println("Connection: keep-alive");
@@ -185,7 +186,6 @@ public class TestNoncompliant extends HttpClientTestBase {
                 out.println();
                 out.flush();
                 conn.setKeepAlive(true);
-                conn.setSocketTimeout(20000);
                 return true;
             }
         });
@@ -201,6 +201,7 @@ public class TestNoncompliant extends HttpClientTestBase {
         this.server.setRequestHandler(new HttpRequestHandler() {
             public boolean processRequest(SimpleHttpServerConnection conn,
                     SimpleRequest request) throws IOException {
+                conn.setSocketTimeout(20000);
                 ResponseWriter out = conn.getWriter();
                 out.println("HTTP/1.1 204 OK");
                 out.println("Connection: close");
@@ -208,7 +209,6 @@ public class TestNoncompliant extends HttpClientTestBase {
                 out.println();
                 out.flush();
                 conn.setKeepAlive(true);
-                conn.setSocketTimeout(20000);
                 return true;
             }
         });

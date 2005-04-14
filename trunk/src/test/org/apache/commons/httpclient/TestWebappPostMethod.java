@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -41,13 +39,9 @@ import java.io.*;
  * @author <a href="jsdever@apache.org">Jeff Dever</a>
  * @version $Id$
  */
-public class TestWebappPostMethod extends TestWebappBase {
+public class TestWebappPostMethod extends HttpClientTestBase {
 
-    HttpClient httpClient; 
-    final String paramsPath = "/" + getWebappContext() + "/params";
-    final String bodyPath = "/" + getWebappContext() + "/body";
-
-    public TestWebappPostMethod(String testName) {
+    public TestWebappPostMethod(String testName) throws IOException {
         super(testName);
     }
 
@@ -61,115 +55,117 @@ public class TestWebappPostMethod extends TestWebappBase {
         junit.textui.TestRunner.main(testCaseName);
     }
 
-    public void setUp() {
-        httpClient = createHttpClient();
-    }
-
-    /**
-     * Helper method for performing a routine test.
-     */
-    private void verifyBody(PostMethod method) throws Exception {
-        httpClient.executeMethod(method);
-
-        assertEquals(200,method.getStatusCode());
-        String body = method.getResponseBodyAsString();
-        //System.out.println(body);
-        assertTrue(body.indexOf("Body Servlet: POST") >= 0);
-        assertTrue(body.indexOf("pname1=pvalue1&pname2=pvalue2") >= 0);
-    }
-
-
-    /**
-     * Helper method for performing a routine test.
-     */
-    private void verifyParams(PostMethod method) throws Exception {
-        httpClient.executeMethod(method);
-
-        assertEquals(200,method.getStatusCode());
-        String body = method.getResponseBodyAsString();
-        //System.out.println(body);
-        assertTrue(body.indexOf("Param Servlet: POST") >= 0);
-        assertTrue(body.indexOf("QueryString=null") >= 0);
-        assertTrue(body.indexOf("name=\"pname1\";value=\"pvalue1\"") >= 0);
-        assertTrue(body.indexOf("name=\"pname2\";value=\"pvalue2\"") >= 0);
-    }
-
-
     // ------------------------------------------------------------------ Tests
     
     /**
-     * Test that the body can be set as a array or parameters the param servlet.
+     * Test that the body can be set as a array of parameters
      */
     public void testParametersBodyToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
+        PostMethod method = new PostMethod("/");
         NameValuePair[] parametersBody =  new NameValuePair[] { 
             new NameValuePair("pname1","pvalue1"),
             new NameValuePair("pname2","pvalue2") 
         };
-
         method.setRequestBody(parametersBody);
-
-        verifyParams(method);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            assertEquals(200, method.getStatusCode());
+            String body = method.getResponseBodyAsString();
+            assertEquals("pname1=pvalue1&pname2=pvalue2", body);
+        } finally {
+            method.releaseConnection();
+        }
     }
 
     /**
-     * Test that the body can be set as a String to the param servlet.
+     * Test that the body can be set as a String
      */
     public void testStringBodyToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
+        PostMethod method = new PostMethod("/");
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
-
         method.setRequestEntity(
             new StringRequestEntity(stringBody, PostMethod.FORM_URL_ENCODED_CONTENT_TYPE, null));
-        
-        verifyParams(method);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            assertEquals(200, method.getStatusCode());
+            String body = method.getResponseBodyAsString();
+            assertEquals("pname1=pvalue1&pname2=pvalue2", body);
+        } finally {
+            method.releaseConnection();
+        }
     }
 
     /**
-     * Test that the body can be set as a String to the body servlet.
+     * Test that the body can be set as a String without an explict 
+     * content type
      */
     public void testStringBodyToBodyServlet() throws Exception {
-        PostMethod method = new PostMethod(bodyPath);
+        PostMethod method = new PostMethod("/");
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
         method.setRequestEntity(new StringRequestEntity(stringBody));
-        
-        verifyBody(method);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            assertEquals(200, method.getStatusCode());
+            String body = method.getResponseBodyAsString();
+            assertEquals("pname1=pvalue1&pname2=pvalue2", body);
+        } finally {
+            method.releaseConnection();
+        }
     }
 
     /**
      * Test that parameters can be added.
      */
     public void testAddParametersToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
+        PostMethod method = new PostMethod("/");
 
         method.addParameter(new NameValuePair("pname1","pvalue1"));
         method.addParameter(new NameValuePair("pname2","pvalue2"));
 
-        verifyParams(method);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            assertEquals(200, method.getStatusCode());
+            String body = method.getResponseBodyAsString();
+            assertEquals("pname1=pvalue1&pname2=pvalue2", body);
+        } finally {
+            method.releaseConnection();
+        }
     }
 
     /**
      * Test that parameters can be added and removed.
      */
     public void testAddRemoveParametersToParamServlet() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
+        PostMethod method = new PostMethod("/");
 
         method.addParameter(new NameValuePair("pname0","pvalue0"));
         method.addParameter(new NameValuePair("pname1","pvalue1"));
         method.addParameter(new NameValuePair("pname2","pvalue2"));
         method.addParameter(new NameValuePair("pname3","pvalue3"));
         method.removeParameter("pname0");
-        method.removeParameter("pname4");
+        method.removeParameter("pname3");
 
-        verifyParams(method);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            assertEquals(200, method.getStatusCode());
+            String body = method.getResponseBodyAsString();
+            assertEquals("pname1=pvalue1&pname2=pvalue2", body);
+        } finally {
+            method.releaseConnection();
+        }
     }
 
     /**
      * Test the return value of the PostMethod#removeParameter.
      */
     public void testRemoveParameterReturnValue() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
+        PostMethod method = new PostMethod("/");
 
         method.addParameter("param", "whatever");
         assertTrue("Return value of the method is expected to be true", method.removeParameter("param"));
@@ -186,7 +182,7 @@ public class TestWebappPostMethod extends TestWebappBase {
      * Test if setParameter overwrites existing parameter values.
      */
     public void testAddParameterFollowedBySetParameter() throws Exception {
-        PostMethod method = new PostMethod(paramsPath);
+        PostMethod method = new PostMethod("/");
 
         method.addParameter("param", "a");
         method.addParameter("param", "b");
