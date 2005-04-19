@@ -753,4 +753,23 @@ public class TestProxy extends HttpClientTestBase {
         }
     }
 
+    public void testPreemptiveAuthProxy() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getParams().setAuthenticationPreemptive(true);
+        this.server.setHttpService(new FeedbackService());
+
+        this.proxy.requireAuthentication(creds, "test", true);
+        
+        GetMethod get = new GetMethod("/");
+        try {
+            this.client.executeMethod(get);
+            assertEquals(HttpStatus.SC_OK, get.getStatusCode());
+        } finally {
+            get.releaseConnection();
+        }
+    }
+        
 }

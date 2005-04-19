@@ -103,6 +103,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestNoncompliant.suite());
         // Proxy
         suite.addTest(TestProxy.suite());
+        suite.addTest(TestProxyWithRedirect.suite());
         return suite;
     }
 

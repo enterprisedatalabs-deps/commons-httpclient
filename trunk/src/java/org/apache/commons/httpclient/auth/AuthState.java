@@ -112,11 +112,13 @@ public class AuthState {
      * Preemptively assigns Basic authentication scheme.
      */
     public void setPreemptive() {
-        if (this.authScheme != null) {
-            throw new IllegalStateException("Authentication state already initialized");
+        if (!this.preemptive) {
+            if (this.authScheme != null) {
+                throw new IllegalStateException("Authentication state already initialized");
+            }
+            this.authScheme = AuthPolicy.getAuthScheme("basic");
+            this.preemptive = true;
         }
-        this.authScheme = AuthPolicy.getAuthScheme("basic");
-        this.preemptive = true;
     }
 
     /**
