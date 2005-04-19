@@ -63,7 +63,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * buffering of the content.
      * @deprecated Use {@link InputStreamRequestEntity#CONTENT_LENGTH_AUTO}.
      */
-    public static final long CONTENT_LENGTH_AUTO = -2;
+    public static final long CONTENT_LENGTH_AUTO = InputStreamRequestEntity.CONTENT_LENGTH_AUTO;
 
     /**
      * The request will use chunked transfer encoding. Content length is not
@@ -88,8 +88,12 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
     /** The content length of the <code>requestBodyStream</code> or one of
      *  <code>CONTENT_LENGTH_AUTO</code> and <code>CONTENT_LENGTH_CHUNKED</code>.
+     * 
+     * @deprecated
      */
-    private long requestContentLength = CONTENT_LENGTH_AUTO;
+    private long requestContentLength = InputStreamRequestEntity.CONTENT_LENGTH_AUTO;
+    
+    private boolean chunked = false;
 
     // ----------------------------------------------------------- Constructors
 
@@ -305,7 +309,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
      * @since 3.0
      */
     public void setContentChunked(boolean chunked) {
-        this.requestContentLength = chunked ? CONTENT_LENGTH_CHUNKED : CONTENT_LENGTH_AUTO;
+        this.chunked = chunked;
     }
     
     /**
@@ -319,11 +323,9 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         if (!hasRequestContent()) {
             return 0;
         }
-        // TODO what to do about setting request content and content length
-        if (this.requestContentLength != CONTENT_LENGTH_AUTO) {
-            return this.requestContentLength;
+        if (this.chunked) {
+            return -1;
         }
-        
         if (this.requestEntity == null) {
             this.requestEntity = generateRequestEntity(); 
         }
@@ -398,11 +400,15 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
         if ((getRequestHeader("content-length") == null) 
             && (getRequestHeader("Transfer-Encoding") == null)) {
             long len = getRequestContentLength();
-            if (len >= 0) {
+            if (len < 0) {
+                if (getEffectiveVersion().greaterEquals(HttpVersion.HTTP_1_1)) {
+                    addRequestHeader("Transfer-Encoding", "chunked");
+                } else {
+                    throw new ProtocolException(getEffectiveVersion() + 
+                        " does not support chunk encoding");
+                }
+            } else {
                 addRequestHeader("Content-Length", String.valueOf(len));
-            } else if ((len == CONTENT_LENGTH_CHUNKED) 
-                    && (getEffectiveVersion().greaterEquals(HttpVersion.HTTP_1_1))) {
-                addRequestHeader("Transfer-Encoding", "chunked");
             }
         }
     }
@@ -463,21 +469,15 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
             LOG.debug("Request body has not been specified");
             return true;
         }
-
-        long contentLength = getRequestContentLength();
-
-        if ((contentLength == CONTENT_LENGTH_CHUNKED) 
-         && getEffectiveVersion().lessEquals(HttpVersion.HTTP_1_0)) {
-            throw new ProtocolException(
-                "Chunked transfer encoding not allowed for " +
-                getEffectiveVersion().toString());
+        if (this.requestEntity == null) {
+            this.requestEntity = generateRequestEntity(); 
         }
-        
-        this.requestEntity = generateRequestEntity();
         if (requestEntity == null) {
             LOG.debug("Request body is empty");
             return true;
         }
+
+        long contentLength = getRequestContentLength();
 
         if ((this.repeatCount > 0) && !requestEntity.isRepeatable()) {
             throw new ProtocolException(
@@ -488,7 +488,7 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
 
         OutputStream outstream = conn.getRequestOutputStream();
         
-        if (contentLength == CONTENT_LENGTH_CHUNKED) {
+        if (contentLength < 0) {
             outstream = new ChunkedOutputStream(outstream);
         }
         
@@ -519,8 +519,9 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
     public void recycle() {
         LOG.trace("enter EntityEnclosingMethod.recycle()");
         clearRequestBody();
-        this.requestContentLength = CONTENT_LENGTH_AUTO;
+        this.requestContentLength = InputStreamRequestEntity.CONTENT_LENGTH_AUTO;
         this.repeatCount = 0;
+        this.chunked = false;
         super.recycle();
     }
 

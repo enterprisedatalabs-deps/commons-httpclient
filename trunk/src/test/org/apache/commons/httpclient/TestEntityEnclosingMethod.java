@@ -153,7 +153,7 @@ public class TestEntityEnclosingMethod extends HttpClientTestBase {
         this.server.setHttpService(new EchoService());
         try {
             this.client.executeMethod(method);
-            fail("ProtocolException should habe been thrown");
+            fail("ProtocolException should have been thrown");
         } catch (ProtocolException ex) {
             // expected
         } finally {
@@ -214,7 +214,7 @@ public class TestEntityEnclosingMethod extends HttpClientTestBase {
         this.client.getState().setCredentials(AuthScope.ANY, creds);
         try {
             this.client.executeMethod(method);
-            fail("ProtocolException should habe been thrown");
+            fail("ProtocolException should have been thrown");
         } catch (ProtocolException ex) {
             // expected
         } finally {
@@ -222,31 +222,51 @@ public class TestEntityEnclosingMethod extends HttpClientTestBase {
         }
     }
     
+    public void testEnclosedEntityNegativeLength() throws Exception {
+        
+        String inputstr = "This is a test message";
+        byte[] input = inputstr.getBytes("US-ASCII");
+        InputStream instream = new ByteArrayInputStream(input);
+        
+        RequestEntity requestentity = new InputStreamRequestEntity(
+                instream, -14); 
+        PostMethod method = new PostMethod("/");
+        method.setRequestEntity(requestentity);
+        method.setContentChunked(false);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            assertEquals(200, method.getStatusCode());
+            String body = method.getResponseBodyAsString();
+            assertEquals(inputstr, body);
+            assertNotNull(method.getRequestHeader("Transfer-Encoding"));
+            assertNull(method.getRequestHeader("Content-Length"));
+        } finally {
+            method.releaseConnection();
+        }
+    }
 
-//    public void testEnclosedEntityNegativeExplicitLength() throws Exception {
-//        
-//        String inputstr = "This is a test message";
-//        byte[] input = inputstr.getBytes("US-ASCII");
-//        InputStream instream = new ByteArrayInputStream(input);
-//        
-//        RequestEntity requestentity = new InputStreamRequestEntity(
-//                instream, -14); 
-//        PostMethod method = new PostMethod("/");
-//        method.setRequestEntity(requestentity);
-//        this.server.setHttpService(new EchoService());
-//        try {
-//            this.client.executeMethod(method);
-//            assertEquals(200, method.getStatusCode());
-//            String body = method.getResponseBodyAsString();
-//            assertEquals(inputstr, body);
-//            assertNull(method.getRequestHeader("Content-Transfer"));
-//            assertNotNull(method.getRequestHeader("Content-Length"));
-//            assertEquals(-14, Integer.parseInt(
-//                    method.getRequestHeader("Content-Length").getValue()));
-//        } finally {
-//            method.releaseConnection();
-//        }
-//    }
-
+    public void testEnclosedEntityNegativeLengthHTTP1_0() throws Exception {
+        
+        String inputstr = "This is a test message";
+        byte[] input = inputstr.getBytes("US-ASCII");
+        InputStream instream = new ByteArrayInputStream(input);
+        
+        RequestEntity requestentity = new InputStreamRequestEntity(
+                instream, -14); 
+        PostMethod method = new PostMethod("/");
+        method.setRequestEntity(requestentity);
+        method.setContentChunked(false);
+        method.getParams().setVersion(HttpVersion.HTTP_1_0);
+        this.server.setHttpService(new EchoService());
+        try {
+            this.client.executeMethod(method);
+            fail("ProtocolException should have been thrown");
+        } catch (ProtocolException ex) {
+            // expected
+        } finally {
+            method.releaseConnection();
+        }
+    }
 }
 

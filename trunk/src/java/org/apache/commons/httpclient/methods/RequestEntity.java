@@ -53,9 +53,13 @@ public interface RequestEntity {
     void writeRequest(OutputStream out) throws IOException;
     
     /**
-     * Gets the request entity's length.
-     * @return either a number >= 0 or 
-     * {@link org.apache.commons.httpclient.methods.EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED}
+     * Gets the request entity's length. This method should return a non-negative value if the content 
+     * length is known or a negative value if it is not. In the latter case the
+     * {@link org.apache.commons.httpclient.methods.EntityEnclosingMethod} will use chunk encoding to
+     * transmit the request entity.
+     *  
+     * @return a non-negative value when content length is known or a negative value when content length 
+     * is not known  
      */
     long getContentLength();
     
