@@ -1,8 +1,13 @@
 Changes since Release Candidate 2:
 
+ * 34459 - Always use the chunk encoding when request content length cannot be 
+           determined (is negative)
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 34427 - Fixed the bug causing an IllegalStateException in AuthState
            triggered by the combination of preemptive proxy authentication 
            and a cross-site redirect
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
 
 Release 3.0 Release Candidate 2
 -------------------
