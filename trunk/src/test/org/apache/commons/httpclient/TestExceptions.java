@@ -54,14 +54,14 @@ public class TestExceptions extends TestCase
 
     // ------------------------------------------------------------------- Main
     public static void main(String args[]) {
-        String[] testCaseName = { TestChallengeParser.class.getName() };
+        String[] testCaseName = { TestExceptions.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
 
     // ------------------------------------------------------- TestCase Methods
 
     public static Test suite() {
-        return new TestSuite(TestChallengeParser.class);
+        return new TestSuite(TestExceptions.class);
     }
 
     /** Make sure that you can retrieve the "cause" from an HttpException */
