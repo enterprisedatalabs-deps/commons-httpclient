@@ -1,5 +1,8 @@
 Changes since Release Candidate 2:
 
+ * 34583 - DateUtil.formatDate() changed to use GMT instead of the default timezone
+           Contributed by Fred Bierhaus <fred.bierhaus at vodafone.com>
+
  * 34459 - Always use the chunk encoding when request content length cannot be 
            determined (is negative)
            Contributed by Oleg Kalnichevski <olegk at apache.org>
