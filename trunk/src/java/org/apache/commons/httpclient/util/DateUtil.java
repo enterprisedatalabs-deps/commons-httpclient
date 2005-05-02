@@ -82,6 +82,8 @@ public class DateUtil {
         DEFAULT_TWO_DIGIT_YEAR_START = calendar.getTime(); 
     }
     
+    private static final TimeZone GMT = TimeZone.getTimeZone("GMT");
+    
     /**
      * Parses a date value.  The formats used for parsing the date value are retrieved from
      * the default http params.
@@ -203,6 +205,7 @@ public class DateUtil {
         if (pattern == null) throw new IllegalArgumentException("pattern is null");
         
         SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        formatter.setTimeZone(GMT);
         return formatter.format(date);
     }
     
