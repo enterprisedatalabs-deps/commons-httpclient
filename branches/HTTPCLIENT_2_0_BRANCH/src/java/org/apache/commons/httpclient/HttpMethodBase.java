@@ -1490,7 +1490,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         removeRequestHeader("cookie");
 
         CookieSpec matcher = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
-        Cookie[] cookies = matcher.match(conn.getHost(), conn.getPort(),
+        String host = conn.getVirtualHost();
+        if (host == null) {
+            host = conn.getHost();
+        }
+        Cookie[] cookies = matcher.match(host, conn.getPort(),
             getPath(), conn.isSecure(), state.getCookies());
         if ((cookies != null) && (cookies.length > 0)) {
             if (this.isStrictMode()) {
@@ -1829,12 +1833,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
         
         CookieSpec parser = CookiePolicy.getSpecByPolicy(state.getCookiePolicy());
+        String host = conn.getVirtualHost();
+        if (host == null) {
+            host = conn.getHost();
+        }
         for (int i = 0; i < headers.length; i++) {
             Header header = headers[i];
             Cookie[] cookies = null;
             try {
                 cookies = parser.parse(
-                  conn.getHost(),
+                  host,
                   conn.getPort(),
                   getPath(),
                   conn.isSecure(),
@@ -1851,7 +1859,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                     Cookie cookie = cookies[j];
                     try {
                         parser.validate(
-                          conn.getHost(),
+                          host,
                           conn.getPort(),
                           getPath(),
                           conn.isSecure(),
