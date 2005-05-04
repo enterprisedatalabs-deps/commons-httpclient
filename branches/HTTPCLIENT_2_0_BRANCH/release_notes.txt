@@ -1,5 +1,8 @@
 Changes since Release 2.0.2
 
+ * 34721 - Virtual host setting is now correctly applied when parsing and matching 
+           cookies
+
  * 34262 - Fixed broken handling of responses that may not include an entity body
            (status code 204, 304)
            
