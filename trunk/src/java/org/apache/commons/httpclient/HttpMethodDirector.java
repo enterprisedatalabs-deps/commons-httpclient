@@ -473,6 +473,9 @@ class HttpMethodDirector {
         
         int code;
         for (;;) {
+            if (!this.conn.isOpen()) {
+                this.conn.open();
+            }
             try {
                 authenticateProxy(this.connectMethod);
             } catch (AuthenticationException e) {

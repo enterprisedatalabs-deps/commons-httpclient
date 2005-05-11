@@ -771,5 +771,34 @@ public class TestProxy extends HttpClientTestBase {
             get.releaseConnection();
         }
     }
+
+    /**
+     * Tests GET via authenticating proxy + host auth + HTTP/1.0 
+     */
+    public void testGetProxyAuthHostAuthHTTP10() throws Exception {
+
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
         
+        this.client.getState().setCredentials(AuthScope.ANY, creds);
+        this.client.getState().setProxyCredentials(AuthScope.ANY, creds);
+        this.client.getParams().setVersion(HttpVersion.HTTP_1_0);
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds, "test", true));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+        
+        this.server.setRequestHandler(handlerchain);
+        
+        this.proxy.requireAuthentication(creds, "test", false);
+        
+        GetMethod get = new GetMethod("/");
+        try {
+            this.client.executeMethod(get);
+            assertEquals(HttpStatus.SC_OK, get.getStatusCode());
+        } finally {
+            get.releaseConnection();
+        }
+    }
+    
 }
