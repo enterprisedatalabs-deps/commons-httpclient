@@ -1,5 +1,8 @@
 Changes since Release Candidate 2:
 
+ * 34740 - Connection with the proxy is not reopened if an proxy auth failure occurs 
+           while SSL tunnel is being established
+
  * 34721 - Virtual host setting is now correctly applied when parsing and matching 
            cookies
            Contributed by Oleg Kalnichevski <olegk at apache.org>
