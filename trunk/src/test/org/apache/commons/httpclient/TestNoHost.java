@@ -89,6 +89,7 @@ public class TestNoHost extends TestCase {
         // Preferences
         suite.addTest(TestParamsAll.suite());
         suite.addTest(TestVirtualHost.suite());        
+        suite.addTest(TestHostConfiguration.suite());        
         // URIs
         suite.addTest(TestURI.suite());
         suite.addTest(TestURIUtil.suite());

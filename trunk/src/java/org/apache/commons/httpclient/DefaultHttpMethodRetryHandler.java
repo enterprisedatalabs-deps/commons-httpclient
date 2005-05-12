@@ -31,6 +31,7 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.net.UnknownHostException;
 
 /**
  * The default {@link HttpMethodRetryHandler} used by {@link HttpMethod}s.
@@ -96,6 +97,10 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
         }
         if (exception instanceof InterruptedIOException) {
             // Timeout
+            return false;
+        }
+        if (exception instanceof UnknownHostException) {
+            // Unknown host
             return false;
         }
         if (SSL_HANDSHAKE_EXCEPTION != null && SSL_HANDSHAKE_EXCEPTION.isInstance(exception)) {

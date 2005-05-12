@@ -32,7 +32,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 
 import org.apache.commons.httpclient.methods.GetMethod;
-import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.server.HttpService;
 import org.apache.commons.httpclient.server.SimpleRequest;
 import org.apache.commons.httpclient.server.SimpleResponse;
@@ -123,71 +122,6 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
             response.addHeader(new Header("Transfer-Encoding", "chunked")); 
             response.addHeader(new Header("Connection", "close"));            
             return true;
-        }
-    }
-
-    public void testRelativeURLHitWithDefaultHost() throws IOException {
-        this.server.setHttpService(new EchoService());
-        // Set default host
-        this.client.getHostConfiguration().setHost(
-                this.server.getLocalAddress(), 
-                this.server.getLocalPort(),
-                Protocol.getProtocol("http"));
-        
-        GetMethod httpget = new GetMethod("/test/");
-        try {
-            this.client.executeMethod(httpget);
-            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
-        } finally {
-            httpget.releaseConnection();
-        }
-    }
-
-    public void testRelativeURLHitWithoutDefaultHost() throws IOException {
-        this.server.setHttpService(new EchoService());
-        // reset default host configuration
-        this.client.setHostConfiguration(new HostConfiguration());
-        
-        GetMethod httpget = new GetMethod("/test/");
-        try {
-            this.client.executeMethod(httpget);
-            fail("IllegalArgumentException should have been thrown");
-        } catch (IllegalArgumentException expected) { 
-        } finally {
-            httpget.releaseConnection();
-        }
-    }
-
-    public void testAbsoluteURLHitWithoutDefaultHost() throws IOException {
-        this.server.setHttpService(new EchoService());
-        // reset default host configuration
-        this.client.setHostConfiguration(new HostConfiguration());
-        
-        GetMethod httpget = new GetMethod("http://" + 
-                this.server.getLocalAddress() + ":" + this.server.getLocalPort() + "/test/");
-        try {
-            this.client.executeMethod(httpget);
-            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
-        } finally {
-            httpget.releaseConnection();
-        }
-    }
-
-    public void testAbsoluteURLHitWithDefaultHost() throws IOException {
-        this.server.setHttpService(new EchoService());
-        // Somewhere out there in pampa
-        this.client.getHostConfiguration().setHost(
-                "somewhere.in.pampa", 
-                9999,
-                Protocol.getProtocol("http"));
-        
-        GetMethod httpget = new GetMethod("http://" + 
-                this.server.getLocalAddress() + ":" + this.server.getLocalPort() + "/test/");
-        try {
-            this.client.executeMethod(httpget);
-            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
-        } finally {
-            httpget.releaseConnection();
         }
     }
 
