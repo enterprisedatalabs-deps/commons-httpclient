@@ -31,6 +31,7 @@ package org.apache.commons.httpclient.cookie;
 
 import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.Cookie;
+import org.apache.commons.httpclient.util.ParameterFormatter;
 
 /**
  * <p>RFC 2109 specific cookie management functions
@@ -51,11 +52,14 @@ import org.apache.commons.httpclient.Cookie;
 
 public class RFC2109Spec extends CookieSpecBase {
 
+    private final ParameterFormatter formatter;
+    
     /** Default constructor */    
     public RFC2109Spec() {
         super();
+        this.formatter = new ParameterFormatter();
+        this.formatter.setAlwaysUseQuotes(true);
     }
-
 
     /**
       * Parse RFC 2109 specific cookie attribute and update the corresponsing
@@ -189,59 +193,45 @@ public class RFC2109Spec extends CookieSpecBase {
      * Return a name/value string suitable for sending in a <tt>"Cookie"</tt>
      * header as defined in RFC 2109 for backward compatibility with cookie
      * version 0
-     * @param name The name.
-     * @param value The value
+     * @param buffer The string buffer to use for output
+     * @param param The parameter.
      * @param version The cookie version 
-     * @return a string suitable for sending in a <tt>"Cookie"</tt> header.
      */
-
-    private String formatNameValuePair(
-        final String name, final String value, int version) {
-            
-        final StringBuffer buffer = new StringBuffer();
+    private void formatParam(final StringBuffer buffer, final NameValuePair param, int version) {
         if (version < 1) {
-            buffer.append(name);
+            buffer.append(param.getName());
             buffer.append("=");
-            if (value != null) {
-                buffer.append(value);   
+            if (param.getValue() != null) {
+                buffer.append(param.getValue());   
             }
         } else {
-            buffer.append(name);
-            buffer.append("=\"");
-            if (value != null) {
-                buffer.append(value);
-            }
-            buffer.append("\"");
+            this.formatter.format(buffer, param);
         }
-        return buffer.toString(); 
     }
 
     /**
      * Return a string suitable for sending in a <tt>"Cookie"</tt> header 
      * as defined in RFC 2109 for backward compatibility with cookie version 0
-     * @param cookie a {@link Cookie} to be formatted as string
+     * @param buffer The string buffer to use for output
+     * @param cookie The {@link Cookie} to be formatted as string
      * @param version The version to use.
-     * @return a string suitable for sending in a <tt>"Cookie"</tt> header.
      */
-    private String formatCookieAsVer(Cookie cookie, int version) {
-        LOG.trace("enter RFC2109Spec.formatCookieAsVer(Cookie)");
-        StringBuffer buf = new StringBuffer();
-        buf.append(formatNameValuePair(cookie.getName(), 
-            cookie.getValue(), version));
+    private void formatCookieAsVer(final StringBuffer buffer, final Cookie cookie, int version) {
+        String value = cookie.getValue();
+        if (value == null) {
+            value = "";
+        }
+        formatParam(buffer, new NameValuePair(cookie.getName(), value), version);
         if (cookie.getDomain() != null 
             && cookie.isDomainAttributeSpecified()) {
-                
-            buf.append("; ");
-            buf.append(formatNameValuePair("$Domain", 
-                cookie.getDomain(), version));
+            buffer.append("; ");
+            formatParam(buffer, new NameValuePair("$Domain", cookie.getDomain()), version);
         }
         if (cookie.getPath() != null && cookie.isPathAttributeSpecified()) {
-            buf.append("; ");
-            buf.append(formatNameValuePair("$Path", cookie.getPath(), version));
+            buffer.append("; ");
+            formatParam(buffer, new NameValuePair("$Path", cookie.getPath()), version);
         }
-        return buf.toString();
     }
-
 
     /**
      * Return a string suitable for sending in a <tt>"Cookie"</tt> header as
@@ -254,12 +244,13 @@ public class RFC2109Spec extends CookieSpecBase {
         if (cookie == null) {
             throw new IllegalArgumentException("Cookie may not be null");
         }
-        int ver = cookie.getVersion();
+        int version = cookie.getVersion();
         StringBuffer buffer = new StringBuffer();
-        buffer.append(formatNameValuePair("$Version", 
-          Integer.toString(ver), ver));
+        formatParam(buffer, 
+                new NameValuePair("$Version", Integer.toString(version)), 
+                version);
         buffer.append("; ");
-        buffer.append(formatCookieAsVer(cookie, ver));
+        formatCookieAsVer(buffer, cookie, version);
         return buffer.toString();
     }
 
@@ -281,11 +272,12 @@ public class RFC2109Spec extends CookieSpecBase {
             }
         }
         final StringBuffer buffer = new StringBuffer();
-        buffer.append(formatNameValuePair("$Version", 
-            Integer.toString(version), version));
+        formatParam(buffer, 
+                new NameValuePair("$Version", Integer.toString(version)), 
+                version);
         for (int i = 0; i < cookies.length; i++) {
             buffer.append("; ");
-            buffer.append(formatCookieAsVer(cookies[i], version));
+            formatCookieAsVer(buffer, cookies[i], version);
         }
         return buffer.toString();
     }

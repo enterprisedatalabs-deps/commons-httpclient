@@ -31,13 +31,17 @@ package org.apache.commons.httpclient.auth;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.StringTokenizer;
 
 import org.apache.commons.httpclient.Credentials;
 import org.apache.commons.httpclient.HttpClientError;
 import org.apache.commons.httpclient.HttpMethod;
+import org.apache.commons.httpclient.NameValuePair;
 import org.apache.commons.httpclient.UsernamePasswordCredentials;
 import org.apache.commons.httpclient.util.EncodingUtil;
+import org.apache.commons.httpclient.util.ParameterFormatter;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -97,6 +101,7 @@ public class DigestScheme extends RFC2617Scheme {
     private int qopVariant = QOP_MISSING;
     private String cnonce;
 
+    private final ParameterFormatter formatter;
     /**
      * Default constructor for the digest authetication scheme.
      * 
@@ -105,6 +110,8 @@ public class DigestScheme extends RFC2617Scheme {
     public DigestScheme() {
         super();
         this.complete = false;
+        this.formatter = new ParameterFormatter();
+        this.formatter.setAlwaysUseQuotes(true);
     }
 
     /**
@@ -138,8 +145,8 @@ public class DigestScheme extends RFC2617Scheme {
      */
     public DigestScheme(final String challenge) 
       throws MalformedChallengeException {
-        super(challenge);
-        this.complete = true;
+        this();
+        processChallenge(challenge);
     }
 
     /**
@@ -431,7 +438,7 @@ public class DigestScheme extends RFC2617Scheme {
 
         return serverDigest;
     }
-    
+
     /**
      * Creates digest-response header as defined in RFC2617.
      * 
@@ -440,12 +447,12 @@ public class DigestScheme extends RFC2617Scheme {
      * 
      * @return The digest-response as String.
      */
-    private String createDigestHeader(String uname, String digest) throws AuthenticationException {
+    private String createDigestHeader(final String uname, final String digest) 
+        throws AuthenticationException {
 
         LOG.trace("enter DigestScheme.createDigestHeader(String, Map, "
             + "String)");
 
-        StringBuffer sb = new StringBuffer();
         String uri = getParameter("uri");
         String realm = getParameter("realm");
         String nonce = getParameter("nonce");
@@ -455,22 +462,34 @@ public class DigestScheme extends RFC2617Scheme {
         String qop = getParameter("qop");
         String algorithm = getParameter("algorithm");
 
-        sb.append("username=\"" + uname + "\"")
-          .append(", realm=\"" + realm + "\"")
-          .append(", nonce=\"" + nonce + "\"").append(", uri=\"" + uri + "\"")
-          .append(", response=\"" + response + "\"");
+        List params = new ArrayList(20);
+        params.add(new NameValuePair("username", uname));
+        params.add(new NameValuePair("realm", realm));
+        params.add(new NameValuePair("nonce", nonce));
+        params.add(new NameValuePair("uri", uri));
+        params.add(new NameValuePair("response", response));
+        
         if (qopVariant != QOP_MISSING) {
-            sb.append(", qop=\"" + getQopVariantString() + "\"")
-              .append(", nc="+ NC)
-              .append(", cnonce=\"" + cnonce + "\"");
+            params.add(new NameValuePair("qop", getQopVariantString()));
+            params.add(new NameValuePair("nc", NC));
+            params.add(new NameValuePair("cnonce", this.cnonce));
         }
         if (algorithm != null) {
-            sb.append(", algorithm=\"" + algorithm + "\"");
+            params.add(new NameValuePair("algorithm", algorithm));
         }    
         if (opaque != null) {
-            sb.append(", opaque=\"" + opaque + "\"");
+            params.add(new NameValuePair("opaque", opaque));
         }
-        return sb.toString();
+
+        StringBuffer buffer = new StringBuffer();
+        for (int i = 0; i < params.size(); i++) {
+            NameValuePair param = (NameValuePair) params.get(i);
+            if (i > 0) {
+                buffer.append(", ");
+            }
+            this.formatter.format(buffer, param);
+        }
+        return buffer.toString();
     }
 
     private String getQopVariantString() {

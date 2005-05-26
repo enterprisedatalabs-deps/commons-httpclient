@@ -1,4 +1,7 @@
 /*
+ * $HeadURL$
+ * $Revision$
+ * $Date$
  * ====================================================================
  *
  *  Copyright 1999-2004 The Apache Software Foundation
@@ -21,8 +24,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -38,7 +39,7 @@ import org.apache.commons.httpclient.util.ParameterParser;
 /**
  * Unit tests for {@link ParameterParser}.
  *
- * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
+ * @author <a href="mailto:oleg at ural.ru">Oleg Kalnichevski</a>
  */
 public class TestParameterParser extends TestCase {
 
@@ -98,4 +99,27 @@ public class TestParameterParser extends TestCase {
         params = parser.parse(s, ';');
         assertEquals(0, params.size());
     }
+    
+    public void testParsingEscapedChars() {
+        String s = "param = \"stuff\\\"; more stuff\"";
+        ParameterParser parser = new ParameterParser();
+        List params = parser.parse(s, ';');
+        assertEquals(1, params.size());
+        assertEquals("param", 
+                ((NameValuePair)params.get(0)).getName());
+        assertEquals("stuff\\\"; more stuff", 
+                ((NameValuePair)params.get(0)).getValue());
+
+        s = "param = \"stuff\\\\\"; anotherparam";
+        params = parser.parse(s, ';');
+        assertEquals(2, params.size());
+        assertEquals("param", 
+                ((NameValuePair)params.get(0)).getName());
+        assertEquals("stuff\\\\", 
+                ((NameValuePair)params.get(0)).getValue());
+        assertEquals("anotherparam", 
+                ((NameValuePair)params.get(1)).getName());
+        assertNull(
+                ((NameValuePair)params.get(1)).getValue());
+    }    
 }
