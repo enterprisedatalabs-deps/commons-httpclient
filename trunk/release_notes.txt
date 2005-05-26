@@ -1,6 +1,6 @@
 Changes since Release Candidate 2:
 
- * 34961 - HttpClient now correctly handle escaped characters in HTTP header elements
+ * 34961 - HttpClient now correctly handles escaped characters in HTTP header elements
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
  * 34780 - HttpClient now always overrides the host of HostConfiguration if an absolute 
