@@ -37,6 +37,7 @@ import org.apache.commons.httpclient.NameValuePair;
 
 /**
  * A cookie spec that does nothing.  Cookies are neither parsed, formatted nor matched.
+ * It can be used to effectively disable cookies altogether. 
  * 
  * @since 3.0
  */
