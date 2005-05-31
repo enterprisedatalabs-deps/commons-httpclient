@@ -84,6 +84,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestRedirects.suite());
         // Connection management
         suite.addTest(TestHttpConnection.suite());
+        suite.addTest(TestHttpConnectionManager.suite());
         suite.addTest(TestConnectionPersistence.suite());
         suite.addTest(TestIdleConnectionTimeout.suite());
         suite.addTest(TestMethodAbort.suite());

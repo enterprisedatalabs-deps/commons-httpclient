@@ -52,7 +52,6 @@ public class TestLocalHost extends TestCase {
         suite.addTest(TestMethodsLocalHost.suite());
         suite.addTest(TestGetMethodLocal.suite());
         suite.addTest(TestTraceMethodLocal.suite());
-        suite.addTest(TestHttpConnectionManager.suite());
         suite.addTest(TestWebapp.suite());
         return suite;
     }
