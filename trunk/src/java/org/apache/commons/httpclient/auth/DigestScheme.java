@@ -267,13 +267,11 @@ public class DigestScheme extends RFC2617Scheme {
              "Credentials cannot be used for digest authentication: " 
               + credentials.getClass().getName());
         }
-        this.getParameters().put("methodname", method);
-        this.getParameters().put("uri", uri);
+        getParameters().put("methodname", method);
+        getParameters().put("uri", uri);
         String digest = createDigest(
             usernamepassword.getUserName(),
-            usernamepassword.getPassword(),
-            "ISO-8859-1");
-
+            usernamepassword.getPassword());
         return "Digest " + createDigestHeader(usernamepassword.getUserName(), digest);
     }
 
@@ -306,13 +304,15 @@ public class DigestScheme extends RFC2617Scheme {
                     "Credentials cannot be used for digest authentication: " 
                     + credentials.getClass().getName());
         }
-        this.getParameters().put("methodname", method.getName());
-        this.getParameters().put("uri", method.getPath());
+        getParameters().put("methodname", method.getName());
+        getParameters().put("uri", method.getPath());
+        String charset = getParameter("charset");
+        if (charset == null) {
+            getParameters().put("charset", method.getParams().getCredentialCharset());
+        }
         String digest = createDigest(
             usernamepassword.getUserName(),
-            usernamepassword.getPassword(), 
-            method.getParams().getCredentialCharset());
-
+            usernamepassword.getPassword());
         return "Digest " + createDigestHeader(usernamepassword.getUserName(),
                 digest);
     }
@@ -328,7 +328,7 @@ public class DigestScheme extends RFC2617Scheme {
      *         value in the Authentication HTTP header.
      * @throws AuthenticationException when MD5 is an unsupported algorithm
      */
-    private String createDigest(String uname, String pwd, String charset) throws AuthenticationException {
+    private String createDigest(final String uname, final String pwd) throws AuthenticationException {
 
         LOG.trace("enter DigestScheme.createDigest(String, String, Map)");
 
@@ -341,10 +341,14 @@ public class DigestScheme extends RFC2617Scheme {
         String qop = getParameter("qop");
         String method = getParameter("methodname");
         String algorithm = getParameter("algorithm");
-
         // If an algorithm is not specified, default to MD5.
-        if(algorithm == null) {
-            algorithm="MD5";
+        if (algorithm == null) {
+            algorithm = "MD5";
+        }
+        // If an charset is not specified, default to ISO-8859-1.
+        String charset = getParameter("charset");
+        if (charset == null) {
+            charset = "ISO-8859-1";
         }
 
         if (qopVariant == QOP_AUTH_INT) {
