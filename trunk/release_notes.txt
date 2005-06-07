@@ -1,4 +1,9 @@
 Changes since Release Candidate 2:
+
+ * 34960 - DigestScheme changed to take into account charset attribute when available 
+           (Known to be used by Microsoft implementation of the Digest auth scheme)
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 35148 - HttpClient now correctly handles relative URIs beginning with a colon.
            Contributed by Gordon Mohr <gojomo at archive.org>
 
