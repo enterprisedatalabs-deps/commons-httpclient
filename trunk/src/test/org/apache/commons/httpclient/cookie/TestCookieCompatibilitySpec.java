@@ -792,13 +792,49 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         cookiespec.validate("sourceforge.net", 80, "/", false, cookie);
     }
 
-    public void testSecondDomainLevelCookieMatch() throws Exception {
+    public void testSecondDomainLevelCookieMatch1() throws Exception {
         Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
         cookie.setDomainAttributeSpecified(true);
         cookie.setPathAttributeSpecified(true);
 
         CookieSpec cookiespec = new CookieSpecBase();
         assertTrue(cookiespec.match("sourceforge.net", 80, "/", false, cookie));
+    }
+
+    public void testSecondDomainLevelCookieMatch2() throws Exception {
+        Cookie cookie = new Cookie("sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        assertTrue(cookiespec.match("www.sourceforge.net", 80, "/", false, cookie));
+    }
+
+    public void testSecondDomainLevelCookieMatch3() throws Exception {
+        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+         cookie.setDomainAttributeSpecified(true);
+         cookie.setPathAttributeSpecified(true);
+
+         CookieSpec cookiespec = new CookieSpecBase();
+         assertTrue(cookiespec.match("www.sourceforge.net", 80, "/", false, cookie));
+    }
+         
+    public void testInvalidSecondDomainLevelCookieMatch1() throws Exception {
+        Cookie cookie = new Cookie(".sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        assertFalse(cookiespec.match("antisourceforge.net", 80, "/", false, cookie));
+    }
+
+    public void testInvalidSecondDomainLevelCookieMatch2() throws Exception {
+        Cookie cookie = new Cookie("sourceforge.net", "name", null, "/", null, false); 
+        cookie.setDomainAttributeSpecified(true);
+        cookie.setPathAttributeSpecified(true);
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        assertFalse(cookiespec.match("antisourceforge.net", 80, "/", false, cookie));
     }
 
     public void testMatchNullHost() throws Exception {

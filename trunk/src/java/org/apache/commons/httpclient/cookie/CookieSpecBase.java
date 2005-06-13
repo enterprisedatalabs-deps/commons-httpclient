@@ -502,9 +502,14 @@ public class CookieSpecBase implements CookieSpec {
      * @param domain The cookie domain attribute.
      * @return true if the specified host matches the given domain.
      */
-    public boolean domainMatch(final String host, final String domain) {
-        return host.endsWith(domain)
-            || (domain.startsWith(".") && host.endsWith(domain.substring(1)));
+    public boolean domainMatch(final String host, String domain) {
+        if (host.equals(domain)) {
+            return true;
+        }
+        if (!domain.startsWith(".")) {
+            domain = "." + domain;
+        }
+        return host.endsWith(domain) || host.equals(domain.substring(1));
     }
 
     /**
