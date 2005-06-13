@@ -158,11 +158,9 @@
           to bugzilla you can contact <a href="mailto:mvdb@apache.org">mvdb@apache.org</a><br/><br/></li>
 
         <li>Deploy the jar file to the ibiblio repository.
-          <ul>
-            <li>If you have an account on the ibiblio server, run <code>maven jar:deploy</code></li>
-            <li>If you don't have this account, contact <a href="mailto:dion@apache.org">dion</a>
-              and ask him <i>nicely</i> to do it.</li>
-          </ul>
+          <pre>
+            maven jar:deploy
+          </pre>
         </li>
       </ol>
 
