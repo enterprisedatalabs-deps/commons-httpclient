@@ -25,9 +25,8 @@
   <url>http://jakarta.apache.org/commons/httpclient/</url>
   <issueTrackingUrl><![CDATA[http://issues.apache.org/bugzilla/buglist.cgi?short_desc_type=allwordssubstr&product=HttpClient&component=Commons+HttpClient&version=2.0+Final&long_desc_type=allwordssubstr&bug_file_loc_type=allwordssubstr&keywords_type=anywords&bug_status=NEW&bug_status=ASSIGNED&bug_status=REOPENED&emailtype1=substring&emailtype2=substring&bugidtype=include&order=Importance&field0-0-0=noop&type0-0-0=noop&query_format=advanced&short_desc=&long_desc=&bug_file_loc=&keywords=&emailassigned_to1=1&email1=&emailreporter2=1&email2=&bug_id=&votes=&chfieldfrom=&chfieldto=Now&chfieldvalue=&cmdtype=doit&value0-0-0=]]></issueTrackingUrl>
 
-  <siteAddress>minotaur.apache.org</siteAddress>
+  <siteAddress>people.apache.org</siteAddress>
   <siteDirectory>/www/jakarta.apache.org/commons/httpclient/</siteDirectory>
-  <distributionDirectory>/www/jakarta.apache.org/builds/jakarta-commons/httpclient</distributionDirectory>
   <repository>
    <connection>scm:svn:http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/branches/HTTPCLIENT_2_0_BRANCH</connection>
     <url>http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/branches/HTTPCLIENT_2_0_BRANCH</url>

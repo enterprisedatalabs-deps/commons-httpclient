@@ -4,7 +4,7 @@
 # Make a copy this file named "build.properties",
 # and customize it to your environment and preferences.
 #
-# $Id: build.properties.sample,v 1.12 2003/02/25 02:10:15 jsdever Exp $
+# $Id$
 # ===================================================================
 
 # ===================================================================
@@ -71,7 +71,9 @@ httpclient.test.log=org.apache.commons.logging.impl.SimpleLog
 # where to build the test-webapp to
 #test-webapp.dest=${dist.home}
 #test-webapp.dest=/java/jakarta-tomcat-4.0-b7/webapps
-
+#httpclient.test.log=org.apache.commons.logging.impl.NoOpLog
+maven.username=yourASFid
+maven.repo.asf.privatekey=/home/myuser/.ssh/id_dsa
 
 # ===================================================================
 # Anakia Properties (used by the xdoc target)

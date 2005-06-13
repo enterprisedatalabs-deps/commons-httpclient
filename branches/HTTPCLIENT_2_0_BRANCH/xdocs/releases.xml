@@ -6,7 +6,7 @@
     <title>Creating HttpClient Package Releases</title>
     <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
     <author email="jsdever@apache.org">Jeff Dever</author>
-    <revision>$Id: releases.xml,v 1.12.2.3 2004/02/15 21:09:08 mbecke Exp $</revision>
+    <revision>$Id$</revision>
   </properties>
 
   <body>
@@ -76,7 +76,7 @@
         <li>Run <code>maven site:generate</code> to generate the website documentation.  Browse
           the generated docs in the target directory to ensure that they
           are correct and complete.  Modify the xdocs as required and when
-          satisfied run <code>maven -Dmaven.username=your.apache.id@ site:deploy</code>
+          satisfied run <code>maven -Dmaven.username=your.apache.id site:deploy</code>
           to deploy the site to daedalus.<br/><br/></li>
 
         <li>Upload the binary and source distribution files to www.apache.org.
@@ -141,10 +141,8 @@
 
         <li>Deploy the jar file to the ibiblio repository.
           <pre>
-            scp target/commons-httpclient-2.0.jar \
-              your_apache_id@jakarta.apache.org:\
-              /www/www.apache.org/dist/java-repository/commons-httpclient/jars/
-        </pre>
+            maven jar:deploy
+          </pre>
         </li>
       </ol>
 
