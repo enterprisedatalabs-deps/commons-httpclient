@@ -1,5 +1,8 @@
 Changes since Release Candidate 2:
 
+ * 35322 - Stale connection check now correctly works with IBM JSSE/JRE 1.4.x
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 35225 - Fixed a major problem with the browser compatibility policy leaking cookies 
            to 3rd party domains (.mydomain.com -> .notmydomain.com)
            Contributed by Oleg Kalnichevski <olegk at apache.org>
