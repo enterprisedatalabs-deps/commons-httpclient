@@ -240,8 +240,29 @@ try {
          </p>
 
          <p>
-         <strong>Workaround:</strong> If persistent SSL connections support is an issue for your 
-         application we strongly advise you to upgrade to Java 1.4.
+         <strong>Workaround:</strong> Disable stale connection check if upgrade to Java 1.4 or above is 
+          not an option. Please note that HttpClient will no longer be able to detect invalid connections
+          and some requests may fail due to transport errors. For details on how transport errors can be 
+          recovered from please refer to the <a href="exception-handling.html#Transport%20exceptions">
+          Exception Handling Guide</a>. If persistent SSL connections support and transport reliability 
+          is an issue for your application we strongly advise you to upgrade to Java 1.4.
+         </p>
+        </li>
+        <li>
+         <p>
+          <strong>Authetication schemes that rely on persistent connection state do not work on Sun's JVMs 
+          below 1.4 if SSL is used</strong>
+         </p>
+         <p>
+          This problem is directly related to the problem described above. Certain authentication schemes or 
+          certain implementations of standard authentication schemes are connection based, that is, the user 
+          authentication is performed once when the connection is being established, rather than every time
+          a request is being processed. Microsoft NTLM scheme and Digest scheme as implemented in Microsoft 
+          Proxy and IIS servers are known to fall into this category. If connections cannot be kept alive
+          the user authorization is lost along with the persistent connection state
+         </p>
+         <p>
+         <strong>Workaround:</strong> Disable stale connection check or upgrade to Java 1.4 or above.
          </p>
         </li>
 

@@ -39,6 +39,12 @@
         communication between the client and server to determine where the
         problem is occurring.</li>
 
+        <li>Consult the "Known limitations and problems" section of the 
+          <a href="sslguide.html#Known%20limitations%20and%20problems">SSL Guide</a> 
+          and the <a href="authentication.html#Known%20limitations%20and%20problems">
+          Authentication Guide</a> to see if this is a known problem and follow the
+          instructions given in these resources</li>
+
         <li>Use telnet or netcat to manually send the request to the server.
         This is particularly useful once you think you know what the problem is
         and you want to easily test that changing what <em>HttpClient</em> sends will
@@ -50,6 +56,7 @@
         <li>Try updating to the latest nightly build of <em>HttpClient</em>.  Bugs
         happen and they are generally fixed pretty quickly so testing against
         the latest build is often worthwhile.</li>
+
       </ol>
     </section>
 

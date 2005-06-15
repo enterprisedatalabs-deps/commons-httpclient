@@ -36,6 +36,7 @@
                 </ul>
             </li>
             <li><a href="#Examples">Examples</a></li>
+            <li><a href="#Known limitations and problems">Known limitations and problems</a></li>
             <li><a href="#Troubleshooting">Troubleshooting</a></li>
         </ul>
       </subsection>
@@ -234,6 +235,27 @@ client.getParams().setParameter(AuthPolicy.AUTH_SCHEME_PRIORITY, authPrefs);</so
             </ul>
         </p>
     </section>
+
+    <section name="Known limitations and problems">
+
+      <ol>
+        <li>
+         <p>
+          <strong>Authetication schemes that rely on persistent connection state do not work on Sun's JVMs 
+          below 1.4 if SSL is used</strong>
+         </p>
+         <p>
+          For details please refer to the <a href="sslguide.html#Known%20limitations%20and%20problems">Known 
+          limitations and problems</a> section of the <a href="sslguide.html">SSL Guide</a>
+         </p>
+         <p>
+         <strong>Workaround:</strong> Disable stale connection check or upgrade to Java 1.4 or above.
+         </p>         
+        </li>
+      </ol>
+      
+    </section>
+
     
   <section name="Troubleshooting">
       <p>Some authentication schemes may use cryptographic algorithms. It is recommended to include the
