@@ -29,6 +29,8 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.util.LangUtils;
+
 /**
  * <p>Username and password {@link Credentials}.</p>
  *
@@ -169,6 +171,44 @@ public class UsernamePasswordCredentials implements Credentials {
         result.append(":");
         result.append((this.password == null) ? "null" : this.password);
         return result.toString();
+    }
+
+    /**
+     * Does a hash of both user name and password.
+     *
+     * @return The hash code including user name and password.
+     */
+    public int hashCode() {
+        int hash = LangUtils.HASH_SEED;
+        hash = LangUtils.hashCode(hash, this.userName);
+        hash = LangUtils.hashCode(hash, this.password);
+        return hash;
+    }
+
+    /**
+     * These credentials are assumed equal if the username and password are the
+     * same.
+     *
+     * @param o The other object to compare with.
+     *
+     * @return  <code>true</code> if the object is equivalent.
+     */
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        }
+
+        // note - to allow for sub-classing, this checks that class is the same
+        // rather than do "instanceof".
+        if (o.getClass() == this.getClass() ) {
+            UsernamePasswordCredentials that = (UsernamePasswordCredentials) o;
+
+            if (LangUtils.equals(this.userName, that.userName)
+                    && LangUtils.equals(this.password, that.password) ) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

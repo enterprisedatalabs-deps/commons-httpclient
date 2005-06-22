@@ -29,6 +29,8 @@
 
 package org.apache.commons.httpclient;
 
+import org.apache.commons.httpclient.util.LangUtils;
+
 /** {@link Credentials} for use with the NTLM authentication scheme which requires additional
  * information.
  *
@@ -152,4 +154,39 @@ public class NTCredentials extends UsernamePasswordCredentials {
         return sbResult.toString();
     }
 
+    /**
+     * Computes a hash code based on all the case-sensitive parts of the credentials object.
+     *
+     * @return  The hash code for the credentials.
+     */
+    public int hashCode() {
+        int hash = super.hashCode();
+        hash = LangUtils.hashCode(hash, this.host);
+        hash = LangUtils.hashCode(hash, this.domain);
+        return hash;
+    }
+
+    /**
+     * Performs a case-sensitive check to see if the components of the credentials
+     * are the same.
+     *
+     * @param o  The object to match.
+     *
+     * @return <code>true</code> if all of the credentials match.
+     */
+    public boolean equals(Object o) {
+        if (this == o)
+            return true;
+
+        if (super.equals(o) ) {
+            if (o instanceof NTCredentials) {
+                NTCredentials that = (NTCredentials) o;
+
+                return LangUtils.equals(this.domain, that.domain)
+                    && LangUtils.equals(this.host, that.host);
+            }
+        }
+
+        return false;
+    }
 }
