@@ -1,5 +1,8 @@
 Changes since Release Candidate 2:
 
+ * 35365 - Added #hashCode and #equals methods for Credentials implementations
+           Contributed by Eric Johnson <eric at tibco.com>
+
  * 35322 - Stale connection check now correctly works with IBM JSSE/JRE 1.4.x
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
