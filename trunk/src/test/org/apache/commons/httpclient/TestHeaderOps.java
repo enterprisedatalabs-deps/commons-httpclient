@@ -45,19 +45,19 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  * @author Rodney Waldhoff
  * @version $Id$
  */
-public class TestWebappHeaders extends HttpClientTestBase {
+public class TestHeaderOps extends HttpClientTestBase {
 
-    public TestWebappHeaders(String testName) throws Exception {
+    public TestHeaderOps(String testName) throws Exception {
         super(testName);
     }
 
     public static Test suite() {
-        TestSuite suite = new TestSuite(TestWebappHeaders.class);
+        TestSuite suite = new TestSuite(TestHeaderOps.class);
         return suite;
     }
 
     public static void main(String args[]) {
-        String[] testCaseName = { TestWebappHeaders.class.getName() };
+        String[] testCaseName = { TestHeaderOps.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
 

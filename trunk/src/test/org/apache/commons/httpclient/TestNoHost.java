@@ -60,6 +60,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestRequestLine.suite());
         suite.addTest(TestHeader.suite());
         suite.addTest(TestHeaderElement.suite());
+        suite.addTest(TestHeaderOps.suite());
         suite.addTest(TestResponseHeaders.suite());
         suite.addTest(TestRequestHeaders.suite());
         suite.addTest(TestStreams.suite());
