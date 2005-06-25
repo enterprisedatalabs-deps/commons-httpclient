@@ -1,3 +1,5 @@
+Release 3.0 Release Candidate 3
+-------------------
 Changes since Release Candidate 2:
 
  * 35365 - Added #hashCode and #equals methods for Credentials implementations

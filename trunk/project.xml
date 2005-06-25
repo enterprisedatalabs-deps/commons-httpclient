@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>3.0-rc2</currentVersion>
+  <currentVersion>3.0-rc3</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -26,12 +26,17 @@
   <issueTrackingUrl><![CDATA[http://issues.apache.org/bugzilla/buglist.cgi?query_format=advanced&short_desc_type=allwordssubstr&short_desc=&product=HttpClient&component=Commons+HttpClient&long_desc_type=allwordssubstr&long_desc=&bug_file_loc_type=allwordssubstr&bug_file_loc=&keywords_type=anywords&keywords=&bug_status=NEW&bug_status=ASSIGNED&bug_status=REOPENED&emailassigned_to1=1&emailtype1=substring&email1=&emailreporter2=1&emailtype2=substring&email2=&bugidtype=include&bug_id=&votes=&chfieldfrom=&chfieldto=Now&chfieldvalue=&cmdtype=doit&order=Importance&field0-0-0=noop&type0-0-0=noop&value0-0-0=]]></issueTrackingUrl>
 
   <siteAddress>people.apache.org</siteAddress>
-  <siteDirectory>/www/jakarta.apache.org/commons/httpclient/3.0/</siteDirectory>
+  <siteDirectory>/www/jakarta.apache.org/commons/httpclient/</siteDirectory>
   <repository>
    <connection>scm:svn:http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/trunk</connection>
     <url>http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/trunk</url>
   </repository>
   <versions>
+    <version>
+      <id>3.0-rc3</id>
+      <name>3.0-rc3</name>
+      <tag>HTTPCLIENT_3_0_RC3</tag>
+    </version>
     <version>
       <id>3.0-rc2</id>
       <name>3.0-rc2</name>
