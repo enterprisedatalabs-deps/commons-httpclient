@@ -40,19 +40,19 @@ import org.apache.commons.httpclient.server.SimpleResponse;
  * @author Rodney Waldhoff
  * @version $Id$
  */
-public class TestWebappParameters extends HttpClientTestBase {
+public class TestQueryParameters extends HttpClientTestBase {
 
-    public TestWebappParameters(String testName) throws Exception {
+    public TestQueryParameters(String testName) throws Exception {
         super(testName);
     }
 
     public static Test suite() {
-        TestSuite suite = new TestSuite(TestWebappParameters.class);
+        TestSuite suite = new TestSuite(TestQueryParameters.class);
         return suite;
     }
 
     public static void main(String args[]) {
-        String[] testCaseName = { TestWebappParameters.class.getName() };
+        String[] testCaseName = { TestQueryParameters.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
 

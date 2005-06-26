@@ -40,6 +40,8 @@ import junit.framework.TestSuite;
  *
  * @author Rodney Waldhoff
  * @version $Id$
+ * 
+ * @deprecated
  */
 public class TestLocalHost extends TestCase {
 
@@ -52,7 +54,6 @@ public class TestLocalHost extends TestCase {
         suite.addTest(TestMethodsLocalHost.suite());
         suite.addTest(TestGetMethodLocal.suite());
         suite.addTest(TestTraceMethodLocal.suite());
-        suite.addTest(TestWebapp.suite());
         return suite;
     }
 

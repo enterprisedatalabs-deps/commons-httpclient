@@ -73,6 +73,7 @@ public class TestNoHost extends TestCase {
         suite.addTest(TestHttpParser.suite());
         suite.addTest(TestBadContentLength.suite());
         suite.addTest(TestEquals.suite());
+		suite.addTest(TestQueryParameters.suite());
         // Exceptions
         suite.addTest(TestExceptions.suite());        
         // HTTP state management
