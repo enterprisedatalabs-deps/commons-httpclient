@@ -46,7 +46,6 @@ public class TestAllLocal extends TestCase {
     public static Test suite() {
         TestSuite suite = new TestSuite();
         suite.addTest(TestNoHost.suite());
-        suite.addTest(TestLocalHost.suite());
         return suite;
     }
 

@@ -55,10 +55,10 @@ import org.apache.commons.httpclient.protocol.ControllerThreadSocketFactory;
  * @version $Id$
  *
  */
-public class TestHttpConnection extends TestLocalHostBase {
+public class TestHttpConnection extends HttpClientTestBase {
     
     // ------------------------------------------------------------ Constructor
-    public TestHttpConnection(String testName) {
+    public TestHttpConnection(String testName) throws Exception {
         super(testName);
     }
 
@@ -78,13 +78,15 @@ public class TestHttpConnection extends TestLocalHostBase {
     // ----------------------------------------------------------- Test Methods
 
     public void testConstructThenClose() {
-        HttpConnection conn = new HttpConnection(getHost(), getPort());
+		this.server.setHttpService(new EchoService());
+        HttpConnection conn = new HttpConnection(
+				this.server.getLocalAddress(), this.server.getLocalPort());
         conn.close();
         assertTrue(!conn.isOpen());
     }
 
     public void testConnTimeoutRelease() {
-
+		this.server.setHttpService(new EchoService());
         // create a custom protocol that will delay for 500 milliseconds
         Protocol testProtocol = new Protocol(
             "timeout",
@@ -92,13 +94,16 @@ public class TestHttpConnection extends TestLocalHostBase {
                 500, 
                 Protocol.getProtocol("http").getSocketFactory()
             ),
-            getPort()
+			this.server.getLocalPort()
         );
 
         NoHostHttpConnectionManager connectionManager = new NoHostHttpConnectionManager();
-        connectionManager.setConnection(new HttpConnection(getHost(), getPort(), testProtocol));
-        HttpClient client = createHttpClient(connectionManager);
-        client.getHostConfiguration().setHost(getHost(), getPort(), testProtocol);
+        connectionManager.setConnection(
+				new HttpConnection(
+						this.server.getLocalAddress(), this.server.getLocalPort(), testProtocol));
+        this.client.setHttpConnectionManager(connectionManager);
+        client.getHostConfiguration().setHost(
+				this.server.getLocalAddress(), this.server.getLocalPort(), testProtocol);
         client.getHttpConnectionManager().getParams().setConnectionTimeout(1);
         
         try {
@@ -122,10 +127,11 @@ public class TestHttpConnection extends TestLocalHostBase {
                 500, 
                 Protocol.getProtocol("http").getSocketFactory()
             ),
-            getPort()
+			this.server.getLocalPort()
         );
 
-        HttpConnection conn = new HttpConnection(getHost(), getPort(), testProtocol);
+        HttpConnection conn = new HttpConnection(
+				this.server.getLocalAddress(), this.server.getLocalPort(), testProtocol);
         // 1 ms is short enough to make this fail
         conn.getParams().setConnectionTimeout(1);
         try {
@@ -138,8 +144,8 @@ public class TestHttpConnection extends TestLocalHostBase {
     }
 
     public void testForIllegalStateExceptions() {
-        HttpConnection conn = new HttpConnection(getHost(), getPort());
-
+        HttpConnection conn = new HttpConnection(
+				this.server.getLocalAddress(), this.server.getLocalPort());
         try {
             OutputStream out = conn.getRequestOutputStream();
             fail("getRequestOutputStream did not throw the expected exception");
