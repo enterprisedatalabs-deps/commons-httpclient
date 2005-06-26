@@ -1,5 +1,5 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestURI.java,v 1.12 2004/09/30 17:26:41 oglueck Exp $
+ * $HeadURL$
  * $Revision$
  * $Date$
  *
@@ -25,8 +25,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -34,6 +32,7 @@ package org.apache.commons.httpclient;
 import org.apache.commons.httpclient.methods.GetMethod;
 
 import junit.framework.Test;
+import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 /**
@@ -41,7 +40,7 @@ import junit.framework.TestSuite;
  * 
  * @author Michael Becke
  */
-public class TestURI extends TestNoHost {
+public class TestURI extends TestCase {
 
     /**
      * Constructor for TestURI.

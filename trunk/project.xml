@@ -307,7 +307,7 @@
     <aspectSourceDirectory/>
     <unitTest>
       <includes>
-        <include>**/TestNoHost.java</include>
+        <include>**/TestAll.java</include>
       </includes>
       <resources>
         <resource>

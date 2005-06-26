@@ -1,5 +1,5 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestBadContentLength.java,v 1.10 2004/11/13 22:38:27 mbecke Exp $
+ * $HeadURL$
  * $Revision$
  * $Date$
  * ====================================================================
@@ -24,8 +24,6 @@
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
  *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 package org.apache.commons.httpclient;
 
@@ -33,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import junit.framework.Test;
+import junit.framework.TestCase;
 import junit.framework.TestSuite;
 
 import org.apache.commons.httpclient.methods.GetMethod;
@@ -54,7 +53,7 @@ import org.apache.commons.httpclient.server.SimpleRequest;
  * @author Christian Kohlschuetter
  * @version $Id$
  */
-public class TestBadContentLength extends TestNoHost {
+public class TestBadContentLength extends TestCase {
     private HttpClient client = null;
     private SimpleHttpServer server = null;
 

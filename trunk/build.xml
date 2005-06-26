@@ -105,7 +105,7 @@
 
   <!-- The root test to execute -->
   <property name="test.runner"         value="junit.textui.TestRunner"/>
-  <property name="test.entry"          value="org.apache.commons.httpclient.TestNoHost"/>
+  <property name="test.entry"          value="org.apache.commons.httpclient.TestAll"/>
 
 <!-- ========== Targets =================================================== -->
 

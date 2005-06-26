@@ -1,5 +1,5 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/test/org/apache/commons/httpclient/TestAll.java,v 1.10 2004/02/22 18:08:49 olegk Exp $
+ * $HeadURL$
  * $Revision$
  * $Date$
  * ====================================================================
@@ -23,12 +23,13 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
+
+import org.apache.commons.httpclient.auth.TestAuthAll;
+import org.apache.commons.httpclient.cookie.TestCookieAll;
+import org.apache.commons.httpclient.params.TestParamsAll;
 
 import junit.framework.*;
 
@@ -45,7 +46,62 @@ public class TestAll extends TestCase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite();
-        suite.addTest(TestNoHost.suite());
+        // Fundamentals
+        suite.addTest(TestHttpMethodFundamentals.suite());
+        suite.addTest(TestHttpStatus.suite());
+        suite.addTest(TestStatusLine.suite());
+        suite.addTest(TestRequestLine.suite());
+        suite.addTest(TestHeader.suite());
+        suite.addTest(TestHeaderElement.suite());
+        suite.addTest(TestHeaderOps.suite());
+        suite.addTest(TestResponseHeaders.suite());
+        suite.addTest(TestRequestHeaders.suite());
+        suite.addTest(TestStreams.suite());
+        suite.addTest(TestParameterParser.suite());
+        suite.addTest(TestParameterFormatter.suite());
+        suite.addTest(TestNVP.suite());
+        suite.addTest(TestMethodCharEncoding.suite());
+        suite.addTest(TestHttpVersion.suite());
+        suite.addTest(TestEffectiveHttpVersion.suite());
+        suite.addTest(TestHttpParser.suite());
+        suite.addTest(TestBadContentLength.suite());
+        suite.addTest(TestEquals.suite());
+		suite.addTest(TestQueryParameters.suite());
+        // Exceptions
+        suite.addTest(TestExceptions.suite());        
+        // HTTP state management
+        suite.addTest(TestHttpState.suite());
+        suite.addTest(TestCookieAll.suite());
+        // Authentication 
+        suite.addTest(TestCredentials.suite());
+        suite.addTest(TestAuthAll.suite());
+        // Redirects
+        suite.addTest(TestRedirects.suite());
+        // Connection management
+        suite.addTest(TestHttpConnection.suite());
+        suite.addTest(TestHttpConnectionManager.suite());
+        suite.addTest(TestConnectionPersistence.suite());
+        suite.addTest(TestIdleConnectionTimeout.suite());
+        suite.addTest(TestMethodAbort.suite());
+        // Preferences
+        suite.addTest(TestParamsAll.suite());
+        suite.addTest(TestVirtualHost.suite());        
+        suite.addTest(TestHostConfiguration.suite());        
+        // URIs
+        suite.addTest(TestURI.suite());
+        suite.addTest(TestURIUtil.suite());
+        suite.addTest(TestURIUtil2.suite());
+        // Method specific
+        suite.addTest(TestEntityEnclosingMethod.suite());
+        suite.addTest(TestPostParameterEncoding.suite());
+        suite.addTest(TestPostMethod.suite());
+        suite.addTest(TestPartsNoHost.suite());
+        suite.addTest(TestMultipartPost.suite());
+        // Non compliant behaviour
+        suite.addTest(TestNoncompliant.suite());
+        // Proxy
+        suite.addTest(TestProxy.suite());
+        suite.addTest(TestProxyWithRedirect.suite());
         return suite;
     }
 
