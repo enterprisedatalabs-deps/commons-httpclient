@@ -40,9 +40,13 @@ import org.apache.commons.httpclient.auth.AuthScope;
 import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.RequestEntity;
+import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.server.AuthRequestHandler;
 import org.apache.commons.httpclient.server.HttpRequestHandlerChain;
+import org.apache.commons.httpclient.server.HttpService;
 import org.apache.commons.httpclient.server.HttpServiceHandler;
+import org.apache.commons.httpclient.server.SimpleRequest;
+import org.apache.commons.httpclient.server.SimpleResponse;
 
 /**
  * Tests specific to entity enclosing methods.
@@ -268,5 +272,84 @@ public class TestEntityEnclosingMethod extends HttpClientTestBase {
             method.releaseConnection();
         }
     }
+    
+    class RequestBodyStatsService implements HttpService {
+
+        public RequestBodyStatsService() {
+            super();
+        }
+
+        public boolean process(final SimpleRequest request, final SimpleResponse response)
+            throws IOException
+        {
+            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
+            response.setStatusLine(httpversion, HttpStatus.SC_OK);
+            response.addHeader(new Header("Content-Type", "text/plain"));            
+
+            StringBuffer buffer = new StringBuffer();
+            buffer.append("Request bosy stats:\r\n");
+            buffer.append("===================\r\n");
+            long l = request.getContentLength();
+            if (l >= 0) {
+                buffer.append("Content-Length: ");
+                buffer.append(l);
+                buffer.append("\r\n");
+            }
+            Header te = request.getFirstHeader("Transfer-Encoding");
+            if (te != null) {
+                buffer.append("Content-Length: ");
+                buffer.append(te.getValue());
+                buffer.append("\r\n");
+            }
+            byte[] b = request.getBodyBytes();
+            if (b.length <= 0) {
+                buffer.append("No body submitted\r\n");
+            }
+            response.setBodyString(buffer.toString());
+            return true;
+        }
+    }
+	
+    public void testEmptyPostMethod() throws Exception {
+        this.server.setHttpService(new RequestBodyStatsService());
+
+        PostMethod method = new PostMethod("/");
+        method.setRequestHeader("Content-Type", "text/plain");
+        this.client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        String response = method.getResponseBodyAsString();
+        assertNotNull(method.getRequestHeader("Content-Length"));
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method = new PostMethod("/");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestEntity(new StringRequestEntity(""));
+		this.client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        assertNotNull(method.getRequestHeader("Content-Length"));
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method = new PostMethod("/");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setContentChunked(true);
+		this.client.executeMethod(method);
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        assertNotNull(method.getRequestHeader("Content-Length"));
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+
+        method = new PostMethod("/");
+        method.setRequestHeader("Content-Type", "text/plain");
+        method.setRequestEntity(new StringRequestEntity(""));
+        method.setContentChunked(true);
+		this.client.executeMethod(method);
+        assertNull(method.getRequestHeader("Content-Length"));
+        assertNotNull(method.getRequestHeader("Transfer-Encoding"));
+        assertEquals(200,method.getStatusLine().getStatusCode());
+        response = method.getResponseBodyAsString();
+        assertTrue(response.indexOf("No body submitted") >= 0);
+    }
+    
 }
 

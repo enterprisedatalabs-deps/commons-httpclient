@@ -61,7 +61,6 @@ public class TestWebapp extends TestCase {
 
     public static Test suite() {
         TestSuite suite = new TestSuite();
-        suite.addTest(TestWebappMethods.suite());
         suite.addTest(TestWebappParameters.suite());
         return suite;
     }
