@@ -14,7 +14,7 @@
             <p>
                 The Jakarta Commons HttpClient project is pleased to announce the third release
                 candidate of HttpClient 3.0.  RC3 has undergone quite a lot of user testing 
-		and it fixes a number of bugs from RC2. We strongly recommend all users upgrading 
+		and it fixes a number of bugs from RC2. We strongly recommend that all users upgrade 
 		to HttpClient 3.0 RC3. Please <a href="downloads.html">download</a> and enjoy.
             </p>
         </section>    
