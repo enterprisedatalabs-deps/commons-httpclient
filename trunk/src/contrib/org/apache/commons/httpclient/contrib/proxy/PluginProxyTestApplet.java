@@ -48,7 +48,11 @@ import javax.swing.SwingUtilities;
 import org.apache.commons.httpclient.ProxyHost;
 
 /**
- * A description of this class goes here...
+ * <p>
+ * DISCLAIMER: HttpClient developers DO NOT actively support this component.
+ * The component is provided as a reference material, which may be inappropriate
+ * for use without additional customization.
+ * </p>
  */
 
 public class PluginProxyTestApplet extends JApplet {

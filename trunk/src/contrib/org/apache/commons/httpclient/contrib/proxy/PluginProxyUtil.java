@@ -53,6 +53,12 @@ import org.apache.commons.logging.LogFactory;
  *    a multi-threaded environment.
  * 4. Add the use of exception to indicate to the caller when proxy detection
  *    failed as opposed to when no proxy is configured.
+ *    
+ * <p>
+ * DISCLAIMER: HttpClient developers DO NOT actively support this component.
+ * The component is provided as a reference material, which may be inappropriate
+ * for use without additional customization.
+ * </p>
  */
 public class PluginProxyUtil {
     

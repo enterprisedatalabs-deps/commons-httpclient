@@ -33,6 +33,12 @@ import org.apache.commons.httpclient.util.ExceptionUtil;
 /**
  * Signals a problem with auto-detecting the proxy information using the java
  * plugin.
+ * 
+ * <p>
+ * DISCLAIMER: HttpClient developers DO NOT actively support this component.
+ * The component is provided as a reference material, which may be inappropriate
+ * for use without additional customization.
+ * </p>
  */
 public class ProxyDetectionException extends Exception {
 
