@@ -31,6 +31,7 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 import java.io.InterruptedIOException;
+import java.net.NoRouteToHostException;
 import java.net.UnknownHostException;
 
 /**
@@ -57,7 +58,9 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
     private boolean requestSentRetryEnabled;
     
     /**
-     * Default constructor
+     * Creates a new DefaultHttpMethodRetryHandler.
+     * @param retryCount the number of times a method will be retried
+     * @param requestSentRetryEnabled if true, methods that have successfully sent their request will be retried
      */
     public DefaultHttpMethodRetryHandler(int retryCount, boolean requestSentRetryEnabled) {
         super();
@@ -66,7 +69,8 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
     }
     
     /**
-     * Default constructor
+     * Creates a new DefaultHttpMethodRetryHandler that retries up to 3 times
+     * but does not retry methods that have successfully sent their requests.
      */
     public DefaultHttpMethodRetryHandler() {
         this(3, false);
@@ -101,6 +105,10 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
         }
         if (exception instanceof UnknownHostException) {
             // Unknown host
+            return false;
+        }
+        if (exception instanceof NoRouteToHostException) {
+            // Host unreachable
             return false;
         }
         if (SSL_HANDSHAKE_EXCEPTION != null && SSL_HANDSHAKE_EXCEPTION.isInstance(exception)) {

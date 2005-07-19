@@ -431,7 +431,7 @@ class HttpMethodDirector {
                         throw e;
                     }
                     if (LOG.isInfoEnabled()) {
-                        LOG.info("I/O exception caught when processing request: "
+                        LOG.info("I/O exception ("+ e.getClass().getName() +") caught when processing request: "
                                 + e.getMessage());
                     }
                     if (LOG.isDebugEnabled()) {

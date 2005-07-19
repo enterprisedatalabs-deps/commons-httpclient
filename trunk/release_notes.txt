@@ -1,3 +1,10 @@
+
+Changes since Release Candidate 3:
+
+ * 35642 - Do not retry if host is unreachable. This ensures a connection timeout
+           will be obeied.
+           Contributed by Ortwin Glück <oglueck at apache.org>
+
 Release 3.0 Release Candidate 3
 -------------------
 Changes since Release Candidate 2:
