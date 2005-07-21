@@ -1,5 +1,9 @@
 Changes since Release 2.0.2
 
+ * 32333 - Connection is now closed upon "Connection: close" request,
+           if the server does not include an explicit connection 
+           directive in the response
+           
  * 34721 - Virtual host setting is now correctly applied when parsing and matching 
            cookies
 

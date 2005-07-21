@@ -906,6 +906,11 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (connectionHeader == null) {
             connectionHeader = responseHeaders.getFirstHeader("connection");
         }
+        // In case the response does not contain any explict connection
+        // directives, check whether the request does
+        if (connectionHeader == null) {
+            connectionHeader = requestHeaders.getFirstHeader("connection");
+        }
         if (connectionHeader != null) {
             if (connectionHeader.getValue().equalsIgnoreCase("close")) {
                 if (LOG.isDebugEnabled()) {
