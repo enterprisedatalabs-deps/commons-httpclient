@@ -1,7 +1,7 @@
 /*
  * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/ChunkedOutputStream.java,v 1.10.2.1 2004/02/22 18:21:13 olegk Exp $
  * $Revision: 1.10.2.1 $
- * $Date: 2004/02/22 18:21:13 $
+ * $Date$
  *
  * ====================================================================
  *
@@ -46,7 +46,7 @@ import org.apache.commons.logging.LogFactory;
  * @author <a href="mailto:dion@apache.org">dIon Gillard</a>
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
- * @version $Revision: 1.10.2.1 $ $Date: 2004/02/22 18:21:13 $
+ * @version $Revision: 1.10.2.1 $ $Date$
  *
  * @see ChunkedInputStream
  * @since 2.0
@@ -138,7 +138,10 @@ public class ChunkedOutputStream extends OutputStream {
 
     /**
      * Write the specified byte to our output stream.
-     *
+     * 
+     * Note: Avoid this method as it will cause an inefficient single byte chunk. 
+     * Use write (byte[], int, int) instead.
+     * 
      * @param b The byte to be written
      * @throws IOException if an input/output error occurs
      * @throws IllegalStateException if stream already closed
