@@ -85,11 +85,9 @@ public class InputStreamRequestEntity implements RequestEntity {
     /**
      * Creates a new InputStreamRequestEntity with the given content and content length.
      * @param content The content to set.
-     * @param contentLength The content size in bytes or any of 
-     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_AUTO CONTENT_LENGTH_AUTO},
-     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED CONTENT_LENGTH_CHUNKED}. If the number 
-     *  of bytes or <code>CONTENT_LENGTH_CHUNKED</code> is specified the content will not be 
-     *  buffered when {@link #getContentLength()} is called.
+     * @param contentLength The content size in bytes or a negative number if not known.
+     *  If {@link #CONTENT_LENGTH_AUTO} is given the content will be buffered in order to 
+     *  determine its size when {@link #getContentLength()} is called.
      */
     public InputStreamRequestEntity(InputStream content, long contentLength) {
         this(content, contentLength, null);
@@ -99,11 +97,9 @@ public class InputStreamRequestEntity implements RequestEntity {
      * Creates a new InputStreamRequestEntity with the given content, content length, and 
      * content type.
      * @param content The content to set.
-     * @param contentLength The content size in bytes or any of 
-     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_AUTO CONTENT_LENGTH_AUTO},
-     *  {@link EntityEnclosingMethod#CONTENT_LENGTH_CHUNKED CONTENT_LENGTH_CHUNKED}. If the number 
-     *  of bytes or <code>CONTENT_LENGTH_CHUNKED</code> is specified the content will not be 
-     *  buffered when {@link #getContentLength()} is called.
+     * @param contentLength The content size in bytes or a negative number if not known.
+     *  If {@link #CONTENT_LENGTH_AUTO} is given the content will be buffered in order to 
+     *  determine its size when {@link #getContentLength()} is called.
      * @param contentType The type of the content, or <code>null</code>.
      */
     public InputStreamRequestEntity(InputStream content, long contentLength, String contentType) {

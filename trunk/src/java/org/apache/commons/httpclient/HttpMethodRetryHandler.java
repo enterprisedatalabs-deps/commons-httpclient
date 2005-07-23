@@ -41,7 +41,6 @@ import java.io.IOException;
  * </p>
  * 
  * @see HttpMethod#execute(HttpState, HttpConnection)
- * @see HttpRecoverableException
  * 
  * @author Michael Becke
  * @author <a href="mailto:oleg -at- ural.ru">Oleg Kalnichevski</a>

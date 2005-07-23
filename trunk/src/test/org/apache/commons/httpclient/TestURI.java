@@ -94,8 +94,6 @@ public class TestURI extends TestCase {
     /**
      * Tests the URI(URI, String) constructor.  This tests URIs ability to
      * resolve relative URIs.
-     * 
-     * @see URI#URI(URI, String)
      */
     public void testRelativeURIConstructor() {
         
