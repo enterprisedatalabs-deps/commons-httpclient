@@ -42,8 +42,6 @@ import org.apache.commons.httpclient.server.SimpleProxy;
 import org.apache.commons.httpclient.server.SimpleSocketFactory;
 import org.apache.commons.httpclient.ssl.SimpleSSLSocketFactory;
 import org.apache.commons.httpclient.ssl.SimpleSSLTestProtocolSocketFactory;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 /**
  * Base class for test cases using 
@@ -56,8 +54,6 @@ import org.apache.commons.logging.LogFactory;
  */
 public class HttpClientTestBase extends TestCase {
 
-    private static final Log LOG = LogFactory.getLog(HttpClientTestBase.class);
-    
     protected HttpClient client = null;
     protected SimpleHttpServer server = null;
 

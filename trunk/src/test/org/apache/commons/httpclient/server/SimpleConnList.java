@@ -33,17 +33,12 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 /**
  * A simple list of connections.
  * 
  * @author Oleg Kalnichevski
  */
 public class SimpleConnList {
-    
-    private static final Log LOG = LogFactory.getLog(SimpleConnList.class);
     
     private List connections = new ArrayList();
     

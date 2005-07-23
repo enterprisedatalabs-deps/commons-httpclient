@@ -45,7 +45,6 @@ public class SimpleConnectionThread extends Thread {
 
     private static final Log LOG = LogFactory.getLog(SimpleConnectionThread.class);
     
-    private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
     public static final String DEFAULT_CONTENT_CHARSET = "ISO-8859-1";
 
     private SimpleHttpServerConnection conn = null;

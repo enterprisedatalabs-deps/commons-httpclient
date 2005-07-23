@@ -41,8 +41,6 @@ import org.apache.commons.httpclient.ChunkedOutputStream;
 import org.apache.commons.httpclient.Header;
 import org.apache.commons.httpclient.HttpParser;
 import org.apache.commons.httpclient.StatusLine;
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
 
 /**
  * A connection to the SimpleHttpServer.
@@ -51,8 +49,6 @@ import org.apache.commons.logging.LogFactory;
  * @author Oleg Kalnichevski
  */
 public class SimpleHttpServerConnection {
-
-    private static final Log LOG = LogFactory.getLog(SimpleHttpServerConnection.class);
     
     private static final String HTTP_ELEMENT_CHARSET = "US-ASCII";
 

@@ -36,8 +36,6 @@ import junit.framework.*;
  */
 public class TestRequestLine extends TestCase {
 
-    private StatusLine statusLine = null;
-
     // ------------------------------------------------------------ Constructor
     public TestRequestLine(String testName) {
         super(testName);

@@ -38,9 +38,6 @@ import java.util.Iterator;
 import java.util.Locale;
 import java.util.TimeZone;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 /**
  * A utility class for parsing HTTP dates as used in cookies and other headers.  
  * This class handles dates as defined by RFC 2616 section 3.3.1 as well as 
@@ -52,9 +49,6 @@ import org.apache.commons.logging.LogFactory;
  * @deprecated Use {@link org.apache.commons.httpclient.util.DateUtil}
  */
 public class DateParser {
-
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(DateParser.class);
 
     /**
      * Date format pattern used to parse HTTP date headers in RFC 1123 format.

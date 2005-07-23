@@ -35,17 +35,12 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 /**
  * A REALLY simple connection manager.
  * 
  * @author Oleg Kalnichevski
  */
 public class SimpleConnManager {
-    
-    private static final Log LOG = LogFactory.getLog(SimpleConnManager.class);
     
     private Map connsets = new HashMap();
     

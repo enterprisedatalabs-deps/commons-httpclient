@@ -29,9 +29,6 @@
 
 package org.apache.commons.httpclient.params;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 /**
  * This class represents a collection of HTTP protocol parameters applicable to 
  * {@link org.apache.commons.httpclient.HttpClient instances of HttpClient}. 
@@ -46,9 +43,6 @@ import org.apache.commons.logging.LogFactory;
  * @since 3.0
  */
 public class HttpClientParams extends HttpMethodParams {
-
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(HttpParams.class);
 
     /**
      * Sets the timeout in milliseconds used when retrieving an 

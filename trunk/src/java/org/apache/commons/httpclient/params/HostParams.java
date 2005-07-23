@@ -29,9 +29,6 @@
 
 package org.apache.commons.httpclient.params;
 
-import org.apache.commons.logging.Log;
-import org.apache.commons.logging.LogFactory;
-
 /**
  * This class represents a collection of HTTP protocol parameters applicable to 
  * {@link org.apache.commons.httpclient.HostConfiguration instances of HostConfiguration}. 
@@ -46,9 +43,6 @@ import org.apache.commons.logging.LogFactory;
  * @since 3.0
  */
 public class HostParams extends DefaultHttpParams {
-
-    /** Log object for this class. */
-    private static final Log LOG = LogFactory.getLog(HttpParams.class);
 
     /**
      * Defines the request headers to be sent per default with each request.
