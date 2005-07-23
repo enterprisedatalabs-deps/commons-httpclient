@@ -166,7 +166,7 @@ public class PluginProxyTestApplet extends JApplet {
         }        
     }
     
-    private String getProxyHost(String urlString) {
+    public String getProxyHost(String urlString) {
         String result = urlString;
         try {
             URL url = new URL(urlString);
@@ -180,7 +180,7 @@ public class PluginProxyTestApplet extends JApplet {
         return result;
     }
 
-    private int getProxyPort(String urlString) {
+    public int getProxyPort(String urlString) {
         int result = 80;
         try {
             URL url = new URL(urlString);
