@@ -136,8 +136,8 @@
     <developer>
       <name>Ortwin Glueck</name>
       <id>oglueck</id>
-      <email>oglueck -at -apache.org</email>
-      <organization>Nose Applied Intelligence AG</organization>
+      <email>oglueck -at apache.org</email>
+      <organization></organization>
       <roles>
         <role>Java Developer</role>
       </roles>
