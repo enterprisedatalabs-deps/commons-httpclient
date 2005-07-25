@@ -164,14 +164,11 @@
       <name>Ortwin Glueck</name>
       <id>oglueck</id>
       <email>oglueck -at- apache.org</email>
-      <organization>Nose Applied Intelligence AG</organization>
+      <organization></organization>
       <roles>
         <role>Java Developer</role>
       </roles>
       <url>http://www.odi.ch/</url>
-      <!-- don't include this until http://jira.codehaus.org/browse/MPXDOC-121 is resolved
-      <timezone>1</timezone>
-      -->
     </developer>
     <developer>
       <name>Sung-Gu</name>
