@@ -2,8 +2,11 @@
 Changes since Release Candidate 3:
 
  * 35642 - Do not retry if host is unreachable. This ensures a connection timeout
-           will be obeied.
+           will be obeyed.
            Contributed by Ortwin Glück <oglueck at apache.org>
+           
+ * 35815 - SimpleHttpConnectionManager now logs warnings when it detects it is
+           being used incorrectly. 
 
 Release 3.0 Release Candidate 3
 -------------------
