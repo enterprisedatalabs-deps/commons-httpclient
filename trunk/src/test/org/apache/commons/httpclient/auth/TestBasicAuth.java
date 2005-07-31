@@ -61,14 +61,6 @@ import org.apache.commons.httpclient.util.EncodingUtil;
  */
 public class TestBasicAuth extends HttpClientTestBase {
 
-    static {
-        System.setProperty("org.apache.commons.logging.Log", "org.apache.commons.logging.impl.SimpleLog");
-        System.setProperty("org.apache.commons.logging.simplelog.showdatetime", "true");
-        System.setProperty("org.apache.commons.logging.simplelog.log.httpclient.wire", "debug");
-        System.setProperty("org.apache.commons.logging.simplelog.log.org.apache.commons.httpclient", "debug");
-
-    }
-    
     // ------------------------------------------------------------ Constructor
     public TestBasicAuth(final String testName) throws IOException {
         super(testName);
@@ -83,10 +75,8 @@ public class TestBasicAuth extends HttpClientTestBase {
     // ------------------------------------------------------- TestCase Methods
 
     public static Test suite() {
-
-        
         TestSuite suite = new TestSuite(TestBasicAuth.class);
-//        ProxyTestDecorator.addTests(suite);
+        ProxyTestDecorator.addTests(suite);
         return suite;
     }
 
@@ -316,7 +306,6 @@ public class TestBasicAuth extends HttpClientTestBase {
     }
 
     public void testBasicAuthenticationWithMutlipleRealms2() throws Exception {
-        System.out.println("NOW");
         UsernamePasswordCredentials creds = 
             new UsernamePasswordCredentials("testuser2", "testpass2");
         
