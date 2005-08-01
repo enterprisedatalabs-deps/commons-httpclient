@@ -446,7 +446,7 @@ global--+                            | DefaultHttpParams
            bandwidth by minimizing the number of segments that are sent. When applications wish to 
            decrease network latency and increase performance, they can disable Nagle's algorithm (by enabling
            <code>TCP_NODELAY</code>). Data will be sent earlier, at the cost of an increase 
-           in bandwidth consumption.
+           in bandwidth consumption and number of packets.
            </p>
           </td>
           <td><p><code>&lt;undefined&gt;</code></p></td>
@@ -621,7 +621,7 @@ global--+                            | DefaultHttpParams
           <td>
            <p>
             The timeout in milliseconds used when retrieving an HTTP connection from the
-            HTTP connection manager.
+            HTTP connection manager. 0 means to wait indefinitely.
            </p>
           </td>
           <td><p><code>&lt;undefined&gt;</code></p></td>
@@ -643,7 +643,7 @@ global--+                            | DefaultHttpParams
           <td><p>Boolean</p></td>
           <td>
            <p>
-            Defines whether authentication should be attempted preemptively.
+            Defines whether authentication should be attempted preemptively. See authentication guide.
            </p>
           </td>
           <td><p><code>&lt;undefined&gt;</code></p></td>
@@ -653,7 +653,8 @@ global--+                            | DefaultHttpParams
           <td><p>Boolean</p></td>
           <td>
            <p>
-            Defines whether relative redirects should be rejected.
+            Defines whether relative redirects should be rejected. Although redirects are supposed to be absolute
+            it is common internet practice to use relative URLs.
            </p>
           </td>
           <td><p><code>&lt;undefined&gt;</code></p></td>
