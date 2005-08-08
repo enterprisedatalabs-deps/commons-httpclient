@@ -869,8 +869,11 @@ public class HttpConnection {
     public boolean isResponseAvailable() 
         throws IOException {
         LOG.trace("enter HttpConnection.isResponseAvailable()");
-        assertOpen();
-        return this.inputStream.available() > 0;
+        if (this.isOpen) {
+            return this.inputStream.available() > 0;
+        } else {
+            return false;
+        }
     }
 
     /**

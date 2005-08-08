@@ -1071,19 +1071,15 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @since 2.0
      */
     public void releaseConnection() {
-
-        if (responseStream != null) {
-            try {
-                // FYI - this may indirectly invoke responseBodyConsumed.
-                responseStream.close();
-            } catch (IOException e) {
-                // the connection may not have been released, let's make sure
-                ensureConnectionRelease();
+        try {
+            if (this.responseStream != null) {
+                try {
+                    // FYI - this may indirectly invoke responseBodyConsumed.
+                    this.responseStream.close();
+                } catch (IOException ignore) {
+                }
             }
-        } else {
-            // Make sure the connection has been released. If the response 
-            // stream has not been set, this is the only way to release the 
-            // connection. 
+        } finally {
             ensureConnectionRelease();
         }
     }
