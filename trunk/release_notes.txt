@@ -1,9 +1,13 @@
 
 Changes since Release Candidate 3:
 
+ * 35944 - Connection always gets released back to the pool even if an unchecked 
+           exception is thrown in HttpMethod#releaseConnection method.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 35642 - Do not retry if host is unreachable. This ensures a connection timeout
            will be obeyed.
-           Contributed by Ortwin Glück <oglueck at apache.org>
+           Contributed by Ortwin Glï¿½ck <oglueck at apache.org>
            
  * 35815 - SimpleHttpConnectionManager now logs warnings when it detects it is
            being used incorrectly. 
