@@ -1,6 +1,10 @@
 
 Changes since Release Candidate 3:
 
+ * 35085 - HTTP 204 "NO CONTENT" response no longer results in dropped 
+           connection.
+           Contributed by Ian Bray <Ian.Bray at logicacmg.com>
+
  * 35944 - Connection always gets released back to the pool even if an unchecked 
            exception is thrown in HttpMethod#releaseConnection method.
            Contributed by Oleg Kalnichevski <olegk at apache.org>
@@ -11,6 +15,7 @@ Changes since Release Candidate 3:
            
  * 35815 - SimpleHttpConnectionManager now logs warnings when it detects it is
            being used incorrectly. 
+           Contributed by Michael Becke <mbecke at apache.org>
 
 Release 3.0 Release Candidate 3
 -------------------
