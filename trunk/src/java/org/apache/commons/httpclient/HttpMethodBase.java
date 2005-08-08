@@ -1673,6 +1673,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         if (Wire.CONTENT_WIRE.enabled()) {
             is = new WireLogInputStream(is, Wire.CONTENT_WIRE);
         }
+        boolean canHaveBody = canResponseHaveBody(statusLine.getStatusCode());
         InputStream result = null;
         Header transferEncodingHeader = responseHeaders.getFirstHeader("Transfer-Encoding");
         // We use Transfer-Encoding if present and ignore Content-Length.
@@ -1711,15 +1712,16 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
             long expectedLength = getResponseContentLength();
             if (expectedLength == -1) {
-                Header connectionHeader = responseHeaders.getFirstHeader("Connection");
-                String connectionDirective = null;
-                if (connectionHeader != null) {
-                    connectionDirective = connectionHeader.getValue();
-                }
-                if (this.effectiveVersion.greaterEquals(HttpVersion.HTTP_1_1) && 
-                    !"close".equalsIgnoreCase(connectionDirective)) {
-                    LOG.info("Response content length is not known");
-                    setConnectionCloseForced(true);
+                if (canHaveBody && this.effectiveVersion.greaterEquals(HttpVersion.HTTP_1_1)) {
+                    Header connectionHeader = responseHeaders.getFirstHeader("Connection");
+                    String connectionDirective = null;
+                    if (connectionHeader != null) {
+                        connectionDirective = connectionHeader.getValue();
+                    }
+                    if (!"close".equalsIgnoreCase(connectionDirective)) {
+                        LOG.info("Response content length is not known");
+                        setConnectionCloseForced(true);
+                    }
                 }
                 result = is;            
             } else {
@@ -1728,7 +1730,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         } 
 
         // See if the response is supposed to have a response body
-        if (!canResponseHaveBody(statusLine.getStatusCode())) {
+        if (!canHaveBody) {
             result = null;
         }
         // if there is a result - ALWAYS wrap it in an observer which will
