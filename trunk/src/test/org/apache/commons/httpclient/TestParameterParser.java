@@ -60,7 +60,6 @@ public class TestParameterParser extends TestCase {
         return new TestSuite(TestParameterParser.class);
     }
 
-
     public void testParsing() {
         String s = 
           "test; test1 =  stuff   ; test2 =  \"stuff; stuff\"; test3=\"stuff";
@@ -82,7 +81,7 @@ public class TestParameterParser extends TestCase {
         assertEquals("test1", ((NameValuePair)params.get(1)).getName());
         assertEquals("stuff", ((NameValuePair)params.get(1)).getValue());
         assertEquals("test2", ((NameValuePair)params.get(2)).getName());
-        assertEquals(null, ((NameValuePair)params.get(2)).getValue());
+        assertEquals("", ((NameValuePair)params.get(2)).getValue());
         assertEquals("test3", ((NameValuePair)params.get(3)).getName());
         assertEquals(null, ((NameValuePair)params.get(3)).getValue());
 
@@ -121,5 +120,17 @@ public class TestParameterParser extends TestCase {
                 ((NameValuePair)params.get(1)).getName());
         assertNull(
                 ((NameValuePair)params.get(1)).getValue());
-    }    
+    }
+    
+    public void testParsingBlankParams() {
+        String s =  "test; test1 =  ; test2 = \"\"";
+        ParameterParser  parser = new ParameterParser();
+        List params = parser.parse(s, ';');
+        assertEquals("test", ((NameValuePair)params.get(0)).getName());
+        assertEquals(null, ((NameValuePair)params.get(0)).getValue());
+        assertEquals("test1", ((NameValuePair)params.get(1)).getName());
+        assertEquals("", ((NameValuePair)params.get(1)).getValue());
+        assertEquals("test2", ((NameValuePair)params.get(2)).getName());
+        assertEquals("", ((NameValuePair)params.get(2)).getValue());
+    }
 }

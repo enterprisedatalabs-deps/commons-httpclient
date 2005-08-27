@@ -389,7 +389,7 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "/", false, header);
         assertEquals("Found 1 cookie.",1,parsed.length);
         assertEquals("Name","cookie-name",parsed[0].getName());
-        assertTrue("Value",null == parsed[0].getValue());
+        assertEquals("Value", "", parsed[0].getValue());
         assertTrue("Comment",null == parsed[0].getComment());
         assertTrue("ExpiryDate",null == parsed[0].getExpiryDate());
         //assertTrue("isToBeDiscarded",parsed[0].isToBeDiscarded());
