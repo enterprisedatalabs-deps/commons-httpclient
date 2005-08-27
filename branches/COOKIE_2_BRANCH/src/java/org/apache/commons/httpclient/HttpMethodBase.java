@@ -44,6 +44,7 @@ import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.protocol.Protocol;
 import org.apache.commons.httpclient.util.EncodingUtil;
 import org.apache.commons.httpclient.util.ExceptionUtil;
+import org.apache.commons.httpclient.util.ParameterFormatter;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 
@@ -1190,7 +1191,21 @@ public abstract class HttpMethodBase implements HttpMethod {
                     getRequestHeaderGroup().addHeader(new Header("Cookie", s, true));
                 }
             }
+            // add a Cookie2 request header specifying the highest cookie version
+            // this client understands. There is no harm in always sending it.
+            // TODO (jain): need to refactor this into spec class somehow
+            getRequestHeaderGroup().addHeader(buildCookie2RequestHeader(matcher));
         }
+    }
+
+    Header buildCookie2RequestHeader(CookieSpec spec) {
+        ParameterFormatter formatter = new ParameterFormatter();
+        StringBuffer buffer = new StringBuffer();
+        formatter.format(buffer,
+                         new NameValuePair("$Version",
+                                           Integer.toString(spec.getCookieVersion())));
+        Header header = new Header("Cookie2", buffer.toString(), true);
+        return header;
     }
 
     /**
@@ -1460,13 +1475,34 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.processResponseHeaders(HttpState, "
             + "HttpConnection)");
 
-        Header[] headers = getResponseHeaderGroup().getHeaders("set-cookie2");
-        //Only process old style set-cookie headers if new style headres
-        //are not present
-        if (headers.length == 0) { 
-            headers = getResponseHeaderGroup().getHeaders("set-cookie");
-        }
-        
+        // process cookie headers
+
+        // process set-cookie headers
+        Header[] headers = getResponseHeaderGroup().getHeaders("set-cookie");
+        processCookieHeaders(headers, state, conn);
+
+        // process set-cookie2 headers. Older cookie specs will ignore this
+        // header. For newer specs (like RFC 2965), set-cookie2 header will
+        // replace set-cookie header (obtained in the same response) for the
+        // same cookie.
+        headers = getResponseHeaderGroup().getHeaders("set-cookie2");
+        processCookieHeaders(headers, state, conn);
+    }
+
+    /**
+     * This method processes the specified cookie headers. It is invoked from
+     * within {@link #processResponseHeaders(HttpState,HttpConnection)}
+     *
+     * @param headers cookie {@link Header}s to be processed
+     * @param state the {@link HttpState state} information associated with
+     *        this HTTP method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     */
+    protected void processCookieHeaders(Header[] headers, HttpState state, HttpConnection conn) {
+        LOG.trace("enter HttpMethodBase.processCookieHeaders(Header[], HttpState, "
+                  + "HttpConnection)");
+
         CookieSpec parser = getCookieSpec(state);
         String host = this.params.getVirtualHost();
         if (host == null) {
@@ -1476,6 +1512,7 @@ public abstract class HttpMethodBase implements HttpMethod {
             Header header = headers[i];
             Cookie[] cookies = null;
             try {
+                System.out.println("(jain) Header[" + i + "]: " + headers[i]);
                 cookies = parser.parse(
                   host,
                   conn.getPort(),
@@ -1493,6 +1530,9 @@ public abstract class HttpMethodBase implements HttpMethod {
                 for (int j = 0; j < cookies.length; j++) {
                     Cookie cookie = cookies[j];
                     try {
+                        System.out.println("(jain) Cookie [" + j + "]: " +
+                                           cookies[j].getName() + " = " +
+                                           cookies[j].getValue() + " has version " + cookies[j].getVersion());
                         parser.validate(
                           host,
                           conn.getPort(),

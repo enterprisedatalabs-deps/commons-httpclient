@@ -61,16 +61,16 @@ public class IgnoreCookiesSpec implements CookieSpec {
     /**
      * @return <code>null</code>
      */
-	public Collection getValidDateFormats() {
-		return null;
-	}
-	
+    public Collection getValidDateFormats() {
+        return null;
+    }
+    
     /**
      * Does nothing.
      */
-	public void setValidDateFormats(Collection datepatterns) {
-	}
-	
+    public void setValidDateFormats(Collection datepatterns) {
+    }
+    
     /**
      * @return <code>null</code>
      */
@@ -147,6 +147,10 @@ public class IgnoreCookiesSpec implements CookieSpec {
      */
     public boolean pathMatch(final String path, final String topmostPath) {
         return false;
+    }
+
+    public int getCookieVersion() {
+        return -1;
     }
 
 }

@@ -224,4 +224,11 @@ public interface CookieSpec {
      */
     Header formatCookieHeader(Cookie cookie) throws IllegalArgumentException;
 
+    /**
+     * Gets the highest cookie version supported by this cookie specification.
+     *
+     * @return highest cookie version supported.
+     */
+    int getCookieVersion();
+
 }

@@ -204,7 +204,8 @@ public class CookieSpecBase implements CookieSpec {
 
     /**
       * Parse the <tt>"Set-Cookie"</tt> {@link Header} into an array of {@link
-      * Cookie}s.
+      * Cookie}s. Subclasses that need to support other cookie headers can
+      * override this method.
       *
       * <P>The syntax for the Set-Cookie response header is:
       *
@@ -244,7 +245,24 @@ public class CookieSpecBase implements CookieSpec {
         if (header == null) {
             throw new IllegalArgumentException("Header may not be null.");
         }
-        return parse(host, port, path, secure, header.getValue());
+
+        Cookie[] cookies;
+        // the default implementation only accepts Set-Cookie header
+        if (header.getName().equalsIgnoreCase(Header.SET_COOKIE_KEY)) {
+
+            cookies = parse(host, port, path, secure, header.getValue());
+            // set header name of cookies so we can identify later whether cookie
+            // came from set-cookie header
+            for (int i = 0; i < cookies.length; i++) {
+                cookies[i].setHeaderName(Header.SET_COOKIE_KEY);
+            }
+        }
+        else {
+            throw new MalformedCookieException("Header name is not valid. " +
+                                               "Default implementation supports " +
+                                               "only \"set-cookie\" header.");
+        }
+        return cookies;
     }
 
 
@@ -340,15 +358,15 @@ public class CookieSpecBase implements CookieSpec {
     }
 
     
-	public Collection getValidDateFormats() {
-		return this.datepatterns;
-	}
+    public Collection getValidDateFormats() {
+        return this.datepatterns;
+    }
 
-	public void setValidDateFormats(final Collection datepatterns) {
-		this.datepatterns = datepatterns;
-	}
+    public void setValidDateFormats(final Collection datepatterns) {
+        this.datepatterns = datepatterns;
+    }
 
-	/**
+    /**
       * Performs most common {@link Cookie} validation
       *
       * @param host the host from which the {@link Cookie} was received
@@ -572,7 +590,7 @@ public class CookieSpecBase implements CookieSpec {
      */
     private static void addInPathOrder(List list, Cookie addCookie) {
         int i = 0;
-
+        // TODO (jain): better implementation of sorting cookies
         for (i = 0; i < list.size(); i++) {
             Cookie c = (Cookie) list.get(i);
             if (addCookie.compare(addCookie, c) > 0) {
@@ -653,6 +671,11 @@ public class CookieSpecBase implements CookieSpec {
     public Header formatCookieHeader(Cookie cookie) {
         LOG.trace("enter CookieSpecBase.formatCookieHeader(Cookie)");
         return new Header("Cookie", formatCookie(cookie));
+    }
+
+    public int getCookieVersion() {
+        // default cookie version is 0
+        return 0;
     }
 
 }
