@@ -74,7 +74,7 @@ public interface CookieSpec {
     Cookie[] parse(String host, int port, String path, boolean secure,
       final String header)
       throws MalformedCookieException, IllegalArgumentException;
-
+         //TODO(jain): why is this method public
     /**
       * Parse the <tt>"Set-Cookie"</tt> Header into an array of Cookies.
       *
@@ -103,7 +103,7 @@ public interface CookieSpec {
       */
     void parseAttribute(NameValuePair attribute, Cookie cookie)
       throws MalformedCookieException, IllegalArgumentException;
-
+         //TODO(jain): why is this method public
     /**
       * Validate the cookie according to validation rules defined by the 
       *  cookie specification.
@@ -223,12 +223,5 @@ public interface CookieSpec {
      * @throws IllegalArgumentException if an input parameter is illegal
      */
     Header formatCookieHeader(Cookie cookie) throws IllegalArgumentException;
-
-    /**
-     * Gets the highest cookie version supported by this cookie specification.
-     *
-     * @return highest cookie version supported.
-     */
-    int getCookieVersion();
 
 }

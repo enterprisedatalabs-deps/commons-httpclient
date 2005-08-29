@@ -63,17 +63,6 @@ import org.apache.commons.logging.LogFactory;
  */
 public class Cookie extends NameValuePair implements Serializable, Comparator {
 
-    // string constants for cookie attributes
-    public static final String DOMAIN = "domain";
-    public static final String PATH = "path";
-    public static final String PORT = "port";
-    public static final String VERSION = "version";
-    public static final String SECURE = "secure";
-    public static final String MAXAGE = "max-age";
-    public static final String COMMENT = "comment";
-    public static final String COMMENTURL = "commenturl";
-    public static final String DISCARD = "discard";
-
     // ----------------------------------------------------------- Constructors
 
     /**
@@ -156,32 +145,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Creates a cookie with the given name, value, domain attribute,
-     * path attribute, expiration attribute, secure attribute, and ports
-     * attribute.
-     *
-     * @param name    the cookie name
-     * @param value   the cookie value
-     * @param domain  the domain this cookie can be sent to
-     * @param path    the path prefix for which this cookie can be sent
-     * @param expires the {@link Date} at which this cookie expires,
-     *                or <tt>null</tt> if the cookie expires at the end
-     *                of the session
-     * @param secure if true this cookie can only be sent over secure
-     * connections
-     * @param ports   the ports for which this cookie can be sent
-     * @throws IllegalArgumentException If cookie name is null or blank,
-     *   cookie name contains a blank, or cookie name starts with character $
-     *
-     */
-    public Cookie(String domain, String name, String value,
-                  String path, Date expires, boolean secure, int[] ports) {
-
-        this(domain, name, value, path, expires, secure);
-        this.setPorts(ports);
-    }
-
-    /**
      * Returns the comment describing the purpose of this cookie, or
      * <tt>null</tt> if no such comment has been defined.
      * 
@@ -203,50 +166,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      */
     public void setComment(String comment) {
         cookieComment = comment;
-    }
-
-   /**
-     * If a user agent (web browser) presents this cookie to a user, the
-     * cookie's purpose will be described by the information at this URL.
-     *
-     * @see #setCommentURL(String)
-     */
-    public String getCommentURL() {
-        return cookieCommentURL;
-    }
-
-   /**
-     * If a user agent (web browser) presents this cookie to a user, the
-     * cookie's purpose will be described by the information at this URL.
-     *
-     * @param commentURL
-     *
-     * @see #getCommentURL()
-     */
-    public void setCommentURL(String commentURL) {
-        this.cookieCommentURL = commentURL;
-    }
-
-   /**
-     * Get the Port attribute. It restricts the ports to which a cookie
-     * may be returned in a Cookie request header.
-     *
-     * @see #setPorts(int[])
-     */
-    public int[] getPorts() {
-        return cookiePorts;
-    }
-
-   /**
-     * Set the Port attribute. It restricts the ports to which a cookie
-     * may be returned in a Cookie request header.
-     *
-     * @param ports
-     *
-     * @see #getPorts()
-     */
-    public void setPorts(int[] ports) {
-        this.cookiePorts = ports;
     }
 
     /**
@@ -279,15 +198,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
         cookieExpiryDate = expiryDate;
     }
 
-    /**
-     * Set the Discard attribute.
-     *
-     * @see #isPersistent()
-     *
-     */
-    public void setDiscard(boolean toDiscard) {
-        discard = toDiscard;
-    }
 
     /**
      * Returns <tt>false</tt> if the cookie should be discarded at the end
@@ -297,7 +207,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
      *         of the "session"; <tt>true</tt> otherwise
      */
     public boolean isPersistent() {
-        return (null != cookieExpiryDate) && !discard;
+        return (null != cookieExpiryDate);
     }
 
 
@@ -403,15 +313,13 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     }
 
     /**
-     * Returns true if this cookie has expired. Also returns
-     * true for a session cookie (discard=true).
+     * Returns true if this cookie has expired.
      * 
      * @return <tt>true</tt> if the cookie has expired.
      */
     public boolean isExpired() {
-        return (cookieExpiryDate != null &&
-                cookieExpiryDate.getTime() <= System.currentTimeMillis())
-               || discard;
+        return (cookieExpiryDate != null  
+            && cookieExpiryDate.getTime() <= System.currentTimeMillis());
     }
 
     /**
@@ -429,18 +337,11 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
     /**
      * Indicates whether the cookie had a path specified in a 
-     * path attribute of the <tt>Set-Cookie</tt> header. This property
-     * has two uses:
-     * <ul>
-     * <li>This value is important for generating the <tt>Cookie</tt>
-     * header because some cookie specifications require that the
-     * <tt>Cookie</tt> header should only include a path attribute if
-     * the cookie's path was specified in the <tt>Set-Cookie</tt> header.
-     * </li>
-     * <li>This also ensures that if an attribute appears more than once in
-     * a cookie response header, the first appearance of the attribute is used.
-     * </li>
-     * </ul>
+     * path attribute of the <tt>Set-Cookie</tt> header. This value
+     * is important for generating the <tt>Cookie</tt> header because 
+     * some cookie specifications require that the <tt>Cookie</tt> header 
+     * should only include a path attribute if the cookie's path 
+     * was specified in the <tt>Set-Cookie</tt> header.
      *
      * @param value <tt>true</tt> if the cookie's path was explicitly 
      * set, <tt>false</tt> otherwise.
@@ -466,18 +367,12 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
     /**
      * Indicates whether the cookie had a domain specified in a 
-     * domain attribute of the <tt>Set-Cookie</tt> header. This property
-     * has two uses:
-     * <ul>
-     * <li>This value is important for generating the <tt>Cookie</tt> header
-     * because some cookie specifications require that the <tt>Cookie</tt> header
+     * domain attribute of the <tt>Set-Cookie</tt> header. This value
+     * is important for generating the <tt>Cookie</tt> header because 
+     * some cookie specifications require that the <tt>Cookie</tt> header 
      * should only include a domain attribute if the cookie's domain 
      * was specified in the <tt>Set-Cookie</tt> header.
-     * </li>
-     * <li>This also ensures that if an attribute appears more than once in
-     * a cookie response header, the first appearance of the attribute is used.
-     * </li>
-     * </ul>
+     *
      * @param value <tt>true</tt> if the cookie's domain was explicitly 
      * set, <tt>false</tt> otherwise.
      *
@@ -499,82 +394,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
     public boolean isDomainAttributeSpecified() {
         return hasDomainAttribute;
     }
-
-    /**
-     * Indicates whether the cookie had a ports list specified in the
-     * Port attribute of the <tt>Set-Cookie2</tt> header. This ensures
-     * that if an attribute appears more than once in a cookie response
-     * header, the first appearance of the attribute is used.
-     *
-     * @param value <tt>true</tt> if the cookie's ports were explicitly
-     * set, <tt>false</tt> otherwise.
-     *
-     * @see #isPortAttributeSpecified
-     */
-    public void setPortAttributeSpecified(boolean value) {
-        hasPortAttribute = value;
-    }
-
-    /**
-     * Returns <tt>true</tt> if cookie's ports were set via the Port
-     * attribute in the <tt>Set-Cookie2</tt> header.
-     *
-     * @return <tt>true</tt> if the cookie's ports were explicitly
-     * set, <tt>false</tt> otherwise.
-     *
-     * @see #setPortAttributeSpecified
-     */
-    public boolean isPortAttributeSpecified() {
-        return hasPortAttribute;
-    }
-
-    /**
-     * Indicates whether the Port attribute in <tt>Set-Cookie2</tt> header
-     * is blank.
-     *
-     * @param value
-     *
-     * @see #isPortAttributeBlank
-     */
-    public void setPortAttributeBlank(boolean value) {
-        isPortAttributeBlank = value;
-    }
-
-    /**
-     * Returns <tt>true</tt> if Port attribute in <tt>Set-Cookie2</tt> header
-     * did not have any value.
-     *
-     * @return <tt>true</tt> if Port attribute in <tt>Set-Cookie2</tt> header
-     * did not have any value.
-     *
-     * @see #setPortAttributeBlank
-     */
-    public boolean isPortAttributeBlank() {
-        return isPortAttributeBlank;
-    }
-
-    /**
-     * Returns the response header name this cookie was obtained from.
-     * Currently must be either 'set-cookie' or set-cookie2'.
-     *
-     * @return response header name
-     * @see #setHeaderName(String)
-     */
-    public String getHeaderName() {
-        return headerName;
-    }
-
-    /**
-     * Sets the header name of this cookie.
-     *
-     * @param headerName Currently must be either 'set-cookie' or
-     * set-cookie2'.
-     * @see #getHeaderName()
-     */
-    public void setHeaderName(String headerName) {
-        this.headerName = headerName;
-    }
-
 
     /**
      * Returns a hash code in keeping with the
@@ -679,72 +498,37 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
 
    // ----------------------------------------------------- Instance Variables
 
-    /** Comment attribute. */
-    private String  cookieComment;
+   /** Comment attribute. */
+   private String  cookieComment;
 
-    /**
-     * Comment URL attribute
-     * Note: Required for RFC 2965 cookie specification.
-     */
-    private String cookieCommentURL;
+   /** Domain attribute. */
+   private String  cookieDomain;
 
-    /** Domain attribute. */
-    private String  cookieDomain;
+   /** Expiration {@link Date}. */
+   private Date    cookieExpiryDate;
 
-    /**
-     * Port attribute.
-     * Note: Required for RFC 2965 cookie specification.
-     */
-    private int[] cookiePorts;
+   /** Path attribute. */
+   private String  cookiePath;
 
-    /** Expiration {@link Date}. */
-    private Date    cookieExpiryDate;
+   /** My secure flag. */
+   private boolean isSecure;
 
-    /**
-     * Discard attribute.
-     * Note: Required for RFC 2965 cookie specification.
-     */
-    private boolean discard = false;
+   /**
+    * Specifies if the set-cookie header included a Path attribute for this
+    * cookie
+    */
+   private boolean hasPathAttribute = false;
 
-    /** Path attribute. */
-    private String  cookiePath;
+   /**
+    * Specifies if the set-cookie header included a Domain attribute for this
+    * cookie
+    */
+   private boolean hasDomainAttribute = false;
 
-    /** My secure flag. */
-    private boolean isSecure;
+   /** The version of the cookie specification I was created from. */
+   private int     cookieVersion = 0;
 
-    /**
-     * the name of the response header this cookie was obtained from.
-     */
-    private String headerName;
-
-    /**
-     * Specifies if the set-cookie header included a Path attribute for this
-     * cookie
-     */
-    private boolean hasPathAttribute = false;
-
-    /**
-     * Specifies if the set-cookie header included a Domain attribute for this
-     * cookie
-     */
-    private boolean hasDomainAttribute = false;
-
-    /**
-     * Specifies if the set-cookie2 header included a Port attribute for this
-     * cookie
-     */
-    private boolean hasPortAttribute = false;
-
-    /**
-     * Specifies if the set-cookie2 header's Port attribute did not have
-     * any value.
-     */
-    private boolean isPortAttributeBlank = false;
-
-    /** The version of the cookie specification I was created from. */
-    private int     cookieVersion = -1;
-
-    // -------------------------------------------------------------- Constants
+   // -------------------------------------------------------------- Constants
 
    /** 
     * Collator for Cookie comparisons.  Could be replaced with references to

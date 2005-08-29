@@ -1198,12 +1198,15 @@ public abstract class HttpMethodBase implements HttpMethod {
         }
     }
 
-    Header buildCookie2RequestHeader(CookieSpec spec) {
+    /**
+     * Builds Cookie2 request header.
+     * @param spec
+     */
+    protected Header buildCookie2RequestHeader(CookieSpec spec) {
         ParameterFormatter formatter = new ParameterFormatter();
         StringBuffer buffer = new StringBuffer();
-        formatter.format(buffer,
-                         new NameValuePair("$Version",
-                                           Integer.toString(spec.getCookieVersion())));
+        formatter.format(buffer, new NameValuePair("$Version",
+                Integer.toString(CookiePolicy.getCookieVersionBySpec(spec))));
         Header header = new Header("Cookie2", buffer.toString(), true);
         return header;
     }
@@ -1512,7 +1515,6 @@ public abstract class HttpMethodBase implements HttpMethod {
             Header header = headers[i];
             Cookie[] cookies = null;
             try {
-                System.out.println("(jain) Header[" + i + "]: " + headers[i]);
                 cookies = parser.parse(
                   host,
                   conn.getPort(),
@@ -1530,9 +1532,6 @@ public abstract class HttpMethodBase implements HttpMethod {
                 for (int j = 0; j < cookies.length; j++) {
                     Cookie cookie = cookies[j];
                     try {
-                        System.out.println("(jain) Cookie [" + j + "]: " +
-                                           cookies[j].getName() + " = " +
-                                           cookies[j].getValue() + " has version " + cookies[j].getVersion());
                         parser.validate(
                           host,
                           conn.getPort(),

@@ -53,8 +53,14 @@ import org.apache.commons.httpclient.util.ParameterFormatter;
 public class RFC2109Spec extends CookieSpecBase {
 
     private final ParameterFormatter formatter;
-    
-    /** Default constructor */    
+
+    /**
+     * Cookie Response Header  name for cookies processed
+     * by this spec.
+     */
+    public static String SET_COOKIE_KEY = "set-cookie";
+
+    /** Default constructor */
     public RFC2109Spec() {
         super();
         this.formatter = new ParameterFormatter();

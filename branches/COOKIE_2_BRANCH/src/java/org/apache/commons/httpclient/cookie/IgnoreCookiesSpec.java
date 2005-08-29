@@ -149,8 +149,4 @@ public class IgnoreCookiesSpec implements CookieSpec {
         return false;
     }
 
-    public int getCookieVersion() {
-        return -1;
-    }
-
 }
