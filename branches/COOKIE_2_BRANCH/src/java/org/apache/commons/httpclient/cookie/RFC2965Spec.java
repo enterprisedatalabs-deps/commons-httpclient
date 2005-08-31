@@ -44,7 +44,7 @@ import java.util.*;
  * @since 3.0
  */
 
-public class RFC2965Spec extends CookieSpecBase {
+public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport {
 
     /**
     * Cookie Response Header  name for cookies processed
@@ -1192,5 +1192,20 @@ public class RFC2965Spec extends CookieSpecBase {
         public void format(StringBuffer buffer, Cookie cookie) {
             formatter.format(buffer, new NameValuePair("$Version", "1"));
         }
+        
+        
+    }
+
+    public int getVersion() {
+        return 1;
+    }
+
+    public Header getVersionHeader() {
+        ParameterFormatter formatter = new ParameterFormatter();
+        StringBuffer buffer = new StringBuffer();
+        formatter.format(buffer, new NameValuePair("$Version",
+                Integer.toString(getVersion())));
+        return new Header("Cookie2", buffer.toString(), true);
     }
 }
+

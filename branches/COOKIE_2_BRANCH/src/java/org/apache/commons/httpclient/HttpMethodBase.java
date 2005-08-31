@@ -39,6 +39,7 @@ import java.util.Collection;
 import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.cookie.CookieVersionSupport;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.protocol.Protocol;
@@ -1191,24 +1192,11 @@ public abstract class HttpMethodBase implements HttpMethod {
                     getRequestHeaderGroup().addHeader(new Header("Cookie", s, true));
                 }
             }
-            // add a Cookie2 request header specifying the highest cookie version
-            // this client understands. There is no harm in always sending it.
-            // TODO (jain): need to refactor this into spec class somehow
-            getRequestHeaderGroup().addHeader(buildCookie2RequestHeader(matcher));
+            if (matcher instanceof CookieVersionSupport) {
+                Header ver = ((CookieVersionSupport)matcher).getVersionHeader();
+                getRequestHeaderGroup().addHeader(ver);
+            }
         }
-    }
-
-    /**
-     * Builds Cookie2 request header.
-     * @param spec
-     */
-    protected Header buildCookie2RequestHeader(CookieSpec spec) {
-        ParameterFormatter formatter = new ParameterFormatter();
-        StringBuffer buffer = new StringBuffer();
-        formatter.format(buffer, new NameValuePair("$Version",
-                Integer.toString(CookiePolicy.getCookieVersionBySpec(spec))));
-        Header header = new Header("Cookie2", buffer.toString(), true);
-        return header;
     }
 
     /**

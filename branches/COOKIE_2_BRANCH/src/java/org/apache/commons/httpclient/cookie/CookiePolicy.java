@@ -320,11 +320,5 @@ public abstract class CookiePolicy {
     public static CookieSpec getCompatibilitySpec() {
         return getSpecByPolicy(COMPATIBILITY);
     }
-
-    public static int getCookieVersionBySpec(CookieSpec spec) {
-        if ((spec instanceof RFC2109Spec) ||
-            (spec instanceof RFC2965Spec))
-            return 1;
-        return 0;
-    }
+    
 }
