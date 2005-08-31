@@ -737,8 +737,7 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
     public static void assertEquals(int[] expected, int[] actual) {
         if (Arrays.equals(expected, actual))
             return;
-        // TODO: uses 1.5 specifc methods
-        //failNotEquals(null, Arrays.toString(expected), Arrays.toString(actual));
+        failNotEquals(null, intarrayToString(expected), intarrayToString(actual));
     }
 
     static private void failNotEquals(String message, Object expected, Object actual) {
@@ -748,8 +747,20 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
     static private String format(String message, Object expected, Object actual) {
         String formatted= "";
         if (message != null)
-            formatted = message+" ";
-        return formatted + "expected:<"+expected+"> but was:<"+actual+">";
+            formatted = message + " ";
+        return formatted + "expected:<" + expected + "> but was:<" + actual + ">";
+    }
+
+    static private String intarrayToString(int[] arr) {
+        StringBuffer buffer = new StringBuffer();
+        buffer.append("[");
+        for (int i = 0, len = arr.length; i < len; i++) {
+            buffer.append(arr[i]);
+            if (i < (len - 1))
+                buffer.append(", ");
+        }
+        buffer.append("]");
+        return buffer.toString();
     }
 
 }
