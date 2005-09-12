@@ -557,8 +557,7 @@ class HttpMethodDirector {
 	 * @return <code>true</code> if the redirect was successful
 	 */
 	private boolean processRedirectResponse(final HttpMethod method)
-     throws RedirectException  
-    {
+     throws RedirectException {
 		//get the location header to find out where to redirect to
 		Header locationHeader = method.getResponseHeader("location");
 		if (locationHeader == null) {
