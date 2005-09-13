@@ -1,6 +1,9 @@
 
 Changes since Release Candidate 3:
 
+ * 36369 - Custom Proxy-Connection header no longer gets overwritten
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 36595 - Do not attempt to retry aborted methods
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
