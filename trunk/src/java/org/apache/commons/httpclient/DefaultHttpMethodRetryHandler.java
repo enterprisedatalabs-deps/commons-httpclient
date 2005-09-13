@@ -91,6 +91,12 @@ public class DefaultHttpMethodRetryHandler implements HttpMethodRetryHandler {
         if (exception == null) {
             throw new IllegalArgumentException("Exception parameter may not be null");
         }
+        // HttpMethod interface is the WORST thing ever done to HttpClient
+        if (method instanceof HttpMethodBase) {
+        	if (((HttpMethodBase)method).isAborted()) {
+                return false;
+        	}
+        }
         if (executionCount > this.retryCount) {
             // Do not retry if over max retry count
             return false;
