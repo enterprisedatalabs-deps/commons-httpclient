@@ -1,6 +1,9 @@
 
 Changes since Release Candidate 3:
 
+ * 36595 - Do not attempt to retry aborted methods
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 36140 - ParameterParser changed to correctly differentiate between empty and 
            null (no value) parameters
            Contributed by Oleg Kalnichevski <olegk at apache.org>
