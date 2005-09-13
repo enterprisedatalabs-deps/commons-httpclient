@@ -29,10 +29,12 @@ package org.apache.commons.httpclient;
 
 import java.io.IOException;
 
+import org.apache.commons.httpclient.methods.GetMethod;
 import org.apache.commons.httpclient.methods.PostMethod;
 import org.apache.commons.httpclient.methods.StringRequestEntity;
 import org.apache.commons.httpclient.server.HttpRequestHandler;
 import org.apache.commons.httpclient.server.SimpleHttpServerConnection;
+import org.apache.commons.httpclient.server.SimpleProxy;
 import org.apache.commons.httpclient.server.SimpleRequest;
 import org.apache.commons.httpclient.server.SimpleResponse;
 
@@ -215,5 +217,36 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         assertFalse(connman.getConection().isOpen());
     }
 
+    public void testProxyConnClose() throws Exception {
+        this.server.setHttpService(new EchoService());
+        this.proxy = new SimpleProxy();
+        this.client.getHostConfiguration().setProxy(
+            proxy.getLocalAddress(), 
+            proxy.getLocalPort());                
+
+        AccessibleHttpConnectionManager connman = new AccessibleHttpConnectionManager();
+        
+        this.client.setHttpConnectionManager(connman);
+        
+        GetMethod httpget = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+        	httpget.releaseConnection();
+        }
+        assertTrue(connman.getConection().isOpen());
+
+        httpget = new GetMethod("/test/");
+        httpget.setRequestHeader("Proxy-Connection", "Close");
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+        	httpget.releaseConnection();
+        }
+        assertFalse(connman.getConection().isOpen());
+        assertEquals("Close", httpget.getRequestHeader("Proxy-Connection").getValue());
+    }
+
+    
 }
 

@@ -1262,7 +1262,9 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.addProxyConnectionHeader("
                   + "HttpState, HttpConnection)");
         if (!conn.isTransparent()) {
-            setRequestHeader("Proxy-Connection", "Keep-Alive");
+        	if (getRequestHeader("Proxy-Connection") == null) {
+                addRequestHeader("Proxy-Connection", "Keep-Alive");
+        	}
         }
     }
 
