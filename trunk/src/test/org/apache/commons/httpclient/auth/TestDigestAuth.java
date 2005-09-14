@@ -179,7 +179,8 @@ public class TestDigestAuth extends TestCase {
         AuthScheme authscheme = new DigestScheme();
         authscheme.processChallenge(challenge);
         String response = authscheme.authenticate(cred, method);
-        assertTrue(response.indexOf("nc=00000001") > 0);
+        assertTrue(response.indexOf("nc=00000001") > 0); // test for quotes
+        assertTrue(response.indexOf("qop=auth") > 0); // test for quotes
         Map table = AuthChallengeParser.extractParams(response);
         assertEquals(username, table.get("username"));
         assertEquals(realm, table.get("realm"));
