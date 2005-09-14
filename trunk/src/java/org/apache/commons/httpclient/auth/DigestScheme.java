@@ -111,7 +111,6 @@ public class DigestScheme extends RFC2617Scheme {
         super();
         this.complete = false;
         this.formatter = new ParameterFormatter();
-        this.formatter.setAlwaysUseQuotes(true);
     }
 
     /**
@@ -491,6 +490,9 @@ public class DigestScheme extends RFC2617Scheme {
             if (i > 0) {
                 buffer.append(", ");
             }
+            boolean noQuotes = "nc".equals(param.getName()) ||
+                               "qop".equals(param.getName());
+            this.formatter.setAlwaysUseQuotes(!noQuotes);
             this.formatter.format(buffer, param);
         }
         return buffer.toString();

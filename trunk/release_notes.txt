@@ -1,6 +1,9 @@
 
 Changes since Release Candidate 3:
 
+ * 36372 - nonce-count in digest auth should not be quoted
+           Contributed by Ortwin Glueck <oglueck at apache.org>
+           
  * 36369 - Custom Proxy-Connection header no longer gets overwritten
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
@@ -21,7 +24,7 @@ Changes since Release Candidate 3:
 
  * 35642 - Do not retry if host is unreachable. This ensures a connection timeout
            will be obeyed.
-           Contributed by Ortwin Gl�ck <oglueck at apache.org>
+           Contributed by Ortwin Glueck <oglueck at apache.org>
            
  * 35815 - SimpleHttpConnectionManager now logs warnings when it detects it is
            being used incorrectly. 
