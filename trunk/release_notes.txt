@@ -1,6 +1,11 @@
 
 Changes since Release Candidate 3:
 
+ * 36339 - Request is no longer retried if preemptive authentication fails
+           and Basic is the only supported authentication scheme advertised
+           by the target server
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 36372 - nonce-count in digest auth should not be quoted
            Contributed by Ortwin Glueck <oglueck at apache.org>
            
