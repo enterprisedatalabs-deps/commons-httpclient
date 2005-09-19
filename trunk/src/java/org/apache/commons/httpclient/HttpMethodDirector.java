@@ -159,8 +159,10 @@ class HttpMethodDirector {
                     {
                         LOG.debug("Preemptively sending default basic credentials");
                         method.getHostAuthState().setPreemptive();
+                        method.getHostAuthState().setAuthAttempted(true);
                         if (this.conn.isProxied()) {
                             method.getProxyAuthState().setPreemptive();
+                            method.getProxyAuthState().setAuthAttempted(true);
                         }
                     }
                 }
@@ -665,10 +667,6 @@ class HttpMethodDirector {
         throws MalformedChallengeException, AuthenticationException  
     {
         AuthState authstate = method.getHostAuthState();
-        if (authstate.isPreemptive()) {
-            authstate.invalidate();
-            authstate.setAuthRequested(true);
-        }
         Map challenges = AuthChallengeParser.parseChallenges(
             method.getResponseHeaders(WWW_AUTH_CHALLENGE));
         if (challenges.isEmpty()) {
@@ -733,10 +731,6 @@ class HttpMethodDirector {
         throws MalformedChallengeException, AuthenticationException
     {  
         AuthState authstate = method.getProxyAuthState();
-        if (authstate.isPreemptive()) {
-            authstate.invalidate();
-            authstate.setAuthRequested(true);
-        }
         Map proxyChallenges = AuthChallengeParser.parseChallenges(
             method.getResponseHeaders(PROXY_AUTH_CHALLENGE));
         if (proxyChallenges.isEmpty()) {

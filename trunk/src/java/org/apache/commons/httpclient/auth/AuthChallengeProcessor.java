@@ -143,7 +143,8 @@ public final class AuthChallengeProcessor {
         if (challenges == null) {
             throw new IllegalArgumentException("Challenge map may not be null"); 
         }
-        if (state.getAuthScheme() == null) {
+        
+        if (state.isPreemptive() || state.getAuthScheme() == null) {
             // Authentication not attempted before
             state.setAuthScheme(selectAuthScheme(challenges));
         }

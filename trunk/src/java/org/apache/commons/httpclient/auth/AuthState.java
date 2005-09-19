@@ -38,6 +38,8 @@ package org.apache.commons.httpclient.auth;
  */
 public class AuthState {
 
+    public static final String PREEMPTIVE_AUTH_SCHEME = "basic";
+    
     /** Actual authentication scheme */
     private AuthScheme authScheme = null;
 
@@ -116,7 +118,7 @@ public class AuthState {
             if (this.authScheme != null) {
                 throw new IllegalStateException("Authentication state already initialized");
             }
-            this.authScheme = AuthPolicy.getAuthScheme("basic");
+            this.authScheme = AuthPolicy.getAuthScheme(PREEMPTIVE_AUTH_SCHEME);
             this.preemptive = true;
         }
     }
@@ -137,8 +139,15 @@ public class AuthState {
      * @param authScheme the {@link AuthScheme authentication scheme}
      */
     public void setAuthScheme(final AuthScheme authScheme) {
+        if (authScheme == null) {
+            invalidate();
+            return;
+        }
+        if (this.preemptive && !(this.authScheme.getClass().isInstance(authScheme))) {
+            this.preemptive = false;
+            this.authAttempted = false;
+        }
         this.authScheme = authScheme;
-        this.preemptive = false;
     }
 
     /**

@@ -410,7 +410,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertNotNull(authstate.getAuthScheme());
         assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
         assertNotNull(authstate.getRealm());
-        assertFalse(authstate.isPreemptive());
+        assertTrue(authstate.isPreemptive());
     }
 
     public void testCustomAuthorizationHeader() throws Exception {
@@ -551,4 +551,36 @@ public class TestBasicAuth extends HttpClientTestBase {
         assertEquals("test", authstate.getRealm());
     }
 
+    public void testPreemptiveAuthorizationFailure() throws Exception {
+        UsernamePasswordCredentials creds = 
+            new UsernamePasswordCredentials("testuser", "testpass");
+        UsernamePasswordCredentials wrongcreds = 
+            new UsernamePasswordCredentials("testuser", "garbage");
+        
+        HttpRequestHandlerChain handlerchain = new HttpRequestHandlerChain();
+        handlerchain.appendHandler(new AuthRequestHandler(creds));
+        handlerchain.appendHandler(new HttpServiceHandler(new FeedbackService()));
+
+        HttpState state = new HttpState();
+        state.setCredentials(AuthScope.ANY, wrongcreds);
+        this.client.setState(state);
+        this.client.getParams().setAuthenticationPreemptive(true);
+        
+        this.server.setRequestHandler(handlerchain);
+
+        GetMethod httpget = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget);
+        } finally {
+            httpget.releaseConnection();
+        }
+        assertNotNull(httpget.getStatusLine());
+        assertEquals(HttpStatus.SC_UNAUTHORIZED, httpget.getStatusLine().getStatusCode());
+        AuthState authstate = httpget.getHostAuthState();
+        assertNotNull(authstate.getAuthScheme());
+        assertTrue(authstate.getAuthScheme() instanceof BasicScheme);
+        assertEquals("test", authstate.getRealm());
+        assertTrue(authstate.isPreemptive());
+    }
+    
 }
