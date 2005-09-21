@@ -242,7 +242,7 @@ public class HttpMethodParams extends DefaultHttpParams {
     /**
      * Sets the method retry handler parameter.
      * <p>
-     * This parameter expects a value of type {@link HttpMethodRetryHandler}.
+     * This parameter expects a value of type {@link org.apache.commons.httpclient.HttpMethodRetryHandler}.
      * </p>
      */ 
     public static final String RETRY_HANDLER = "http.method.retry-handler";
