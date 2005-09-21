@@ -222,14 +222,14 @@ public class RFC2109Spec extends CookieSpecBase {
             value = "";
         }
         formatParam(buffer, new NameValuePair(cookie.getName(), value), version);
-        if (cookie.getDomain() != null 
+        if ((cookie.getPath() != null) && cookie.isPathAttributeSpecified()) {
+          buffer.append("; ");
+          formatParam(buffer, new NameValuePair("$Path", cookie.getPath()), version);
+        }
+        if ((cookie.getDomain() != null) 
             && cookie.isDomainAttributeSpecified()) {
             buffer.append("; ");
             formatParam(buffer, new NameValuePair("$Domain", cookie.getDomain()), version);
-        }
-        if (cookie.getPath() != null && cookie.isPathAttributeSpecified()) {
-            buffer.append("; ");
-            formatParam(buffer, new NameValuePair("$Path", cookie.getPath()), version);
         }
     }
 
