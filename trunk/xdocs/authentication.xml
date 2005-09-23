@@ -252,6 +252,21 @@ client.getParams().setParameter(AuthPolicy.AUTH_SCHEME_PRIORITY, authPrefs);</so
          <strong>Workaround:</strong> Disable stale connection check or upgrade to Java 1.4 or above.
          </p>         
         </li>
+        <li>
+         <p>
+          <strong>Cannot authenticate with Microsoft IIS using NTLM authentication scheme</strong>
+         </p>
+         <p>
+           NT Lan Manager (NTLM) authentication is a proprietary, closed challenge/response authentication 
+           protocol for Microsoft Windows. Only some details about NTLM protocol are available through 
+           reverse engineering. HttpClient provides limited support for what is known as NTLMv1, the early 
+           version of the NTLM protocol. HttpClient does not support NTLMv2 at all.
+         </p>
+         <p>
+         <strong>Workaround:</strong> Disable NTLMv2. For details refer to this Microsoft Support
+         <a href="http://support.microsoft.com/default.aspx?scid=KB;en-us;239869">Article</a>
+         </p>         
+        </li>
       </ol>
       
     </section>

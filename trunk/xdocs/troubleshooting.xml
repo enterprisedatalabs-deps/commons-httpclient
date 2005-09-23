@@ -32,6 +32,16 @@
           <em>HttpClient</em> as described in the <a
         href="tutorial.html">tutorial</a>.</li>
 
+        <li>Set the <code>User-Agent</code> request header to masquerade <em>HttpClient
+        </em> as a popular browser such as IE or Firefox. Certain web sites are optimized
+        to work with just one or a number of specific browser applications. These sites 
+        frequently reject requests originating from user agents they do not recognize.
+        For example, setting the <code>User-Agent</code> request header to <code>
+        Mozilla/4.0 (compatible; MSIE 6.0; Windows NT 5.0)</code> would deceive the target 
+        server into believing that the request was issues by Microsoft Internet Explorer 
+        6.0 on Windows 2000.
+        </li>
+
         <li>Set the <a href="logging.html">logging level</a> to debug and check
         the output for the cause of the problem.</li>
 

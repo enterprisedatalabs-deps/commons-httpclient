@@ -38,9 +38,21 @@ import org.apache.commons.httpclient.Credentials;
  * to request authentication credentials if no credentials have been given 
  * or given credentials are incorrect. 
  * </p>
- * 
+ * <p>
+ * HttpClient makes no provisions to check whether the same credentials have 
+ * been tried already. It is a responsibility of the custom credentials 
+ * provider to keep track of authentication attempts and to ensure that 
+ * credentials known to be invalid are not retried. HttpClient will simply 
+ * store the set of credentials returned by the custom credentials provider 
+ * in the {@link HttpState http state} object and will attempt to use these 
+ * credentials for all subsequent requests with the given authentication 
+ * scope.
+ * </p>
+ * <p>
  * Classes implementing this interface must synchronize access to shared
  * data as methods of this interfrace may be executed from multiple threads 
+ * </p>
+ * 
  * 
  * @author Ortwin Glueck
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>

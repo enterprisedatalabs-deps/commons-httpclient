@@ -49,7 +49,7 @@ import org.apache.commons.logging.LogFactory;
  * not requiring the client to remember to read the entire contents of the
  * response.</p>
  *
- * @author Ortwin Glück
+ * @author Ortwin Glueck
  * @author Sean C. Sullivan
  * @author Martin Elwin
  * @author Eric Johnson

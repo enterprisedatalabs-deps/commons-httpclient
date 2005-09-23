@@ -33,7 +33,7 @@ package org.apache.commons.httpclient.util;
  * <p>
  * Executes a task with a specified timeout.
  * </p>
- * @author Ortwin Glück
+ * @author Ortwin Glueck
  * @author <a href="mailto:mbowler@GargoyleSoftware.com">Mike Bowler</a>
  * @version $Revision$
  * @since 2.0
