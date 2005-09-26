@@ -1211,6 +1211,8 @@ public class HttpConnection {
     protected void closeSocketAndStreams() {
         LOG.trace("enter HttpConnection.closeSockedAndStreams()");
 
+        isOpen = false;
+        
         // no longer care about previous responses...
         lastResponseInputStream = null;
 
@@ -1246,7 +1248,7 @@ public class HttpConnection {
                 // ignored
             }
         }
-        isOpen = false;
+        
         tunnelEstablished = false;
         usingSecureSocket = false;
     }
