@@ -1,7 +1,7 @@
 
 Changes since Release Candidate 3:
 
- * 36791 - fixed HttpConnection#isOpen flag concurrency problem
+ * 36791 - Fixed HttpConnection#isOpen flag concurrency problem
            Contributed by Jean-Marie White <jmwhite5 at yahoo.com>
 
  * 36339 - Request is no longer retried if preemptive authentication fails
