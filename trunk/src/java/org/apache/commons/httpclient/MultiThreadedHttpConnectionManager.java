@@ -734,38 +734,20 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @return a new connection or <code>null</code> if none are available
          */
         public synchronized HttpConnection createConnection(HostConfiguration hostConfiguration) {
-            
-            HttpConnectionWithReference connection = null;
-
             HostConnectionPool hostPool = getHostPool(hostConfiguration);
-
-            if ((hostPool.numConnections < getMaxConnectionsPerHost()) 
-                && (numConnections < getMaxTotalConnections())) {
-
-                if (LOG.isDebugEnabled()) {
-                    LOG.debug("Allocating new connection, hostConfig=" + hostConfiguration);
-                }
-                connection = new HttpConnectionWithReference(hostConfiguration);
-                connection.getParams().setDefaults(MultiThreadedHttpConnectionManager.this.params);
-                connection.setHttpConnectionManager(MultiThreadedHttpConnectionManager.this);
-                numConnections++;
-                hostPool.numConnections++;
-        
-                // store a reference to this connection so that it can be cleaned up
-                // in the event it is not correctly released
-                storeReferenceToConnection(connection, hostConfiguration, this);
-
-            } else if (LOG.isDebugEnabled()) {
-                if (hostPool.numConnections >= getMaxConnectionsPerHost()) {
-                    LOG.debug("No connection allocated, host pool has already reached "
-                        + "maxConnectionsPerHost, hostConfig=" + hostConfiguration
-                        + ", maxConnectionsPerhost=" + getMaxConnectionsPerHost());
-                } else {
-                    LOG.debug("No connection allocated, maxTotalConnections reached, "
-                        + "maxTotalConnections=" + getMaxTotalConnections());
-                }
+            if (LOG.isDebugEnabled()) {
+                LOG.debug("Allocating new connection, hostConfig=" + hostConfiguration);
             }
-            
+            HttpConnectionWithReference connection = new HttpConnectionWithReference(
+                    hostConfiguration);
+            connection.getParams().setDefaults(MultiThreadedHttpConnectionManager.this.params);
+            connection.setHttpConnectionManager(MultiThreadedHttpConnectionManager.this);
+            numConnections++;
+            hostPool.numConnections++;
+    
+            // store a reference to this connection so that it can be cleaned up
+            // in the event it is not correctly released
+            storeReferenceToConnection(connection, hostConfiguration, this);
             return connection;
         }
     

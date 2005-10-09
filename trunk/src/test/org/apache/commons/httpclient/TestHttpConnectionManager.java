@@ -23,9 +23,6 @@
  * individuals on behalf of the Apache Software Foundation.  For more
  * information on the Apache Software Foundation, please see
  * <http://www.apache.org/>.
- *
- * [Additional notices, if required by prior licensing conditions]
- *
  */
 
 package org.apache.commons.httpclient;
@@ -480,8 +477,8 @@ public class TestHttpConnectionManager extends HttpClientTestBase {
         try {
             // this should fail quickly since the connection has not been released
             connectionManager.getConnectionWithTimeout(host2, 100);
-            fail("a httpConnection should not be available");
-        } catch (ConnectTimeoutException e) {
+            fail("ConnectionPoolTimeoutException should not be available");
+        } catch (ConnectionPoolTimeoutException e) {
             // this should throw an exception
         }
         
@@ -492,9 +489,65 @@ public class TestHttpConnectionManager extends HttpClientTestBase {
         try {
             // there should be a connection available now
             connection2 = connectionManager.getConnectionWithTimeout(host2, 100);
-        } catch (ConnectTimeoutException e) {
+        } catch (ConnectionPoolTimeoutException e) {
             e.printStackTrace();
             fail("a httpConnection should have been available: " + e);
+        }
+    }    
+
+    /**
+     * Tests the MultiThreadedHttpConnectionManager's ability to restrict the maximum number 
+     * of connections per host.
+     */    
+    public void testMaxConnectionsPerHost() throws Exception {
+        
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.getParams().setDefaultMaxConnectionsPerHost(1);
+        connectionManager.getParams().setMaxTotalConnections(100);
+
+        HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        HostConfiguration host2 = new HostConfiguration();
+        host2.setHost("host2", -1, "http");
+
+        HostConfiguration host3 = new HostConfiguration();
+        host3.setHost("host3", -1, "http");
+
+        connectionManager.getParams().setMaxConnectionsPerHost(host1, 3);
+        connectionManager.getParams().setMaxConnectionsPerHost(host2, 2);
+
+        // Host1
+        HttpConnection connection1 = connectionManager.getConnectionWithTimeout(host1, 1000);
+        HttpConnection connection2 = connectionManager.getConnectionWithTimeout(host1, 1000);
+        HttpConnection connection3 = connectionManager.getConnectionWithTimeout(host1, 1000);
+        try {
+            // this should fail quickly since the connection has not been released
+            connectionManager.getConnectionWithTimeout(host1, 100);
+            fail("ConnectionPoolTimeoutException should not be available");
+        } catch (ConnectionPoolTimeoutException e) {
+            // expected
+        }
+        
+        // Host2
+        connection1 = connectionManager.getConnectionWithTimeout(host2, 1000);
+        connection2 = connectionManager.getConnectionWithTimeout(host2, 1000);
+        try {
+            // this should fail quickly since the connection has not been released
+            connectionManager.getConnectionWithTimeout(host2, 100);
+            fail("ConnectionPoolTimeoutException should not be available");
+        } catch (ConnectionPoolTimeoutException e) {
+            // expected
+        }
+
+        // Host3 (should use the default per host value)
+        connection1 = connectionManager.getConnectionWithTimeout(host3, 1000);
+        try {
+            // this should fail quickly since the connection has not been released
+            connectionManager.getConnectionWithTimeout(host3, 100);
+            fail("ConnectionPoolTimeoutException should not be available");
+        } catch (ConnectionPoolTimeoutException e) {
+            // expected
         }
     }    
 
