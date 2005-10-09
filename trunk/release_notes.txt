@@ -1,6 +1,9 @@
 
 Changes since Release Candidate 3:
 
+ * 36882 - Max connections per host setting did not work
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 36791 - Fixed HttpConnection#isOpen flag concurrency problem
            Contributed by Jean-Marie White <jmwhite5 at yahoo.com>
 
