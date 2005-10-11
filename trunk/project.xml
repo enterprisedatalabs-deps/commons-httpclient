@@ -6,7 +6,7 @@
   <id>commons-httpclient</id>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>3.0-rc3</currentVersion>
+  <currentVersion>3.0-rc4</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -32,6 +32,11 @@
     <url>http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/trunk</url>
   </repository>
   <versions>
+    <version>
+      <id>3.0-rc4</id>
+      <name>3.0-rc4</name>
+      <tag>HTTPCLIENT_3_0_RC4</tag>
+    </version>
     <version>
       <id>3.0-rc3</id>
       <name>3.0-rc3</name>
@@ -318,8 +323,8 @@
   </build>
 
   <reports>
-  	<report>maven-changelog-plugin</report>
-   	<report>maven-changes-plugin</report>
+   <report>maven-changelog-plugin</report>
+    <report>maven-changes-plugin</report>
     <report>maven-developer-activity-plugin</report>
     <report>maven-file-activity-plugin</report>
     <report>maven-javadoc-plugin</report>

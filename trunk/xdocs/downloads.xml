@@ -14,7 +14,7 @@
          The following releases are avilable for download:
        </p>
        <ul>
-         <li>3.0-RC3 - 26 June 2005 - 
+         <li>3.0-RC4 - 11 October 2005 - 
             <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
@@ -51,7 +51,7 @@
          <source><![CDATA[
 <dependency>
     <id>commons-httpclient</id>
-    <version>3.0-rc3</version>
+    <version>3.0-rc4</version>
     <url>http://jakarta.apache.org/commons/httpclient/3.0/</url>
 </dependency>
          ]]></source>

@@ -1,4 +1,5 @@
-
+Release 3.0 Release Candidate 4
+-------------------
 Changes since Release Candidate 3:
 
  * 36882 - Max connections per host setting did not work

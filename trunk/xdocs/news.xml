@@ -10,6 +10,14 @@
   </properties>
 
   <body>
+        <section name="11 October 2005 - HttpClient 3.0 RC4 released">
+            <p>
+                The Jakarta Commons HttpClient project is pleased to announce the fourth and hopefully final 
+		release candidate of HttpClient 3.0.  RC4 fixes a number of hard to find bugs left over in the 
+		previous release. We strongly recommend that all users upgrade 
+		to HttpClient 3.0 RC4. Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+        </section>    
         <section name="26 June 2005 - HttpClient 3.0 RC3 released">
             <p>
                 The Jakarta Commons HttpClient project is pleased to announce the third release
