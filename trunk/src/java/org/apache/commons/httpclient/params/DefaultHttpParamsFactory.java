@@ -118,9 +118,9 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         if (preemptiveDefault != null) {
             preemptiveDefault = preemptiveDefault.trim().toLowerCase();
             if (preemptiveDefault.equals("true")) {
-                params.setParameter(HttpClientParams.PREEMPTIVE_AUTHENTICATION, "on");
+                params.setParameter(HttpClientParams.PREEMPTIVE_AUTHENTICATION, Boolean.TRUE);
             } else if (preemptiveDefault.equals("false")) {
-                params.setParameter(HttpClientParams.PREEMPTIVE_AUTHENTICATION, "off");
+                params.setParameter(HttpClientParams.PREEMPTIVE_AUTHENTICATION, Boolean.FALSE);
             }
         }
         
