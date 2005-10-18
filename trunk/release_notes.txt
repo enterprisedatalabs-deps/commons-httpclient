@@ -1,3 +1,9 @@
+Changes since Release Candidate 4:
+
+ * 37129 - HttpConnection changed to use a protocol socket factory registered 
+           for 'http' protocol instead of DefaultProtocolSocketFactory when 
+           connecting to a proxy to establish a secure tunnel
+
 Release 3.0 Release Candidate 4
 -------------------
 Changes since Release Candidate 3:
