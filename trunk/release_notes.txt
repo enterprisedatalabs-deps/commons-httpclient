@@ -1,8 +1,12 @@
 Changes since Release Candidate 4:
 
+ * 37154 - UsernamePasswordCredentials.equals(null) no longer causes NPE
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 37129 - HttpConnection changed to use a protocol socket factory registered 
            for 'http' protocol instead of DefaultProtocolSocketFactory when 
            connecting to a proxy to establish a secure tunnel
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
 
 Release 3.0 Release Candidate 4
 -------------------
