@@ -194,13 +194,11 @@ public class UsernamePasswordCredentials implements Credentials {
      * @return  <code>true</code> if the object is equivalent.
      */
     public boolean equals(Object o) {
-        if (o == this) {
-            return true;
-        }
-
+        if (o == null) return false;
+        if (this == o) return true;
         // note - to allow for sub-classing, this checks that class is the same
         // rather than do "instanceof".
-        if (o.getClass() == this.getClass() ) {
+        if (this.getClass().equals(o.getClass())) {
             UsernamePasswordCredentials that = (UsernamePasswordCredentials) o;
 
             if (LangUtils.equals(this.userName, that.userName)

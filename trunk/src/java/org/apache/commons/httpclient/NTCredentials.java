@@ -175,9 +175,8 @@ public class NTCredentials extends UsernamePasswordCredentials {
      * @return <code>true</code> if all of the credentials match.
      */
     public boolean equals(Object o) {
-        if (this == o)
-            return true;
-
+        if (o == null) return false;
+        if (this == o) return true;
         if (super.equals(o) ) {
             if (o instanceof NTCredentials) {
                 NTCredentials that = (NTCredentials) o;
