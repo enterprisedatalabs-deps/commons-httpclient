@@ -99,7 +99,8 @@ public class MultipartRequestEntity implements RequestEntity {
         return bytes;
     }
     
-    private Part[] parts;
+    /** The MIME parts as set by the constructor */
+    protected Part[] parts;
     
     private byte[] multipartBoundary;
     
@@ -121,7 +122,16 @@ public class MultipartRequestEntity implements RequestEntity {
         this.params = params;
     }
 
-    private byte[] getMultipartBoundary() {
+    /**
+     * Returns the MIME boundary string that is used to demarcate boundaries of
+     * this part. The first call to this method will implicitly create a new
+     * boundary string. To create a boundary string first the 
+     * HttpMethodParams.MULTIPART_BOUNDARY parameter is considered. Otherwise 
+     * a random one is generated.
+     * 
+     * @return The boundary string of this entity in ASCII encoding.
+     */
+    protected byte[] getMultipartBoundary() {
         if (multipartBoundary == null) {
             String temp = (String) params.getParameter(HttpMethodParams.MULTIPART_BOUNDARY);
             if (temp != null) {

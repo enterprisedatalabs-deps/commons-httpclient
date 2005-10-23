@@ -122,7 +122,7 @@ public abstract class Part {
     /**
      * Return the boundary string.
      * @return the boundary string
-     * @deprecated 
+     * @deprecated uses a constant string. Rather use {@link #getPartBoundary}
      */
     public static String getBoundary() {
         return BOUNDARY;
