@@ -238,7 +238,6 @@ public class TestCookieNetscapeDraft extends TestCookieBase {
     /**
      * Tests Netscape specific expire attribute parsing.
      */
-    
     public void testNetscapeCookieExpireAttribute() throws Exception {
         CookieSpec cookiespec = new NetscapeDraftSpec();
         Header header = new Header("Set-Cookie", 
@@ -256,6 +255,21 @@ public class TestCookieNetscapeDraft extends TestCookieBase {
         }
     }
 
+    /**
+     * Tests Netscape specific expire attribute without a time zone.
+     */
+    public void testNetscapeCookieExpireAttributeNoTimeZone() throws Exception {
+        CookieSpec cookiespec = new NetscapeDraftSpec();
+        Header header = new Header("Set-Cookie", 
+            "name=value; expires=Thu, 01-Jan-2006 00:00:00 ");
+        try {
+            cookiespec.parse("myhost.mydomain.com", 80, "/", false, header );
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
+    
     /**
      * Tests if cookie values with embedded comma are handled correctly.
      */
