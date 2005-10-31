@@ -1,5 +1,9 @@
 Changes since Release Candidate 4:
 
+ * 37197 - Preemptive auth flag no longer disregarded when tunneling 
+           SSL connections via a proxy
+           Contributed by wynand <wolman at gmail.com>
+
  * 37154 - UsernamePasswordCredentials.equals(null) no longer causes NPE
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
