@@ -201,7 +201,6 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
 
         finishLastResponse(httpConnection);
         
-        if (!inUse) LOG.warn(MISUSE_MESSAGE);
         inUse = false;
 
         // track the time the connection was made idle
