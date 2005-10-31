@@ -478,6 +478,12 @@ class HttpMethodDirector {
             if (!this.conn.isOpen()) {
                 this.conn.open();
             }
+            if (this.params.isAuthenticationPreemptive()
+                    || this.state.isAuthenticationPreemptive()) {
+                LOG.debug("Preemptively sending default basic credentials");
+                this.connectMethod.getProxyAuthState().setPreemptive();
+                this.connectMethod.getProxyAuthState().setAuthAttempted(true);
+            }
             try {
                 authenticateProxy(this.connectMethod);
             } catch (AuthenticationException e) {
