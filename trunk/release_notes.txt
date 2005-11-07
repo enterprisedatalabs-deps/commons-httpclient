@@ -1,5 +1,10 @@
 Changes since Release Candidate 4:
 
+ * 37256 - Fixed bug causing MultipartRequestEntity to miscalculate the 
+           total content length if any of the parts returns a negative
+           content length value
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 37197 - Preemptive auth flag no longer disregarded when tunneling 
            SSL connections via a proxy
            Contributed by wynand <wolman at gmail.com>
