@@ -160,7 +160,7 @@ class HttpMethodDirector {
                         LOG.debug("Preemptively sending default basic credentials");
                         method.getHostAuthState().setPreemptive();
                         method.getHostAuthState().setAuthAttempted(true);
-                        if (this.conn.isProxied()) {
+                        if (this.conn.isProxied() && !this.conn.isSecure()) {
                             method.getProxyAuthState().setPreemptive();
                             method.getProxyAuthState().setAuthAttempted(true);
                         }
@@ -227,7 +227,9 @@ class HttpMethodDirector {
     
     private void authenticate(final HttpMethod method) {
         try {
-            authenticateProxy(method);
+            if (this.conn.isProxied() && !this.conn.isSecure()) {
+                authenticateProxy(method);
+            }
             authenticateHost(method);
         } catch (AuthenticationException e) {
             LOG.error(e.getMessage(), e);

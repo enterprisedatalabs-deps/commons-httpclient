@@ -767,6 +767,11 @@ public class TestProxy extends HttpClientTestBase {
         try {
             this.client.executeMethod(get);
             assertEquals(HttpStatus.SC_OK, get.getStatusCode());
+            if (isUseSSL()) {
+                assertNull(get.getRequestHeader("Proxy-Authorization"));
+            } else {
+                assertNotNull(get.getRequestHeader("Proxy-Authorization"));
+            }
         } finally {
             get.releaseConnection();
         }
