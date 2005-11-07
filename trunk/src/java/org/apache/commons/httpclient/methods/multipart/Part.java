@@ -419,7 +419,11 @@ public abstract class Part {
         for (int i = 0; i < parts.length; i++) {
             // set the part boundary before we calculate the part's length
             parts[i].setPartBoundary(partBoundary);
-            total += parts[i].length();
+            long l = parts[i].length();
+            if (l < 0) {
+                return -1;
+            }
+            total += l;
         }
         total += EXTRA_BYTES.length;
         total += partBoundary.length;
