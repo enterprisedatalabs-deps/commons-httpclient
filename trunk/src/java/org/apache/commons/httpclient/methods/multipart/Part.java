@@ -323,6 +323,9 @@ public abstract class Part {
      */
     public long length() throws IOException {
         LOG.trace("enter length()");
+        if (lengthOfData() < 0) {
+            return -1;
+        }
         ByteArrayOutputStream overhead = new ByteArrayOutputStream();
         sendStart(overhead);
         sendDispositionHeader(overhead);

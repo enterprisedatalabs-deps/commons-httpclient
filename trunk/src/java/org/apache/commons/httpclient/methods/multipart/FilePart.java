@@ -99,9 +99,6 @@ public class FilePart extends PartBase {
         if (partSource == null) {
             throw new IllegalArgumentException("Source may not be null");
         }
-        if (partSource.getLength() < 0) {
-            throw new IllegalArgumentException("Source length must be >= 0");
-        }
         this.source = partSource;
     }
         

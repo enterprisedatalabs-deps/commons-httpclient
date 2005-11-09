@@ -31,7 +31,9 @@
 
 package org.apache.commons.httpclient;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 
 import junit.framework.Test;
 import junit.framework.TestSuite;
@@ -41,6 +43,7 @@ import org.apache.commons.httpclient.methods.multipart.ByteArrayPartSource;
 import org.apache.commons.httpclient.methods.multipart.FilePart;
 import org.apache.commons.httpclient.methods.multipart.MultipartRequestEntity;
 import org.apache.commons.httpclient.methods.multipart.Part;
+import org.apache.commons.httpclient.methods.multipart.PartSource;
 import org.apache.commons.httpclient.methods.multipart.StringPart;
 
 /**
@@ -118,5 +121,59 @@ public class TestMultipartPost extends HttpClientTestBase {
         assertTrue(body.indexOf("Content-Transfer-Encoding: binary") >= 0);
         assertTrue(body.indexOf("Hello") >= 0);
     }
-}
 
+    /**
+     * Test that the body consisting of a file part of unknown length can be posted.
+     */
+
+    public class TestPartSource implements PartSource {
+        private String fileName;
+        private byte[] data;
+
+        public TestPartSource(String fileName, byte[] data) {
+            this.fileName = fileName;
+            this.data = data;
+        }
+
+        public long getLength() {
+            return -1;
+        }
+
+        public String getFileName() {
+            return fileName;
+        }
+
+        public InputStream createInputStream() throws IOException {
+            return new ByteArrayInputStream(data);
+        }
+
+    }
+    
+    public void testPostFilePartUnknownLength() throws Exception {
+        
+        this.server.setHttpService(new EchoService());
+
+        String enc = "ISO-8859-1";
+        PostMethod method = new PostMethod();
+        byte[] content = "Hello".getBytes(enc);
+        MultipartRequestEntity entity = new MultipartRequestEntity(
+            new Part[] { 
+                new FilePart(
+                    "param1", 
+                    new TestPartSource("filename.txt", content), 
+                     "text/plain", 
+                     enc) },
+             method.getParams());
+        method.setRequestEntity(entity);
+
+        client.executeMethod(method);
+
+        assertEquals(200,method.getStatusCode());
+        String body = method.getResponseBodyAsString();
+        assertTrue(body.indexOf("Content-Disposition: form-data; name=\"param1\"; filename=\"filename.txt\"") >= 0);
+        assertTrue(body.indexOf("Content-Type: text/plain; charset="+enc) >= 0);
+        assertTrue(body.indexOf("Content-Transfer-Encoding: binary") >= 0);
+        assertTrue(body.indexOf("Hello") >= 0);
+    }
+    
+}
