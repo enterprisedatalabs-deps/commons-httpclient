@@ -674,7 +674,7 @@ public abstract class HttpMethodBase implements HttpMethod {
                 int limit = getParams().getIntParameter(HttpMethodParams.BUFFER_WARN_TRIGGER_LIMIT, 1024*1024);
                 if ((contentLength == -1) || (contentLength > limit)) {
                     LOG.warn("Going to buffer response body of large or unknown size. "
-                            +"Using getResponseAsStream instead is recommended.");
+                            +"Using getResponseBodyAsStream instead is recommended.");
                 }
                 LOG.debug("Buffering response body");
                 ByteArrayOutputStream outstream = new ByteArrayOutputStream(
