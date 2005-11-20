@@ -381,6 +381,17 @@ public class TestCookieCompatibilitySpec extends TestCookieBase {
         assertEquals("Version", 0, parsed[0].getVersion());
     }
  
+    public void testParseNoName() throws Exception {
+        Header header = new Header("Set-Cookie","=stuff; path=/");
+
+        CookieSpec cookiespec = new CookieSpecBase();
+        try {
+            Cookie[] parsed = cookieParse(cookiespec, "127.0.0.1", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
  
     public void testParseNoValue() throws Exception {
         Header header = new Header("Set-Cookie","cookie-name=");
