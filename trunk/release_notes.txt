@@ -1,5 +1,9 @@
 Changes since Release Candidate 4:
 
+ * 37526 - Fixed incorrect processing of HTTP parameters with an 
+           empty name
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 37256 - Fixed bug causing MultipartRequestEntity to miscalculate the 
            total content length if any of the parts returns a negative
            content length value
