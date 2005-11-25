@@ -50,14 +50,16 @@
          project.xml with one of the following blocks:</p>
          <source><![CDATA[
 <dependency>
-    <id>commons-httpclient</id>
+    <groupId>commons-httpclient</groupId>
+    <artifactId>commons-httpclient</artifactId>
     <version>3.0-rc4</version>
     <url>http://jakarta.apache.org/commons/httpclient/3.0/</url>
 </dependency>
          ]]></source>
          <source><![CDATA[
 <dependency>
-    <id>commons-httpclient</id>
+    <groupId>commons-httpclient</groupId>
+    <artifactId>commons-httpclient</artifactId>
     <version>2.0.2</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>

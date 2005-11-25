@@ -3,10 +3,11 @@
 <project>
   <pomVersion>3</pomVersion>
   <name>HttpClient</name>
-  <id>commons-httpclient</id>
+  <groupId>commons-httpclient</groupId>
+  <artifactId>commons-httpclient</artifactId>
   <gumpRepositoryId>jakarta-commons-httpclient</gumpRepositoryId>
   <inceptionYear>2001</inceptionYear>
-  <currentVersion>3.0-rc4</currentVersion>
+  <currentVersion>3.0-rc5-SNAPSHOT</currentVersion>
   <package>org.apache.commons.httpclient</package>
 
   <organization>
@@ -290,17 +291,20 @@
 
   <dependencies>
     <dependency>
-      <id>junit</id>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
       <version>3.8.1</version>
       <url>http://www.junit.org/</url>
     </dependency>
     <dependency>
-      <id>commons-logging</id>
+      <groupId>commons-logging</groupId>
+      <artifactId>commons-logging</artifactId>
       <version>1.0.3</version>
       <url>http://jakarta.apache.org/commons/logging/</url>
     </dependency>
     <dependency>
-      <id>commons-codec</id>
+      <groupId>commons-codec</groupId>
+      <artifactId>commons-codec</artifactId>
       <version>1.2</version>
       <url>http://jakarta.apache.org/commons/codec/</url>
     </dependency>
