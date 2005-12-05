@@ -261,7 +261,7 @@ public class ProxyClient {
     /**
      * A connection manager that creates a single connection.  Meant to be used only once.
      */
-    class DummyConnectionManager implements HttpConnectionManager {
+    static class DummyConnectionManager implements HttpConnectionManager {
 
         private HttpConnection httpConnection;
         

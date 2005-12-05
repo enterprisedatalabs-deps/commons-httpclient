@@ -503,7 +503,7 @@ public class HostConfiguration implements Cloneable {
     /**
      * @see java.lang.Object#hashCode()
      */
-    public int hashCode() {
+    public synchronized int hashCode() {
         int hash = LangUtils.HASH_SEED;
         hash = LangUtils.hashCode(hash, this.host);
         hash = LangUtils.hashCode(hash, this.proxyHost);

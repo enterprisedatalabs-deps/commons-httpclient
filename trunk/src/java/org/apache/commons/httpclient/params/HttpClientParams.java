@@ -199,12 +199,12 @@ public class HttpClientParams extends HttpMethodParams {
 
     public void makeStrict() {
         super.makeStrict();
-        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(true));
+        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, Boolean.TRUE);
     }
 
 
     public void makeLenient() {
         super.makeLenient();
-        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(false));
+        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, Boolean.FALSE);
     }
 }

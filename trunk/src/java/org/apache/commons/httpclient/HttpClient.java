@@ -389,7 +389,7 @@ public class HttpClient {
         }
         
         HttpMethodDirector methodDirector = new HttpMethodDirector(
-                this.httpConnectionManager,
+                getHttpConnectionManager(),
                 hostconfig,
                 this.params,
                 (state == null ? getState() : state));

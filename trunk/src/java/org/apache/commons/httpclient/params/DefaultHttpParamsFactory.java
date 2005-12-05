@@ -39,8 +39,6 @@ import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.util.DateUtil;
 
 /**
- * TODO: comment type
- * 
  * @since 3.0
  */
 public class DefaultHttpParamsFactory implements HttpParamsFactory {

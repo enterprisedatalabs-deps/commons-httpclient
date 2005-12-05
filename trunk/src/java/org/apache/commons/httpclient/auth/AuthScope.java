@@ -69,7 +69,7 @@ public class AuthScope {
      * In the future versions of HttpClient the use of this parameter will be 
      * discontinued.  
      */
-    public static AuthScope ANY = new AuthScope(ANY_HOST, ANY_PORT, ANY_REALM, ANY_SCHEME);
+    public static final AuthScope ANY = new AuthScope(ANY_HOST, ANY_PORT, ANY_REALM, ANY_SCHEME);
 
     /** The authentication scheme the credentials apply to. */
     private String scheme = null;

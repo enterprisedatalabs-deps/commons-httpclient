@@ -475,7 +475,7 @@ public class HttpMethodParams extends DefaultHttpParams {
      * strictly adhere to the HTTP specification.  
      */
     public void makeStrict() {
-        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(true));
+        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, Boolean.TRUE);
         setIntParameter(STATUS_LINE_GARBAGE_LIMIT, 0);
     }
 
@@ -486,7 +486,7 @@ public class HttpMethodParams extends DefaultHttpParams {
      * the HTTP protocol specification (RFC 2616 and other relevant RFCs).
      */
     public void makeLenient() {
-        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, new Boolean(false));
+        setParameters(PROTOCOL_STRICTNESS_PARAMETERS, Boolean.FALSE);
         setIntParameter(STATUS_LINE_GARBAGE_LIMIT, Integer.MAX_VALUE);
     }
 

@@ -62,7 +62,7 @@ public class HttpConnectionManagerParams extends HttpConnectionParams {
      * {@link org.apache.commons.httpclient.HostConfiguration#ANY_HOST_CONFIGURATION}.
      * </p>
      */
-    public static String MAX_HOST_CONNECTIONS = "http.connection-manager.max-per-host";
+    public static final String MAX_HOST_CONNECTIONS = "http.connection-manager.max-per-host";
 
     /** 
      * Defines the maximum number of connections allowed overall. This value only applies
@@ -71,7 +71,7 @@ public class HttpConnectionManagerParams extends HttpConnectionParams {
      * This parameter expects a value of type {@link Integer}.
      * </p>
      */
-    public static String MAX_TOTAL_CONNECTIONS = "http.connection-manager.max-total";
+    public static final String MAX_TOTAL_CONNECTIONS = "http.connection-manager.max-total";
     
     /**
      * Sets the default maximum number of connections allowed for a given

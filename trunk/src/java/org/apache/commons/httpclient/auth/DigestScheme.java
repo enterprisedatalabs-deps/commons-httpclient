@@ -459,10 +459,8 @@ public class DigestScheme extends RFC2617Scheme {
         String uri = getParameter("uri");
         String realm = getParameter("realm");
         String nonce = getParameter("nonce");
-        String nc = getParameter("nc");
         String opaque = getParameter("opaque");
         String response = digest;
-        String qop = getParameter("qop");
         String algorithm = getParameter("algorithm");
 
         List params = new ArrayList(20);

@@ -129,7 +129,7 @@ public class StatusLine {
             throw new HttpException("Status-Line '" + statusLine + "' is not valid"); 
         }
         //save the original Status-Line
-        this.statusLine = new String(statusLine);
+        this.statusLine = statusLine;
     }
 
 

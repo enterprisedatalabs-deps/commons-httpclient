@@ -71,7 +71,7 @@ public class FilePart extends PartBase {
     protected static final String FILE_NAME = "; filename=";
 
     /** Attachment's file name as a byte array */
-    protected static final byte[] FILE_NAME_BYTES = 
+    private static final byte[] FILE_NAME_BYTES = 
         EncodingUtil.getAsciiBytes(FILE_NAME);
 
     /** Source of the file part. */
