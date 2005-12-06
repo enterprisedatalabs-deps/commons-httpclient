@@ -111,6 +111,7 @@
         </source>
       </subsection>
 
+      <!-- re-enable when issue #37712 is fixed
       <subsection name="Default">
         <p>The default cookie specification can be set by defining the default cookie
         policy on <code>CookiePolicy</code>.</p>
@@ -119,6 +120,7 @@
         CookiePolicy.registerCookieSpec(CookiePolicy.DEFAULT, <Some CookieSpec>);
         ]]></source>
       </subsection>
+      -->
     </section>
 
     <section name="Common Problems">
