@@ -108,6 +108,7 @@ public class IdleConnectionTimeoutThread extends Thread {
      */
     public synchronized void shutdown() {
         this.shutdown = true;
+        this.notifyAll();
     }
     
     /**
@@ -117,7 +118,7 @@ public class IdleConnectionTimeoutThread extends Thread {
      * 
      * @see HttpConnectionManager#closeIdleConnections(long)
      */
-    public void setConnectionTimeout(long connectionTimeout) {
+    public synchronized void setConnectionTimeout(long connectionTimeout) {
         if (shutdown) {
             throw new IllegalStateException("IdleConnectionTimeoutThread has been shutdown");
         }
@@ -129,7 +130,7 @@ public class IdleConnectionTimeoutThread extends Thread {
      *  
      * @param timeoutInterval The timeout interval in milliseconds
      */
-    public void setTimeoutInterval(long timeoutInterval) {
+    public synchronized void setTimeoutInterval(long timeoutInterval) {
         if (shutdown) {
             throw new IllegalStateException("IdleConnectionTimeoutThread has been shutdown");
         }
