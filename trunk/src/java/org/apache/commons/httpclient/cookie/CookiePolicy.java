@@ -47,6 +47,7 @@ import org.apache.commons.logging.LogFactory;
  *   management practices (even if they are not 100% standards compliant)
  *   <li><tt>NETSCAPE</tt>: Netscape cookie draft compliant
  *   <li><tt>RFC_2109</tt>: RFC2109 compliant (default)
+ *   <li><tt>IGNORE_COOKIES</tt>: do not automcatically process cookies
  *  </ul>
  * 
  * @author <a href="mailto:oleg@ural.ru">Oleg Kalnichevski</a>
@@ -206,10 +207,10 @@ public abstract class CookiePolicy {
 
     /**
      * @return default cookie policy
-     *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      * 
-     * @deprecated Use {@link CookiePolicy#getCookieSpec(String)}
-     * @see #DEFAULT 
+     * @deprecated Use {@link #getDefaultSpec()}
+     * 
+     * @see #getDefaultSpec()
      */
     public static int getDefaultPolicy() {
         return defaultPolicy;
@@ -218,7 +219,6 @@ public abstract class CookiePolicy {
 
     /**
      * @param policy new default cookie policy
-     *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      * 
      * @deprecated Use {@link CookiePolicy#registerCookieSpec(String, Class)}
      * @see #DEFAULT 
@@ -230,7 +230,6 @@ public abstract class CookiePolicy {
     /**
      * @param policy cookie policy to get the CookieSpec for
      * @return cookie specification interface for the given policy
-     *  <tt>(COMPATIBILITY | NETSCAPE_DRAFT | RFC2109)</tt>
      * 
      * @deprecated Use {@link CookiePolicy#getCookieSpec(String)} 
      */

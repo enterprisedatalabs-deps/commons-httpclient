@@ -54,6 +54,8 @@
         <p>RFC2109 is available at
         <a href="http://www.w3.org/Protocols/rfc2109/rfc2109.txt">http://www.w3.org/Protocols/rfc2109/rfc2109.txt</a>
         </p>
+
+        <p>RFC2109 is the default cookie policy used by HttpClient.</p>
       </subsection>
 
       <subsection name="Browser Compatibility">
@@ -121,6 +123,20 @@
         ]]></source>
       </subsection>
       -->
+    </section>
+
+    <section name="Manual handling of cookies">
+      <p>The cookie management API of HttpClient can co-exist with the manual 
+      cookie handling. One can manually set request <code>Cookie</code> 
+      headers or process response <code>Set-Cookie</code> headers in addition 
+      or instead of the automatic cookie management</p>
+
+        <source><![CDATA[
+        HttpMethod method = new GetMethod();
+        method.getParams().setCookiePolicy(CookiePolicy.IGNORE_COOKIES);
+        method.setRequestHeader("Cookie", "special-cookie=value");
+        ]]></source>
+
     </section>
 
     <section name="Common Problems">

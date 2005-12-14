@@ -60,6 +60,11 @@ public interface CookieSpec {
 
     /**
       * Parse the <tt>"Set-Cookie"</tt> header value into Cookie array.
+      * 
+      * <p>This method will not perform the validation of the resultant
+      * {@link Cookie}s</p> 
+      *
+      * @see #validate(String, int, String, boolean, Cookie)
       *
       * @param host the host which sent the <tt>Set-Cookie</tt> header
       * @param port the port which sent the <tt>Set-Cookie</tt> header
@@ -77,6 +82,11 @@ public interface CookieSpec {
 
     /**
       * Parse the <tt>"Set-Cookie"</tt> Header into an array of Cookies.
+      *
+      * <p>This method will not perform the validation of the resultant
+      * {@link Cookie}s</p> 
+      *
+      * @see #validate(String, int, String, boolean, Cookie)
       *
       * @param host the host which sent the <tt>Set-Cookie</tt> header
       * @param port the port which sent the <tt>Set-Cookie</tt> header

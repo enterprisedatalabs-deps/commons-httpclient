@@ -53,10 +53,20 @@ public class StringRequestEntity implements RequestEntity {
     /** The content type (i.e. text/html; charset=EUC-JP). */
     private String contentType;
     
-
     /**
-     * Creates a new entity with the given content
+     * <p>Creates a new entity with the given content. This constructor 
+     * will use the default platform charset to convert the content string 
+     * and will provide no content type.</p>
      *  
+     * <p>This constructor may be deprecated or changed to use the 
+     * default HTTP content charset (ISO-8859-1) in the release 3.1</p>
+     * 
+     * <p>It is strongly recommended to use 
+     * {@link #StringRequestEntity(String, String, String)} constructor 
+     * instead.</p>
+     * 
+     * @see #StringRequestEntity(String, String, String)
+     * 
      * @param content The content to set.
      */
     public StringRequestEntity(String content) {
