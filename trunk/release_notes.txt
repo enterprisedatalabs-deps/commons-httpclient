@@ -1,3 +1,5 @@
+Release 3.0 
+-------------------
 Changes since Release Candidate 4:
 
  * 37526 - Fixed incorrect processing of HTTP parameters with an 

@@ -14,7 +14,7 @@
          The following releases are avilable for download:
        </p>
        <ul>
-         <li>3.0-RC4 - 11 October 2005 - 
+         <li>3.0 - 19 December 2005 - 
             <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
@@ -29,13 +29,12 @@
          Nightly source drops and binary builds can be obtained at the following URLs:
        </p>
        <ul>
-           <li>STABLE - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient2/">latest from the 2.0 branch</a></li>
-           <li>DEVELOPMENT - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD(3.0)</a> - <b>Please note that this code is no longer 2.0 API compatible.</b></li>
+           <li>STABLE 3.0 <b>recommended</b> - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD(3.0)</a> - <b>Please note that this code is not API compatible with 2.0.</b></li>
+           <li>STABLE 2.0 - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient2/">latest from the 2.0 branch</a></li>
        </ul>
        <p>
          The latest <a href="http://jakarta.apache.org/gump/">Gump</a> generated binary
          can be obtained <a href="http://gump.covalent.net/jars/latest/jakarta-commons/">here</a>.
-         <b>Please note that nightly drops are no longer 2.0 API compatible.</b>
        </p>
        <p>
          The Subversion repository for <em>HttpClient</em> can be
@@ -52,8 +51,8 @@
 <dependency>
     <groupId>commons-httpclient</groupId>
     <artifactId>commons-httpclient</artifactId>
-    <version>3.0-rc4</version>
-    <url>http://jakarta.apache.org/commons/httpclient/3.0/</url>
+    <version>3.0</version>
+    <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
          <source><![CDATA[
@@ -61,7 +60,7 @@
     <groupId>commons-httpclient</groupId>
     <artifactId>commons-httpclient</artifactId>
     <version>2.0.2</version>
-    <url>http://jakarta.apache.org/commons/httpclient/</url>
+    <url>http://jakarta.apache.org/commons/httpclient/2.0/</url>
 </dependency>
          ]]></source>
            <p>There are also other jar versions available.  You can check
