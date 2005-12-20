@@ -16,6 +16,48 @@
 		This release fixes all of the bugs discovered in RC4. As before, we strongly recommend that all users upgrade 
 		to HttpClient 3.0. Please <a href="downloads.html">download</a> and enjoy.
             </p>
+	    <p>HttpClient 3.0 provides the following new features:
+	        <ul>
+   		    <li>Architecture
+		        <ul>
+			    <li>New preference architecture</li>
+			    <li>Improved exception handling framework</li>
+			    <li>Granular non-standards configuration and tracking</li>
+			    <li>Improved HTTP Version configuration and tracking</li>
+			    <li>Support for streaming entities</li>
+			    <li>Support for tunneled HTTP proxies via the ProxyClient</li>
+			    <li>Ability to abort execution of HTTP methods</li>
+			</ul>
+		     </li>
+		     <li>Connection management
+		        <ul>
+			    <li>Support for closing idle connections</li>
+			    <li>Support for JDK1.4 connect timeout through reflection</li>
+			    <li>Support for connection manager shutdown</li>
+			</ul>
+		     </li>
+		     <li>Authentication
+		        <ul>
+			    <li>Improved authentication framework</li>
+			    <li>Plug-in mechanism for authentication modules</li>
+			    <li>Interactive authentication support</li>
+			    <li>Alternate authentication support</li>
+			</ul>
+		     </li>
+		     <li>Cookie management
+		        <ul>
+			    <li>Cookie specification plug-in mechanism</li>
+			    <li>'Ignore cookies' cookie policy</li>
+			    <li>Improved Netscape cookie support</li>
+			</ul>
+		     </li>
+		     <li>Redirects
+		        <ul>
+			    <li>Cross-site redirect support</li>
+			</ul>
+		     </li>
+		</ul>
+	    </p>
         </section>    
         <section name="11 October 2005 - HttpClient 3.0 RC4 released">
             <p>
