@@ -131,13 +131,13 @@
       <name>HttpClient Developer List</name>
       <subscribe>httpclient-dev-subscribe@jakarta.apache.org</subscribe>
       <unsubscribe>httpclient-dev-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://mail-archives.apache.org/eyebrowse/SummarizeList?listId=281</archive>
+      <archive>http://mail-archives.apache.org/mod_mbox/jakarta-httpclient-dev/</archive>
     </mailingList>
     <mailingList>
       <name>HttpClient User List</name>
       <subscribe>httpclient-user-subscribe@jakarta.apache.org</subscribe>
       <unsubscribe>httpclient-user-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://mail-archives.apache.org/eyebrowse/SummarizeList?listId=280</archive>
+      <archive>http://mail-archives.apache.org/mod_mbox/jakarta-httpclient-user/</archive>
     </mailingList>
   </mailingLists>
 
