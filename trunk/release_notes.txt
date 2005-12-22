@@ -1,3 +1,8 @@
+Changes since Release 3.0:
+
+ * 37988 - Fixed bug in URI#toString() causing user name / password to 
+           stripped from the resultant String
+
 Release 3.0 
 -------------------
 Changes since Release Candidate 4:
