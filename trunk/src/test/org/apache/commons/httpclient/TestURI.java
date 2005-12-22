@@ -181,6 +181,12 @@ public class TestURI extends TestCase {
         
     }
 
+    public void testTestURIAuthorityString() throws Exception {
+        URI url = new URI("ftp", "user:password", "localhost", -1, "/");
+        assertEquals("ftp://user:password@localhost/", url.toString());
+        assertEquals("user:password@localhost", url.getAuthority());
+    }
+    
     public void testTestHttpUrlAuthorityString() throws Exception {
         HttpURL url = new HttpURL("localhost", -1, "/");
         assertEquals("http://localhost/", url.toString());

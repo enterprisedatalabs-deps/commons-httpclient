@@ -2263,17 +2263,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         if (_is_net_path) {
             buf.append("//");
             if (_authority != null) { // has_authority
-                if (_userinfo != null) { // by default, remove userinfo part
-                    if (_host != null) {
-                        buf.append(_host);
-                        if (_port != -1) {
-                            buf.append(':');
-                            buf.append(_port);
-                        }
-                    }
-                } else {
-                    buf.append(_authority);
-                }
+                buf.append(_authority);
             }
         }
         if (_opaque != null && _is_opaque_part) {
