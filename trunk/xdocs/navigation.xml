@@ -16,7 +16,7 @@
       <item name="News" href="/news.html"/>
       <item name="Status" href="/status.html"/>
       <item name="Download" href="/downloads.html"/>
-      <item name="Applications" href="http://wiki.apache.org/jakarta-httpclient/HttpClientPowered"/>
+      <item name="Wiki" href="http://wiki.apache.org/jakarta-httpclient/"/>
       <item name="User Guide" href="/userguide.html">
         <item name="Authentication Guide" href="/authentication.html"/>
         <item name="Character Encodings" href="/charencodings.html"/>
