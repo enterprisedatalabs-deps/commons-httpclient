@@ -1,9 +1,15 @@
 Changes since Release 3.0:
 
- * 38139 - Calling MultiThreadedHttpConnectionManager.setMaxTotalConnections(int) had no effect
+ * 38004 - Fixed bug causing cyclic redirects when virtual host is set
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+ * 38139 - Calling deprecated MultiThreadedHttpConnectionManager.setMaxTotalConnections(int) 
+           had no effect
+           Contributed by Ortwin Glueck <oglueck at apache.org>
 
  * 37988 - Fixed bug in URI#toString() causing user name / password to 
            stripped from the resultant String
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
 
 Release 3.0 
 -------------------

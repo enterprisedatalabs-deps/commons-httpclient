@@ -604,7 +604,10 @@ class HttpMethodDirector {
 					LOG.debug("Redirect URI is not absolute - parsing as relative");
 					redirectUri = new URI(currentUri, redirectUri);
 				}
-			}
+			} else {
+                // Reset the default params
+                method.getParams().setDefaults(this.params);
+            }
             method.setURI(redirectUri);
             hostConfiguration.setHost(redirectUri);
 		} catch (URIException e) {
