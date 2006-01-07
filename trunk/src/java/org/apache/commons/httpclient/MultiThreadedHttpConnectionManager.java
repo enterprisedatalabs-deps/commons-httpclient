@@ -337,7 +337,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      * {@link HttpConnectionManager#getParams()}.
      */
     public void setMaxTotalConnections(int maxTotalConnections) {
-        this.params.getMaxTotalConnections();
+        this.params.setMaxTotalConnections(maxTotalConnections);
     }
 
     /**
