@@ -304,7 +304,15 @@ public class DigestScheme extends RFC2617Scheme {
                     + credentials.getClass().getName());
         }
         getParameters().put("methodname", method.getName());
-        getParameters().put("uri", method.getPath());
+        StringBuffer buffer = new StringBuffer(method.getPath());
+        String query = method.getQueryString();
+        if (query != null) {
+            if (query.indexOf("?") != 0) {
+                buffer.append("?");
+            }
+            buffer.append(method.getQueryString());
+        }
+        getParameters().put("uri", buffer.toString());
         String charset = getParameter("charset");
         if (charset == null) {
             getParameters().put("charset", method.getParams().getCredentialCharset());

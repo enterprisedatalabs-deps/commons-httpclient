@@ -1,5 +1,8 @@
 Changes since Release 3.0:
 
+ * 38043 - Digest URI changed to include query parameters
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 38004 - Fixed bug causing cyclic redirects when virtual host is set
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
