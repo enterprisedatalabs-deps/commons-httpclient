@@ -272,8 +272,7 @@ public class URI implements Cloneable, Comparable, Serializable {
                 getProtocolCharset());
         // Set flag
         _is_opaque_part = true;
-        _fragment = fragment.toCharArray(); 
-
+        _fragment = fragment == null ? null : fragment.toCharArray(); 
         setURI();
     }
 

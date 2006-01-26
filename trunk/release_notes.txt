@@ -1,5 +1,8 @@
 Changes since Release 3.0:
 
+ * 38385 - Fixed NPE when creating URI from scheme specific part with null fragment
+           Contributed by Michele Vivoda <vivodamichele at hotmail.com>
+
  * 38043 - Digest URI changed to include query parameters
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
