@@ -124,6 +124,9 @@
     <branch>
       <tag>HTTPCLIENT_2_0_BRANCH</tag>
     </branch>
+    <branch>
+      <tag>HTTPCLIENT_3_0_BRANCH</tag>
+    </branch>
   </branches>
 
   <mailingLists>
@@ -283,6 +286,10 @@
     <contributor>
       <name>Laura Werner</name>
       <email>laura -at- lwerner.org</email>
+    </contributor>
+    <contributor>
+      <name>Mikael Wilstrom</name>
+      <email>mikael.wikstrom -at- it.su.se</email>
     </contributor>
   </contributors>
 
