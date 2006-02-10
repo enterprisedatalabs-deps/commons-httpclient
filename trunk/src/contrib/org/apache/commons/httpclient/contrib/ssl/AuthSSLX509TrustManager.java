@@ -31,7 +31,8 @@ package org.apache.commons.httpclient.contrib.ssl;
 
 import java.security.cert.X509Certificate;
 
-import com.sun.net.ssl.X509TrustManager;
+import javax.net.ssl.X509TrustManager;
+import java.security.cert.CertificateException;
 import org.apache.commons.logging.Log; 
 import org.apache.commons.logging.LogFactory;
 
@@ -69,9 +70,9 @@ public class AuthSSLX509TrustManager implements X509TrustManager
     }
 
     /**
-     * @see com.sun.net.ssl.X509TrustManager#isClientTrusted(X509Certificate[])
+     * @see javax.net.ssl.X509TrustManager#checkClientTrusted(X509Certificate[],String authType)
      */
-    public boolean isClientTrusted(X509Certificate[] certificates) {
+    public void checkClientTrusted(X509Certificate[] certificates,String authType) throws CertificateException {
         if (LOG.isInfoEnabled() && certificates != null) {
             for (int c = 0; c < certificates.length; c++) {
                 X509Certificate cert = certificates[c];
@@ -83,13 +84,13 @@ public class AuthSSLX509TrustManager implements X509TrustManager
                 LOG.info("  Issuer: " + cert.getIssuerDN());
             }
         }
-        return this.defaultTrustManager.isClientTrusted(certificates);
+        defaultTrustManager.checkClientTrusted(certificates,authType);
     }
 
     /**
-     * @see com.sun.net.ssl.X509TrustManager#isServerTrusted(X509Certificate[])
+     * @see javax.net.ssl.X509TrustManager#checkServerTrusted(X509Certificate[],String authType)
      */
-    public boolean isServerTrusted(X509Certificate[] certificates) {
+    public void checkServerTrusted(X509Certificate[] certificates,String authType) throws CertificateException {
         if (LOG.isInfoEnabled() && certificates != null) {
             for (int c = 0; c < certificates.length; c++) {
                 X509Certificate cert = certificates[c];
@@ -101,11 +102,11 @@ public class AuthSSLX509TrustManager implements X509TrustManager
                 LOG.info("  Issuer: " + cert.getIssuerDN());
             }
         }
-        return this.defaultTrustManager.isServerTrusted(certificates);
+        defaultTrustManager.checkServerTrusted(certificates,authType);
     }
 
     /**
-     * @see com.sun.net.ssl.X509TrustManager#getAcceptedIssuers()
+     * @see javax.net.ssl.X509TrustManager#getAcceptedIssuers()
      */
     public X509Certificate[] getAcceptedIssuers() {
         return this.defaultTrustManager.getAcceptedIssuers();
