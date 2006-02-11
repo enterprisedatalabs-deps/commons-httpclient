@@ -45,9 +45,12 @@ package org.apache.commons.httpclient.contrib.ssl;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketAddress;
 import java.net.UnknownHostException;
 
+import javax.net.SocketFactory;
 import javax.net.ssl.SSLPeerUnverifiedException;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.SSLSocket;
@@ -56,12 +59,9 @@ import javax.security.cert.X509Certificate;
 
 import org.apache.commons.httpclient.ConnectTimeoutException;
 import org.apache.commons.httpclient.params.HttpConnectionParams;
-import org.apache.commons.httpclient.protocol.ControllerThreadSocketFactory;
-import org.apache.commons.httpclient.protocol.ReflectionSocketFactory;
 import org.apache.commons.httpclient.protocol.SecureProtocolSocketFactory;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
-
 
 /**
  * A <code>SecureProtocolSocketFactory</code> that uses JSSE to create
@@ -199,19 +199,20 @@ public class StrictSSLProtocolSocketFactory
             throw new IllegalArgumentException("Parameters may not be null");
         }
         int timeout = params.getConnectionTimeout();
+        Socket socket = null;
+        
+        SocketFactory socketfactory = SSLSocketFactory.getDefault();
         if (timeout == 0) {
-            return createSocket(host, port, localAddress, localPort);
+            socket = socketfactory.createSocket(host, port, localAddress, localPort);
         } else {
-            // To be eventually deprecated when migrated to Java 1.4 or above
-            SSLSocket sslSocket = (SSLSocket) ReflectionSocketFactory.createSocket(
-                "javax.net.ssl.SSLSocketFactory", host, port, localAddress, localPort, timeout);
-            if (sslSocket == null) {
-                sslSocket = (SSLSocket) ControllerThreadSocketFactory.createSocket(
-                    this, host, port, localAddress, localPort, timeout);
-            }
-            verifyHostname(sslSocket);
-            return sslSocket;
+            socket = socketfactory.createSocket();
+            SocketAddress localaddr = new InetSocketAddress(localAddress, localPort);
+            SocketAddress remoteaddr = new InetSocketAddress(host, port);
+            socket.bind(localaddr);
+            socket.connect(remoteaddr, timeout);
         }
+        verifyHostname((SSLSocket)socket);
+        return socket;
     }
 
     /**
