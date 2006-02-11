@@ -98,13 +98,7 @@ public class EasyX509TrustManager implements X509TrustManager
             }
         }
         if ((certificates != null) && (certificates.length == 1)) {
-            X509Certificate certificate = certificates[0];
-            try {
-                certificate.checkValidity(); 
-            }
-            catch (CertificateException e) {
-                LOG.error(e.toString());
-            }
+            certificates[0].checkValidity();
         } else {
             standardTrustManager.checkServerTrusted(certificates,authType);
         }
