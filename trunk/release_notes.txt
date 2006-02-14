@@ -1,5 +1,8 @@
 Changes since Release 3.0:
 
+ * 38636 - Calling HttpState.clearCookies() is now safe from a different thread.
+           Contributed by Peter Dolberg <observewisdom at yahoo.com>
+
  * 38385 - Fixed NPE when creating URI from scheme specific part with null fragment
            Contributed by Michele Vivoda <vivodamichele at hotmail.com>
 

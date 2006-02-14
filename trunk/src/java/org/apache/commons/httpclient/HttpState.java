@@ -610,7 +610,7 @@ public class HttpState {
     /**
      * Clears all cookies.
      */
-    public void clearCookies() {
+    public synchronized void clearCookies() {
         this.cookies.clear();
     }
     
