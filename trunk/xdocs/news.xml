@@ -10,6 +10,11 @@
   </properties>
 
   <body>
+        <section name="27 February 2006 - HttpClient 2.x codebase declared 'End of Life'">
+            <p>
+                HttpClient 2.x will no longer be supported. There will be no more HttpClient 2.x releases
+            </p>
+        </section>    
         <section name="19 December 2005 - HttpClient 3.0 released">
             <p>
                 The Jakarta Commons HttpClient project is pleased to announce the release of HttpClient 3.0.  
