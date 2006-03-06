@@ -1,5 +1,8 @@
 Changes since Release 3.0:
 
+ * 38818 - Failed CONNECT no longer leaves connection in an inconsistent state
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
  * 38636 - Calling HttpState.clearCookies() is now safe from a different thread.
            Contributed by Peter Dolberg <observewisdom at yahoo.com>
 
