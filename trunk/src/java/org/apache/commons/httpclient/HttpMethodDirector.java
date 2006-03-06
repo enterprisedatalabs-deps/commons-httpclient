@@ -515,6 +515,7 @@ class HttpMethodDirector {
             this.connectMethod = null;
             return true;
         } else {
+            this.conn.close();
             return false;
         }
     }
