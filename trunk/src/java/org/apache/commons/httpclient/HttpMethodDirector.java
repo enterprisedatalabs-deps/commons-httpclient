@@ -472,7 +472,7 @@ class HttpMethodDirector {
     private boolean executeConnect() 
         throws IOException, HttpException {
 
-        this.connectMethod = new ConnectMethod();
+        this.connectMethod = new ConnectMethod(this.hostConfiguration);
         this.connectMethod.getParams().setDefaults(this.hostConfiguration.getParams());
         
         int code;

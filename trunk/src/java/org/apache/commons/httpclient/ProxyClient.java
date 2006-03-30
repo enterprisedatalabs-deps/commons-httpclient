@@ -189,7 +189,7 @@ public class ProxyClient {
             throw new IllegalStateException("secure protocol socket factory may not be used");
         }
         
-        ConnectMethod method = new ConnectMethod();
+        ConnectMethod method = new ConnectMethod(getHostConfiguration());
         method.getParams().setDefaults(getParams());
         
         DummyConnectionManager connectionManager = new DummyConnectionManager();
