@@ -36,7 +36,6 @@ import org.apache.commons.httpclient.params.HttpClientParams;
 import org.apache.commons.httpclient.params.HttpConnectionManagerParams;
 import org.apache.commons.httpclient.params.HttpParams;
 
-
 /**
  * A client that provides {@link java.net.Socket sockets} for communicating through HTTP proxies
  * via the HTTP CONNECT method.  This is primarily needed for non-HTTP protocols that wish to 
@@ -179,11 +178,15 @@ public class ProxyClient {
      */
     public ConnectResponse connect() throws IOException, HttpException {
         
-        if (getHostConfiguration().getProxyHost() == null) {
+        HostConfiguration hostconf = getHostConfiguration();
+        if (hostconf.getProxyHost() == null) {
             throw new IllegalStateException("proxy host must be configured");
         }
-        if (getHostConfiguration().getHost() == null) {
+        if (hostconf.getHost() == null) {
             throw new IllegalStateException("destination host must be configured");
+        }
+        if (hostconf.getProtocol().isSecure()) {
+            throw new IllegalStateException("secure protocol socket factory may not be used");
         }
         
         ConnectMethod method = new ConnectMethod();
@@ -194,7 +197,7 @@ public class ProxyClient {
         
         HttpMethodDirector director = new HttpMethodDirector(
             connectionManager,
-            getHostConfiguration(),
+            hostconf,
             getParams(),
             getState()
         );
