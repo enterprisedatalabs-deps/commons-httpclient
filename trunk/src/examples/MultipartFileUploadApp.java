@@ -176,7 +176,7 @@ public class MultipartFileUploadApp {
                             );
                         }
                     } catch (Exception ex) {
-                        appendMessage("Error: " + ex.getMessage());
+                        appendMessage("ERROR: " + ex.getClass().getName() + " "+ ex.getMessage());
                         ex.printStackTrace();
                     } finally {
                         filePost.releaseConnection();
