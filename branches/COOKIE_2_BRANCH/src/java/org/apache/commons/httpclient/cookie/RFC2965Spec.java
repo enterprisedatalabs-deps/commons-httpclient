@@ -38,12 +38,12 @@ import org.apache.commons.httpclient.util.ParameterFormatter;
 import java.util.*;
 
 /**
- * <p>RFC 2965 specific cookie management functions. *
- * @author @author jain.samit@gmail.com (Samit Jain)
+ * <p>RFC 2965 specific cookie management functions.</p>
+ * 
+ * @author jain.samit@gmail.com (Samit Jain)
  *
- * @since 3.0
+ * @since 3.1
  */
-
 public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport {
 
     /**
