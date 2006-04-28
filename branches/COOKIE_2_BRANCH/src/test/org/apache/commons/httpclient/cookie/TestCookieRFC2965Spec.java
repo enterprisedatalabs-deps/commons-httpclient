@@ -93,53 +93,56 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
      */
     public void testParsePath() throws Exception {
         CookieSpec cookiespec = new RFC2965Spec();
-        // path cannot be null
-        Header header = new Header("Set-Cookie2", "name=value;Path=;Version=1");
+        Header header = new Header("Set-Cookie2", "name=value;Path=/;Version=1;Path=");
         Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        //path cannot be blank
-        header = new Header("Set-Cookie2", "name=value;Path=\"   \";Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // valid path
-        header = new Header("Set-Cookie2", "name=value;Path=/;Version=1;Path=");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         // only the first occurence of path attribute is considered, others ignored
         Cookie2 cookie = (Cookie2) parsed[0];
         assertEquals("/", cookie.getPath());
         assertTrue(cookie.isPathAttributeSpecified());
+    }
 
+    public void testParsePathDefault() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
         // Path is OPTIONAL, defaults to the request path
-        header = new Header("Set-Cookie2", "name=value;Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/path" /* request path */, false, header);
+        Header header = new Header("Set-Cookie2", "name=value;Version=1");
+        Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/path" /* request path */, false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
-        cookie = (Cookie2) parsed[0];
+        Cookie2 cookie = (Cookie2) parsed[0];
         assertEquals("/path", cookie.getPath());
         assertFalse(cookie.isPathAttributeSpecified());
     }
 
+    public void testParseNullPath() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Path=;Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
+
+    public void testParseBlankPath() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Path=\"   \";Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
     /**
      * Test parsing cookie <tt>"Domain"</tt> attribute.
      */
     public void testParseDomain() throws Exception {
         CookieSpec cookiespec = new RFC2965Spec();
-        // domain cannot be null
-        Header header = new Header("Set-Cookie2", "name=value;Domain=;Version=1");
+        Header header = new Header("Set-Cookie2", "name=value;Domain=.domain.com;Version=1;Domain=");
         Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // domain cannot be blank
-        header = new Header("Set-Cookie2", "name=value;Domain=\"   \";Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        header = new Header("Set-Cookie2", "name=value;Domain=.domain.com;Version=1;Domain=");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         // only the first occurence of domain attribute is considered, others ignored
@@ -154,21 +157,70 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertEquals(1, parsed.length);
         cookie = (Cookie2) parsed[0];
         assertEquals(".domain.com", cookie.getDomain());
+    }
 
+    public void testParseDomainDefault() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
         // Domain is OPTIONAL, defaults to the request host
-        header = new Header("Set-Cookie2", "name=value;Version=1");
-        parsed = cookiespec.parse("www.domain.com" /* request host */, 80, "/", false, header);
+        Header header = new Header("Set-Cookie2", "name=value;Version=1");
+        Cookie[] parsed = cookiespec.parse("www.domain.com" /* request host */, 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
-        cookie = (Cookie2) parsed[0];
+        Cookie2 cookie = (Cookie2) parsed[0];
         assertEquals("www.domain.com", cookie.getDomain());
         assertFalse(cookie.isDomainAttributeSpecified());
+    }
+
+    public void testParseNullDomain() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        // domain cannot be null
+        Header header = new Header("Set-Cookie2", "name=value;Domain=;Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
+
+    public void testParseBlankDomain() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Domain=\"   \";Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
     }
 
     /**
      * Test parsing cookie <tt>"Port"</tt> attribute.
      */
     public void testParsePort() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Port=\"80,800,8000\";Version=1;Port=nonsense");
+        Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        // only the first occurence of port attribute is considered, others ignored
+        Cookie2 cookie = (Cookie2) parsed[0];
+        assertEquals(new int[] {80,800,8000}, cookie.getPorts());
+        assertTrue(cookie.isPortAttributeSpecified());
+    }
+
+    public void testParsePortDefault() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        // Port is OPTIONAL, cookie can be accepted from any port
+        Header header = new Header("Set-Cookie2", "name=value;Version=1");
+        Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        Cookie2 cookie = (Cookie2) parsed[0];
+        assertFalse(cookie.isPortAttributeSpecified());
+    }
+
+    public void testParseNullPort() throws Exception {
         CookieSpec cookiespec = new RFC2965Spec();
         // null port defaults to request port
         Header header = new Header("Set-Cookie2", "name=value;Port=;Version=1");
@@ -178,43 +230,40 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         Cookie2 cookie = (Cookie2) parsed[0];
         assertEquals(new int[] {80}, cookie.getPorts());
         assertTrue(cookie.isPortAttributeSpecified() && cookie.isPortAttributeBlank());
+    }
 
+    public void testParseBlankPort() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
         // blank port defaults to request port
-        header = new Header("Set-Cookie2", "name=value;Port=\"  \";Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80 /* request port */, "/", false, header);
+        Header header = new Header("Set-Cookie2", "name=value;Port=\"  \";Version=1");
+        Cookie[] parsed = cookiespec.parse("www.domain.com", 80 /* request port */, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
-        cookie = (Cookie2) parsed[0];
+        Cookie2 cookie = (Cookie2) parsed[0];
         assertEquals(new int[] {80}, cookie.getPorts());
         assertTrue(cookie.isPortAttributeSpecified() && cookie.isPortAttributeBlank());
+    }
 
-        // invalid port
-        header = new Header("Set-Cookie2", "name=value;Port=nonsense;Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
+    public void testParseInvalidPort() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Port=nonsense;Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
 
-        // all ports must be > 0
-        header = new Header("Set-Cookie2", "name=value;Port=\"80,-800,8000\";Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // valid ports
-        header = new Header("Set-Cookie2", "name=value;Port=\"80,800,8000\";Version=1;Port=nonsense");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNotNull(parsed);
-        assertEquals(1, parsed.length);
-        // only the first occurence of port attribute is considered, others ignored
-        cookie = (Cookie2) parsed[0];
-        assertEquals(new int[] {80,800,8000}, cookie.getPorts());
-        assertTrue(cookie.isPortAttributeSpecified());
-
-        // Port is OPTIONAL, cookie can be accepted from any port
-        header = new Header("Set-Cookie2", "name=value;Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNotNull(parsed);
-        assertEquals(1, parsed.length);
-        cookie = (Cookie2) parsed[0];
-        assertFalse(cookie.isPortAttributeSpecified());
+    public void testParseNegativePort() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Port=\"80,-800,8000\";Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
     }
 
     /**
@@ -236,19 +285,8 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
      */
     public void testParseVersion() throws Exception {
         CookieSpec cookiespec = new RFC2965Spec();
-        // version cannot ne null
-        Header header = new Header("Set-Cookie2", "name=value;Version=;");
+        Header header = new Header("Set-Cookie2", "name=value;Version=1;");
         Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // version must be > 0
-        header = new Header("Set-Cookie2", "name=value;Version=-1;");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // valid version
-        header = new Header("Set-Cookie2", "name=value;Version=1;");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         Cookie2 cookie = (Cookie2) parsed[0];
@@ -256,37 +294,73 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertTrue(cookie.isVersionAttributeSpecified());
     }
 
+    public void testParseNullVersion() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        // version cannot ne null
+        Header header = new Header("Set-Cookie2", "name=value;Version=;");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
+    
+    public void testParseNegativeVersion() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Version=-1;");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
     /**
      * test parsing cookie <tt>"Max-age"</tt> attribute.
      */
     public void testParseMaxage() throws Exception {
         CookieSpec cookiespec = new RFC2965Spec();
-        // max-age cannot be null
-        Header header = new Header("Set-Cookie2", "name=value;Max-age=;Version=1");
+        Header header = new Header("Set-Cookie2", "name=value;Max-age=3600;Version=1;Max-age=nonsense");
         Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // max-age must be > 0
-        header = new Header("Set-Cookie2", "name=value;Max-age=-3600;Version=1;");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
-        assertNull(parsed);
-
-        // valid max-age
-        header = new Header("Set-Cookie2", "name=value;Max-age=3600;Version=1;Max-age=nonsense");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         // only the first occurence of max-age attribute is considered, others ignored
         Cookie2 cookie = (Cookie2) parsed[0];
         assertFalse(cookie.isExpired());
+    }
 
+    public void testParseMaxageDefault() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
         // Max-age is OPTIONAL, defaults to session cookie
-        header = new Header("Set-Cookie2", "name=value;Version=1");
-        parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
+        Header header = new Header("Set-Cookie2", "name=value;Version=1");
+        Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
-        cookie = (Cookie2) parsed[0];
+        Cookie2 cookie = (Cookie2) parsed[0];
         assertFalse(cookie.isPersistent());
+    }
+
+    public void testParseNullMaxage() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Max-age=;Version=1");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
+    }
+
+    public void testParseNegativeMaxage() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Max-age=-3600;Version=1;");
+        try {
+            cookiespec.parse("www.domain.com", 80, "/", false, header);
+            fail("MalformedCookieException should have been thrown");
+        } catch (MalformedCookieException ex) {
+            // expected
+        }
     }
 
     /**
@@ -740,11 +814,11 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         failNotEquals(null, intarrayToString(expected), intarrayToString(actual));
     }
 
-    static private void failNotEquals(String message, Object expected, Object actual) {
+    public static void failNotEquals(String message, Object expected, Object actual) {
         fail(format(message, expected, actual));
     }
 
-    static private String format(String message, Object expected, Object actual) {
+    public static String format(String message, Object expected, Object actual) {
         String formatted= "";
         if (message != null)
             formatted = message + " ";

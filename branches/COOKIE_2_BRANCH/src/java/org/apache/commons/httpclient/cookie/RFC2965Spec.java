@@ -29,13 +29,20 @@
 
 package org.apache.commons.httpclient.cookie;
 
-import org.apache.commons.httpclient.NameValuePair;
-import org.apache.commons.httpclient.Cookie;
-import org.apache.commons.httpclient.HeaderElement;
-import org.apache.commons.httpclient.Header;
-import org.apache.commons.httpclient.util.ParameterFormatter;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Map;
+import java.util.StringTokenizer;
 
-import java.util.*;
+import org.apache.commons.httpclient.Cookie;
+import org.apache.commons.httpclient.Header;
+import org.apache.commons.httpclient.HeaderElement;
+import org.apache.commons.httpclient.NameValuePair;
+import org.apache.commons.httpclient.util.ParameterFormatter;
 
 /**
  * <p>RFC 2965 specific cookie management functions.</p>
@@ -250,26 +257,19 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                                     null,
                                     false,
                                     new int[] {port});
-
-                // cycle through the parameters
-                NameValuePair[] parameters = headerelement.getParameters();
-                // could be null. In case only a header element and no parameters.
-                if (parameters != null) {
-                    for (int j = 0; j < parameters.length; j++) {
-                        parseAttribute(parameters[j], cookie);
-                    }
-                }
-                cookies.add(cookie);
-            } catch (Exception e) {
-                //TODO(jain): when do we consider the header malformed and stop processing it?
-                // throw this cookie, continue processing other cookies in header
-                if (LOG.isDebugEnabled())
-                    LOG.debug("Error occured while parsing cookie: \"" +
-                              headerelement + "\". " + e);
+            } catch (IllegalArgumentException ex) {
+                throw new MalformedCookieException(ex.getMessage());
             }
+            NameValuePair[] parameters = headerelement.getParameters();
+            // could be null. In case only a header element and no parameters.
+            if (parameters != null) {
+                for (int j = 0; j < parameters.length; j++) {
+                    parseAttribute(parameters[j], cookie);
+                }
+            }
+            cookies.add(cookie);
+            // cycle through the parameters
         }
-        if (cookies.isEmpty())
-            return null;
         return (Cookie[]) cookies.toArray(new Cookie[cookies.size()]);
     }
 
