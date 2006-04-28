@@ -73,14 +73,4 @@ public interface CookieAttributeHandler {
    */
   boolean match(Cookie cookie, CookieSource source);
 
-  /**
-   * Format the cookie attribute suitable for sending in a cookie request header and
-   * append it to the given buffer.
-   *
-   * @param buffer the string buffer to use for output
-   * @param cookie {@link org.apache.commons.httpclient.Cookie} to get the attribute
-   *        from.
-   */
-  void format(StringBuffer buffer, Cookie cookie);
-  
 }

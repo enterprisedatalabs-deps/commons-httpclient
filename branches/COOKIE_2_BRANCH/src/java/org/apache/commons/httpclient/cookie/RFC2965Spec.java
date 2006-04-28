@@ -400,6 +400,34 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         return true;
     }
 
+    private void doFormatCookie2(final Cookie2 cookie, final StringBuffer buffer) {
+        String name = cookie.getName();
+        String value = cookie.getValue();
+        if (value == null) {
+            value = "";
+        }
+        this.formatter.format(buffer, new NameValuePair(name, value));
+        // format domain attribute
+        if (cookie.getDomain() != null && cookie.isDomainAttributeSpecified()) {
+            buffer.append("; ");
+            this.formatter.format(buffer, new NameValuePair("$Domain", cookie.getDomain()));
+        }
+        // format path attribute
+        if ((cookie.getPath() != null) && (cookie.isPathAttributeSpecified())) {
+            buffer.append("; ");
+            this.formatter.format(buffer, new NameValuePair("$Path", cookie.getPath()));
+        }
+        // format port attribute
+        if (cookie.isPortAttributeSpecified()) {
+            String portValue = "";
+            if (!cookie.isPortAttributeBlank()) {
+                portValue = createPortAttribute(cookie.getPorts());
+            }
+            buffer.append("; ");
+            this.formatter.format(buffer, new NameValuePair("$Port", portValue));
+        }
+    }
+    
     /**
      * Return a string suitable for sending in a <tt>"Cookie"</tt> header as
      * defined in RFC 2965
@@ -412,20 +440,18 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         if (cookieParam == null) {
             throw new IllegalArgumentException("Cookie may not be null");
         }
-        if (!(cookieParam instanceof Cookie2)) {
+        if (cookieParam instanceof Cookie2) {
+            /* format cookie2 cookie */
+            Cookie2 cookie = (Cookie2) cookieParam;
+            final StringBuffer buffer = new StringBuffer();
+            this.formatter.format(buffer, new NameValuePair("$Version", "1"));
+            buffer.append("; ");
+            doFormatCookie2(cookie, buffer);
+            return buffer.toString();
+        } else {
             // old-style cookies are formatted according to the old rules
             return this.rfc2109.formatCookie(cookieParam);
         }
-
-        /* format cookie2 cookie */
-        Cookie2 cookie = (Cookie2) cookieParam;
-        final StringBuffer buffer = new StringBuffer();
-        // format cookie version
-        CookieAttributeHandler handler = getAttribHandler(Cookie2.VERSION);
-        handler.format(buffer, cookie);
-        // format cookie attributes
-        formatCookieAttributes(buffer, cookie);
-        return buffer.toString();
     }
 
     /**
@@ -449,45 +475,21 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                 break;
             }
         }
-        // TODO(jain): check this logic?
         if (hasOldStyleCookie) {
             // delegate old-style cookie formatting to rfc2109Spec
             return this.rfc2109.formatCookies(cookies);
         }
-
         /* format cookie2 cookies */
         final StringBuffer buffer = new StringBuffer();
         // format cookie version
-        CookieAttributeHandler handler = getAttribHandler(Cookie2.VERSION);
-        handler.format(buffer, null);
-
+        this.formatter.format(buffer, new NameValuePair("$Version", "1"));
         for (int i = 0; i < cookies.length; i++) {
+            buffer.append("; ");
             Cookie2 cookie = (Cookie2) cookies[i];
             // format cookie attributes
-            formatCookieAttributes(buffer, cookie);
+            doFormatCookie2(cookie, buffer);
         }
         return buffer.toString();
-    }
-
-    /**
-     * Return a string suitable for sending in a <tt>"Cookie"</tt> header
-     * as defined in RFC 2965.
-     * @param buffer The string buffer to use for output
-     * @param cookie The {@link Cookie2} to be formatted as string
-     */
-    private void formatCookieAttributes(final StringBuffer buffer, final Cookie2 cookie) {
-        // format cookie name and value
-        CookieAttributeHandler handler = getAttribHandler(Cookie2.COOKIE_NAME_KEY);
-        handler.format(buffer, cookie);
-        // format domain attribute
-        handler = getAttribHandler(Cookie2.DOMAIN);
-        handler.format(buffer, cookie);
-        // format path attribute
-        handler = getAttribHandler(Cookie2.PATH);
-        handler.format(buffer, cookie);
-        // format port attribute
-        handler = getAttribHandler(Cookie2.PORT);
-        handler.format(buffer, cookie);
     }
 
     /**
@@ -701,21 +703,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             }
             return true;
         }
-
-        /**
-         * Format cookie Path attribute.
-         * @see CookieAttributeHandler#format(StringBuffer, org.apache.commons.httpclient.Cookie)
-         */
-        public void format(StringBuffer buffer, Cookie cookieParam) {
-            if (cookieParam == null) {
-                throw new IllegalArgumentException("Cookie may not be null");
-            }
-            Cookie2 cookie = getCookie2Cookie(cookieParam);
-            if ((cookie.getPath() != null) && (cookie.isPathAttributeSpecified())) {
-                buffer.append("; ");
-                formatter.format(buffer, new NameValuePair("$Path", cookie.getPath()));
-            }
-        }
     }
 
     /**
@@ -852,21 +839,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             return true;
         }
 
-        /**
-         * Format cookie domain attribute.
-         * @see CookieAttributeHandler#format(StringBuffer, org.apache.commons.httpclient.Cookie)
-         */
-        public void format(StringBuffer buffer, Cookie cookieParam) {
-            if (cookieParam == null) {
-                throw new IllegalArgumentException("Cookie may not be null");
-            }
-            Cookie2 cookie = getCookie2Cookie(cookieParam);
-            if (cookie.getDomain() != null
-                && cookie.isDomainAttributeSpecified()) {
-                buffer.append("; ");
-                formatter.format(buffer, new NameValuePair("$Domain", cookie.getDomain()));
-            }
-        }
     }
 
     /**
@@ -951,23 +923,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             return true;
         }
 
-        /**
-         * @see CookieAttributeHandler#format(StringBuffer, org.apache.commons.httpclient.Cookie)
-         */
-        public void format(StringBuffer buffer, Cookie cookieParam) {
-            if (cookieParam == null) {
-                throw new IllegalArgumentException("Cookie may not be null");
-            }
-            Cookie2 cookie = getCookie2Cookie(cookieParam);
-            if (cookie.isPortAttributeSpecified()) {
-                String portValue = "";
-                if (!cookie.isPortAttributeBlank()) {
-                    portValue = createPortAttribute(cookie.getPorts());
-                }
-                buffer.append("; ");
-                formatter.format(buffer, new NameValuePair("$Port", portValue));
-            }
-        }
     }
 
   /**
@@ -1009,22 +964,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
           return true;
       }
 
-      /**
-       * @see CookieAttributeHandler#format(StringBuffer, org.apache.commons.httpclient.Cookie)
-       */
-      public void format(StringBuffer buffer, Cookie cookieParam) {
-          if (cookieParam == null) {
-              throw new IllegalArgumentException("Cookie may not be null");
-          }
-          Cookie2 cookie = getCookie2Cookie(cookieParam);
-          // format cookie name and value
-          String value = cookie.getValue();
-          if (value == null) {
-              value = "";
-          }
-          buffer.append("; ");
-          formatter.format(buffer, new NameValuePair(cookie.getName(), value));
-      }
   }
 
   /**
@@ -1076,11 +1015,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
           return true;
       }
 
-      /**
-       * @see CookieAttributeHandler#format(StringBuffer, org.apache.commons.httpclient.Cookie)
-       */
-      public void format(StringBuffer buffer, Cookie cookie) {
-      }
   }
 
     /**
@@ -1147,14 +1081,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             return true;
         }
 
-        /**
-         * @see CookieAttributeHandler#format(StringBuffer, org.apache.commons.httpclient.Cookie)
-         */
-        public void format(StringBuffer buffer, Cookie cookie) {
-            formatter.format(buffer, new NameValuePair("$Version", "1"));
-        }
-        
-        
     }
 
     public int getVersion() {
@@ -1168,5 +1094,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                 Integer.toString(getVersion())));
         return new Header("Cookie2", buffer.toString(), true);
     }
+    
 }
 
