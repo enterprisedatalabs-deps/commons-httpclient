@@ -67,6 +67,11 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
     */
     private final Map attribHandlerMap;
 
+    /**
+     * Fallback cookie spec (RFC 2109)
+     */
+    private final CookieSpec rfc2109;
+    
     /** 
      * Default constructor 
      * */
@@ -76,6 +81,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         this.formatter.setAlwaysUseQuotes(true);
         this.attribHandlerMap = new HashMap(10);        
         this.attribHandlerList = new ArrayList(10);
+        this.rfc2109 = new RFC2109Spec();
         
         registerAttribHandler(Cookie2.COOKIE_NAME_KEY, new Cookie2NameAttributeHandler());
         registerAttribHandler(Cookie2.PATH, new Cookie2PathAttributeHandler());
@@ -187,8 +193,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             return parse(host, port, path, secure, header.getValue());
         } else if (header.getName().equalsIgnoreCase(RFC2109Spec.SET_COOKIE_KEY)) {
             // delegate parsing of old-style cookies to rfc2109Spec
-            CookieSpec rfc2109Spec = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
-            return rfc2109Spec.parse(host, port, path, secure, header.getValue());
+            return this.rfc2109.parse(host, port, path, secure, header.getValue());
         } else {
             throw new MalformedCookieException("Header name is not valid. " +
                                                "RFC 2965 supports \"set-cookie\" " +
@@ -341,8 +346,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         if (!(cookie instanceof Cookie2)) {
             // old-style cookies are validated according to the old rules
-            CookieSpec rfc2109Spec = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
-            rfc2109Spec.validate(host, port, path, secure, cookie);
+            this.rfc2109.validate(host, port, path, secure, cookie);
             return;
         }
         CookieSource cookiesource = new CookieSource(host, port, path, secure); 
@@ -374,8 +378,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         if (!(cookie instanceof Cookie2)) {
             // old-style cookies are matched according to the old rules
-            CookieSpec rfc2109Spec = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
-            return rfc2109Spec.match(host, port, path, secure, cookie);
+            return this.rfc2109.match(host, port, path, secure, cookie);
         }
         CookieSource cookiesource = new CookieSource(host, port, path, secure); 
         for (Iterator i = getAttribHandlerIterator(); i.hasNext(); ) {
@@ -411,8 +414,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         }
         if (!(cookieParam instanceof Cookie2)) {
             // old-style cookies are formatted according to the old rules
-            CookieSpec rfc2109Spec = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
-            return rfc2109Spec.formatCookie(cookieParam);
+            return this.rfc2109.formatCookie(cookieParam);
         }
 
         /* format cookie2 cookie */
@@ -450,8 +452,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         // TODO(jain): check this logic?
         if (hasOldStyleCookie) {
             // delegate old-style cookie formatting to rfc2109Spec
-            CookieSpec rfc2109Spec = CookiePolicy.getCookieSpec(CookiePolicy.RFC_2109);
-            return rfc2109Spec.formatCookies(cookies);
+            return this.rfc2109.formatCookies(cookies);
         }
 
         /* format cookie2 cookies */
