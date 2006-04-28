@@ -35,7 +35,6 @@ import org.apache.commons.httpclient.Cookie;
 import org.apache.commons.httpclient.Header;
 
 import java.util.Date;
-import java.util.Arrays;
 
 /**
  * Test cases for RFC2965 cookie spec
@@ -205,7 +204,12 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertEquals(1, parsed.length);
         // only the first occurence of port attribute is considered, others ignored
         Cookie2 cookie = (Cookie2) parsed[0];
-        assertEquals(new int[] {80,800,8000}, cookie.getPorts());
+        int[] ports = cookie.getPorts();
+        assertNotNull(ports);
+        assertEquals(3, ports.length);
+        assertEquals(80, ports[0]);
+        assertEquals(800, ports[1]);
+        assertEquals(8000, ports[2]);
         assertTrue(cookie.isPortAttributeSpecified());
     }
 
@@ -228,7 +232,10 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         Cookie2 cookie = (Cookie2) parsed[0];
-        assertEquals(new int[] {80}, cookie.getPorts());
+        int[] ports = cookie.getPorts();
+        assertNotNull(ports);
+        assertEquals(1, ports.length);
+        assertEquals(80, ports[0]);
         assertTrue(cookie.isPortAttributeSpecified() && cookie.isPortAttributeBlank());
     }
 
@@ -240,7 +247,10 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         Cookie2 cookie = (Cookie2) parsed[0];
-        assertEquals(new int[] {80}, cookie.getPorts());
+        int[] ports = cookie.getPorts();
+        assertNotNull(ports);
+        assertEquals(1, ports.length);
+        assertEquals(80, ports[0]);
         assertTrue(cookie.isPortAttributeSpecified() && cookie.isPortAttributeBlank());
     }
 
@@ -603,7 +613,11 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
         Cookie2 cookie = (Cookie2) parsed[0];
-        assertEquals(new int[] {80, 800}, cookie.getPorts());
+        int[] ports = cookie.getPorts();
+        assertNotNull(ports);
+        assertEquals(2, ports.length);
+        assertEquals(80, ports[0]);
+        assertEquals(800, ports[1]);
     }
 
     /**
@@ -799,42 +813,6 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertEquals("value", parsed[0].getValue());
         assertEquals(".domain.com", parsed[0].getDomain());
         assertEquals("/", parsed[0].getPath());
-    }
-
-    // ------------------------------------------------------- Helper Methods
-
-    /**
-     * Asserts that two arrays are equal (deep equality).
-     * @param expected expected array
-     * @param actual actual array
-     */
-    public static void assertEquals(int[] expected, int[] actual) {
-        if (Arrays.equals(expected, actual))
-            return;
-        failNotEquals(null, intarrayToString(expected), intarrayToString(actual));
-    }
-
-    public static void failNotEquals(String message, Object expected, Object actual) {
-        fail(format(message, expected, actual));
-    }
-
-    public static String format(String message, Object expected, Object actual) {
-        String formatted= "";
-        if (message != null)
-            formatted = message + " ";
-        return formatted + "expected:<" + expected + "> but was:<" + actual + ">";
-    }
-
-    static private String intarrayToString(int[] arr) {
-        StringBuffer buffer = new StringBuffer();
-        buffer.append("[");
-        for (int i = 0, len = arr.length; i < len; i++) {
-            buffer.append(arr[i]);
-            if (i < (len - 1))
-                buffer.append(", ");
-        }
-        buffer.append("]");
-        return buffer.toString();
     }
 
 }
