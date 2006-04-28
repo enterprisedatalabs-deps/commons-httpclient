@@ -55,8 +55,6 @@ public class Cookie2 extends Cookie {
     public static final String COMMENTURL = "commenturl";
     public static final String DISCARD = "discard";
 
-    public static final String COOKIE_NAME_KEY = "cookieName";
-
     /**
      * Default constructor. Creates a blank cookie
      */
