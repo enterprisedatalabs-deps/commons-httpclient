@@ -349,10 +349,10 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             if (cookie.getName().startsWith("$")) {
                 throw new MalformedCookieException("Cookie name may not start with $");
             }
-            CookieSource cookiesource = new CookieSource(host, port, path, secure); 
+            CookieOrigin origin = new CookieOrigin(host, port, path, secure); 
             for (Iterator i = getAttribHandlerIterator(); i.hasNext(); ) {
               CookieAttributeHandler handler = (CookieAttributeHandler) i.next();
-              handler.validate(cookie, cookiesource);
+              handler.validate(cookie, origin);
             }
         } else {
             // old-style cookies are validated according to the old rules
@@ -383,10 +383,10 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             if (cookie.isPersistent() && cookie.isExpired()) {
                 return false;
             }
-            CookieSource cookiesource = new CookieSource(host, port, path, secure); 
+            CookieOrigin origin = new CookieOrigin(host, port, path, secure); 
             for (Iterator i = getAttribHandlerIterator(); i.hasNext(); ) {
                 CookieAttributeHandler handler = (CookieAttributeHandler) i.next();
-                if (!handler.match(cookie, cookiesource)) {
+                if (!handler.match(cookie, origin)) {
                     return false;
                 }
             }
@@ -604,7 +604,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * Parse cookie path attribute.
-         * @see CookieAttributeHandler#parse(org.apache.commons.httpclient.Cookie, String)
          */
         public void parse(final Cookie cookie, final String path)
                 throws MalformedCookieException {
@@ -628,17 +627,16 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         /**
          * Validate cookie path attribute. The value for the Path attribute must be a
          * prefix of the request-URI (case-sensitive matching).
-         * @see CookieAttributeHandler#validate(org.apache.commons.httpclient.Cookie, String)
          */
-        public void validate(final Cookie cookie, final CookieSource source)
+        public void validate(final Cookie cookie, final CookieOrigin origin)
                 throws MalformedCookieException {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            if (source == null) {
-                throw new IllegalArgumentException("Cookie source may not be null");
+            if (origin == null) {
+                throw new IllegalArgumentException("Cookie origin may not be null");
             }
-            String path = source.getPath();
+            String path = origin.getPath();
             if (path == null) {
                 throw new IllegalArgumentException(
                         "Path of origin host may not be null.");
@@ -661,16 +659,15 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         /**
          * Match cookie path attribute. The value for the Path attribute must be a
          * prefix of the request-URI (case-sensitive matching).
-         * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
          */
-        public boolean match(final Cookie cookie, final CookieSource source) {
+        public boolean match(final Cookie cookie, final CookieOrigin origin) {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            if (source == null) {
-                throw new IllegalArgumentException("Cookie source may not be null");
+            if (origin == null) {
+                throw new IllegalArgumentException("Cookie origin may not be null");
             }
-            String path = source.getPath();
+            String path = origin.getPath();
             if (cookie.getPath() == null) {
                 LOG.warn("Invalid cookie state: path attribute is null.");
                 return false;
@@ -694,7 +691,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * Parse cookie domain attribute.
-         * @see CookieAttributeHandler#parse(org.apache.commons.httpclient.Cookie, String)
          */
         public void parse(final Cookie cookie, String domain)
                 throws MalformedCookieException {
@@ -722,17 +718,16 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * Validate cookie domain attribute.
-         * @see CookieAttributeHandler#validate(org.apache.commons.httpclient.Cookie, String)
          */
-        public void validate(final Cookie cookie, final CookieSource source)
+        public void validate(final Cookie cookie, final CookieOrigin origin)
                 throws MalformedCookieException {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            if (source == null) {
-                throw new IllegalArgumentException("Cookie source may not be null");
+            if (origin == null) {
+                throw new IllegalArgumentException("Cookie origin may not be null");
             }
-            String host = source.getHost().toLowerCase();
+            String host = origin.getHost().toLowerCase();
             if (cookie.getDomain() == null) {
                 throw new MalformedCookieException("Invalid cookie state: " +
                                                    "domain not specified");
@@ -789,16 +784,15 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * Match cookie domain attribute.
-         * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
          */
-        public boolean match(final Cookie cookie, final CookieSource source) {
+        public boolean match(final Cookie cookie, final CookieOrigin origin) {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            if (source == null) {
-                throw new IllegalArgumentException("Cookie source may not be null");
+            if (origin == null) {
+                throw new IllegalArgumentException("Cookie origin may not be null");
             }
-            String host = source.getHost().toLowerCase();
+            String host = origin.getHost().toLowerCase();
             String cookieDomain = cookie.getDomain();
             String effectiveHost = getEffectiveHost(host);
 
@@ -827,7 +821,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * Parse cookie port attribute.
-         * @see CookieAttributeHandler#parse(org.apache.commons.httpclient.Cookie, String)
          */
         public void parse(final Cookie cookie, final String portValue)
                 throws MalformedCookieException {
@@ -855,19 +848,18 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         /**
          * Validate cookie port attribute. If the Port attribute was specified
          * in header, the request port must be in cookie's port list.
-         * @see CookieAttributeHandler#validate(org.apache.commons.httpclient.Cookie, String)
          */
-        public void validate(final Cookie cookie, final CookieSource source)
+        public void validate(final Cookie cookie, final CookieOrigin origin)
                 throws MalformedCookieException {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            if (source == null) {
-                throw new IllegalArgumentException("Cookie source may not be null");
+            if (origin == null) {
+                throw new IllegalArgumentException("Cookie origin may not be null");
             }
             if (cookie instanceof Cookie2) {
                 Cookie2 cookie2 = (Cookie2) cookie;
-                int port = source.getPort();
+                int port = origin.getPort();
                 if (cookie2.isPortAttributeSpecified()) {
                     if (!portMatch(port, cookie2.getPorts())) {
                         throw new MalformedCookieException(
@@ -882,18 +874,17 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
          * Match cookie port attribute. If the Port attribute is not specified
          * in header, the cookie can be sent to any port. Otherwise, the request port
          * must be in the cookie's port list.
-         * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
          */
-        public boolean match(final Cookie cookie, final CookieSource source) {
+        public boolean match(final Cookie cookie, final CookieOrigin origin) {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            if (source == null) {
-                throw new IllegalArgumentException("Cookie source may not be null");
+            if (origin == null) {
+                throw new IllegalArgumentException("Cookie origin may not be null");
             }
             if (cookie instanceof Cookie2) {
                 Cookie2 cookie2 = (Cookie2) cookie;
-                int port = source.getPort();
+                int port = origin.getPort();
                 if (cookie2.isPortAttributeSpecified()) {
                     if (cookie2.getPorts() == null) {
                         LOG.warn("Invalid cookie state: port not specified");
@@ -918,7 +909,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
       /**
        * Parse cookie max-age attribute.
-       * @see CookieAttributeHandler#parse(org.apache.commons.httpclient.Cookie, String)
        */
       public void parse(final Cookie cookie, final String value)
               throws MalformedCookieException {
@@ -946,15 +936,14 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
       /**
        * validate cookie max-age attribute.
-       * @see CookieAttributeHandler#validate(org.apache.commons.httpclient.Cookie, String)
        */
-      public void validate(final Cookie cookieParam, final CookieSource source) {
+      public void validate(final Cookie cookieParam, final CookieOrigin origin) {
       }
 
       /**
        * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
        */
-      public boolean match(final Cookie cookieParam, final CookieSource source) {
+      public boolean match(final Cookie cookieParam, final CookieOrigin origin) {
           return true;
       }
 
@@ -971,21 +960,18 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
           cookie.setSecure(true);
       }
 
-      public void validate(final Cookie cookie, final CookieSource source)
+      public void validate(final Cookie cookie, final CookieOrigin origin)
               throws MalformedCookieException {
       }
 
-      /**
-       * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
-       */
-      public boolean match(final Cookie cookie, final CookieSource source) {
+      public boolean match(final Cookie cookie, final CookieOrigin origin) {
           if (cookie == null) {
               throw new IllegalArgumentException("Cookie may not be null");
           }
-          if (source == null) {
-              throw new IllegalArgumentException("Cookie source may not be null");
+          if (origin == null) {
+              throw new IllegalArgumentException("Cookie origin may not be null");
           }
-          return cookie.getSecure() == source.isSecure();
+          return cookie.getSecure() == origin.isSecure();
       }
       
   }
@@ -998,7 +984,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * Parse cookie version attribute.
-         * @see CookieAttributeHandler#parse(org.apache.commons.httpclient.Cookie, String)
          */
         public void parse(final Cookie cookie, final String value)
                 throws MalformedCookieException {
@@ -1029,9 +1014,8 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
 
         /**
          * validate cookie version attribute. Version attribute is REQUIRED.
-         * @see CookieAttributeHandler#validate(org.apache.commons.httpclient.Cookie, String)
          */
-        public void validate(final Cookie cookie, final CookieSource source)
+        public void validate(final Cookie cookie, final CookieOrigin origin)
                 throws MalformedCookieException {
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
@@ -1051,10 +1035,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             }
         }
 
-        /**
-         * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
-         */
-        public boolean match(final Cookie cookieParam, final CookieSource source) {
+        public boolean match(final Cookie cookieParam, final CookieOrigin origin) {
             return true;
         }
 

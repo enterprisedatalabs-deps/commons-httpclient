@@ -57,10 +57,10 @@ public interface CookieAttributeHandler {
    * Peforms cookie validation for the given attribute value.
    *
    * @param cookie {@link org.apache.commons.httpclient.Cookie} to validate
-   * @param source the cookie source to validate against
+   * @param origin the cookie source to validate against
    * @throws MalformedCookieException if cookie validation fails for this attribute
    */
-  void validate(Cookie cookie, CookieSource source)
+  void validate(Cookie cookie, CookieOrigin origin)
           throws MalformedCookieException;
 
   /**
@@ -68,9 +68,9 @@ public interface CookieAttributeHandler {
    * submitted) with the corresponding cookie attribute.
    *
    * @param cookie {@link org.apache.commons.httpclient.Cookie} to match
-   * @param source the cookie source to match against
+   * @param origin the cookie source to match against
    * @return <tt>true</tt> if the match is successful; <tt>false</tt> otherwise
    */
-  boolean match(Cookie cookie, CookieSource source);
+  boolean match(Cookie cookie, CookieOrigin origin);
 
 }

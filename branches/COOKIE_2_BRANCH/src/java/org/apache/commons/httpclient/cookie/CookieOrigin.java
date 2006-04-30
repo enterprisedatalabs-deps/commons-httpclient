@@ -28,14 +28,14 @@
  */
 package org.apache.commons.httpclient.cookie;
 
-public final class CookieSource {
+public final class CookieOrigin {
 
 	private final String host;
 	private final int port;
 	private final String path;
 	private final boolean secure;
 	
-	public CookieSource(final String host, int port, final String path, boolean secure) {
+	public CookieOrigin(final String host, int port, final String path, boolean secure) {
 		super();
         if (host == null) {
             throw new IllegalArgumentException(
