@@ -400,10 +400,12 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
         assertFalse(cookie.isPersistent());
 
         // Discard is OPTIONAL, default behavior is dictated by max-age
-        header = new Header("Set-Cookie2", "name=value;Version=1");
+        header = new Header("Set-Cookie2", "name=value;Max-age=36000;Version=1");
         parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
         assertNotNull(parsed);
         assertEquals(1, parsed.length);
+        cookie = (Cookie2) parsed[0];
+        assertTrue(cookie.isPersistent());
     }
 
     /**
