@@ -93,8 +93,9 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         registerAttribHandler(Cookie2.PATH, new Cookie2PathAttributeHandler());
         registerAttribHandler(Cookie2.DOMAIN, new Cookie2DomainAttributeHandler());
         registerAttribHandler(Cookie2.PORT, new Cookie2PortAttributeHandler());
-        registerAttribHandler(Cookie2.VERSION, new Cookie2VersionAttributeHandler());
         registerAttribHandler(Cookie2.MAXAGE, new Cookie2MaxageAttributeHandler());
+        registerAttribHandler(Cookie2.SECURE, new CookieSecureAttributeHandler());
+        registerAttribHandler(Cookie2.VERSION, new Cookie2VersionAttributeHandler());
     }
 
     protected void registerAttribHandler(
@@ -309,8 +310,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         if (paramName.equals(Cookie2.COMMENT)) {
             if (cookie.getComment() == null)
                 cookie.setComment(paramValue);
-        } else if (paramName.equals(Cookie2.SECURE)) {
-            cookie.setSecure(true);
         } else if (paramName.equals(Cookie2.COMMENTURL)) {
             if (cookie.getCommentURL() == null)
                 cookie.setCommentURL(paramValue);
@@ -336,7 +335,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
      * @throws MalformedCookieException if an exception occurs during
      * validation
      */
-    public void validate(String host, int port, String path,
+    public void validate(final String host, int port, final String path,
                          boolean secure, final Cookie cookie)
             throws MalformedCookieException {
 
@@ -380,6 +379,10 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             throw new IllegalArgumentException("Cookie may not be null");
         }
         if (cookie instanceof Cookie2) {
+            // check if cookie has expired
+            if (cookie.isPersistent() && cookie.isExpired()) {
+                return false;
+            }
             CookieSource cookiesource = new CookieSource(host, port, path, secure); 
             for (Iterator i = getAttribHandlerIterator(); i.hasNext(); ) {
                 CookieAttributeHandler handler = (CookieAttributeHandler) i.next();
@@ -387,16 +390,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                     return false;
                 }
             }
-            // check if cookie has expired
-            if (cookie.isPersistent() && cookie.isExpired()) {
-                return false;
-            }
-            // finally make sure that if cookie Secure attribute is set, then this
-            // request is made using a secure connection
-            if (cookie.getSecure()) {
-                return secure;
-            }
-            // if we get to this stage, we have a match
             return true;
         } else {
             // old-style cookies are matched according to the old rules
@@ -965,6 +958,36 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
           return true;
       }
 
+  }
+
+  /**
+   * <tt>"Secure"</tt> cookie attribute handler for RFC 2965 cookie spec.
+   */
+  private class CookieSecureAttributeHandler
+          implements CookieAttributeHandler {
+
+      public void parse(final Cookie cookie, final String secure)
+              throws MalformedCookieException {
+          cookie.setSecure(true);
+      }
+
+      public void validate(final Cookie cookie, final CookieSource source)
+              throws MalformedCookieException {
+      }
+
+      /**
+       * @see CookieAttributeHandler#match(org.apache.commons.httpclient.Cookie, String)
+       */
+      public boolean match(final Cookie cookie, final CookieSource source) {
+          if (cookie == null) {
+              throw new IllegalArgumentException("Cookie may not be null");
+          }
+          if (source == null) {
+              throw new IllegalArgumentException("Cookie source may not be null");
+          }
+          return cookie.getSecure() == source.isSecure();
+      }
+      
   }
 
     /**

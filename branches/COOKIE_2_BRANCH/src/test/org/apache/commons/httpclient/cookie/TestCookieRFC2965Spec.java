@@ -374,6 +374,19 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
     }
 
     /**
+     * test parsing <tt>"Secure"</tt> attribute.
+     */
+    public void testParseSecure() throws Exception {
+        CookieSpec cookiespec = new RFC2965Spec();
+        Header header = new Header("Set-Cookie2", "name=value;Secure;Version=1");
+        Cookie[] parsed = cookiespec.parse("www.domain.com", 80, "/", false, header);
+        assertNotNull(parsed);
+        assertEquals(1, parsed.length);
+        Cookie2 cookie = (Cookie2) parsed[0];
+        assertTrue(cookie.getSecure());
+    }
+
+    /**
      * test parsing <tt>"Discard"</tt> attribute.
      */
     public void testParseDiscard() throws Exception {
