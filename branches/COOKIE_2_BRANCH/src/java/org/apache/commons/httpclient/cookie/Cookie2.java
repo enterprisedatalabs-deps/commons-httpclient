@@ -187,54 +187,8 @@ public class Cookie2 extends Cookie {
     }
 
     /**
-     * Indicates whether the cookie had a domain attribute specified in the
-     * <tt>Set-Cookie2</tt> response header. This property
-     * has two uses:
-     * <ul>
-     * <li>This value is important for generating the <tt>Cookie</tt> request header
-     * because the specification requires that the <tt>Cookie</tt> header
-     * should only include a domain attribute if the domain was specified in the
-     * <tt>Set-Cookie2</tt> header.
-     * </li>
-     * <li>This also ensures that if domain attribute appears more than once in
-     * the <tt>Set-Cookie2</tt> header, only the first appearance of domain
-     * attribute is used.
-     * </li>
-     * </ul>
-     * @param value <tt>true</tt> if the cookie's domain is specified
-     * in response header.
-     *
-     * @see #isDomainAttributeSpecified
-     */
-    public void setDomainAttributeSpecified(boolean value) {
-        hasDomainAttribute = value;
-    }
-
-    /**
-     * @return <tt>true</tt> if cookie domain attribute was specified in the
-     * <tt>Set-Cookie2</tt> header.
-     *
-     * @see #setDomainAttributeSpecified
-     */
-    public boolean isDomainAttributeSpecified() {
-        return hasDomainAttribute;
-    }
-
-    /**
      * Indicates whether the cookie had a port attribute specified in the
-     * <tt>Set-Cookie2</tt> response header. This property
-     * has two uses:
-     * <ul>
-     * <li>This value is important for generating the <tt>Cookie</tt> request header
-     * because the specification requires that the <tt>Cookie</tt> header
-     * should only include a port attribute if the port was specified in the
-     * <tt>Set-Cookie2</tt> header.
-     * </li>
-     * <li>This also ensures that if port attribute appears more than once in
-     * the <tt>Set-Cookie2</tt> header, only the first appearance of the port
-     * attribute is used.
-     * </li>
-     * </ul>
+     * <tt>Set-Cookie2</tt> response header. 
      *
      * @param value <tt>true</tt> if port attribute is specified in response
      * header.
@@ -285,13 +239,7 @@ public class Cookie2 extends Cookie {
 
     /**
      * Indicates whether the cookie had a version attribute specified in the
-     * <tt>Set-Cookie2</tt> response header. This property has two uses:
-     * <ul>
-     * <li>Only the first occurence of the version attribute in <tt>Set-Cookie2</tt>
-     * header is used, others ignored.</li>
-     * <li>Since version attribute is required for valid cookies, this property
-     * helps in checking this condition.</li>
-     * </ul>
+     * <tt>Set-Cookie2</tt> response header. 
      *
      * @param value <tt>true</tt> if version attribute is specified in response
      * header.
@@ -336,12 +284,6 @@ public class Cookie2 extends Cookie {
      * Discard attribute.
      */
     private boolean discard = false;
-
-    /**
-     * Indicates if the set-cookie header included a Domain attribute for this
-     * cookie
-     */
-    private boolean hasDomainAttribute = false;
 
     /**
      * Indicates if the set-cookie2 header included a Port attribute for this

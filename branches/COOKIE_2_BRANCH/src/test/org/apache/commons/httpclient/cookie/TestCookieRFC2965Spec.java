@@ -646,13 +646,6 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
             cookieParse(cookiespec, "www.domain.com", 8000, "/", false, header);
             fail("MalformedCookieException should have been thrown");
         } catch (MalformedCookieException e) {}
-
-        // version attribute must be 1 with Set-Cookie2 header
-        header = new Header("Set-Cookie2", "name=value; version=0");
-        try {
-            cookieParse(cookiespec, "www.domain.com", 8000, "/", false, header);
-            fail("MalformedCookieException should have been thrown");
-        } catch (MalformedCookieException e) {}
     }
 
     // ------------------------------------------------------- Test Cookie Matching
@@ -763,30 +756,42 @@ public class TestCookieRFC2965Spec extends TestCookieBase {
      */
     public void testRFC2965CookieFormatting() throws Exception {
         CookieSpec cookiespec = new RFC2965Spec();
-        Cookie2 cookie = new Cookie2(".domain.com", "name",
+        Cookie2 cookie1 = new Cookie2(".domain.com", "name1",
                                      "value", "/", null, false, new int[] {80,8080});
-        cookie.setVersion(1);
+        cookie1.setVersion(1);
         // domain, path, port specified
-        cookie.setDomainAttributeSpecified(true);
-        cookie.setPathAttributeSpecified(true);
-        cookie.setPortAttributeSpecified(true);
-        assertEquals("$Version=\"1\"; name=\"value\"; $Domain=\".domain.com\"; $Path=\"/\"; $Port=\"80,8080\"",
-                     cookiespec.formatCookie(cookie));
+        cookie1.setDomainAttributeSpecified(true);
+        cookie1.setPathAttributeSpecified(true);
+        cookie1.setPortAttributeSpecified(true);
+        assertEquals("$Version=\"1\"; name1=\"value\"; $Domain=\".domain.com\"; $Path=\"/\"; $Port=\"80,8080\"",
+                     cookiespec.formatCookie(cookie1));
 
+        Cookie2 cookie2 = new Cookie2(".domain.com", "name2",
+                "value", "/a/", null, false, new int[] {80,8080});
+        cookie2.setVersion(2);
         // domain, path specified  but port unspecified
-        cookie.setDomainAttributeSpecified(true);
-        cookie.setPathAttributeSpecified(true);
-        cookie.setPortAttributeSpecified(false);
-        assertEquals("$Version=\"1\"; name=\"value\"; $Domain=\".domain.com\"; $Path=\"/\"",
-                     cookiespec.formatCookie(cookie));
+        cookie2.setDomainAttributeSpecified(true);
+        cookie2.setPathAttributeSpecified(true);
+        cookie2.setPortAttributeSpecified(false);
+        assertEquals("$Version=\"2\"; name2=\"value\"; $Domain=\".domain.com\"; $Path=\"/a/\"",
+                     cookiespec.formatCookie(cookie2));
 
+        Cookie2 cookie3 = new Cookie2(".domain.com", "name3",
+                "value", "/a/b/", null, false, new int[] {80,8080});
+        cookie3.setVersion(1);
         // path specified, port specified but blank, domain unspecified
-        cookie.setDomainAttributeSpecified(false);
-        cookie.setPathAttributeSpecified(true);
-        cookie.setPortAttributeSpecified(true);
-        cookie.setPortAttributeBlank(true);
-        assertEquals("$Version=\"1\"; name=\"value\"; $Path=\"/\"; $Port=\"\"",
-                     cookiespec.formatCookie(cookie));
+        cookie3.setDomainAttributeSpecified(false);
+        cookie3.setPathAttributeSpecified(true);
+        cookie3.setPortAttributeSpecified(true);
+        cookie3.setPortAttributeBlank(true);
+        assertEquals("$Version=\"1\"; name3=\"value\"; $Path=\"/a/b/\"; $Port=\"\"",
+                     cookiespec.formatCookie(cookie3));
+
+        assertEquals("$Version=\"2\"; " +
+                "name3=\"value\"; $Path=\"/a/b/\"; $Port=\"\"; " +
+                "name2=\"value\"; $Domain=\".domain.com\"; $Path=\"/a/\"; " +
+                "name1=\"value\"; $Domain=\".domain.com\"; $Path=\"/\"; $Port=\"80,8080\"",
+                cookiespec.formatCookies(new Cookie[] {cookie3, cookie2, cookie1}));
     }
 
     /**

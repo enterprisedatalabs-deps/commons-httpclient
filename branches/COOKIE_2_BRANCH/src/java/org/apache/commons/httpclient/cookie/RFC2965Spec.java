@@ -434,8 +434,9 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         if (cookie instanceof Cookie2) {
             /* format cookie2 cookie */
             Cookie2 cookie2 = (Cookie2) cookie;
+            int version = cookie2.getVersion();
             final StringBuffer buffer = new StringBuffer();
-            this.formatter.format(buffer, new NameValuePair("$Version", "1"));
+            this.formatter.format(buffer, new NameValuePair("$Version", Integer.toString(version)));
             buffer.append("; ");
             doFormatCookie2(cookie2, buffer);
             return buffer.toString();
@@ -452,7 +453,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
      * @param cookies an array of {@link org.apache.commons.httpclient.Cookie}s to be formatted
      * @return a string suitable for sending in a Cookie header.
      */
-    public String formatCookies(Cookie[] cookies) {
+    public String formatCookies(final Cookie[] cookies) {
         LOG.trace("enter RFC2965Spec.formatCookieHeader(Cookie[])");
 
         if (cookies == null) {
@@ -460,20 +461,28 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         }
         // check if cookies array contains a set-cookie (old style) cookie
         boolean hasOldStyleCookie = false;
+        int version = -1;
         for (int i = 0; i < cookies.length; i++) {
-            if (!(cookies[i] instanceof Cookie2)) {
+            Cookie cookie = cookies[i];
+            if (!(cookie instanceof Cookie2)) {
                 hasOldStyleCookie = true;
                 break;
             }
+            if (cookie.getVersion() > version) {
+                version = cookie.getVersion();
+            }
         }
-        if (hasOldStyleCookie) {
+        if (version < 0) {
+            version = 0;
+        }
+        if (hasOldStyleCookie || version < 1) {
             // delegate old-style cookie formatting to rfc2109Spec
             return this.rfc2109.formatCookies(cookies);
         }
         /* format cookie2 cookies */
         final StringBuffer buffer = new StringBuffer();
         // format cookie version
-        this.formatter.format(buffer, new NameValuePair("$Version", "1"));
+        this.formatter.format(buffer, new NameValuePair("$Version", Integer.toString(version)));
         for (int i = 0; i < cookies.length; i++) {
             buffer.append("; ");
             Cookie2 cookie = (Cookie2) cookies[i];
@@ -1063,7 +1072,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                 if (version < 0) {
                     throw new MalformedCookieException("Invalid cookie version.");
                 }
-                cookie2.setVersion(Integer.parseInt(value));
+                cookie2.setVersion(version);
                 cookie2.setVersionAttributeSpecified(true);
             }
         }
