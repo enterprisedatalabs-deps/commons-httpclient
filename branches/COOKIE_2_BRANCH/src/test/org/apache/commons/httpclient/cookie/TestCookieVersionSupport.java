@@ -1,5 +1,5 @@
 /*
- * $HeaderURL$
+ * $HeadURL$
  * $Revision$
  * $Date$
  * ====================================================================
@@ -67,81 +67,81 @@ public class TestCookieVersionSupport extends HttpClientTestBase {
         return new TestSuite(TestCookieVersionSupport.class);
     }
 
-//    private static class CookieVer0Service implements HttpService {
-//
-//        public CookieVer0Service() {
-//            super();
-//        }
-//
-//        public boolean process(final SimpleRequest request, final SimpleResponse response)
-//            throws IOException
-//        {
-//            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
-//            response.setStatusLine(httpversion, HttpStatus.SC_OK);
-//            response.addHeader(new Header("Set-Cookie", "name1=value1; path=/test"));
-//            response.setBodyString("whatever");
-//            return true;
-//        }
-//    }
-//    
-//    
-//    public void testCookieVersionSupportHeader1() throws IOException {
-//        this.server.setHttpService(new CookieVer0Service());
-//        this.client.getParams().setCookiePolicy(CookiePolicy.RFC_2965);
-//        GetMethod httpget1 = new GetMethod("/test/");
-//        try {
-//            this.client.executeMethod(httpget1);
-//        } finally {
-//            httpget1.releaseConnection();
-//        }
-//        GetMethod httpget2 = new GetMethod("/test/");
-//        try {
-//            this.client.executeMethod(httpget2);
-//        } finally {
-//            httpget2.releaseConnection();
-//        }
-//        Header cookiesupport = httpget2.getRequestHeader("Cookie2");
-//        assertNotNull(cookiesupport);
-//        assertEquals("$Version=\"1\"", cookiesupport.getValue());
-//    }
-//    
-//    private static class CookieVer1Service implements HttpService {
-//
-//        public CookieVer1Service() {
-//            super();
-//        }
-//
-//        public boolean process(final SimpleRequest request, final SimpleResponse response)
-//            throws IOException
-//        {
-//            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
-//            response.setStatusLine(httpversion, HttpStatus.SC_OK);
-//            response.addHeader(new Header("Set-Cookie", "name1=value1; Path=\"/test\"; Version=\"1\""));
-//            response.addHeader(new Header("Set-Cookie2", "name2=value2; Path=\"/test\"; Version=\"1\""));
-//            response.setBodyString("whatever");
-//            return true;
-//        }
-//    }
-//    
-//    
-//    public void testCookieVersionSupportHeader2() throws IOException {
-//        this.server.setHttpService(new CookieVer1Service());
-//        this.client.getParams().setCookiePolicy(CookiePolicy.RFC_2965);
-//        GetMethod httpget1 = new GetMethod("/test/");
-//        try {
-//            this.client.executeMethod(httpget1);
-//        } finally {
-//            httpget1.releaseConnection();
-//        }
-//        GetMethod httpget2 = new GetMethod("/test/");
-//        try {
-//            this.client.executeMethod(httpget2);
-//        } finally {
-//            httpget2.releaseConnection();
-//        }
-//        Header cookiesupport = httpget2.getRequestHeader("Cookie2");
-//        assertNull(cookiesupport);
-//    }
+    private static class CookieVer0Service implements HttpService {
+
+        public CookieVer0Service() {
+            super();
+        }
+
+        public boolean process(final SimpleRequest request, final SimpleResponse response)
+            throws IOException
+        {
+            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
+            response.setStatusLine(httpversion, HttpStatus.SC_OK);
+            response.addHeader(new Header("Set-Cookie", "name1=value1; path=/test"));
+            response.setBodyString("whatever");
+            return true;
+        }
+    }
+    
+    
+    public void testCookieVersionSupportHeader1() throws IOException {
+        this.server.setHttpService(new CookieVer0Service());
+        this.client.getParams().setCookiePolicy(CookiePolicy.RFC_2965);
+        GetMethod httpget1 = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget1);
+        } finally {
+            httpget1.releaseConnection();
+        }
+        GetMethod httpget2 = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget2);
+        } finally {
+            httpget2.releaseConnection();
+        }
+        Header cookiesupport = httpget2.getRequestHeader("Cookie2");
+        assertNotNull(cookiesupport);
+        assertEquals("$Version=\"1\"", cookiesupport.getValue());
+    }
+    
+    private static class CookieVer1Service implements HttpService {
+
+        public CookieVer1Service() {
+            super();
+        }
+
+        public boolean process(final SimpleRequest request, final SimpleResponse response)
+            throws IOException
+        {
+            HttpVersion httpversion = request.getRequestLine().getHttpVersion();
+            response.setStatusLine(httpversion, HttpStatus.SC_OK);
+            response.addHeader(new Header("Set-Cookie", "name1=value1; Path=\"/test\"; Version=\"1\""));
+            response.addHeader(new Header("Set-Cookie2", "name2=value2; Path=\"/test\"; Version=\"1\""));
+            response.setBodyString("whatever");
+            return true;
+        }
+    }
+    
+    
+    public void testCookieVersionSupportHeader2() throws IOException {
+        this.server.setHttpService(new CookieVer1Service());
+        this.client.getParams().setCookiePolicy(CookiePolicy.RFC_2965);
+        GetMethod httpget1 = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget1);
+        } finally {
+            httpget1.releaseConnection();
+        }
+        GetMethod httpget2 = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget2);
+        } finally {
+            httpget2.releaseConnection();
+        }
+        Header cookiesupport = httpget2.getRequestHeader("Cookie2");
+        assertNull(cookiesupport);
+    }
 
     private static class CookieVer2Service implements HttpService {
 
