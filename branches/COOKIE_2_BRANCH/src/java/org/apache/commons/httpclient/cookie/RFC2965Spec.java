@@ -247,7 +247,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
         if (path.trim().equals("")) {
             path = PATH_DELIM;
         }
-        host = host.toLowerCase();
+        host = getEffectiveHost(host);
 
         HeaderElement[] headerElements =
                 HeaderElement.parseElements(header.toCharArray());
@@ -348,7 +348,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             if (cookie.getName().startsWith("$")) {
                 throw new MalformedCookieException("Cookie name may not start with $");
             }
-            CookieOrigin origin = new CookieOrigin(host, port, path, secure); 
+            CookieOrigin origin = new CookieOrigin(getEffectiveHost(host), port, path, secure); 
             for (Iterator i = getAttribHandlerIterator(); i.hasNext(); ) {
               CookieAttributeHandler handler = (CookieAttributeHandler) i.next();
               handler.validate(cookie, origin);
@@ -381,7 +381,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             if (cookie.isPersistent() && cookie.isExpired()) {
                 return false;
             }
-            CookieOrigin origin = new CookieOrigin(host, port, path, secure); 
+            CookieOrigin origin = new CookieOrigin(getEffectiveHost(host), port, path, secure); 
             for (Iterator i = getAttribHandlerIterator(); i.hasNext(); ) {
                 CookieAttributeHandler handler = (CookieAttributeHandler) i.next();
                 if (!handler.match(cookie, origin)) {
@@ -555,7 +555,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
      * @return
      */
     private static String getEffectiveHost(final String host) {
-        String effectiveHost = host;
+        String effectiveHost = host.toLowerCase();
         if (host.indexOf('.') < 0) {
             effectiveHost += ".local";
         }
@@ -761,8 +761,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                 }
 
                 // The effective host name must domain-match domain attribute.
-                String effectiveHost = getEffectiveHost(host);
-                if (!domainMatch(effectiveHost, cookieDomain)) {
+                if (!domainMatch(host, cookieDomain)) {
                     throw new MalformedCookieException(
                             "Domain attribute \"" + cookie.getDomain()
                             + "\" violates RFC 2965: effective host name does not "
@@ -770,9 +769,8 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                 }
 
                 // effective host name minus domain must not contain any dots
-                String effectiveHostWithoutDomain =
-                        effectiveHost.substring(0, effectiveHost.length()
-                                                   - cookieDomain.length());
+                String effectiveHostWithoutDomain = host.substring(
+                        0, host.length() - cookieDomain.length());
                 if (effectiveHostWithoutDomain.indexOf('.') != -1) {
                     throw new MalformedCookieException("Domain attribute \""
                                                        + cookie.getDomain() + "\" violates RFC 2965: "
@@ -802,17 +800,15 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             }
             String host = origin.getHost().toLowerCase();
             String cookieDomain = cookie.getDomain();
-            String effectiveHost = getEffectiveHost(host);
 
             // The effective host name MUST domain-match the Domain
             // attribute of the cookie.
-            if (!domainMatch(effectiveHost, cookieDomain)) {
+            if (!domainMatch(host, cookieDomain)) {
                 return false;
             }
             // effective host name minus domain must not contain any dots
-            String effectiveHostWithoutDomain =
-                    effectiveHost.substring(0, effectiveHost.length()
-                                               - cookieDomain.length());
+            String effectiveHostWithoutDomain = host.substring(
+                    0, host.length() - cookieDomain.length());
             if (effectiveHostWithoutDomain.indexOf('.') != -1) {
                 return false;
             }
