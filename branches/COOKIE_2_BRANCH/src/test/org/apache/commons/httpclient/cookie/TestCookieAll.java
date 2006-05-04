@@ -51,6 +51,7 @@ public class TestCookieAll extends TestCase {
         suite.addTest(TestCookieIgnoreSpec.suite());
         suite.addTest(TestCookiePolicy.suite());
         suite.addTest(TestDateParser.suite());
+        suite.addTest(TestCookiePathComparator.suite());
         return suite;
     }
 

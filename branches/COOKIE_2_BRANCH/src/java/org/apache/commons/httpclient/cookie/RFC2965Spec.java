@@ -30,6 +30,8 @@
 package org.apache.commons.httpclient.cookie;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -53,6 +55,8 @@ import org.apache.commons.httpclient.util.ParameterFormatter;
  */
 public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport {
 
+    private static final Comparator PATH_COMPOARATOR = new CookiePathComparator();
+    
     /**
     * Cookie Response Header  name for cookies processed
     * by this spec.
@@ -173,7 +177,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
      * portnum         =       1*DIGIT
      * </PRE>
      *
-     * @param host the host from which the <tt>Set-Cookie2</tt> value was
+     * @param host the host from whichPATH_COMPOARATOR the <tt>Set-Cookie2</tt> value was
      * received
      * @param port the port from which the <tt>Set-Cookie2</tt> value was
      * received
@@ -432,7 +436,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             throw new IllegalArgumentException("Cookie may not be null");
         }
         if (cookie instanceof Cookie2) {
-            /* format cookie2 cookie */
             Cookie2 cookie2 = (Cookie2) cookie;
             int version = cookie2.getVersion();
             final StringBuffer buffer = new StringBuffer();
@@ -479,7 +482,9 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             // delegate old-style cookie formatting to rfc2109Spec
             return this.rfc2109.formatCookies(cookies);
         }
-        /* format cookie2 cookies */
+        // Arrange cookies by path
+        Arrays.sort(cookies, PATH_COMPOARATOR);
+        
         final StringBuffer buffer = new StringBuffer();
         // format cookie version
         this.formatter.format(buffer, new NameValuePair("$Version", Integer.toString(version)));
