@@ -540,7 +540,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
      * @param host host name where cookie is received from or being sent to.
      * @return
      */
-    private String getEffectiveHost(String host) {
+    private static String getEffectiveHost(final String host) {
         String effectiveHost = host;
         if (host.indexOf('.') < 0) {
             effectiveHost += ".local";
@@ -689,7 +689,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
             if (cookie == null) {
                 throw new IllegalArgumentException("Cookie may not be null");
             }
-            //TODO (jain): how do we handle the case when domain is specified and equals host?
             if (domain == null) {
                 throw new MalformedCookieException(
                         "Missing value for domain attribute");
@@ -699,9 +698,14 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                         "Blank value for domain attribute");
             }
             domain = domain.toLowerCase();
-            // put a leading dot if domain does not start with a dot
-            if (!domain.startsWith("."))
+            if (!domain.startsWith(".")) {
+                // Per RFC 2965 section 3.2.2
+                // "... If an explicitly specified value does not start with
+                // a dot, the user agent supplies a leading dot ..."
+                // That effectively implies that the domain attribute 
+                // MAY NOT be an IP address of a host name
                 domain = "." + domain;
+            }
             cookie.setDomain(domain);
             cookie.setDomainAttributeSpecified(true);
         }
@@ -1077,12 +1081,6 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
                 if (!cookie2.isVersionAttributeSpecified()) {
                     throw new MalformedCookieException(
                             "Violates RFC 2965. Version attribute is required.");
-                }
-                //TODO (jain): other versions for set-cookie2 ?
-                if (cookie2.getVersion() != 1) {
-                    throw new MalformedCookieException(
-                            "Violates RFC 2965. Invalid value for Version attribute." +
-                            "Must be \"1\".");
                 }
             }
         }
