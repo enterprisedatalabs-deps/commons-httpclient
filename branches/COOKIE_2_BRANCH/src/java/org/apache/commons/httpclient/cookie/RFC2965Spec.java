@@ -177,7 +177,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
      * portnum         =       1*DIGIT
      * </PRE>
      *
-     * @param host the host from whichPATH_COMPOARATOR the <tt>Set-Cookie2</tt> value was
+     * @param host the host from which the <tt>Set-Cookie2</tt> value was
      * received
      * @param port the port from which the <tt>Set-Cookie2</tt> value was
      * received
