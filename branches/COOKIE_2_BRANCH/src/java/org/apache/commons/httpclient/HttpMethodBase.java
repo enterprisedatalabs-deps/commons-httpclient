@@ -1192,8 +1192,18 @@ public abstract class HttpMethodBase implements HttpMethod {
                 }
             }
             if (matcher instanceof CookieVersionSupport) {
-                Header ver = ((CookieVersionSupport)matcher).getVersionHeader();
-                getRequestHeaderGroup().addHeader(ver);
+                CookieVersionSupport versupport = (CookieVersionSupport) matcher;
+                int ver = versupport.getVersion();
+                boolean needVersionHeader = false;
+                for (int i = 0; i < cookies.length; i++) {
+                    if (ver != cookies[i].getVersion()) {
+                        needVersionHeader = true;
+                    }
+                }
+                if (needVersionHeader) {
+                    // Advertise cookie version support
+                    getRequestHeaderGroup().addHeader(versupport.getVersionHeader());
+                }
             }
         }
     }
