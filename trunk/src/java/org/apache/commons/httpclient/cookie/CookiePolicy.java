@@ -80,8 +80,15 @@ public abstract class CookiePolicy {
      * @since 3.0
      */
     public static final String RFC_2109 = "rfc2109";
-    
-    /** 
+
+    /**
+     * The RFC 2965 compliant policy.
+     *
+     * @since 3.0
+     */
+    public static final String RFC_2965 = "rfc2965";
+
+    /**
      * The policy that ignores cookies. 
      * 
      * @since 3.0
@@ -98,6 +105,7 @@ public abstract class CookiePolicy {
     static {
         CookiePolicy.registerCookieSpec(DEFAULT, RFC2109Spec.class);
         CookiePolicy.registerCookieSpec(RFC_2109, RFC2109Spec.class);
+        CookiePolicy.registerCookieSpec(RFC_2965, RFC2965Spec.class);
         CookiePolicy.registerCookieSpec(BROWSER_COMPATIBILITY, CookieSpecBase.class);
         CookiePolicy.registerCookieSpec(NETSCAPE, NetscapeDraftSpec.class);
         CookiePolicy.registerCookieSpec(IGNORE_COOKIES, IgnoreCookiesSpec.class);
@@ -125,7 +133,14 @@ public abstract class CookiePolicy {
      */
     public static final int RFC2109 = 2;
 
-    /** 
+    /**
+     * The <tt>RFC2965</tt> RFC 2965 compliant policy.
+     *
+     * @deprecated Use {@link #RFC_2965}
+     */
+    public static final int RFC2965 = 3;
+
+    /**
      * The default cookie policy.
      *  
      * @deprecated Use {@link #DEFAULT} 
@@ -241,6 +256,8 @@ public abstract class CookiePolicy {
                 return new NetscapeDraftSpec(); 
             case RFC2109:
                 return new RFC2109Spec();
+            case RFC2965:
+                return new RFC2965Spec();
             default:
                 return getDefaultSpec(); 
         }
@@ -302,4 +319,5 @@ public abstract class CookiePolicy {
     public static CookieSpec getCompatibilitySpec() {
         return getSpecByPolicy(COMPATIBILITY);
     }
+    
 }

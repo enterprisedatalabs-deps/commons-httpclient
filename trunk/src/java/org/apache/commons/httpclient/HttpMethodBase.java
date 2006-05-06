@@ -39,6 +39,7 @@ import java.util.Collection;
 import org.apache.commons.httpclient.auth.AuthState;
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
+import org.apache.commons.httpclient.cookie.CookieVersionSupport;
 import org.apache.commons.httpclient.cookie.MalformedCookieException;
 import org.apache.commons.httpclient.params.HttpMethodParams;
 import org.apache.commons.httpclient.protocol.Protocol;
@@ -1190,6 +1191,20 @@ public abstract class HttpMethodBase implements HttpMethod {
                     getRequestHeaderGroup().addHeader(new Header("Cookie", s, true));
                 }
             }
+            if (matcher instanceof CookieVersionSupport) {
+                CookieVersionSupport versupport = (CookieVersionSupport) matcher;
+                int ver = versupport.getVersion();
+                boolean needVersionHeader = false;
+                for (int i = 0; i < cookies.length; i++) {
+                    if (ver != cookies[i].getVersion()) {
+                        needVersionHeader = true;
+                    }
+                }
+                if (needVersionHeader) {
+                    // Advertise cookie version support
+                    getRequestHeaderGroup().addHeader(versupport.getVersionHeader());
+                }
+            }
         }
     }
 
@@ -1462,14 +1477,42 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.processResponseHeaders(HttpState, "
             + "HttpConnection)");
 
-        Header[] headers = getResponseHeaderGroup().getHeaders("set-cookie2");
-        //Only process old style set-cookie headers if new style headres
-        //are not present
-        if (headers.length == 0) { 
-            headers = getResponseHeaderGroup().getHeaders("set-cookie");
-        }
-        
         CookieSpec parser = getCookieSpec(state);
+
+        // process set-cookie headers
+        Header[] headers = getResponseHeaderGroup().getHeaders("set-cookie");
+        processCookieHeaders(parser, headers, state, conn);
+
+        // see if the cookie spec supports cookie versioning.
+        if (parser instanceof CookieVersionSupport) {
+            CookieVersionSupport versupport = (CookieVersionSupport) parser;
+            if (versupport.getVersion() > 0) {
+                // process set-cookie2 headers.
+                // Cookie2 will replace equivalent Cookie instances
+                headers = getResponseHeaderGroup().getHeaders("set-cookie2");
+                processCookieHeaders(parser, headers, state, conn);
+            }
+        }
+    }
+
+    /**
+     * This method processes the specified cookie headers. It is invoked from
+     * within {@link #processResponseHeaders(HttpState,HttpConnection)}
+     *
+     * @param headers cookie {@link Header}s to be processed
+     * @param state the {@link HttpState state} information associated with
+     *        this HTTP method
+     * @param conn the {@link HttpConnection connection} used to execute
+     *        this HTTP method
+     */
+    protected void processCookieHeaders(
+            final CookieSpec parser, 
+            final Header[] headers, 
+            final HttpState state, 
+            final HttpConnection conn) {
+        LOG.trace("enter HttpMethodBase.processCookieHeaders(Header[], HttpState, "
+                  + "HttpConnection)");
+
         String host = this.params.getVirtualHost();
         if (host == null) {
             host = conn.getHost();
