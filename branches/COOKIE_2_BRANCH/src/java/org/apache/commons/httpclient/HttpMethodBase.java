@@ -1475,18 +1475,22 @@ public abstract class HttpMethodBase implements HttpMethod {
         LOG.trace("enter HttpMethodBase.processResponseHeaders(HttpState, "
             + "HttpConnection)");
 
-        // process cookie headers
+        CookieSpec parser = getCookieSpec(state);
 
         // process set-cookie headers
         Header[] headers = getResponseHeaderGroup().getHeaders("set-cookie");
-        processCookieHeaders(headers, state, conn);
+        processCookieHeaders(parser, headers, state, conn);
 
-        // process set-cookie2 headers. Older cookie specs will ignore this
-        // header. For newer specs (like RFC 2965), set-cookie2 header will
-        // replace set-cookie header (obtained in the same response) for the
-        // same cookie.
-        headers = getResponseHeaderGroup().getHeaders("set-cookie2");
-        processCookieHeaders(headers, state, conn);
+        // see if the cookie spec supports cookie versioning.
+        if (parser instanceof CookieVersionSupport) {
+            CookieVersionSupport versupport = (CookieVersionSupport) parser;
+            if (versupport.getVersion() > 0) {
+                // process set-cookie2 headers.
+                // Cookie2 will replace equivalent Cookie instances
+                headers = getResponseHeaderGroup().getHeaders("set-cookie2");
+                processCookieHeaders(parser, headers, state, conn);
+            }
+        }
     }
 
     /**
@@ -1499,11 +1503,14 @@ public abstract class HttpMethodBase implements HttpMethod {
      * @param conn the {@link HttpConnection connection} used to execute
      *        this HTTP method
      */
-    protected void processCookieHeaders(Header[] headers, HttpState state, HttpConnection conn) {
+    protected void processCookieHeaders(
+            final CookieSpec parser, 
+            final Header[] headers, 
+            final HttpState state, 
+            final HttpConnection conn) {
         LOG.trace("enter HttpMethodBase.processCookieHeaders(Header[], HttpState, "
                   + "HttpConnection)");
 
-        CookieSpec parser = getCookieSpec(state);
         String host = this.params.getVirtualHost();
         if (host == null) {
             host = conn.getHost();
