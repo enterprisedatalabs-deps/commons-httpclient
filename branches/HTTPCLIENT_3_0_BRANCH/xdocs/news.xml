@@ -10,6 +10,14 @@
   </properties>
 
   <body>
+        <section name="08 May 2006 - HttpClient 3.0.1 released">
+            <p>
+                The Jakarta Commons HttpClient project is pleased to announce the release of HttpClient 3.0.1.  
+		This release fixes a number of bugs discovered in 3.0.1. As always, we recommend that all 
+		users upgrade. Please <a href="downloads.html">download</a> and enjoy.
+            </p>
+	    <p>Please see the <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt">release notes</a> for the list of bugs fixed in this release.</p>
+        </section>    
         <section name="19 December 2005 - HttpClient 3.0 released">
             <p>
                 The Jakarta Commons HttpClient project is pleased to announce the release of HttpClient 3.0.  

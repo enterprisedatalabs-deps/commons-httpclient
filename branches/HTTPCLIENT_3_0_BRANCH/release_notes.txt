@@ -1,3 +1,5 @@
+Release 3.0.1 
+-------------------
 Changes since Release 3.0:
  
  * 38636 - Calling HttpState.clearCookies() is now safe from a different thread.
