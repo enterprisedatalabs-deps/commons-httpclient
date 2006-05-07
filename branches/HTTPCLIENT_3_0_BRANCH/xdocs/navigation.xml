@@ -34,7 +34,7 @@
         <item name="Tutorial" href="/tutorial.html"/>
       </item>
       <item name="Developer Guide" href="/developerguide.html">
-        <item name="Release Process" href="/releases.html"/>
+        <item name="Release Process" href="http://wiki.apache.org/jakarta-httpclient/HttpClientReleaseProcess"/>
       </item>
     </menu>
     
