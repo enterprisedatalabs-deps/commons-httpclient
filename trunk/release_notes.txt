@@ -1,13 +1,20 @@
 Changes toward 3.1 
 
+ * 19102 - Added support for Set-Cookie2 response headers
+           Contributed by Samit Jain <jain.samit at gmail.com>
+
+ * 10813 - Implemented RFC 2965 cookie spec (Cookie2); Added support for port 
+           sensitive cookies
+           Contributed by Samit Jain <jain.samit at gmail.com>
+
  * 36918 - Digest auth scheme now uses correct digest uri in HTTP CONNECT 
            requests
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
-Changes since Release 3.0:
-
  * 38818 - Failed CONNECT no longer leaves connection in an inconsistent state
            Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+Changes since Release 3.0:
 
  * 38636 - Calling HttpState.clearCookies() is now safe from a different thread.
            Contributed by Peter Dolberg <observewisdom at yahoo.com>
