@@ -1,7 +1,7 @@
 /*
  * $Header$
- * $Revision$
- * $Date$
+ * $Revision:400312 $
+ * $Date:2006-05-06 14:49:41 +0200 (Sat, 06 May 2006) $
  *
  * ====================================================================
  *
@@ -46,6 +46,8 @@ import org.apache.commons.httpclient.Cookie;
  * </p>
  * 
  * @author <a href="mailto:oleg at ural.ru">Oleg Kalnichevski</a>
+ * 
+ * @since 3.1
  */
 public class CookiePathComparator implements Comparator {
 

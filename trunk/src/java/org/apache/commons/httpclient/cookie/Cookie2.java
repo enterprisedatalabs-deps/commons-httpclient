@@ -1,7 +1,7 @@
 /*
  * $Header: /cvsroot/httpc-cookie2/httpc-cookie2/httpcookie2SVN-patch.082805-2100.diff,v 1.1 2005/08/29 05:01:58 sjain700 Exp $
- * $Revision$
- * $Date$
+ * $Revision:400312 $
+ * $Date:2006-05-06 14:49:41 +0200 (Sat, 06 May 2006) $
  *
  * ====================================================================
  *
@@ -41,6 +41,8 @@ import org.apache.commons.httpclient.Cookie;
  * </p>
  *
  * @author Samit Jain (jain.samit@gmail.com)
+ * 
+ * @since 3.1
  */
 public class Cookie2 extends Cookie {
 
