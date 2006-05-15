@@ -34,6 +34,11 @@
   </repository>
   <versions>
     <version>
+      <id>3.0.1</id>
+      <name>3.0.1</name>
+      <tag>HTTPCLIENT_3_0_1</tag>
+    </version>
+    <version>
       <id>3.0</id>
       <name>3.0</name>
       <tag>HTTPCLIENT_3_0</tag>
