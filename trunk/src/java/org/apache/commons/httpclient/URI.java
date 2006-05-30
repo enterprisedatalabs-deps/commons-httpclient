@@ -1552,6 +1552,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         allowed_abs_path.or(abs_path);
         // allowed_abs_path.set('/');  // aleady included
         allowed_abs_path.andNot(percent);
+        allowed_abs_path.clear('+');
     }
 
 
@@ -1563,6 +1564,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     static {
         allowed_rel_path.or(rel_path);
         allowed_rel_path.clear('%');
+        allowed_rel_path.clear('+');
     }
 
 

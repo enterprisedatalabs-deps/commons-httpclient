@@ -252,5 +252,10 @@ public class TestURI extends TestCase {
         assertEquals(escaped, new String(u2.getRawURI()));
         assertEquals(unescaped, u2.getURI());        
     }
+
+    public void testBug578() throws Exception {
+        HttpURL url = new HttpURL("http://localhost/test+test");
+        assertEquals("/test+test", url.getPath());
+    }
     
 }
