@@ -69,7 +69,7 @@ public class DefaultHttpParamsFactory implements HttpParamsFactory {
         params.setParameter(HttpMethodParams.USER_AGENT, "Jakarta Commons-HttpClient/3.0");
         params.setVersion(HttpVersion.HTTP_1_1);
         params.setConnectionManagerClass(SimpleHttpConnectionManager.class);
-        params.setCookiePolicy(CookiePolicy.RFC_2109);
+        params.setCookiePolicy(CookiePolicy.DEFAULT);
         params.setHttpElementCharset("US-ASCII");
         params.setContentCharset("ISO-8859-1");
         params.setParameter(HttpMethodParams.RETRY_HANDLER, new DefaultHttpMethodRetryHandler());
