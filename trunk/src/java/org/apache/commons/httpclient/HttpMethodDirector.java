@@ -815,8 +815,6 @@ class HttpMethodDirector {
                 if (method.getFollowRedirects()) {
                     return true;
                 } else {
-                    LOG.info("Redirect requested but followRedirects is "
-                            + "disabled");
                     return false;
                 }
 			default:
