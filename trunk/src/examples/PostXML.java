@@ -29,11 +29,11 @@
  */
 
 import java.io.File;
-import java.io.FileInputStream;
 
 import org.apache.commons.httpclient.HttpClient;
-import org.apache.commons.httpclient.methods.InputStreamRequestEntity;
+import org.apache.commons.httpclient.methods.FileRequestEntity;
 import org.apache.commons.httpclient.methods.PostMethod;
+import org.apache.commons.httpclient.methods.RequestEntity;
 
 /**
  *
@@ -44,7 +44,7 @@ import org.apache.commons.httpclient.methods.PostMethod;
  * to a remote web server using HTTP POST
  *
  * @author Sean C. Sullivan
- * @author Ortwin Glück
+ * @author Ortwin Glueck
  * @author Oleg Kalnichevski
  */
 public class PostXML {
@@ -76,18 +76,10 @@ public class PostXML {
         File input = new File(strXMLFilename);
         // Prepare HTTP post
         PostMethod post = new PostMethod(strURL);
-        // Request content will be retrieved directly 
+        // Request content will be retrieved directly
         // from the input stream
-        // Per default, the request content needs to be buffered
-        // in order to determine its length.
-        // Request body buffering can be avoided when
-        // content length is explicitly specified
-        post.setRequestEntity(new InputStreamRequestEntity(
-            new FileInputStream(input), input.length()));
-        // Specify content type and encoding
-        // If content encoding is not explicitly specified
-        // ISO-8859-1 is assumed
-        post.setRequestHeader("Content-type", "text/xml; charset=ISO-8859-1");
+        RequestEntity entity = new FileRequestEntity(input, "text/xml; charset=ISO-8859-1");
+        post.setRequestEntity(entity);
         // Get HTTP client
         HttpClient httpclient = new HttpClient();
         // Execute request
