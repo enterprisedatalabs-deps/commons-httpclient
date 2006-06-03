@@ -1,5 +1,8 @@
 Changes toward 3.1 
 
+ * [HTTPCLIENT-582] - Allow access to registered cookie policies
+           Contributed by Sebastian Bazley <sebb at apache.org>
+
  * 19102 - Added support for Set-Cookie2 response headers
            Contributed by Samit Jain <jain.samit at gmail.com>
 

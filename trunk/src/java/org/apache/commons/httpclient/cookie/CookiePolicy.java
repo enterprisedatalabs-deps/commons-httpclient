@@ -319,5 +319,19 @@ public abstract class CookiePolicy {
     public static CookieSpec getCompatibilitySpec() {
         return getSpecByPolicy(COMPATIBILITY);
     }
+
+    /**
+     * Obtains the currently registered cookie policy names.
+     * 
+     * Note that the DEFAULT policy (if present) is likely to be the same
+     * as one of the other policies, but does not have to be.
+     * 
+     * @return array of registered cookie policy names
+     * 
+     * @since 3.1
+     */
+    public static String[] getRegisteredCookieSpecs(){
+            return (String[]) SPECS.keySet().toArray(new String [SPECS.size()]); 
+    }
     
 }
