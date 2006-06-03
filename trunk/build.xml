@@ -61,6 +61,8 @@
 
   <!-- The commons-logging friendly logger class to use for tests -->
   <property name="httpclient.test.log" value="org.apache.commons.logging.impl.SimpleLog"/>
+  <property name="httpclient.test.loglevel" value="warn"/>
+  <property name="httpclient.test.wire.loglevel" value="warn"/>
 
 <!-- ========== Properties: Destination Directories ======================= -->
 
@@ -218,6 +220,8 @@
           description="Run all unit test cases">
       <java classname="${test.runner}" fork="yes" failonerror="${test.failonerror}">
         <jvmarg value="-Dorg.apache.commons.logging.Log=${httpclient.test.log}"/>
+        <jvmarg value="-Dorg.apache.commons.logging.simplelog.log.org.apache.commons.httpclient=${httpclient.test.loglevel}"/>
+      	<jvmarg value="-Dorg.apache.commons.logging.simplelog.log.httpclient.wire=${httpclient.test.wire.loglevel}"/>
         <arg value="${test.entry}"/>
         <classpath refid="test.classpath"/>
       </java>
