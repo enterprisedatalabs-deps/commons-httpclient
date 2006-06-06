@@ -323,7 +323,7 @@ public class TestEntityEnclosingMethod extends HttpClientTestBase {
 
         method = new PostMethod("/");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestEntity(new StringRequestEntity(""));
+        method.setRequestEntity(new StringRequestEntity("", null, null));
 		this.client.executeMethod(method);
         assertEquals(200,method.getStatusLine().getStatusCode());
         assertNotNull(method.getRequestHeader("Content-Length"));
@@ -341,7 +341,7 @@ public class TestEntityEnclosingMethod extends HttpClientTestBase {
 
         method = new PostMethod("/");
         method.setRequestHeader("Content-Type", "text/plain");
-        method.setRequestEntity(new StringRequestEntity(""));
+        method.setRequestEntity(new StringRequestEntity("", null, null));
         method.setContentChunked(true);
 		this.client.executeMethod(method);
         assertNull(method.getRequestHeader("Content-Length"));

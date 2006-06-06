@@ -438,7 +438,7 @@ public class TestProxy extends HttpClientTestBase {
     public void testSimplePost() throws Exception {
         this.server.setHttpService(new FeedbackService());
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -464,7 +464,7 @@ public class TestProxy extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -490,7 +490,7 @@ public class TestProxy extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -520,7 +520,7 @@ public class TestProxy extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_UNAUTHORIZED, post.getStatusCode());
@@ -546,7 +546,7 @@ public class TestProxy extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -573,7 +573,7 @@ public class TestProxy extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
         
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -596,7 +596,7 @@ public class TestProxy extends HttpClientTestBase {
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -625,7 +625,7 @@ public class TestProxy extends HttpClientTestBase {
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -654,7 +654,7 @@ public class TestProxy extends HttpClientTestBase {
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -686,7 +686,7 @@ public class TestProxy extends HttpClientTestBase {
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_UNAUTHORIZED, post.getStatusCode());
@@ -714,7 +714,7 @@ public class TestProxy extends HttpClientTestBase {
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());
@@ -743,7 +743,7 @@ public class TestProxy extends HttpClientTestBase {
         this.proxy.requireAuthentication(creds, "test", true);
 
         PostMethod post = new PostMethod("/");
-        post.setRequestEntity(new StringRequestEntity("Like tons of stuff"));
+        post.setRequestEntity(new StringRequestEntity("Like tons of stuff", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals(HttpStatus.SC_OK, post.getStatusCode());

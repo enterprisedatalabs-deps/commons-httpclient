@@ -105,7 +105,7 @@ public class TestPostMethod extends HttpClientTestBase {
         PostMethod method = new PostMethod("/");
         String stringBody = "pname1=pvalue1&pname2=pvalue2";
 
-        method.setRequestEntity(new StringRequestEntity(stringBody));
+        method.setRequestEntity(new StringRequestEntity(stringBody, null, null));
         this.server.setHttpService(new EchoService());
         try {
             this.client.executeMethod(method);

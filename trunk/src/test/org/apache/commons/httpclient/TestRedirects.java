@@ -361,7 +361,7 @@ public class TestRedirects extends HttpClientTestBase {
         int port = this.server.getLocalPort();
         this.server.setHttpService(new BasicRedirectService(host, port));
         PostMethod httppost = new PostMethod("/oldlocation/");
-        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("stuff", null, null));
         try {
             this.client.executeMethod(httppost);
             assertEquals(HttpStatus.SC_MOVED_TEMPORARILY, httppost.getStatusCode());

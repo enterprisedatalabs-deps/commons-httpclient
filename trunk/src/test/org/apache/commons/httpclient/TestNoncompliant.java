@@ -77,7 +77,7 @@ public class TestNoncompliant extends HttpClientTestBase {
         method.getParams().setBooleanParameter(
                 HttpMethodParams.USE_EXPECT_CONTINUE, true);
         method.setRequestEntity(new StringRequestEntity(
-                "This is data to be sent in the body of an HTTP POST."));
+                "This is data to be sent in the body of an HTTP POST.", null, null));
         client.executeMethod(method);
         assertEquals(200, method.getStatusCode());
     }

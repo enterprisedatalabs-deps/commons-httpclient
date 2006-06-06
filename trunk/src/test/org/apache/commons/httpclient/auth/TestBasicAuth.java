@@ -492,7 +492,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
 
         PostMethod post = new PostMethod("/test/");
-        post.setRequestEntity(new StringRequestEntity("Test body"));
+        post.setRequestEntity(new StringRequestEntity("Test body", null, null));
         try {
             this.client.executeMethod(post);
             assertEquals("Test body", post.getResponseBodyAsString());
@@ -531,7 +531,7 @@ public class TestBasicAuth extends HttpClientTestBase {
         this.server.setRequestHandler(handlerchain);
 
         PutMethod put = new PutMethod("/test/");
-        put.setRequestEntity(new StringRequestEntity("Test body"));
+        put.setRequestEntity(new StringRequestEntity("Test body", null, null));
         try {
             this.client.executeMethod(put);
             assertEquals("Test body", put.getResponseBodyAsString());

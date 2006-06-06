@@ -1,5 +1,5 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/methods/StringRequestEntity.java,v 1.3 2004/07/03 14:27:03 olegk Exp $
+ * $HeadURL$
  * $Revision$
  * $Date$
  *
@@ -58,16 +58,11 @@ public class StringRequestEntity implements RequestEntity {
      * will use the default platform charset to convert the content string 
      * and will provide no content type.</p>
      *  
-     * <p>This constructor may be deprecated or changed to use the 
-     * default HTTP content charset (ISO-8859-1) in the release 3.1</p>
-     * 
-     * <p>It is strongly recommended to use 
-     * {@link #StringRequestEntity(String, String, String)} constructor 
-     * instead.</p>
-     * 
      * @see #StringRequestEntity(String, String, String)
      * 
      * @param content The content to set.
+     * 
+     * @deprecated use {@link #StringRequestEntity(String, String, String)} instead
      */
     public StringRequestEntity(String content) {
         super();

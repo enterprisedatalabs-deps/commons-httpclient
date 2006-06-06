@@ -189,8 +189,11 @@ public abstract class EntityEnclosingMethod extends ExpectContinueMethod {
                 if (LOG.isWarnEnabled()) {
                     LOG.warn(charset + " not supported");
                 }
-                this.requestEntity = new StringRequestEntity(
-                        requestString);
+                try {
+                    this.requestEntity = new StringRequestEntity(
+                            requestString, null, null);
+                } catch (UnsupportedEncodingException ignore) {
+                }
             }
         }
 

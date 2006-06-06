@@ -100,7 +100,7 @@ public class TestPostParameterEncoding extends TestCase {
     public void testPostSetRequestBody() throws Exception {
         PostMethod post = new PostMethod("/foo");
         String body = "this+is+the+body";
-        post.setRequestEntity(new StringRequestEntity(body));
+        post.setRequestEntity(new StringRequestEntity(body, null, null));
         assertEquals(body, getRequestAsString(post.getRequestEntity()));
     }
     

@@ -78,7 +78,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         this.client.setHttpConnectionManager(connman);
         
         PostMethod httppost = new PostMethod("/test/");
-        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -87,7 +87,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         assertFalse(connman.getConection().isOpen());
 
         httppost = new PostMethod("/test/");
-        httppost.setRequestEntity(new StringRequestEntity("more stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("more stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -105,7 +105,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         this.client.setHttpConnectionManager(connman);
         
         PostMethod httppost = new PostMethod("/test/");
-        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -114,7 +114,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         assertTrue(connman.getConection().isOpen());
 
         httppost = new PostMethod("/test/");
-        httppost.setRequestEntity(new StringRequestEntity("more stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("more stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -132,7 +132,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         this.client.setHttpConnectionManager(connman);
         
         PostMethod httppost = new PostMethod("/test/");
-        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -142,7 +142,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
 
         httppost = new PostMethod("/test/");
         httppost.setRequestHeader("Connection", "close");
-        httppost.setRequestEntity(new StringRequestEntity("more stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("more stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -160,7 +160,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         this.client.setHttpConnectionManager(connman);
         
         PostMethod httppost = new PostMethod("/test/");
-        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -170,7 +170,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
 
         httppost = new PostMethod("/test/");
         httppost.setRequestHeader("Connection", "keep-alive");
-        httppost.setRequestEntity(new StringRequestEntity("more stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("more stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
@@ -208,7 +208,7 @@ public class TestConnectionPersistence extends HttpClientTestBase {
         
         PostMethod httppost = new PostMethod("/test/");
         httppost.setRequestHeader("Connection", "close");
-        httppost.setRequestEntity(new StringRequestEntity("stuff"));
+        httppost.setRequestEntity(new StringRequestEntity("stuff", null, null));
         try {
             this.client.executeMethod(httppost);
         } finally {
