@@ -1,0 +1,8 @@
+HttpClient 3.x requires
+-----------------------
+* JRE 1.2.2 or above
+* JSSE 1.0.3 when running in JRE < 1.4 (optional)
+* JCE 1.2.2 when running in JRE < 1.4 (optional)
+* Commons Logging 1.0.0 or above 
+* Commons Codec 1.2.0 or above
+
