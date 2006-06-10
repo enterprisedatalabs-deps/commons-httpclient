@@ -1,5 +1,8 @@
 Changes toward 3.1 
 
+ * [HTTPCLIENT-494] - Invalid redirect location now causes a protocol exception
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+           
  * [HTTPCLIENT-582] - Allow access to registered cookie policies
            Contributed by Sebastian Bazley <sebb at apache.org>
 

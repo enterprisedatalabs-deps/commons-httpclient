@@ -258,4 +258,24 @@ public class TestURI extends TestCase {
         assertEquals("/test+test", url.getPath());
     }
     
+    public void testVariousCharacters() throws Exception {
+        verifyInvalidURI("http://authority:123/path/path?query&name=val ue");
+        verifyInvalidURI("http://authority:123/path/path?query&na me=value");
+        verifyInvalidURI("http://authority:123/path/path?qu ery&name=value");
+        verifyInvalidURI("http://authority:123/path/pa th?query&name=value");
+        verifyInvalidURI("http://authority:123/pa th/path?query&name=value");
+        verifyInvalidURI("http://authority:12 3/path/path?query&name=value");
+        verifyInvalidURI("http://autho rity:123/path/path?query&name=value");
+        verifyInvalidURI("htt p://authority:123/path/path?query&name=value");
+    }
+    
+    private void verifyInvalidURI(String uri) {
+        try {
+            new URI(uri, true);
+            fail("should have thrown URIException");
+        } catch(URIException e) {
+            /* expected */
+        }
+    }    
+    
 }

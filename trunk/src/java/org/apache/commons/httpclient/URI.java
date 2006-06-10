@@ -1,5 +1,5 @@
 /*
- * $Header: /home/jerenkrantz/tmp/commons/commons-convert/cvs/home/cvs/jakarta-commons//httpclient/src/java/org/apache/commons/httpclient/URI.java,v 1.47 2004/05/13 04:03:25 mbecke Exp $
+ * $HeadURL$
  * $Revision$
  * $Date$
  *
@@ -2010,10 +2010,11 @@ public class URI implements Cloneable, Comparable, Serializable {
                     _path = null;
                 }
             }
+            String s = tmp.substring(from, next);
             if (escaped) {
-                setRawPath(tmp.substring(from, next).toCharArray());
+                setRawPath(s.toCharArray());
             } else {
-                setPath(tmp.substring(from, next));
+                setPath(s);
             }
             at = next;
         }
@@ -2034,8 +2035,14 @@ public class URI implements Cloneable, Comparable, Serializable {
             if (next == -1) {
                 next = tmp.length();
             }
-            _query = (escaped) ? tmp.substring(at + 1, next).toCharArray() 
-                : encode(tmp.substring(at + 1, next), allowed_query, charset);
+            if (escaped) {
+                _query = tmp.substring(at + 1, next).toCharArray();
+                if (!validate(_query, uric)) {
+                    throw new URIException("Invalid query");
+                }
+            } else {
+                _query = encode(tmp.substring(at + 1, next), allowed_query, charset);
+            }
             at = next;
         }
 
@@ -2215,8 +2222,14 @@ public class URI implements Cloneable, Comparable, Serializable {
             _is_server = _is_hostname = _is_IPv4address =
             _is_IPv6reference = false;
             // set a registry-based naming authority
-            _authority = (escaped) ? original.toString().toCharArray() 
-                : encode(original.toString(), allowed_reg_name, charset);
+            if (escaped) {
+                _authority = original.toString().toCharArray();
+                if (!validate(_authority, reg_name)) {
+                    throw new URIException("Invalid authority");
+                }
+            } else {
+                _authority = encode(original.toString(), allowed_reg_name, charset);
+            }
         } else {
             if (original.length() - 1 > next && hasPort 
                 && original.charAt(next) == ':') { // not empty

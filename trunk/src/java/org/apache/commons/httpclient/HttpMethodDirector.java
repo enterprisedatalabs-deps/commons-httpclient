@@ -611,9 +611,9 @@ class HttpMethodDirector {
             }
             method.setURI(redirectUri);
             hostConfiguration.setHost(redirectUri);
-		} catch (URIException e) {
-			LOG.warn("Redirected location '" + location + "' is malformed");
-			return false;
+		} catch (URIException ex) {
+            throw new InvalidRedirectLocationException(
+                    "Invalid redirect location: " + location, location, ex);
 		}
 
         if (this.params.isParameterFalse(HttpClientParams.ALLOW_CIRCULAR_REDIRECTS)) {

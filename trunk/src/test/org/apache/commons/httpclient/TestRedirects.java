@@ -426,6 +426,22 @@ public class TestRedirects extends HttpClientTestBase {
         }
     }
 
+    public void testRejectInvalidRedirectLocation() throws IOException {
+        String host = this.server.getLocalAddress();
+        int port = this.server.getLocalPort();
+        this.server.setHttpService(new BogusRedirectService("http://"+ host +":"+ port +"/newlocation/?p=I have spaces"));
+        GetMethod httpget = new GetMethod("/oldlocation/");
+        httpget.setFollowRedirects(true);
+        try {
+            this.client.executeMethod(httpget);
+            fail("InvalidRedirectLocationException should have been thrown");
+        } catch (InvalidRedirectLocationException e) {
+            //expected a protocol exception
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+
     public void testCrossSiteRedirect() throws IOException {
         String host = this.server.getLocalAddress();
         int port = this.server.getLocalPort();
