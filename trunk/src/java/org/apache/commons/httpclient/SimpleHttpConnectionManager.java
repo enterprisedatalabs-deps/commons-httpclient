@@ -138,8 +138,13 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
     }
     
     /**
-     * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
+     * This method always returns the same connection object. If the connection is already
+     * open, it will be closed and the new host configuration will be applied.
      * 
+     * @param hostConfiguration The host configuration specifying the connection
+     *        details.
+     * @param timeout this parameter has no effect. The connection is always returned
+     *        immediately.
      * @since 3.0
      */
     public HttpConnection getConnectionWithTimeout(

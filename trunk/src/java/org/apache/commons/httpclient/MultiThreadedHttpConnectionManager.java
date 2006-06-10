@@ -373,7 +373,20 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
     }
 
     /**
-     * @see HttpConnectionManager#getConnectionWithTimeout(HostConfiguration, long)
+     * Gets a connection or waits if one is not available.  A connection is
+     * available if one exists that is not being used or if fewer than
+     * maxHostConnections have been created in the connectionPool, and fewer
+     * than maxTotalConnections have been created in all connectionPools.
+     *
+     * @param hostConfiguration The host configuration specifying the connection
+     *        details.
+     * @param timeout the number of milliseconds to wait for a connection, 0 to
+     * wait indefinitely
+     *
+     * @return HttpConnection an available connection
+     *
+     * @throws HttpException if a connection does not become available in
+     * 'timeout' milliseconds
      * 
      * @since 3.0
      */
@@ -414,21 +427,6 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 		}
 	}
 
-    /**
-     * Gets a connection or waits if one is not available.  A connection is
-     * available if one exists that is not being used or if fewer than
-     * maxHostConnections have been created in the connectionPool, and fewer
-     * than maxTotalConnections have been created in all connectionPools.
-     *
-     * @param hostConfiguration The host configuration.
-     * @param timeout the number of milliseconds to wait for a connection, 0 to
-     * wait indefinitely
-     *
-     * @return HttpConnection an available connection
-     *
-     * @throws HttpException if a connection does not become available in
-     * 'timeout' milliseconds
-     */
     private HttpConnection doGetConnection(HostConfiguration hostConfiguration, 
         long timeout) throws ConnectionPoolTimeoutException {
 
