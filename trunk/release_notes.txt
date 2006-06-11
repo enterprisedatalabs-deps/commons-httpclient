@@ -6,18 +6,18 @@ Changes toward 3.1
  * [HTTPCLIENT-582] - Allow access to registered cookie policies
            Contributed by Sebastian Bazley <sebb at apache.org>
 
- * 19102 - Added support for Set-Cookie2 response headers
+ * [HTTPCLIENT-189] - Added support for Set-Cookie2 response headers
            Contributed by Samit Jain <jain.samit at gmail.com>
 
- * 10813 - Implemented RFC 2965 cookie spec (Cookie2); Added support for port 
+ * [HTTPCLIENT-66] - Implemented RFC 2965 cookie spec (Cookie2); Added support for port 
            sensitive cookies
            Contributed by Samit Jain <jain.samit at gmail.com>
 
- * 36918 - Digest auth scheme now uses correct digest uri in HTTP CONNECT 
+ * [HTTPCLIENT-506] - Digest auth scheme now uses correct digest uri in HTTP CONNECT 
            requests
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
- * 38818 - Failed CONNECT no longer leaves connection in an inconsistent state
+ * [HTTPCLIENT-570] - Failed CONNECT no longer leaves connection in an inconsistent state
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 
 Release 3.0.1
