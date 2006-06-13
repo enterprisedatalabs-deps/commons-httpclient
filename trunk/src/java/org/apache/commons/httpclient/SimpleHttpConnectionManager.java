@@ -71,7 +71,6 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
             try {
                 lastResponse.close();
             } catch (IOException ioe) {
-                //FIXME: badness - close to force reconnect.
                 conn.close();
             }
         }
@@ -97,8 +96,29 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
      * It will not be used to enforce thread safety.
      */
     private volatile boolean inUse = false;
+
+    private boolean alwaysClose = false;
+
+    /**
+     * The connection manager created with this constructor will try to keep the 
+     * connection open (alive) between consecutive requests if the alwaysClose 
+     * parameter is set to <tt>false</tt>. Otherwise the connection manager will 
+     * always close connections upon release.
+     * 
+     * @param alwaysClose if set <tt>true</tt>, the connection manager will always
+     *    close connections upon release.
+     */
+    public SimpleHttpConnectionManager(boolean alwaysClose) {
+        super();
+        this.alwaysClose = alwaysClose;
+    }
     
+    /**
+     * The connection manager created with this constructor will always try to keep 
+     * the connection open (alive) between consecutive requests.
+     */
     public SimpleHttpConnectionManager() {
+        super();
     }
     
     /**
@@ -203,8 +223,12 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
         if (conn != httpConnection) {
             throw new IllegalStateException("Unexpected release of an unknown connection.");
         }
-
-        finishLastResponse(httpConnection);
+        if (this.alwaysClose) {
+            httpConnection.close();
+        } else {
+            // make sure the connection is reuseable
+            finishLastResponse(httpConnection);
+        }
         
         inUse = false;
 
