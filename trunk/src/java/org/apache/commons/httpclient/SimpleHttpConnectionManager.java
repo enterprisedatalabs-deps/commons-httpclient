@@ -272,4 +272,12 @@ public class SimpleHttpConnectionManager implements HttpConnectionManager {
             httpConnection.close();
         }
     }
+    
+    /**
+     * since 3.1
+     */
+    public void shutdown() {
+        httpConnection.close();
+    }
+    
 }
