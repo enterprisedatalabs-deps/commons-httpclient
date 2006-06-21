@@ -33,6 +33,7 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.BitSet;
 import java.util.Hashtable;
@@ -512,6 +513,7 @@ public class URI implements Cloneable, Comparable, Serializable {
         if (base._scheme != null) {
             this._scheme = base._scheme;
             this._authority = base._authority;
+            this._is_net_path = base._is_net_path; 
         }
         if (base._is_opaque_part || relative._is_opaque_part) {
             this._scheme = base._scheme;
@@ -522,7 +524,9 @@ public class URI implements Cloneable, Comparable, Serializable {
             this.setURI();
             return;
         }
-        if (relative._scheme != null) {
+        boolean schemesEqual = Arrays.equals(base._scheme,relative._scheme);
+        if (relative._scheme != null 
+                && (!schemesEqual  || relative._authority != null)) {
             this._scheme = relative._scheme;
             this._is_net_path = relative._is_net_path;
             this._authority = relative._authority;
@@ -565,7 +569,8 @@ public class URI implements Cloneable, Comparable, Serializable {
             this._path = relative._path;
         }
         // resolve the path and query if necessary
-        if (relative._scheme == null && relative._authority == null) {
+        if (relative._authority == null 
+            && (relative._scheme == null || schemesEqual)) {
             if ((relative._path == null || relative._path.length == 0)
                 && relative._query == null) {
                 // handle a reference to the current document, see RFC 2396 

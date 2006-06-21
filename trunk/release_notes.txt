@@ -1,5 +1,8 @@
 Changes toward 3.1 
 
+ * [HTTPCLIENT-587] - Fixed incorrect derelativizing of relative URIs with a scheme
+           Contributed by Gordon Mohr <gojomo at archive.org>
+           
  * [HTTPCLIENT-494] - Invalid redirect location now causes a protocol exception
            Contributed by Oleg Kalnichevski <olegk at apache.org>
            
