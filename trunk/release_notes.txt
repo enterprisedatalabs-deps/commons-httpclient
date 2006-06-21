@@ -1,5 +1,8 @@
 Changes toward 3.1 
 
+ * [HTTPCLIENT-588] - Fixed parsing of relative URIs with internal double-slashes ('//')
+           Contributed by Gordon Mohr <gojomo at archive.org>
+           
  * [HTTPCLIENT-587] - Fixed incorrect derelativizing of relative URIs with a scheme
            Contributed by Gordon Mohr <gojomo at archive.org>
            

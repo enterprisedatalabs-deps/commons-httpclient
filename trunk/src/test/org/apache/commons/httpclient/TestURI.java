@@ -296,4 +296,17 @@ public class TestURI extends TestCase {
         URI derel3 = new URI(base,rel3);
         assertEquals("http://www.example.com/bar",derel3.toString());
     }
+    
+    /**
+     * Verify proper handling of relative URIs with embedded double-slashes,
+     * like "foo//bar//baz". 
+     * See bug http://issues.apache.org/jira/browse/HTTPCLIENT-588
+     * 
+     * @throws Exception
+     */
+    public void testRelativeWithDoubleSlash() throws Exception {
+        URI rel = new URI("foo//bar//baz",true);
+        assertEquals("foo//bar//baz",rel.toString());
+    }
+    
 }
