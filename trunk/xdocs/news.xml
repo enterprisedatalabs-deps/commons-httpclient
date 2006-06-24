@@ -10,6 +10,14 @@
   </properties>
 
   <body>
+        <section name="26 June 2006 - HttpClient 3.1-alpha1 released">
+            <p>
+              HttpClient 3.1-alpha1 has been released. This version adds support for the RFC 2965 cookie 
+              management (also known as Cookie2 or port sensitive cookies). All upstream projects dependent 
+              on HttpClient are strongly encouraged to review the new API and test new features for 
+              compatibility with their products.
+            </p>
+        </section>    
         <section name="12 May 2006 - HttpClient issue tracking migrated to Jira">
             <p>
               HttpClient issue tracking has migrated from Bugzilla to Jira. Please do not enter new bug reports 

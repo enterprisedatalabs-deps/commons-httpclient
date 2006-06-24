@@ -14,21 +14,20 @@
   <body>
 
     <section name="Current Status">
-        <p>HttpClient 3.0 has arrived! We strongly encourage all current HttpClient 
-	users to migrate.</p>
-
-        <p>HttpClient 2.0 is no longer being actively developed and supported.</p>
+        <p>HttpClient 3.1 adds support for the RFC 2965 cookie management (also known as
+           Cookie2 or port sensitive cookies). Please note HttpClient 3.1 is still 
+           in the ALPHA stage and the API of new features is considered unstable. HttpClient 3.1
+           is backward compatible with HttpClient 3.0</p>
 
         <p>Bug reports targeted for the next release can be found
-         <a href="http://issues.apache.org/bugzilla/buglist.cgi?query_format=advanced&amp;short_desc_type=allwordssubstr&amp;short_desc=&amp;product=HttpClient&amp;component=Commons+HttpClient&amp;target_milestone=3.0.1&amp;long_desc_type=allwordssubstr&amp;long_desc=&amp;bug_file_loc_type=allwordssubstr&amp;bug_file_loc=&amp;keywords_type=anywords&amp;keywords=&amp;bug_status=NEW&amp;bug_status=ASSIGNED&amp;bug_status=REOPENED&amp;emailassigned_to1=1&amp;emailtype1=substring&amp;email1=&amp;emailreporter2=1&amp;emailtype2=substring&amp;email2=&amp;bugidtype=include&amp;bug_id=&amp;votes=&amp;chfieldfrom=&amp;chfieldto=Now&amp;chfieldvalue=&amp;cmdtype=doit&amp;order=Reuse+same+sort+as+last+time&amp;field0-0-0=noop&amp;type0-0-0=noop&amp;value0-0-0=">here</a>.
+         <a href="http://issues.apache.org/jira/secure/IssueNavigator.jspa?requestId=12311032">here</a>.
        </p>
     </section>
 
     <section name="Release Info">
       <p>Current Stable Release (<b>recommended</b>): <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">
-          Release 3.0</a></p>
-      <p>Previous Stable Release: <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">
-          Release 2.0.2</a></p>
+          Release 3.0.1</a></p>
+      <p>HttpClient 2.0 is no longer being actively developed and supported.</p>
     </section>
 
   </body>
