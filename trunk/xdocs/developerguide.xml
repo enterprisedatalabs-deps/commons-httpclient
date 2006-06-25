@@ -33,17 +33,5 @@
       </ul>
     </section>
 
-    <section name="Overview">
-      <table>
-        <tr>
-          <th>Document</th>
-          <th>Description</th>
-        </tr>
-        <tr>
-          <td><a href="releases.html">Release Guide</a></td>
-          <td>This document describes the release process for HttpClient.</td>
-        </tr>
-      </table>
-    </section>
   </body>
 </document>

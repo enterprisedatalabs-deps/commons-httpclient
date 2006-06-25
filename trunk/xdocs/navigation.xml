@@ -32,9 +32,7 @@
         <item name="Trouble Shooting" href="/troubleshooting.html"/>
         <item name="Tutorial" href="/tutorial.html"/>
       </item>
-      <item name="Developer Guide" href="/developerguide.html">
-        <item name="Release Process" href="/releases.html"/>
-      </item>
+      <item name="Developer Guide" href="/developerguide.html"/>
     </menu>
     
     &commons;
