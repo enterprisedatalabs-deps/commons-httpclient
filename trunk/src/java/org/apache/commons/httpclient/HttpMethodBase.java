@@ -108,7 +108,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     private HeaderGroup requestHeaders = new HeaderGroup();
 
     /** The Status-Line from the response. */
-    private StatusLine statusLine = null;
+    protected StatusLine statusLine = null;
 
     /** Response headers, if any. */
     private HeaderGroup responseHeaders = new HeaderGroup();
@@ -172,7 +172,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     private static final int RESPONSE_WAIT_TIME_MS = 3000;
 
     /** HTTP protocol version used for execution of this method. */
-    private HttpVersion effectiveVersion = null;
+    protected HttpVersion effectiveVersion = null;
 
     /** Whether the execution of this method has been aborted */
     private transient boolean aborted = false;
