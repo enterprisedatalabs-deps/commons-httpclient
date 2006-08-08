@@ -86,6 +86,21 @@ public class TestEquals extends TestCase {
         
     }
     
+    public void testProtocolSocketFactorySublass() {
+        ProtocolSocketFactory factory1 = new DefaultProtocolSocketFactory();
+        ProtocolSocketFactory factory2 = new DefaultProtocolSocketFactory() {};
+
+        Protocol protocolA = new Protocol("http", factory1, 80);
+        Protocol protocolB = new Protocol("http", factory2, 80);
+        Protocol protocolC = new Protocol("http", factory2, 80);
+
+        assertTrue(protocolB.equals(protocolC));
+        assertFalse(protocolA.equals(protocolB));
+        assertFalse(protocolB.equals(protocolA));
+        assertFalse(protocolA.equals(protocolB) != protocolB.equals(protocolA));
+        assertTrue(protocolB.equals(protocolB));
+    }
+    
     public void testHostConfiguration() {
         
         HostConfiguration hc1 = new HostConfiguration();

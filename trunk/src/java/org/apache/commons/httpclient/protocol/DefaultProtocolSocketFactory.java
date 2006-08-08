@@ -143,14 +143,14 @@ public class DefaultProtocolSocketFactory implements ProtocolSocketFactory {
      * All instances of DefaultProtocolSocketFactory are the same.
      */
     public boolean equals(Object obj) {
-        return ((obj != null) && obj.getClass().equals(DefaultProtocolSocketFactory.class));
+        return ((obj != null) && obj.getClass().equals(getClass()));
     }
 
     /**
      * All instances of DefaultProtocolSocketFactory have the same hash code.
      */
     public int hashCode() {
-        return DefaultProtocolSocketFactory.class.hashCode();
+        return getClass().hashCode();
     }
 
 }
