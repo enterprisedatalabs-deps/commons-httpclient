@@ -175,7 +175,7 @@ public abstract class HttpMethodBase implements HttpMethod {
     protected HttpVersion effectiveVersion = null;
 
     /** Whether the execution of this method has been aborted */
-    private transient boolean aborted = false;
+    private volatile boolean aborted = false;
 
     /** Whether the HTTP request has been transmitted to the target
      * server it its entirety */

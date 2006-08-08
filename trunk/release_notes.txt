@@ -1,3 +1,10 @@
+-------------------
+Changes since Release 3.1 Alpha 1:
+
+* [HTTPCLIENT-594] - HttpMethodBase#aborted variable was declared transient instead of volatile
+           by mistake.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
 Release 3.1 Alpha 1
 -------------------
 New features:
