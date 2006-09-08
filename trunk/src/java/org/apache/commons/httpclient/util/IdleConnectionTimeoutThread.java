@@ -83,6 +83,15 @@ public class IdleConnectionTimeoutThread extends Thread {
     }
     
     /**
+     * Handles calling {@link HttpConnectionManager#closeIdleConnections(long) closeIdleConnections()}
+     * and doing any other cleanup work on the given connection mangaer.
+     * @param connectionManager The connection manager to close idle connections for
+     */
+    protected void handleCloseIdleConnections(HttpConnectionManager connectionManager) {
+        connectionManager.closeIdleConnections(connectionTimeout);
+    }
+    
+    /**
      * Closes idle connections.
      */
     public synchronized void run() {
@@ -91,7 +100,7 @@ public class IdleConnectionTimeoutThread extends Thread {
             
             while (iter.hasNext()) {
                 HttpConnectionManager connectionManager = (HttpConnectionManager) iter.next();
-                connectionManager.closeIdleConnections(connectionTimeout);
+                handleCloseIdleConnections(connectionManager);
             }
             
             try {

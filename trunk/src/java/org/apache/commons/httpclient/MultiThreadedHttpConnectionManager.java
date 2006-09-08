@@ -595,6 +595,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     public void closeIdleConnections(long idleTimeout) {
         connectionPool.closeIdleConnections(idleTimeout);
+        deleteClosedConnections();
     }
     
     /**
@@ -798,7 +799,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             HostConnectionPool hostPool = getHostPool(hostConfiguration);
 
             if (hostPool.freeConnections.size() > 0) {
-                connection = (HttpConnectionWithReference) hostPool.freeConnections.removeFirst();
+                connection = (HttpConnectionWithReference) hostPool.freeConnections.removeLast();
                 freeConnections.remove(connection);
                 // store a reference to this connection so that it can be cleaned up
                 // in the event it is not correctly released
