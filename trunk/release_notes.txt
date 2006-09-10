@@ -1,6 +1,10 @@
 -------------------
 Changes since Release 3.1 Alpha 1:
 
+* [HTTPCLIENT-597] - Improved handling of idle connections in the multithreaded HTTP connection 
+           manager. 
+           Contributed by Michael Becke <mbecke at apache.org>
+
 * [HTTPCLIENT-593] - Fixed problem with #equals() and #hashCode() methods in subclasses of 
            DefaultProtocolSocketFactory and SSLProtocolSocketFactory
            Contributed by Chris Audley <chrisaudley at yahoo.com>
