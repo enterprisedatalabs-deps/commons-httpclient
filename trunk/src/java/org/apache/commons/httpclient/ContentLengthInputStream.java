@@ -204,4 +204,16 @@ public class ContentLengthInputStream extends InputStream {
         }
         return length;
     }
+
+    public int available() throws IOException {
+        if (this.closed) {
+            return 0;
+        }
+        int avail = this.wrappedStream.available();
+        if (this.pos + avail > this.contentLength ) {
+            avail = (int)(this.contentLength - this.pos);
+        }
+        return avail;     
+    }
+    
 }

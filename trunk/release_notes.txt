@@ -1,6 +1,9 @@
 -------------------
 Changes since Release 3.1 Alpha 1:
 
+* [HTTPCLIENT-598] - Fixed ContentLengthInputStream#available()
+           Contributed by Igor Lubashev <igorlord at yahoo.com>
+
 * [HTTPCLIENT-597] - Improved handling of idle connections in the multithreaded HTTP connection 
            manager. 
            Contributed by Michael Becke <mbecke at apache.org>
