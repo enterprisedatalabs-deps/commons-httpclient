@@ -329,6 +329,7 @@ public class HttpClient {
     * {@link HostConfiguration host configuration}.
     *
     * @param hostConfiguration The {@link HostConfiguration host configuration} to use.
+     * If <code>null</code>, the host configuration returned by {@link #getHostConfiguration} will be used.
     * @param method the {@link HttpMethod HTTP method} to execute.
     * @return the method's response code
     *
@@ -354,9 +355,10 @@ public class HttpClient {
      * {@link HttpState HTTP state}.
      *
      * @param hostconfig The {@link HostConfiguration host configuration} to use.
+     * If <code>null</code>, the host configuration returned by {@link #getHostConfiguration} will be used.
      * @param method the {@link HttpMethod HTTP method} to execute.
      * @param state the {@link HttpState HTTP state} to use when executing the method.
-     * If <code>null</code>, the state returned by {@link #getState} will be used instead.
+     * If <code>null</code>, the state returned by {@link #getState} will be used.
      *
      * @return the method's response code
      *
