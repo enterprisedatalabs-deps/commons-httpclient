@@ -15,9 +15,9 @@
 
     <section name="Current Status">
         <p>HttpClient 3.1 adds support for the RFC 2965 cookie management (also known as
-           Cookie2 or port sensitive cookies). Please note HttpClient 3.1 is still 
-           in the ALPHA stage and the API of new features is considered unstable. HttpClient 3.1
-           is backward compatible with HttpClient 3.0</p>
+           Cookie2 or port sensitive cookies) and a number of improvements to the 
+           HTTP connection management. HttpClient 3.1 is backward compatible with 
+           HttpClient 3.0</p>
 
         <p>Bug reports targeted for the next release can be found
          <a href="http://issues.apache.org/jira/secure/IssueNavigator.jspa?requestId=12311032">here</a>.

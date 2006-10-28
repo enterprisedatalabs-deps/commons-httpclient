@@ -10,6 +10,13 @@
   </properties>
 
   <body>
+        <section name="30 October 2006 - HttpClient 3.1-beta1 released">
+            <p>
+              HttpClient 3.1-beta1 has been released. This version finalizes the RFC 2965 cookie 
+              management API and adds a number of improvements to the HTTP connection management
+              classes.
+            </p>
+        </section>    
         <section name="26 June 2006 - HttpClient 3.1-alpha1 released">
             <p>
               HttpClient 3.1-alpha1 has been released. This version adds support for the RFC 2965 cookie 
