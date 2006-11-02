@@ -107,17 +107,15 @@ public class PluginProxyUtil {
             if (result == null) {
                 invokeFailover = true;
             }
-        } else if (javaVers.startsWith("1.4"))  {
-            result = detectProxySettingsJDK14(sampleURL);
+        } else if (javaVers.startsWith("1.4") || (javaVers.startsWith("1.5") || javaVers.startsWith("1.6")))  {
+            result = detectProxySettingsJDK14_JDK15_JDK16(sampleURL);
             if (result == null) {
                 invokeFailover = true;
             }
-        } else if (javaVers.startsWith("1.5"))  {
-            invokeFailover = true;
         } else {
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Sun Plugin reported java version not 1.3.X, " +
-                          "1.4.X or 1.5.X - trying failover detection...");
+                          "1.4.X, 1.5.X or 1.6.X - trying failover detection...");
             }
             invokeFailover = true;
         }
@@ -220,7 +218,7 @@ public class PluginProxyUtil {
      * @param sampleURL the URL to check proxy settings for
      * @return ProxyHost the host and port of the proxy that should be used
      */
-    private static ProxyHost detectProxySettingsJDK14(URL sampleURL) {
+    private static ProxyHost detectProxySettingsJDK14_JDK15_JDK16(URL sampleURL) {
         ProxyHost result = null;
         try {
             // Look around for the 1.4.X plugin proxy detection class... 
@@ -232,6 +230,7 @@ public class PluginProxyUtil {
                                                     new Class[] {URL.class});
             Object proxyInfoArrayObj = 
                 getProxyInfoMethod.invoke(null, new Object[] {sampleURL});
+            
             if (proxyInfoArrayObj == null  
                     || Array.getLength(proxyInfoArrayObj) == 0) {
                 if (LOG.isDebugEnabled()) {
@@ -257,6 +256,7 @@ public class PluginProxyUtil {
                 result = new ProxyHost(proxyIP, proxyPort);
             }
         } catch (Exception e) { 
+            e.printStackTrace();
             LOG.warn("Sun Plugin 1.4.X proxy detection class not found, " +
                      "will try failover detection, e:"+e);
         }        
