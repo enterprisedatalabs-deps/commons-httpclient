@@ -34,7 +34,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.InterruptedIOException;
+import java.io.Reader;
 import java.util.Collection;
 
 import org.apache.commons.httpclient.auth.AuthState;
@@ -698,7 +700,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Returns the response body of the HTTP method, if any, as an {@link InputStream}. 
      * If response body is not available, returns <tt>null</tt>
      * 
-     * @return The response body
+     * @return The response body or <code>null</code>.
      * 
      * @throws IOException If an I/O (transport) problem occurs while obtaining the 
      * response body.
@@ -726,7 +728,7 @@ public abstract class HttpMethodBase implements HttpMethod {
      * recommended, to use getResponseAsStream if the content length of the response
      * is unknown or resonably large.
      * 
-     * @return The response body.
+     * @return The response body or <code>null</code>.
      * 
      * @throws IOException If an I/O (transport) problem occurs while obtaining the 
      * response body.
@@ -741,6 +743,61 @@ public abstract class HttpMethodBase implements HttpMethod {
         } else {
             return null;
         }
+    }
+    
+    /**
+     * Returns the response body of the HTTP method, if any, as a {@link String}. 
+     * If response body is not available or cannot be read, returns <tt>null</tt>
+     * The string conversion on the data is done using the character encoding specified
+     * in <tt>Content-Type</tt> header.<p>
+     * 
+     * Note: This will cause the entire response body to be buffered in memory. This method is
+     * safe if the content length of the response is unknown, because the amount of memory used
+     * is limited.<p>
+     * 
+     * If the response is large this method involves lots of array copying and many object 
+     * allocations, which makes it unsuitable for high-performance / low-footprint applications.
+     * Those applications should use {@link #getResponseBodyAsStream()}.
+     * 
+     * @param maxlen the maximum content length to accept (number of bytes). Note that,
+     * depending on the encoding, this is not equal to the number of characters.
+     * @return The response body or <code>null</code>.
+     * 
+     * @throws IOException If an I/O (transport) problem occurs while obtaining the 
+     * response body.
+     */
+    public String getResponseBodyAsString(int maxlen) throws IOException {
+        if (maxlen < 0) throw new IllegalArgumentException("maxlen must be positive");
+        
+        // we might already know that the content is larger
+        long contentLength = getResponseContentLength();
+        if ((contentLength != -1) && (contentLength > maxlen)) {
+            throw new HttpContentTooLargeException("Content-Length is "+ contentLength, maxlen);
+        }
+        
+        LOG.debug("Buffering response body");
+        ByteArrayOutputStream rawdata = new ByteArrayOutputStream(
+                contentLength > 0 ? (int) contentLength : DEFAULT_INITIAL_BUFFER_SIZE);
+        InputStream in = getResponseBodyAsStream();
+        if (in == null) return null;
+        byte[] buffer = new byte[2048];
+        int pos = 0;
+        int len;
+        do {
+            len = in.read(buffer, 0, Math.min(buffer.length, maxlen-pos));
+            if (len == -1) break;
+            rawdata.write(buffer, 0, len);
+            pos += len;
+        } while (pos < maxlen);
+        
+        // check if there is even more data
+        if (pos == maxlen) {
+            if (in.read() != -1)
+                throw new HttpContentTooLargeException("Content-Length not known but larger than "
+                        + maxlen, maxlen);
+        }
+        
+        return EncodingUtil.getString(rawdata.toByteArray(), 0, pos, getResponseCharSet());
     }
 
     /**

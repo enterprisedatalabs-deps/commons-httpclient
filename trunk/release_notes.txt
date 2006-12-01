@@ -1,3 +1,8 @@
+Changes since Release 3.1 Beta 1:
+
+* [HTTPCLIENT-610] - Added for convenience HttpMethodBase.getResponseBodyAsString(int)
+           Contributed by Ortwin Glueck <oglueck at apache.org>
+           
 Release 3.1 Beta 1
 -------------------
 Changes since Release 3.1 Alpha 1:

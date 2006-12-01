@@ -249,6 +249,11 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
             assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
             String response = httpget.getResponseBodyAsString();
             assertNull(response);
+
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            response = httpget.getResponseBodyAsString(1);
+            assertNull(response);
         } finally {
             httpget.releaseConnection();
         }
@@ -264,6 +269,34 @@ public class TestHttpMethodFundamentals extends HttpClientTestBase {
             assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
             byte[] response = httpget.getResponseBody();
             assertNull(response);
+        } finally {
+            httpget.releaseConnection();
+        }
+    }
+    
+    public void testLongBodyAsString() throws Exception {
+        this.server.setHttpService(new SimpleChunkedService());
+        
+        GetMethod httpget = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            try {
+                httpget.getResponseBodyAsString(5); // too small
+            } catch(HttpContentTooLargeException e) {
+                /* expected */
+                assertEquals(5, e.getMaxLength());
+            }
+            
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            String response = httpget.getResponseBodyAsString(13); // exact size
+            assertEquals("1234567890123", response);
+
+            this.client.executeMethod(httpget);
+            assertEquals(HttpStatus.SC_OK, httpget.getStatusCode());
+            response = httpget.getResponseBodyAsString(128); // plenty
+            assertEquals("1234567890123", response);
         } finally {
             httpget.releaseConnection();
         }
