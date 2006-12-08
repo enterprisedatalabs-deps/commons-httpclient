@@ -167,6 +167,14 @@ public class HttpMethodParams extends DefaultHttpParams {
     public static final String HTTP_ELEMENT_CHARSET = "http.protocol.element-charset"; 
     
     /**
+     * Defines the charset to be used for parsing URIs.
+     * <p>
+     * This parameter expects a value of type {@link String}.
+     * </p>
+     */
+    public static final String HTTP_URI_CHARSET = "http.protocol.uri-charset"; 
+    
+    /**
      * Defines the charset to be used for encoding content body.
      * <p>
      * This parameter expects a value of type {@link String}.
@@ -332,6 +340,26 @@ public class HttpMethodParams extends DefaultHttpParams {
         if (charset == null) {
             LOG.warn("Default content charset not configured, using ISO-8859-1");
             charset = "ISO-8859-1";
+        }
+        return charset;
+    }
+    
+    /**
+     * Sets the charset to be used for parsing URIs.
+     * @param charset The charset
+     */
+    public void setUriCharset(String charset) {
+        setParameter(HTTP_URI_CHARSET, charset);
+    }
+
+    /**
+     * Returns the charset to be used for parsing URIs.
+     * @return The charset
+     */
+    public String getUriCharset() {
+        String charset = (String) getParameter(HTTP_URI_CHARSET);
+        if (charset == null) {
+            charset = "UTF-8";
         }
         return charset;
     }

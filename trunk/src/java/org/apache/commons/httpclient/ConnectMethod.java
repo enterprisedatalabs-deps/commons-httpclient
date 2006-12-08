@@ -116,7 +116,8 @@ public class ConnectMethod extends HttpMethodBase {
     }
 
     public URI getURI() throws URIException {
-        return new URI(getPath(), true);
+        String charset = getParams().getUriCharset();
+        return new URI(getPath(), true, charset);
     }
 
     /**

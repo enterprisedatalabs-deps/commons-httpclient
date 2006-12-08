@@ -218,7 +218,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             if (uri == null || uri.equals("")) {
                 uri = "/";
             }
-            setURI(new URI(uri, true));
+            String charset = getParams().getUriCharset();
+            setURI(new URI(uri, true, charset));
         } catch (URIException e) {
             throw new IllegalArgumentException("Invalid uri '" 
                 + uri + "': " + e.getMessage() 
@@ -262,7 +263,8 @@ public abstract class HttpMethodBase implements HttpMethod {
             buffer.append('?');
             buffer.append(this.queryString);
         }
-        return new URI(buffer.toString(), true);
+        String charset = getParams().getUriCharset();
+        return new URI(buffer.toString(), true, charset);
     }
 
     /**

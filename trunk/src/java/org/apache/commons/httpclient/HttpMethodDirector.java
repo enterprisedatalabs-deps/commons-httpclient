@@ -596,8 +596,11 @@ class HttpMethodDirector {
                 this.conn.getPort(), 
 				method.getPath()
 			);
-			redirectUri = new URI(location, true);
-			if (redirectUri.isRelativeURI()) {
+			
+            String charset = method.getParams().getUriCharset();
+            redirectUri = new URI(location, true, charset);
+			
+            if (redirectUri.isRelativeURI()) {
 				if (this.params.isParameterTrue(HttpClientParams.REJECT_RELATIVE_REDIRECT)) {
 					LOG.warn("Relative redirect location '" + location + "' not allowed");
 					return false;
