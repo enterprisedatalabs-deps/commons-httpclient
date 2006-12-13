@@ -1,5 +1,9 @@
 Changes since Release 3.1 Beta 1:
 
+* [HTTPCLIENT-616] - HttpMethodDirector.executeWithRetry method fixed to close the 
+           underlying connection if a RuntimeException is thrown
+           Contributed by Jason Bird
+
 * [HTTPCLIENT-606] - Added a HTTP method level parameter for URI charset
            Contributed by Oleg Kalnichevski <olegk at apache.org>
 

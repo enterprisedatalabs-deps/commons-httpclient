@@ -453,7 +453,7 @@ class HttpMethodDirector {
             releaseConnection = true;
             throw e;
         } catch (RuntimeException e) {
-            if (this.conn.isOpen) {
+            if (this.conn.isOpen()) {
                 LOG.debug("Closing the connection.");
                 this.conn.close();
             }
