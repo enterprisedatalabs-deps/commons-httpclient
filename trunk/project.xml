@@ -146,10 +146,10 @@
 
   <mailingLists>
     <mailingList>
-      <name>HttpClient Developer List</name>
-      <subscribe>httpclient-dev-subscribe@jakarta.apache.org</subscribe>
-      <unsubscribe>httpclient-dev-unsubscribe@jakarta.apache.org</unsubscribe>
-      <archive>http://mail-archives.apache.org/mod_mbox/jakarta-httpclient-dev/</archive>
+      <name>HttpComponents Developer List</name>
+      <subscribe>httpcomponents-dev-subscribe@jakarta.apache.org</subscribe>
+      <unsubscribe>httpcomponents-dev-unsubscribe@jakarta.apache.org</unsubscribe>
+      <archive>http://mail-archives.apache.org/mod_mbox/jakarta-httpcomponents-dev/</archive>
     </mailingList>
     <mailingList>
       <name>HttpClient User List</name>
