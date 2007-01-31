@@ -1,4 +1,4 @@
-Changes since Release 3.1 Beta 1:
+﻿Changes since Release 3.1 Beta 1:
 
 * [HTTPCLIENT-622] - Leak in MultiThreadedHttpConnectionManager.ConnectionPool.mapHosts
            Contributed by Michael Becke <mbecke at apache.org> and Ortwin Glueck <oglueck at apache.org>
@@ -2331,6 +2331,14 @@ Changes on the CVS trunk:
  * 21210 - Header parser completely rewritten.
            Improved handling of Netscape draft compatible cookies
            Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+Release 2.0.2
+-------------------
+Changes since Release 2.0.1
+
+ * ContentLengthInputStream no longer supports mark() & reset() methods. 
+
+ * 21329 - Added input buffering to improve performance
 
 Release 2.0.1
 -------------------
