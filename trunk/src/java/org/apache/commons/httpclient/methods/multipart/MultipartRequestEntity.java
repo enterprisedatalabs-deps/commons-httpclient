@@ -58,7 +58,7 @@ import org.apache.commons.logging.LogFactory;
  * <p>This entity is designed to be used in conjunction with the 
  * {@link org.apache.commons.httpclient.methods.PostMethod post method} to provide
  * multipart posts.  Example usage:</p>
- * <code>
+ * <pre>
  *  File f = new File("/path/fileToUpload.txt");
  *  PostMethod filePost = new PostMethod("http://host/some_path");
  *  Part[] parts = {
@@ -70,7 +70,7 @@ import org.apache.commons.logging.LogFactory;
  *      );
  *  HttpClient client = new HttpClient();
  *  int status = client.executeMethod(filePost);
- * </code>
+ * </pre>
  * 
  * @since 3.0
  */
