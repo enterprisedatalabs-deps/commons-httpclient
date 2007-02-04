@@ -1,4 +1,7 @@
-﻿Changes since Release 3.1 Beta 1:
+Changes since Release 3.1 Beta 1:
+
+* [HTTPCLIENT-625] - revised shutdown of MultiThreadedHttpConnectionManager
+           Contributed by Roland Weber <rolandw at apache.org>
 
 * [HTTPCLIENT-622] - Leak in MultiThreadedHttpConnectionManager.ConnectionPool.mapHosts
            Contributed by Michael Becke <mbecke at apache.org> and Ortwin Glueck <oglueck at apache.org>
@@ -6,8 +9,8 @@
 * [HTTPCLIENT-612] - FileRequestEntity now always closes the input file.
            Contributed by Sebastian Bazley <sebb at apache.org>
 
-* [HTTPCLIENT-616] - HttpMethodDirector.executeWithRetry method fixed to close the 
-           underlying connection if a RuntimeException is thrown
+* [HTTPCLIENT-616] - HttpMethodDirector.executeWithRetry method fixed to close 
+           the underlying connection if a RuntimeException is thrown
            Contributed by Jason Bird
 
 * [HTTPCLIENT-606] - Added a HTTP method level parameter for URI charset
