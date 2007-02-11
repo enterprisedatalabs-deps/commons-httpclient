@@ -1,5 +1,8 @@
 Changes since Release 3.1 Beta 1:
 
+* [HTTPCLIENT-628] - IOException in AutoCloseInputStream.available()
+           Contributed by Roland Weber <rolandw at apache.org>
+
 * [HTTPCLIENT-625] - revised shutdown of MultiThreadedHttpConnectionManager
            Contributed by Roland Weber <rolandw at apache.org>
 

@@ -270,5 +270,52 @@ public class TestStreams extends TestCase {
         String[] testCaseName = { TestStreams.class.getName() };
         junit.textui.TestRunner.main(testCaseName);
     }
+
+
+    public void testAutoCloseInputStream() throws IOException {
+        // The purpose of this test is to check EOF handling of ACIS with
+        // respect to exceptions being thrown. Putting it on top of a
+        // plain ByteArrayInputStream won't do, since BAIS can't be closed.
+        ByteArrayInputStream bais =
+            new ByteArrayInputStream("whatever".getBytes());
+        InputStream fbais = new java.io.FilterInputStream(bais) {
+                private boolean closed = false;
+                public void close() throws IOException {
+                    closed = true;
+                    super.close();
+                }
+                public int available() throws IOException {
+                    if (closed)
+                        throw new IOException("closed");
+                    return super.available();
+                }
+            };
+
+        AutoCloseInputStream acis = new AutoCloseInputStream(fbais, null);
+        byte[] data = new byte[16];
+        int count = 0;
+        while (count >= 0) {
+            count = acis.read(data);
+        }
+        // We're at EOF. The underlying stream should be closed,
+        // but the ACIS itself not.
+        try {
+            fbais.available();
+            fail("underlying stream not auto-closed");
+        } catch (IOException x) {
+            // expected, pis should be closed
+        }
+
+        // don't want to see an exception being thrown here
+        acis.available();
+
+        acis.close();
+        try {
+            acis.available();
+            fail("auto-close stream not closed");
+        } catch (IOException x) {
+            // expected, acis should be closed
+        }
+    }
 }
 

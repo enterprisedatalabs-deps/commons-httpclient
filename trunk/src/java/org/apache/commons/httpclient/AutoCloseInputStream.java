@@ -131,6 +131,23 @@ class AutoCloseInputStream extends FilterInputStream {
     }
 
     /**
+     * Obtains the number of bytes that can be read without blocking.
+     *
+     * @return  the number of bytes available without blocking
+     * @throws IOException in case of a problem
+     */
+    public int available() throws IOException {
+        int a = 0; // not -1
+
+        if (isReadAllowed()) {
+            a = super.available();
+            // no checkClose() here, available() can't trigger EOF
+        }
+
+        return a;
+    }
+
+    /**
      * Close the stream, and also close the underlying stream if it is not
      * already closed.
      * @throws IOException If an IO problem occurs.
