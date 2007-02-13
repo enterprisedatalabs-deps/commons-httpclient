@@ -62,7 +62,7 @@ public class RFC2965Spec extends CookieSpecBase implements CookieVersionSupport 
     * Cookie Response Header  name for cookies processed
     * by this spec.
     */
-    public static String SET_COOKIE2_KEY = "set-cookie2";
+    public final static String SET_COOKIE2_KEY = "set-cookie2";
     
     /**
     * used for formatting RFC 2956 style cookies

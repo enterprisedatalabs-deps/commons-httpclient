@@ -59,7 +59,7 @@ public class RFC2109Spec extends CookieSpecBase {
      * Cookie Response Header  name for cookies processed
      * by this spec.
      */
-    public static String SET_COOKIE_KEY = "set-cookie";
+    public final static String SET_COOKIE_KEY = "set-cookie";
 
     /** Default constructor */
     public RFC2109Spec() {
