@@ -3606,7 +3606,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * @param oos the object-output stream
      * @throws IOException If an IO problem occurs.
      */
-    protected void writeObject(ObjectOutputStream oos)
+    private void writeObject(ObjectOutputStream oos)
         throws IOException {
 
         oos.defaultWriteObject();
@@ -3621,7 +3621,7 @@ public class URI implements Cloneable, Comparable, Serializable {
      * input stream cannot be found.
      * @throws IOException If an IO problem occurs.
      */
-    protected void readObject(ObjectInputStream ois)
+    private void readObject(ObjectInputStream ois)
         throws ClassNotFoundException, IOException {
 
         ois.defaultReadObject();
