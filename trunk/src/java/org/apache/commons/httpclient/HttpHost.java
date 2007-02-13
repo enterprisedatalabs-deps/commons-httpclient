@@ -159,10 +159,8 @@ public class HttpHost implements Cloneable {
      */
     public String toURI() {
         StringBuffer buffer = new StringBuffer(50);        
-        if (this.protocol != null) {
-            buffer.append(this.protocol.getScheme());
-            buffer.append("://");
-        }
+        buffer.append(this.protocol.getScheme());
+        buffer.append("://");
         buffer.append(this.hostname);
         if (this.port != this.protocol.getDefaultPort()) {
             buffer.append(':');
