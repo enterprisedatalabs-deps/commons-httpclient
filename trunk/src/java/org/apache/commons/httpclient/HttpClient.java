@@ -153,9 +153,7 @@ public class HttpClient {
         }
         this.params = params; 
         this.httpConnectionManager = httpConnectionManager;
-        if (this.httpConnectionManager != null) {
-            this.httpConnectionManager.getParams().setDefaults(this.params);
-        }
+        this.httpConnectionManager.getParams().setDefaults(this.params);
     }
     
     /**
