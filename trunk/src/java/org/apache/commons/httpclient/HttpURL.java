@@ -549,7 +549,8 @@ public class HttpURL extends URI {
                     "escaped user not valid");
         }
         String username = new String(escapedUser);
-        String password = new String(getRawPassword());
+        char[] rawPassword = getRawPassword();
+		String password = rawPassword == null ? null : new String(rawPassword);
         String userinfo = username + ((password == null) ? "" : ":" + password);
         String hostname = new String(getRawHost());
         String hostport = (_port == -1) ? hostname : hostname + ":" + _port;
@@ -644,7 +645,7 @@ public class HttpURL extends URI {
             throw new URIException(URIException.PARSING, "username required");
         }
         String username = new String(getRawUser());
-        String password = new String(escapedPassword);
+        String password = escapedPassword == null ? null : new String(escapedPassword);
         // an emtpy string is allowed as a password
         String userinfo = username + ((password == null) ? "" : ":" + password);
         String hostname = new String(getRawHost());
