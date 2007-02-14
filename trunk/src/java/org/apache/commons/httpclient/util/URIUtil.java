@@ -625,7 +625,7 @@ public class URIUtil {
             for (int i = from.length; i > 0; --i) {
                 original = replace(original, from[i], to[i]);
             }
-            return original.toString();
+            return original;
         }
 
 
