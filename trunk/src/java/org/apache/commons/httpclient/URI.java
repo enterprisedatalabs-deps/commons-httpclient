@@ -2231,12 +2231,12 @@ public class URI implements Cloneable, Comparable, Serializable {
             _is_IPv6reference = false;
             // set a registry-based naming authority
             if (escaped) {
-                _authority = original.toString().toCharArray();
+                _authority = original.toCharArray();
                 if (!validate(_authority, reg_name)) {
                     throw new URIException("Invalid authority");
                 }
             } else {
-                _authority = encode(original.toString(), allowed_reg_name, charset);
+                _authority = encode(original, allowed_reg_name, charset);
             }
         } else {
             if (original.length() - 1 > next && hasPort 
