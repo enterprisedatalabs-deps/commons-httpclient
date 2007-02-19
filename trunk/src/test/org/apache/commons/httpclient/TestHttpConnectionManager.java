@@ -655,6 +655,59 @@ public class TestHttpConnectionManager extends HttpClientTestBase {
         assertEquals("connectionsInPool(host)", manager.getConnectionsInPool(client.getHostConfiguration()), 0);
     }
     
+    /**
+     * Tests that thread waiting in the MultiThreadedHttpConnectionManager can be 
+     * interrupted.
+     */
+    public void testWaitingThreadInterrupted() {
+
+        this.server.setHttpService(new EchoService());
+
+        MultiThreadedHttpConnectionManager connectionManager = new MultiThreadedHttpConnectionManager();
+        connectionManager.getParams().setIntParameter(
+            HttpConnectionManagerParams.MAX_TOTAL_CONNECTIONS, 1);
+
+        HostConfiguration host1 = new HostConfiguration();
+        host1.setHost("host1", -1, "http");
+
+        // hold on to the only connection
+        HttpConnection connection = connectionManager.getConnection(host1);
+
+        // wait for a connection on another thread
+        GetConnectionThread getConn = new GetConnectionThread(host1, connectionManager, 1000);
+        getConn.start();
+        
+        // give the thread a chance to block
+        synchronized (this) {
+            try {
+                this.wait(500);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        // interrupt the thread, this should cancel waiting with a RuntimeException
+        getConn.interrupt();
+        
+        try {
+            getConn.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        
+        // make sure the correct exception was thrown
+        assertTrue(getConn.exception != null);
+        assertEquals(getConn.exception.getClass(), IllegalThreadStateException.class);
+        
+        // make sure the connection manager is still working
+        connection.releaseConnection();
+        try {
+            connectionManager.getConnectionWithTimeout(host1, 10);
+        } catch (ConnectionPoolTimeoutException e) {
+            fail("Connection not available");
+        }
+    }
+    
     public void testReclaimUnusedConnection() {
 
         this.server.setHttpService(new EchoService());

@@ -505,6 +505,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                             waitingThread = new WaitingThread();
                             waitingThread.hostConnectionPool = hostPool;
                             waitingThread.thread = Thread.currentThread();
+                        } else {
+                            waitingThread.interruptedByConnectionPool = false;
                         }
                                     
                         if (useTimeout) {
@@ -514,14 +516,24 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                         hostPool.waitingThreads.addLast(waitingThread);
                         connectionPool.waitingThreads.addLast(waitingThread);
                         connectionPool.wait(timeToWait);
-                        
-                        // we have not been interrupted so we need to remove ourselves from the 
-                        // wait queue
-                        hostPool.waitingThreads.remove(waitingThread);
-                        connectionPool.waitingThreads.remove(waitingThread);
                     } catch (InterruptedException e) {
-                        // do nothing
+                        if (!waitingThread.interruptedByConnectionPool) {
+                            LOG.debug("Interrupted while waiting for connection", e);
+                            throw new IllegalThreadStateException(
+                                "Interrupted while waiting in MultiThreadedHttpConnectionManager");
+                        }
+                        // Else, do nothing, we were interrupted by the connection pool
+                        // and should now have a connection waiting for us, continue
+                        // in the loop and let's get it.
                     } finally {
+                        if (!waitingThread.interruptedByConnectionPool) {
+                            // Either we timed out, experienced a "spurious wakeup", or were
+                            // interrupted by an external thread.  Regardless we need to 
+                            // cleanup for ourselves in the wait queue.
+                            hostPool.waitingThreads.remove(waitingThread);
+                            connectionPool.waitingThreads.remove(waitingThread);
+                        }
+                        
                         if (useTimeout) {
                             endWait = System.currentTimeMillis();
                             timeToWait -= (endWait - startWait);
@@ -725,6 +737,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             while (iter.hasNext()) {
                 WaitingThread waiter = (WaitingThread) iter.next();
                 iter.remove();
+                waiter.interruptedByConnectionPool = true;
                 waiter.thread.interrupt();
             }
             
@@ -923,7 +936,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                 if (LOG.isDebugEnabled()) {
                     LOG.debug("Notifying thread waiting on host pool, hostConfig=" 
                         + hostPool.hostConfiguration);
-                }                
+                }
                 waitingThread = (WaitingThread) hostPool.waitingThreads.removeFirst();
                 waitingThreads.remove(waitingThread);
             } else if (waitingThreads.size() > 0) {
@@ -937,6 +950,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             }
                 
             if (waitingThread != null) {
+                waitingThread.interruptedByConnectionPool = true;
                 waitingThread.thread.interrupt();
             }
         }
@@ -1033,6 +1047,11 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
         
         /** The connection pool the thread is waiting for */
         public HostConnectionPool hostConnectionPool;
+        
+        /** Flag to indicate if the thread was interrupted by the ConnectionPool. Set
+         * to true inside {@link ConnectionPool#notifyWaitingThread(HostConnectionPool)} 
+         * before the thread is interrupted. */
+        public boolean interruptedByConnectionPool = false;
     }
 
     /**
