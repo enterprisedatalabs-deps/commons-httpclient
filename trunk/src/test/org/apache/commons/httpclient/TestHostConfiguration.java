@@ -160,4 +160,73 @@ public class TestHostConfiguration extends HttpClientTestBase {
         }
     }
 
+    /**
+     * Test that HttpClient uses HostConfiguration.clone (not the copy
+     * constructor) to copy its default HostConfiguration when preparing to
+     * execute a method. This behavior is required to support specialized
+     * Protocols; for example, HostConfigurationWithStickyProtocol.
+     * 
+     * @see org.apache.commons.httpclient.contrib.ssl.HostConfigurationWithStickyProtocol
+     */
+    public void testClientClonesHostConfiguration() throws IOException {
+        this.server.setHttpService(new EchoService());
+        SpecialHostConfiguration configuration = new SpecialHostConfiguration(this.client
+                .getHostConfiguration());
+        configuration.setHost(this.server.getLocalAddress(), this.server.getLocalPort(),
+                new String(HttpURL.DEFAULT_SCHEME));
+        this.client.setHostConfiguration(configuration);
+
+        HttpMethod method = new GetMethod(configuration.getHostURL() + "/test/");
+        try {
+            this.client.executeMethod(method);
+            fail("HostConfiguration wasn't cloned");
+        } catch (ExpectedError e) {
+            assertNotSame("ExpectedError.configuration", configuration, e.configuration);
+        } finally {
+            method.releaseConnection();
+        }
+
+        method = new GetMethod("/test/");
+        try {
+            this.client.executeMethod(method);
+            fail("HostConfiguration wasn't cloned");
+        } catch (ExpectedError e) {
+            assertNotSame("ExpectedError.configuration", configuration, e.configuration);
+        } finally {
+            method.releaseConnection();
+        }
+    }
+
+    /** A HostConfiguration that refuses to provide a protocol. */
+    private class SpecialHostConfiguration extends HostConfiguration
+    {
+        SpecialHostConfiguration(HostConfiguration hostConfiguration)
+        {
+            super(hostConfiguration);
+        }
+
+        public Object clone()
+        {
+            return new SpecialHostConfiguration(this);
+        }
+
+        public synchronized Protocol getProtocol()
+        {
+            throw new ExpectedError(this);
+        }
+    }
+
+    private class ExpectedError extends Error
+    {
+        ExpectedError(SpecialHostConfiguration c)
+        {
+            configuration = c;
+        }
+
+        SpecialHostConfiguration configuration;
+
+        private static final long serialVersionUID = 1L;
+
+    }
+
 }

@@ -383,7 +383,7 @@ public class HttpClient {
         URI uri = method.getURI(); 
         if (hostconfig == defaulthostconfig || uri.isAbsoluteURI()) {
             // make a deep copy of the host defaults
-            hostconfig = new HostConfiguration(hostconfig);
+            hostconfig = (HostConfiguration) hostconfig.clone();
             if (uri.isAbsoluteURI()) {
                 hostconfig.setHost(uri);
             }
