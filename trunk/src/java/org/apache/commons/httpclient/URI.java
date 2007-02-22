@@ -714,7 +714,7 @@ public class URI implements Cloneable, Comparable, Serializable {
     /**
      * The root path.
      */
-    protected static char[] rootPath = { '/' };
+    protected static final char[] rootPath = { '/' };
 
     // ---------------------- Generous characters for each component validation
 
@@ -3683,9 +3683,9 @@ public class URI implements Cloneable, Comparable, Serializable {
      *
      * @return a clone of this instance
      */
-    public synchronized Object clone() {
+    public synchronized Object clone() throws CloneNotSupportedException {
 
-        URI instance = new URI();
+        URI instance = (URI) super.clone();
 
         instance._uri = _uri;
         instance._scheme = _scheme;
