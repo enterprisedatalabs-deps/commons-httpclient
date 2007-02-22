@@ -81,7 +81,11 @@ public class HostConfiguration implements Cloneable {
      * @param hostConfiguration the hostConfiguration to copy
      */
     public HostConfiguration (final HostConfiguration hostConfiguration) {
-        // wrap all of the assignments in a synchronized block to avoid
+        init(hostConfiguration);        
+    }
+
+	private void init(final HostConfiguration hostConfiguration) {
+		// wrap all of the assignments in a synchronized block to avoid
         // having to negotiate the monitor for each method call
         synchronized (hostConfiguration) {
             try {
@@ -107,7 +111,14 @@ public class HostConfiguration implements Cloneable {
      * @see java.lang.Object#clone()
      */
     public Object clone() {
-        return new HostConfiguration(this);
+    	HostConfiguration copy;
+		try {
+			copy = (HostConfiguration) super.clone();
+		} catch (CloneNotSupportedException e) {
+            throw new IllegalArgumentException("Host configuration could not be cloned");
+		}
+    	copy.init(this);
+        return copy;
     }    
     
     /**
