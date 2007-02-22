@@ -209,7 +209,7 @@ public class DefaultHttpParams implements HttpParams, Serializable, Cloneable {
     }
     
     public void setBooleanParameter(final String name, boolean value) {
-        setParameter(name, new Boolean(value));
+        setParameter(name, value ? Boolean.TRUE : Boolean.FALSE);// Boolean.valueOf() = Java 1.4+
     }
 
     public boolean isParameterSet(final String name) {
