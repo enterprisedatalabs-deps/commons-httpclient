@@ -114,16 +114,23 @@ public class HttpHost implements Cloneable {
      */
     public HttpHost (final HttpHost httphost) {
         super();
-        this.hostname = httphost.hostname;
-        this.port = httphost.port;
-        this.protocol = httphost.protocol;
+        init(httphost);
     }
 
+	private void init(final HttpHost httphost) {
+		this.hostname = httphost.hostname;
+        this.port = httphost.port;
+        this.protocol = httphost.protocol;
+	}
+
     /**
+     * @throws CloneNotSupportedException 
      * @see java.lang.Object#clone()
      */
-    public Object clone() {
-        return new HttpHost(this);
+    public Object clone() throws CloneNotSupportedException {
+    	HttpHost copy = (HttpHost) super.clone();
+    	copy.init(this);
+        return copy;
     }    
     
     /**

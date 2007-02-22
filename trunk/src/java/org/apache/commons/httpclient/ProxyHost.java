@@ -74,10 +74,12 @@ public class ProxyHost extends HttpHost {
     }
     
     /**
+     * @throws CloneNotSupportedException 
      * @see java.lang.Object#clone()
      */
-    public Object clone() {
-        return new ProxyHost(this);
+    public Object clone() throws CloneNotSupportedException {
+    	ProxyHost copy = (ProxyHost) super.clone();
+        return copy;
     }    
     
 }
