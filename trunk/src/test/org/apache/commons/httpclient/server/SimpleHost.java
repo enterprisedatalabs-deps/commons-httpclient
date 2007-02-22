@@ -53,12 +53,18 @@ public class SimpleHost implements Cloneable {
 
     public SimpleHost (final SimpleHost httphost) {
         super();
-        this.hostname = httphost.hostname;
-        this.port = httphost.port;
+        init(httphost);
     }
 
-    public Object clone() {
-        return new SimpleHost(this);
+	private void init(final SimpleHost httphost) {
+		this.hostname = httphost.hostname;
+        this.port = httphost.port;
+	}
+
+    public Object clone() throws CloneNotSupportedException {
+    	SimpleHost copy = (SimpleHost) super.clone();
+    	copy.init(this);
+        return copy;
     }    
     
     public String getHostName() {
