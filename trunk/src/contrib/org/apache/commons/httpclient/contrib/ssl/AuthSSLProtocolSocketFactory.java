@@ -31,6 +31,7 @@
 package org.apache.commons.httpclient.contrib.ssl;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -215,7 +216,13 @@ public class AuthSSLProtocolSocketFactory implements SecureProtocolSocketFactory
         }
         LOG.debug("Initializing key store");
         KeyStore keystore  = KeyStore.getInstance("jks");
-        keystore.load(url.openStream(), password != null ? password.toCharArray(): null);
+        InputStream is = null;
+        try {
+        	is = url.openStream(); 
+            keystore.load(is, password != null ? password.toCharArray(): null);
+        } finally {
+        	if (is != null) is.close();
+        }
         return keystore;
     }
     

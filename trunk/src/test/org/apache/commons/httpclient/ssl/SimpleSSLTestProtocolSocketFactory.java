@@ -31,6 +31,7 @@
 package org.apache.commons.httpclient.ssl;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.Socket;
 import java.net.URL;
@@ -60,7 +61,13 @@ public class SimpleSSLTestProtocolSocketFactory implements SecureProtocolSocketF
             ClassLoader cl = SimpleSocketFactory.class.getClassLoader();
             URL url = cl.getResource("org/apache/commons/httpclient/ssl/simpleserver.keystore");
             KeyStore keystore  = KeyStore.getInstance("jks");
-            keystore.load(url.openStream(), "nopassword".toCharArray());
+            InputStream is = null;
+            try {
+            	is = url.openStream();
+            	keystore.load(is, "nopassword".toCharArray());
+            } finally {
+            	if (is != null) is.close();
+            }
             TrustManagerFactory tmfactory = TrustManagerFactory.getInstance(
                     TrustManagerFactory.getDefaultAlgorithm());
             tmfactory.init(keystore);
