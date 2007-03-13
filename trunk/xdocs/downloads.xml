@@ -14,7 +14,7 @@
          The following releases are avilable for download:
        </p>
        <ul>
-         <li>CURRENT - 3.1-beta1 - 30 October 2006 - 
+         <li>CURRENT - 3.1-rc1 - 16 March 2007 - 
             <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
@@ -46,12 +46,12 @@
        <p>
          If you are using Maven for your project, you can create a dependency in your
          project.xml with one of the following:</p>
-	 <p><b>3.1-beta1</b></p>
+	 <p><b>3.1-rc1</b></p>
          <source><![CDATA[
 <dependency>
     <groupId>commons-httpclient</groupId>
     <artifactId>commons-httpclient</artifactId>
-    <version>3.1-beta1</version>
+    <version>3.1-rc1</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
