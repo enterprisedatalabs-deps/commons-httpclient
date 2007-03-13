@@ -1,4 +1,13 @@
-Changes since Release 3.1 Beta 1:
+Release 3.1 RC 1
+-------------------
+New features:
+-------------------
+
+(1) HTTP state management
+ 
+ * RFC 2965 cookie specification support
+  
+-------------------
 * [HTTPCLIENT-641] - Resource Leakage when loading keystore in AuthSSLProtocolSocketFactory.
            Contributed by Hanson Char
 
@@ -31,38 +40,11 @@ Changes since Release 3.1 Beta 1:
 
 * [HTTPCLIENT-610] - Added for convenience HttpMethodBase.getResponseBodyAsString(int)
            Contributed by Ortwin Glueck <oglueck at apache.org>
-           
-Release 3.1 Beta 1
--------------------
-Changes since Release 3.1 Alpha 1:
-
-* [HTTPCLIENT-598] - Fixed ContentLengthInputStream#available()
-           Contributed by Igor Lubashev <igorlord at yahoo.com>
-
-* [HTTPCLIENT-597] - Improved handling of idle connections in the multithreaded HTTP connection 
-           manager. 
-           Contributed by Michael Becke <mbecke at apache.org>
-
-* [HTTPCLIENT-593] - Fixed problem with #equals() and #hashCode() methods in subclasses of 
-           DefaultProtocolSocketFactory and SSLProtocolSocketFactory
-           Contributed by Chris Audley <chrisaudley at yahoo.com>
-
-* [HTTPCLIENT-594] - HttpMethodBase#aborted variable was declared transient instead of volatile
-           by mistake.
-           Contributed by Oleg Kalnichevski <olegk at apache.org>
-
-Release 3.1 Alpha 1
--------------------
-New features:
--------------------
-
-(1) HTTP state management
- 
- * RFC 2965 cookie specification support
-   
 -------------------
 API changes since 3.0
-
+           
+Class added: 
+  public org.apache.commons.httpclient.HttpContentTooLargeException extends org.apache.commons.httpclient.HttpException
 Class added: 
   public org.apache.commons.httpclient.InvalidRedirectLocationException extends org.apache.commons.httpclient.RedirectException
 Class added: 
@@ -92,26 +74,59 @@ Class changed: org.apache.commons.httpclient.ConnectMethod
   new:
     deprecated: public ConnectMethod();
 
-Class changed: org.apache.commons.httpclient.HttpMethodBase
+Class changed: org.apache.commons.httpclient.ContentLengthInputStream
   Methods added:
-    protected void processCookieHeaders(org.apache.commons.httpclient.cookie.CookieSpec, org.apache.commons.httpclient.Header[], org.apache.commons.httpclient.HttpState, org.apache.commons.httpclient.HttpConnection);
+    public int available() throws java.io.IOException;
 
-Class changed: org.apache.commons.httpclient.HttpState
+Class changed: org.apache.commons.httpclient.HttpHost
   Method changed:
   old:
-    public void clearCookies();
+    public java.lang.Object clone();
 
   new:
-    public synchronized void clearCookies();
+    public java.lang.Object clone() throws java.lang.CloneNotSupportedException;
 
-Class changed: org.apache.commons.httpclient.HttpURL
+Class changed: org.apache.commons.httpclient.HttpMethodBase
   Methods added:
-    protected void setURI();
+    public byte[] getResponseBody(int) throws java.io.IOException;
+    public java.lang.String getResponseBodyAsString(int) throws java.io.IOException;
+    protected void processCookieHeaders(org.apache.commons.httpclient.cookie.CookieSpec, org.apache.commons.httpclient.Header[], org.apache.commons.httpclient.HttpState, org.apache.commons.httpclient.HttpConnection);
+
+  Fields added:
+    protected org.apache.commons.httpclient.HttpVersion effectiveVersion;
+    protected org.apache.commons.httpclient.StatusLine statusLine;
+
+Class changed: org.apache.commons.httpclient.ProxyHost
+  Method changed:
+  old:
+    public java.lang.Object clone();
+
+  new:
+    public java.lang.Object clone() throws java.lang.CloneNotSupportedException;
 
 Class changed: org.apache.commons.httpclient.SimpleHttpConnectionManager
   Methods added:
     public SimpleHttpConnectionManager(boolean);
     public void shutdown();
+
+Class changed: org.apache.commons.httpclient.URI
+  Methods removed:
+    protected void readObject(java.io.ObjectInputStream) throws java.lang.ClassNotFoundException, java.io.IOException;
+    protected void writeObject(java.io.ObjectOutputStream) throws java.io.IOException;
+
+  Method changed:
+  old:
+    public synchronized java.lang.Object clone();
+
+  new:
+    public synchronized java.lang.Object clone() throws java.lang.CloneNotSupportedException;
+
+  Field changed:
+  old:
+    protected static char[] rootPath;
+
+  new:
+    protected final static char[] rootPath;
 
 Class changed: org.apache.commons.httpclient.cookie.CookiePolicy
   Methods added:
@@ -123,7 +138,7 @@ Class changed: org.apache.commons.httpclient.cookie.CookiePolicy
 
 Class changed: org.apache.commons.httpclient.cookie.RFC2109Spec
   Fields added:
-    public static java.lang.String SET_COOKIE_KEY;
+    public final static java.lang.String SET_COOKIE_KEY = set-cookie;
 
 Class changed: org.apache.commons.httpclient.methods.StringRequestEntity
   Method changed:
@@ -133,8 +148,41 @@ Class changed: org.apache.commons.httpclient.methods.StringRequestEntity
   new:
     deprecated: public StringRequestEntity(java.lang.String);
 
+Class changed: org.apache.commons.httpclient.params.HttpMethodParams
+  Methods added:
+    public java.lang.String getUriCharset();
+    public void setUriCharset(java.lang.String);
+
+  Fields added:
+    public final static java.lang.String HTTP_URI_CHARSET = http.protocol.uri-charset;
+
+Class changed: org.apache.commons.httpclient.util.IdleConnectionTimeoutThread
+  Methods added:
+    protected void handleCloseIdleConnections(org.apache.commons.httpclient.HttpConnectionManager);
+
 API diff generated by JarDiff http://www.osjava.org/jardiff/
-  
+-------------------
+                        
+Release 3.1 Beta 1
+-------------------
+Changes since Release 3.1 Alpha 1:
+
+* [HTTPCLIENT-598] - Fixed ContentLengthInputStream#available()
+           Contributed by Igor Lubashev <igorlord at yahoo.com>
+
+* [HTTPCLIENT-597] - Improved handling of idle connections in the multithreaded HTTP connection 
+           manager. 
+           Contributed by Michael Becke <mbecke at apache.org>
+
+* [HTTPCLIENT-593] - Fixed problem with #equals() and #hashCode() methods in subclasses of 
+           DefaultProtocolSocketFactory and SSLProtocolSocketFactory
+           Contributed by Chris Audley <chrisaudley at yahoo.com>
+
+* [HTTPCLIENT-594] - HttpMethodBase#aborted variable was declared transient instead of volatile
+           by mistake.
+           Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+Release 3.1 Alpha 1
 -------------------
 Changes since Release 3.0.1:
 
