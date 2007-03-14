@@ -24,6 +24,7 @@
     </ant:copy>
 
    <ant:copy file="release_notes.txt" tofile="${maven.dist.bin.assembly.dir}/RELEASE_NOTES.txt" />
+   <ant:copy file="NOTICE.txt" tofile="${maven.dist.bin.assembly.dir}/NOTICE.txt" />
     
    <ant:fixcrlf srcdir="${maven.dist.bin.assembly.dir}" eol="lf" encoding="ISO-8859-1"
        includes="**/*.xml **/*.properties **/*.html **/*.css" />
@@ -33,10 +34,11 @@
 
    <ant:copy file="LICENSE.txt" tofile="${maven.dist.bin.assembly.dir}/LICENSE" />
    <ant:copy file="README.txt" tofile="${maven.dist.bin.assembly.dir}/README" />
+   <ant:copy file="NOTICE.txt" tofile="${maven.dist.bin.assembly.dir}/NOTICE" />
    <ant:copy file="release_notes.txt" tofile="${maven.dist.bin.assembly.dir}/RELEASE_NOTES" />
 
    <ant:fixcrlf srcdir="${maven.dist.bin.assembly.dir}" eol="lf" encoding="ISO-8859-1"
-       includes="LICENSE README RELEASE_NOTES" />
+       includes="LICENSE README NOTICE RELEASE_NOTES" />
 
   </postGoal>
 
@@ -61,6 +63,7 @@
     </ant:copy>
 
    <ant:copy file="release_notes.txt" tofile="${maven.dist.src.assembly.dir}/RELEASE_NOTES.txt" />
+   <ant:copy file="NOTICE.txt" tofile="${maven.dist.src.assembly.dir}/NOTICE.txt" />
 
    <ant:fixcrlf srcdir="${maven.dist.src.assembly.dir}" javafiles="true" 
        eol="lf" tab="remove" tablength="4" encoding="ISO-8859-1"
@@ -74,10 +77,11 @@
 
    <ant:copy file="LICENSE.txt" tofile="${maven.dist.src.assembly.dir}/LICENSE" />
    <ant:copy file="README.txt" tofile="${maven.dist.src.assembly.dir}/README" />
+   <ant:copy file="NOTICE.txt" tofile="${maven.dist.src.assembly.dir}/NOTICE" />
    <ant:copy file="release_notes.txt" tofile="${maven.dist.src.assembly.dir}/RELEASE_NOTES" />
 
    <ant:fixcrlf srcdir="${maven.dist.src.assembly.dir}" eol="lf" encoding="ISO-8859-1"
-       includes="LICENSE README RELEASE_NOTES" />
+       includes="LICENSE README NOTICE RELEASE_NOTES" />
 
   </postGoal>
 
