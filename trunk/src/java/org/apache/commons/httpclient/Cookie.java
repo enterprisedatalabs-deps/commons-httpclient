@@ -31,10 +31,8 @@
 package org.apache.commons.httpclient;
 
 import java.io.Serializable;
-import java.text.RuleBasedCollator;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.Locale;
 
 import org.apache.commons.httpclient.cookie.CookiePolicy;
 import org.apache.commons.httpclient.cookie.CookieSpec;
@@ -482,7 +480,7 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
                 return 1;
             }
         } else {
-            return STRING_COLLATOR.compare(c1.getPath(), c2.getPath());
+            return c1.getPath().compareTo(c2.getPath());
         }
     }
 
@@ -530,14 +528,6 @@ public class Cookie extends NameValuePair implements Serializable, Comparator {
    private int     cookieVersion = 0;
 
    // -------------------------------------------------------------- Constants
-
-   /** 
-    * Collator for Cookie comparisons.  Could be replaced with references to
-    * specific Locales.
-    */
-   private static final RuleBasedCollator STRING_COLLATOR =
-        (RuleBasedCollator) RuleBasedCollator.getInstance(
-                                                new Locale("en", "US", ""));
 
    /** Log object for this class */
    private static final Log LOG = LogFactory.getLog(Cookie.class);
