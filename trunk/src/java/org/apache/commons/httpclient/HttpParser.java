@@ -120,7 +120,17 @@ public class HttpParser {
                 }
             }
         }
-        return EncodingUtil.getString(rawdata, 0, len - offset, charset);
+        final String result =
+            EncodingUtil.getString(rawdata, 0, len - offset, charset);
+        if (Wire.HEADER_WIRE.enabled()) {
+            String logoutput = result;
+            if (offset == 2)
+                logoutput = result + "\r\n";
+            else if (offset == 1)
+                logoutput = result + "\n";
+            Wire.HEADER_WIRE.input(logoutput);
+        }
+        return result;
     }
 
     /**

@@ -3,6 +3,9 @@ Changes since 3.1 RC 1
 * [HTTPCLIENT-645] - Cookie#compare() changed to do a simple case-sensitive string comparison 
            when comparing path attributes instead of using a static instance of RuleBasedCollator
            Contributed by Oleg Kalnichevski <olegk at apache.org>
+* [HTTPCLIENT-650] - Wire log for headers written one by one while parsing
+           instead of all at once afterwards, which fails on parse errors.
+           Contributed by Roland Weber <rolandw at apache.org>
 
 Release 3.1 RC 1
 -------------------

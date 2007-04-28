@@ -1926,11 +1926,7 @@ public abstract class HttpMethodBase implements HttpMethod {
         
         Header[] headers = HttpParser.parseHeaders(
             conn.getResponseInputStream(), getParams().getHttpElementCharset());
-        if (Wire.HEADER_WIRE.enabled()) {
-            for (int i = 0; i < headers.length; i++) {
-                Wire.HEADER_WIRE.input(headers[i].toExternalForm());
-            }
-        }
+        // Wire logging moved to HttpParser
         getResponseHeaderGroup().setHeaders(headers);
     }
 
