@@ -655,7 +655,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Returns the response body of the HTTP method, if any, as an array of bytes.
-     * If response body is not available or cannot be read, returns <tt>null</tt>
+     * If response body is not available or cannot be read, returns <tt>null</tt>.
+     * Buffers the response and this method can be called several times yielding
+     * the same result each time.
      * 
      * Note: This will cause the entire response body to be buffered in memory. A
      * malicious server may easily exhaust all the VM memory. It is strongly
@@ -698,7 +700,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Returns the response body of the HTTP method, if any, as an array of bytes.
-     * If response body is not available or cannot be read, returns <tt>null</tt>
+     * If response body is not available or cannot be read, returns <tt>null</tt>.
+     * Buffers the response and this method can be called several times yielding
+     * the same result each time.
      * 
      * Note: This will cause the entire response body to be buffered in memory. This method is
      * safe if the content length of the response is unknown, because the amount of memory used
@@ -755,7 +759,9 @@ public abstract class HttpMethodBase implements HttpMethod {
 
     /**
      * Returns the response body of the HTTP method, if any, as an {@link InputStream}. 
-     * If response body is not available, returns <tt>null</tt>
+     * If response body is not available, returns <tt>null</tt>. If the response has been
+     * buffered this method returns a new stream object on every call. If the response
+     * has not been buffered the returned stream can only be read once.
      * 
      * @return The response body or <code>null</code>.
      * 
@@ -778,7 +784,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Returns the response body of the HTTP method, if any, as a {@link String}. 
      * If response body is not available or cannot be read, returns <tt>null</tt>
      * The string conversion on the data is done using the character encoding specified
-     * in <tt>Content-Type</tt> header.
+     * in <tt>Content-Type</tt> header. Buffers the response and this method can be 
+     * called several times yielding the same result each time.
      * 
      * Note: This will cause the entire response body to be buffered in memory. A
      * malicious server may easily exhaust all the VM memory. It is strongly
@@ -806,7 +813,8 @@ public abstract class HttpMethodBase implements HttpMethod {
      * Returns the response body of the HTTP method, if any, as a {@link String}. 
      * If response body is not available or cannot be read, returns <tt>null</tt>
      * The string conversion on the data is done using the character encoding specified
-     * in <tt>Content-Type</tt> header.<p>
+     * in <tt>Content-Type</tt> header. Buffers the response and this method can be 
+     * called several times yielding the same result each time.</p>
      * 
      * Note: This will cause the entire response body to be buffered in memory. This method is
      * safe if the content length of the response is unknown, because the amount of memory used

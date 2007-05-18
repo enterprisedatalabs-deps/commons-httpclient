@@ -1,5 +1,8 @@
 Changes since 3.1 RC 1
 
+* [HTTPCLIENT-651] - Improved API Doc regarding response buffering.
+           Contributed by Ortwin Glück <oglueck at apache.org>
+
 * [HTTPCLIENT-645] - Cookie#compare() changed to do a simple case-sensitive string comparison 
            when comparing path attributes instead of using a static instance of RuleBasedCollator
            Contributed by Oleg Kalnichevski <olegk at apache.org>
