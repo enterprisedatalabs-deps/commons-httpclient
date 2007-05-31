@@ -194,7 +194,7 @@ client.getParams().setParameter(HttpMethodParams.RETRY_HANDLER, retryhandler);]]
       <p>Note: We should pay attention to character encodings here instead of
       just using the system default.</p>
 
-      <source>System.err.println(new String(responseBody));</source>
+      <source>System.out.println(new String(responseBody));</source>
     </section>
 
     <section name="Final Source Code">
