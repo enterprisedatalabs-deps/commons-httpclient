@@ -41,7 +41,7 @@
 
       <p>See the <a href="../tutorial.html">tutorial</a> for a full example
       of using the GET method.  There are also a number of examples in the <a
-      href="http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/src/examples/">sample
+      href="http://svn.apache.org/viewvc/jakarta/httpcomponents/oac.hc3x/trunk/src/examples/">sample
       code</a>.</p>
 
       <source><![CDATA[

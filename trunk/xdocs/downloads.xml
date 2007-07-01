@@ -3,7 +3,7 @@
 
    <properties>
       <title>HttpClient Downloads</title>
-      <author email="commons-dev@jakarta.apache.org">Commons Documentation Team</author>
+      <author email="httpcomponents-dev@jakarta.apache.org">HttpComponents Team</author>
       <revision>$Id$</revision>
    </properties>
 
@@ -11,7 +11,7 @@
 
      <section name="Downloads">
        <p>
-         The following releases are avilable for download:
+         The following releases are available for download:
        </p>
        <ul>
          <li>CURRENT - 3.1-rc1 - 16 March 2007 - 
@@ -25,23 +25,23 @@
              href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
        </ul>
+<!--
        <p>
          Nightly source drops and binary builds can be obtained at the following URLs:
        </p>
        <ul>
            <li>UNSTABLE - <a href="http://svn.apache.org/builds/jakarta-commons/nightly/commons-httpclient/">latest from HEAD (3.1)</a></li>
        </ul>
-       <p>
-         The latest <a href="http://jakarta.apache.org/gump/">Gump</a> generated binary
-         can be obtained <a href="http://gump.covalent.net/jars/latest/jakarta-commons/">here</a>.
-       </p>
+-->
        <p>
          The Subversion repository for <em>HttpClient</em> can be
-         <a href="http://svn.apache.org/viewcvs.cgi/jakarta/commons/proper/httpclient/trunk/">browsed online</a>.
+         <a href="http://svn.apache.org/viewvc/jakarta/httpcomponents/oac.hc3x/trunk/">browsed online</a>.
        </p>
        <p>
-         The best way to get <em>HttpClient</em>, is to checkout the souce from our public 
-         <a href="http://jakarta.apache.org/site/cvsindex.html#Subversion">Subversion server</a>.
+         The best way to get the <em>HttpClient</em> source is to checkout
+         directly from our public Subversion
+         <a href="http://svn.apache.org/repos/asf/jakarta/httpcomponents/oac.hc3x/trunk/">repository</a>.
+         Instructions are linked from <a href="http://jakarta.apache.org/site/cvsindex.html#Subversion">here</a>.
        </p>
        <p>
          If you are using Maven for your project, you can create a dependency in your

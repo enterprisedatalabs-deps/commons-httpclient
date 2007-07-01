@@ -74,26 +74,23 @@
       <p>If you've tried the things above and still can't work out how to fix
       the problem, it might be time to contact the <a
       href="mail-lists.html">mailing list</a> for support.  All questions, bug
-      reports etc should be directed to the HttpClient development list as all
-      the really knowledgeable people for HttpClient are there and most are not
-      also on the commons-user list.</p>
+      reports etc should be directed to the HttpClient user list.</p>
 
       <p>When you do send off the email, please include as much detail as you
-      can, particularly including attaching wire trace logs as there is almost
+      can, particularly inlined wire trace logs as there is almost
       nothing we can do to help without them.
-      If you are seeing exceptions being thrown the full stack
+      If you are seeing exceptions being thrown, the full stack
       trace is essential to tracking down the problem.  Any of the information
       you gained from the "things to try" section above are probably worth
       mentioning.</p>
     </section>
 
     <section name="Reporting Bugs">
-      <p>If you're fairly certain that the problem is a bug in <em>HttpClient</em> or
-        something that <em>HttpClient</em> doesn't currently support but probably should,
-      log it in <a href="http://issues.apache.org/bugzilla/">Bugzilla</a>.
+      <p>If you're fairly certain that the problem is a bug in <em>HttpClient</em>,
+      log it in <a href="http://issues.apache.org/jira/browse/HTTPCLIENT">JIRA</a>.
       Make sure you spend some time searching the existing bugs to make sure it
       hasn't already been logged.  If you're unsure about whether or not to log
-      something in Bugzilla, it's probably worth bringing it up on the
+      something in JIRA, it's probably worth bringing it up on the
       developer mailing list to clarify the situation.</p>
     </section>
   </body>

@@ -29,8 +29,8 @@
   <siteAddress>people.apache.org</siteAddress>
   <siteDirectory>/www/jakarta.apache.org/commons/httpclient/</siteDirectory>
   <repository>
-   <connection>scm:svn:http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/trunk</connection>
-    <url>http://svn.apache.org/repos/asf/jakarta/commons/proper/${pom.artifactId.substring(8)}/trunk</url>
+   <connection>scm:svn:http://svn.apache.org/repos/asf/jakarta/httpcomponents/oac.hc3x/trunk</connection>
+    <url>http://svn.apache.org/repos/asf/jakarta/httpcomponents/oac.hc3x/trunk</url>
   </repository>
   <versions>
     <version>
@@ -305,7 +305,7 @@
     </contributor>
     <contributor>
       <name>Roland Weber</name>
-      <email>ROLWEBER -at- de.ibm.com</email>
+      <email>rolandw -at- apache.org</email>
     </contributor>
     <contributor>
       <name>Laura Werner</name>
@@ -350,7 +350,7 @@
   </dependencies>
 
   <build>
-    <nagEmailAddress>httpclient-dev@jakarta.apache.org</nagEmailAddress>
+    <nagEmailAddress>httpcomponents-dev@jakarta.apache.org</nagEmailAddress>
     <sourceDirectory>src/java</sourceDirectory>
     <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
     <aspectSourceDirectory/>
