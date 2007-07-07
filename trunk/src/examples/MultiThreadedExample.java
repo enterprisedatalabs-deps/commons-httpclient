@@ -30,7 +30,7 @@
  *
  */
  
- import org.apache.commons.httpclient.HttpClient;
+import org.apache.commons.httpclient.HttpClient;
 import org.apache.commons.httpclient.MultiThreadedHttpConnectionManager;
 import org.apache.commons.httpclient.methods.GetMethod;
 
@@ -63,7 +63,7 @@ public class MultiThreadedExample {
             "/",
             "/commons/",
             "/commons/httpclient/",
-            "http://cvs.apache.org/viewcvs.cgi/jakarta-commons/httpclient/"
+            "http://svn.apache.org/viewvc/jakarta/httpcomponents/oac.hc3x/"
         };
         
         // create a thread for each URI
