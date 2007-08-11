@@ -1,5 +1,9 @@
 Changes since 3.1 RC 1
 
+* [HTTPCLIENT-679] - Fixed RFC3986 compliance problem in URI absolutization
+           code.
+           Contributed by Jeff Dalton <jeffdalton104 at hotmail dot>
+
 * [HTTPCLIENT-676] - Fixed memory leak in MultiThreadedHttpConnectionManager.
            Contributed by Roland Weber <rolandw at apache.org>
 
@@ -10,7 +14,7 @@ Changes since 3.1 RC 1
            Contributed by Roland Weber <rolandw at apache.org>
 
 * [HTTPCLIENT-651] - Improved API Doc regarding response buffering.
-           Contributed by Ortwin Glück <oglueck at apache.org>
+           Contributed by Ortwin Glï¿½ck <oglueck at apache.org>
 
 * [HTTPCLIENT-645] - Cookie#compare() changed to do a simple case-sensitive string comparison 
            when comparing path attributes instead of using a static instance of RuleBasedCollator

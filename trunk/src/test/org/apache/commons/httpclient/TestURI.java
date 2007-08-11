@@ -117,7 +117,7 @@ public class TestURI extends TestCase {
             { "g/", "http", "a", "/b/c/g/", null, null, "http://a/b/c/g/" },
             { "/g", "http", "a", "/g", null, null, "http://a/g" },
             { "//g", "http", "g", null, null, null, "http://g" },
-            { "?y", "http", "a", "/b/c/", "y", null, "http://a/b/c/?y" },
+            { "?y", "http", "a", "/b/c/d;p", "y", null, "http://a/b/c/d;p?y" },
             { "g?y", "http", "a", "/b/c/g", "y", null, "http://a/b/c/g?y" },
             { "#s", "http", "a", "/b/c/d;p", "q", "s", "http://a/b/c/d;p?q#s" },
             { "#", "http", "a", "/b/c/d;p", "q", "", "http://a/b/c/d;p?q#" },
