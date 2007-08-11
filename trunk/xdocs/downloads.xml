@@ -15,14 +15,28 @@
        </p>
        <ul>
          <li>CURRENT - 3.1-rc1 - 16 March 2007 - 
-            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
-             href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
+<!--
+            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a>
+            -
+            <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
+             >Release notes</a></li>
+-->
+            <a href="http://commons.apache.org/downloads/download_httpclient.cgi">Download</a>
+            -
+            <a href="http://www.apache.org/dist/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
        </ul>
        <ul>
          <li>STABLE - 3.0.1 - 08 May 2006 - 
-            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a> - <a 
-             href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
+<!--
+            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient.cgi">Download</a>
+            -
+            <a href="http://www.apache.org/dist/jakarta/commons/httpclient/RELEASE-NOTES.txt"
+             >Release notes</a></li>
+-->
+            <a href="http://commons.apache.org/downloads/download_httpclient.cgi">Download</a>
+            -
+            <a href="http://www.apache.org/dist/commons/httpclient/RELEASE-NOTES.txt"
              >Release notes</a></li>
        </ul>
 <!--
@@ -41,7 +55,7 @@
          The best way to get the <em>HttpClient</em> source is to checkout
          directly from our public Subversion
          <a href="http://svn.apache.org/repos/asf/jakarta/httpcomponents/oac.hc3x/trunk/">repository</a>.
-         Instructions are linked from <a href="http://jakarta.apache.org/site/cvsindex.html#Subversion">here</a>.
+         Instructions are available <a href="http://www.apache.org/dev/version-control.html">here</a>.
        </p>
        <p>
          If you are using Maven for your project, you can create a dependency in your
