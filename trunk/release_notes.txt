@@ -1,5 +1,11 @@
 Changes since 3.1 RC 1
 
+* [HTTPCLIENT-676] - Fixed memory leak in MultiThreadedHttpConnectionManager.
+           Contributed by Roland Weber <rolandw at apache.org>
+
+* [HTTPCLIENT-675] - Fixed potential race condition in MultiThreadedHttpConnectionManager.
+           Contributed by Roland Weber <rolandw at apache.org>
+
 * [HTTPCLIENT-665] - Internal collections of HttpState visible to subclasses.
            Contributed by Roland Weber <rolandw at apache.org>
 

@@ -449,7 +449,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
             // we clone the hostConfiguration
             // so that it cannot be changed once the connection has been retrieved
             hostConfiguration = new HostConfiguration(hostConfiguration);
-            HostConnectionPool hostPool = connectionPool.getHostPool(hostConfiguration);
+            HostConnectionPool hostPool = connectionPool.getHostPool(hostConfiguration, true);
             WaitingThread waitingThread = null;
 
             boolean useTimeout = (timeout > 0);
@@ -557,8 +557,8 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
      */
     public int getConnectionsInPool(HostConfiguration hostConfiguration) {
         synchronized (connectionPool) {
-            HostConnectionPool hostPool = connectionPool.getHostPool(hostConfiguration);
-            return hostPool.numConnections;
+            HostConnectionPool hostPool = connectionPool.getHostPool(hostConfiguration, false);
+            return (hostPool != null) ? hostPool.numConnections : 0;
         }
     }
 
@@ -755,7 +755,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @return a new connection or <code>null</code> if none are available
          */
         public synchronized HttpConnection createConnection(HostConfiguration hostConfiguration) {
-            HostConnectionPool hostPool = getHostPool(hostConfiguration);
+            HostConnectionPool hostPool = getHostPool(hostConfiguration, true);
             if (LOG.isDebugEnabled()) {
                 LOG.debug("Allocating new connection, hostConfig=" + hostConfiguration);
             }
@@ -779,9 +779,13 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @param config the host configuration of the connection that was lost
          */
         public synchronized void handleLostConnection(HostConfiguration config) {
-            HostConnectionPool hostPool = getHostPool(config);
+            HostConnectionPool hostPool = getHostPool(config, true);
             hostPool.numConnections--;
-            if (hostPool.numConnections == 0) mapHosts.remove(config);
+            if ((hostPool.numConnections == 0) &&
+                hostPool.waitingThreads.isEmpty()) {
+
+                mapHosts.remove(config);
+            }
             
             numConnections--;
             notifyWaitingThread(config);
@@ -791,15 +795,19 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * Get the pool (list) of connections available for the given hostConfig.
          *
          * @param hostConfiguration the configuraton for the connection pool
-         * @return a pool (list) of connections available for the given config
+         * @param create <code>true</code> to create a pool if not found,
+         *               <code>false</code> to return <code>null</code>
+         *
+         * @return a pool (list) of connections available for the given config,
+         *         or <code>null</code> if neither found nor created
          */
-        public synchronized HostConnectionPool getHostPool(HostConfiguration hostConfiguration) {
+        public synchronized HostConnectionPool getHostPool(HostConfiguration hostConfiguration, boolean create) {
             LOG.trace("enter HttpConnectionManager.ConnectionPool.getHostPool(HostConfiguration)");
 
             // Look for a list of connections for the given config
             HostConnectionPool listConnections = (HostConnectionPool) 
                 mapHosts.get(hostConfiguration);
-            if (listConnections == null) {
+            if ((listConnections == null) && create) {
                 // First time for this config
                 listConnections = new HostConnectionPool();
                 listConnections.hostConfiguration = hostConfiguration;
@@ -819,9 +827,9 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
             HttpConnectionWithReference connection = null;
             
-            HostConnectionPool hostPool = getHostPool(hostConfiguration);
+            HostConnectionPool hostPool = getHostPool(hostConfiguration, false);
 
-            if (hostPool.freeConnections.size() > 0) {
+            if ((hostPool != null) && (hostPool.freeConnections.size() > 0)) {
                 connection = (HttpConnectionWithReference) hostPool.freeConnections.removeLast();
                 freeConnections.remove(connection);
                 // store a reference to this connection so that it can be cleaned up
@@ -883,12 +891,16 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
 
             connection.close();
 
-            HostConnectionPool hostPool = getHostPool(connectionConfiguration);
+            HostConnectionPool hostPool = getHostPool(connectionConfiguration, true);
             
             hostPool.freeConnections.remove(connection);
             hostPool.numConnections--;
             numConnections--;
-            if (hostPool.numConnections == 0) mapHosts.remove(connectionConfiguration);
+            if ((hostPool.numConnections == 0) &&
+                hostPool.waitingThreads.isEmpty()) {
+
+                mapHosts.remove(connectionConfiguration);
+            }
             
             // remove the connection from the timeout handler
             idleConnectionHandler.remove(connection);            
@@ -915,7 +927,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
          * @see #notifyWaitingThread(HostConnectionPool)
          */
         public synchronized void notifyWaitingThread(HostConfiguration configuration) {
-            notifyWaitingThread(getHostPool(configuration));
+            notifyWaitingThread(getHostPool(configuration, true));
         }
 
         /**
@@ -976,7 +988,7 @@ public class MultiThreadedHttpConnectionManager implements HttpConnectionManager
                     return;
                 }
                 
-                HostConnectionPool hostPool = getHostPool(connectionConfiguration);
+                HostConnectionPool hostPool = getHostPool(connectionConfiguration, true);
 
                 // Put the connect back in the available list and notify a waiter
                 hostPool.freeConnections.add(conn);
