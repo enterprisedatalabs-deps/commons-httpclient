@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<!DOCTYPE org.apache.commons.menus SYSTEM 'http://jakarta.apache.org/commons/build/maven-build.dtd'>
 <project name="HttpClient">
 
   <properties>
@@ -34,8 +33,6 @@
       </item>
       <item name="Developer Guide" href="/developerguide.html"/>
     </menu>
-    
-    &commons;
     
   </body>
 </project>
