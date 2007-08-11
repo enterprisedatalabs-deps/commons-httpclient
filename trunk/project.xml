@@ -23,11 +23,11 @@
   </description>
 
   <logo>/images/httpclient_logo.png</logo>
-  <url>http://jakarta.apache.org/commons/httpclient/</url>
+  <url>http://jakarta.apache.org/httpcomponents/httpclient-3.x/</url>
   <issueTrackingUrl>http://issues.apache.org/jira/browse/HTTPCLIENT</issueTrackingUrl>
 
   <siteAddress>people.apache.org</siteAddress>
-  <siteDirectory>/www/jakarta.apache.org/commons/httpclient/</siteDirectory>
+  <siteDirectory>/www/jakarta.apache.org/httpcomponents/httpclient-3.x/</siteDirectory>
   <repository>
    <connection>scm:svn:http://svn.apache.org/repos/asf/jakarta/httpcomponents/oac.hc3x/trunk</connection>
     <url>http://svn.apache.org/repos/asf/jakarta/httpcomponents/oac.hc3x/trunk</url>
@@ -339,13 +339,13 @@
       <groupId>commons-logging</groupId>
       <artifactId>commons-logging</artifactId>
       <version>1.0.4</version>
-      <url>http://jakarta.apache.org/commons/logging/</url>
+      <url>http://commons.apache.org/logging/</url>
     </dependency>
     <dependency>
       <groupId>commons-codec</groupId>
       <artifactId>commons-codec</artifactId>
       <version>1.2</version>
-      <url>http://jakarta.apache.org/commons/codec/</url>
+      <url>http://commons.apache.org/codec/</url>
     </dependency>
   </dependencies>
 
