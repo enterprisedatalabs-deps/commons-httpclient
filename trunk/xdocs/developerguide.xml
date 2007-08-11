@@ -13,9 +13,8 @@
     <section name="Developer Guide">
       <p>This section contains supplementary information relating to the
       development of HttpClient.  You should be sure to read the
-      <a href="/site/getinvolved.html">general jakarta documentation</a> and
-      the commons specific <a href="/commons/volunteering.html">volunteering</a>
-      page.  These pages describe how to contribute to any Jakarta project and
+      <a href="/site/getinvolved.html">general jakarta documentation</a>.
+      These pages describe how to contribute to any Jakarta project and
       will not only help you contribute, but give you a grounding in what
       Apache and the Jakarta project is all about.</p>
 
