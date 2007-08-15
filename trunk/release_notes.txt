@@ -1,3 +1,14 @@
+Release 3.1 Final
+-------------------
+
+New features:
+-------------------
+
+(1) HTTP state management
+ 
+ * RFC 2965 cookie specification support
+
+-------------------
 Changes since 3.1 RC 1
 
 * [HTTPCLIENT-679] - Fixed RFC3986 compliance problem in URI absolutization
@@ -14,7 +25,7 @@ Changes since 3.1 RC 1
            Contributed by Roland Weber <rolandw at apache.org>
 
 * [HTTPCLIENT-651] - Improved API Doc regarding response buffering.
-           Contributed by Ortwin Gl�ck <oglueck at apache.org>
+           Contributed by Ortwin Glueck <oglueck at apache.org>
 
 * [HTTPCLIENT-645] - Cookie#compare() changed to do a simple case-sensitive string comparison 
            when comparing path attributes instead of using a static instance of RuleBasedCollator
@@ -23,51 +34,8 @@ Changes since 3.1 RC 1
            instead of all at once afterwards, which fails on parse errors.
            Contributed by Roland Weber <rolandw at apache.org>
 
-Release 3.1 RC 1
+API changes since release 3.0.1
 -------------------
-New features:
--------------------
-
-(1) HTTP state management
- 
- * RFC 2965 cookie specification support
-  
--------------------
-* [HTTPCLIENT-641] - Resource Leakage when loading keystore in AuthSSLProtocolSocketFactory.
-           Contributed by Hanson Char
-
-* [HTTPCLIENT-634] - Default host config can override scheme of absolute URL.
-           Contributed by John Kristian
-
-* [HTTPCLIENT-633] - Changed MultiThreadedHttpConnectionManager's handling of thread 
-           interrupts. IllegalThreadStateException is now thrown when waiting threads
-           are interrupted from outside of the connection manager.
-           Contributed by Michael Becke <mbecke at apache.org>
-
-* [HTTPCLIENT-628] - IOException in AutoCloseInputStream.available()
-           Contributed by Roland Weber <rolandw at apache.org>
-
-* [HTTPCLIENT-625] - revised shutdown of MultiThreadedHttpConnectionManager
-           Contributed by Roland Weber <rolandw at apache.org>
-
-* [HTTPCLIENT-622] - Leak in MultiThreadedHttpConnectionManager.ConnectionPool.mapHosts
-           Contributed by Michael Becke <mbecke at apache.org> and Ortwin Glueck <oglueck at apache.org>
-
-* [HTTPCLIENT-612] - FileRequestEntity now always closes the input file.
-           Contributed by Sebastian Bazley <sebb at apache.org>
-
-* [HTTPCLIENT-616] - HttpMethodDirector.executeWithRetry method fixed to close 
-           the underlying connection if a RuntimeException is thrown
-           Contributed by Jason Bird
-
-* [HTTPCLIENT-606] - Added a HTTP method level parameter for URI charset
-           Contributed by Oleg Kalnichevski <olegk at apache.org>
-
-* [HTTPCLIENT-610] - Added for convenience HttpMethodBase.getResponseBodyAsString(int)
-           Contributed by Ortwin Glueck <oglueck at apache.org>
--------------------
-API changes since 3.0
-           
 Class added: 
   public org.apache.commons.httpclient.HttpContentTooLargeException extends org.apache.commons.httpclient.HttpException
 Class added: 
@@ -121,6 +89,12 @@ Class changed: org.apache.commons.httpclient.HttpMethodBase
     protected org.apache.commons.httpclient.HttpVersion effectiveVersion;
     protected org.apache.commons.httpclient.StatusLine statusLine;
 
+Class changed: org.apache.commons.httpclient.HttpState
+  Fields added:
+    protected java.util.ArrayList cookies;
+    protected java.util.HashMap credMap;
+    protected java.util.HashMap proxyCred;
+
 Class changed: org.apache.commons.httpclient.ProxyHost
   Method changed:
   old:
@@ -152,6 +126,26 @@ Class changed: org.apache.commons.httpclient.URI
 
   new:
     protected final static char[] rootPath;
+
+Class changed: org.apache.commons.httpclient.auth.AuthSchemeBase
+  Methods removed:
+    deprecated: public abstract java.lang.String authenticate(org.apache.commons.httpclient.Credentials, java.lang.String, java.lang.String) throws org.apache.commons.httpclient.auth.AuthenticationException;
+    public abstract java.lang.String authenticate(org.apache.commons.httpclient.Credentials, org.apache.commons.httpclient.HttpMethod) throws org.apache.commons.httpclient.auth.AuthenticationException;
+    deprecated: public abstract java.lang.String getID();
+    public abstract java.lang.String getParameter(java.lang.String);
+    public abstract java.lang.String getRealm();
+    public abstract java.lang.String getSchemeName();
+    public abstract boolean isComplete();
+    public abstract boolean isConnectionBased();
+    public abstract void processChallenge(java.lang.String) throws org.apache.commons.httpclient.auth.MalformedChallengeException;
+
+Class changed: org.apache.commons.httpclient.auth.RFC2617Scheme
+  Methods removed:
+    deprecated: public abstract java.lang.String authenticate(org.apache.commons.httpclient.Credentials, java.lang.String, java.lang.String) throws org.apache.commons.httpclient.auth.AuthenticationException;
+    public abstract java.lang.String authenticate(org.apache.commons.httpclient.Credentials, org.apache.commons.httpclient.HttpMethod) throws org.apache.commons.httpclient.auth.AuthenticationException;
+    public abstract java.lang.String getSchemeName();
+    public abstract boolean isComplete();
+    public abstract boolean isConnectionBased();
 
 Class changed: org.apache.commons.httpclient.cookie.CookiePolicy
   Methods added:
@@ -187,25 +181,43 @@ Class changed: org.apache.commons.httpclient.util.IdleConnectionTimeoutThread
 
 API diff generated by JarDiff http://www.osjava.org/jardiff/
 -------------------
-                        
-Release 3.1 Beta 1
+
+Release 3.1 RC 1  
 -------------------
-Changes since Release 3.1 Alpha 1:
+Changes since Release 3.1 Beta1:
 
-* [HTTPCLIENT-598] - Fixed ContentLengthInputStream#available()
-           Contributed by Igor Lubashev <igorlord at yahoo.com>
+* [HTTPCLIENT-641] - Resource Leakage when loading keystore in AuthSSLProtocolSocketFactory.
+           Contributed by Hanson Char
 
-* [HTTPCLIENT-597] - Improved handling of idle connections in the multithreaded HTTP connection 
-           manager. 
+* [HTTPCLIENT-634] - Default host config can override scheme of absolute URL.
+           Contributed by John Kristian
+
+* [HTTPCLIENT-633] - Changed MultiThreadedHttpConnectionManager's handling of thread 
+           interrupts. IllegalThreadStateException is now thrown when waiting threads
+           are interrupted from outside of the connection manager.
            Contributed by Michael Becke <mbecke at apache.org>
 
-* [HTTPCLIENT-593] - Fixed problem with #equals() and #hashCode() methods in subclasses of 
-           DefaultProtocolSocketFactory and SSLProtocolSocketFactory
-           Contributed by Chris Audley <chrisaudley at yahoo.com>
+* [HTTPCLIENT-628] - IOException in AutoCloseInputStream.available()
+           Contributed by Roland Weber <rolandw at apache.org>
 
-* [HTTPCLIENT-594] - HttpMethodBase#aborted variable was declared transient instead of volatile
-           by mistake.
+* [HTTPCLIENT-625] - revised shutdown of MultiThreadedHttpConnectionManager
+           Contributed by Roland Weber <rolandw at apache.org>
+
+* [HTTPCLIENT-622] - Leak in MultiThreadedHttpConnectionManager.ConnectionPool.mapHosts
+           Contributed by Michael Becke <mbecke at apache.org> and Ortwin Glueck <oglueck at apache.org>
+
+* [HTTPCLIENT-612] - FileRequestEntity now always closes the input file.
+           Contributed by Sebastian Bazley <sebb at apache.org>
+
+* [HTTPCLIENT-616] - HttpMethodDirector.executeWithRetry method fixed to close 
+           the underlying connection if a RuntimeException is thrown
+           Contributed by Jason Bird
+
+* [HTTPCLIENT-606] - Added a HTTP method level parameter for URI charset
            Contributed by Oleg Kalnichevski <olegk at apache.org>
+
+* [HTTPCLIENT-610] - Added for convenience HttpMethodBase.getResponseBodyAsString(int)
+           Contributed by Ortwin Glueck <oglueck at apache.org>
 
 Release 3.1 Alpha 1
 -------------------
