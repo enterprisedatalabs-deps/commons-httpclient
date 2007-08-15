@@ -10,6 +10,13 @@
   </properties>
 
   <body>
+        <section name="22 August 2007 - HttpClient 3.1 released">
+            <p>
+              HttpClient 3.1 has been released. This version adds a number improvements to the 
+              connection management code and fixes a number of minor bugs. It is likely to be the 
+              last non bug fixing release of the HttpClient 3.x codeline.
+            </p>
+        </section>    
         <section name="16 March 2007 - HttpClient 3.1-rc1 released">
             <p>
               HttpClient 3.1-rc1 has been released. This version fixes a number of issues
