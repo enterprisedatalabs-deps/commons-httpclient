@@ -1,12 +1,11 @@
-Jakarta Commons HttpClient
+Jakarta HttpClient
 ===========================
-Welcome to the HttpClient component of the Jakarta Commons
-project.
+Welcome to the HttpClient component of the Jakarta HttpComponents project.
 
-See the docs directory, or visit us online at
-   http://jakarta.apache.org/commons/httpclient
+Visit us online at
+   http://jakarta.apache.org/httpcomponents/index.html
 for more information.
 
-See docs/status.html, or
-   http://jakarta.apache.org/commons/httpclient/status.html
+Visit
+   http://jakarta.apache.org/httpcomponents/status.html
 for the status of the project.

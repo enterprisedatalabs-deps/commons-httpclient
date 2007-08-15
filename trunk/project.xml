@@ -358,6 +358,11 @@
     <nagEmailAddress>httpcomponents-dev@jakarta.apache.org</nagEmailAddress>
     <sourceDirectory>src/java</sourceDirectory>
     <unitTestSourceDirectory>src/test</unitTestSourceDirectory>
+    <resources>
+        <resource>
+            <directory>src/resources</directory>
+        </resource>    
+    </resources>
     <aspectSourceDirectory/>
     <unitTest>
       <includes>
