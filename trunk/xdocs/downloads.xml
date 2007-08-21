@@ -14,14 +14,7 @@
          The following releases are available for download:
        </p>
        <ul>
-         <li>CURRENT - 3.1 - 22 August 2007 - 
-            <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient-3.x.cgi">Download</a>
-            -
-            <a href="http://www.apache.org/dist/jakarta/httpcomponents/commons-httpclient-3.x/RELEASE-NOTES.txt"
-             >Release notes</a></li>
-       </ul>
-       <ul>
-         <li>STABLE - 3.0.1 - 08 May 2006 - 
+         <li>STABLE - 3.1 - 
             <a href="http://jakarta.apache.org/site/downloads/downloads_commons-httpclient-3.x.cgi">Download</a>
             -
             <a href="http://www.apache.org/dist/jakarta/httpcomponents/commons-httpclient-3.x/RELEASE-NOTES.txt"
@@ -46,15 +39,6 @@
     <groupId>commons-httpclient</groupId>
     <artifactId>commons-httpclient</artifactId>
     <version>3.1</version>
-    <url>http://jakarta.apache.org/commons/httpclient/</url>
-</dependency>
-         ]]></source>
-     <p><b>3.0.1</b></p>
-         <source><![CDATA[
-<dependency>
-    <groupId>commons-httpclient</groupId>
-    <artifactId>commons-httpclient</artifactId>
-    <version>3.0.1</version>
     <url>http://jakarta.apache.org/commons/httpclient/</url>
 </dependency>
          ]]></source>
